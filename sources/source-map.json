@@ -48118,7 +48118,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "4d417730629194b90fae51e2c05904acfa20acb09f573f74276df8fc73886939",
+          "source_hash": "6a229b315af68fa728f7dedc0e79ee1d0d528d13f8f782252206843140e7f14b",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48126,7 +48126,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "4d417730629194b90fae51e2c05904acfa20acb09f573f74276df8fc73886939",
+      "output_hash": "6a229b315af68fa728f7dedc0e79ee1d0d528d13f8f782252206843140e7f14b",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48326,6 +48326,28 @@
       "license": "MIT",
       "output_hash": "b22b93046a62795ebccd655c6093aa757b53bf20ad7dbf52b9ab959f28d6bc4d",
       "output_path": "tools/dayz-auto-remesh/tests/test_driver.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_interrupt.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "3615f7d49cccac5028dd322ba8fdafbd23246d1899918dbd7e9e732109c5e972",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_interrupt.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "3615f7d49cccac5028dd322ba8fdafbd23246d1899918dbd7e9e732109c5e972",
+      "output_path": "tools/dayz-auto-remesh/tests/test_interrupt.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
