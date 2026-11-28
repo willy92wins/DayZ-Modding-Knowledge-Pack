@@ -47986,7 +47986,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "487c5971db02a080f8b6163dfc2a4bca1a2b00cc0dee12f1cbb64d8c4d9e78ff",
+          "source_hash": "46e17cc37912c3ecfe8f15ec86769c021dc409e5f485c821d61f5bfebb235e04",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/README.md",
           "source_revision": "auto-remesh@2026-11-28",
@@ -47994,7 +47994,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "487c5971db02a080f8b6163dfc2a4bca1a2b00cc0dee12f1cbb64d8c4d9e78ff",
+      "output_hash": "46e17cc37912c3ecfe8f15ec86769c021dc409e5f485c821d61f5bfebb235e04",
       "output_path": "tools/dayz-auto-remesh/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48052,7 +48052,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "49efa6ac9ec63869ebb3f3c5ec337bd3c19b2128b48f686ff9a957a0a2ae5df9",
+          "source_hash": "652488d16c739e696031d4918644963c07caa94386053cd3e0de2958e3e9ba5f",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/driver.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48060,7 +48060,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "49efa6ac9ec63869ebb3f3c5ec337bd3c19b2128b48f686ff9a957a0a2ae5df9",
+      "output_hash": "652488d16c739e696031d4918644963c07caa94386053cd3e0de2958e3e9ba5f",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/driver.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48118,7 +48118,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "52dbdaa0754ae5cac29eeba7ce18971fe17568f21e46fe8ab02775584b08fc61",
+          "source_hash": "4d417730629194b90fae51e2c05904acfa20acb09f573f74276df8fc73886939",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48126,7 +48126,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "52dbdaa0754ae5cac29eeba7ce18971fe17568f21e46fe8ab02775584b08fc61",
+      "output_hash": "4d417730629194b90fae51e2c05904acfa20acb09f573f74276df8fc73886939",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48162,7 +48162,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "28a9a85b49e0f7a5bcaaa386b0bddfc5a1d0e57381f22238ef5a9f06050ed161",
+          "source_hash": "2d299e122460c3668abaeba132a7d5a6604d1cdca2e2f944e3fae855ab7c82c8",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/schemas/dayz-auto-remesh-result-v1.schema.json",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48170,7 +48170,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "28a9a85b49e0f7a5bcaaa386b0bddfc5a1d0e57381f22238ef5a9f06050ed161",
+      "output_hash": "2d299e122460c3668abaeba132a7d5a6604d1cdca2e2f944e3fae855ab7c82c8",
       "output_path": "tools/dayz-auto-remesh/schemas/dayz-auto-remesh-result-v1.schema.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48250,7 +48250,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "ef5671eef64b42065e439930d99d3e51a3fca3da2a3d236b7e1530d911e9fb7b",
+          "source_hash": "144eee444a68ecf651c25468363bf814d09eda5c28b0e49d85ba5c44cb30cbea",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/tests/test_runner_cli.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48258,7 +48258,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ef5671eef64b42065e439930d99d3e51a3fca3da2a3d236b7e1530d911e9fb7b",
+      "output_hash": "144eee444a68ecf651c25468363bf814d09eda5c28b0e49d85ba5c44cb30cbea",
       "output_path": "tools/dayz-auto-remesh/tests/test_runner_cli.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48272,7 +48272,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "43686a60e8d43c70f870ef9597bbaf1d545c549b66ff0ff8de1c27425dcbc5df",
+          "source_hash": "d22e618c17c01549c1f7fb2ef1521dc9325a95a78b71e0b0371481656567e048",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/tests/test_timeout.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48280,7 +48280,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "43686a60e8d43c70f870ef9597bbaf1d545c549b66ff0ff8de1c27425dcbc5df",
+      "output_hash": "d22e618c17c01549c1f7fb2ef1521dc9325a95a78b71e0b0371481656567e048",
       "output_path": "tools/dayz-auto-remesh/tests/test_timeout.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48316,7 +48316,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "04b7790bc739cde4aafca0b41bbe119ed2cf25884dbe0c99ff33c2946500b3ef",
+          "source_hash": "b22b93046a62795ebccd655c6093aa757b53bf20ad7dbf52b9ab959f28d6bc4d",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/tests/test_driver.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48324,7 +48324,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "04b7790bc739cde4aafca0b41bbe119ed2cf25884dbe0c99ff33c2946500b3ef",
+      "output_hash": "b22b93046a62795ebccd655c6093aa757b53bf20ad7dbf52b9ab959f28d6bc4d",
       "output_path": "tools/dayz-auto-remesh/tests/test_driver.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

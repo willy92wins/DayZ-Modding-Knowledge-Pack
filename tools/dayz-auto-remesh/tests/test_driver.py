@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -27,6 +28,21 @@ def test_guard_accepts_a_separate_input(tmp_path):
     source = tmp_path / "in.glb"
     source.write_bytes(b"glTF")
     driver._guard_input_output(str(source), str(tmp_path / "out"))
+
+
+def test_guard_rejects_a_hard_link_to_result_glb(tmp_path):
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    source = tmp_path / "in.glb"
+    source.write_bytes(b"glTF")
+    try:
+        os.link(str(source), str(out_dir / "result.glb"))
+    except (OSError, NotImplementedError, AttributeError):
+        pytest.skip("this filesystem cannot create hard links")
+
+    with pytest.raises(driver.InputConflictError):
+        driver._guard_input_output(str(source), str(out_dir))
+    assert source.read_bytes() == b"glTF"
 
 
 def test_result_is_written_atomically(tmp_path):

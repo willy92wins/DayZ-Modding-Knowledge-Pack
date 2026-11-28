@@ -102,6 +102,46 @@ def test_timeout_kills_the_child_tree_and_leaves_foreign_processes(
             pass
 
 
+def test_timeout_contains_a_grandchild_spawned_immediately(
+    tmp_path, monkeypatch
+):
+    """The descendant exists before any post-``Popen`` assignment could run.
+
+    The fake Blender spawns the grandchild as its very first action and only
+    then records the pid. Repeating the scenario exposes the race instead of
+    trusting one lucky timing.
+    """
+
+    for iteration in range(5):
+        case = tmp_path / ("case-%d" % iteration)
+        case.mkdir()
+        out_dir, source = _prepare(case, FAKE_BLENDER_HANG, monkeypatch)
+
+        code = runner.run_job(
+            blender=[sys.executable],
+            input_path=str(source),
+            out_dir=str(out_dir),
+            timeout=2,
+        )
+
+        assert code == 3
+        result = json.loads(
+            (out_dir / "result.json").read_text(encoding="utf-8")
+        )
+        assert result["status"] == "timeout"
+        assert result["containment"] in (
+            "job-object",
+            "taskkill-fallback",
+            "process-group",
+        )
+
+        grandchild_pid = _read_pid(out_dir)
+        assert wait_dead(grandchild_pid), (
+            "iteration %d: grandchild %d survived the timeout"
+            % (iteration, grandchild_pid)
+        )
+
+
 def test_grandchild_dies_when_parent_exits_before_timeout(
     tmp_path, monkeypatch
 ):

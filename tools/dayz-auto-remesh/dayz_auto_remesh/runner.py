@@ -25,6 +25,7 @@ import os
 import shutil
 import signal
 import subprocess
+import tempfile
 
 from . import __version__
 
@@ -48,8 +49,9 @@ OUTPUT_FILES = ("result.glb", "result.json", "job.json", "blender.log")
 
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
-_PROCESS_TERMINATE = 0x0001
-_PROCESS_SET_QUOTA = 0x0100
+_CREATE_SUSPENDED = 0x00000004
+_THREAD_SUSPEND_RESUME = 0x0002
+_TH32CS_SNAPTHREAD = 0x00000004
 
 
 def driver_path():
@@ -111,14 +113,13 @@ def build_env(profile_dir=None, base=None):
 
 
 def write_job(path, job):
-    """Write ``job`` as deterministic JSON and return its path."""
+    """Write ``job`` as deterministic JSON and return its path.
 
-    directory = os.path.dirname(os.path.abspath(path))
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as stream:
-        json.dump(job, stream, indent=1, sort_keys=True)
-        stream.write("\n")
+    The write lands through an exclusive temp file and ``os.replace`` so a
+    pre-existing hard link at ``path`` is replaced, never written through.
+    """
+
+    _write_json(path, job)
     return path
 
 
@@ -163,12 +164,33 @@ def _base_result(job):
 
 
 def _write_json(path, value):
+    """Write JSON atomically through an exclusive sibling temp file.
+
+    The temp file is created with ``O_EXCL`` and only then moved over ``path``
+    with ``os.replace``. A hard link at ``path`` is therefore unlinked at the
+    directory-entry level; the other link (possibly the input file) keeps its
+    own inode and data.
+    """
+
     directory = os.path.dirname(os.path.abspath(path))
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as stream:
-        json.dump(value, stream, indent=1, sort_keys=True, default=str)
-        stream.write("\n")
+    handle, temporary = tempfile.mkstemp(
+        prefix=".%s." % (os.path.basename(path),),
+        suffix=".tmp",
+        dir=directory or None,
+    )
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
+            json.dump(value, stream, indent=1, sort_keys=True, default=str)
+            stream.write("\n")
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
 
 
 def _safe_write_json(path, value):
@@ -232,10 +254,10 @@ def _job_limit_information(ctypes):
     return ExtendedLimitInformation
 
 
-def _create_job_object(process):
-    """Assign ``process`` to a kill-on-close Job Object; return it or ``None``."""
+def _create_kill_on_close_job():
+    """Create a kill-on-close Job Object before launch; return it or ``None``."""
 
-    if os.name != "nt" or process is None:
+    if os.name != "nt":
         return None
     try:
         import ctypes
@@ -261,12 +283,6 @@ def _create_job_object(process):
             wintypes.HANDLE,
             wintypes.HANDLE,
         ]
-        kernel32.OpenProcess.restype = wintypes.HANDLE
-        kernel32.OpenProcess.argtypes = [
-            wintypes.DWORD,
-            wintypes.BOOL,
-            wintypes.DWORD,
-        ]
         kernel32.CloseHandle.restype = wintypes.BOOL
         kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
         kernel32.TerminateJobObject.restype = wintypes.BOOL
@@ -289,22 +305,139 @@ def _create_job_object(process):
         if not configured:
             kernel32.CloseHandle(job)
             return None
-        process_handle = kernel32.OpenProcess(
-            _PROCESS_TERMINATE | _PROCESS_SET_QUOTA, False, int(process.pid)
-        )
-        if not process_handle:
-            kernel32.CloseHandle(job)
-            return None
-        try:
-            assigned = kernel32.AssignProcessToJobObject(job, process_handle)
-        finally:
-            kernel32.CloseHandle(process_handle)
-        if not assigned:
-            kernel32.CloseHandle(job)
-            return None
         return (kernel32, job)
     except Exception:
         return None
+
+
+def _assign_process_to_job(job_object, process):
+    """Assign an already-suspended ``process`` to the job; return success."""
+
+    if not job_object or process is None:
+        return False
+    kernel32, job = job_object
+    try:
+        assigned = kernel32.AssignProcessToJobObject(
+            job, int(process._handle)
+        )
+    except Exception:
+        return False
+    return bool(assigned)
+
+
+def _resume_primary_thread(process):
+    """Resume ``process`` through a Toolhelp32 snapshot (ntdll fallback)."""
+
+    try:
+        import ctypes
+        from ctypes import wintypes
+    except Exception:
+        return False
+
+    class ThreadEntry32(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("cntUsage", wintypes.DWORD),
+            ("th32ThreadID", wintypes.DWORD),
+            ("th32OwnerProcessID", wintypes.DWORD),
+            ("tpBasePri", ctypes.c_long),
+            ("tpDeltaPri", ctypes.c_long),
+            ("dwFlags", wintypes.DWORD),
+        ]
+
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        kernel32.CreateToolhelp32Snapshot.argtypes = [
+            wintypes.DWORD,
+            wintypes.DWORD,
+        ]
+        kernel32.Thread32First.restype = wintypes.BOOL
+        kernel32.Thread32First.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(ThreadEntry32),
+        ]
+        kernel32.Thread32Next.restype = wintypes.BOOL
+        kernel32.Thread32Next.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(ThreadEntry32),
+        ]
+        kernel32.OpenThread.restype = wintypes.HANDLE
+        kernel32.OpenThread.argtypes = [
+            wintypes.DWORD,
+            wintypes.BOOL,
+            wintypes.DWORD,
+        ]
+        kernel32.ResumeThread.restype = wintypes.DWORD
+        kernel32.ResumeThread.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+        snapshot = kernel32.CreateToolhelp32Snapshot(_TH32CS_SNAPTHREAD, 0)
+        if not snapshot:
+            return False
+        resumed = False
+        try:
+            entry = ThreadEntry32()
+            entry.dwSize = ctypes.sizeof(ThreadEntry32)
+            found = kernel32.Thread32First(snapshot, ctypes.byref(entry))
+            while found:
+                if int(entry.th32OwnerProcessID) == int(process.pid):
+                    thread = kernel32.OpenThread(
+                        _THREAD_SUSPEND_RESUME, False, entry.th32ThreadID
+                    )
+                    if thread:
+                        try:
+                            if kernel32.ResumeThread(thread) != 0xFFFFFFFF:
+                                resumed = True
+                        finally:
+                            kernel32.CloseHandle(thread)
+                found = kernel32.Thread32Next(
+                    snapshot, ctypes.byref(entry)
+                )
+        finally:
+            kernel32.CloseHandle(snapshot)
+        return resumed
+    except Exception:
+        return False
+
+
+def _resume_process(process):
+    """Resume a ``CREATE_SUSPENDED`` process; ``ntdll`` first, threads second."""
+
+    if process is None:
+        return False
+    try:
+        handle = int(process._handle)
+    except (AttributeError, TypeError, ValueError):
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        ntdll = ctypes.WinDLL("ntdll", use_last_error=True)
+        ntdll.NtResumeProcess.restype = ctypes.c_long
+        ntdll.NtResumeProcess.argtypes = [wintypes.HANDLE]
+        if ntdll.NtResumeProcess(handle) == 0:
+            return True
+    except Exception:
+        pass
+    return _resume_primary_thread(process)
+
+
+def _abort_suspended(process, job_object):
+    """Kill a never-run process and close its job; never leave it suspended."""
+
+    if process is not None:
+        try:
+            process.kill()
+        except OSError:
+            pass
+        try:
+            process.wait(timeout=30)
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+    _close_job_object(job_object)
 
 
 def _terminate_job_object(job_object):
@@ -390,8 +523,10 @@ def _contain_tree(process, job_object):
     _kill_tree(process, job_object)
 
 
-def _popen_kwargs():
+def _popen_kwargs(creationflags=0):
     if os.name == "nt":
+        if creationflags:
+            return {"creationflags": creationflags}
         return {}
     return {"start_new_session": True}
 
@@ -430,8 +565,54 @@ def _same_path(left, right):
         return False
 
 
+def _same_file(left, right):
+    """Return whether two existing paths name the same file, hard links included."""
+
+    try:
+        left_stat = os.stat(left)
+        right_stat = os.stat(right)
+    except OSError:
+        return False
+    left_inode = getattr(left_stat, "st_ino", 0)
+    right_inode = getattr(right_stat, "st_ino", 0)
+    if (
+        left_inode
+        and right_inode
+        and left_stat.st_dev == right_stat.st_dev
+        and left_inode == right_inode
+    ):
+        return True
+    try:
+        return os.path.samefile(left, right)
+    except OSError:
+        return False
+
+
+def _existing_bake_images(out_dir):
+    try:
+        names = os.listdir(out_dir)
+    except OSError:
+        return []
+    return [
+        os.path.join(out_dir, name)
+        for name in names
+        if name.startswith("bake_") and name.lower().endswith(".png")
+    ]
+
+
+def _destination_files(out_dir):
+    return [
+        os.path.join(out_dir, name) for name in OUTPUT_FILES
+    ] + _existing_bake_images(out_dir)
+
+
 def _input_output_conflict(input_path, out_dir):
-    """Return a message when the input path is also an output, else ``None``."""
+    """Return a message when the input path is also an output, else ``None``.
+
+    A hard link shares the inode without sharing the path, so the realpath
+    checks alone would miss ``out/job.json`` -> ``input``; every destination
+    that already exists is therefore also compared by device and inode.
+    """
 
     input_real = os.path.realpath(os.path.abspath(input_path))
     out_real = os.path.realpath(os.path.abspath(out_dir))
@@ -447,6 +628,11 @@ def _input_output_conflict(input_path, out_dir):
     for name in OUTPUT_FILES:
         if _same_path(input_real, os.path.join(out_real, name)):
             return "input file collides with output %s" % (name,)
+    for destination in _destination_files(out_real):
+        if _same_file(input_real, destination):
+            return "input file is the same file as output %s" % (
+                os.path.basename(destination),
+            )
     return None
 
 
@@ -468,8 +654,11 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
 
     conflict = _input_output_conflict(job["input"], out_dir)
     if conflict is not None:
-        if _same_path(job["input"], result_path):
-            # Writing the error result would itself overwrite the input.
+        if _same_path(job["input"], result_path) or _same_file(
+            job["input"], result_path
+        ):
+            # Writing the error result would itself be the output entry that
+            # shares the input's inode; reject without touching anything.
             return 2
         return _fail(job, result_path, conflict)
 
@@ -519,7 +708,11 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
         )
 
     try:
-        log = open(log_path, "wb")
+        try:
+            os.unlink(log_path)
+        except FileNotFoundError:
+            pass
+        log = open(log_path, "xb")
     except OSError as error:
         return _fail(
             job,
@@ -531,19 +724,29 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
     timed_out = False
     process = None
     job_object = None
+    containment = "process-group" if os.name != "nt" else "taskkill-fallback"
     try:
         with log:
+            suspended = False
+            if os.name == "nt":
+                job_object = _create_kill_on_close_job()
+                if job_object is not None:
+                    suspended = True
+                    containment = "job-object"
             try:
                 process = subprocess.Popen(
                     command,
                     stdout=log,
                     stderr=subprocess.STDOUT,
                     env=env,
-                    **_popen_kwargs()
+                    **_popen_kwargs(
+                        _CREATE_SUSPENDED if suspended else 0
+                    )
                 )
             except OSError as error:
                 result = _base_result(job)
                 result["status"] = "error"
+                result["containment"] = containment
                 result["error"] = {
                     "type": "BlenderError",
                     "code": "BLENDER_LAUNCH_FAILED",
@@ -552,7 +755,27 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
                 _safe_write_json(result_path, result)
                 return 4
 
-            job_object = _create_job_object(process)
+            if suspended:
+                assigned = _assign_process_to_job(job_object, process)
+                resumed = assigned and _resume_process(process)
+                if not (assigned and resumed):
+                    _abort_suspended(process, job_object)
+                    job_object = None
+                    result = _base_result(job)
+                    result["status"] = "error"
+                    result["containment"] = containment
+                    result["error"] = {
+                        "type": "BlenderError",
+                        "code": "BLENDER_LAUNCH_FAILED",
+                        "message": (
+                            "cannot contain the Blender process in a Job "
+                            "Object (assign=%r resume=%r)"
+                            % (assigned, resumed)
+                        ),
+                    }
+                    _safe_write_json(result_path, result)
+                    return 4
+
             try:
                 process.wait(timeout=job["timeout"])
             except subprocess.TimeoutExpired:
@@ -572,6 +795,7 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
     if timed_out:
         result = loaded or _base_result(job)
         result["status"] = "timeout"
+        result["containment"] = containment
         result["timeout_seconds"] = job["timeout"]
         if process is not None:
             result["blender_pid"] = process.pid
@@ -581,10 +805,13 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
 
     returncode = process.returncode
     if returncode == 0 and loaded is not None and loaded.get("status") == "ok":
+        loaded["containment"] = containment
+        _safe_write_json(result_path, loaded)
         return 0
 
     result = loaded if loaded is not None else _base_result(job)
     result["status"] = "error"
+    result["containment"] = containment
     error = result.get("error")
     if not isinstance(error, dict):
         error = {}

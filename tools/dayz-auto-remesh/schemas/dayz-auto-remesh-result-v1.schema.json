@@ -14,6 +14,9 @@
     },
     "bake_seconds": {"type": "number"},
     "blender_pid": {"minimum": 0, "type": "integer"},
+    "containment": {
+      "enum": ["job-object", "taskkill-fallback", "process-group"]
+    },
     "error": {
       "additionalProperties": false,
       "properties": {

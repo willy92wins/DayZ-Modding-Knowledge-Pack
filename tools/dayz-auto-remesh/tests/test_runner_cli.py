@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -172,6 +173,40 @@ sys.exit(42)
 """
 
 
+FAKE_BLENDER_OK = r"""
+import json
+import os
+import sys
+
+with open(sys.argv[1], "r", encoding="utf-8") as stream:
+    job = json.load(stream)
+out_dir = job["out_dir"]
+result = {
+    "schema_version": "dayz-auto-remesh-result-v1",
+    "status": "ok",
+    "versions": {"tool": "0.1.0", "blender": "5.1.1"},
+    "parameters": {
+        "input": job["input"],
+        "target_faces": job["target_faces"],
+        "backend": job["backend"],
+        "bake_size": job["bake_size"],
+        "timeout": job["timeout"],
+    },
+    "files": {"blender_log": os.path.join(out_dir, "blender.log")},
+    "topo": {
+        "tris": 9996,
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "nonmanifold_verts": 0,
+    },
+    "geo": {"p95_sym_pct_diag": 0.1},
+}
+with open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8") as stream:
+    json.dump(result, stream)
+sys.exit(0)
+"""
+
+
 def _use_fake(tmp_path, monkeypatch, script):
     out_dir = tmp_path / "out"
     out_dir.mkdir()
@@ -185,6 +220,13 @@ def _use_fake(tmp_path, monkeypatch, script):
         lambda blender, driver, job: [sys.executable, str(fake), str(job)],
     )
     return out_dir, source
+
+
+def _link_or_skip(source, destination):
+    try:
+        os.link(str(source), str(destination))
+    except (OSError, NotImplementedError, AttributeError):
+        pytest.skip("this filesystem cannot create hard links")
 
 
 def test_nonzero_exit_overrides_a_stale_ok_result(tmp_path, monkeypatch):
@@ -274,3 +316,88 @@ def test_unwritable_result_still_returns_2(tmp_path):
         timeout=10,
     )
     assert code == 2
+
+
+def test_successful_run_records_containment(tmp_path, monkeypatch):
+    out_dir, source = _use_fake(tmp_path, monkeypatch, FAKE_BLENDER_OK)
+    code = runner.run_job(
+        blender=[sys.executable],
+        input_path=str(source),
+        out_dir=str(out_dir),
+        timeout=30,
+    )
+    assert code == 0
+    result = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
+    assert result["status"] == "ok"
+    if os.name == "nt":
+        assert result["containment"] in ("job-object", "taskkill-fallback")
+    else:
+        assert result["containment"] == "process-group"
+
+
+def test_hard_link_to_job_json_cannot_truncate_the_input(tmp_path):
+    """The reviewer's reproducer: ``out/job.json`` hard-linked to the input."""
+
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    source = tmp_path / "in.glb"
+    source.write_bytes(b"glTF")
+    _link_or_skip(source, out_dir / "job.json")
+    assert os.path.samefile(str(source), str(out_dir / "job.json"))
+
+    code = runner.run_job(
+        [sys.executable, "-c", "pass"],
+        str(source),
+        str(out_dir),
+        timeout=10,
+    )
+
+    assert code == 2
+    assert source.read_bytes() == b"glTF"
+    assert os.path.samefile(str(source), str(out_dir / "job.json"))
+    result = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "INVALID_INPUT"
+
+
+def test_symlink_to_job_json_cannot_truncate_the_input(tmp_path):
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    source = tmp_path / "in.glb"
+    source.write_bytes(b"glTF")
+    try:
+        os.symlink(str(source), str(out_dir / "job.json"))
+    except (OSError, NotImplementedError, AttributeError):
+        pytest.skip("this filesystem cannot create symlinks")
+
+    code = runner.run_job(
+        [sys.executable, "-c", "pass"],
+        str(source),
+        str(out_dir),
+        timeout=10,
+    )
+
+    assert code == 2
+    assert source.read_bytes() == b"glTF"
+
+
+def test_stale_job_json_is_replaced_by_a_new_file(tmp_path, monkeypatch):
+    out_dir, source = _use_fake(tmp_path, monkeypatch, FAKE_BLENDER_OK)
+    stale = out_dir / "job.json"
+    stale.write_bytes(b"stale")
+    before = os.stat(str(stale))
+
+    code = runner.run_job(
+        blender=[sys.executable],
+        input_path=str(source),
+        out_dir=str(out_dir),
+        timeout=30,
+    )
+
+    assert code == 0
+    assert stale.read_bytes() != b"stale"
+    json.loads(stale.read_text(encoding="utf-8"))
+    after = os.stat(str(stale))
+    if before.st_ino and after.st_ino:
+        assert before.st_ino != after.st_ino
+    assert source.read_bytes() == b"glTF"

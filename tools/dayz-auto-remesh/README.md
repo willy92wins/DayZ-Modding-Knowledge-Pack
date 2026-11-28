@@ -178,9 +178,12 @@ Re-run through this tool (dayz-auto-remesh run, AUTO, 5,000 faces, real add-on 3
   returns CANCELLED on the non-manifold AI high-poly even after weld, largest
   piece and normals fixes.
 - The runner never kills unrelated processes. On Windows it contains the child
-  in a kill-on-close Job Object (`taskkill /T` only if the job cannot be
-  created); on POSIX it signals the child's own session with `killpg`, including
-  after the group leader has exited.
+  in a kill-on-close Job Object created before launch and assigned to a
+  `CREATE_SUSPENDED` process before it resumes (`taskkill /T` only if the job
+  cannot be created); on POSIX it signals the child's own session with
+  `killpg`, including after the group leader has exited. containment: Job
+  Object created before launch and assigned to a suspended process on Windows;
+  process group on POSIX.
 
 ## Licensing
 

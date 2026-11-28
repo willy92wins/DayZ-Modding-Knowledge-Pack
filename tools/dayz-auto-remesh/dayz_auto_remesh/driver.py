@@ -91,8 +91,49 @@ def _write_result(path, result):
     os.replace(temporary, path)
 
 
+def _same_file(left, right):
+    """Return whether two existing paths name the same file, hard links included."""
+
+    try:
+        left_stat = os.stat(left)
+        right_stat = os.stat(right)
+    except OSError:
+        return False
+    left_inode = getattr(left_stat, "st_ino", 0)
+    right_inode = getattr(right_stat, "st_ino", 0)
+    if (
+        left_inode
+        and right_inode
+        and left_stat.st_dev == right_stat.st_dev
+        and left_inode == right_inode
+    ):
+        return True
+    try:
+        return os.path.samefile(left, right)
+    except OSError:
+        return False
+
+
+def _existing_bake_images(out_dir):
+    try:
+        names = os.listdir(out_dir)
+    except OSError:
+        return []
+    return [
+        os.path.join(out_dir, name)
+        for name in names
+        if name.startswith("bake_") and name.lower().endswith(".png")
+    ]
+
+
 def _guard_input_output(input_path, out_dir):
-    """Raise ``InputConflictError`` when the input is also an output path."""
+    """Raise ``InputConflictError`` when the input is also an output path.
+
+    Path identity alone misses a hard link such as ``out/result.glb`` ->
+    ``input``: the two names share an inode but not a realpath, and exporting
+    would then truncate the input. Every destination that already exists is
+    therefore also compared by device and inode, bake PNGs included.
+    """
 
     input_real = os.path.realpath(os.path.abspath(input_path))
     out_real = os.path.realpath(os.path.abspath(out_dir))
@@ -113,6 +154,15 @@ def _guard_input_output(input_path, out_dir):
         if os.path.normcase(input_real) == os.path.normcase(target):
             raise InputConflictError(
                 "input %s collides with output %s" % (input_path, name)
+            )
+    for target in (
+        [os.path.join(out_real, name) for name in OUTPUT_FILES]
+        + _existing_bake_images(out_real)
+    ):
+        if _same_file(input_real, target):
+            raise InputConflictError(
+                "input %s is the same file as output %s"
+                % (input_path, os.path.basename(target))
             )
 
 
@@ -385,6 +435,10 @@ def _run(job, result):
     )
 
     output_glb = os.path.join(out_dir, "result.glb")
+    try:
+        os.unlink(output_glb)
+    except FileNotFoundError:
+        pass
     _export_glb(product, output_glb)
     result.setdefault("files", {})["result_glb"] = output_glb
     result["export"] = {
