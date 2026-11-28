@@ -1,0 +1,198 @@
+{
+  "$id": "https://example.invalid/dayz-auto-remesh/dayz-auto-remesh-result-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bake_image_errors": {
+      "items": {"type": "string"},
+      "type": "array"
+    },
+    "bake_note": {"type": ["string", "null"]},
+    "bake_return": {
+      "items": {"type": "string"},
+      "type": "array"
+    },
+    "bake_seconds": {"type": "number"},
+    "error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {"type": "string"},
+        "message": {"type": "string"},
+        "traceback": {"type": ["string", "null"]},
+        "type": {"type": "string"}
+      },
+      "required": ["code", "message", "type"],
+      "type": "object"
+    },
+    "files": {
+      "additionalProperties": false,
+      "properties": {
+        "bake_images": {
+          "items": {"type": "string"},
+          "type": "array"
+        },
+        "blender_log": {"type": ["string", "null"]},
+        "result_glb": {"type": ["string", "null"]}
+      },
+      "required": ["blender_log"],
+      "type": "object"
+    },
+    "geo": {"$ref": "#/$defs/geo"},
+    "op_return": {
+      "items": {"type": "string"},
+      "type": "array"
+    },
+    "op_seconds": {"type": "number"},
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {"type": ["string", "null"]},
+        "bake_size": {"type": ["integer", "null"]},
+        "input": {"type": ["string", "null"]},
+        "settings": {"$ref": "#/$defs/settings"},
+        "target_faces": {"type": ["integer", "null"]},
+        "timeout": {"type": ["number", "null"]}
+      },
+      "required": ["input", "target_faces", "backend", "bake_size"],
+      "type": "object"
+    },
+    "schema_version": {"const": "dayz-auto-remesh-result-v1"},
+    "source": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "items": {"type": "number"},
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        },
+        "has_uv": {"type": "boolean"},
+        "tris": {"minimum": 0, "type": "integer"}
+      },
+      "required": ["tris", "has_uv"],
+      "type": "object"
+    },
+    "status": {"enum": ["ok", "error", "timeout"]},
+    "timeout_seconds": {"type": "number"},
+    "topo": {"$ref": "#/$defs/topo"},
+    "uv": {"$ref": "#/$defs/uv"},
+    "versions": {
+      "additionalProperties": false,
+      "properties": {
+        "addon": {"type": ["string", "null"]},
+        "addon_expected": {"type": ["string", "null"]},
+        "addon_version_unverified": {"type": "boolean"},
+        "blender": {"type": ["string", "null"]},
+        "tool": {"type": ["string", "null"]}
+      },
+      "required": ["tool"],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "versions",
+    "parameters",
+    "files"
+  ],
+  "type": "object",
+  "$defs": {
+    "distanceSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {"type": "number"},
+        "mean": {"type": "number"},
+        "p95": {"type": "number"}
+      },
+      "required": ["mean", "p95", "max"],
+      "type": "object"
+    },
+    "geo": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox_diag": {"type": "number"},
+        "hausdorff": {"type": "number"},
+        "hausdorff_pct_diag": {"type": "number"},
+        "hp_to_res": {"$ref": "#/$defs/distanceSummary"},
+        "hp_to_res_pct_diag": {"$ref": "#/$defs/distanceSummary"},
+        "mean_sym": {"type": "number"},
+        "mean_sym_pct_diag": {"type": "number"},
+        "p95_sym_pct_diag": {"type": "number"},
+        "res_to_hp": {"$ref": "#/$defs/distanceSummary"},
+        "res_to_hp_pct_diag": {"$ref": "#/$defs/distanceSummary"}
+      },
+      "required": [
+        "bbox_diag",
+        "res_to_hp",
+        "hp_to_res",
+        "hausdorff",
+        "hausdorff_pct_diag",
+        "mean_sym",
+        "mean_sym_pct_diag",
+        "p95_sym_pct_diag"
+      ],
+      "type": "object"
+    },
+    "settings": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {"type": "string"},
+        "mode": {"type": "string"},
+        "replace": {"type": "boolean"},
+        "target_faces": {"type": "integer"}
+      },
+      "required": ["backend", "mode", "target_faces", "replace"],
+      "type": "object"
+    },
+    "topo": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary_edges": {"minimum": 0, "type": "integer"},
+        "components": {"minimum": 0, "type": "integer"},
+        "faces": {"minimum": 0, "type": "integer"},
+        "loose_edges": {"minimum": 0, "type": "integer"},
+        "multi_edges": {"minimum": 0, "type": "integer"},
+        "ngons": {"minimum": 0, "type": "integer"},
+        "nonmanifold_edges": {"minimum": 0, "type": "integer"},
+        "nonmanifold_verts": {"minimum": 0, "type": "integer"},
+        "quad_pct": {"maximum": 100, "minimum": 0, "type": "number"},
+        "quads": {"minimum": 0, "type": "integer"},
+        "tri_faces": {"minimum": 0, "type": "integer"},
+        "tris": {"minimum": 0, "type": "integer"},
+        "verts": {"minimum": 0, "type": "integer"}
+      },
+      "required": [
+        "verts",
+        "faces",
+        "tris",
+        "quads",
+        "quad_pct",
+        "nonmanifold_edges",
+        "nonmanifold_verts",
+        "components"
+      ],
+      "type": "object"
+    },
+    "uv": {
+      "additionalProperties": false,
+      "properties": {
+        "flipped_uv_tris": {"minimum": 0, "type": "integer"},
+        "has_uv": {"type": "boolean"},
+        "islands": {"minimum": 0, "type": "integer"},
+        "overlap_pct_of_covered": {"type": "number"},
+        "uv_bounds": {
+          "items": {"type": "number"},
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
+        "uv_coverage_pct": {"type": "number"},
+        "uv_in_0_1": {"type": "boolean"},
+        "uv_layers": {"minimum": 0, "type": "integer"}
+      },
+      "required": ["has_uv"],
+      "type": "object"
+    }
+  }
+}
