@@ -26,11 +26,9 @@ No claims are registered in `sources/claims.json` for this note.
   - The Windows release asset is `DZWorldEditor.exe`, **29.7 MB**, with
     **3 downloads**.
 
-An earlier oral briefing described the repository as having 0 stars and no
-visible source. That briefing is superseded by the measured facts above and is
-not repeated here. The measurement does not make the tool verified: a public
-repository and a download counter say nothing about whether the binary is safe
-or whether the features work.
+The measurement above does not make the tool verified: a public repository and
+a download counter say nothing about whether the binary is safe or whether its
+features work.
 
 ## 2. Before using it: sandbox and scan
 
@@ -52,41 +50,47 @@ cost of being wrong.
 
 ## 3. Generators added in v0.5.0
 
-The release groups its new built-in landscape and line generators as follows:
+v0.5.0 widens the built-in generator set in six directions:
 
-- **Orchard, vineyard, and tree alley.** Fills polygons with regular rows of
-  fruit trees or vines, with jitter, missing slots and a ground surface. The
-  linear **Tree alley** generator supports **Both**, **Left** or **Right** side
-  placement and an optional stagger.
-- **Wetland and marsh.** Uses terrain wetness and hollows to paint mud or peat
-  and to scatter reeds, willows and fallen logs.
-- **Roadblock and checkpoint.** Snaps and aligns to roads, lines or map points
-  in **Military**, **Civilian** or **Mixed** styles, placing barriers, wrecks,
-  sandbags, hedgehogs, barbed wire and an optional guard shed.
-- **Grid areas — cemetery, parking lot, container yard.** Fills polygons with
-  rows, aisles and optional aisle props, with position and rotation jitter,
-  180° flips, a missing share and noise-clustered gaps so layouts look natural.
-- **Trenches.** Carves a zigzag trench modifier along a line, paints dirt or
-  soil on the mask, and places parapet sandbags, timbers or crates, and barbed
-  wire in front.
-- **Tourist trail.** Follows a polyline or road using road-style smooth Bezier
-  curves and a side offset, paints a ragged footpath on the mask, clears trees
-  and bushes from the corridor (restorable on re-run or delete), and places
-  coloured trail marker poles, a start map board and resting benches.
+- **Fruit rows and tree lines.** An area generator fills a polygon with evenly
+  spaced fruit trees or vines; random displacement, empty positions and a
+  ground surface are optional. A companion line tool, **Tree alley**, lays
+  vegetation along a line on one side only (**Left** or **Right**) or on both,
+  with an optional offset between neighbours.
+- **Wet ground.** The **Wetland and marsh** generator reads terrain wetness and
+  depressions, then paints mud or peat and scatters reeds, willows and dead
+  logs.
+- **Road furniture and checkpoints.** **Roadblock and checkpoint** attaches
+  itself to a road, a line or a point on the map and offers **Military**,
+  **Civilian** and **Mixed** looks. Its pieces include barriers, wrecks,
+  sandbags, hedgehogs and barbed wire, plus an optional guard shed.
+- **Rectangular layouts.** **Cemetery**, **Parking lot** and **Container yard**
+  share a row-and-aisle scheme. Each fills a polygon, can add props between the
+  rows, randomizes position and rotation, allows 180-degree turns and skipped
+  slots, and groups gaps with noise so the result does not look mechanical.
+- **Fieldworks.** **Trenches** follows a line, cuts a zigzag trench modifier into
+  the terrain, paints the mask with dirt or soil, and adds sandbag parapets,
+  timber or crates and a barbed-wire belt on the forward side.
+- **Walking routes.** **Tourist trail** traces a polyline or road with Bezier
+  smoothing and a lateral offset. It marks a rough footpath on the mask, removes
+  trees and bushes inside the corridor (the removal can be restored by re-running
+  or deleting the generator), and adds coloured marker poles, a start board and
+  benches.
 
 ## 4. Presets, prefabs and content-browser additions
 
-**Built-in object presets** (`Built-in > Presets`): ready-to-use wall and fence
-sets for Chernarus, Livonia and Sakhal (with low weights on damaged or holed
-pieces), plus rocks and boulders, civilian and military wrecks, debris and
-pallets, hay bales, street lamps, signs, poles, and shoreline bushes.
+**Object presets** under `Built-in > Presets` provide assembled wall and fence
+kits for the three shipped terrains — Chernarus, Livonia and Sakhal — with
+damaged and holed variants given low selection weights. The same menu offers
+rocks and boulders, civilian and military vehicle wrecks, debris and pallets,
+hay bales, street lights, signs, utility poles and coastal bushes.
 
-**Built-in prefabs** (`Built-in > Prefabs`): *Bus stop*, *Forest camp*,
-*Hunting post*, *Road checkpoint*, *Military outpost*, and *Transformer
-station*.
+**Prefabs** under `Built-in > Prefabs` are small ready-made scenes: *Bus stop*,
+*Forest camp*, *Hunting post*, *Road checkpoint*, *Military outpost* and
+*Transformer station*.
 
-**Surface-painting biome presets**: five ready-made biome rule sets that match
-the project's layers and offer to add missing vanilla layers:
+**Biome rule sets for surface painting.** Five presets map a project's existing
+layers to a biome and offer to create any vanilla layer that is missing:
 
 - *Chernarus / Central Europe*
 - *Livonia / Summer*
@@ -94,36 +98,36 @@ the project's layers and offer to add missing vanilla layers:
 - *Desert / Steppe*
 - *Alpine*
 
-**New forest presets**: *Orchard*, *Summer orchard*, *Windthrow / Clear-cut*,
-*Tundra / Mountain pine*, *Winter tundra*, and *Dead / Burned forest*.
+Six **forest presets** are also new. Cultivated and damaged woodland is covered
+by *Orchard*, *Summer orchard* and *Windthrow / Clear-cut*; the colder and burnt
+cases are *Tundra / Mountain pine*, *Winter tundra* and *Dead / Burned forest*.
 
 ## 5. Terrain stamps, terrain shapes and experimental resolution
 
-**Six new terrain stamps**: *Plateau / Mesa*, *Bomb crater field*, *Trench*,
-*Cliff*, *Levee / Dyke*, and *Pond basin*.
+**Terrain stamps** gain six entries: *Pond basin*, *Levee / Dyke*, *Cliff*,
+*Trench*, *Bomb crater field* and *Plateau / Mesa*.
 
-**Four new terrain shapes** in the **Terrain** generator: *Volcanic island*
-(caldera), *Fjords*, *Sand desert* (erg), and *Karst* (sinkholes).
+The **Terrain** generator gains four **terrain shapes**: *Fjords*, *Karst*
+(sinkholes), *Volcanic island* (a caldera) and *Sand desert* (an erg).
 
-**Terrain resolution (experimental)** sits at the bottom of the **Sculpt** tab
-and appears only when **Edit > Settings > General > Show experimental
-features** is enabled. It resamples the heightmap grid to **512**, **1024**,
-**2048** or **4096** using bicubic or linear interpolation, while keeping the
-exact map size in metres, remapping terrain holes and re-applying all terrain
-modifiers.
+**Experimental heightmap resizing** lives at the bottom of the **Sculpt** tab
+and stays hidden until **Edit > Settings > General > Show experimental
+features** is switched on. It can resample the heightmap to **512**, **1024**,
+**2048** or **4096** cells, with bicubic or linear interpolation, without
+changing the map's size in metres. Terrain holes are remapped and terrain
+modifiers are applied again.
 
-The same release note carries a warning: **resizing the terrain grid clears the
-undo history**. Make a backup of the project before changing the resolution.
+The release note carries one warning about this operation: **it discards the
+undo history**. Copy the project before trying a new resolution.
 
 ## 6. Project compatibility
 
-- Projects from **0.4.4 and earlier** open in **0.5.0**.
-- Projects saved in **0.5.0** also open in **0.4.4**, because the new
-  generators and new terrain shapes are stored in `extra_generators`, so older
-  versions skip them cleanly instead of failing to load.
-
-That is the release note's claim about file compatibility; this Pack did not
-open a project in either version to confirm it.
+According to the release note, project files are compatible in both directions.
+A project last saved by **0.4.4** or an older build opens in **0.5.0**. A
+project saved by **0.5.0** also opens in **0.4.4**, because generators and
+terrain shapes introduced in 0.5.0 are kept in the `extra_generators` field,
+which the older build ignores instead of refusing the file. This Pack did not
+open a project in either build to confirm the round trip.
 
 ## 7. Pending: Terrain Builder and Workbench export
 
