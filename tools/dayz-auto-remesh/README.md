@@ -38,7 +38,8 @@ not a substitute for the manifold + UV + bake gates.
 - Blender **4.2 or newer**, invoked headless (`-b`).
 - **Smart Remesh 3.0.7** installed as a Blender extension into a disposable
   user profile. Install it separately and point `--profile-dir` at that
-  profile; the tool sets `BLENDER_USER_RESOURCES` only in the child process.
+  profile; the tool sets `BLENDER_USER_RESOURCES` and drops inherited
+  `BLENDER_USER_*` overrides, only in the child process.
 - The add-on ships its own **Instant Meshes** binary. Nothing else is
   redistributed here.
 - Python 3.9+ for the runner. The in-Blender driver uses Blender's bundled
@@ -107,11 +108,25 @@ A timeout always leaves `result.json` with `"status": "timeout"`.
    `mesh.quadremesh_bake_from_original('EXEC_DEFAULT')`. If the original has
    no material, a neutral placeholder is assigned and noted in
    `result.json` as `bake_note`.
-5. Saves baked images, exports `result.glb`, and measures topology, connected
-   pieces, symmetric distance and UV islands.
+5. Measures topology, connected pieces, symmetric distance and UV islands on the
+   Blender mesh, then saves baked images and exports `result.glb`.
 6. Writes `result.json` (schema `dayz-auto-remesh-result-v1`) with versions,
    parameters, operator seconds, `topo`, `geo`, `uv` and files. Any exception
-   becomes `"status": "error"` with a traceback and exit 4.
+   becomes `"status": "error"` with a traceback and exit 4. The result document
+   is written atomically (temp file in the same directory, then `os.replace`).
+
+### Result semantics
+
+`topo`, `geo` and `uv` are measured on the Blender mesh **before** export. The
+glTF exporter splits vertices per UV/normal seam, so the exported `result.glb`
+can carry more vertices (and more connected components by index) than those
+measurements; `export.note` repeats this caveat inside `result.json`:
+
+> glTF export splits vertices per UV/normal seam; weld by position before
+> reconnecting; topology metrics above were measured on the Blender mesh before
+> export
+
+A timeout result also records `blender_pid`, the process the runner launched.
 
 The manifest is at
 `schemas/dayz-auto-remesh-result-v1.schema.json`.
@@ -130,7 +145,7 @@ guarantee for other assets.
 | hy3d_retopo baseline | 15,472 | 8,275 | 87.0\* | 0/0 | 1 | 0.136 | 0.935 | 3.75 | 64 islands, 1.02 % overlap | - |
 | SR organic AUTO 5k | 9,996 | 4,998 | 100 | 0/0 | 1 | **0.068** | **0.33** | 2.85 | none (input had none) | 6 s |
 | SR organic AUTO 2k | 4,096 | 2,048 | 100 | 0/2 | 1 | 0.155 | 0.88 | 3.74 | none | 12 min (Instant Meshes hang, killed) |
-| SR AUTO 5k + bake 1024 CPU | 9,996 | 4,998 | 100 | 0/0 | 1 | 0.068 | 0.33 | 2.85 | 268 islands, 0.0 % overlap, 47.6 % coverage, in 0-1 | 9.5 s + bake 9.8 s |
+| SR AUTO 5k + bake 1024 CPU | 9,996 | 4,998 | 100 | 0/0 | 1 | 0.068 | 0.33 | 2.85 | 268 islands, 0 % raster overlap at 1024 px (approximate: a triangulated square counts about 0.1 % on its shared diagonal), 47.6 % coverage, in 0-1 | 9.5 s + bake 9.8 s |
 
 \* The baseline and Quadriflow control are glTF triangle soups; their quad
 percentage was reconstructed by weld + join to quads, so it is not directly
@@ -138,7 +153,10 @@ comparable to the add-on's native quad output.
 
 Reading the table: AUTO 5k is the useful default for this asset; AUTO 2k both
 lost accuracy and exposed the Instant Meshes hang described below. The bake
-produces a packed, non-overlapping UV set in 0-1 at 47.6 % coverage.
+produces a packed UV set in 0-1 at 47.6 % coverage with no raster overlap at
+1024 px (approximate: the shared diagonal of a triangulated square counts about
+0.1 % overlap; this is a raster measurement, not a proof of geometric
+non-overlap).
 Re-run through this tool (dayz-auto-remesh run, AUTO, 5,000 faces, real add-on 3.0.7, Blender 5.1.1): 9,996 tris, p95 0.332 %, 1 piece, manifold, gate PASS, 6.5 s operator time; with --bake-size 1024 the bake took 7.3 s.
 
 ## Known failure modes and what not to use
@@ -159,16 +177,18 @@ Re-run through this tool (dayz-auto-remesh run, AUTO, 5,000 faces, real add-on 3
 - **Native Quadriflow is not a fallback for this input.** `quadriflow_remesh`
   returns CANCELLED on the non-manifold AI high-poly even after weld, largest
   piece and normals fixes.
-- The runner never kills unrelated Blender processes; it targets only the PID
-  it launched (`taskkill /T` on Windows, `killpg` on POSIX).
+- The runner never kills unrelated processes. On Windows it contains the child
+  in a kill-on-close Job Object (`taskkill /T` only if the job cannot be
+  created); on POSIX it signals the child's own session with `killpg`, including
+  after the group leader has exited.
 
 ## Licensing
 
 This tool is original code released under the repository's **MIT** license. It
 contains no code from the add-on.
 
-- **Smart Remesh 3.0.7** is GPL-3.0 and is an external dependency. It is not
-  redistributed, vendored or copied here; install it yourself.
+- **Smart Remesh 3.0.7** is `GPL-3.0-or-later` and is an external dependency. It
+  is not redistributed, vendored or copied here; install it yourself.
 - **Instant Meshes** is BSD-3-Clause and is distributed with the add-on, not
   with this repository. It is not redistributed here.
 

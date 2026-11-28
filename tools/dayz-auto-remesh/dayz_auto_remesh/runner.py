@@ -5,6 +5,12 @@ background mode so it executes ``driver.py`` inside the add-on's host, enforces
 a hard timeout on its own process tree, and always leaves a ``result.json``
 and a ``blender.log`` in the output directory.
 
+On Windows the child is contained in a Job Object with
+``JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`` so a descendant cannot outlive the
+parent, even if the parent exited before the timeout fired. On POSIX the child
+starts a new session and the whole process group is signalled, including after
+the group leader has already exited.
+
 Exit codes
 ----------
 0  OK
@@ -30,6 +36,20 @@ EXPECTED_ADDON_VERSION = "3.0.7"
 BACKENDS = ("AUTO", "STABLE", "CLOTH")
 BAKE_SIZES = (0, 512, 1024, 2048, 4096)
 ADDON_ERROR_CODES = ("ADDON_MISSING", "ADDON_VERSION_MISMATCH")
+
+PROFILE_ENV_VARS = (
+    "BLENDER_USER_RESOURCES",
+    "BLENDER_USER_EXTENSIONS",
+    "BLENDER_USER_CONFIG",
+    "BLENDER_USER_SCRIPTS",
+    "BLENDER_USER_DATAFILES",
+)
+OUTPUT_FILES = ("result.glb", "result.json", "job.json", "blender.log")
+
+_JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+_JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
+_PROCESS_TERMINATE = 0x0001
+_PROCESS_SET_QUOTA = 0x0100
 
 
 def driver_path():
@@ -75,12 +95,17 @@ def build_env(profile_dir=None, base=None):
     """Return a child-only environment mapping.
 
     ``BLENDER_USER_RESOURCES`` is set only when a disposable profile directory
-    is requested. The caller's environment (``base`` or ``os.environ``) is
-    copied and never mutated.
+    is requested. Every other ``BLENDER_USER_*`` override is dropped from the
+    child copy in that case, because Blender 5.1 prefers
+    ``BLENDER_USER_EXTENSIONS`` (and friends) over the resources directory. The
+    caller's environment (``base`` or ``os.environ``) is copied and never
+    mutated.
     """
 
     env = dict(base if base is not None else os.environ)
     if profile_dir:
+        for name in PROFILE_ENV_VARS:
+            env.pop(name, None)
         env["BLENDER_USER_RESOURCES"] = str(profile_dir)
     return env
 
@@ -146,6 +171,16 @@ def _write_json(path, value):
         stream.write("\n")
 
 
+def _safe_write_json(path, value):
+    """Write ``value`` but never raise; return whether it was written."""
+
+    try:
+        _write_json(path, value)
+        return True
+    except OSError:
+        return False
+
+
 def _load_json(path):
     try:
         with open(path, "r", encoding="utf-8") as stream:
@@ -155,32 +190,204 @@ def _load_json(path):
     return value if isinstance(value, dict) else None
 
 
-def _kill_tree(process):
-    """Kill only ``process`` and the descendants it created."""
+def _job_limit_information(ctypes):
+    """Define the ``JOBOBJECT_EXTENDED_LIMIT_INFORMATION`` layout."""
 
-    if process.poll() is not None:
+    class LargeInteger(ctypes.Structure):
+        _fields_ = [("QuadPart", ctypes.c_longlong)]
+
+    class IoCounters(ctypes.Structure):
+        _fields_ = [
+            ("ReadOperationCount", ctypes.c_ulonglong),
+            ("WriteOperationCount", ctypes.c_ulonglong),
+            ("OtherOperationCount", ctypes.c_ulonglong),
+            ("ReadTransferCount", ctypes.c_ulonglong),
+            ("WriteTransferCount", ctypes.c_ulonglong),
+            ("OtherTransferCount", ctypes.c_ulonglong),
+        ]
+
+    class BasicLimitInformation(ctypes.Structure):
+        _fields_ = [
+            ("PerProcessUserTimeLimit", LargeInteger),
+            ("PerJobUserTimeLimit", LargeInteger),
+            ("LimitFlags", ctypes.c_uint32),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", ctypes.c_uint32),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", ctypes.c_uint32),
+            ("SchedulingClass", ctypes.c_uint32),
+        ]
+
+    class ExtendedLimitInformation(ctypes.Structure):
+        _fields_ = [
+            ("BasicLimitInformation", BasicLimitInformation),
+            ("IoInfo", IoCounters),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        ]
+
+    return ExtendedLimitInformation
+
+
+def _create_job_object(process):
+    """Assign ``process`` to a kill-on-close Job Object; return it or ``None``."""
+
+    if os.name != "nt" or process is None:
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+    except Exception:
+        return None
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+        kernel32.CreateJobObjectW.argtypes = [
+            ctypes.c_void_p,
+            wintypes.LPCWSTR,
+        ]
+        kernel32.SetInformationJobObject.restype = wintypes.BOOL
+        kernel32.SetInformationJobObject.argtypes = [
+            wintypes.HANDLE,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+        ]
+        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.AssignProcessToJobObject.argtypes = [
+            wintypes.HANDLE,
+            wintypes.HANDLE,
+        ]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.OpenProcess.argtypes = [
+            wintypes.DWORD,
+            wintypes.BOOL,
+            wintypes.DWORD,
+        ]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.TerminateJobObject.restype = wintypes.BOOL
+        kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+
+        job = kernel32.CreateJobObjectW(None, None)
+        if not job:
+            return None
+        information_type = _job_limit_information(ctypes)
+        information = information_type()
+        information.BasicLimitInformation.LimitFlags = (
+            _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        )
+        configured = kernel32.SetInformationJobObject(
+            job,
+            _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+            ctypes.byref(information),
+            ctypes.sizeof(information),
+        )
+        if not configured:
+            kernel32.CloseHandle(job)
+            return None
+        process_handle = kernel32.OpenProcess(
+            _PROCESS_TERMINATE | _PROCESS_SET_QUOTA, False, int(process.pid)
+        )
+        if not process_handle:
+            kernel32.CloseHandle(job)
+            return None
+        try:
+            assigned = kernel32.AssignProcessToJobObject(job, process_handle)
+        finally:
+            kernel32.CloseHandle(process_handle)
+        if not assigned:
+            kernel32.CloseHandle(job)
+            return None
+        return (kernel32, job)
+    except Exception:
+        return None
+
+
+def _terminate_job_object(job_object):
+    if not job_object:
         return
-    if os.name == "nt":
+    kernel32, handle = job_object
+    try:
+        kernel32.TerminateJobObject(handle, 1)
+    except Exception:
+        pass
+
+
+def _close_job_object(job_object):
+    """Closing a kill-on-close job reaps any surviving descendant."""
+
+    if not job_object:
+        return
+    kernel32, handle = job_object
+    try:
+        kernel32.CloseHandle(handle)
+    except Exception:
+        pass
+
+
+def _kill_windows_fallback(process):
+    """Fallback tree kill used only when the Job Object could not be built."""
+
+    if process is None:
+        return
+    succeeded = False
+    try:
+        completed = subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            check=False,
+        )
+        succeeded = completed.returncode == 0
+    except OSError:
+        succeeded = False
+    if not succeeded:
         try:
-            subprocess.run(
-                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                capture_output=True,
-                check=False,
-            )
+            if process.poll() is None:
+                process.kill()
         except OSError:
             pass
-        try:
-            process.kill()
-        except OSError:
-            pass
+
+
+def _kill_process_group(process):
+    """Signal the child's own session/group, even if the leader already exited."""
+
+    if process is None:
         return
     try:
-        os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-    except (OSError, ProcessLookupError):
+        group = os.getpgid(process.pid)
+    except OSError:
+        # The leader is gone; its pid still names the group survivors join.
+        group = process.pid
+    try:
+        os.killpg(group, signal.SIGKILL)
+    except OSError:
         try:
-            process.kill()
+            if process.poll() is None:
+                process.kill()
         except OSError:
             pass
+
+
+def _kill_tree(process, job_object=None):
+    """Kill only ``process`` and the descendants it created."""
+
+    if os.name == "nt":
+        if job_object is not None:
+            _terminate_job_object(job_object)
+        else:
+            _kill_windows_fallback(process)
+        return
+    _kill_process_group(process)
+
+
+def _contain_tree(process, job_object):
+    """Best-effort containment on every exit path, including KeyboardInterrupt."""
+
+    _kill_tree(process, job_object)
 
 
 def _popen_kwargs():
@@ -210,8 +417,37 @@ def _fail(job, result_path, message, code="INVALID_INPUT", exit_code=2):
         "code": code,
         "message": message,
     }
-    _write_json(result_path, result)
+    _safe_write_json(result_path, result)
     return exit_code
+
+
+def _same_path(left, right):
+    try:
+        return os.path.normcase(os.path.realpath(left)) == os.path.normcase(
+            os.path.realpath(right)
+        )
+    except OSError:
+        return False
+
+
+def _input_output_conflict(input_path, out_dir):
+    """Return a message when the input path is also an output, else ``None``."""
+
+    input_real = os.path.realpath(os.path.abspath(input_path))
+    out_real = os.path.realpath(os.path.abspath(out_dir))
+    try:
+        common = os.path.commonpath([
+            os.path.normcase(input_real),
+            os.path.normcase(out_real),
+        ])
+    except ValueError:
+        common = None
+    if common and common == os.path.normcase(out_real):
+        return "input file lives inside the output directory"
+    for name in OUTPUT_FILES:
+        if _same_path(input_real, os.path.join(out_real, name)):
+            return "input file collides with output %s" % (name,)
+    return None
 
 
 def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
@@ -229,6 +465,14 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
         input_path, out_dir, target_faces, backend, bake_size, timeout
     )
     result_path = os.path.join(out_dir, "result.json")
+
+    conflict = _input_output_conflict(job["input"], out_dir)
+    if conflict is not None:
+        if _same_path(job["input"], result_path):
+            # Writing the error result would itself overwrite the input.
+            return 2
+        return _fail(job, result_path, conflict)
+
     try:
         os.remove(result_path)
     except OSError:
@@ -257,40 +501,71 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
     if not os.path.isfile(real_driver):
         return _fail(job, result_path, "driver.py does not exist")
 
-    job_path = write_job(os.path.join(out_dir, "job.json"), job)
-    command = build_command(blender_parts, real_driver, job_path)
-    env = build_env(profile_dir, base_env)
     log_path = os.path.join(out_dir, "blender.log")
+    try:
+        job_path = write_job(os.path.join(out_dir, "job.json"), job)
+        command = build_command(blender_parts, real_driver, job_path)
+        env = build_env(profile_dir, base_env)
+    except OSError as error:
+        return _fail(
+            job,
+            result_path,
+            "cannot prepare the job: %s" % (error,),
+            code="IO_ERROR",
+        )
+    except (TypeError, ValueError) as error:
+        return _fail(
+            job, result_path, "invalid job parameters: %s" % (error,)
+        )
+
+    try:
+        log = open(log_path, "wb")
+    except OSError as error:
+        return _fail(
+            job,
+            result_path,
+            "cannot open the Blender log: %s" % (error,),
+            code="IO_ERROR",
+        )
 
     timed_out = False
-    with open(log_path, "wb") as log:
-        try:
-            process = subprocess.Popen(
-                command,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                env=env,
-                **_popen_kwargs()
-            )
-        except OSError as error:
-            result = _base_result(job)
-            result["status"] = "error"
-            result["error"] = {
-                "type": "BlenderError",
-                "code": "BLENDER_LAUNCH_FAILED",
-                "message": str(error),
-            }
-            _write_json(result_path, result)
-            return 4
-        try:
-            process.wait(timeout=job["timeout"])
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            _kill_tree(process)
+    process = None
+    job_object = None
+    try:
+        with log:
             try:
-                process.wait(timeout=30)
+                process = subprocess.Popen(
+                    command,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    env=env,
+                    **_popen_kwargs()
+                )
+            except OSError as error:
+                result = _base_result(job)
+                result["status"] = "error"
+                result["error"] = {
+                    "type": "BlenderError",
+                    "code": "BLENDER_LAUNCH_FAILED",
+                    "message": str(error),
+                }
+                _safe_write_json(result_path, result)
+                return 4
+
+            job_object = _create_job_object(process)
+            try:
+                process.wait(timeout=job["timeout"])
             except subprocess.TimeoutExpired:
-                pass
+                timed_out = True
+                _kill_tree(process, job_object)
+                try:
+                    process.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    pass
+            finally:
+                _contain_tree(process, job_object)
+    finally:
+        _close_job_object(job_object)
 
     loaded = _load_json(result_path)
 
@@ -298,26 +573,36 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
         result = loaded or _base_result(job)
         result["status"] = "timeout"
         result["timeout_seconds"] = job["timeout"]
+        if process is not None:
+            result["blender_pid"] = process.pid
         result.setdefault("files", {})["blender_log"] = log_path
-        _write_json(result_path, result)
+        _safe_write_json(result_path, result)
         return 3
 
     returncode = process.returncode
     if returncode == 0 and loaded is not None and loaded.get("status") == "ok":
         return 0
 
-    if loaded is None:
-        result = _base_result(job)
-        result["status"] = "error"
-        result["error"] = {
-            "type": "BlenderError",
-            "code": "DRIVER_FAILED",
-            "message": "Blender exited with code %s and wrote no result"
+    result = loaded if loaded is not None else _base_result(job)
+    result["status"] = "error"
+    error = result.get("error")
+    if not isinstance(error, dict):
+        error = {}
+        result["error"] = error
+    error.setdefault("type", "DriverError")
+    error.setdefault("code", "DRIVER_FAILED")
+    if returncode != 0:
+        error.setdefault(
+            "message",
+            "Blender exited with code %s without a successful result"
             % (returncode,),
-        }
+        )
     else:
-        result = loaded
-        result.setdefault("status", "error")
+        error.setdefault(
+            "message",
+            "Blender exited with code 0 without a successful result",
+        )
+    error["exit_code"] = returncode
     result.setdefault("files", {})["blender_log"] = log_path
-    _write_json(result_path, result)
+    _safe_write_json(result_path, result)
     return _exit_for_result(result, returncode)

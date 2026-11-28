@@ -78,6 +78,61 @@ def test_non_ok_status_always_fails():
     assert report["verdict"] == "FAIL"
 
 
+def test_null_status_fails():
+    report = evaluate(_result(status=None), max_tris=12000)
+    assert report["verdict"] == "FAIL"
+    checks = {check["name"]: check for check in report["checks"]}
+    assert checks["status"]["ok"] is False
+
+
+def test_negative_counts_fail_as_invalid_field():
+    report = evaluate(_result(tris=-1), max_tris=12000)
+    assert report["verdict"] == "FAIL"
+    names = {check["name"] for check in report["checks"]}
+    assert "invalid_field:tris" in names
+
+
+def test_negative_counts_without_a_limit_are_still_invalid():
+    report = evaluate(_result(tris=-1))
+    assert report["verdict"] == "FAIL"
+    names = {check["name"] for check in report["checks"]}
+    assert "invalid_field:tris" in names
+
+
+def test_missing_p95_fails_as_invalid_field():
+    result = _result()
+    del result["geo"]["p95_sym_pct_diag"]
+    report = evaluate(result, max_tris=12000)
+    assert report["verdict"] == "FAIL"
+    names = {check["name"] for check in report["checks"]}
+    assert "invalid_field:p95_sym_pct_diag" in names
+
+
+def test_bool_counts_are_rejected():
+    report = evaluate(_result(tris=True), max_tris=12000)
+    assert report["verdict"] == "FAIL"
+    names = {check["name"] for check in report["checks"]}
+    assert "invalid_field:tris" in names
+
+
+def test_unit_less_p95_alias_is_rejected():
+    result = _result()
+    result["geo"] = {"p95": 0.1}
+    report = evaluate(result, max_tris=12000)
+    assert report["verdict"] == "FAIL"
+    names = {check["name"] for check in report["checks"]}
+    assert "invalid_field:p95_sym_pct_diag" in names
+
+
+def test_wrong_schema_version_fails():
+    result = _result()
+    result["schema_version"] = "dayz-auto-remesh-result-v0"
+    report = evaluate(result, max_tris=12000)
+    assert report["verdict"] == "FAIL"
+    names = {check["name"] for check in report["checks"]}
+    assert "schema_version" in names
+
+
 def test_cli_exit_codes_and_json(tmp_path, capsys):
     passing = _write(tmp_path, _result())
     assert main(["gate", "--result", str(passing), "--max-tris", "12000"]) == 0
@@ -91,6 +146,28 @@ def test_cli_exit_codes_and_json(tmp_path, capsys):
     assert main(["gate", "--result", str(failing), "--max-tris", "12000"]) == 1
     payload = json.loads(capsys.readouterr().out)
     assert payload["verdict"] == "FAIL"
+
+
+def test_cli_invalid_field_exits_1(tmp_path, capsys):
+    bad = _write(tmp_path, _result(tris=-5))
+    assert main(["gate", "--result", str(bad), "--max-tris", "12000"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["verdict"] == "FAIL"
+
+
+def test_cli_null_status_exits_1(tmp_path, capsys):
+    bad = _write(tmp_path, _result(status=None))
+    assert main(["gate", "--result", str(bad)]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["verdict"] == "FAIL"
+
+
+def test_cli_wrong_schema_exits_2(tmp_path, capsys):
+    wrong = _result()
+    wrong["schema_version"] = "something-else"
+    path = _write(tmp_path, wrong)
+    assert main(["gate", "--result", str(path)]) == 2
+    assert json.loads(capsys.readouterr().out)["verdict"] == "INVALID"
 
 
 def test_broken_result_document_exits_2(tmp_path, capsys):

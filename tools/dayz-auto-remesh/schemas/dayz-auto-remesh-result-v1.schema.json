@@ -13,15 +13,25 @@
       "type": "array"
     },
     "bake_seconds": {"type": "number"},
+    "blender_pid": {"minimum": 0, "type": "integer"},
     "error": {
       "additionalProperties": false,
       "properties": {
         "code": {"type": "string"},
+        "exit_code": {"type": "integer"},
         "message": {"type": "string"},
         "traceback": {"type": ["string", "null"]},
         "type": {"type": "string"}
       },
       "required": ["code", "message", "type"],
+      "type": "object"
+    },
+    "export": {
+      "additionalProperties": false,
+      "properties": {
+        "note": {"type": "string"}
+      },
+      "required": ["note"],
       "type": "object"
     },
     "files": {

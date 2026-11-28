@@ -38,6 +38,13 @@ class AddonError(Exception):
         super().__init__(message)
 
 
+class InputConflictError(ValueError):
+    """Raised when the input file is also one of the tool's output paths."""
+
+
+OUTPUT_FILES = ("result.glb", "result.json", "job.json", "blender.log")
+
+
 def _read_job():
     argv = sys.argv
     tail = argv[argv.index("--") + 1:] if "--" in argv else argv[1:]
@@ -72,12 +79,41 @@ def _base_result(job):
 
 
 def _write_result(path, result):
+    """Write ``result`` atomically: temp file in the same directory, then replace."""
+
     directory = os.path.dirname(os.path.abspath(path))
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as stream:
+    temporary = "%s.tmp-%d" % (path, os.getpid())
+    with open(temporary, "w", encoding="utf-8", newline="\n") as stream:
         json.dump(result, stream, indent=1, sort_keys=True, default=str)
         stream.write("\n")
+    os.replace(temporary, path)
+
+
+def _guard_input_output(input_path, out_dir):
+    """Raise ``InputConflictError`` when the input is also an output path."""
+
+    input_real = os.path.realpath(os.path.abspath(input_path))
+    out_real = os.path.realpath(os.path.abspath(out_dir))
+    try:
+        common = os.path.commonpath([
+            os.path.normcase(input_real),
+            os.path.normcase(out_real),
+        ])
+    except ValueError:
+        common = None
+    if common and common == os.path.normcase(out_real):
+        raise InputConflictError(
+            "input %s lives inside the output directory %s"
+            % (input_path, out_dir)
+        )
+    for name in OUTPUT_FILES:
+        target = os.path.realpath(os.path.join(out_real, name))
+        if os.path.normcase(input_real) == os.path.normcase(target):
+            raise InputConflictError(
+                "input %s collides with output %s" % (input_path, name)
+            )
 
 
 def _version_tuple(value):
@@ -316,6 +352,7 @@ def _run(job, result):
     from dayz_auto_remesh import metrics
 
     out_dir = job["out_dir"]
+    _guard_input_output(job["input"], out_dir)
     result["versions"]["blender"] = bpy.app.version_string
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -350,6 +387,13 @@ def _run(job, result):
     output_glb = os.path.join(out_dir, "result.glb")
     _export_glb(product, output_glb)
     result.setdefault("files", {})["result_glb"] = output_glb
+    result["export"] = {
+        "note": (
+            "glTF export splits vertices per UV/normal seam; weld by position "
+            "before reconnecting; topology metrics above were measured on the "
+            "Blender mesh before export"
+        )
+    }
 
 
 def main():
@@ -363,6 +407,15 @@ def main():
         result["status"] = "ok"
         _write_result(result_path, result)
         return 0
+    except InputConflictError as error:
+        result["status"] = "error"
+        result["error"] = {
+            "type": "InputConflictError",
+            "code": "INVALID_INPUT",
+            "message": str(error),
+        }
+        _write_result(result_path, result)
+        return 2
     except AddonError as error:
         result["status"] = "error"
         result["error"] = {

@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 
@@ -5,6 +6,8 @@ import pytest
 
 from dayz_auto_remesh import runner
 from dayz_auto_remesh.__main__ import main
+
+from _support import tree_alive
 
 
 BLENDER = os.environ.get("DAYZ_AUTO_REMESH_BLENDER")
@@ -94,9 +97,27 @@ def test_sphere_remesh_and_gate(tmp_path):
         arguments.extend(["--profile-dir", PROFILE])
     code = main(arguments)
     if code == 3:
-        # Instant Meshes sometimes deadlocks at 0 % CPU on small targets (measured, non-deterministic);
-        # the runner's timeout path worked, so this is an engine flake and not a tool failure.
-        pytest.skip('Instant Meshes hung; runner timeout killed the tree (exit 3)')
+        # Instant Meshes sometimes deadlocks at 0 % CPU on small targets (measured,
+        # non-deterministic). Skip only when the runner recorded a timeout AND the
+        # Blender pid tree it launched is actually gone; anything else is a failure.
+        result_path = out_dir / "result.json"
+        result = {}
+        if result_path.is_file():
+            try:
+                result = json.loads(result_path.read_text(encoding="utf-8"))
+            except ValueError:
+                result = {}
+        pid = result.get("blender_pid")
+        recorded_timeout = result.get("status") == "timeout"
+        if recorded_timeout and pid is not None and not tree_alive(pid):
+            pytest.skip(
+                "Instant Meshes hung; runner timeout killed the tree (exit 3); "
+                "status=timeout and Blender pid %s is gone" % (pid,)
+            )
+        pytest.fail(
+            "exit 3 without a recorded timeout and a dead Blender pid: "
+            "status=%r blender_pid=%r" % (result.get("status"), pid)
+        )
     assert code == 0
 
     assert main([

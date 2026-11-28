@@ -15,10 +15,7 @@ def _gate(args):
         return _invalid("cannot read result document: %s" % (error,))
     if not isinstance(result, dict):
         return _invalid("result document is not a JSON object")
-    if (
-        "schema_version" in result
-        and result["schema_version"] != SCHEMA_VERSION
-    ):
+    if result.get("schema_version") != SCHEMA_VERSION:
         return _invalid(
             "expected schema_version %s" % (SCHEMA_VERSION,)
         )
