@@ -20,6 +20,7 @@ Exit codes
 5  add-on missing or unexpected version
 """
 
+import contextlib
 import json
 import os
 import shutil
@@ -308,6 +309,43 @@ def _create_kill_on_close_job():
         return (kernel32, job)
     except Exception:
         return None
+
+
+@contextlib.contextmanager
+def _defer_interrupts():
+    """Hold SIGINT (and SIGBREAK) until the child is launched and contained.
+
+    A KeyboardInterrupt delivered inside ``Popen`` or between process creation
+    and Job Object assignment would leave the child alive and unowned. The
+    signal is recorded here and re-raised as ``KeyboardInterrupt`` on exit,
+    when the caller's cleanup (``except BaseException``) can reap the child.
+    Off the main thread signals cannot be hooked and this does nothing.
+    """
+    names = ("SIGINT", "SIGBREAK")
+    previous = {}
+    pending = []
+
+    def _hold(signum, frame):
+        pending.append(signum)
+
+    try:
+        for name in names:
+            signum = getattr(signal, name, None)
+            if signum is not None:
+                previous[signum] = signal.signal(signum, _hold)
+    except ValueError:
+        pass
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            try:
+                signal.signal(signum, handler)
+            except (ValueError, OSError, TypeError):
+                pass
+    if pending:
+        raise KeyboardInterrupt()
+
 
 
 def _assign_process_to_job(job_object, process):
@@ -733,48 +771,49 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
                 if job_object is not None:
                     suspended = True
                     containment = "job-object"
-            try:
-                process = subprocess.Popen(
-                    command,
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                    env=env,
-                    **_popen_kwargs(
-                        _CREATE_SUSPENDED if suspended else 0
+            with _defer_interrupts():
+                try:
+                    process = subprocess.Popen(
+                        command,
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                        env=env,
+                        **_popen_kwargs(
+                            _CREATE_SUSPENDED if suspended else 0
+                        )
                     )
-                )
-            except OSError as error:
-                result = _base_result(job)
-                result["status"] = "error"
-                result["containment"] = containment
-                result["error"] = {
-                    "type": "BlenderError",
-                    "code": "BLENDER_LAUNCH_FAILED",
-                    "message": str(error),
-                }
-                _safe_write_json(result_path, result)
-                return 4
-
-            if suspended:
-                assigned = _assign_process_to_job(job_object, process)
-                resumed = assigned and _resume_process(process)
-                if not (assigned and resumed):
-                    _abort_suspended(process, job_object)
-                    job_object = None
+                except OSError as error:
                     result = _base_result(job)
                     result["status"] = "error"
                     result["containment"] = containment
                     result["error"] = {
                         "type": "BlenderError",
                         "code": "BLENDER_LAUNCH_FAILED",
-                        "message": (
-                            "cannot contain the Blender process in a Job "
-                            "Object (assign=%r resume=%r)"
-                            % (assigned, resumed)
-                        ),
+                        "message": str(error),
                     }
                     _safe_write_json(result_path, result)
                     return 4
+
+                if suspended:
+                    assigned = _assign_process_to_job(job_object, process)
+                    resumed = assigned and _resume_process(process)
+                    if not (assigned and resumed):
+                        _abort_suspended(process, job_object)
+                        job_object = None
+                        result = _base_result(job)
+                        result["status"] = "error"
+                        result["containment"] = containment
+                        result["error"] = {
+                            "type": "BlenderError",
+                            "code": "BLENDER_LAUNCH_FAILED",
+                            "message": (
+                                "cannot contain the Blender process in a Job "
+                                "Object (assign=%r resume=%r)"
+                                % (assigned, resumed)
+                            ),
+                        }
+                        _safe_write_json(result_path, result)
+                        return 4
 
             try:
                 process.wait(timeout=job["timeout"])
