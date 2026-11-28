@@ -2321,10 +2321,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Note knowledge/dzworldeditor-v0.5.0.md: unverified extract of the DZWorldEditor v0.5.0 public release notes.",
+          "license": "MIT",
+          "source_hash": "938ce2b6d2768fb6b31164fff712a2e734d69d381c50694bcfc337073a5260f0",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
+          "verification_level": "unverified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c31b9d99a3a449b4479b459eae82c4e2997f719a06ec237ed0f95a4c065c389f",
+      "output_hash": "938ce2b6d2768fb6b31164fff712a2e734d69d381c50694bcfc337073a5260f0",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -47946,6 +47956,28 @@
       "output_path": "skills/dayz-animation-pipeline/references/rig-bind-check.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/knowledge/dzworldeditor-v0.5.0.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored MIT tool note extracted from the public DZWorldEditor v0.5.0 GitHub release notes. Upstream is GPL-3.0; no upstream source, assets, or binary was copied.",
+          "license": "MIT",
+          "source_hash": "b3b834fbd46d382535712a9b5a043a371318905380f5d6c19279b64ca3ee59ca",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dzworldeditor-v0.5.0.md",
+          "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
+          "verification_level": "unverified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "b3b834fbd46d382535712a9b5a043a371318905380f5d6c19279b64ca3ee59ca",
+      "output_path": "knowledge/dzworldeditor-v0.5.0.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "unverified"
     }
   ],
   "baseline_commit": "a15f47a432a46965cc08be4b432e1ef587eb76da",
@@ -49199,6 +49231,14 @@
       "public_locator": "https://github.com/bzed/dayz-dev-plugin",
       "revision": "6112ac520037443778340d9cd6cf543b180659ec",
       "source_id": "bzed-dayz-dev-plugin"
+    },
+    {
+      "kind": "git",
+      "license": "GPL-3.0",
+      "notes": "External DayZ map editor. Cited from the v0.5.0 GitHub release notes only; no source, assets, or binary from this project is copied into the MIT payload.",
+      "public_locator": "https://github.com/MrKamil404/DZWorldEditor",
+      "revision": "v0.5.0",
+      "source_id": "dzworldeditor"
     }
   ]
 }
