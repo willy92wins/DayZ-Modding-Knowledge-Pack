@@ -1,23 +1,20 @@
-"""Outside-Blender runner for the Smart Remesh auto-remesh tool.
+"""Outside-Blender runner for dayz-auto-remesh.
 
 Standard library only. It builds a job document, launches Blender in
-background mode so it executes ``driver.py`` inside the add-on's host, enforces
-a hard timeout on its own process tree, and always leaves a ``result.json``
-and a ``blender.log`` in the output directory.
+background mode so it executes ``driver.py`` inside Blender, enforces a hard
+timeout on its own process tree, and always leaves a ``result.json`` and a
+``blender.log`` in the output directory.
 
-On Windows the child is contained in a Job Object with
-``JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`` so a descendant cannot outlive the
-parent, even if the parent exited before the timeout fired. On POSIX the child
-starts a new session and the whole process group is signalled, including after
-the group leader has already exited.
+Process-tree containment (Job Object on Windows, process group on POSIX) is
+reused by the open backend's engine calls through ``proctree.py``.
 
 Exit codes
 ----------
 0  OK
 2  invalid arguments or input
 3  timeout
-4  driver or Blender failure
-5  add-on missing or unexpected version
+4  driver, Blender or engine failure
+5  add-on missing/unexpected, or open engine missing/bad hash
 """
 
 import contextlib
@@ -28,15 +25,19 @@ import signal
 import subprocess
 import tempfile
 
-from . import __version__
+from . import __version__, engine_pins
 
 SCHEMA_VERSION = "dayz-auto-remesh-result-v1"
 JOB_SCHEMA_VERSION = "dayz-auto-remesh-job-v1"
 ADDON_MODULE = "bl_ext.user_default.smart_remesh"
 EXPECTED_ADDON_VERSION = "3.0.7"
 
-BACKENDS = ("AUTO", "STABLE", "CLOTH")
+BACKENDS = ("smartremesh", "open")
+SR_MODES = ("AUTO", "STABLE", "CLOTH")
+LEGACY_BACKENDS = SR_MODES
 BAKE_SIZES = (0, 512, 1024, 2048, 4096)
+UV_MODES = ("auto", "keep", "new", "none")
+SOLID_MODES = ("auto", "off", "force")
 ADDON_ERROR_CODES = ("ADDON_MISSING", "ADDON_VERSION_MISMATCH")
 
 PROFILE_ENV_VARS = (
@@ -124,14 +125,16 @@ def write_job(path, job):
     return path
 
 
-def _make_job(input_path, out_dir, target_faces, backend, bake_size, timeout):
-    return {
+def _make_job(input_path, out_dir, target_faces, backend, bake_size, timeout,
+              sr_mode="AUTO", extras=None):
+    job = {
         "schema_version": JOB_SCHEMA_VERSION,
         "tool_version": __version__,
         "input": os.path.abspath(input_path),
         "out_dir": os.path.abspath(out_dir),
         "target_faces": int(target_faces),
         "backend": str(backend),
+        "sr_mode": str(sr_mode),
         "bake_size": int(bake_size),
         "bake_gpu": False,
         "bake_pbr": False,
@@ -139,6 +142,76 @@ def _make_job(input_path, out_dir, target_faces, backend, bake_size, timeout):
         "addon_module": ADDON_MODULE,
         "expected_addon_version": EXPECTED_ADDON_VERSION,
     }
+    if extras:
+        job.update(extras)
+    return job
+
+
+def _normalise_backend(backend, sr_mode):
+    """Map the obsolete add-on modes onto ``smartremesh`` + that mode."""
+
+    value = str(backend)
+    if value in LEGACY_BACKENDS:
+        return "smartremesh", value
+    return value, sr_mode
+
+
+def _resolve_engine(path, expected_sha):
+    """Return ``(info, error_code, message)`` for the open backend engine.
+
+    ``info`` carries the absolute path, the measured sha256 and whether the
+    hash was pinned. The default (no ``--engine``) path is looked up in the
+    fetch-engine cache and verified against the ``engine.json`` written by
+    ``fetch-engine``; a manual ``--engine`` without ``--engine-sha256`` is
+    recorded as unpinned.
+    """
+
+    if path is None:
+        candidate = engine_pins.installed_engine_path()
+        if not os.path.isfile(candidate):
+            return None, "ENGINE_MISSING", (
+                "Instant Meshes is not installed in the fetch-engine cache; "
+                "run `python -m dayz_auto_remesh fetch-engine` or pass --engine"
+            )
+        metadata = engine_pins.read_engine_json(candidate)
+        if metadata is None:
+            return None, "ENGINE_MISSING", (
+                "the fetch-engine cache has no engine.json; re-run "
+                "`python -m dayz_auto_remesh fetch-engine`"
+            )
+        expected = metadata.get("binary_sha256")
+        if not expected:
+            return None, "ENGINE_MISSING", (
+                "the fetch-engine cache engine.json has no binary_sha256; "
+                "re-run `python -m dayz_auto_remesh fetch-engine`"
+            )
+        pinned = True
+    else:
+        candidate = os.path.abspath(path)
+        if not os.path.isfile(candidate):
+            return None, "ENGINE_MISSING", (
+                "engine executable does not exist: %s" % (candidate,)
+            )
+        expected = expected_sha
+        pinned = bool(expected_sha)
+
+    try:
+        actual = engine_pins.sha256_file(candidate)
+    except OSError as error:
+        return None, "ENGINE_MISSING", (
+            "cannot read the engine executable: %s" % (error,)
+        )
+    if expected and actual.lower() != str(expected).lower():
+        return None, "ENGINE_HASH_MISMATCH", (
+            "engine sha256 %s does not match the pinned %s"
+            % (actual, expected)
+        )
+    return {
+        "engine": candidate,
+        "engine_sha256": actual,
+        "engine_pinned": pinned,
+        "engine_name": "Instant Meshes",
+    }, None, None
 
 
 def _base_result(job):
@@ -674,19 +747,42 @@ def _input_output_conflict(input_path, out_dir):
     return None
 
 
-def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
-            bake_size=0, profile_dir=None, timeout=900, driver=None,
-            base_env=None):
+def run_job(blender, input_path, out_dir, target_faces=5000,
+            backend="smartremesh", bake_size=0, profile_dir=None,
+            timeout=900, driver=None, base_env=None, sr_mode="AUTO",
+            engine=None, engine_sha256=None, engine_timeout=120,
+            crease_candidates=None, uv="auto", solid="auto",
+            engine_budget=600, holes_max_sides=200):
     """Run one headless remesh job and return the process exit code."""
 
+    backend, sr_mode = _normalise_backend(backend, sr_mode)
     out_dir = os.path.abspath(out_dir)
     try:
         os.makedirs(out_dir, exist_ok=True)
     except OSError:
         return 2
 
+    if crease_candidates is None:
+        crease_candidates = [30, 45, 60]
+    elif isinstance(crease_candidates, str):
+        crease_candidates = [
+            int(part.strip()) for part in crease_candidates.split(",")
+            if part.strip()
+        ]
+    extras = None
+    if backend == "open":
+        extras = {
+            "engine_timeout": float(engine_timeout),
+            "crease_candidates": [int(value) for value in crease_candidates],
+            "uv": str(uv),
+            "solid": str(solid),
+            "engine_budget": float(engine_budget),
+            "holes_max_sides": int(holes_max_sides),
+        }
+
     job = _make_job(
-        input_path, out_dir, target_faces, backend, bake_size, timeout
+        input_path, out_dir, target_faces, backend, bake_size, timeout,
+        sr_mode, extras,
     )
     result_path = os.path.join(out_dir, "result.json")
 
@@ -711,14 +807,55 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
         return _fail(
             job, result_path, "backend must be one of %s" % (BACKENDS,)
         )
+    if job["backend"] == "smartremesh" and job["sr_mode"] not in SR_MODES:
+        return _fail(
+            job, result_path, "sr-mode must be one of %s" % (SR_MODES,)
+        )
     if job["bake_size"] not in BAKE_SIZES:
         return _fail(
             job, result_path, "bake size must be one of %s" % (BAKE_SIZES,)
         )
     if job["timeout"] <= 0:
         return _fail(job, result_path, "timeout must be positive")
+    if job["backend"] == "open":
+        if job["engine_timeout"] <= 0:
+            return _fail(job, result_path, "engine-timeout must be positive")
+        if job["engine_budget"] <= 0:
+            return _fail(job, result_path, "engine-budget must be positive")
+        if not job["crease_candidates"]:
+            return _fail(job, result_path, "crease-candidates is empty")
+        if any(value < 0 for value in job["crease_candidates"]):
+            return _fail(
+                job, result_path, "crease candidates must be non-negative"
+            )
+        if job["uv"] not in UV_MODES:
+            return _fail(
+                job, result_path, "uv must be one of %s" % (UV_MODES,)
+            )
+        if job["solid"] not in SOLID_MODES:
+            return _fail(
+                job, result_path, "solid must be one of %s" % (SOLID_MODES,)
+            )
+        if job["holes_max_sides"] < 0:
+            return _fail(
+                job, result_path, "holes-max-sides must be non-negative"
+            )
     if not os.path.isfile(job["input"]):
         return _fail(job, result_path, "input file does not exist")
+
+    if job["backend"] == "open":
+        engine_info, code, message = _resolve_engine(
+            engine, engine_sha256
+        )
+        if engine_info is None:
+            return _fail(
+                job, result_path, message, code=code, exit_code=5
+            )
+        job.update({
+            key: value for key, value in engine_info.items()
+            if key != "engine_name"
+        })
+        job["engine_name"] = engine_info["engine_name"]
 
     blender_parts = _as_sequence(blender)
     if not blender_parts or not _command_exists(blender_parts[0]):

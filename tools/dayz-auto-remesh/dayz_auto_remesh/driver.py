@@ -294,7 +294,7 @@ def _run_remesh(job, source, result):
 
     scene = bpy.context.scene
     settings = scene.quadremesh
-    settings.backend = job["backend"]
+    settings.backend = job.get("sr_mode") or job.get("backend")
     settings.mode = "FACES"
     settings.target_faces = int(job["target_faces"])
     settings.replace = False
@@ -403,6 +403,7 @@ def _run(job, result):
 
     out_dir = job["out_dir"]
     _guard_input_output(job["input"], out_dir)
+    result["backend"] = "smartremesh"
     result["versions"]["blender"] = bpy.app.version_string
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -450,18 +451,31 @@ def _run(job, result):
     }
 
 
+def _dispatch(job, result):
+    if str(job.get("backend") or "smartremesh") == "open":
+        from dayz_auto_remesh.open_backend import driver_open
+
+        return driver_open.run_open(job, result)
+    return _run(job, result)
+
+
 def main():
+    from dayz_auto_remesh.driver import (
+        InputConflictError as SharedInputConflictError,
+    )
+    from dayz_auto_remesh.open_backend.engine import EngineError
+
     job = _read_job()
     out_dir = job["out_dir"]
     os.makedirs(out_dir, exist_ok=True)
     result_path = os.path.join(out_dir, "result.json")
     result = _base_result(job)
     try:
-        _run(job, result)
+        _dispatch(job, result)
         result["status"] = "ok"
         _write_result(result_path, result)
         return 0
-    except InputConflictError as error:
+    except (InputConflictError, SharedInputConflictError) as error:
         result["status"] = "error"
         result["error"] = {
             "type": "InputConflictError",
@@ -479,6 +493,17 @@ def main():
         }
         _write_result(result_path, result)
         return 5
+    except EngineError as error:
+        result["status"] = "error"
+        result["error"] = {
+            "type": "EngineError",
+            "code": error.code,
+            "message": error.message,
+        }
+        if error.calibration is not None:
+            result["calibration"] = error.calibration.as_json()
+        _write_result(result_path, result)
+        return 5 if error.code == "ENGINE_MISSING" else 4
     except Exception as error:
         result["status"] = "error"
         result["error"] = {
