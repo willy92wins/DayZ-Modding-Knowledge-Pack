@@ -55,8 +55,8 @@ v0.5.0 widens the built-in generator set in six directions:
 - **Fruit rows and tree lines.** **Orchard** and **Vineyard** fill a polygon
   with regular rows of fruit trees or vines, allowing jitter, missing slots and
   a ground surface. **Tree alley** is the line-based companion: it plants along
-  a line on **Both** sides, or only **Left** or **Right**, and can stagger the
-  two sides.
+  a line on **Both** sides, or only **Left** or **Right**, with an optional
+  stagger.
 - **Wet ground.** In damp terrain and hollows, **Wetland and marsh** lays down
   mud or peat and distributes reeds, willows and dead logs.
 - **Road furniture and checkpoints.** **Roadblock and checkpoint** attaches
@@ -71,10 +71,10 @@ v0.5.0 widens the built-in generator set in six directions:
   the terrain, paints the mask with dirt or soil, and adds sandbag parapets,
   timber or crates and a barbed-wire belt on the forward side.
 - **Walking routes.** **Tourist trail** runs along a road or polyline, smoothed
-  with Bezier curves and shifted sideways by an offset. Deleting or re-running
-  the generator restores the trees and bushes it cleared from the corridor. What
-  remains visible is a rough painted footpath on the mask, with coloured poles,
-  a board at the start and benches along the way.
+  with Bezier curves and shifted sideways by an offset. Generating it paints a
+  rough footpath on the mask and places coloured poles, a board at the start and
+  benches along the way. Deleting or re-running the generator restores the trees
+  and bushes that it had cleared from the corridor.
 
 ## 4. Presets, prefabs and content-browser additions
 

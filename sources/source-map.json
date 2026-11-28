@@ -47981,10 +47981,20 @@
           "source_path": "knowledge/dzworldeditor-v0.5.0.md",
           "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
           "verification_level": "unverified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "HOLD follow-up on PR #232: split tourist-trail generate vs vegetation restore; optional stagger only.",
+          "license": "MIT",
+          "source_hash": "82262c8532899f72520e706eab8b49de78e8c718117ff23aa1ad1ffb0285389f",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dzworldeditor-v0.5.0.md",
+          "source_revision": "dzworldeditor-v0.5.0-holdfix@2026-11-28",
+          "verification_level": "unverified"
         }
       ],
       "license": "MIT",
-      "output_hash": "47b622cbb6ab4fae979f468520d7d23ba6334d784e09d92f1b002c796f768409",
+      "output_hash": "82262c8532899f72520e706eab8b49de78e8c718117ff23aa1ad1ffb0285389f",
       "output_path": "knowledge/dzworldeditor-v0.5.0.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "unverified"
