@@ -16,8 +16,8 @@ No claims are registered in `sources/claims.json` for this note.
 - Upstream repository: https://github.com/MrKamil404/DZWorldEditor
 - Release cited: https://github.com/MrKamil404/DZWorldEditor/releases/tag/v0.5.0
 - Release published: 2026-11-28T11:55:26Z (12:55 Europe/Madrid).
-- Project description, as published: "A complete DayZ map editor in one
-  program, written in Rust."
+- Upstream presents the project as a DayZ map editor that runs as a single Rust
+  program.
 - Facts measured on 2026-11-28 in the evening, Europe/Madrid, from the GitHub
   API and the release page (text only; no clone and no asset download):
   - **1 star**, 0 forks.
@@ -52,14 +52,13 @@ cost of being wrong.
 
 v0.5.0 widens the built-in generator set in six directions:
 
-- **Fruit rows and tree lines.** An area generator fills a polygon with evenly
-  spaced fruit trees or vines; random displacement, empty positions and a
-  ground surface are optional. A companion line tool, **Tree alley**, lays
-  vegetation along a line on one side only (**Left** or **Right**) or on both,
-  with an optional offset between neighbours.
-- **Wet ground.** The **Wetland and marsh** generator reads terrain wetness and
-  depressions, then paints mud or peat and scatters reeds, willows and dead
-  logs.
+- **Fruit rows and tree lines.** **Orchard** and **Vineyard** fill a polygon
+  with regular rows of fruit trees or vines, allowing jitter, missing slots and
+  a ground surface. **Tree alley** is the line-based companion: it plants along
+  a line on **Both** sides, or only **Left** or **Right**, and can stagger the
+  two sides.
+- **Wet ground.** In damp terrain and hollows, **Wetland and marsh** lays down
+  mud or peat and distributes reeds, willows and dead logs.
 - **Road furniture and checkpoints.** **Roadblock and checkpoint** attaches
   itself to a road, a line or a point on the map and offers **Military**,
   **Civilian** and **Mixed** looks. Its pieces include barriers, wrecks,
@@ -71,11 +70,11 @@ v0.5.0 widens the built-in generator set in six directions:
 - **Fieldworks.** **Trenches** follows a line, cuts a zigzag trench modifier into
   the terrain, paints the mask with dirt or soil, and adds sandbag parapets,
   timber or crates and a barbed-wire belt on the forward side.
-- **Walking routes.** **Tourist trail** traces a polyline or road with Bezier
-  smoothing and a lateral offset. It marks a rough footpath on the mask, removes
-  trees and bushes inside the corridor (the removal can be restored by re-running
-  or deleting the generator), and adds coloured marker poles, a start board and
-  benches.
+- **Walking routes.** **Tourist trail** runs along a road or polyline, smoothed
+  with Bezier curves and shifted sideways by an offset. Deleting or re-running
+  the generator restores the trees and bushes it cleared from the corridor. What
+  remains visible is a rough painted footpath on the mask, with coloured poles,
+  a board at the start and benches along the way.
 
 ## 4. Presets, prefabs and content-browser additions
 
@@ -89,8 +88,9 @@ hay bales, street lights, signs, utility poles and coastal bushes.
 *Forest camp*, *Hunting post*, *Road checkpoint*, *Military outpost* and
 *Transformer station*.
 
-**Biome rule sets for surface painting.** Five presets map a project's existing
-layers to a biome and offer to create any vanilla layer that is missing:
+**Biome rule sets for surface painting.** Five presets supply biome-specific
+surface rules that adapt themselves to the layers a project already has and
+offer to add any vanilla layer that is missing:
 
 - *Chernarus / Central Europe*
 - *Livonia / Summer*
@@ -113,9 +113,9 @@ The **Terrain** generator gains four **terrain shapes**: *Fjords*, *Karst*
 **Experimental heightmap resizing** lives at the bottom of the **Sculpt** tab
 and stays hidden until **Edit > Settings > General > Show experimental
 features** is switched on. It can resample the heightmap to **512**, **1024**,
-**2048** or **4096** cells, with bicubic or linear interpolation, without
-changing the map's size in metres. Terrain holes are remapped and terrain
-modifiers are applied again.
+**2048** or **4096**, with bicubic or linear interpolation, without changing
+the map's size in metres. Terrain holes are remapped and terrain modifiers are
+applied again.
 
 The release note carries one warning about this operation: **it discards the
 undo history**. Copy the project before trying a new resolution.

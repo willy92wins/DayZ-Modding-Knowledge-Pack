@@ -2329,7 +2329,7 @@
           "source_hash": "938ce2b6d2768fb6b31164fff712a2e734d69d381c50694bcfc337073a5260f0",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
-          "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
+          "source_revision": "dzworldeditor-v0.5.0-changelog-r1@2026-11-28",
           "verification_level": "unverified"
         },
         {
@@ -2339,7 +2339,7 @@
           "source_hash": "47ad403d4180f494384d4e7ed54ee57bf55a3cf9559c91880905bb7db34aec9c",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
-          "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
+          "source_revision": "dzworldeditor-v0.5.0-changelog-r2@2026-11-28",
           "verification_level": "unverified"
         }
       ],
@@ -47976,7 +47976,7 @@
           "decision": "adopt",
           "decision_evidence": "Pack-authored MIT tool note extracted from the public DZWorldEditor v0.5.0 GitHub release notes. Upstream is GPL-3.0; no upstream source, assets, or binary was copied.",
           "license": "MIT",
-          "source_hash": "d3486c5b4be3f67290f5852f8fc0e1afb322dbc56181da1f15dd950c43e74622",
+          "source_hash": "47b622cbb6ab4fae979f468520d7d23ba6334d784e09d92f1b002c796f768409",
           "source_id": "pack-r21-authored",
           "source_path": "knowledge/dzworldeditor-v0.5.0.md",
           "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
@@ -47984,7 +47984,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d3486c5b4be3f67290f5852f8fc0e1afb322dbc56181da1f15dd950c43e74622",
+      "output_hash": "47b622cbb6ab4fae979f468520d7d23ba6334d784e09d92f1b002c796f768409",
       "output_path": "knowledge/dzworldeditor-v0.5.0.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "unverified"
