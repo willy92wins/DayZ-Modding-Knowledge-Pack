@@ -246,10 +246,26 @@ The open backend:
 | Engine | Smart Remesh 3.0.7 (GPL) + bundled Instant Meshes | user-downloaded Instant Meshes (BSD-3-Clause) |
 | Add-on required | yes | no |
 | Default face target accuracy | add-on controlled | calibrated per candidate |
-| p95 symmetric error | pendiente de medir | pendiente de medir |
-| Quad percentage | pendiente de medir | pendiente de medir |
-| Typical run time | pendiente de medir | pendiente de medir |
+| Triangles (revolver, target 5,000 faces) | 9,996 | 9,812 |
+| p95 symmetric error (% of bbox diagonal) | 0.332 | 0.284 |
+| Hausdorff max (% of bbox diagonal) | 2.85 | 3.60 |
+| Quads / pieces / non-manifold edges | 100 % / 1 / 0 | 100 % / 1 / 0 |
+| Typical run time | 5.6 s remesh + 7 s bake | 3.4 s bake; remesh search ~4 s plus 120 s per hung attempt |
 | Timeout granularity | one Blender process (`--timeout`) | per engine attempt (`--engine-timeout`) |
+
+Both columns were measured once, on the same Hunyuan revolver (335,182 tris,
+Blender 5.1.1, Windows, bake 1024): one asset and one run each, so read them as
+a smoke comparison, not a benchmark. The open run needed `--solid auto` (the
+input had 2 pieces and 144 boundary edges; the clean-up welded 466 vertices,
+filled 48 holes and voxel-remeshed to 83k tris first) and its search hit one
+Instant Meshes hang (crease 45, killed at the 120 s attempt timeout, recorded in
+`calibration.attempts`) before choosing crease 60. UV: `--uv auto` on an input
+without UVs makes a new unwrap (104 islands, 43.6 % coverage, 0.02 % overlap),
+which is not DayZ's atlas: run `uv-clean-atlas` afterwards, as with the add-on.
+
+The calibration and clean-up ideas (correct the face argument from the measured
+output, search the crease angle, repair before remeshing) are generic
+techniques; the code was written without access to the add-on's source.
 
 Use `smartremesh` when the add-on is installed and its measurable results are
 the reference; use `open` when no paid add-on is available or the engine call
