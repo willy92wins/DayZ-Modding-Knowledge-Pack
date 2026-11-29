@@ -186,6 +186,13 @@ def _resolve_engine(path, expected_sha):
                 "re-run `python -m dayz_auto_remesh fetch-engine`"
             )
         pinned = True
+        if expected_sha:
+            explicit = str(expected_sha).lower()
+            if explicit != str(expected).lower():
+                return None, "ENGINE_HASH_MISMATCH", (
+                    "--engine-sha256 %s does not match the fetched engine "
+                    "recorded in engine.json (%s)" % (expected_sha, expected)
+                )
     else:
         candidate = os.path.abspath(path)
         if not os.path.isfile(candidate):

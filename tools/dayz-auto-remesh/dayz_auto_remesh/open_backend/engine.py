@@ -108,8 +108,9 @@ def run_engine(exe, in_obj, out_obj, crease, smooth, target_faces, timeout,
 
     start = time.perf_counter()
     try:
-        process, job_object, _containment = proctree.launch_contained(
+        process, job_object, containment = proctree.launch_contained(
             command,
+            share_group=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
@@ -131,13 +132,13 @@ def run_engine(exe, in_obj, out_obj, crease, smooth, target_faces, timeout,
             stdout, stderr = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
-            proctree.kill_tree(process, job_object)
+            proctree.kill_attempt(process, job_object, containment)
             try:
                 stdout, stderr = process.communicate(timeout=10)
             except subprocess.TimeoutExpired:
                 stdout, stderr = b"", b""
     finally:
-        proctree.contain_tree(process, job_object)
+        proctree.contain_attempt(process, job_object, containment)
         proctree.close_job_object(job_object)
 
     seconds = round(time.perf_counter() - start, 3)

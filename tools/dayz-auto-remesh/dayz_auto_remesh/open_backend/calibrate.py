@@ -9,6 +9,7 @@ once with ``round(target * target / faces_out)``, clamped to the previous
 argument's ``[0.25x, 4x]``. At most two retries are allowed per candidate.
 """
 
+import inspect
 import math
 import time
 from dataclasses import dataclass
@@ -116,6 +117,25 @@ def _apply_score(score, best):
     return best
 
 
+def _call_engine(engine, crease, faces, remaining):
+    """Call ``engine(crease, faces[, remaining_seconds])``.
+
+    The optional third argument lets the caller cap the in-flight attempt at
+    the time left in the global budget; two-argument engines still work.
+    """
+    try:
+        parameters = inspect.signature(engine).parameters.values()
+        accepts = sum(
+            1 for p in parameters
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+        ) >= 3 or any(p.kind == p.VAR_POSITIONAL for p in parameters)
+    except (TypeError, ValueError):
+        accepts = False
+    if accepts:
+        return engine(crease, faces, remaining)
+    return engine(crease, faces)
+
+
 def _run_candidate(crease, target_faces, engine, score, deadline, clock,
                    max_attempts):
     attempts = []
@@ -124,7 +144,8 @@ def _run_candidate(crease, target_faces, engine, score, deadline, clock,
     for index in range(max_attempts):
         if deadline is not None and clock() >= deadline:
             return attempts, _apply_score(score, best), True
-        raw = engine(crease, current)
+        remaining = None if deadline is None else max(0.0, deadline - clock())
+        raw = _call_engine(engine, crease, current, remaining)
         faces, seconds, status, out_obj = _attempt_fields(raw)
         item = CandidateResult(
             crease=int(crease),
@@ -136,6 +157,13 @@ def _run_candidate(crease, target_faces, engine, score, deadline, clock,
             out_obj=out_obj,
         )
         attempts.append(item)
+        if deadline is not None and clock() >= deadline:
+            if status == "ok" and faces > 0 and (
+                best is None
+                or abs(faces - target_faces) < abs(best.faces - target_faces)
+            ):
+                best = item
+            return attempts, _apply_score(score, best), True
         if status != "ok" or faces <= 0:
             break
         if best is None or abs(faces - target_faces) < abs(

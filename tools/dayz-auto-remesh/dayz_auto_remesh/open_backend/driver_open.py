@@ -10,6 +10,8 @@ functions so importing this module from pytest never needs Blender.
 """
 
 import os
+import shutil
+import tempfile
 
 from . import calibrate as calibrate_module
 from . import engine as engine_module
@@ -159,78 +161,78 @@ def run_open(job, result):
         holes_max_sides=int(job.get("holes_max_sides", 200)),
     )
 
-    source_obj = os.path.join(out_dir, SOURCE_OBJ_NAME)
-    prep_module.export_obj(working, source_obj)
-
-    counter = {"value": 0}
-
-    def engine_fn(crease, target):
-        counter["value"] += 1
-        target_obj = os.path.join(
-            out_dir, "%s%03d.obj" % (ATTEMPT_OBJ_PREFIX, counter["value"])
-        )
-        return engine_module.run_engine(
-            job["engine"],
-            source_obj,
-            target_obj,
-            crease,
-            SMOOTH_ITERS,
-            target,
-            float(job.get("engine_timeout", 120)),
-        )
-
-    score = _score_factory(hp_vertices, hp_triangles, hp_bvh)
+    work_dir = tempfile.mkdtemp(prefix=".open_work_", dir=out_dir)
     try:
-        calibration = calibrate_module.calibrate(
-            target_faces=int(job["target_faces"]),
-            crease_candidates=job.get("crease_candidates", [30, 45, 60]),
-            engine=engine_fn,
-            score=score,
-            budget_seconds=float(job.get("engine_budget", 600)),
-        )
-    except EngineError as error:
-        if error.calibration is not None:
-            result["calibration"] = error.calibration.as_json()
-        raise
+        source_obj = os.path.join(work_dir, SOURCE_OBJ_NAME)
+        prep_module.export_obj(working, source_obj)
 
-    result["calibration"] = calibration.as_json()
-    product = _import_obj(calibration.chosen.out_obj, RESULT_NAME)
+        counter = {"value": 0}
 
-    uv_mode = str(job.get("uv", "auto"))
-    if uv_mode == "auto":
-        uv_mode = "keep" if source_has_uv else "new"
-    uv_module.apply_uv(original, product, uv_mode, result)
-
-    if int(job.get("bake_size") or 0) > 0:
-        bake_module.bake(
-            original, product, int(job["bake_size"]), out_dir, result,
-            diagonal,
-        )
-
-    result["topo"] = metrics.topo_stats(product)
-    result["uv"] = metrics.uv_stats(product)
-    result["geo"] = metrics.geo_error(
-        product, hp_vertices, hp_triangles, hp_bvh
-    )
-
-    output_glb = os.path.join(out_dir, "result.glb")
-    _select_only(product)
-    _export_glb(product, output_glb)
-    result.setdefault("files", {})["result_glb"] = output_glb
-    result["export"] = {
-        "note": (
-            "glTF export splits vertices per UV/normal seam; weld by position "
-            "before reconnecting; topology metrics above were measured on the "
-            "Blender mesh before export"
-        )
-    }
-
-    _delete_object(working)
-    _remove(source_obj)
-    for index in range(1, counter["value"] + 1):
-        _remove(
-            os.path.join(
-                out_dir, "%s%03d.obj" % (ATTEMPT_OBJ_PREFIX, index)
+        def engine_fn(crease, target, remaining=None):
+            counter["value"] += 1
+            target_obj = os.path.join(
+                work_dir, "%s%03d.obj" % (ATTEMPT_OBJ_PREFIX, counter["value"])
             )
+            timeout = float(job.get("engine_timeout", 120))
+            if remaining is not None:
+                timeout = max(1.0, min(timeout, float(remaining)))
+            return engine_module.run_engine(
+                job["engine"],
+                source_obj,
+                target_obj,
+                crease,
+                SMOOTH_ITERS,
+                target,
+                timeout,
+            )
+
+        score = _score_factory(hp_vertices, hp_triangles, hp_bvh)
+        try:
+            calibration = calibrate_module.calibrate(
+                target_faces=int(job["target_faces"]),
+                crease_candidates=job.get("crease_candidates", [30, 45, 60]),
+                engine=engine_fn,
+                score=score,
+                budget_seconds=float(job.get("engine_budget", 600)),
+            )
+        except EngineError as error:
+            if error.calibration is not None:
+                result["calibration"] = error.calibration.as_json()
+            raise
+
+        result["calibration"] = calibration.as_json()
+        product = _import_obj(calibration.chosen.out_obj, RESULT_NAME)
+
+        uv_mode = str(job.get("uv", "auto"))
+        if uv_mode == "auto":
+            uv_mode = "keep" if source_has_uv else "new"
+        uv_module.apply_uv(original, product, uv_mode, result)
+
+        if int(job.get("bake_size") or 0) > 0:
+            bake_module.bake(
+                original, product, int(job["bake_size"]), out_dir, result,
+                diagonal,
+            )
+
+        result["topo"] = metrics.topo_stats(product)
+        result["uv"] = metrics.uv_stats(product)
+        result["geo"] = metrics.geo_error(
+            product, hp_vertices, hp_triangles, hp_bvh
         )
-    return product
+
+        output_glb = os.path.join(out_dir, "result.glb")
+        _select_only(product)
+        _export_glb(product, output_glb)
+        result.setdefault("files", {})["result_glb"] = output_glb
+        result["export"] = {
+            "note": (
+                "glTF export splits vertices per UV/normal seam; weld by position "
+                "before reconnecting; topology metrics above were measured on the "
+                "Blender mesh before export"
+            )
+        }
+
+        _delete_object(working)
+        return product
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
