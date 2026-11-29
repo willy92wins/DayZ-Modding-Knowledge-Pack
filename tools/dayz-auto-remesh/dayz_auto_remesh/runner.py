@@ -166,6 +166,12 @@ def _resolve_engine(path, expected_sha):
     recorded as unpinned.
     """
 
+    if expected_sha is not None and not str(expected_sha).strip():
+        return None, "ENGINE_HASH_INVALID", (
+            "--engine-sha256 is empty; pass a 64-character hex digest "
+            "or omit the option"
+        )
+
     if path is None:
         candidate = engine_pins.installed_engine_path()
         if not os.path.isfile(candidate):
@@ -633,6 +639,11 @@ def _kill_tree(process, job_object=None):
             _kill_windows_fallback(process)
         return
     _kill_process_group(process)
+    # Instant Meshes starts its own session; killpg of Blender's group
+    # does not reach it. Walk descendants (psutil, or /proc / ps).
+    if process is not None:
+        from . import proctree
+        proctree.kill_escaped_descendants(process.pid)
 
 
 def _contain_tree(process, job_object):

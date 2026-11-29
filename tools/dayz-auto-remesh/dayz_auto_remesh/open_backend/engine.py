@@ -110,7 +110,6 @@ def run_engine(exe, in_obj, out_obj, crease, smooth, target_faces, timeout,
     try:
         process, job_object, containment = proctree.launch_contained(
             command,
-            share_group=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )

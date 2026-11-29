@@ -142,9 +142,12 @@ def _run_candidate(crease, target_faces, engine, score, deadline, clock,
     best = None
     current = int(target_faces)
     for index in range(max_attempts):
-        if deadline is not None and clock() >= deadline:
-            return attempts, _apply_score(score, best), True
-        remaining = None if deadline is None else max(0.0, deadline - clock())
+        if deadline is not None:
+            remaining = deadline - clock()
+            if remaining <= 0:
+                return attempts, _apply_score(score, best), True
+        else:
+            remaining = None
         raw = _call_engine(engine, crease, current, remaining)
         faces, seconds, status, out_obj = _attempt_fields(raw)
         item = CandidateResult(

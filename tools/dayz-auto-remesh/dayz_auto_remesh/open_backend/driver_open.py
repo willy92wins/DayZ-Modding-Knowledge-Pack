@@ -175,7 +175,11 @@ def run_open(job, result):
             )
             timeout = float(job.get("engine_timeout", 120))
             if remaining is not None:
-                timeout = max(1.0, min(timeout, float(remaining)))
+                if float(remaining) <= 0:
+                    return engine_module.EngineAttempt(
+                        status="timeout", seconds=0.0, faces=0,
+                    )
+                timeout = min(timeout, float(remaining))
             return engine_module.run_engine(
                 job["engine"],
                 source_obj,
