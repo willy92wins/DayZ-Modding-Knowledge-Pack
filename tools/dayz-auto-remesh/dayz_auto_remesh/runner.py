@@ -643,12 +643,10 @@ def _kill_tree(process, job_object=None):
         else:
             _kill_windows_fallback(process)
         return
-    _kill_process_group(process)
-    # Instant Meshes starts its own session; killpg of Blender's group
-    # does not reach it. Walk descendants (psutil, or /proc / ps).
-    if process is not None:
-        from . import proctree
-        proctree.kill_escaped_descendants(process.pid)
+    # Snapshot before killpg: a grandchild that called setsid is reparented
+    # once the parent dies and a later walk would miss it.
+    from . import proctree
+    proctree.reap_tree(process, kill_group=True)
 
 
 def _contain_tree(process, job_object):

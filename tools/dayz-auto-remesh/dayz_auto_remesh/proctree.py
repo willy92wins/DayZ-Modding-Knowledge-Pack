@@ -4,8 +4,8 @@ Launch primitives live in ``runner.py`` (kill-on-close Job Object and
 ``CREATE_SUSPENDED`` on Windows, a new session on POSIX) and are reused so
 Instant Meshes gets the same guarantees as the Blender launch.
 
-On POSIX an attempt starts its own session (``setsid``). A timeout signals
-that process group with ``killpg`` and then walks remaining descendants:
+On POSIX an attempt starts its own session (``setsid``). A timeout snapshots descendants, signals that process group with
+``killpg``, and then kills the snapshot:
 those that left the group (``setpgid`` / a nested ``setsid``) are found with
 ``psutil`` when it is installed, otherwise by walking ``/proc`` (Linux) or
 parsing ``ps -axo pid=,ppid=`` (other POSIX). If that inventory is
@@ -17,6 +17,8 @@ or ``taskkill /T`` already covers the tree.
 import os
 import signal
 import subprocess
+
+_SIGKILL = getattr(signal, "SIGKILL", 9)
 
 from . import runner
 
@@ -90,16 +92,61 @@ def _list_descendants_stdlib(root_pid):
     return found
 
 
-def kill_escaped_descendants(root_pid):
-    """SIGKILL any still-living descendant of ``root_pid``."""
+def kill_escaped_descendants(root_pid, pids=None):
+    """SIGKILL the given descendant PIDs, or those found now under ``root_pid``.
 
-    if root_pid is None:
-        return
-    for pid in list_descendants(root_pid):
+    Prefer passing a snapshot taken *before* the parent or its group is
+    signalled: after ``killpg`` a grandchild that called ``setsid`` is
+    reparented (often to PID 1) and a later walk from ``root_pid`` misses it.
+    """
+
+    if pids is None:
+        if root_pid is None:
+            return
+        pids = list_descendants(root_pid)
+    for pid in pids:
         try:
-            os.kill(pid, signal.SIGKILL)
+            os.kill(pid, _SIGKILL)
         except OSError:
             pass
+
+
+
+
+def _process_group(pid):
+    try:
+        return os.getpgid(pid)
+    except OSError:
+        return pid
+
+
+def _signal_group(group, sig):
+    """Send ``sig`` to a process group. Isolated so tests can hook it."""
+    os.killpg(group, sig)
+
+
+def reap_tree(process, kill_group=True):
+    """Snapshot descendants, then signal the group and the snapshot.
+
+    The snapshot is taken first so a grandchild that left the group
+    (``setsid`` / ``setpgid``) is still reaped after ``killpg``.
+    ``kill_group=False`` skips ``killpg`` (the child shares the caller's
+    group) and only kills the snapshot plus the process itself.
+    """
+
+    if process is None:
+        return
+    pids = list_descendants(process.pid)
+    if kill_group:
+        try:
+            _signal_group(_process_group(process.pid), _SIGKILL)
+        except OSError:
+            pass
+    kill_escaped_descendants(process.pid, pids=pids)
+    try:
+        process.kill()
+    except OSError:
+        pass
 
 
 def launch_contained(command, share_group=False, **popen_kwargs):
@@ -165,29 +212,18 @@ def kill_attempt(process, job_object, containment):
 
     if process is None:
         return
-    if containment == "inherited-group":
-        kill_escaped_descendants(process.pid)
+    if os.name == "nt":
+        try:
+            runner._kill_tree(process, job_object)
+        except Exception:
+            pass
         try:
             process.kill()
         except OSError:
             pass
         return
-    try:
-        runner._kill_tree(process, job_object)
-    except Exception:
-        pass
-    if os.name != "nt":
-        kill_escaped_descendants(process.pid)
-    try:
-        process.kill()
-    except OSError:
-        pass
+    reap_tree(process, kill_group=(containment != "inherited-group"))
 
 
 def contain_attempt(process, job_object, containment):
-    if containment == "inherited-group":
-        kill_attempt(process, job_object, containment)
-        return
-    runner._contain_tree(process, job_object)
-    if os.name != "nt" and process is not None:
-        kill_escaped_descendants(process.pid)
+    kill_attempt(process, job_object, containment)
