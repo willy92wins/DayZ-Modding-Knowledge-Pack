@@ -13,9 +13,28 @@
       "type": "array"
     },
     "bake_seconds": {"type": "number"},
+    "backend": {"enum": ["smartremesh", "open"]},
     "blender_pid": {"minimum": 0, "type": "integer"},
     "containment": {
       "enum": ["job-object", "taskkill-fallback", "process-group"]
+    },
+    "calibration": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "items": {"$ref": "#/$defs/calibrationAttempt"},
+          "type": "array"
+        },
+        "budget_exhausted": {"type": "boolean"},
+        "chosen": {
+          "oneOf": [
+            {"$ref": "#/$defs/calibrationAttempt"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "required": ["attempts"],
+      "type": "object"
     },
     "error": {
       "additionalProperties": false,
@@ -44,6 +63,7 @@
           "items": {"type": "string"},
           "type": "array"
         },
+        "bake_image": {"type": ["string", "null"]},
         "blender_log": {"type": ["string", "null"]},
         "result_glb": {"type": ["string", "null"]}
       },
@@ -69,6 +89,51 @@
       "required": ["input", "target_faces", "backend", "bake_size"],
       "type": "object"
     },
+    "prep": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {"$ref": "#/$defs/prepStats"},
+        "before": {"$ref": "#/$defs/prepStats"},
+        "diagonal": {"minimum": 0, "type": "number"},
+        "holes": {
+          "additionalProperties": false,
+          "properties": {
+            "boundary_edges_before": {"minimum": 0, "type": "integer"},
+            "boundary_edges_left": {"minimum": 0, "type": "integer"},
+            "faces_filled": {"minimum": 0, "type": "integer"}
+          },
+          "type": "object"
+        },
+        "removed": {
+          "additionalProperties": false,
+          "properties": {
+            "degenerate_faces": {"minimum": 0, "type": "integer"},
+            "loose_edges": {"minimum": 0, "type": "integer"},
+            "loose_verts": {"minimum": 0, "type": "integer"}
+          },
+          "type": "object"
+        },
+        "solid": {
+          "additionalProperties": false,
+          "properties": {
+            "applied": {"type": "boolean"},
+            "requested": {"type": "string"},
+            "voxel_size": {"minimum": 0, "type": "number"}
+          },
+          "required": ["applied", "requested"],
+          "type": "object"
+        },
+        "tolerance": {"minimum": 0, "type": "number"},
+        "weld": {
+          "additionalProperties": false,
+          "properties": {
+            "removed_verts": {"minimum": 0, "type": "integer"}
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "schema_version": {"const": "dayz-auto-remesh-result-v1"},
     "source": {
       "additionalProperties": false,
@@ -89,6 +154,18 @@
     "timeout_seconds": {"type": "number"},
     "topo": {"$ref": "#/$defs/topo"},
     "uv": {"$ref": "#/$defs/uv"},
+    "uv_transfer": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {"$ref": "#/$defs/uv"},
+        "before": {"$ref": "#/$defs/uv"},
+        "mode": {"type": "string"},
+        "note": {"type": "string"},
+        "packed": {"type": "boolean"}
+      },
+      "required": ["mode"],
+      "type": "object"
+    },
     "versions": {
       "additionalProperties": false,
       "properties": {
@@ -96,6 +173,7 @@
         "addon_expected": {"type": ["string", "null"]},
         "addon_version_unverified": {"type": "boolean"},
         "blender": {"type": ["string", "null"]},
+        "engine": {"$ref": "#/$defs/engine"},
         "tool": {"type": ["string", "null"]}
       },
       "required": ["tool"],
@@ -111,6 +189,46 @@
   ],
   "type": "object",
   "$defs": {
+    "calibrationAttempt": {
+      "additionalProperties": false,
+      "properties": {
+        "crease": {"minimum": 0, "type": "integer"},
+        "faces": {"minimum": 0, "type": "integer"},
+        "score": {"type": ["number", "null"]},
+        "seconds": {"minimum": 0, "type": "number"},
+        "status": {"type": "string"},
+        "target_arg": {"minimum": 0, "type": "integer"}
+      },
+      "required": [
+        "crease",
+        "target_arg",
+        "faces",
+        "seconds",
+        "status"
+      ],
+      "type": "object"
+    },
+    "engine": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "path_basename": {"type": "string"},
+        "pinned": {"type": "boolean"},
+        "sha256": {"type": ["string", "null"]}
+      },
+      "required": ["name", "sha256", "path_basename"],
+      "type": "object"
+    },
+    "prepStats": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {"minimum": 0, "type": "integer"},
+        "nonmanifold_edges": {"minimum": 0, "type": "integer"},
+        "tris": {"minimum": 0, "type": "integer"}
+      },
+      "required": ["tris", "nonmanifold_edges", "components"],
+      "type": "object"
+    },
     "distanceSummary": {
       "additionalProperties": false,
       "properties": {

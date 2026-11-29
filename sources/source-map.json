@@ -1,4 +1,1265 @@
 {
+  "baseline_commit": "a15f47a432a46965cc08be4b432e1ef587eb76da",
+  "claim_baseline_commit": "a15f47a432a46965cc08be4b432e1ef587eb76da",
+  "dayz_build": "1.29.0.163451",
+  "excluded_inputs": [
+    {
+      "decision_evidence": "GPL/CC-NC project reviewed as prior art; concepts are summarized independently and no bytes enter the payload.",
+      "reason": "license_restricted",
+      "source_hash": "85764b52459e8c6e79ae2dfdd5d7326b8c42486502b308938bf3b175e60c620c",
+      "source_id": "dayz-labs",
+      "source_path": "README.md",
+      "source_revision": "dbd6ad3e54e30c81a9aeb88fcb9f60f007804c2a"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "backup",
+      "source_hash": "c9394489efcf0425435e143718159c5089975a150741576c1f8ac94878996f54",
+      "source_id": "installed-skills",
+      "source_path": "SKILL.md.bak_pre_2026-06-26",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "backup",
+      "source_hash": "77c60e681639b4c88f353d4c00620710f50aaca99bacc760bca22435b853b3ba",
+      "source_id": "installed-skills",
+      "source_path": "SKILL.md.bak_pre_F3_section",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "3d577101c0f2a23542ababddfe9d5c511cc0cc6ba1c8de5f63d9b1deb6129686",
+      "source_id": "installed-skills",
+      "source_path": "evals/evals.json",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "bc2da5a578fc866f0db911cd1990409aa4370fc6e94272d714d4bfc1fe862be1",
+      "source_id": "installed-skills",
+      "source_path": "model-routing.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "cb3c399da82dcb115e38a011d500311acaa0310df303a4051d565f2500b81044",
+      "source_id": "installed-skills",
+      "source_path": "prompt-conventions.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "cache",
+      "source_hash": "d9617231f96e6a35c4eded2b0da895053660e578c22a0b22f5329801d11f3078",
+      "source_id": "installed-skills",
+      "source_path": "references/__pycache__/drive_ladder.cpython-314.pyc",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "cache",
+      "source_hash": "22383300fcdde03fd229c3f87e017c49e651f21878c45e42c0b3d8acd273f769",
+      "source_id": "installed-skills",
+      "source_path": "references/__pycache__/test_drive_ladder.cpython-314.pyc",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "f0a42168071a1aebe43fa74a2576640c3df6a845f36a3f827af323df5139a289",
+      "source_id": "installed-skills",
+      "source_path": "skill-resolution.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "GPL/DPL-ND project reviewed as prior art; database and implementation bytes are not redistributed.",
+      "reason": "license_restricted",
+      "source_hash": "42aff1a237fec349e853d2517264d6fe95d58918d71a50ba1657f0c2a51bc7ca",
+      "source_id": "lake-dayz-mcp",
+      "source_path": "README.md",
+      "source_revision": "ac56f369c3b1d91ec602d63e2b2a003ffa1212bb"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "dac812aa758f7d51b5abd4ee0b3a40eee788093c687ad789266b3dba42a10525",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "README-patches.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "06973c949cb8c8e3a3555e9308cf210a7381b0165983a20e3bd3c995dd7c8b44",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "apply-patches.ps1",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "86a36e25407bd9f4b694210274e8cd242bdf4cbbbe87a90d5563f24e0186953f",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-3d-viewer.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "a6688aca806ddd779f1cf6465ec3a3715432761ff0d8b93493baad44fa6e80cf",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-mod-workflow.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "e3c59cd03ecfe98d34c6441463400c960c43136cfb434afafbe4f7829225a086",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-model-pipeline.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "37abc616511300a93122d62fb435124b45fa78135de855edf4410ab50f68156a",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-p3d-audit.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "d4e77544c478d6fd9741aacc331b87c520c0894a580382876e7d08262e856ded",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-p3d-inspector.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "8753dfa4da4fa529250bf554440b9db09430f11d81e3d32c48bf39d4bd6a6254",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-particles.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "f819a71e6e403bdd696e831566d751b97b166a9fc4ae6a5dd93f0cdbf7bce4e3",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-pbo-build.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "3ace72a1daaff51991c782b538aed2ffba4f4911e011ac7676671e051b23df2f",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-preflight.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "075babea62663a31854b5cf3b4d5eb30747375170fb6b184b973859f3f4de51a",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-dayz-ui-development.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "8f603e281ae30aa0b42a2c9f0949e831b0fa3e2da9c23599fab5755339a5c0bc",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-enforce-script-reference.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "104097a65c8f7060f55c0473421482929d36edab9dc4f41dee3cf52d9f69bb67",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "audit-japm-pbo-recovery.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "568378b535ee2bacc726d42ec2c10dbc3032f62ff5e0c7a5c4ab9acab85371aa",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/SKILL.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "8e326051b3feaea95e150be65612c23706deb7321fa969f83cbc8a407d6e0a3f",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/references/states-animations-leds.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "a57ee7892f3022c507bc37062a7f35d12eb8a7823cdf53e35d79cbfca757d6be",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/scripts/p3d_to_gltf.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "ba24f4f286cf3e285b6e9e53f54826727ef8d5bde666c41e868b672f7669c793",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/scripts/paa_to_png.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "3ee6c7f1d6e9e2537f117f3ff2f945dcae55c3d283c1b854a7d57bb9d19fdbb1",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/scripts/pipeline.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "45f82d5aafabc80ea311dde7705c816eba2ff4ed3373754e6d783126d83bb559",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/scripts/rvmat_parser.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "0ed52fd5bf8441c673fa216414b18bc3154aea612429f687f638c697e7d27a1e",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-3d-viewer/scripts/viewer_template.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "0aa4784bce78ca87c380c5050f5d1b99fe01e9270e85e6b2db1ffa50a41b2076",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/SKILL.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "66c281cf399541dc9f39031d5a5f49b30dce754f93dfd79d0c90b74df11ec416",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/animations.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "0124d9bef2281cf723eb8fad7b1d8387121625c869d98b75a341584d6cef5cfa",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/blender-headless.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "ceefb4c54aaac89d2e773bd8971766d0c8f8aaa1f133c0a050c665100cdf9415",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/blender-workflow.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "084e7994bbb7b2fd5d00da54e3a0c7081aed480b6e978fdd2e5534303b2cf61d",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/config-and-packing.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "a488a57658af90fc47b2b7b00d2762cbde22c8be7110fe01aa4f5d84e247b5b2",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/lfpg-recipes.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "2011890ca3315b292dfd23b4896ad0b431632c477d53537b0bc91e959ec43811",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/lods-and-geometry.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "95979f9b74f0fc51f795e91257ff7c5cdc7961d70dcdc2cec739174b64741e48",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/memory-and-selections.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "79d0c45a23456770927fd20818eccd395b7f240d340c95f6d2191e274c09891c",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/procedural-textures.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "e450f549fd556ee26b6a7da9f7d3169b2eaafd5efeb60e24d9bd7e4dd556d412",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-model-pipeline/references/py3d-direct-generation.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "cec37b742be70663102aca9e8fd4eda5cab83bd5ca7ea20d0d72167954244d7d",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-p3d-audit/SKILL.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "backup",
+      "source_hash": "ead75e2ec5e41c407e53b6f23c576b606a2fd95ce8cc22649a0368e202a516ce",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-p3d-audit/SKILL.md.bak_pre_winding_move_2026-05-04",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "superseded",
+      "source_hash": "4ebdf1fa05c84f228cf4ec348e949b61b19a84b3711ac85f17fb46a56bd5180f",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-p3d-audit/scripts/audit_p3d.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "generated",
+      "source_hash": "f44b6171dd0c56b9eeab39b0f65248538e100602407862f914f9bf8911c22eb8",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "patched-skills/dayz-p3d-audit/wheels/py3d-1.2.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "178657983ba34f696cdd642671464e74fc666d139d1e34f95c670d84c7aa77bd",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "postmortem.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
+      "reason": "project_evidence",
+      "source_hash": "f8cc2ff743b6c4ca185824f2a80ccc9ba2966d1f53827ce6bf4d69373513d194",
+      "source_id": "lf-vstorage-rda",
+      "source_path": "py3d-skills-patch-report.md",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "3ed731b65d06150c138e2dadb0be0697550888a6b47eb8c45ecc9adba8b8e9bd",
+      "source_id": "py3d-canonical",
+      "source_path": ".pytest_cache/.gitignore",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4",
+      "source_id": "py3d-canonical",
+      "source_path": ".pytest_cache/CACHEDIR.TAG",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "73fd6fccdd802c419a6b2d983d6c3173b7da97558ac4b589edec2dfe443db9ad",
+      "source_id": "py3d-canonical",
+      "source_path": ".pytest_cache/README.md",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "08b3803ba338bccda668e5d33f515d6de67af1024bf7489ae1d3f791d7560b82",
+      "source_id": "py3d-canonical",
+      "source_path": ".pytest_cache/v/cache/nodeids",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "afb2007b8161ec06843b22e7b03c33d3b80676129a15ef87bbd2743fb4013bdf",
+      "source_id": "py3d-canonical",
+      "source_path": "py3d/__pycache__/__init__.cpython-310.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "23da3bdbd23bbb00dc0ae090110a94fe57821dad357f20a1f7ee29951a845e03",
+      "source_id": "py3d-canonical",
+      "source_path": "py3d/__pycache__/__init__.cpython-314.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "d8758dbad0b48826d719de19df0c2caa6ae2930e7de2ab089a0cd12ee313bc51",
+      "source_id": "py3d-canonical",
+      "source_path": "py3d/__pycache__/__main__.cpython-310.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "3a846212d052a8d3e9510d809b1938a4e5dbe5322d94549c8b5a91b9dd216e67",
+      "source_id": "py3d-canonical",
+      "source_path": "py3d/__pycache__/__main__.cpython-314.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "856114bd86a512fed3e0522c47fea1b2d7d04462b9cb44f640370da89629b5ad",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/builders.cpython-310.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "cfad60eef6446e12c829711fc91dd26fc1c40014ceab77ca0259ff76b26029a9",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/conftest.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "8b196065ffc6223e1c0e5bfa5cd649ec125c22cb72ce001d7d4013d4978bec56",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/helpers.cpython-310.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "fa54f66d6ecf1f3c8e8e894273fcb63c2703ac1d4b5120a5b0eaf85d0d3c0e4e",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/make_fixtures.cpython-310.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "aebf99e04189e190ea19898d4921a81d6c4fddc5479f1feb3a2f061673a473bb",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s1a_contract.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "b636db7cdcd53f30845d33c1ed79692c5ca5dc9fe2ce7b4ca4a260f23fcf9557",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s1a_guards.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "e524d79e09a3e59518ce290914d2886d8819c7863d664f9b35e8f827b438cab8",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s1b_helpers.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "71f55a680be07bd5ee2cf21a2218896601f71ae52084c7a93eab0b6223e147ab",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s1b_stale_save.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "b778e1027edf6f7597ced619a37c1ba63eae44b8b728607b292390212b4ead46",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s1c_validate.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "b0a3d4c7f9391f464cabf4d565cbadab9eafa69b1ead49d6fc4744db49a2ad17",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s2_cli.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "fe335a056e4f77bf66b959e75814addc7553bcb645324497c1ee8e41de396c0c",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s2_helpers.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "5826be4c3a84c6432c8def9ec203a93f621f56b0aaa8baef74995c5a874f7c3d",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s2_integ.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "80fa25c65093639020fdbabdbbcdcf445e509c585868a8ebe776b1d6d093c551",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s2_proxy_recipe.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
+      "reason": "cache",
+      "source_hash": "f2bfec70e7fb5b1fce1e0241f731a7dae755145f1b51a6d8e3be8f4a39b2923b",
+      "source_id": "py3d-canonical",
+      "source_path": "tests/__pycache__/test_s2_validate12.cpython-310-pytest-9.0.3.pyc",
+      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.dist-info/dependency_links.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "e059718d558a06682d7d85825f664318fa472037ab33f0f64c7a96e0e4f91967",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.dist-info/top_level.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "895ae2d494d623f1885b3d38f7bb3519a786da1060da7574577150840c22f6af",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/PKG-INFO",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "5e4d687d5921814875371d1158a6440c935f002a3c664e21732b0929b86f848e",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/SOURCES.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/dependency_links.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "e059718d558a06682d7d85825f664318fa472037ab33f0f64c7a96e0e4f91967",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/top_level.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "aa24ee1d1222c28b2460f713ab97cb2af32ab5525be50103d81f0def7f4e7812",
+      "source_id": "py3d-rollout",
+      "source_path": "build/bdist.linux-x86_64/wheel/py3d/__init__.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "aa24ee1d1222c28b2460f713ab97cb2af32ab5525be50103d81f0def7f4e7812",
+      "source_id": "py3d-rollout",
+      "source_path": "build/lib/py3d/__init__.py",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "5a124508f0722215b5a24d1f8aca91cb707aa441295f43d35d20c5b6a7822ac4",
+      "source_id": "py3d-rollout",
+      "source_path": "dist/py3d-1.1.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "f44b6171dd0c56b9eeab39b0f65248538e100602407862f914f9bf8911c22eb8",
+      "source_id": "py3d-rollout",
+      "source_path": "dist/py3d-1.2.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "aebeb9fafd48dae5b8aaf726b2ff98c7da0f6e00a637bd1476ba6c8b2a410713",
+      "source_id": "py3d-rollout",
+      "source_path": "dist/py3d-1.3.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "ddf6b4f944a1de9a4108c7dff0b101ff149e56db13adf0805781fd1d99e3d4dc",
+      "source_id": "py3d-rollout",
+      "source_path": "py3d-repo.bundle",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "895ae2d494d623f1885b3d38f7bb3519a786da1060da7574577150840c22f6af",
+      "source_id": "py3d-rollout",
+      "source_path": "py3d.egg-info/PKG-INFO",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "5e4d687d5921814875371d1158a6440c935f002a3c664e21732b0929b86f848e",
+      "source_id": "py3d-rollout",
+      "source_path": "py3d.egg-info/SOURCES.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_id": "py3d-rollout",
+      "source_path": "py3d.egg-info/dependency_links.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "e059718d558a06682d7d85825f664318fa472037ab33f0f64c7a96e0e4f91967",
+      "source_id": "py3d-rollout",
+      "source_path": "py3d.egg-info/top_level.txt",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "cache",
+      "source_hash": "0461857518315e0bf4d6c797784034e64b4efcf057714cea6b9405d3951da917",
+      "source_id": "py3d-rollout",
+      "source_path": "py3d/__pycache__/__init__.cpython-310.pyc",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "cache",
+      "source_hash": "8d9118501627402fe0a218f1b906e7acdb6fb67949f8d9a69811854dd7500a14",
+      "source_id": "py3d-rollout",
+      "source_path": "tests/__pycache__/builders.cpython-310.pyc",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "8f5f24bfcc8ace8ef584b915e6e57dfe5681a5412cc564f302c9220e2eb4c0ff",
+      "source_id": "py3d-rollout",
+      "source_path": "tests/fixtures/cube.p3d",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "d45acadc3938f7e9acd6fd227934498a6d43a749e9921e4a64c91d490b180c58",
+      "source_id": "py3d-rollout",
+      "source_path": "tests/fixtures/icosphere.p3d",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
+      "reason": "generated",
+      "source_hash": "3696053befb91053c925c33e77f20747c2e946a16668192ff97a9de01468770f",
+      "source_id": "py3d-rollout",
+      "source_path": "tests/fixtures/multilod.p3d",
+      "source_revision": "filesystem@2026-07-24"
+    },
+    {
+      "decision_evidence": "Repository overview was reviewed; only exact disputed contracts feed negative eval fixtures.",
+      "reason": "superseded",
+      "source_hash": "9889ab42ffb5cc4ef26458177862638e6bebf87a4826846dd949c5095b156f9d",
+      "source_id": "stardz",
+      "source_path": "README.md",
+      "source_revision": "dbdcd23b02eae0cb612110644f61fdd0d08a0d4b"
+    },
+    {
+      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
+      "reason": "superseded",
+      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
+      "source_id": "installed-skills",
+      "source_path": "dayz-pbo-build/wheels/py3d-1.4.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-08-17"
+    },
+    {
+      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
+      "reason": "superseded",
+      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
+      "source_id": "installed-skills",
+      "source_path": "dayz-model-pipeline/wheels/py3d-1.4.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-08-17"
+    },
+    {
+      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
+      "reason": "superseded",
+      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
+      "source_id": "installed-skills",
+      "source_path": "dayz-p3d-audit/wheels/py3d-1.4.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-08-17"
+    },
+    {
+      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
+      "reason": "superseded",
+      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
+      "source_id": "installed-skills",
+      "source_path": "dayz-p3d-inspector/wheels/py3d-1.4.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-08-17"
+    },
+    {
+      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
+      "reason": "superseded",
+      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
+      "source_id": "installed-skills",
+      "source_path": "dayz-proxy-align/wheels/py3d-1.4.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-08-17"
+    },
+    {
+      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
+      "reason": "superseded",
+      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
+      "source_id": "installed-skills",
+      "source_path": "dayz-animation-pipeline/wheels/py3d-1.4.0-py3-none-any.whl",
+      "source_revision": "filesystem@2026-08-17"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door/Simple_Door.cfg (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "efd1833a1e73c01e54f0ea4d48b07e0652a51dc88d60b68df4db1aaee522a1fb",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door/Simple_Door.cfg",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door/Simple_Door.p3d (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "82afac6899fa1e0a61cd3e9aaa20dea9c9e1d4b5e0fab7cea4842a9c323c5d1c",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door/Simple_Door.p3d",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door/config.cpp (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "a7e0b0f032803a9d979594dfa671ae2a132ab2490bdb2c7d79cb25734276d349",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door/config.cpp",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
+      "reason": "license_restricted",
+      "source_hash": "32472cd62238c120efcd90db4e8f718e26b8a453ee39f812e62a246c8bd335af",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door_w_Button Readme.txt",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door_w_Button/Door_w_Button.cfg (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "26acbfb88a0acc97fd314e4541d4e2d23bcd6a1eebe46b30bc2cf5571dd59d1f",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door_w_Button/Door_w_Button.cfg",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door_w_Button/Door_w_Button.p3d (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "97349b3ff1f18a44a81a3b7db17e7761d62bbd7c218b979cd4e64d973979396e",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door_w_Button/Door_w_Button.p3d",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door_w_Button/config.cpp (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "42d8e317c1b2dbd5f6cf4c7e13a7c4b427b9544a0830f4a6269e124a19d0b1d1",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Door_w_Button/config.cpp",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Expert_Mode/Expert_Mode.cfg (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "1fb7e8247d3b883696c1d3946d6f37bcd6eda2517fe682bd255fe26eecad4748",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Expert_Mode/Expert_Mode.cfg",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Expert_Mode/Expert_Mode.p3d (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "18ab0ac254b080bd87dbbd54b63c50c983e71dc4be390d8cb214740b0c36dee0",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Expert_Mode/Expert_Mode.p3d",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Expert_Mode/config.cpp (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
+      "reason": "license_restricted",
+      "source_hash": "8aba001c007a3f0fc32bb75119c06cdff5e06dec2638c3ebf5a64d589ce4f2f0",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Expert_Mode/config.cpp",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
+      "reason": "license_restricted",
+      "source_hash": "3746f8ba2a2ac247b32dc9c79f24151b08abb0ca6b62134a024c609c1c77f1ce",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Simple_Door Readme.txt",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
+      "reason": "license_restricted",
+      "source_hash": "027d475d2ea0b50dfd7f318aae56321c37238d764bace857fb6ad618b06fee95",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/WELCOME TO novoGODS Shit Door Tutorial.txt",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
+      "reason": "license_restricted",
+      "source_hash": "b4d760aa854024f4526324a6befadba3a96509c351bc1597cf393b7d087cf732",
+      "source_id": "novogod-doors-buttons-lesson",
+      "source_path": "Doors_Buttons_Lesson/Welcome to novoGODs Expert_Mode Door mod.txt",
+      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
+    },
+    {
+      "decision_evidence": "The project's packaging script for its own terrain (5 711 bytes), read as data and never run: only its read_pbo was used, by diff_pbo_entries.py, and the Pack's fail-closed reader (tools/dayz-vehicle-proxy-contract, digest_pbo) replaces it, as pipeline inbox fb-20261003-203108-9821 proposes; the rest is specific to that project (its prefix and entry names). Not adopted.",
+      "reason": "superseded",
+      "source_hash": "72aa2a9600c20208aedab4864b6e96fc7ad767b419d843e4b2b02cc5d79c1d17",
+      "source_id": "dayz-baltic-12km",
+      "source_path": "tools/playtest/attach_navmesh.py",
+      "source_revision": "84e2bb8 (branch v29-base)"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-06 ~11:06 Madrid (via Arquitecto): cupos, routing, delegar and internal preferences must not enter the DayZ-Modding-Knowledge-Pack. Author-owned live skill kept private at ~/.claude/skills/tablero-cupos-sesiones; Pack publication of #154/#155/#158 withdrawn. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "15a35651893930edd358632295a7f5cedbb6c91a19019b496f4593d01e283001",
+      "source_id": "installed-skills",
+      "source_path": "tablero-cupos-sesiones/SKILL.md",
+      "source_revision": "filesystem@2026-11-06"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-06 ~11:06 Madrid (via Arquitecto): cupos, routing, delegar and internal preferences must not enter the DayZ-Modding-Knowledge-Pack. Author-owned live skill kept private at ~/.claude/skills/tablero-cupos-sesiones; Pack publication of #154/#155/#158 withdrawn. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "b431d76ca25cdab2e2e1fac888092cde179e2b844f9a70531ede3078751a91f7",
+      "source_id": "installed-skills",
+      "source_path": "tablero-cupos-sesiones/scripts/cupos-extra.py",
+      "source_revision": "filesystem@2026-11-06"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-06 ~11:06 Madrid (via Arquitecto): cupos, routing, delegar and internal preferences must not enter the DayZ-Modding-Knowledge-Pack. Author-owned live skill kept private at ~/.claude/skills/tablero-cupos-sesiones; Pack publication of #154/#155/#158 withdrawn. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "3900dbc29f96f6d21a16836dc4aa13d499c7f7f276431ac21b4746972e2ff761",
+      "source_id": "installed-skills",
+      "source_path": "tablero-cupos-sesiones/tests/test_cupos_extra.py",
+      "source_revision": "filesystem@2026-11-06"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-06 ~11:13 Madrid (via Arquitecto): sweep the whole Pack for internal team preference (cupos, routing, delegar, Muse/agy/DS, OT seals, team lanes). Pack = generic public. This skill encodes team routing/agent roles/infra priority; kept private in ~/.claude/skills. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "4cdfd7c4c2b8ef8a2039d009ec3c825bb633bbe69dfbfa95d0851161466dec9a",
+      "source_id": "installed-skills",
+      "source_path": "delegar/SKILL.md",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-06 ~11:13 Madrid (via Arquitecto): sweep the whole Pack for internal team preference (cupos, routing, delegar, Muse/agy/DS, OT seals, team lanes). Pack = generic public. This skill encodes team routing/agent roles/infra priority; kept private in ~/.claude/skills. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "0c80e625d9b896b2553c43328acec814a9d816c6bd0de261de6a4a2d06aa5e2c",
+      "source_id": "installed-skills",
+      "source_path": "lanzar-council-en-willy/SKILL.md",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-06 ~11:13 Madrid (via Arquitecto): sweep the whole Pack for internal team preference (cupos, routing, delegar, Muse/agy/DS, OT seals, team lanes). Pack = generic public. This skill encodes team routing/agent roles/infra priority; kept private in ~/.claude/skills. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "60ee024ee644facdf51b4af7300d0f41634e85a20da06a4975d2636a2f946a7a",
+      "source_id": "installed-skills",
+      "source_path": "vigia-atascos/SKILL.md",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "4debe7f5f73756b8e70994e206e4334a722cef3736b20b409948187ba8730ede",
+      "source_id": "installed-skills",
+      "source_path": "ovh-cloud/SKILL.md",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "ef06c1d2a368b9b76066f78f2931edee2817eaa60626160ce819b74d45d5e0e2",
+      "source_id": "installed-skills",
+      "source_path": "ovh-cloud/references/api.md",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "e15ef6cbc2bdb02fefbe6da4855d578b89c64a0d6b8612416f7c7c57933a5f7e",
+      "source_id": "installed-skills",
+      "source_path": "ovh-cloud/references/pricing-2026-11.md",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "f4b6b90221086eec78623902d9c963e4e848e002fda93910ad0cdc473ec830c3",
+      "source_id": "installed-skills",
+      "source_path": "ovh-cloud/scripts/ovhpc.py",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "96013bbd422af5af063de0a08031788ed16474a4248569b3b9eba30469a6c7ba",
+      "source_id": "installed-skills",
+      "source_path": "ovh-cloud/scripts/vm-agent/install.ps1",
+      "source_revision": "filesystem@2026-11-05"
+    },
+    {
+      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
+      "reason": "project_evidence",
+      "source_hash": "c1682c6661dc04907ac6380257556a241c71bd658a72256d7529e99259a724d1",
+      "source_id": "installed-skills",
+      "source_path": "ovh-cloud/scripts/vm-agent/ovh-idle-shelve.ps1",
+      "source_revision": "filesystem@2026-11-05"
+    }
+  ],
+  "generated_artifacts": [
+    {
+      "artifact_id": "release-manifest",
+      "generator": "packctl.builder",
+      "license": "MIT",
+      "output_path": "manifest.json"
+    }
+  ],
+  "release_id": "r21-phase04-py3d",
+  "schema_version": 1,
+  "sources": [
+    {
+      "kind": "git",
+      "license": "GPL-3.0-or-later",
+      "notes": "External proxy/RTM oracle only; no source is copied or linked into the MIT payload.",
+      "public_locator": "https://github.com/MrClock8163/Arma3ObjectBuilder",
+      "revision": "57ddcc6f906bec888b606ffd0969517f25076495",
+      "source_id": "a3ob"
+    },
+    {
+      "kind": "git",
+      "license": "No license/redistribution grant observed",
+      "notes": "External ODOL evidence/backend ancestry only; no source is redistributed.",
+      "public_locator": "https://github.com/ScripyZz/BisDLL-Arma-3",
+      "revision": "5600bad995c89154b4f6700ef087f86ef4c49315",
+      "source_id": "bisdll-arma3"
+    },
+    {
+      "kind": "git",
+      "license": "GPL-3.0-only; assets CC-BY-NC-SA",
+      "notes": "Reference-only prior art; no payload copied.",
+      "public_locator": "https://github.com/Borcioo/dayz-labs",
+      "revision": "dbd6ad3e54e30c81a9aeb88fcb9f60f007804c2a",
+      "source_id": "dayz-labs"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Private project evidence; reference only",
+      "local_root_id": "dayz_mcp_source",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "dayz-mcp-filesystem"
+    },
+    {
+      "kind": "filesystem",
+      "license": "User-authored inputs; MIT public projection",
+      "local_root_id": "dayz_ui_research",
+      "notes": "Read-only source for the UI parser/viewer reconciliation; third-party corpora remain excluded.",
+      "revision": "filesystem@2026-07-25",
+      "source_id": "dayz-ui-research"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Bohemia Interactive reference only",
+      "local_root_id": "dayz_vanilla",
+      "notes": "Vanilla script source used for API and behavior verification; no code copied.",
+      "revision": "1.29.0.163451",
+      "source_id": "dayz-vanilla"
+    },
+    {
+      "kind": "git",
+      "license": "Private project evidence; reference only",
+      "local_root_id": "rip_vehicle_import",
+      "revision": "1f21eb69d1ae9fb7f516cbcfe238462dc6183656",
+      "source_id": "rip-vehicle-import"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Private project evidence; reference only",
+      "local_root_id": "gamemaster_source",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "gamemaster-filesystem"
+    },
+    {
+      "kind": "filesystem",
+      "license": "User-authored inputs; adjudicated per file",
+      "local_root_id": "installed_user_skills",
+      "notes": "Operational skill copies used only as reconciliation inputs before promotion.",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "installed-skills"
+    },
+    {
+      "kind": "git",
+      "license": "GPL-3.0-only; database DPL-ND",
+      "notes": "Reference-only prior art; no payload copied.",
+      "public_locator": "https://github.com/ZeripeDaniel/Lake-Dayz-MCP",
+      "revision": "ac56f369c3b1d91ec602d63e2b2a003ffa1212bb",
+      "source_id": "lake-dayz-mcp"
+    },
+    {
+      "kind": "filesystem",
+      "license": "User-authored inputs; MIT public projection",
+      "local_root_id": "lf_vstorage_source",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "lf-vstorage-rda"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Private project evidence; reference only",
+      "local_root_id": "obsidian_knowledge",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "lfpowergrid-memory"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Private evidence; no verbatim redistribution by default",
+      "local_root_id": "obsidian_knowledge",
+      "notes": "Durable evidence and note variants; versioned outputs remain sanitized public projections.",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "obsidian-knowledge"
+    },
+    {
+      "kind": "git",
+      "license": "MIT",
+      "notes": "Canonical pre-r21 pack contract and imported payload ancestry.",
+      "revision": "a15f47a432a46965cc08be4b432e1ef587eb76da",
+      "source_id": "pack-baseline"
+    },
+    {
+      "kind": "authored",
+      "license": "MIT",
+      "notes": "Reviewed r21 additions and reconciled public projections through Phase 04.",
+      "revision": "r21-phase04@2026-07-25",
+      "source_id": "pack-r21-authored"
+    },
+    {
+      "kind": "git",
+      "license": "MIT",
+      "local_root_id": "py3d_canonical",
+      "notes": "Canonical py3d DayZ fork.",
+      "revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6",
+      "source_id": "py3d-canonical"
+    },
+    {
+      "kind": "filesystem",
+      "license": "MIT",
+      "local_root_id": "py3d_rollout",
+      "notes": "Deployment copy audited for semantic drift and generated residue.",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "py3d-rollout"
+    },
+    {
+      "kind": "git",
+      "license": "MIT",
+      "notes": "External SEAnim reader/writer oracle; no source is bundled.",
+      "public_locator": "https://github.com/SE2Dev/io_anim_seanim",
+      "revision": "dffe313b635ce8940264201f25db9e68f4486d7e",
+      "source_id": "se2dev-io-anim-seanim"
+    },
+    {
+      "kind": "git",
+      "license": "MIT",
+      "notes": "Prior art and negative eval input; executable claims independently verified.",
+      "public_locator": "https://github.com/StarDZ-Team/Dayz-Modding-Skills",
+      "revision": "dbdcd23b02eae0cb612110644f61fdd0d08a0d4b",
+      "source_id": "stardz"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Private project evidence; reference only",
+      "local_root_id": "utopia_source",
+      "revision": "filesystem@2026-07-24",
+      "source_id": "utopia-filesystem"
+    },
+    {
+      "kind": "authored",
+      "license": "MIT",
+      "notes": "Pre-PBO Enforce/config linter authored in the DayZ_Tooling project; adopted into the pack as the offline layer. Only the linter is adopted: the DayZ-MCP smoke and the vehicle-proxy contract stay out.",
+      "revision": "dayz-tooling@2026-08-18",
+      "source_id": "dayz-tooling"
+    },
+    {
+      "kind": "archive",
+      "license": "Bohemia Interactive Community Wiki; cite only \u2014 do not redistribute scraped HTML in MIT payload",
+      "notes": "BI DayZ wiki harvested via Wayback Machine id_ captures into local staging markdown (2026-09-07). Live community.bohemia.net often Cloudflare-blocked. Facts are historical until live-verified. Do not vendor full wiki HTML into the Pack zip. Staging: ObsidianVault/AI/30_Research/dayz-public-corpus-2026-09-07/harvested/wiki/.",
+      "public_locator": "https://community.bohemia.net/wiki/Category:DayZ",
+      "revision": "wayback-harvest@2026-09-07",
+      "source_id": "bi-community-wiki-wayback"
+    },
+    {
+      "kind": "web",
+      "license": "Per-repo upstream licenses; index/READMEs are pointers only \u2014 no verbatim README redistribution in MIT payload",
+      "notes": "Public GitHub DayZ org/author index + README harvest (2026-09-07). Prefer link+summarize; promote durable facts only via claims with evidence. Staging: ObsidianVault/AI/30_Research/dayz-public-corpus-2026-09-07/harvested/github/GITHUB-INDEX.md.",
+      "public_locator": "https://github.com/BohemiaInteractive",
+      "revision": "github-index-harvest@2026-09-07",
+      "source_id": "dayz-public-github-index-2026-09"
+    },
+    {
+      "kind": "web",
+      "license": "CC-BY-SA-4.0 (wiki prose); code examples MIT \u2014 cite/attribute; do not vendor scraped HTML in MIT payload",
+      "notes": "StarDZ DayZ-Modding-Wiki harvested 2026-09-07 into staging harvested/other/stardz/ (chapters + github.io hub). Distinct from Pack source_id stardz (Dayz-Modding-Skills git). Facts historical until live-verified on P:/scripts.",
+      "public_locator": "https://github.com/StarDZ-Team/DayZ-Modding-Wiki",
+      "revision": "stardz-wiki-harvest@2026-09-07",
+      "source_id": "stardz-dayz-modding-wiki-2026-09"
+    },
+    {
+      "kind": "web",
+      "license": "DZconfig.com wiki; cite URL only \u2014 do not redistribute scraped HTML in MIT payload",
+      "notes": "DZconfig CE/server wiki harvested 2026-09-07 into staging harvested/other/dzconfig/ (~40 MD pages). Facts historical until live-verified against mission CE samples.",
+      "public_locator": "https://dzconfig.com/wiki",
+      "revision": "dzconfig-wiki-harvest@2026-09-07",
+      "source_id": "dzconfig-wiki-2026-09"
+    },
+    {
+      "kind": "archive",
+      "license": "No license/redistribution grant observed",
+      "notes": "novoGOD's door tutorial Doors_Buttons_Lesson (three example models, each with model.cfg and config.cpp, and four texts), a Discord attachment (the attachment ID in the download's Zone.Identifier dates the upload to 2025-04-23 15:09 UTC; the members' timestamps are 2025-04-23); the archive holds no license or permission text. Reference only: dayz-doors describes its examples in first-party words and cites them by path and line. v1.3.0 to v1.5.0 shipped its nine example files as author-owned MIT by mistake; removed 2026-10-02. The signed attachment URL is deliberately not recorded.",
+      "revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757",
+      "source_id": "novogod-doors-buttons-lesson"
+    },
+    {
+      "kind": "git",
+      "license": "User-authored inputs; MIT public projection",
+      "notes": "The private Baltic 12 km terrain project of the Pack's owner. Five of its tool files, contributed through pipeline inbox fb-20261003-203108-9821 with the sha256 its inputs record, were read as data and never run or imported for the Pack: four were adapted into tools/dayz-pbo-diff, tools/dayz-navmesh-compare and tools/dayz-terrain-builder-runner; the fifth, whose PBO reader the entry diff used, is superseded by the Pack's own reader. Its evidence folders are not published.",
+      "revision": "84e2bb8 (branch v29-base)",
+      "source_id": "dayz-baltic-12km"
+    },
+    {
+      "kind": "git",
+      "license": "MIT (contributed to the pack under its licence through a pull request)",
+      "notes": "Community contribution by GitHub user kinkurono-dev (commits authored as Kinkurono) through pull request #135, opened 2026-10-26: a 1.29 to 1.30 AnimGraph port mapping, the infected ragdoll test and citation fixes. Its three commits were cherry-picked with authorship kept and reviewed on 2026-10-27 against local 1.29, 1.30.164014, 1.30.164078 and 1.30.164200 vanilla extractions; the corrections are recorded as pack-r21-authored inputs. The contributor's own project files it names (a creature-graph generator, an infected test mod) are not shipped.",
+      "public_locator": "https://github.com/willy92wins/DayZ-Modding-Knowledge-Pack/pull/135",
+      "revision": "e5f0294ceff8c2c443b325c03b5d14c42e39f25e",
+      "source_id": "pr-135-kinkurono-dev"
+    },
+    {
+      "kind": "git",
+      "license": "CC-BY-4.0",
+      "notes": "Eoghan Henn / rebelytics, CC BY 4.0. Fetched via https://github.com/jeremybrasher/grokbot-skills (skills/task-observer). Modified: session-start trigger softened; attribution notice in SKILL.md and SOURCE.md; license text in LICENSE.",
+      "public_locator": "https://github.com/rebelytics/one-skill-to-rule-them-all",
+      "revision": "grokbot-skills-mirror@2026-11-05",
+      "source_id": "rebelytics-task-observer"
+    },
+    {
+      "kind": "git",
+      "license": "MIT",
+      "notes": "Copyright (c) 2025 Jesse Vincent, MIT. Fetched via https://github.com/jeremybrasher/grokbot-skills (skills/systematic-debugging). Unmodified; copyright notice kept in LICENSE.",
+      "public_locator": "https://github.com/obra/superpowers/blob/main/skills/systematic-debugging",
+      "revision": "grokbot-skills-mirror@2026-11-05",
+      "source_id": "obra-superpowers-systematic-debugging"
+    },
+    {
+      "kind": "authored",
+      "license": "MIT",
+      "notes": "Reviewed knowledge addition authored for the Pack; every factual assertion cites a vanilla script.",
+      "revision": "pack-r22-native-surface@2026-11-12",
+      "source_id": "pack-r22-authored"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Bohemia Interactive reference only",
+      "local_root_id": "dayz_vanilla",
+      "notes": "Retail DayZ scripts extracted from dta/scripts.pbo (scripts.txt version=119356); UTF-8 normalized copy used for reading; no code copied.",
+      "revision": "119356",
+      "source_id": "dayz-vanilla-119356"
+    },
+    {
+      "kind": "filesystem",
+      "license": "Bohemia Interactive reference only",
+      "local_root_id": "dayz_server_mpmissions",
+      "notes": "Vanilla DayZServer mission dayzOffline.chernarusplus (cfgenvironment.xml and env/*_territories.xml); reference only, no whole file copied.",
+      "revision": "DayZServer appmanifest buildid 26220720",
+      "source_id": "dayz-mission-chernarusplus"
+    },
+    {
+      "kind": "git",
+      "license": "MIT (the files and sections taken here were written solely by the plugin's author, Bernd Zeimetz, who contributes them to the Pack under its licence; the plugin repository is GPL-3.0)",
+      "notes": "bzed's dayz-dev plugin. Taken: the scripts, the AutoTest test mod and the measured Linux/1.30 material the author wrote alone, checked with git blame -C -C -C -M: testing/local-server.md, testing/client-testing.md, systems/mod-packaging.md, compatibility/version-130.md, and the author's own sections of frameworks/community-framework.md, frameworks/expansion.md, scripting/client-server.md and systems/mod-structure.md, plus the plugin's skill observations 1-5. Not taken: the upstream DayZGhost/DankMindless material (GPL), the api/*.txt.xz indexes (Bohemia and mod authors' declarations), the obsolete YOURMOD_FindFilePath.c helper and the test keys. The author reports the plugin re-tested on DayZ 1.30 stable.",
+      "public_locator": "https://github.com/bzed/dayz-dev-plugin",
+      "revision": "6112ac520037443778340d9cd6cf543b180659ec",
+      "source_id": "bzed-dayz-dev-plugin"
+    },
+    {
+      "kind": "git",
+      "license": "Reference only; no payload copied",
+      "notes": "DayZ Expansion scripts, cited for eAI FSM source lines; no payload copied.",
+      "public_locator": "https://github.com/salutesh/DayZ-Expansion-Scripts",
+      "revision": "8f75d554fda209b257c00deb8f01c181e67c980a",
+      "source_id": "expansion-scripts"
+    }
+  ],
   "artifacts": [
     {
       "artifact_id": "file/.cursorrules",
@@ -2326,7 +3587,7 @@
           "decision": "merge",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): step 3 points at tools/dayz-auto-remesh as a measured auto-retopo option.",
           "license": "MIT",
-          "source_hash": "96c4c639c3a2aa2454a526dba28867a16cb3c47889b3bf7ce5852b1bdf3b771d",
+          "source_hash": "91a6965faea6e55b5733f29513675c4f76bed24e93ba7f625d4e156b76a2c483",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "auto-remesh@2026-11-28",
@@ -2336,7 +3597,7 @@
           "decision": "merge",
           "decision_evidence": "kp-update 2026-11-28, revised 2026-11-29: Unreleased/Added entry for skills/dayz-ai-patterns/references/eai-server-cost.md, its three claims and the reference-only expansion-scripts source. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "9d48321fc7eb756b945531700fb7c33832153d74928cf039c14917f315efce40",
+          "source_hash": "f246ace696cac255d3925fe70ad2be9f873eed4115a7f25f6069126b29a0b730",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
@@ -2344,7 +3605,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "9d48321fc7eb756b945531700fb7c33832153d74928cf039c14917f315efce40",
+      "output_hash": "f246ace696cac255d3925fe70ad2be9f873eed4115a7f25f6069126b29a0b730",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -2812,7 +4073,7 @@
           "decision": "merge",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): step 3 points at tools/dayz-auto-remesh as a measured auto-retopo option.",
           "license": "MIT",
-          "source_hash": "91b9bb0d86d488fb7a48fe4220727fb66de967d06517a770822b5f011748f792",
+          "source_hash": "7960e7ab5a2c0df99006e363ad1a8eda8ce60f9965f64b19ae0fba9c1f4b5a9c",
           "source_id": "pack-r21-authored",
           "source_path": "THIRD_PARTY_NOTICES.md",
           "source_revision": "auto-remesh@2026-11-28",
@@ -2820,7 +4081,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "91b9bb0d86d488fb7a48fe4220727fb66de967d06517a770822b5f011748f792",
+      "output_hash": "7960e7ab5a2c0df99006e363ad1a8eda8ce60f9965f64b19ae0fba9c1f4b5a9c",
       "output_path": "THIRD_PARTY_NOTICES.md",
       "routing_artifact_id": "root/third-party-notices",
       "verification_level": "cross_checked"
@@ -48038,7 +49299,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "b62e74e08f30e5ae4a7342a92491b1d3ce99b9d1ecda0002c4ea1a667f7d019d",
+          "source_hash": "bb452e9c3fbe830dfc6b4dc46b59c9668e89007abd177ea53616d499fc32c6fa",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/README.md",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48046,7 +49307,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b62e74e08f30e5ae4a7342a92491b1d3ce99b9d1ecda0002c4ea1a667f7d019d",
+      "output_hash": "bb452e9c3fbe830dfc6b4dc46b59c9668e89007abd177ea53616d499fc32c6fa",
       "output_path": "tools/dayz-auto-remesh/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48060,7 +49321,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "6159928bc655a51e0363d28fe9525220e8ed5e4acf4b1d55f9f3efd208081620",
+          "source_hash": "3d2b3b7bd04674a4a80ef5e5f4e19639d3e4fe663fab85aa01369ecedf3949de",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/__init__.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48068,7 +49329,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6159928bc655a51e0363d28fe9525220e8ed5e4acf4b1d55f9f3efd208081620",
+      "output_hash": "3d2b3b7bd04674a4a80ef5e5f4e19639d3e4fe663fab85aa01369ecedf3949de",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/__init__.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48082,7 +49343,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "567e2999cc8cbe91b98416c9d936e342ed88c278b389340b6774e481da3233b3",
+          "source_hash": "0e2b531ebab785ab9a25596798fa3e171bfa7d1f3dd641b38ccd1a45afa9b4d9",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/__main__.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48090,7 +49351,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "567e2999cc8cbe91b98416c9d936e342ed88c278b389340b6774e481da3233b3",
+      "output_hash": "0e2b531ebab785ab9a25596798fa3e171bfa7d1f3dd641b38ccd1a45afa9b4d9",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/__main__.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48104,7 +49365,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "652488d16c739e696031d4918644963c07caa94386053cd3e0de2958e3e9ba5f",
+          "source_hash": "a885f238cf6dd11ee838228004c4ed1ff3c3d5add4278643abaf886b75c290b0",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/driver.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48112,7 +49373,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "652488d16c739e696031d4918644963c07caa94386053cd3e0de2958e3e9ba5f",
+      "output_hash": "a885f238cf6dd11ee838228004c4ed1ff3c3d5add4278643abaf886b75c290b0",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/driver.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48170,7 +49431,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "94e0742a86f7443d9321772f1287d6e252e487fd7085bdd0b5f0af2de431d3cd",
+          "source_hash": "8083317ad79d781e9f4f38be973ab54fec5f33dbdc03278f28d5a63de0cbf784",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48178,7 +49439,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "94e0742a86f7443d9321772f1287d6e252e487fd7085bdd0b5f0af2de431d3cd",
+      "output_hash": "8083317ad79d781e9f4f38be973ab54fec5f33dbdc03278f28d5a63de0cbf784",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48192,7 +49453,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "18f6b14528511c01cf7257e5a60572d3f38ef06f4ebd46c348d9c3a7e78eee7e",
+          "source_hash": "f18587d1ceafc63d0087d815fd8ef44e4e87a03f2ca68552b47e925ad1ef7b3a",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/pyproject.toml",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48200,7 +49461,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "18f6b14528511c01cf7257e5a60572d3f38ef06f4ebd46c348d9c3a7e78eee7e",
+      "output_hash": "f18587d1ceafc63d0087d815fd8ef44e4e87a03f2ca68552b47e925ad1ef7b3a",
       "output_path": "tools/dayz-auto-remesh/pyproject.toml",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48214,7 +49475,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "2d299e122460c3668abaeba132a7d5a6604d1cdca2e2f944e3fae855ab7c82c8",
+          "source_hash": "af6a9f549aa888df6de70ccb4db771bdc5f49b3805458f973bd75c9471fa24d4",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/schemas/dayz-auto-remesh-result-v1.schema.json",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48222,7 +49483,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2d299e122460c3668abaeba132a7d5a6604d1cdca2e2f944e3fae855ab7c82c8",
+      "output_hash": "af6a9f549aa888df6de70ccb4db771bdc5f49b3805458f973bd75c9471fa24d4",
       "output_path": "tools/dayz-auto-remesh/schemas/dayz-auto-remesh-result-v1.schema.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48404,6 +49665,380 @@
       "verification_level": "offline_tested"
     },
     {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/engine_pins.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "a61d9f326570166a88cc36142cad9d73387479a0462eb94e12ae1c4e5346ddd9",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/engine_pins.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "a61d9f326570166a88cc36142cad9d73387479a0462eb94e12ae1c4e5346ddd9",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/engine_pins.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/__init__.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "dffdaedcda4003e207f4e29c7ffb55cdd5c80ab7797777834d50519413751777",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/__init__.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "dffdaedcda4003e207f4e29c7ffb55cdd5c80ab7797777834d50519413751777",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/__init__.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/bake.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "769abbb770515f82dc117928f4aafe582cf85fac1fe909d84e324e330df65407",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/bake.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "769abbb770515f82dc117928f4aafe582cf85fac1fe909d84e324e330df65407",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/bake.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/calibrate.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "8f02f26eefdc27160b3c107c56f37c0fde931b7b636b0f69ce933396566659c1",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/calibrate.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "8f02f26eefdc27160b3c107c56f37c0fde931b7b636b0f69ce933396566659c1",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/calibrate.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "f6076a05c87ff141a94f6d209bd78515fa5929194c7276fe846c448ab4043418",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "f6076a05c87ff141a94f6d209bd78515fa5929194c7276fe846c448ab4043418",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/engine.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "cd7b3a74a4cc062b074c725e276221d78f8ec54f5ed04fcc6919d90d6708c17f",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/engine.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "cd7b3a74a4cc062b074c725e276221d78f8ec54f5ed04fcc6919d90d6708c17f",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/engine.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/prep.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "121f82b1d5ae52c36f797f508ef8fb3ac743b1f4224a8903b6ea0c7d32f7859d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/prep.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "121f82b1d5ae52c36f797f508ef8fb3ac743b1f4224a8903b6ea0c7d32f7859d",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/prep.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "c4dc035c9b70075a3ddcd0802e80ae568a5625a768e9e037941e7a747a1d4c1b",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "c4dc035c9b70075a3ddcd0802e80ae568a5625a768e9e037941e7a747a1d4c1b",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/dayz_auto_remesh/proctree.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "92eb2c920bda5b4330aeecc38f23881fabf34f9770b327a5b6b69dcd795b770e",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/proctree.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "92eb2c920bda5b4330aeecc38f23881fabf34f9770b327a5b6b69dcd795b770e",
+      "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/proctree.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_blender_open_smoke.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "7beb51da186333df57320fe1d211d54c40f0271624250f7d75e14bb2ce02f24f",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_blender_open_smoke.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7beb51da186333df57320fe1d211d54c40f0271624250f7d75e14bb2ce02f24f",
+      "output_path": "tools/dayz-auto-remesh/tests/test_blender_open_smoke.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_calibrate.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "51571f37b1d97d1fe9e517526807e340d483f90548a896514bd5de9c9bff28c7",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_calibrate.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "51571f37b1d97d1fe9e517526807e340d483f90548a896514bd5de9c9bff28c7",
+      "output_path": "tools/dayz-auto-remesh/tests/test_calibrate.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_cli_backend.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "231aa659f242f11a6db7e84a6781ad58bd3e4348f6af0db05fcbbd1fa491f338",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_cli_backend.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "231aa659f242f11a6db7e84a6781ad58bd3e4348f6af0db05fcbbd1fa491f338",
+      "output_path": "tools/dayz-auto-remesh/tests/test_cli_backend.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_engine_pins.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "b4056509dc82e422512cd4e713023c0f677db157079837e93b47ac9544007ea8",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_engine_pins.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "b4056509dc82e422512cd4e713023c0f677db157079837e93b47ac9544007ea8",
+      "output_path": "tools/dayz-auto-remesh/tests/test_engine_pins.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_engine_run.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "0c9537fc2ddbdb0e4a884944d218dcef2b3b078653fa5b4d09b9a615f87e736b",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_engine_run.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "0c9537fc2ddbdb0e4a884944d218dcef2b3b078653fa5b4d09b9a615f87e736b",
+      "output_path": "tools/dayz-auto-remesh/tests/test_engine_run.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_schema_open.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "1e46d9dc636eea4ba97b16a11e42c397d9c9a02e51e6471b853b6a6515ca5222",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_schema_open.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1e46d9dc636eea4ba97b16a11e42c397d9c9a02e51e6471b853b6a6515ca5222",
+      "output_path": "tools/dayz-auto-remesh/tests/test_schema_open.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_open_review.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "4ba25b19e221c2e62fd663d64432ddbe70313b4900aee80ba94710d97ca40e37",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_open_review.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "4ba25b19e221c2e62fd663d64432ddbe70313b4900aee80ba94710d97ca40e37",
+      "output_path": "tools/dayz-auto-remesh/tests/test_open_review.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_open_sol_r2.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
+          "license": "MIT",
+          "source_hash": "5a1d94bc13321c9dda526c02da21d482e6fb8ca2dddbda158bb91218b7dd81be",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_open_sol_r2.py",
+          "source_revision": "auto-remesh@2026-11-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "5a1d94bc13321c9dda526c02da21d482e6fb8ca2dddbda158bb91218b7dd81be",
+      "output_path": "tools/dayz-auto-remesh/tests/test_open_sol_r2.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/knowledge/dzworldeditor-v0.5.0.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -48434,1267 +50069,28 @@
       "output_path": "knowledge/dzworldeditor-v0.5.0.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "unverified"
-    }
-  ],
-  "baseline_commit": "a15f47a432a46965cc08be4b432e1ef587eb76da",
-  "claim_baseline_commit": "a15f47a432a46965cc08be4b432e1ef587eb76da",
-  "dayz_build": "1.29.0.163451",
-  "excluded_inputs": [
-    {
-      "decision_evidence": "GPL/CC-NC project reviewed as prior art; concepts are summarized independently and no bytes enter the payload.",
-      "reason": "license_restricted",
-      "source_hash": "85764b52459e8c6e79ae2dfdd5d7326b8c42486502b308938bf3b175e60c620c",
-      "source_id": "dayz-labs",
-      "source_path": "README.md",
-      "source_revision": "dbd6ad3e54e30c81a9aeb88fcb9f60f007804c2a"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "backup",
-      "source_hash": "c9394489efcf0425435e143718159c5089975a150741576c1f8ac94878996f54",
-      "source_id": "installed-skills",
-      "source_path": "SKILL.md.bak_pre_2026-06-26",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "backup",
-      "source_hash": "77c60e681639b4c88f353d4c00620710f50aaca99bacc760bca22435b853b3ba",
-      "source_id": "installed-skills",
-      "source_path": "SKILL.md.bak_pre_F3_section",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "3d577101c0f2a23542ababddfe9d5c511cc0cc6ba1c8de5f63d9b1deb6129686",
-      "source_id": "installed-skills",
-      "source_path": "evals/evals.json",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "bc2da5a578fc866f0db911cd1990409aa4370fc6e94272d714d4bfc1fe862be1",
-      "source_id": "installed-skills",
-      "source_path": "model-routing.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "cb3c399da82dcb115e38a011d500311acaa0310df303a4051d565f2500b81044",
-      "source_id": "installed-skills",
-      "source_path": "prompt-conventions.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "cache",
-      "source_hash": "d9617231f96e6a35c4eded2b0da895053660e578c22a0b22f5329801d11f3078",
-      "source_id": "installed-skills",
-      "source_path": "references/__pycache__/drive_ladder.cpython-314.pyc",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "cache",
-      "source_hash": "22383300fcdde03fd229c3f87e017c49e651f21878c45e42c0b3d8acd273f769",
-      "source_id": "installed-skills",
-      "source_path": "references/__pycache__/test_drive_ladder.cpython-314.pyc",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "f0a42168071a1aebe43fa74a2576640c3df6a845f36a3f827af323df5139a289",
-      "source_id": "installed-skills",
-      "source_path": "skill-resolution.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "GPL/DPL-ND project reviewed as prior art; database and implementation bytes are not redistributed.",
-      "reason": "license_restricted",
-      "source_hash": "42aff1a237fec349e853d2517264d6fe95d58918d71a50ba1657f0c2a51bc7ca",
-      "source_id": "lake-dayz-mcp",
-      "source_path": "README.md",
-      "source_revision": "ac56f369c3b1d91ec602d63e2b2a003ffa1212bb"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "dac812aa758f7d51b5abd4ee0b3a40eee788093c687ad789266b3dba42a10525",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "README-patches.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "06973c949cb8c8e3a3555e9308cf210a7381b0165983a20e3bd3c995dd7c8b44",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "apply-patches.ps1",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "86a36e25407bd9f4b694210274e8cd242bdf4cbbbe87a90d5563f24e0186953f",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-3d-viewer.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "a6688aca806ddd779f1cf6465ec3a3715432761ff0d8b93493baad44fa6e80cf",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-mod-workflow.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "e3c59cd03ecfe98d34c6441463400c960c43136cfb434afafbe4f7829225a086",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-model-pipeline.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "37abc616511300a93122d62fb435124b45fa78135de855edf4410ab50f68156a",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-p3d-audit.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "d4e77544c478d6fd9741aacc331b87c520c0894a580382876e7d08262e856ded",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-p3d-inspector.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "8753dfa4da4fa529250bf554440b9db09430f11d81e3d32c48bf39d4bd6a6254",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-particles.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "f819a71e6e403bdd696e831566d751b97b166a9fc4ae6a5dd93f0cdbf7bce4e3",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-pbo-build.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "3ace72a1daaff51991c782b538aed2ffba4f4911e011ac7676671e051b23df2f",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-preflight.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "075babea62663a31854b5cf3b4d5eb30747375170fb6b184b973859f3f4de51a",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-dayz-ui-development.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "8f603e281ae30aa0b42a2c9f0949e831b0fa3e2da9c23599fab5755339a5c0bc",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-enforce-script-reference.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "104097a65c8f7060f55c0473421482929d36edab9dc4f41dee3cf52d9f69bb67",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "audit-japm-pbo-recovery.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "568378b535ee2bacc726d42ec2c10dbc3032f62ff5e0c7a5c4ab9acab85371aa",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/SKILL.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "8e326051b3feaea95e150be65612c23706deb7321fa969f83cbc8a407d6e0a3f",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/references/states-animations-leds.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "a57ee7892f3022c507bc37062a7f35d12eb8a7823cdf53e35d79cbfca757d6be",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/scripts/p3d_to_gltf.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "ba24f4f286cf3e285b6e9e53f54826727ef8d5bde666c41e868b672f7669c793",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/scripts/paa_to_png.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "3ee6c7f1d6e9e2537f117f3ff2f945dcae55c3d283c1b854a7d57bb9d19fdbb1",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/scripts/pipeline.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "45f82d5aafabc80ea311dde7705c816eba2ff4ed3373754e6d783126d83bb559",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/scripts/rvmat_parser.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "0ed52fd5bf8441c673fa216414b18bc3154aea612429f687f638c697e7d27a1e",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-3d-viewer/scripts/viewer_template.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "0aa4784bce78ca87c380c5050f5d1b99fe01e9270e85e6b2db1ffa50a41b2076",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/SKILL.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "66c281cf399541dc9f39031d5a5f49b30dce754f93dfd79d0c90b74df11ec416",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/animations.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "0124d9bef2281cf723eb8fad7b1d8387121625c869d98b75a341584d6cef5cfa",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/blender-headless.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "ceefb4c54aaac89d2e773bd8971766d0c8f8aaa1f133c0a050c665100cdf9415",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/blender-workflow.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "084e7994bbb7b2fd5d00da54e3a0c7081aed480b6e978fdd2e5534303b2cf61d",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/config-and-packing.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "a488a57658af90fc47b2b7b00d2762cbde22c8be7110fe01aa4f5d84e247b5b2",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/lfpg-recipes.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "2011890ca3315b292dfd23b4896ad0b431632c477d53537b0bc91e959ec43811",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/lods-and-geometry.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "95979f9b74f0fc51f795e91257ff7c5cdc7961d70dcdc2cec739174b64741e48",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/memory-and-selections.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "79d0c45a23456770927fd20818eccd395b7f240d340c95f6d2191e274c09891c",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/procedural-textures.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "e450f549fd556ee26b6a7da9f7d3169b2eaafd5efeb60e24d9bd7e4dd556d412",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-model-pipeline/references/py3d-direct-generation.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "cec37b742be70663102aca9e8fd4eda5cab83bd5ca7ea20d0d72167954244d7d",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-p3d-audit/SKILL.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "backup",
-      "source_hash": "ead75e2ec5e41c407e53b6f23c576b606a2fd95ce8cc22649a0368e202a516ce",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-p3d-audit/SKILL.md.bak_pre_winding_move_2026-05-04",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "superseded",
-      "source_hash": "4ebdf1fa05c84f228cf4ec348e949b61b19a84b3711ac85f17fb46a56bd5180f",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-p3d-audit/scripts/audit_p3d.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "generated",
-      "source_hash": "f44b6171dd0c56b9eeab39b0f65248538e100602407862f914f9bf8911c22eb8",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "patched-skills/dayz-p3d-audit/wheels/py3d-1.2.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "178657983ba34f696cdd642671464e74fc666d139d1e34f95c670d84c7aa77bd",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "postmortem.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Compared source-only material is intentionally outside the public artifact; durable applicable invariants were adjudicated into the selected pack output.",
-      "reason": "project_evidence",
-      "source_hash": "f8cc2ff743b6c4ca185824f2a80ccc9ba2966d1f53827ce6bf4d69373513d194",
-      "source_id": "lf-vstorage-rda",
-      "source_path": "py3d-skills-patch-report.md",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "3ed731b65d06150c138e2dadb0be0697550888a6b47eb8c45ecc9adba8b8e9bd",
-      "source_id": "py3d-canonical",
-      "source_path": ".pytest_cache/.gitignore",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4",
-      "source_id": "py3d-canonical",
-      "source_path": ".pytest_cache/CACHEDIR.TAG",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "73fd6fccdd802c419a6b2d983d6c3173b7da97558ac4b589edec2dfe443db9ad",
-      "source_id": "py3d-canonical",
-      "source_path": ".pytest_cache/README.md",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "08b3803ba338bccda668e5d33f515d6de67af1024bf7489ae1d3f791d7560b82",
-      "source_id": "py3d-canonical",
-      "source_path": ".pytest_cache/v/cache/nodeids",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "afb2007b8161ec06843b22e7b03c33d3b80676129a15ef87bbd2743fb4013bdf",
-      "source_id": "py3d-canonical",
-      "source_path": "py3d/__pycache__/__init__.cpython-310.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "23da3bdbd23bbb00dc0ae090110a94fe57821dad357f20a1f7ee29951a845e03",
-      "source_id": "py3d-canonical",
-      "source_path": "py3d/__pycache__/__init__.cpython-314.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "d8758dbad0b48826d719de19df0c2caa6ae2930e7de2ab089a0cd12ee313bc51",
-      "source_id": "py3d-canonical",
-      "source_path": "py3d/__pycache__/__main__.cpython-310.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "3a846212d052a8d3e9510d809b1938a4e5dbe5322d94549c8b5a91b9dd216e67",
-      "source_id": "py3d-canonical",
-      "source_path": "py3d/__pycache__/__main__.cpython-314.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "856114bd86a512fed3e0522c47fea1b2d7d04462b9cb44f640370da89629b5ad",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/builders.cpython-310.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "cfad60eef6446e12c829711fc91dd26fc1c40014ceab77ca0259ff76b26029a9",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/conftest.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "8b196065ffc6223e1c0e5bfa5cd649ec125c22cb72ce001d7d4013d4978bec56",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/helpers.cpython-310.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "fa54f66d6ecf1f3c8e8e894273fcb63c2703ac1d4b5120a5b0eaf85d0d3c0e4e",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/make_fixtures.cpython-310.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "aebf99e04189e190ea19898d4921a81d6c4fddc5479f1feb3a2f061673a473bb",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s1a_contract.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "b636db7cdcd53f30845d33c1ed79692c5ca5dc9fe2ce7b4ca4a260f23fcf9557",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s1a_guards.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "e524d79e09a3e59518ce290914d2886d8819c7863d664f9b35e8f827b438cab8",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s1b_helpers.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
     },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "71f55a680be07bd5ee2cf21a2218896601f71ae52084c7a93eab0b6223e147ab",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s1b_stale_save.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "b778e1027edf6f7597ced619a37c1ba63eae44b8b728607b292390212b4ead46",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s1c_validate.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "b0a3d4c7f9391f464cabf4d565cbadab9eafa69b1ead49d6fc4744db49a2ad17",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s2_cli.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "fe335a056e4f77bf66b959e75814addc7553bcb645324497c1ee8e41de396c0c",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s2_helpers.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "5826be4c3a84c6432c8def9ec203a93f621f56b0aaa8baef74995c5a874f7c3d",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s2_integ.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "80fa25c65093639020fdbabdbbcdcf445e509c585868a8ebe776b1d6d093c551",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s2_proxy_recipe.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Interpreter/test cache is non-authoritative and regenerable.",
-      "reason": "cache",
-      "source_hash": "f2bfec70e7fb5b1fce1e0241f731a7dae755145f1b51a6d8e3be8f4a39b2923b",
-      "source_id": "py3d-canonical",
-      "source_path": "tests/__pycache__/test_s2_validate12.cpython-310-pytest-9.0.3.pyc",
-      "source_revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.dist-info/dependency_links.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "e059718d558a06682d7d85825f664318fa472037ab33f0f64c7a96e0e4f91967",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.dist-info/top_level.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "895ae2d494d623f1885b3d38f7bb3519a786da1060da7574577150840c22f6af",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/PKG-INFO",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "5e4d687d5921814875371d1158a6440c935f002a3c664e21732b0929b86f848e",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/SOURCES.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/dependency_links.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "e059718d558a06682d7d85825f664318fa472037ab33f0f64c7a96e0e4f91967",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d-1.1.0.egg-info/top_level.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "aa24ee1d1222c28b2460f713ab97cb2af32ab5525be50103d81f0def7f4e7812",
-      "source_id": "py3d-rollout",
-      "source_path": "build/bdist.linux-x86_64/wheel/py3d/__init__.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "aa24ee1d1222c28b2460f713ab97cb2af32ab5525be50103d81f0def7f4e7812",
-      "source_id": "py3d-rollout",
-      "source_path": "build/lib/py3d/__init__.py",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "5a124508f0722215b5a24d1f8aca91cb707aa441295f43d35d20c5b6a7822ac4",
-      "source_id": "py3d-rollout",
-      "source_path": "dist/py3d-1.1.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "f44b6171dd0c56b9eeab39b0f65248538e100602407862f914f9bf8911c22eb8",
-      "source_id": "py3d-rollout",
-      "source_path": "dist/py3d-1.2.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "aebeb9fafd48dae5b8aaf726b2ff98c7da0f6e00a637bd1476ba6c8b2a410713",
-      "source_id": "py3d-rollout",
-      "source_path": "dist/py3d-1.3.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "ddf6b4f944a1de9a4108c7dff0b101ff149e56db13adf0805781fd1d99e3d4dc",
-      "source_id": "py3d-rollout",
-      "source_path": "py3d-repo.bundle",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "895ae2d494d623f1885b3d38f7bb3519a786da1060da7574577150840c22f6af",
-      "source_id": "py3d-rollout",
-      "source_path": "py3d.egg-info/PKG-INFO",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "5e4d687d5921814875371d1158a6440c935f002a3c664e21732b0929b86f848e",
-      "source_id": "py3d-rollout",
-      "source_path": "py3d.egg-info/SOURCES.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-      "source_id": "py3d-rollout",
-      "source_path": "py3d.egg-info/dependency_links.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "e059718d558a06682d7d85825f664318fa472037ab33f0f64c7a96e0e4f91967",
-      "source_id": "py3d-rollout",
-      "source_path": "py3d.egg-info/top_level.txt",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "cache",
-      "source_hash": "0461857518315e0bf4d6c797784034e64b4efcf057714cea6b9405d3951da917",
-      "source_id": "py3d-rollout",
-      "source_path": "py3d/__pycache__/__init__.cpython-310.pyc",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "cache",
-      "source_hash": "8d9118501627402fe0a218f1b906e7acdb6fb67949f8d9a69811854dd7500a14",
-      "source_id": "py3d-rollout",
-      "source_path": "tests/__pycache__/builders.cpython-310.pyc",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "8f5f24bfcc8ace8ef584b915e6e57dfe5681a5412cc564f302c9220e2eb4c0ff",
-      "source_id": "py3d-rollout",
-      "source_path": "tests/fixtures/cube.p3d",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "d45acadc3938f7e9acd6fd227934498a6d43a749e9921e4a64c91d490b180c58",
-      "source_id": "py3d-rollout",
-      "source_path": "tests/fixtures/icosphere.p3d",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Rollout build/cache/fixture residue is regenerable and is not canonical source.",
-      "reason": "generated",
-      "source_hash": "3696053befb91053c925c33e77f20747c2e946a16668192ff97a9de01468770f",
-      "source_id": "py3d-rollout",
-      "source_path": "tests/fixtures/multilod.p3d",
-      "source_revision": "filesystem@2026-07-24"
-    },
-    {
-      "decision_evidence": "Repository overview was reviewed; only exact disputed contracts feed negative eval fixtures.",
-      "reason": "superseded",
-      "source_hash": "9889ab42ffb5cc4ef26458177862638e6bebf87a4826846dd949c5095b156f9d",
-      "source_id": "stardz",
-      "source_path": "README.md",
-      "source_revision": "dbdcd23b02eae0cb612110644f61fdd0d08a0d4b"
-    },
-    {
-      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
-      "reason": "superseded",
-      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
-      "source_id": "installed-skills",
-      "source_path": "dayz-pbo-build/wheels/py3d-1.4.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-08-17"
-    },
-    {
-      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
-      "reason": "superseded",
-      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
-      "source_id": "installed-skills",
-      "source_path": "dayz-model-pipeline/wheels/py3d-1.4.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-08-17"
-    },
-    {
-      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
-      "reason": "superseded",
-      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
-      "source_id": "installed-skills",
-      "source_path": "dayz-p3d-audit/wheels/py3d-1.4.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-08-17"
-    },
-    {
-      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
-      "reason": "superseded",
-      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
-      "source_id": "installed-skills",
-      "source_path": "dayz-p3d-inspector/wheels/py3d-1.4.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-08-17"
-    },
-    {
-      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
-      "reason": "superseded",
-      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
-      "source_id": "installed-skills",
-      "source_path": "dayz-proxy-align/wheels/py3d-1.4.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-08-17"
-    },
-    {
-      "decision_evidence": "Vendored py3d 1.4.0 wheel is superseded by pack tools/py3d 1.5.0 and is not redistributed.",
-      "reason": "superseded",
-      "source_hash": "8043b796dd18fe3d949fde03031d51afa3759021936760953c0e6ec0d74f86c2",
-      "source_id": "installed-skills",
-      "source_path": "dayz-animation-pipeline/wheels/py3d-1.4.0-py3-none-any.whl",
-      "source_revision": "filesystem@2026-08-17"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door/Simple_Door.cfg (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "efd1833a1e73c01e54f0ea4d48b07e0652a51dc88d60b68df4db1aaee522a1fb",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door/Simple_Door.cfg",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door/Simple_Door.p3d (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "82afac6899fa1e0a61cd3e9aaa20dea9c9e1d4b5e0fab7cea4842a9c323c5d1c",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door/Simple_Door.p3d",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door/config.cpp (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "a7e0b0f032803a9d979594dfa671ae2a132ab2490bdb2c7d79cb25734276d349",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door/config.cpp",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
-      "reason": "license_restricted",
-      "source_hash": "32472cd62238c120efcd90db4e8f718e26b8a453ee39f812e62a246c8bd335af",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door_w_Button Readme.txt",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door_w_Button/Door_w_Button.cfg (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "26acbfb88a0acc97fd314e4541d4e2d23bcd6a1eebe46b30bc2cf5571dd59d1f",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door_w_Button/Door_w_Button.cfg",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door_w_Button/Door_w_Button.p3d (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "97349b3ff1f18a44a81a3b7db17e7761d62bbd7c218b979cd4e64d973979396e",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door_w_Button/Door_w_Button.p3d",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Door_w_Button/config.cpp (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "42d8e317c1b2dbd5f6cf4c7e13a7c4b427b9544a0830f4a6269e124a19d0b1d1",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Door_w_Button/config.cpp",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Expert_Mode/Expert_Mode.cfg (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "1fb7e8247d3b883696c1d3946d6f37bcd6eda2517fe682bd255fe26eecad4748",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Expert_Mode/Expert_Mode.cfg",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Expert_Mode/Expert_Mode.p3d (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "18ab0ac254b080bd87dbbd54b63c50c983e71dc4be390d8cb214740b0c36dee0",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Expert_Mode/Expert_Mode.p3d",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Example file of novoGOD's door tutorial; the archive holds no license or permission text (its four texts grepped for licen|copyright|permission|allowed|redistribut|credit on 2026-10-02). Shipped in v1.3.0 to v1.5.0 as skills/dayz-doors/assets/Expert_Mode/config.cpp (source_hash equal to this member) and labelled author-owned MIT by mistake; removed from the payload on 2026-10-02 at the owner's decision. dayz-doors describes it in first-party words and cites it by path and line.",
-      "reason": "license_restricted",
-      "source_hash": "8aba001c007a3f0fc32bb75119c06cdff5e06dec2638c3ebf5a64d589ce4f2f0",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Expert_Mode/config.cpp",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
-      "reason": "license_restricted",
-      "source_hash": "3746f8ba2a2ac247b32dc9c79f24151b08abb0ca6b62134a024c609c1c77f1ce",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Simple_Door Readme.txt",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
-      "reason": "license_restricted",
-      "source_hash": "027d475d2ea0b50dfd7f318aae56321c37238d764bace857fb6ad618b06fee95",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/WELCOME TO novoGODS Shit Door Tutorial.txt",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "Tutorial text by novoGOD; the archive holds no license or permission text. Never shipped; dayz-doors paraphrases its guidance in first-party words and cites it by file name and line.",
-      "reason": "license_restricted",
-      "source_hash": "b4d760aa854024f4526324a6befadba3a96509c351bc1597cf393b7d087cf732",
-      "source_id": "novogod-doors-buttons-lesson",
-      "source_path": "Doors_Buttons_Lesson/Welcome to novoGODs Expert_Mode Door mod.txt",
-      "source_revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757"
-    },
-    {
-      "decision_evidence": "The project's packaging script for its own terrain (5 711 bytes), read as data and never run: only its read_pbo was used, by diff_pbo_entries.py, and the Pack's fail-closed reader (tools/dayz-vehicle-proxy-contract, digest_pbo) replaces it, as pipeline inbox fb-20261003-203108-9821 proposes; the rest is specific to that project (its prefix and entry names). Not adopted.",
-      "reason": "superseded",
-      "source_hash": "72aa2a9600c20208aedab4864b6e96fc7ad767b419d843e4b2b02cc5d79c1d17",
-      "source_id": "dayz-baltic-12km",
-      "source_path": "tools/playtest/attach_navmesh.py",
-      "source_revision": "84e2bb8 (branch v29-base)"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-06 ~11:06 Madrid (via Arquitecto): cupos, routing, delegar and internal preferences must not enter the DayZ-Modding-Knowledge-Pack. Author-owned live skill kept private at ~/.claude/skills/tablero-cupos-sesiones; Pack publication of #154/#155/#158 withdrawn. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "15a35651893930edd358632295a7f5cedbb6c91a19019b496f4593d01e283001",
-      "source_id": "installed-skills",
-      "source_path": "tablero-cupos-sesiones/SKILL.md",
-      "source_revision": "filesystem@2026-11-06"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-06 ~11:06 Madrid (via Arquitecto): cupos, routing, delegar and internal preferences must not enter the DayZ-Modding-Knowledge-Pack. Author-owned live skill kept private at ~/.claude/skills/tablero-cupos-sesiones; Pack publication of #154/#155/#158 withdrawn. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "b431d76ca25cdab2e2e1fac888092cde179e2b844f9a70531ede3078751a91f7",
-      "source_id": "installed-skills",
-      "source_path": "tablero-cupos-sesiones/scripts/cupos-extra.py",
-      "source_revision": "filesystem@2026-11-06"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-06 ~11:06 Madrid (via Arquitecto): cupos, routing, delegar and internal preferences must not enter the DayZ-Modding-Knowledge-Pack. Author-owned live skill kept private at ~/.claude/skills/tablero-cupos-sesiones; Pack publication of #154/#155/#158 withdrawn. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "3900dbc29f96f6d21a16836dc4aa13d499c7f7f276431ac21b4746972e2ff761",
-      "source_id": "installed-skills",
-      "source_path": "tablero-cupos-sesiones/tests/test_cupos_extra.py",
-      "source_revision": "filesystem@2026-11-06"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-06 ~11:13 Madrid (via Arquitecto): sweep the whole Pack for internal team preference (cupos, routing, delegar, Muse/agy/DS, OT seals, team lanes). Pack = generic public. This skill encodes team routing/agent roles/infra priority; kept private in ~/.claude/skills. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "4cdfd7c4c2b8ef8a2039d009ec3c825bb633bbe69dfbfa95d0851161466dec9a",
-      "source_id": "installed-skills",
-      "source_path": "delegar/SKILL.md",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-06 ~11:13 Madrid (via Arquitecto): sweep the whole Pack for internal team preference (cupos, routing, delegar, Muse/agy/DS, OT seals, team lanes). Pack = generic public. This skill encodes team routing/agent roles/infra priority; kept private in ~/.claude/skills. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "0c80e625d9b896b2553c43328acec814a9d816c6bd0de261de6a4a2d06aa5e2c",
-      "source_id": "installed-skills",
-      "source_path": "lanzar-council-en-willy/SKILL.md",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-06 ~11:13 Madrid (via Arquitecto): sweep the whole Pack for internal team preference (cupos, routing, delegar, Muse/agy/DS, OT seals, team lanes). Pack = generic public. This skill encodes team routing/agent roles/infra priority; kept private in ~/.claude/skills. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "60ee024ee644facdf51b4af7300d0f41634e85a20da06a4975d2636a2f946a7a",
-      "source_id": "installed-skills",
-      "source_path": "vigia-atascos/SKILL.md",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "4debe7f5f73756b8e70994e206e4334a722cef3736b20b409948187ba8730ede",
-      "source_id": "installed-skills",
-      "source_path": "ovh-cloud/SKILL.md",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "ef06c1d2a368b9b76066f78f2931edee2817eaa60626160ce819b74d45d5e0e2",
-      "source_id": "installed-skills",
-      "source_path": "ovh-cloud/references/api.md",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "e15ef6cbc2bdb02fefbe6da4855d578b89c64a0d6b8612416f7c7c57933a5f7e",
-      "source_id": "installed-skills",
-      "source_path": "ovh-cloud/references/pricing-2026-11.md",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "f4b6b90221086eec78623902d9c963e4e848e002fda93910ad0cdc473ec830c3",
-      "source_id": "installed-skills",
-      "source_path": "ovh-cloud/scripts/ovhpc.py",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "96013bbd422af5af063de0a08031788ed16474a4248569b3b9eba30469a6c7ba",
-      "source_id": "installed-skills",
-      "source_path": "ovh-cloud/scripts/vm-agent/install.ps1",
-      "source_revision": "filesystem@2026-11-05"
-    },
-    {
-      "decision_evidence": "Guillermo 2026-11-09 16:33Z, in the release thread of v1.7.0: ovh-cloud stays out of the Pack (#151 added it; #159 kept it pending his decision). It is about the owner's own OVH account and development machine, not DayZ modding, and under his rule of 2026-11-06 the Pack carries nothing internal to the team. The live skill stays private in ~/.claude/skills/ovh-cloud. No bytes from this skill enter the public payload.",
-      "reason": "project_evidence",
-      "source_hash": "c1682c6661dc04907ac6380257556a241c71bd658a72256d7529e99259a724d1",
-      "source_id": "installed-skills",
-      "source_path": "ovh-cloud/scripts/vm-agent/ovh-idle-shelve.ps1",
-      "source_revision": "filesystem@2026-11-05"
-    }
-  ],
-  "generated_artifacts": [
     {
-      "artifact_id": "release-manifest",
-      "generator": "packctl.builder",
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_reap_tree.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "PR #234: snapshot descendants before killpg; reseal source-map from LF bytes.",
+          "license": "MIT",
+          "source_hash": "5019be489e26f89c10f72846a63e0b6241cdd62063df98e87475d00ddeeefdd4",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_reap_tree.py",
+          "source_revision": "auto-remesh-open@2026-11-29",
+          "verification_level": "offline_tested"
+        }
+      ],
       "license": "MIT",
-      "output_path": "manifest.json"
-    }
-  ],
-  "release_id": "r21-phase04-py3d",
-  "schema_version": 1,
-  "sources": [
-    {
-      "kind": "git",
-      "license": "GPL-3.0-or-later",
-      "notes": "External proxy/RTM oracle only; no source is copied or linked into the MIT payload.",
-      "public_locator": "https://github.com/MrClock8163/Arma3ObjectBuilder",
-      "revision": "57ddcc6f906bec888b606ffd0969517f25076495",
-      "source_id": "a3ob"
-    },
-    {
-      "kind": "git",
-      "license": "No license/redistribution grant observed",
-      "notes": "External ODOL evidence/backend ancestry only; no source is redistributed.",
-      "public_locator": "https://github.com/ScripyZz/BisDLL-Arma-3",
-      "revision": "5600bad995c89154b4f6700ef087f86ef4c49315",
-      "source_id": "bisdll-arma3"
-    },
-    {
-      "kind": "git",
-      "license": "GPL-3.0-only; assets CC-BY-NC-SA",
-      "notes": "Reference-only prior art; no payload copied.",
-      "public_locator": "https://github.com/Borcioo/dayz-labs",
-      "revision": "dbd6ad3e54e30c81a9aeb88fcb9f60f007804c2a",
-      "source_id": "dayz-labs"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Private project evidence; reference only",
-      "local_root_id": "dayz_mcp_source",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "dayz-mcp-filesystem"
-    },
-    {
-      "kind": "filesystem",
-      "license": "User-authored inputs; MIT public projection",
-      "local_root_id": "dayz_ui_research",
-      "notes": "Read-only source for the UI parser/viewer reconciliation; third-party corpora remain excluded.",
-      "revision": "filesystem@2026-07-25",
-      "source_id": "dayz-ui-research"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Bohemia Interactive reference only",
-      "local_root_id": "dayz_vanilla",
-      "notes": "Vanilla script source used for API and behavior verification; no code copied.",
-      "revision": "1.29.0.163451",
-      "source_id": "dayz-vanilla"
-    },
-    {
-      "kind": "git",
-      "license": "Private project evidence; reference only",
-      "local_root_id": "rip_vehicle_import",
-      "revision": "1f21eb69d1ae9fb7f516cbcfe238462dc6183656",
-      "source_id": "rip-vehicle-import"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Private project evidence; reference only",
-      "local_root_id": "gamemaster_source",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "gamemaster-filesystem"
-    },
-    {
-      "kind": "filesystem",
-      "license": "User-authored inputs; adjudicated per file",
-      "local_root_id": "installed_user_skills",
-      "notes": "Operational skill copies used only as reconciliation inputs before promotion.",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "installed-skills"
-    },
-    {
-      "kind": "git",
-      "license": "GPL-3.0-only; database DPL-ND",
-      "notes": "Reference-only prior art; no payload copied.",
-      "public_locator": "https://github.com/ZeripeDaniel/Lake-Dayz-MCP",
-      "revision": "ac56f369c3b1d91ec602d63e2b2a003ffa1212bb",
-      "source_id": "lake-dayz-mcp"
-    },
-    {
-      "kind": "filesystem",
-      "license": "User-authored inputs; MIT public projection",
-      "local_root_id": "lf_vstorage_source",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "lf-vstorage-rda"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Private project evidence; reference only",
-      "local_root_id": "obsidian_knowledge",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "lfpowergrid-memory"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Private evidence; no verbatim redistribution by default",
-      "local_root_id": "obsidian_knowledge",
-      "notes": "Durable evidence and note variants; versioned outputs remain sanitized public projections.",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "obsidian-knowledge"
-    },
-    {
-      "kind": "git",
-      "license": "MIT",
-      "notes": "Canonical pre-r21 pack contract and imported payload ancestry.",
-      "revision": "a15f47a432a46965cc08be4b432e1ef587eb76da",
-      "source_id": "pack-baseline"
-    },
-    {
-      "kind": "authored",
-      "license": "MIT",
-      "notes": "Reviewed r21 additions and reconciled public projections through Phase 04.",
-      "revision": "r21-phase04@2026-07-25",
-      "source_id": "pack-r21-authored"
-    },
-    {
-      "kind": "git",
-      "license": "MIT",
-      "local_root_id": "py3d_canonical",
-      "notes": "Canonical py3d DayZ fork.",
-      "revision": "f862efd195e59cba5cfb0b1f5ec6c2f1aafc53a6",
-      "source_id": "py3d-canonical"
-    },
-    {
-      "kind": "filesystem",
-      "license": "MIT",
-      "local_root_id": "py3d_rollout",
-      "notes": "Deployment copy audited for semantic drift and generated residue.",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "py3d-rollout"
-    },
-    {
-      "kind": "git",
-      "license": "MIT",
-      "notes": "External SEAnim reader/writer oracle; no source is bundled.",
-      "public_locator": "https://github.com/SE2Dev/io_anim_seanim",
-      "revision": "dffe313b635ce8940264201f25db9e68f4486d7e",
-      "source_id": "se2dev-io-anim-seanim"
-    },
-    {
-      "kind": "git",
-      "license": "MIT",
-      "notes": "Prior art and negative eval input; executable claims independently verified.",
-      "public_locator": "https://github.com/StarDZ-Team/Dayz-Modding-Skills",
-      "revision": "dbdcd23b02eae0cb612110644f61fdd0d08a0d4b",
-      "source_id": "stardz"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Private project evidence; reference only",
-      "local_root_id": "utopia_source",
-      "revision": "filesystem@2026-07-24",
-      "source_id": "utopia-filesystem"
-    },
-    {
-      "kind": "authored",
-      "license": "MIT",
-      "notes": "Pre-PBO Enforce/config linter authored in the DayZ_Tooling project; adopted into the pack as the offline layer. Only the linter is adopted: the DayZ-MCP smoke and the vehicle-proxy contract stay out.",
-      "revision": "dayz-tooling@2026-08-18",
-      "source_id": "dayz-tooling"
-    },
-    {
-      "kind": "archive",
-      "license": "Bohemia Interactive Community Wiki; cite only \u2014 do not redistribute scraped HTML in MIT payload",
-      "notes": "BI DayZ wiki harvested via Wayback Machine id_ captures into local staging markdown (2026-09-07). Live community.bohemia.net often Cloudflare-blocked. Facts are historical until live-verified. Do not vendor full wiki HTML into the Pack zip. Staging: ObsidianVault/AI/30_Research/dayz-public-corpus-2026-09-07/harvested/wiki/.",
-      "public_locator": "https://community.bohemia.net/wiki/Category:DayZ",
-      "revision": "wayback-harvest@2026-09-07",
-      "source_id": "bi-community-wiki-wayback"
-    },
-    {
-      "kind": "web",
-      "license": "Per-repo upstream licenses; index/READMEs are pointers only \u2014 no verbatim README redistribution in MIT payload",
-      "notes": "Public GitHub DayZ org/author index + README harvest (2026-09-07). Prefer link+summarize; promote durable facts only via claims with evidence. Staging: ObsidianVault/AI/30_Research/dayz-public-corpus-2026-09-07/harvested/github/GITHUB-INDEX.md.",
-      "public_locator": "https://github.com/BohemiaInteractive",
-      "revision": "github-index-harvest@2026-09-07",
-      "source_id": "dayz-public-github-index-2026-09"
-    },
-    {
-      "kind": "web",
-      "license": "CC-BY-SA-4.0 (wiki prose); code examples MIT \u2014 cite/attribute; do not vendor scraped HTML in MIT payload",
-      "notes": "StarDZ DayZ-Modding-Wiki harvested 2026-09-07 into staging harvested/other/stardz/ (chapters + github.io hub). Distinct from Pack source_id stardz (Dayz-Modding-Skills git). Facts historical until live-verified on P:/scripts.",
-      "public_locator": "https://github.com/StarDZ-Team/DayZ-Modding-Wiki",
-      "revision": "stardz-wiki-harvest@2026-09-07",
-      "source_id": "stardz-dayz-modding-wiki-2026-09"
-    },
-    {
-      "kind": "web",
-      "license": "DZconfig.com wiki; cite URL only \u2014 do not redistribute scraped HTML in MIT payload",
-      "notes": "DZconfig CE/server wiki harvested 2026-09-07 into staging harvested/other/dzconfig/ (~40 MD pages). Facts historical until live-verified against mission CE samples.",
-      "public_locator": "https://dzconfig.com/wiki",
-      "revision": "dzconfig-wiki-harvest@2026-09-07",
-      "source_id": "dzconfig-wiki-2026-09"
-    },
-    {
-      "kind": "archive",
-      "license": "No license/redistribution grant observed",
-      "notes": "novoGOD's door tutorial Doors_Buttons_Lesson (three example models, each with model.cfg and config.cpp, and four texts), a Discord attachment (the attachment ID in the download's Zone.Identifier dates the upload to 2025-04-23 15:09 UTC; the members' timestamps are 2025-04-23); the archive holds no license or permission text. Reference only: dayz-doors describes its examples in first-party words and cites them by path and line. v1.3.0 to v1.5.0 shipped its nine example files as author-owned MIT by mistake; removed 2026-10-02. The signed attachment URL is deliberately not recorded.",
-      "revision": "sha256:eb61101dff4df49614caa19f377a18586e3442ccb0853d82a9790468b87ff757",
-      "source_id": "novogod-doors-buttons-lesson"
-    },
-    {
-      "kind": "git",
-      "license": "User-authored inputs; MIT public projection",
-      "notes": "The private Baltic 12 km terrain project of the Pack's owner. Five of its tool files, contributed through pipeline inbox fb-20261003-203108-9821 with the sha256 its inputs record, were read as data and never run or imported for the Pack: four were adapted into tools/dayz-pbo-diff, tools/dayz-navmesh-compare and tools/dayz-terrain-builder-runner; the fifth, whose PBO reader the entry diff used, is superseded by the Pack's own reader. Its evidence folders are not published.",
-      "revision": "84e2bb8 (branch v29-base)",
-      "source_id": "dayz-baltic-12km"
-    },
-    {
-      "kind": "git",
-      "license": "MIT (contributed to the pack under its licence through a pull request)",
-      "notes": "Community contribution by GitHub user kinkurono-dev (commits authored as Kinkurono) through pull request #135, opened 2026-10-26: a 1.29 to 1.30 AnimGraph port mapping, the infected ragdoll test and citation fixes. Its three commits were cherry-picked with authorship kept and reviewed on 2026-10-27 against local 1.29, 1.30.164014, 1.30.164078 and 1.30.164200 vanilla extractions; the corrections are recorded as pack-r21-authored inputs. The contributor's own project files it names (a creature-graph generator, an infected test mod) are not shipped.",
-      "public_locator": "https://github.com/willy92wins/DayZ-Modding-Knowledge-Pack/pull/135",
-      "revision": "e5f0294ceff8c2c443b325c03b5d14c42e39f25e",
-      "source_id": "pr-135-kinkurono-dev"
-    },
-    {
-      "kind": "git",
-      "license": "CC-BY-4.0",
-      "notes": "Eoghan Henn / rebelytics, CC BY 4.0. Fetched via https://github.com/jeremybrasher/grokbot-skills (skills/task-observer). Modified: session-start trigger softened; attribution notice in SKILL.md and SOURCE.md; license text in LICENSE.",
-      "public_locator": "https://github.com/rebelytics/one-skill-to-rule-them-all",
-      "revision": "grokbot-skills-mirror@2026-11-05",
-      "source_id": "rebelytics-task-observer"
-    },
-    {
-      "kind": "git",
-      "license": "MIT",
-      "notes": "Copyright (c) 2025 Jesse Vincent, MIT. Fetched via https://github.com/jeremybrasher/grokbot-skills (skills/systematic-debugging). Unmodified; copyright notice kept in LICENSE.",
-      "public_locator": "https://github.com/obra/superpowers/blob/main/skills/systematic-debugging",
-      "revision": "grokbot-skills-mirror@2026-11-05",
-      "source_id": "obra-superpowers-systematic-debugging"
-    },
-    {
-      "kind": "authored",
-      "license": "MIT",
-      "notes": "Reviewed knowledge addition authored for the Pack; every factual assertion cites a vanilla script.",
-      "revision": "pack-r22-native-surface@2026-11-12",
-      "source_id": "pack-r22-authored"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Bohemia Interactive reference only",
-      "local_root_id": "dayz_vanilla",
-      "notes": "Retail DayZ scripts extracted from dta/scripts.pbo (scripts.txt version=119356); UTF-8 normalized copy used for reading; no code copied.",
-      "revision": "119356",
-      "source_id": "dayz-vanilla-119356"
-    },
-    {
-      "kind": "filesystem",
-      "license": "Bohemia Interactive reference only",
-      "local_root_id": "dayz_server_mpmissions",
-      "notes": "Vanilla DayZServer mission dayzOffline.chernarusplus (cfgenvironment.xml and env/*_territories.xml); reference only, no whole file copied.",
-      "revision": "DayZServer appmanifest buildid 26220720",
-      "source_id": "dayz-mission-chernarusplus"
-    },
-    {
-      "kind": "git",
-      "license": "MIT (the files and sections taken here were written solely by the plugin's author, Bernd Zeimetz, who contributes them to the Pack under its licence; the plugin repository is GPL-3.0)",
-      "notes": "bzed's dayz-dev plugin. Taken: the scripts, the AutoTest test mod and the measured Linux/1.30 material the author wrote alone, checked with git blame -C -C -C -M: testing/local-server.md, testing/client-testing.md, systems/mod-packaging.md, compatibility/version-130.md, and the author's own sections of frameworks/community-framework.md, frameworks/expansion.md, scripting/client-server.md and systems/mod-structure.md, plus the plugin's skill observations 1-5. Not taken: the upstream DayZGhost/DankMindless material (GPL), the api/*.txt.xz indexes (Bohemia and mod authors' declarations), the obsolete YOURMOD_FindFilePath.c helper and the test keys. The author reports the plugin re-tested on DayZ 1.30 stable.",
-      "public_locator": "https://github.com/bzed/dayz-dev-plugin",
-      "revision": "6112ac520037443778340d9cd6cf543b180659ec",
-      "source_id": "bzed-dayz-dev-plugin"
-    },
-    {
-      "kind": "git",
-      "license": "Reference only; no payload copied",
-      "notes": "DayZ Expansion scripts, cited for eAI FSM source lines; no payload copied.",
-      "public_locator": "https://github.com/salutesh/DayZ-Expansion-Scripts",
-      "revision": "8f75d554fda209b257c00deb8f01c181e67c980a",
-      "source_id": "expansion-scripts"
+      "output_hash": "5019be489e26f89c10f72846a63e0b6241cdd62063df98e87475d00ddeeefdd4",
+      "output_path": "tools/dayz-auto-remesh/tests/test_reap_tree.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
     }
   ]
 }
