@@ -81,3 +81,63 @@ def test_sigint_inside_popen_does_not_orphan_the_child(tmp_path, monkeypatch):
             if child.poll() is None:
                 child.kill()
                 child.wait(timeout=5)
+
+
+def test_deferred_interrupt_kills_descendants_too(tmp_path, monkeypatch):
+    """The cleanup after a deferred interrupt must reap grandchildren, not
+    only the direct child (process group on POSIX, Job Object on Windows)."""
+    import os
+    import signal
+    import time
+
+    pid_file = tmp_path / "grandchild.pid"
+    fake = tmp_path / "fake_blender.py"
+    fake.write_text(
+        "import subprocess, sys, time\n"
+        "g = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        "open(%r, 'w').write(str(g.pid))\n"
+        "time.sleep(60)\n" % str(pid_file),
+        encoding="utf-8",
+    )
+    source = tmp_path / "in.glb"
+    source.write_bytes(b"glTF")
+    monkeypatch.setattr(
+        runner, "build_command",
+        lambda blender, driver, job: [sys.executable, str(fake)],
+    )
+    launched = []
+    real_popen = runner.subprocess.Popen
+
+    def popen_then_interrupt(*args, **kwargs):
+        child = real_popen(*args, **kwargs)
+        launched.append(child)
+        if os.name != "nt":
+            deadline = time.time() + 10
+            while not pid_file.exists() and time.time() < deadline:
+                time.sleep(0.05)
+            time.sleep(0.1)
+        signal.raise_signal(signal.SIGINT)
+        return child
+
+    monkeypatch.setattr(runner.subprocess, "Popen", popen_then_interrupt)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            runner.run_job([sys.executable], str(source), str(tmp_path / "out"), timeout=30)
+        assert launched and wait_dead(launched[0].pid, 5.0)
+        if os.name != "nt":
+            assert pid_file.exists()
+        deadline = time.time() + 3
+        while not pid_file.exists() and time.time() < deadline:
+            time.sleep(0.05)
+        if pid_file.exists():
+            assert wait_dead(int(pid_file.read_text()), 5.0)
+    finally:
+        for child in launched:
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=5)
+        if pid_file.exists():
+            try:
+                os.kill(int(pid_file.read_text()), signal.SIGTERM)
+            except OSError:
+                pass

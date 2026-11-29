@@ -828,9 +828,13 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
                 _contain_tree(process, job_object)
     except BaseException:
         # An unexpected exit (KeyboardInterrupt included) must not leave the
-        # child running; the suspended window before assignment is covered by
-        # killing the handle directly. Closing the job reaps any descendant.
+        # child or its descendants running: kill the whole tree (job, process
+        # group or taskkill /T), then the direct handle as a last resort.
         if process is not None:
+            try:
+                _kill_tree(process, job_object)
+            except Exception:
+                pass
             try:
                 process.kill()
             except OSError:
