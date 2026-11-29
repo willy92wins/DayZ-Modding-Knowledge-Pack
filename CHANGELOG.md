@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `skills/dayz-ai-patterns/references/eai-server-cost.md`: DayZDiag server FPS windows and
+  sampled eAI group states from one run (2026-11-27), read against the `Dormant` entry guard of
+  Expansion revision `8f75d554`. Two `runtime_verified` claims
+  (`CLAIM-EAI-SERVER-COST-ACTIVE-VS-DORMANT`, `CLAIM-EAI-DORMANT-STATE-OBSERVED`) and one
+  `source_verified` claim (`CLAIM-EAI-DORMANT-GUARD-WAYPOINTS`) in `sources/claims.json`, the
+  Expansion scripts registered as a reference-only source, and a link from the skill's
+  References.
+
 - `tools/dayz-auto-remesh` (new): MIT runner and in-Blender driver for the external Smart Remesh 3.0.7 add-on (AUTO organic remesh, optional bake from the original), with a hard timeout that kills only its own Blender tree, a `result.json` schema, a PASS/FAIL gate and the 2026-11-28 revolver measurement (AUTO 5k: 9,996 tris, 100 % quads, p95 0.33 % of the bbox diagonal vs 0.935 % for the previous retopo). The add-on (GPL-3.0-or-later) and Instant Meshes (BSD-3-Clause) are external and not redistributed; `THIRD_PARTY_NOTICES.md` lists them. `skills/dayz-ai-3d-to-dayz` step 3 points at the tool.
 - `knowledge/dzworldeditor-v0.5.0.md`: an **unverified** tool note on the
   external GPL-3.0 DZWorldEditor v0.5.0 map editor, cited from its public release

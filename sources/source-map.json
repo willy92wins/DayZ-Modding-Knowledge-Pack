@@ -2331,10 +2331,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-28, revised 2026-11-29: Unreleased/Added entry for skills/dayz-ai-patterns/references/eai-server-cost.md, its three claims and the reference-only expansion-scripts source. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9d48321fc7eb756b945531700fb7c33832153d74928cf039c14917f315efce40",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-eai-server-cost@2026-11-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "96c4c639c3a2aa2454a526dba28867a16cb3c47889b3bf7ce5852b1bdf3b771d",
+      "output_hash": "9d48321fc7eb756b945531700fb7c33832153d74928cf039c14917f315efce40",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7406,10 +7416,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-28: one line in References pointing to the new references/eai-server-cost.md; no other change. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3344a06e120df1c8248ed472a968a39b31cbca5afe214a558fc4b99469fd6d4c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "kp-update-eai-server-cost@2026-11-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7da26eb34aac15ae05cac0ec3be8b50704543c3a985675bc191e79cfe2074bd0",
+      "output_hash": "3344a06e120df1c8248ed472a968a39b31cbca5afe214a558fc4b99469fd6d4c",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -24973,10 +24993,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-28, revised 2026-11-29: registers the observed server FPS windows and sampled FSM states of the 2026-11-27 run (CLAIM-EAI-SERVER-COST-ACTIVE-VS-DORMANT, CLAIM-EAI-DORMANT-STATE-OBSERVED, runtime_verified) and the Dormant entry guard lines of Expansion 8f75d554 (CLAIM-EAI-DORMANT-GUARD-WAYPOINTS, source_verified) on skills/dayz-ai-patterns/references/eai-server-cost.md. claim_baseline_commit unchanged. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "66a13107489454930f0566a1e264dc4b086e0a54de87995c3506254f3684e366",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-eai-server-cost@2026-11-28",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0a61da0117f5b4b4fdc0148a4ccb2645b93dbdd4ac8436153bd4bd037923e6cd",
+      "output_hash": "66a13107489454930f0566a1e264dc4b086e0a54de87995c3506254f3684e366",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -40056,6 +40086,28 @@
       "verification_level": "historical"
     },
     {
+      "artifact_id": "file/skills/dayz-ai-patterns/references/eai-server-cost.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-11-28, revised 2026-11-29 after a one-round adversarial review by gpt-6.2-sol (PR #229): DayZDiag server FPS windows and sampled eAI group states of the 2026-11-27 run (dayz-mcp server_perf, Expansion AI via the MCP adapter), read against the Dormant entry guard of Expansion 8f75d554; runtime claims CLAIM-EAI-SERVER-COST-ACTIVE-VS-DORMANT and CLAIM-EAI-DORMANT-STATE-OBSERVED, source claim CLAIM-EAI-DORMANT-GUARD-WAYPOINTS; design section labelled [DESIGN] and untested. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a16504051e2929a2278ff3f9b994a6c8a74fbc29080802221b7958adabec4d3b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
+          "source_revision": "kp-update-eai-server-cost@2026-11-28",
+          "verification_level": "cross_checked"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "a16504051e2929a2278ff3f9b994a6c8a74fbc29080802221b7958adabec4d3b",
+      "output_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
+      "routing_artifact_id": "skill/dayz-ai-patterns",
+      "verification_level": "cross_checked"
+    },
+    {
       "artifact_id": "file/skills/dayz-aviation/references/dayz-1-30-aviation.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -49635,6 +49687,14 @@
       "public_locator": "https://github.com/bzed/dayz-dev-plugin",
       "revision": "6112ac520037443778340d9cd6cf543b180659ec",
       "source_id": "bzed-dayz-dev-plugin"
+    },
+    {
+      "kind": "git",
+      "license": "Reference only; no payload copied",
+      "notes": "DayZ Expansion scripts, cited for eAI FSM source lines; no payload copied.",
+      "public_locator": "https://github.com/salutesh/DayZ-Expansion-Scripts",
+      "revision": "8f75d554fda209b257c00deb8f01c181e67c980a",
+      "source_id": "expansion-scripts"
     }
   ]
 }
