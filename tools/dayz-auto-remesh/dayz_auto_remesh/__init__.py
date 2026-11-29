@@ -1,4 +1,4 @@
-"""Headless driver and gates for the Smart Remesh Blender add-on."""
+"""Headless remeshing drivers and gates (Smart Remesh or open backend)."""
 
 __version__ = "0.1.0"
 
