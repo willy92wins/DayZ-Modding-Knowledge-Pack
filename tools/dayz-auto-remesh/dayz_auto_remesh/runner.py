@@ -256,7 +256,12 @@ def _job_limit_information(ctypes):
 
 
 def _create_kill_on_close_job():
-    """Create a kill-on-close Job Object before launch; return it or ``None``."""
+    """Create a kill-on-close Job Object before launch; return it or ``None``.
+
+    ``None`` means the Job Object could not be built: the Windows launch
+    then uses ``taskkill /T`` as a best-effort fallback, which can miss a
+    descendant that leaves the tree. This is not a hard failure.
+    """
 
     if os.name != "nt":
         return None
@@ -841,6 +846,12 @@ def run_job(blender, input_path, out_dir, target_faces=5000, backend="AUTO",
                 pass
         raise
     finally:
+        if process is not None:
+            try:
+                if process.poll() is None:
+                    process.kill()
+            except OSError:
+                pass
         _close_job_object(job_object)
 
     loaded = _load_json(result_path)

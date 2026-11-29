@@ -2326,7 +2326,7 @@
           "decision": "merge",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): step 3 points at tools/dayz-auto-remesh as a measured auto-retopo option.",
           "license": "MIT",
-          "source_hash": "1a0e57f91e686b3af9085df6bd1627a2b4067c861873574685003767a5881ded",
+          "source_hash": "96c4c639c3a2aa2454a526dba28867a16cb3c47889b3bf7ce5852b1bdf3b771d",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "auto-remesh@2026-11-28",
@@ -2334,7 +2334,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "1a0e57f91e686b3af9085df6bd1627a2b4067c861873574685003767a5881ded",
+      "output_hash": "96c4c639c3a2aa2454a526dba28867a16cb3c47889b3bf7ce5852b1bdf3b771d",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -47986,7 +47986,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "46e17cc37912c3ecfe8f15ec86769c021dc409e5f485c821d61f5bfebb235e04",
+          "source_hash": "b62e74e08f30e5ae4a7342a92491b1d3ce99b9d1ecda0002c4ea1a667f7d019d",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/README.md",
           "source_revision": "auto-remesh@2026-11-28",
@@ -47994,7 +47994,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "46e17cc37912c3ecfe8f15ec86769c021dc409e5f485c821d61f5bfebb235e04",
+      "output_hash": "b62e74e08f30e5ae4a7342a92491b1d3ce99b9d1ecda0002c4ea1a667f7d019d",
       "output_path": "tools/dayz-auto-remesh/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48118,7 +48118,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl validate and packctl test-folders --tree tools; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "dd0b71dd30e0f65f11444d55f7823dfb3f178f4adb0cafeda135e4ab7d262270",
+          "source_hash": "94e0742a86f7443d9321772f1287d6e252e487fd7085bdd0b5f0af2de431d3cd",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48126,7 +48126,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "dd0b71dd30e0f65f11444d55f7823dfb3f178f4adb0cafeda135e4ab7d262270",
+      "output_hash": "94e0742a86f7443d9321772f1287d6e252e487fd7085bdd0b5f0af2de431d3cd",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/runner.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -48338,7 +48338,7 @@
           "decision": "adopt",
           "decision_evidence": "PR feat/dayz-auto-remesh (2026-11-28): original MIT driver for the external Smart Remesh 3.0.7 add-on, implemented by DeepSeek-V4.1-Flash on the GX10 via OpenCode from a written operator contract (no add-on source in the worker's directory); orchestrator ran packctl gate; reviewed by Codex gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "32dc4bd1c22e3864e954893e12f96d572c8d4cd8180fd626c6c2c6419578b887",
+          "source_hash": "5a2470613c6e38acfc58437b55c88d2a2dac24fbec89273c6f7603235d90f89f",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-auto-remesh/tests/test_interrupt.py",
           "source_revision": "auto-remesh@2026-11-28",
@@ -48346,10 +48346,42 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "32dc4bd1c22e3864e954893e12f96d572c8d4cd8180fd626c6c2c6419578b887",
+      "output_hash": "5a2470613c6e38acfc58437b55c88d2a2dac24fbec89273c6f7603235d90f89f",
       "output_path": "tools/dayz-auto-remesh/tests/test_interrupt.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/knowledge/dzworldeditor-v0.5.0.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored MIT tool note extracted from the public DZWorldEditor v0.5.0 GitHub release notes. Upstream is GPL-3.0; no upstream source, assets, or binary was copied.",
+          "license": "MIT",
+          "source_hash": "47b622cbb6ab4fae979f468520d7d23ba6334d784e09d92f1b002c796f768409",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dzworldeditor-v0.5.0.md",
+          "source_revision": "dzworldeditor-v0.5.0@2026-11-28",
+          "verification_level": "unverified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "HOLD follow-up on PR #232: split tourist-trail generate vs vegetation restore; optional stagger only.",
+          "license": "MIT",
+          "source_hash": "82262c8532899f72520e706eab8b49de78e8c718117ff23aa1ad1ffb0285389f",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dzworldeditor-v0.5.0.md",
+          "source_revision": "dzworldeditor-v0.5.0-holdfix@2026-11-28",
+          "verification_level": "unverified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "82262c8532899f72520e706eab8b49de78e8c718117ff23aa1ad1ffb0285389f",
+      "output_path": "knowledge/dzworldeditor-v0.5.0.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "unverified"
     }
   ],
   "baseline_commit": "a15f47a432a46965cc08be4b432e1ef587eb76da",

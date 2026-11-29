@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `tools/dayz-auto-remesh` (new): MIT runner and in-Blender driver for the external Smart Remesh 3.0.7 add-on (AUTO organic remesh, optional bake from the original), with a hard timeout that kills only its own Blender tree, a `result.json` schema, a PASS/FAIL gate and the 2026-11-28 revolver measurement (AUTO 5k: 9,996 tris, 100 % quads, p95 0.33 % of the bbox diagonal vs 0.935 % for the previous retopo). The add-on (GPL-3.0-or-later) and Instant Meshes (BSD-3-Clause) are external and not redistributed; `THIRD_PARTY_NOTICES.md` lists them. `skills/dayz-ai-3d-to-dayz` step 3 points at the tool.
+- `knowledge/dzworldeditor-v0.5.0.md`: an **unverified** tool note on the
+  external GPL-3.0 DZWorldEditor v0.5.0 map editor, cited from its public release
+  notes only; no upstream files or claims were added and it is not a
+  pack-shipped tool.
 - `skills/dayz-mcp-verify/SKILL.md` and `skills/dayz-test-ingame/SKILL.md`: runs started outside the MCP take a turn in the shared box FIFO with `python -m dayz_mcp.box_turn run --purpose ... -- <command>` (dayz-mcp `39244a9`), with `status --json`, the exit codes (`75` no turn, `70` unreadable queue, `2` bad arguments, otherwise the command's own) and the 2026-11-28 measurement on the test PC. Claim ranges below the insertions moved and the three hashes in `sources/source-map.json` resealed.
 - `skills/` and `packctl` (`validate_skills`) (#214): prefixed the 13 non-`dayz-` skill folders
   and names with `dayz-`, rewrote live references across skills, documentation, evals, tools,
