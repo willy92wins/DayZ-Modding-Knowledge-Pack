@@ -6810,10 +6810,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "promotion-23383a3@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "promotion of main 18d6362 (#229) on 2026-11-29, authorised by the owner on 2026-11-29 (\"promueve ya\", after confirming the adversarial review of #229 covered the skill changes). promote --check from the root of receipt ba02f3072f3e90d797e676a7 (.worktrees/promotion-2b35147-20261118, moved to 18d6362 on branch promotions/receipt-18d6362) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=79, 139 operations (76 obsidian_snapshots and 3 skill operations: dayz-ai-patterns to agents_user_skills and claude_user_skills through one physical target, and dayz-ai-3d-to-dayz (#233) to each of the two roots). promote --apply PASS, transaction dd16d4cea487498329e44585, completed_at 2026-11-29T12:05:39.499103+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 168/168 destinations of the 139 operations at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots.",
+          "license": "MIT",
+          "source_hash": "2fab75b1956b5a889ba1b3e76c30ec65dadbdc566ab0bfe57e6cb9acff6926fd",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "promotion-18d6362@2026-11-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8b95bd5d306bc3560af092a2d39f119192e729b2cf046656aa78d886324add69",
+      "output_hash": "2fab75b1956b5a889ba1b3e76c30ec65dadbdc566ab0bfe57e6cb9acff6926fd",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -43361,6 +43371,28 @@
       "license": "MIT",
       "output_hash": "2d1da73a66fb6f43c55904869a9f83466dd1f77beae3093424146c02bea3cb1f",
       "output_path": "promotions/receipts/ba02f3072f3e90d797e676a7.json",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/promotions/receipts/dd16d4cea487498329e44585.json",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "promotion of main 18d6362 (#229) on 2026-11-29, authorised by the owner on 2026-11-29 (\"promueve ya\", after confirming the adversarial review of #229 covered the skill changes). promote --check from the root of receipt ba02f3072f3e90d797e676a7 (.worktrees/promotion-2b35147-20261118, moved to 18d6362 on branch promotions/receipt-18d6362) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=79, 139 operations (76 obsidian_snapshots and 3 skill operations: dayz-ai-patterns to agents_user_skills and claude_user_skills through one physical target, and dayz-ai-3d-to-dayz (#233) to each of the two roots). promote --apply PASS, transaction dd16d4cea487498329e44585, completed_at 2026-11-29T12:05:39.499103+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 168/168 destinations of the 139 operations at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots.",
+          "license": "MIT",
+          "source_hash": "0b78b948a5d6faf887819da555a30c64bfd9759c218e9ec487e288c0d21cda0f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/dd16d4cea487498329e44585.json",
+          "source_revision": "promotion-18d6362@2026-11-29",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "0b78b948a5d6faf887819da555a30c64bfd9759c218e9ec487e288c0d21cda0f",
+      "output_path": "promotions/receipts/dd16d4cea487498329e44585.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "offline_tested"
     },
