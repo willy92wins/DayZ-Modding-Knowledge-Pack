@@ -1,5 +1,6 @@
 """An interrupt between process creation and containment must not leave a child alive."""
 
+import os
 import sys
 
 import pytest
@@ -8,8 +9,16 @@ from dayz_auto_remesh import runner
 from _support import wait_dead
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="Job Object assign/resume run only on the Windows launch path",
+)
 @pytest.mark.parametrize("step", ["_assign_process_to_job", "_resume_process"])
 def test_keyboard_interrupt_during_launch_leaves_no_child(tmp_path, monkeypatch, step):
+    """Windows Job Object path only. POSIX process-group coverage is in
+    test_sigint_inside_popen_does_not_orphan_the_child and
+    test_deferred_interrupt_kills_descendants_too.
+    """
     fake = tmp_path / "fake_blender.py"
     fake.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
     source = tmp_path / "in.glb"
