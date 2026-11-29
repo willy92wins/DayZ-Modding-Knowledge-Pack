@@ -39,6 +39,9 @@ claims from @stefan_3d_ai channel marked `❓ validate` until confirmed with own
    - Control poly count DURING generation; without limit, every tool produces millions of tris.
 3. **Clean + retopo.** Import GLB into Blender (invokes `dayz-blender-assembly`). Reduce to low-poly **manifold**:
    Retopoflow (manual) or Quad Remesher; or AI auto-retopo (Tripo/Rodin/Hunyuan) **+ mandatory cleanup**.
+   A measured auto-retopo option is `tools/dayz-auto-remesh`, which drives Smart
+   Remesh's organic AUTO operator headless; its output still passes through
+   `dayz-uv-clean-atlas` (SAT = 0) and the mandatory cleanup before use.
 4. **UV + normal bake (high→low).** Step generating `_nohq`. Blender Cycles, selected→active
    (low first, then high), Bake Type Normal, Non-Color, margin 8px, tune Extrusion/Max Ray Distance.
    Settings detail: KB `stage-01-mesh-retopo-uv-bake`. DayZ `_nohq` is DirectX-style (Y−):
