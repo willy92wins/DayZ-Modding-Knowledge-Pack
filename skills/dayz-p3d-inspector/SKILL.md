@@ -535,4 +535,4 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 
 ## DayZ Model Tools harvest (third-party leads)
 
-- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about the MLOD codec layout, `TAGG` tags and Object Builder compatibility rules, selection payload layout and model validation checks. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about the MLOD codec layout, `TAGG` tags and the tag-order notes its comments attribute to Object Builder, selection payload layout and model validation checks. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.

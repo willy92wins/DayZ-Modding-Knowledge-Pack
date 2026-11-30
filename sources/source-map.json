@@ -1262,7 +1262,7 @@
     {
       "kind": "archive",
       "license": "MIT",
-      "notes": "DayZ Model Tools 1.37.2, a third-party Blender add-on (dayz_model_tools.zip, sha256 ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db). Read and cited by path:line for the dayz-model-tools-harvest references, which quote short excerpts of the text templates it emits (attributed in THIRD_PARTY_NOTICES.md). No module is redistributed. Its bundled resources (weapon/vehicle/optics/grip template JSON and three P3D files) derive from Bohemia assets: described by schema with a few example values, not reproduced.",
+      "notes": "DayZ Model Tools 1.37.2, a third-party Blender add-on (dayz_model_tools.zip, sha256 ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db). Read and cited by path:line for the dayz-model-tools-harvest references, which quote short excerpts of it: emitted text templates, reconstructed config examples, constants and Python fragments of up to three lines (attributed in THIRD_PARTY_NOTICES.md). No module is redistributed. Its bundled resources (weapon/vehicle/optics/grip template JSON and three P3D files) derive from Bohemia assets: described by schema with a few example values, not reproduced.",
       "revision": "1.37.2",
       "source_id": "dayz-model-tools"
     }
@@ -3614,7 +3614,7 @@
           "decision": "merge",
           "decision_evidence": "Harvest of 2026-11-29, revised 2026-11-30: Unreleased/Added entry for the dayz-model-tools-harvest references and the dayz-model-tools source. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "29e5e467ee3f4fe57187e14777e9a52848feb07ef07897f0cd4c5ca9a6ccf3cc",
+          "source_hash": "7c76c42012ab054f5c619524f92f9584658d9e38494926af52241a8f7d1ed8af",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -3624,7 +3624,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: Unreleased/Added entry. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "67252610a60d656943b12a9edeb43fdc21711ecd8117b1c74f6fe41c4af3c1be",
+          "source_hash": "2457c51de701a7294b550da69108a9f50867bbe846f133909e39160976b35cb1",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -3632,7 +3632,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "67252610a60d656943b12a9edeb43fdc21711ecd8117b1c74f6fe41c4af3c1be",
+      "output_hash": "2457c51de701a7294b550da69108a9f50867bbe846f133909e39160976b35cb1",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4110,7 +4110,7 @@
           "decision": "merge",
           "decision_evidence": "Harvest of 2026-11-29, revised 2026-11-30: attribution of the short excerpts quoted from DayZ Model Tools 1.37.2 (MIT). Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "cdfd599fd3a57736c6c4de6f992d9d7e92c28a4a7a4ba5078dfc447f90818e5c",
+          "source_hash": "2608e6483b0055fc6603a7126851a9b7d9d12b156e9201b20a584acf2c461a73",
           "source_id": "pack-r21-authored",
           "source_path": "THIRD_PARTY_NOTICES.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -4120,7 +4120,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: the DayZ Model Tools notice now names the two scripts that adapt its constants. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "63ca53279d45c4db3e9b769479ea5924d452f94a1f6cecb1caef3a4090e4e017",
+          "source_hash": "6e9072d22d00175085e69ccee731f55cde940081586f2ec670ab96229aed69e2",
           "source_id": "pack-r21-authored",
           "source_path": "THIRD_PARTY_NOTICES.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -4128,7 +4128,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "63ca53279d45c4db3e9b769479ea5924d452f94a1f6cecb1caef3a4090e4e017",
+      "output_hash": "6e9072d22d00175085e69ccee731f55cde940081586f2ec670ab96229aed69e2",
       "output_path": "THIRD_PARTY_NOTICES.md",
       "routing_artifact_id": "root/third-party-notices",
       "verification_level": "cross_checked"
@@ -15263,7 +15263,7 @@
           "decision": "merge",
           "decision_evidence": "Harvest of 2026-11-29: one appended section pointing to references/dayz-model-tools-harvest.md; no other change. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "efeeecf8c29ac4203b447b91ab945278ee50c217094044af12798f76849e312b",
+          "source_hash": "6d8d55351a12675b8cadb0afb5dd00d5b9277150230c640ca158a18ac818ad23",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-p3d-inspector/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -15271,7 +15271,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "efeeecf8c29ac4203b447b91ab945278ee50c217094044af12798f76849e312b",
+      "output_hash": "6d8d55351a12675b8cadb0afb5dd00d5b9277150230c640ca158a18ac818ad23",
       "output_path": "skills/dayz-p3d-inspector/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-inspector",
       "verification_level": "cross_checked"
@@ -18657,7 +18657,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: one appended index section for the two new references and the new scripts; no other change. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "aec955c09bb34e654c94774a49c4897c955d75aaa1c2f2fdc6432fd1c8799c09",
+          "source_hash": "940d3bab94e5af57552012bffbfc979100faeded2dacc9fc5b2cdf85708c70f4",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18665,7 +18665,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "aec955c09bb34e654c94774a49c4897c955d75aaa1c2f2fdc6432fd1c8799c09",
+      "output_hash": "940d3bab94e5af57552012bffbfc979100faeded2dacc9fc5b2cdf85708c70f4",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -18687,9 +18687,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "6dc7b90aa8540ddf65cf7f5c8e0001a9e0fad92c99f42badfedbd47cf52d0a58",
+          "source_hash": "518543f0a26050d79be4edcc4cf9b25def208216c6f0d2e1c4fab842267ccfa2",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18697,7 +18697,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6dc7b90aa8540ddf65cf7f5c8e0001a9e0fad92c99f42badfedbd47cf52d0a58",
+      "output_hash": "518543f0a26050d79be4edcc4cf9b25def208216c6f0d2e1c4fab842267ccfa2",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -18799,9 +18799,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "86a69f2edac3cb81e6d36cb624aa7f5e5248bbaf4c0e8ec90efcb24b98f66bd1",
+          "source_hash": "20bcd825cc08abc89ed2f74a3a38e1a79c6a751ede281234c64da3d7e9e23bd7",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18809,7 +18809,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "86a69f2edac3cb81e6d36cb624aa7f5e5248bbaf4c0e8ec90efcb24b98f66bd1",
+      "output_hash": "20bcd825cc08abc89ed2f74a3a38e1a79c6a751ede281234c64da3d7e9e23bd7",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -18853,9 +18853,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "c2b0324b5642f172c99cea6db7edd0648285547fe7333f3fe27206a276e3f114",
+          "source_hash": "5f0e43c60239eb170aceb0a09119228ab6c443879bfb9346d9f820e1d642b836",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18863,7 +18863,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c2b0324b5642f172c99cea6db7edd0648285547fe7333f3fe27206a276e3f114",
+      "output_hash": "5f0e43c60239eb170aceb0a09119228ab6c443879bfb9346d9f820e1d642b836",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -18895,9 +18895,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "a0a633417e69b3aa758eebd3f397a7b6d485c6685c45f124e3b5fc9c0170dd77",
+          "source_hash": "95405521f3ea2733d5e33367d8a0643bfb185ab75c2e62a61473d46345ec2a55",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18905,7 +18905,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a0a633417e69b3aa758eebd3f397a7b6d485c6685c45f124e3b5fc9c0170dd77",
+      "output_hash": "95405521f3ea2733d5e33367d8a0643bfb185ab75c2e62a61473d46345ec2a55",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -18937,9 +18937,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "c93e838b3ccda59f946219ec76e3f240d7eb9a9b823f6d0454f0b4e6909ef813",
+          "source_hash": "496a679e0b2c4074f4bebcc4e695d472ca73570be3073420d227716781ebe2d6",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18947,7 +18947,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c93e838b3ccda59f946219ec76e3f240d7eb9a9b823f6d0454f0b4e6909ef813",
+      "output_hash": "496a679e0b2c4074f4bebcc4e695d472ca73570be3073420d227716781ebe2d6",
       "output_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19011,9 +19011,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "3fa56b267bad43a400ebd01740287f11696c3fd83f3cac0efddae17d05f98a43",
+          "source_hash": "f8eb58d9ec955f2e6556b8ebca504faeeb6d3779e86eb091659212ab02ef6554",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19021,7 +19021,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3fa56b267bad43a400ebd01740287f11696c3fd83f3cac0efddae17d05f98a43",
+      "output_hash": "f8eb58d9ec955f2e6556b8ebca504faeeb6d3779e86eb091659212ab02ef6554",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19043,9 +19043,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "12451d1f4e2835c96b51f2a0d8ee4d0537705614495265c268000c6eabe9bee4",
+          "source_hash": "c1953de607dbff0ceca63fdaf042ace1f3a2f6f3b6103f65fa86a4599fb4eb12",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_template.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19053,7 +19053,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "12451d1f4e2835c96b51f2a0d8ee4d0537705614495265c268000c6eabe9bee4",
+      "output_hash": "c1953de607dbff0ceca63fdaf042ace1f3a2f6f3b6103f65fa86a4599fb4eb12",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_template.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19111,7 +19111,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "4038db4e22e284a61cd90df50c11bca793c4d1f4d3a115d1ff3b505a1a5db4b1",
+          "source_hash": "0e37a0f9a304ec077d4f44641cfdad85b5c4e9317831b04f673aecd5c8cd4ec0",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -19119,7 +19119,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "4038db4e22e284a61cd90df50c11bca793c4d1f4d3a115d1ff3b505a1a5db4b1",
+      "output_hash": "0e37a0f9a304ec077d4f44641cfdad85b5c4e9317831b04f673aecd5c8cd4ec0",
       "output_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "unverified"
@@ -19131,9 +19131,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "e9dafbe44797113c9b5ba63a8934afb1364db3a40f95968fdcdac9debb620115",
+          "source_hash": "9888a5fbd49cd8a52ae47f7c9ed42435f73510f0fca61b96b52fc1a58f8b8811",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19141,7 +19141,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e9dafbe44797113c9b5ba63a8934afb1364db3a40f95968fdcdac9debb620115",
+      "output_hash": "9888a5fbd49cd8a52ae47f7c9ed42435f73510f0fca61b96b52fc1a58f8b8811",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19153,9 +19153,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, then audited by muse-wonder-1.0.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "0bde640f82f56276f6aaae73d8dafc160b6e0fe46b117187870100dc582060fb",
+          "source_hash": "6bf28e9096899ef43a44fcc3f1f96567183f8d59fb975c32bcf4ec490c5bde32",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/texture-intake-and-export.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19163,7 +19163,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0bde640f82f56276f6aaae73d8dafc160b6e0fe46b117187870100dc582060fb",
+      "output_hash": "6bf28e9096899ef43a44fcc3f1f96567183f8d59fb975c32bcf4ec490c5bde32",
       "output_path": "skills/dayz-texture-pipeline/references/texture-intake-and-export.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19175,9 +19175,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "d50e921093261ca00e0d01da319e8d234509d8d743930e1670f07b0c3a0caa7c",
+          "source_hash": "abbb43571ee5323a717b316f31b42eb252ec5a012d350935b616158e2c4359be",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19185,7 +19185,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d50e921093261ca00e0d01da319e8d234509d8d743930e1670f07b0c3a0caa7c",
+      "output_hash": "abbb43571ee5323a717b316f31b42eb252ec5a012d350935b616158e2c4359be",
       "output_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19197,9 +19197,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "e1566aaf6fff7d847f37672a752635eb814ab81edd52bcbae692cd1abbd7d666",
+          "source_hash": "6463b6a218dad2fe14dd7aabef2909bf50bf67fc39fde1381fb9fe7777d034b3",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/healthlevels.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19207,7 +19207,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e1566aaf6fff7d847f37672a752635eb814ab81edd52bcbae692cd1abbd7d666",
+      "output_hash": "6463b6a218dad2fe14dd7aabef2909bf50bf67fc39fde1381fb9fe7777d034b3",
       "output_path": "skills/dayz-texture-pipeline/scripts/healthlevels.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19219,9 +19219,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "06f243ae141de891d3b135333f219ce74d04d932f1e75566db57742c51d386b1",
+          "source_hash": "8984d37ff5c2eadf8aa2ab2a86e0ef6e99290834e9b79627dd46bb56afa46457",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/paa_convert.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19229,7 +19229,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "06f243ae141de891d3b135333f219ce74d04d932f1e75566db57742c51d386b1",
+      "output_hash": "8984d37ff5c2eadf8aa2ab2a86e0ef6e99290834e9b79627dd46bb56afa46457",
       "output_path": "skills/dayz-texture-pipeline/scripts/paa_convert.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19241,9 +19241,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "9655197dad3569c66613c3ab2daee27845d156b9fd8c335c1db7bf326a5921f0",
+          "source_hash": "59d4abb7f3381015605d32bfb954b2022180642acf26571ce53cec601095f1e3",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_siblings.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19251,7 +19251,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "9655197dad3569c66613c3ab2daee27845d156b9fd8c335c1db7bf326a5921f0",
+      "output_hash": "59d4abb7f3381015605d32bfb954b2022180642acf26571ce53cec601095f1e3",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_siblings.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19263,9 +19263,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "5748f6ff434279a57280ac7150a31312e078f5342b39e1080305bc64540db06b",
+          "source_hash": "cfbcb53e8c90a6dbda515720ca9c7d9564677e2bd186639288456a55cdd475bd",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19273,7 +19273,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "5748f6ff434279a57280ac7150a31312e078f5342b39e1080305bc64540db06b",
+      "output_hash": "cfbcb53e8c90a6dbda515720ca9c7d9564677e2bd186639288456a55cdd475bd",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19285,9 +19285,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "32768f1d512c0c47e0c324760da257d1e1239723bc00f84db91959d63b9be8b1",
+          "source_hash": "2e872a6a8caef9899b01cc776837612da1e4b8afc0e449468da4d416eeb31036",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/reticle_alpha.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19295,7 +19295,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "32768f1d512c0c47e0c324760da257d1e1239723bc00f84db91959d63b9be8b1",
+      "output_hash": "2e872a6a8caef9899b01cc776837612da1e4b8afc0e449468da4d416eeb31036",
       "output_path": "skills/dayz-texture-pipeline/scripts/reticle_alpha.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19307,7 +19307,7 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
           "source_hash": "c241987d2d777ad9bdf5e4115d75dcdca297e95b877c7e3edd15c5cdf14f0839",
           "source_id": "pack-r21-authored",
@@ -19329,9 +19329,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver); behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: implemented by DeepSeek V4.1 against the frozen tests (pytest green, run by the receiver) and corrected after a review by gpt-6.2-sol; behaviour adapted from ideas in DayZ Model Tools 1.37.2 (MIT).",
           "license": "MIT",
-          "source_hash": "c8d9de05f2ce9ad5fe98230514274c81f72ec3a49a871b541532ee48e47d128a",
+          "source_hash": "596045c590e636c6449f5940d958e1392fc5ec96c6e31df1c779eb4291ca6b5b",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19339,7 +19339,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c8d9de05f2ce9ad5fe98230514274c81f72ec3a49a871b541532ee48e47d128a",
+      "output_hash": "596045c590e636c6449f5940d958e1392fc5ec96c6e31df1c779eb4291ca6b5b",
       "output_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19351,9 +19351,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "05c11f872e13c6f8ce06229c43e3f2c611a08bd97f96f37f93944b1d67467af0",
+          "source_hash": "82267a4321bcf0bc360747b80a1d320449daf9e7a28f2d32f58d266417028e4f",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19361,7 +19361,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "05c11f872e13c6f8ce06229c43e3f2c611a08bd97f96f37f93944b1d67467af0",
+      "output_hash": "82267a4321bcf0bc360747b80a1d320449daf9e7a28f2d32f58d266417028e4f",
       "output_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19373,9 +19373,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "9f92b6c03a2aa3852ed476bda9133f0512df1db45e28f67bcc219b3c39e700b7",
+          "source_hash": "7a3c109ff3682bf9f4efc28648b8ba3e41fd0302debbc30db127d088c83c36e9",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_healthlevels.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19383,7 +19383,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "9f92b6c03a2aa3852ed476bda9133f0512df1db45e28f67bcc219b3c39e700b7",
+      "output_hash": "7a3c109ff3682bf9f4efc28648b8ba3e41fd0302debbc30db127d088c83c36e9",
       "output_path": "skills/dayz-texture-pipeline/tests/test_healthlevels.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19395,9 +19395,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "0026e60c511e1447390dc1701467d729e9e40b7728a582c6da114cdece68748e",
+          "source_hash": "4a203ce7555ce52bd9a2fefb00e080de2d627080989d76572e9da0995df28896",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_paa_convert.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19405,7 +19405,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0026e60c511e1447390dc1701467d729e9e40b7728a582c6da114cdece68748e",
+      "output_hash": "4a203ce7555ce52bd9a2fefb00e080de2d627080989d76572e9da0995df28896",
       "output_path": "skills/dayz-texture-pipeline/tests/test_paa_convert.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19417,9 +19417,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "37ea857f2a170552a714a04f1c32b4a3ad70133f800e3b6d2bdcd989ae761cb3",
+          "source_hash": "99a78693ae51889d1649649128c4a8469e2649a535062d8804ca72068a445edc",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_siblings.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19427,7 +19427,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "37ea857f2a170552a714a04f1c32b4a3ad70133f800e3b6d2bdcd989ae761cb3",
+      "output_hash": "99a78693ae51889d1649649128c4a8469e2649a535062d8804ca72068a445edc",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_siblings.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19439,9 +19439,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "20fa31536cf2ad0351f9f3eb9e7fa93db4f4cd8bb0c0cb27548d5bf0efb6b8a7",
+          "source_hash": "b70afddf237f86db5ec9ecbd03e2633f8471963dd490d2d8d33caba4239d0837",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19449,7 +19449,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "20fa31536cf2ad0351f9f3eb9e7fa93db4f4cd8bb0c0cb27548d5bf0efb6b8a7",
+      "output_hash": "b70afddf237f86db5ec9ecbd03e2633f8471963dd490d2d8d33caba4239d0837",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19461,9 +19461,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "d7c14ddb1e3865dc30754dc44a9d13d56e547013475eade41129ead93b5cacf6",
+          "source_hash": "d28171dc9f9d07a183e09b09f5717a40fc2d3b46184dae5bfe12fad21d1137be",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_reticle_alpha.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19471,7 +19471,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d7c14ddb1e3865dc30754dc44a9d13d56e547013475eade41129ead93b5cacf6",
+      "output_hash": "d28171dc9f9d07a183e09b09f5717a40fc2d3b46184dae5bfe12fad21d1137be",
       "output_path": "skills/dayz-texture-pipeline/tests/test_reticle_alpha.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19483,9 +19483,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "3ed8c4e29accf224a34e7958431d3c2c9a116ba72f55ea081ee4b05611b61208",
+          "source_hash": "339932813d28dfa6897b46063b73cb03c9560b0e34e641028e27532ffa6ab1bf",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19493,7 +19493,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3ed8c4e29accf224a34e7958431d3c2c9a116ba72f55ea081ee4b05611b61208",
+      "output_hash": "339932813d28dfa6897b46063b73cb03c9560b0e34e641028e27532ffa6ab1bf",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19505,9 +19505,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "20f0550819d88a7f7e1749ac6507eb7d1a2d83b80f3a84e75398ae10f6548079",
+          "source_hash": "9a8e94a315401c915b50ae6ed518f7a218cfdc6b66793e4a1a5eb00a59af0123",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_template_additions.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19515,7 +19515,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "20f0550819d88a7f7e1749ac6507eb7d1a2d83b80f3a84e75398ae10f6548079",
+      "output_hash": "9a8e94a315401c915b50ae6ed518f7a218cfdc6b66793e4a1a5eb00a59af0123",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_template_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19527,9 +19527,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "293e66b36408ae7dd4d5bad16aa7967a19794f434dd0c9740b36059120a41d0a",
+          "source_hash": "07c7f9535806996c7c3eb497f666cf2d75c133087c7b78ad707ddca70db7fd43",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_surface_preset.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19537,7 +19537,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "293e66b36408ae7dd4d5bad16aa7967a19794f434dd0c9740b36059120a41d0a",
+      "output_hash": "07c7f9535806996c7c3eb497f666cf2d75c133087c7b78ad707ddca70db7fd43",
       "output_path": "skills/dayz-texture-pipeline/tests/test_surface_preset.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -19549,9 +19549,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation and frozen by hash; synthetic fixtures, no game data.",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: offline tests written by muse-wonder-1.0 before the implementation, extended after a review by gpt-6.2-sol, frozen by hash; synthetic fixtures, no game data.",
           "license": "MIT",
-          "source_hash": "d7c75a5e675fb59bf5e12b8d0776f7506e3b1350b33606faead05664d55537c3",
+          "source_hash": "c3064b838f5521763d1f8245fc5cc75537a1425735dabb9886acb72609ded87e",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19559,7 +19559,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d7c75a5e675fb59bf5e12b8d0776f7506e3b1350b33606faead05664d55537c3",
+      "output_hash": "c3064b838f5521763d1f8245fc5cc75537a1425735dabb9886acb72609ded87e",
       "output_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -26978,17 +26978,27 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Texture pipeline improvements 2026-11-30: line ranges of 8 existing claims shifted by the lines inserted above them; no claim text, level or evidence changed. Written by Claude (Anthropic).",
+          "decision_evidence": "Harvest of 2026-11-29, revised 2026-11-30: two source_verified claims for the binarize and FileBank command lines read from DayZ Model Tools 1.37.2 (CLAIM-DMT-BINARIZE-ARGV, CLAIM-DMT-FILEBANK-ARGV). Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "425c7bd465947540b2c8ecb6d7f12fd97c9450b32bbd7a8802158d7c1c8ad7a1",
+          "source_hash": "e113f6920526cfa5c85e7546cb10bbd9019c109c6f73aa8018200e9ffbb69ded",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayz-model-tools-harvest@2026-11-29",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Texture pipeline improvements 2026-11-30: one offline_tested claim per new script and the line ranges of existing claims shifted by the lines inserted above them. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "657a46a8f59e77a95adcf6e08f52f67d1d5d8efb8a33dcbc5789c89eef2b9898",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
-          "verification_level": "cross_checked"
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "425c7bd465947540b2c8ecb6d7f12fd97c9450b32bbd7a8802158d7c1c8ad7a1",
+      "output_hash": "657a46a8f59e77a95adcf6e08f52f67d1d5d8efb8a33dcbc5789c89eef2b9898",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -39797,7 +39807,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "5ec141ce031030464b487f576f4cdc3301d380fe5b5950df3745e8749af6f6fa",
+          "source_hash": "48e2a243272afa33a785d77fdb0e7a5be4f8439a37e8deb74a5a8c3f6fc64625",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-p3d-inspector/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -39805,7 +39815,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "5ec141ce031030464b487f576f4cdc3301d380fe5b5950df3745e8749af6f6fa",
+      "output_hash": "48e2a243272afa33a785d77fdb0e7a5be4f8439a37e8deb74a5a8c3f6fc64625",
       "output_path": "skills/dayz-p3d-inspector/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-p3d-inspector",
       "verification_level": "unverified"
@@ -42392,7 +42402,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "b6be881162ff43f717280aad42229c62b5258da398d1b3b3ddf71a51e1e63f54",
+          "source_hash": "2e12e5a36b089ff8d8e53ebf9e408b447f0d29eccb64bd2a2fa6f815ec7b8fa9",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-clothing/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42400,7 +42410,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b6be881162ff43f717280aad42229c62b5258da398d1b3b3ddf71a51e1e63f54",
+      "output_hash": "2e12e5a36b089ff8d8e53ebf9e408b447f0d29eccb64bd2a2fa6f815ec7b8fa9",
       "output_path": "skills/dayz-clothing/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "unverified"
@@ -42414,7 +42424,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "5db91265467dc192d1a3f7e86a829b26e4ad6abb367e77534e9bdfb4cf82143f",
+          "source_hash": "b24f9df1dc176f677c70f7d3f43525ba925423c57f75be8a129f0652d3d329c1",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-clothing/references/dayz-model-tools-harvest-2.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42422,7 +42432,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "5db91265467dc192d1a3f7e86a829b26e4ad6abb367e77534e9bdfb4cf82143f",
+      "output_hash": "b24f9df1dc176f677c70f7d3f43525ba925423c57f75be8a129f0652d3d329c1",
       "output_path": "skills/dayz-clothing/references/dayz-model-tools-harvest-2.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "unverified"
@@ -42804,7 +42814,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "fccd0e010d43831e9405a9bde5b222ad2af9ebbb585130f9b9fa033a76b50781",
+          "source_hash": "8353e75cdaa0727a50af9491da54116df56521e8a1e4d1c37aae3ac0b3d6750d",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42812,7 +42822,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "fccd0e010d43831e9405a9bde5b222ad2af9ebbb585130f9b9fa033a76b50781",
+      "output_hash": "8353e75cdaa0727a50af9491da54116df56521e8a1e4d1c37aae3ac0b3d6750d",
       "output_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "unverified"
@@ -42826,7 +42836,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "3089dc42b3276ede75afc7ba485c3a870d92025506b9406e22bff1430072d797",
+          "source_hash": "433c43e59c201f6802cd2b0475adc4dd417c07d7e3157f074bdbb5142850e6aa",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest-2.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42834,7 +42844,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3089dc42b3276ede75afc7ba485c3a870d92025506b9406e22bff1430072d797",
+      "output_hash": "433c43e59c201f6802cd2b0475adc4dd417c07d7e3157f074bdbb5142850e6aa",
       "output_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest-2.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "unverified"
@@ -43622,7 +43632,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "df9915d0687dab584a80d83c883598af988a06b09493a18f34cc8ec94b42c122",
+          "source_hash": "8530cb09fff8e274d0a5ed2ea1fe2f2be1247e9e36e3a03d3cf4eaac500ea529",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-vehicles/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -43630,7 +43640,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "df9915d0687dab584a80d83c883598af988a06b09493a18f34cc8ec94b42c122",
+      "output_hash": "8530cb09fff8e274d0a5ed2ea1fe2f2be1247e9e36e3a03d3cf4eaac500ea529",
       "output_path": "skills/dayz-vehicles/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "unverified"
@@ -43676,7 +43686,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "a4df2e7ba2a4290c6ec3b3a6f02a0e8c009220c2f6f4d775e4d912bbcdcf7b89",
+          "source_hash": "053dd381b3857ed8506b365f04030025bebce1c3cc99b33a984c915e0c4926f7",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-weapons/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -43684,7 +43694,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a4df2e7ba2a4290c6ec3b3a6f02a0e8c009220c2f6f4d775e4d912bbcdcf7b89",
+      "output_hash": "053dd381b3857ed8506b365f04030025bebce1c3cc99b33a984c915e0c4926f7",
       "output_path": "skills/dayz-weapons/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "unverified"
@@ -49590,7 +49600,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "86c82e79b3e9d9e34ea10342752ca7ceb2843317328096f89fa75c3ff6b99dae",
+          "source_hash": "b3f9e96079ed297f4f3b16c7c22d719af7275b313e006503ed91f4992beeaf1c",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-pbo-build/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -49598,7 +49608,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "86c82e79b3e9d9e34ea10342752ca7ceb2843317328096f89fa75c3ff6b99dae",
+      "output_hash": "b3f9e96079ed297f4f3b16c7c22d719af7275b313e006503ed91f4992beeaf1c",
       "output_path": "skills/dayz-pbo-build/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "unverified"
@@ -50218,7 +50228,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "4673e28b350dbd6b3731add73b3d941098c3bd7afe26b2ab720cbb27cbcb806d",
+          "source_hash": "6f5f4758fd58e5418b7151457aa1da7519a36a2578596f189cd3cbb780e2c9aa",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-animation-pipeline/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -50226,7 +50236,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "4673e28b350dbd6b3731add73b3d941098c3bd7afe26b2ab720cbb27cbcb806d",
+      "output_hash": "6f5f4758fd58e5418b7151457aa1da7519a36a2578596f189cd3cbb780e2c9aa",
       "output_path": "skills/dayz-animation-pipeline/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "unverified"

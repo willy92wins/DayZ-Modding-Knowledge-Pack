@@ -103,11 +103,16 @@ The add-on does all its arithmetic in one frame and converts only at the Blender
 - **Wheel submodel P3D: origin at the centre, axis exactly `+x`, outside face at `−x`.** It rebuilds the
   wheel relative to the detected centre and rotates the measured axis onto exact `+x` ("a slightly tilted
   tyre — camber, toe — would oscillate when it spins"); the outer side is left at `−x` "like the vanilla
-  `nivaWheel`". Visual LODs are built at `ratio/2.5` (written resolutions 0, 1, 2). Its own collision
+  `nivaWheel`". The wheel call passes `ratio/2.5` as the argument (0.4, 0.2, 0.1 for the three
+  `WHEEL_LODS` ratios) to `_lod_from_parts` with the single part `wheel`; inside that function
+  `wheel` is a moving part (`part != 'zbytek'`), so the effective decimation ratio is
+  `min(1.0, (ratio/2.5) * 2.5) = min(1.0, ratio)`, i.e. 1.0, 0.5 and 0.25 (written resolutions
+  0, 1, 2). Its own collision
   cylinder is separate from the body one below: `_cylinder((0,0,0), r, w, 12)` with the full detected
   radius `r`, `w = max(width, 0.12)` and no selection names (`names=()`), used for Geometry, View and
   Fire; Geometry has `autocenter=0` and mass 15.0, Fire `rubberplate.rvmat`, Memory
-  `invview=[-1.05,0,0]`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:886-910`
+  `invview=[-1.05,0,0]`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:886-910`,
+  `dayz_model_tools/modules/weapon_fit.py:561-571`
 - **`wheel_*_damper_land` as a cylinder in the body Geometry.** Per wheel the body Geometry adds a
   cylinder of radius `min(0.18, r*0.5)` and width `max(width, 0.15)` with selection
   `wheel_X_Y_damper_land`, built by `_cylinder` with its default `n=8` sides. This is not the wheel
@@ -130,8 +135,10 @@ The add-on does all its arithmetic in one frame and converts only at the Blender
 ## Steering wheel, seats, lights and openings
 
 - **`find_steering`: tell the wheel from a round side part.** Requires `count >= 16` and a flat PCA
-  (`s[1]/s[0] >= 0.7`, `s[2]/s[0] <= 0.35`), radius 0.13–0.3 m (maximum radial distance in the PCA
-  plane), centre height 0.6–1.7 m above ground, off-centre `abs(x)>0.12`, normal `abs(n_x) <= 0.5`
+  (the candidate is discarded first when `s[0] < 1e-6`, before the quotients are evaluated; then
+  `s[1]/s[0] >= 0.7`, `s[2]/s[0] <= 0.35`), radius 0.13–0.3 m (maximum radial distance in the PCA
+  plane), centre height 0.6–1.7 m above ground, off-centre `abs(x) >= 0.12` (the code discards
+  `abs(centre[0]) < 0.12`), normal `abs(n_x) <= 0.5`
   and `abs(centre_x) <= 0.75·half-width`; score is `s[1]/s[0] − s[2]/s[0]`. `find_steering` returns
   the PCA normal unflipped; the flip happens later, when the Memory axis is built: if `n_z>0` the
   normal is negated (no Y check). Callers also reject a steering wheel whose centre is not between
@@ -206,8 +213,11 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
   model. `[UPSTREAM-CLAIM]` `dayz_model_tools/modules/vehicle_templates.py:1-5`; generation
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_templates.py:112-165`
 - **`Mapper`: transfer memory points in pieces.** It re-assigns a vanilla-template point to the new car by
-  piecewise linear interpolation with three knots per axis: **width** `[0, track, half]`, **height**
-  `[ground, wheel axle, roof]`, **length** `[nose, front axle, rear axle, tail]`. On X it keeps the sign
+  piecewise linear interpolation with three knots on X and Y and four on Z: **width**
+  `[0, track, half]`, **height** `[ground, wheel axle, roof]`, **length**
+  `[nose, front axle, rear axle, tail]`. `_interp` does not clamp its segment parameter `t`, so a
+  value outside the knot range is extrapolated along the end segment (the last segment at the top
+  end, the first at the bottom end). On X it keeps the sign
   (`copysign`). This is what lets a Niva template fit a car of another scale. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/vehicle_fit.py:463-488`
   It is exactly the "procedural anchor" that can drift out of line; each proxy should still be gated
@@ -276,26 +286,27 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
   | `config` | stored config nodes (up to SimulationModule, AnimationSources, Cargo, ObstacleGenerator) | only SimulationModule, AnimationSources and Cargo are emitted as text into `config.cpp`; ObstacleGenerator stays stored and is not emitted by that loop |
   | `config_values` | fluid capacities/consumption values present in the class | emitted as plain assignments into `config.cpp` |
 
-- **Memory-point catalog: schema, with a 5-row sample.** The catalog is JSON content derived from
-  Bohemia's assets, so only the shape is reproduced here. `[UPSTREAM-CODE]`
+- **Memory-point catalog: schema, with a five-value sample.** The catalog is JSON content derived from
+  Bohemia's assets, so only the shape is reproduced here, with one example key per group (five in
+  total) and no coordinates. `[UPSTREAM-CODE]`
   `dayz_model_tools/resources/vehicle_templates.json:6-919`
 
-  | Group | Example keys (JSON line) |
+  | Group | Example key (JSON line) |
   |---|---|
-  | Suspension/wheel | `wheel_1_1_axis` :31, `susp_damper_1_1_axis` :451, `susp_hub_1_1_axis` :427 |
-  | Door hinges | `axis_doors_driver` :79, `axis_doors_hood` :103, `axis_doors_trunk` :143 |
-  | Crew/entry | `pos_driver` :129, `pos_codriver` :115, `pos_cargo1` :316 |
-  | Seats | `seat_driver` :730, `seatback_driver` :744, `seat_cargo1` :758 |
-  | Lights/damage | `light_left` :203, `dmgzone_front` :558, `dmgzone_engine` :616 |
+  | Suspension/wheel | `wheel_1_1_axis` :31 |
+  | Door hinges | `axis_doors_driver` :79 |
+  | Crew/entry | `pos_driver` :129 |
+  | Seats | `seat_driver` :730 |
+  | Lights/damage | `light_left` :203 |
 
-  Other groups in the full catalog: engine/accessories (`axis_drivewheel`, `axis_speed`, `axis_rpm`,
-  `axis_fuel`, `axis_temp`, `refill`, `drown_engine`, `carradiator`, `carbattery`, `sparkplug`,
-  `carcargoaccess`, the `ptc*` exhaust/coolant/engine points, `pos_carhorn`, `ptcdustpos`), vanilla part
-  slots (`nivawheel_*`, `nivadriverdoors`, `nivahood`, `nivatrunk`) and vanilla proxies (`nivaengine.002`,
-  window proxies). **Caveat from the code:** `build_vehicle` does **not** copy `susp_*`, `steer_hub*`,
-  `axis_doors*`, `axis_seats*`, `axis_speed/rpm/fuel/temp`, `axis_drivewheel`, `proxy:*` or `wheel_*`; the
-  `niva*` keys survive only if they contain `wheel` and not `spare`. Chassis/engine/damage keys are
-  transferred, mapped. `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:846-856`
+  The remaining groups are described by category only, without reproducing their keys: further
+  suspension, door-hinge, crew/entry, seat, light and damage points, plus engine/accessory,
+  dashboard-axis, refill and exhaust/coolant points, and the template's own part-slot and proxy
+  points. **Caveat from the code:** `_memory_points` skips whole prefix groups (among them the
+  suspension, steering-hub, door/seat-axis, dashboard-axis, drive-wheel, proxy and wheel groups),
+  and template-slot keys survive only when they are wheel-related and not the spare; the remaining
+  chassis/engine/damage keys are transferred, mapped. `[UPSTREAM-CODE]`
+  `dayz_model_tools/modules/vehicle_fit.py:846-856`
 - **Two templates, schema only.** Both entries carry the same top-level keys above; they differ in
   crew roles (the first has driver/codriver, the second adds cargo1/cargo2) and in the door set (the
   second adds the two cargo doors). Their per-class values are read from the JSON / `VANILLA` dict
@@ -385,7 +396,7 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
   | Constant | Value |
   |---|---|
   | Car LOD ratios | `1.0, 0.5, 0.25, 0.12` for resolutions 1/2/3/4 |
-  | Wheel LOD ratios | `1.0, 0.5, 0.25` (divided by 2.5 when decimating) |
+  | Wheel LOD ratios | argument `ratio/2.5` (0.4, 0.2, 0.1); effective `1.0, 0.5, 0.25` after the moving-part ×2.5 in `_lod_from_parts`, capped by `min(1.0, …)` |
   | Vertex budget | comment ceiling `65535`; estimate budget `45000`; per-LOD target `60000`, ×0.92, at most 6 measurements (conflict) |
   | Geometry / View / Fire | `1.0e13` / `6.0e15` / `7.0e15` |
   | Mass per point | `w = 1/(0.35+max(h,0))`, normalised |
@@ -447,7 +458,8 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
   The opening part classes appear in `units[]` as well as the car and its two wheel classes.
 - **CfgSlots per wheel.** For each of the four:
   `class Slot_<name>_Wheel_X_Y { name="<name>_Wheel_X_Y"; displayName="<display> - kolo X_Y";
-  selection="wheel_X_Y"; ghostIcon="set:dayz_inventory image:wheel"; }`. `[UPSTREAM-CODE]`
+  selection="wheel_X_Y"; ghostIcon="set:dayz_inventory image:wheel"; }` (`kolo` is Czech for
+  "wheel"). `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/vehicle_fit.py:1145-1154`
 - **CfgNonAIVehicles `ProxyVehiclePart` for wheel and doors.**
   `class Proxy<name>_wheel: ProxyVehiclePart { model="\\<prefix>\\<name>_wheel.p3d";
@@ -622,7 +634,7 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
 | Element | Literal conditions |
 |---|---|
 | Wheel | `count>=12`; `0.3<d<1.8` with `d=(size_y+size_z)/2`; `abs(size_y−size_z)<=0.15d`; `size_x<=0.8d`; `lo_y<=ground+0.12d`; `abs(centre_x)>=0.2·width`; 4 keys required |
-| Steering wheel | `count>=16`; `s[1]/s[0]>=0.7`; `s[2]/s[0]<=0.35`; `0.13<r<0.3`; `0.6<h<1.7`; `abs(x)>0.12`; `abs(n_x)<=0.5`; `abs(x)<=0.75·half` |
+| Steering wheel | `count>=16`; `s[0]>=1e-6` (discarded below that, before the quotients); `s[1]/s[0]>=0.7`; `s[2]/s[0]<=0.35`; `0.13<r<0.3`; `0.6<h<1.7`; `abs(x)>=0.12`; `abs(n_x)<=0.5`; `abs(x)<=0.75·half` |
 | Cushion | `count>=8`; `size_y<0.2`; `0.3<size_x<0.8`; `0.28<size_z<0.85`; `0.3<top<1.1`; `0.08<abs(x)<0.85` |
 | Backrest | `count>=8`; `0.3<size_y<1.0`; `size_z<0.45`; `0.3<size_x<0.8`; `abs(Δx)<=0.15`; `lo_b_y<=hi_c_y+0.2`; `hi_b_y>=hi_c_y+0.2`; `abs(Δz)<=0.7` |
 | Whole seat | `count>=30`; `0.35<size_x<0.8`; `0.55<size_y<1.25`; `0.45<size_z<1.1`; `0.15<abs(x)<0.75`; `0.7<top<1.6`; between axles ±0.3 |
@@ -809,6 +821,8 @@ class <name>_Wheel_Ruined: <vanilla_wheel_ruined>
 	width = <computed width>;
 };
 ```
+The Czech player-facing strings in this block mean, in order: "<display> - wheel",
+"Wheel for <display>, assembled by the DayZ Model Tools plug-in." and "<display> - ruined wheel".
 `radiusByDamage` is generated as `0, r, 0.3, r*0.83, 0.9998, r*0.69, 0.9999, r*0.55`;
 `width = max(w*0.85, 0.12)`; the final radius is `r_detected * r_vanilla / r_template`;
 `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:1057-1058`, `:1175-1177`.
@@ -842,6 +856,8 @@ class CfgNonAIVehicles
 	};
 };
 ```
+In the slot block above, `kolo` is Czech for "wheel" (so the display name reads
+"<display> - wheel 1_1").
 
 **P06 — `config.cpp`: damage zone `Front` (pattern for the six zones).**
 `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:1069-1087`
@@ -1093,5 +1109,5 @@ for this reference.
 - The generated part-class names `<name>_Door_BackLeft` / `<name>_Door_BackRight` are the emitter's
   mapping for cargo1/cargo2; confirm them against the target vanilla part before relying on them.
 - The add-on's JSON and P3D catalogs derive from Bohemia assets: they are described here by schema
-  plus at most five example values per table, not dumped.
+  plus at most five example values in total in the memory-point sample, not dumped.
 

@@ -540,19 +540,22 @@ References:
   P3D export, build and preview steps.
 - `references/optics-reticles.md` — 2D and 3D optics materials and reticle textures.
 
-Scripts (each has `--help`; tests in `tests/`):
+Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
 
-- `scripts/pbr_siblings.py` — from the base colour file, find the sibling PBR maps by name (ORM/ARM, MR, roughness,
-  gloss, metallic, AO) with channel and inversion.
-- `scripts/paa_convert.py` — ImageToPAA wrapper that checks the exit code, removes a stale destination first and fails
-  loudly when the tool is missing; power-of-two check that never rounds each axis on its own.
-- `scripts/pbr_to_dayz.py` — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage`
-  and `_destruct` `.rvmat`. Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a vanilla asset
-  of the same family.
-- `scripts/healthlevels.py` — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
-- `scripts/texture_relink.py` — basename/stem index of a texture tree and a relink plan for broken paths.
-- `scripts/calm_normals.py` — smooth a normal map for small first-person pieces without wrapping the atlas edges.
-- `scripts/reticle_alpha.py` — derive a reticle alpha from a flat image.
-- `scripts/surface_preset.py` — guess a surface class from names and return a `[DESIGN]` starting preset.
+- `scripts/pbr_siblings.py` (claim: CLAIM-TEX-SCRIPT-PBR-SIBLINGS) — from the base colour file, find the sibling PBR maps by name (ORM/ARM, MR, roughness, gloss,
+  metallic, AO) with channel and inversion.
+- `scripts/paa_convert.py` (claim: CLAIM-TEX-SCRIPT-PAA-CONVERT) — ImageToPAA wrapper: converts to a fresh temporary file, checks the exit code and the PAA type tag,
+  and only then replaces the destination; fails loudly when the tool is missing. Power-of-two helpers that never
+  round each axis on its own.
+- `scripts/pbr_to_dayz.py` (claim: CLAIM-TEX-SCRIPT-PBR-TO-DAYZ) — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage` and
+  `_destruct` `.rvmat`. The normal map convention must be stated (`--normal-convention dx|gl`); glass is refused
+  (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
+  vanilla asset of the same family.
+- `scripts/healthlevels.py` (claim: CLAIM-TEX-SCRIPT-HEALTHLEVELS) — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
+- `scripts/texture_relink.py` (claim: CLAIM-TEX-SCRIPT-TEXTURE-RELINK) — basename/stem index of a texture tree and a relink plan for broken paths; ambiguous matches
+  stay unresolved.
+- `scripts/calm_normals.py` (claim: CLAIM-TEX-SCRIPT-CALM-NORMALS) — smooth a normal map for small first-person pieces without wrapping the atlas edges.
+- `scripts/reticle_alpha.py` (claim: CLAIM-TEX-SCRIPT-RETICLE-ALPHA) — derive a reticle alpha from a flat image.
+- `scripts/surface_preset.py` (claim: CLAIM-TEX-SCRIPT-SURFACE-PRESET) — guess a surface class from names and return a `[DESIGN]` starting preset.
 - `scripts/rvmat_lint.py` gains `EMMISIVE_SPELLING`, `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`;
   `scripts/rvmat_template.py` gains `glass`, `glass_damage` and `--level` for `damage`.

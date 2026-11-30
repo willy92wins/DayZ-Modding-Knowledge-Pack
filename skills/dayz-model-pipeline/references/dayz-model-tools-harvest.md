@@ -182,7 +182,9 @@
   FIRE_GEOMETRY `7.0e15`. GEOMETRY copies the properties of the template's first GEOMETRY LOD, falling back to
   `[('autocenter','0')]` only when the template has no such LOD, and carries per-vertex mass `mass/8`; FIRE uses
   `rvmat='dz\data\data\penetration\metalplate.rvmat'`. MEMORY is emitted at resolution `1.0e15` with `autocenter=0`.
-  Citations: `dayz_model_tools/modules/weapon_fit.py:587-609`, `dayz_model_tools/modules/weapon_fit.py:765-768`,
+  The VIEW_GEOMETRY and FIRE_GEOMETRY boxes are emitted with no properties, so they carry no `autocenter` — that
+  diverges from this pack's host-skill rule (Rule 16) requiring `autocenter=0` on every collision LOD; add the property when
+  building View/Fire from this recipe. Citations: `dayz_model_tools/modules/weapon_fit.py:587-609`, `dayz_model_tools/modules/weapon_fit.py:765-768`,
   `dayz_model_tools/modules/weapon_fit.py:800-805`.
 - **Melee LODs derived from the template's face count** `[UPSTREAM-CODE]`: only the template's `RESOLUTION` LODs are
   used. Per LOD, by list index (index 0 → target ratio 1.0; later indices → `min(1.0, max(0.02, faces/top))` where
@@ -211,10 +213,15 @@
   and `FIRE_GEOMETRY` at `7.0e15`. Citations: `dayz_model_tools/modules/clothing_package.py:18`,
   `dayz_model_tools/modules/clothing_package.py:177-188`, `dayz_model_tools/modules/clothing_package.py:241-256`.
 - **LOD properties: `lodnoshadow`, `autocenter`** `[UPSTREAM-CODE]`: the worn LOD0 and the ground LOD0 carry
-  `lodnoshadow=1` and `autocenter=0`; the rest carry no properties; `_GEOM`/`_g_geo` use `autocenter=0`. `_set_lod` sets
-  `dayz.is_lod`, `lod_type`, `lod_resolution` and clears/fills `properties`. Citations:
-  `dayz_model_tools/modules/clothing_package.py:159-163`, `dayz_model_tools/modules/clothing_package.py:206-215`,
-  `dayz_model_tools/modules/clothing_package.py:248-254`.
+  `lodnoshadow=1` and `autocenter=0`; the other visual (`RESOLUTION`) LODs — the worn LOD1–4, the ground LOD1–3
+  and the worn pilot at resolution `1100.0` — carry no properties. Among the special LODs, the worn `_GEOM`
+  (`GEOMETRY`), the ground `_g_geo` (`GEOMETRY`) and the ground Memory (`_g_mem`, built by `_memory`) each carry
+  `autocenter=0`, while the ground `_g_view` (`VIEW_GEOMETRY`) and `_g_fire` (`FIRE_GEOMETRY`) boxes carry no
+  properties. Those two boxes therefore carry no `autocenter`, which diverges from this pack's host-skill rule
+  (Rule 16) requiring `autocenter=0` on every collision LOD; add the property when building View/Fire from this recipe.
+  `_set_lod` sets `dayz.is_lod`, `lod_type`, `lod_resolution` and clears/fills `properties`. Citations:
+  `dayz_model_tools/modules/clothing_package.py:159-163`, `dayz_model_tools/modules/clothing_package.py:197-203`,
+  `dayz_model_tools/modules/clothing_package.py:206-215`, `dayz_model_tools/modules/clothing_package.py:248-254`.
 
 ## Writing the P3D: axes, winding, normals, UVs, materials, tags
 
@@ -269,9 +276,16 @@
 - **Export operator is `dayz.export_p3d`** `[UPSTREAM-CODE]`: `bl_idname='dayz.export_p3d'`,
   `filename_ext='.p3d'`, `filter_glob='*.p3d'`; on error it reports and returns `CANCELLED`; on success it reports
   "Exported N LODs: …". Citations: `dayz_model_tools/modules/p3d_blender.py:142-150`.
-- **Unknown P3D tags are preserved** `[UPSTREAM-CODE]`: on import, unrecognised tags are serialised into
-  `obj['dayz_unknown_tags']` as JSON `[{"name","active","data":<base64>}]` so they can be re-exported losslessly.
-  Citation: `dayz_model_tools/addon.py:375`.
+- **Unknown P3D tags are only partly preserved** `[UPSTREAM-CODE]`: on import, tags the reader does not handle
+  as `#UVSet#`, `#Property#`, `#Mass#`, `#SharpEdges#`, `#EndOfFile#` or a named selection are stored in
+  `lod.unknown_tags` and serialised into `obj['dayz_unknown_tags']` as JSON
+  `[{"name","active","data":<base64>}]`. On write, only stored tags outside
+  `regenerated={'#Selected#','#SharpEdges#','#Property#','#Mass#','#UVSet#','#EndOfFile#'}` are copied back
+  with their stored name, `active` flag and data; tags in that set are rebuilt from the current LOD instead, and
+  `#Selected#`, when it was among the stored tags, is recreated as zero bytes sized `points+faces`, not as its
+  original payload. Citations: `dayz_model_tools/addon.py:375`, `dayz_model_tools/p3d.py:120-135`,
+  `dayz_model_tools/p3d.py:196-198`, `dayz_model_tools/p3d.py:215-219`,
+  `dayz_model_tools/modules/p3d_blender.py:82`.
 - **Template fit to the source mesh by per-axis bbox normalisation** `[UPSTREAM-CODE]`: `_fit_template_object_to_source` /
   `_fit_weapon_template_to_source` map each template vertex from `[tmin,tmax]` to `[smin,smax]` per axis:
   `u=(co-tmin)/td; out=smin+u*sd`; if `|td|<1e-8` use the centre `(smin+smax)/2`; then copy the source's `matrix_world`.

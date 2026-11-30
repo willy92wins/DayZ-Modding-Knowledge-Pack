@@ -16,8 +16,8 @@
 - **A complete, bytes-level description of the MLOD container** — file header, the 6-integer `P3DM` LOD header, the 16-byte point record, the fixed-four-slot face record, and the `TAGG` block that follows the faces. This is the format the current skill only partly describes.
 - **The `#UVSet#` / `#Property#` / `#Mass#` / `#SharpEdges#` / named-selection payloads**, plus the fact that a named selection splits its payload positionally into `npoints` weight bytes and `nfaces` face bits.
 - **A 24-entry special-LOD resolution table reaching `2.1e16`** (`GEOMETRY_BUOYANCY`, `GEOMETRY_PHYSX`, the `VIEW_COMMANDER/PILOT/GUNNER` families, `SUB_PARTS`, the `SHADOW_*` family, `WRECK`) and a classifier with explicit float32-rounding tolerance.
-- **The exact tag ordering that Object Builder accepts**, and the rule that `#Selected#` is always regenerated to `points + faces` bytes (the add-on's changelog says a stale one made Object Builder stop loading later LODs).
-- **A verified-in-code round-trip criterion** (`test_p3d_core.py`): same LOD/point/face counts, resolution within `max(1, abs(res)*1e-6)`.
+- **The writer's tag ordering, which its code comment attributes to Object Builder compatibility** ("Some OB builds are surprisingly strict" — an upstream comment, not a verified Object Builder acceptance rule), and the rule that `#Selected#` is regenerated to `points + faces` bytes only when the LOD already carried `#Selected#` (the add-on's changelog says a stale one made Object Builder stop loading later LODs). `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:185`, `dayz_model_tools/p3d.py:186`, `dayz_model_tools/p3d.py:187` `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:196`, `dayz_model_tools/p3d.py:197`, `dayz_model_tools/p3d.py:198`
+- **A round-trip test** (`test_p3d_core.py`): after writing and re-reading, it asserts the same LOD, point and face counts and `abs(res1-res2) <= max(1.0, abs(res1)*1e-6)`. `[UPSTREAM-CODE]` `dayz_model_tools/test_p3d_core.py:12`, `dayz_model_tools/test_p3d_core.py:13`, `dayz_model_tools/test_p3d_core.py:14`, `dayz_model_tools/test_p3d_core.py:15`, `dayz_model_tools/test_p3d_core.py:16`
 - **A validation rule set per asset type** (Resolution/Memory/View/Fire presence, duplicate LODs, n-gons > 4, closed Geometry, memory-point and selection catalogs) and the numeric thresholds of the model check.
 - **A mass rule to compare against the pack's heuristic**: for a `GEOMETRY` LOD without `p3d_mass`, spread `total_mass / max(1, npoints)` evenly.
 - **The writer's own quirks to strip if the codec is reused**: a fixed `author=SAPlugin` signature and a hand-authored tag order.
@@ -55,7 +55,7 @@
 | `#Property#` | 64 B key + 64 B value (C strings with NUL padding) |
 | `#Mass#` | N × `float32`, one per point |
 | `#SharpEdges#` | N × `(u32, u32)` point-index pairs |
-| `#Selected#` | `npoints + nfaces` bytes, always regenerated |
+| `#Selected#` | `npoints + nfaces` zero bytes, regenerated only if `#Selected#` was present in the preserved tags |
 | `<name without #>` | `npoints` point-weight bytes + `nfaces` face-selection bytes |
 | other `#...#` | preserved verbatim as `Tag(name, data, active)` |
 
@@ -233,7 +233,7 @@
 
 This harvest reproduces no `config.cpp`, `model.cfg` or `.rvmat` template. The blocks below are limited to the P3D/tag format and name catalogs covered by this skill.
 
-Block 1 — writer tag order (paraphrased): emit sharp edges, regenerated `#Selected#`, named selections, properties, mass, other preserved tags, then UV sets last; the code comment attributes this order to Object Builder compatibility with BI-authored MLOD files. `[DESIGN]` `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:185`, `dayz_model_tools/p3d.py:190`, `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:200`, `dayz_model_tools/p3d.py:205`, `dayz_model_tools/p3d.py:210`, `dayz_model_tools/p3d.py:215`, `dayz_model_tools/p3d.py:221`
+Block 1 — writer tag order (paraphrased): emit sharp edges, then `#Selected#` regenerated only if it existed, named selections, properties, mass, other preserved tags, then UV sets last; the code comment attributes this order to Object Builder compatibility with BI-authored MLOD files. `[DESIGN]` `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:185`, `dayz_model_tools/p3d.py:190`, `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:200`, `dayz_model_tools/p3d.py:205`, `dayz_model_tools/p3d.py:210`, `dayz_model_tools/p3d.py:215`, `dayz_model_tools/p3d.py:221`
 
 Block 2 — literal `#Property#` encoding:
 
@@ -297,7 +297,7 @@ Block 12 — `.anm` constants: `ANIMSET5=3842772606135127617`, `ANIMSET6=3914830
 ## Porting candidates
 
 - **Headless MLOD read/write + round-trip gate.** Resolves: inspect and re-emit a `.p3d` without Blender. Input: an MLOD `.p3d`. Output: LOD/point/face counts, per-LOD resolution/type, tag payloads, and a pass/fail on the `max(1, abs(res)*1e-6)` criterion. Dependencies: `struct`/stdlib only; no `bpy`, no `numpy`. This is the highest-value port: it duplicates `py3d`'s job, so use it as a cross-check rather than a replacement.
-- **`TAGG` parser/emitter with unknown-tag preservation.** Resolves: lossless round-trip of editor tags the tool does not understand. Input: tag bytes plus `npoints`/`nfaces`. Output: named payloads, a regenerated `#Selected#`, preserved unknown tags in fixed order. Dependencies: none.
+- **`TAGG` parser/emitter with unknown-tag preservation.** Resolves: lossless round-trip of editor tags the tool does not understand. Input: tag bytes plus `npoints`/`nfaces`. Output: named payloads, a `#Selected#` regenerated only when present in the input, preserved unknown tags in fixed order. Dependencies: none.
 - **Resolution classifier.** Resolves: name a special LOD from its float resolution. Input: `res: float`. Output: one of the 24 types or `RESOLUTION`/`VIEW`/`SHADOW`/`EDIT`/`CUSTOM`. Dependencies: none. Port it only after settling the range conflict below.
 - **Selection split/pad.** Resolves: keep point weights and face bits aligned when point/face counts change. Input: payload bytes, `npoints`, `nfaces`. Output: two byte arrays padded or truncated. Dependencies: none.
 - **Mass distributor.** Resolves: give a Geometry LOD plausible per-point mass without materials. Input: `total_mass`, `npoints`. Output: `total_mass / max(1, npoints)` per point. Dependencies: none. Compare against the pack's density heuristic before choosing.
