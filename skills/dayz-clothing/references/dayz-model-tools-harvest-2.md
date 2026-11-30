@@ -49,13 +49,17 @@ saturation in (0.18, 0.7), `r-g>0.04`, and strictly more than 60 % of samples. T
 not turned into a garment. Citations: `dayz_model_tools/modules/clothing_split.py:44-55`,
 `dayz_model_tools/modules/clothing_split.py:28`, `dayz_model_tools/modules/clothing_split.py:64-66`.
 
-### Splitting unnamed pieces that span knee to shoulder
+### Splitting pieces without a recognised garment name that span knee to shoulder
 
-`[UPSTREAM-CODE]` `_separate_spread` splits by `mesh.separate(type='LOOSE')` meshes without a name whose Z range ≥35 %
-of height and ≥50 vertices (shared equipment texture); it tags each piece `dmt_gear_piece` then classifies by
-position. Equipment pieces: `zc>0.86` helmet (if `max_z/height>0.97` and width>0.17) or glasses, `>0.80` hood only
-if `|x|<0.12` and width<0.30, else vest (`zc>0.52`) or belt. Citations:
-`dayz_model_tools/modules/clothing_split.py:95-108`, `dayz_model_tools/modules/clothing_split.py:76-80`.
+`[UPSTREAM-CODE]` `_separate_spread` splits by `mesh.separate(type='LOOSE')` only meshes without a recognised
+garment name whose Z range ≥35 % of height and ≥50 vertices (shared equipment texture); it tags each piece
+`dmt_gear_piece` then classifies by position. "Recognised" is `_named`: the object name combined with its
+material names is searched for the `PARTS` keywords (word-boundary for words shorter than 4 letters), and
+`_separate_spread` skips the object when `_named(obj)` is true — so a generic name that is still a valid
+Blender object/material name is split if it matches no `PARTS` keyword. Equipment pieces: `zc>0.86` helmet
+(if `max_z/height>0.97` and width>0.17) or glasses, `>0.80` hood only if `|x|<0.12` and width<0.30, else
+vest (`zc>0.52`) or belt. Citations: `dayz_model_tools/modules/clothing_split.py:90-108`,
+`dayz_model_tools/modules/clothing_split.py:76-80`.
 
 ### Retarget an armature to the DayZ pose
 
@@ -238,8 +242,10 @@ purpose is described here, not its contents.)
 ### Complete `config.cpp` template
 
 `[UPSTREAM-CODE]` The generator emits `CfgPatches` + `CfgVehicles` + `ClothingTypes` + `DamageSystem`
-(`requiredAddons[] = {"DZ_Data","DZ_Characters","{addon}"}`, `requiredVersion = 0.1`, `hitpoints = 150`). The literal
-block is in [## Templates](#templates). Citations: `dayz_model_tools/modules/clothing_package.py:369-418`.
+(`requiredAddons[] = {"DZ_Data","DZ_Characters","{addon}"}`, `requiredVersion = 0.1`, `hitpoints = 150`). The
+complete reconstructed block — the single-material case, with the usual `healthLevels[]` ramp expanded — is
+in [## Templates](#templates); it is a reconstruction of the emitted template, not a literal excerpt.
+Citations: `dayz_model_tools/modules/clothing_package.py:369-418`.
 
 ### `hiddenSelections`: `camo1` for a single material, empty for several
 
@@ -276,10 +282,22 @@ alternative to the skill's rule that the `_g` be a normal item p3d.
 
 ### Ground pose: arms folded and flattened
 
-`[UPSTREAM-CODE]` `ground_pose` is not just rigid: for tops/vests it rotates the sleeves (attributes `dz_limb_l`/
-`dz_limb_r`) about pivots `(±0.16, 0, 1.43)` toward `(±0.05, 0, -1)` normalised, then flattens `(x,z,-y*0.28)` and rests on z=0. The ground
+`[UPSTREAM-CODE]` `ground_pose(target, kind)` has three paths. If `kind == 'rigid'` it only centres the mesh on
+its bounding-box centre, shifts it so its minimum Z is 0 and returns early — no sleeve rotation and no
+flattening. If `kind` is `'top'` or `'vest'` it rotates the sleeves (attributes `dz_limb_l`/`dz_limb_r`) about
+pivots `(±0.16, 0, 1.43)` toward `(±0.05, 0, -1)` normalised; any other non-rigid kind skips that rotation.
+The non-rigid paths then flatten `(x,z,-y*0.28)` about the bounding-box centre and rest on z=0. The ground
 base deletes all vertex groups except `camo1`. Citations:
 `dayz_model_tools/modules/clothing_package.py:218-256`.
+
+`[UPSTREAM-CODE]` The packager does not pass the garment type's own kind unchanged: `package_item` passes
+`_kind_of(clothing_type)`, which returns the `fit.GARMENTS` kind only when the type is in `GARMENTS` and is
+not `VEST`, and `'rigid'` otherwise. In a packaged ground model a vest — and any type outside `GARMENTS` —
+therefore gets only the rigid centring and rest on z=0 above; `JACKET`/`SHIRT` map to `'top'` (sleeve
+rotation plus flattening) and `PANTS` maps to `'pants'` (flattening only). The generic `'vest'` sleeve branch
+of `ground_pose` is not reached through this packager call. Citations:
+`dayz_model_tools/modules/clothing_package.py:425-426`, `dayz_model_tools/modules/clothing_package.py:438-439`,
+`dayz_model_tools/modules/clothing_fit.py:44-51`.
 
 ### Ground selections and memory points
 
@@ -335,10 +353,11 @@ attributes the LOD set to "the SFM_Loner_Jacket"; the EN text of `obleceni-cely`
 
 ## Templates
 
-### `CfgSkeletons / DayzTemporarySkeleton` (header and tail; full body in the file)
+### `CfgSkeletons / DayzTemporarySkeleton` (schema and sample pairs only; full body in the resource)
 
-`[DESIGN]` Citation: `dayz_model_tools/resources/clothing_skeleton.cfg:1-9` and
-`dayz_model_tools/resources/clothing_skeleton.cfg:162-170`.
+`[DESIGN]` Schema from `dayz_model_tools/resources/clothing_skeleton.cfg:1-9`; the two thigh pairs below are
+at `dayz_model_tools/resources/clothing_skeleton.cfg:152` and
+`dayz_model_tools/resources/clothing_skeleton.cfg:154`. They are sample pairs, not a contiguous extract.
 
 ```cpp
 class CfgSkeletons
@@ -350,38 +369,23 @@ class CfgSkeletons
 		SkeletonBones[] =
 		{
 			"pelvis", "",
-```
-
-```cpp
-			"rightleg", "propthighright",
-			"rightlegroll", "rightleg",
-			"rightfoot", "rightlegroll",
-			"righttoebase", "rightfoot",
-			"camera", "",
-			"righthand_dummy", ""
+			"propthighleft", "leftupleg",
+			"leftleg", "propthighleft"
 		};
 	};
 };
 ```
 
-The file holds 159 `"bone", "parent"` pairs in total at `dayz_model_tools/resources/clothing_skeleton.cfg:9-167`;
-seven of them are already shown in the two fragments above, so 152 further pairs follow there. In that resource
-`leftleg` has parent `propthighleft` (two distinct pairs: `"propthighleft", "leftupleg"` and
-`"leftleg", "propthighleft"`).
+The resource holds 159 `"bone", "parent"` pairs in total at
+`dayz_model_tools/resources/clothing_skeleton.cfg:9-167`; only the three pairs above are shown here. The two
+thigh pairs show the chain that a shorter direct pairing would miss: `leftleg` has parent `propthighleft`,
+and `propthighleft` itself has parent `leftupleg`.
 
-Key-chain extract (sample only; the full list is the resource above):
+### `config.cpp` (complete reconstruction, single-material case; lines 380–418; `{...}` are Python interpolations)
 
-| Bone | Parent | Line |
-|---|---|---|
-| spine | pelvis | 36 |
-| spine3 | spine2 | 45 |
-| head | neck1 | 50 |
-| leftforearm | leftarmroll | 101 |
-| leftleg | propthighleft | 154 |
-
-### `config.cpp` (lines 380–418; `{...}` are Python interpolations)
-
-`[DESIGN]` Citation: `dayz_model_tools/modules/clothing_package.py:380-418`. With several materials,
+`[DESIGN]` Citation: `dayz_model_tools/modules/clothing_package.py:380-418`. This is a complete reconstruction
+of the template the generator emits for one material, not a literal excerpt: the single-material
+`hiddenSelections` block and the usual `healthLevels[]` ramp are expanded inline. With several materials,
 `hiddenSelections[]` and its two arrays are left empty (`:375-377`). The usual `healthLevels[]` ramp comes from
 `rvmat_builder.health_levels(slots)`: base rvmat at 1.0/0.7, its `_damage` variant at 0.5/0.3 and `_destruct` at
 0.0, for every valid rvmat slot (`dayz_model_tools/modules/rvmat_builder.py:381-390`). Repeating the single
@@ -472,6 +476,9 @@ resolution : decimation ratio
 ### Ground-model LODs (`ground_lods`)
 
 `[DESIGN]` Citation: `dayz_model_tools/modules/clothing_package.py:18`, `dayz_model_tools/modules/clothing_package.py:241-256`.
+The GEOMETRY box is created with `mass=1.0`; `_box` writes that total divided by its eight points into the
+`p3d_mass` point attribute, i.e. 0.125 per point (`dayz_model_tools/modules/clothing_package.py:177-186`,
+`dayz_model_tools/modules/clothing_package.py:250-254`).
 
 ```
 resolution : ratio
@@ -479,7 +486,7 @@ resolution : ratio
 1.0        : 0.55
 2.0        : 0.3
 3.0        : 0.12
-GEOMETRY        1.0e13  (p3d_mass=1.0, autocenter=0)
+GEOMETRY        1.0e13  (mass=1.0 total; p3d_mass=0.125 per point, autocenter=0)
 MEMORY          1.0e15  (boundingbox_min/max/invview)
 VIEW_GEOMETRY   6.0e15
 FIRE_GEOMETRY   7.0e15
@@ -560,9 +567,14 @@ Only one candidate is flagged, and it is a simplification rather than a conflict
 
 - None of the fit numbers (gaps, sigmas, caps, bone masks, stage order) have been run against vanilla or in game by
   this pack. They are leads to test, not verified recipe values.
-- The **44 / 159 / 172 / 114 / 95** bone counts are taken from add-on text and code; the pack's own measured counts
-  should be re-checked against the actual `DayzSkeleton.p3d`, `clothing_skeleton.cfg`, `player_testing.xob` and
-  `hermit_newbindpose.xob` before repeating them as fact.
+- Only the **44** and **159** bone counts in this harvest come from the add-on: 44 skin groups in
+  `dayz_model_tools/README_AUTOFIT_1_9.md:19-20` and 159 `"bone", "parent"` pairs in
+  `dayz_model_tools/resources/clothing_skeleton.cfg:9-167`. The **172 / 114 / 95** counts are not add-on
+  counts here: they are the counts stated in the `dayz-characters` skill — 114 bones in the armature FBX and
+  172 in `player_testing.xob` / 95 in `hermit_newbindpose.xob` by counting `<bone>` entries
+  (`skills/dayz-characters/SKILL.md:68`, `skills/dayz-characters/SKILL.md:119-126`). The pack's own measured
+  counts should be re-checked against the actual `DayzSkeleton.p3d`, `clothing_skeleton.cfg`,
+  `player_testing.xob` and `hermit_newbindpose.xob` before repeating any of them as fact.
 - Whether the add-on's `clothing_skeleton.cfg` pair **order/tree** is identical to `references/model.cfg.template`
   was not compared.
 - The **`camo1` simplification** must be replaced with the vanilla `camoMale`/`camoFemale` scheme for any garment that

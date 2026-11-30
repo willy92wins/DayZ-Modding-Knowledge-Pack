@@ -18,9 +18,10 @@
   -property prefix=<mod> -dst <work>\stage <stage>`. Neither `subprocess.run` sets a working directory; the
   directories travel in the arguments. The add-on stages into `%TEMP%`, which matches this
   skill's rule to build outside `P:\`.
-- **A build gate by counting models**: it compares the total number of `.p3d` files in the source against
-  the total copied out of the binarized output, plus a stdout/stderr filter and a
-  "FileBank produced no PBO" failure — a check this skill does not enumerate today. Equal totals alone do
+- **A lax build check by counting models**: it compares the total number of `.p3d` files in the source against
+  the total copied out of the binarized output and fails only on a shortfall or when FileBank leaves no PBO;
+  matching stdout/stderr lines are collected as diagnostic messages, not as an acceptance condition, and
+  neither tool's return code is inspected — a check this skill does not enumerate today. Equal totals alone do
   not prove that each individual path survived.
 - **`binarize` on a bare source tree has no vanilla class context**, so the add-on flattens `config.cpp` with
   no inheritance. On this skill's AddonBuilder path the class context comes from `-addon`, so the flattening
@@ -31,8 +32,8 @@
 - **An item LOD contract**: face budgets `8000`/`20000`, `lodnoshadow=1` per visual LOD, numeric
   Geometry/View/Fire resolutions (`1.0e13`, `6.0e15`, `7.0e15`), a mass formula, and the full memory-point set
   with its `invview` and `throwingimpulseposition` formulas.
-- **A building LOD recipe** with ratios `1.0 / 0.35 / 0.08` and a measured deviation gate that rejects an
-  over-decimated LOD rather than shipping it.
+- **A building LOD recipe** with ratios `1.0 / 0.35 / 0.08` and a measured deviation check that retries an
+  over-decimated collapse at a gentler ratio; the dissolved mesh can be kept without that check.
 - **Economy files live outside the PBO**: per-item `types.xml` in `<mod>_server\` next to a
   `cfgeconomycore_radek.xml` instruction file, with container lifetime 45 days (3888000 seconds in code).
 - **Tool discovery and a binarize side effect**: registry/Steam/all-drive search for DayZ and DayZ Tools, and
@@ -64,13 +65,13 @@
 
 ## Running binarize and FileBank by hand
 
-- **Literal binarize call.** `binarize.exe -silent -maxProcesses=4 -textures=<work>\tex <work>\src <out>`,
+- **Literal binarize call** (claim: CLAIM-DMT-BINARIZE-ARGV). `binarize.exe -silent -maxProcesses=4 -textures=<work>\tex <work>\src <out>`,
   timeout **1200 s**, with no `cwd=` on the `subprocess.run` call. The add-on first copies the mod to `%TEMP%\dmt_build_*\src\<mod>`, excluding
   `*.png,*.blend,*.blend1,__pycache__`, then binarizes and collects the output `.p3d` files.
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/clothing_package.py:453-467`
   The literal `-textures=` and `-maxProcesses=4` flags are the new part; the requirement to stage outside
   `P:\` is already in this skill (`SKILL.md`, AddonBuilder workflow).
-- **Literal FileBank call and PBO destination.**
+- **Literal FileBank call and PBO destination** (claim: CLAIM-DMT-FILEBANK-ARGV).
   `FileBank.exe -property "product=dayz ugc" -property prefix=<mod> -dst <work>\stage <stage>`, timeout
   **300 s**, with no `cwd=`; in argv terms the second element is the single string `product=dayz ugc`, so a
   hand-typed command line needs the quotes shown. The resulting `.pbo` is copied to `<base>\@<mod>\addons\<mod>.pbo`, and `addons` is created if it
@@ -78,12 +79,15 @@
   the passed-in or discovered game folder. `[UPSTREAM-CODE]` `dayz_model_tools/modules/clothing_package.py:447-472`
   This is the same packer the skill already names for header properties
   (`references/dayz-1-30-pbo-build.md`, `FileBank -property prefix=gui -property fsShadowing=1`).
-- **Build gate: output `.p3d` count against source `.p3d` count.** It counts `.p3d` in the source mod (`expected`) and in
+- **Lax build check: output `.p3d` count against source `.p3d` count.** It counts `.p3d` in the source mod (`expected`) and in
   the binarized output (`built`); if `built < expected` it raises
   `RuntimeError('Binarize vytvoril jen {built} z {expected} modelu: ...')`. This compares totals only; it
-  does not match individual paths. Output is scanned with
-  `error|cannot|invalid|out of bounds`, ignoring lines containing `No entry`. It also fails if FileBank does not create the
-  PBO. `[UPSTREAM-CODE]` `dayz_model_tools/modules/clothing_package.py:458-470`
+  does not match individual paths. Stdout/stderr lines matching
+  `error|cannot|invalid|out of bounds`, excluding lines containing `No entry`, are appended to a diagnostic
+  message list; they do not by themselves fail the build, and neither the binarize nor the FileBank
+  `subprocess.run` return code is inspected. If the counts suffice and FileBank has created the PBO, the
+  function returns the final PBO path together with those messages; it also fails if FileBank does not create the
+  PBO. `[UPSTREAM-CODE]` `dayz_model_tools/modules/clothing_package.py:457-472`
 
 ## A config.cpp binarize can consume
 
@@ -119,7 +123,8 @@
 - **Collision and special LOD resolutions.** It adds `GEOMETRY` boxes with resolution `1.0e13`, properties
   `autocenter=0` and a computed mass, plus `VIEW_GEOMETRY` at `6.0e15` with no properties and `FIRE_GEOMETRY` at `7.0e15` with
   the penetration rvmat for the item kind (`FIRE_RVMAT[k['fire']]`). Mass is `mass_ref * clamp(vol_l/vol_ref, 0.25, 4.0)`, where `vol_l` is the
-  bounding-box volume in litres. `[UPSTREAM-CODE]`
+  bounding-box volume in litres computed as `prod(max(dims, 1e-3)) * 1000.0`, with each bounding-box
+  dimension floored at 1 mm (`1e-3`) before the product. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/item_fit.py:278-282`
   The numeric resolutions agree with the parser contract in `references/validation-scripts.md`
   (`geometry 1e13`, `memory 1e15`, `view 6e15`, `fire 7e15`).
@@ -140,14 +145,19 @@
 - **Ratios `(1.0, 1.0)`, `(2.0, 0.35)`, `(3.0, 0.08)`.** `LOD_RATIOS` produces Resolution LODs 1, 2 and 3 at
   those ratios for the `body` part; door parts are decimated at `min(1.0, ratio*3)` instead. `[UPSTREAM-CODE]` `dayz_model_tools/modules/building_fit.py:18`,
   `dayz_model_tools/modules/building_fit.py:509-519`
-- **`_lod_decimate`: coplanar dissolve first, then collapse; then a deviation gate.**
-  It first merges coplanar faces (`DECIMATE DISSOLVE`, angle **2°**, delimiting by `MATERIAL`/`UV`), then, if
-  the dissolved mesh is still above `target*1.05` (target floored at 12 faces), collapses to the target. It measures the maximum deviation against the original with a BVH and, if the
-  result exceeds `max(0.1, 0.015*size)`, retries with a gentler ratio (`r *= 1.6`, capped at 1.0); once the
-  ratio reaches 1.0 the loop keeps only the dissolved result, and in all cases n-gons (faces with more than
-  4 vertices) are triangulated at the end. A ratio of 1.0 or above returns the object untouched. `[UPSTREAM-CODE]`
+- **`_lod_decimate`: coplanar dissolve first, then collapse; then a deviation check on the collapsed result.**
+  A ratio of `0.999` or above returns the object untouched. Otherwise it first merges coplanar faces
+  (`DECIMATE DISSOLVE`, angle **2°**, delimiting by `MATERIAL`/`UV`); if the dissolved mesh is at or below
+  `target*1.05` (target floored at 12 faces), or the working ratio has reached `0.999`, it keeps that dissolved
+  mesh and breaks without measuring deviation. Only when the dissolved mesh is still above `target*1.05` does
+  it collapse to the target and measure deviation: the maximum, over the new mesh's vertices, of the nearest
+  distance to the original mesh's BVH surface (new vertices against the original, not the reverse, and no
+  other points). If that maximum exceeds `max(0.1, 0.015*size)` it retries from the dissolve with a gentler
+  ratio (`r *= 1.6`, capped at 1.0), whose next pass can again break at the dissolved stage; only a collapsed
+  result with the measured maximum at or below the limit is accepted through the deviation check. In all
+  cases n-gons (faces with more than 4 vertices) are triangulated at the end. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/building_fit.py:446-478`
-  This is geometric decimation with a measured acceptance bound, not the vertex-range guidance in `SKILL.md`
+  This is geometric decimation with a measured bound on the collapsed path, not the vertex-range guidance in `SKILL.md`
   check 5.
 
 ## `model.cfg` generation
@@ -163,9 +173,11 @@
 - **`rotation` versus `translation` emissions.** Both emit `type`, `selection` and `source` first. For
   `rotation` the emitter then adds `axis`, `memory` as the number `0` or `1`, `minValue`, `maxValue`,
   `angle0` and `angle1`; for `translation` it adds the same fields but `offset0` and
-  `offset1` in place of the angles. Any other animation type gets only the three common fields. `[UPSTREAM-CODE]` `dayz_model_tools/modules/config_generator.py:62-89`
-  `SKILL.md` check 3 already requires `selection`/`axis`/`source`/`speed`/`memory`; the new detail is the
-  separate `translation` shape with `offset0`/`offset1`.
+  `offset1` in place of the angles. Any other animation type gets only the three common fields. `[UPSTREAM-CODE]` `dayz_model_tools/modules/config_generator.py:82-86`
+  `SKILL.md` check 3 requires `selection`, `axis` and `source`, and separately says `speed` values should
+  be reasonable; it does not require a `memory` field. The `memory`, `minValue`/`maxValue` and
+  `angle0`/`angle1` or `offset0`/`offset1` fields above are what the generator emits, and the separate
+  `translation` shape with `offset0`/`offset1` is the new detail.
 
 ## `config_generator` class and `scope` rules
 
@@ -258,9 +270,11 @@
   These are preview fixtures, useful for a weight/deformation bench rather than for the PBO build itself.
 - **Four test poses with per-bone Euler rotations.** `HANDS_UP` (leftarm/rightarm/forearms), `CROUCH`
   (pelvis plus upleg/leg), `WALK` (alternating arms/legs, a second keyframe inverted at frame **24**, end at
-  **36**) and `ATTACK` (spine2 plus arms/forearms). Every pose bone is keyframed at zero rotation at frame
-  **1**, at the pose at frame **12**, and back at zero at the final frame (**24**, or **36** for `WALK`).
-  `[UPSTREAM-CODE]` `dayz_model_tools/modules/clothing_blender.py:924-947`
+  **36**) and `ATTACK` (spine2 plus arms/forearms). Every bone in the armature is keyframed at zero rotation
+  at frame **1** and back at zero at the final frame (**24**, or **36** for `WALK`); only the preset's named
+  bones, when present in the armature, are keyframed at the pose at frame **12** (and, for `WALK`, inverted
+  at frame **24**).
+  `[UPSTREAM-CODE]` `dayz_model_tools/modules/clothing_blender.py:933-945`
   Minimum poses to see deformation without loading a vanilla animation.
 
 ## Templates
@@ -417,10 +431,10 @@ Algorithms worth reimplementing headless. "Input" is what the routine consumes; 
 | Resolved-vertex counter (`weapon_fit.py:478-510`) | Pre-binarize cost of a LOD | Mesh vertices, UVs, normals | Unique `(v, uv, normal)` triplets, or `(v, normal)` pairs without an active UV layer | none (stdlib) or numpy |
 | Vertex fitter (`weapon_fit.py:475`, `:513-546`, `:757-761`) | Shrink an over-budget LOD | Mesh, budget, protected groups | Fitted mesh and a final count that can still exceed the limit | bpy + numpy |
 | Config flattener / `to_cpp` (`vehicle_templates.py:98-109`) | Config a bare binarize accepts | Parsed class tree | Inheritance-free `config.cpp` text | none |
-| Build orchestrator (`clothing_package.py:447-472`) | Copy, binarize, count, pack, verify | Mod tree, tool paths | PBO + pass/fail | bpy (panel PBO-output path) + stdlib `subprocess` |
+| Build orchestrator (`clothing_package.py:447-472`) | Copy, binarize, count, pack | Mod tree, tool paths | PBO path + diagnostic messages; raises only on count shortfall or missing PBO | bpy (panel PBO-output path) + stdlib `subprocess` |
 | Item face-budget ladder (`item_fit.py:43`, `:267-276`) | Choose decimation steps per LOD | Face counts, container flag | Ratio sequence | none |
 | Item memory-point derivation (`item_fit.py:283-289`) | `invview`, throwing impulse, bbox | Centre, half extents, per-kind `invview` direction | Named points | none or numpy |
-| Building LOD decimation + deviation gate (`building_fit.py:446-478`) | LODs 1/2/3 that stay within a bound | Mesh, target ratio | Decimated LOD + accept/reject | bpy + numpy/BVH |
+| Building LOD decimation + deviation check (`building_fit.py:446-478`) | LODs 1/2/3; bound checked only on the collapsed path | Mesh, target ratio | Decimated LOD (dissolved path unchecked) | bpy + numpy/BVH |
 | Generic `model.cfg` generator (`config_generator.py:30-89`) | Sections and animation blocks | Sections, hidden selections, vertex groups, animation defs | `model.cfg` text | none |
 | `config_generator` (`config_generator.py:1-6`, `:111-125`) | Class/`scope` mapping without Blender | Scene-like object | `config.cpp` text | none |
 | Tool discovery (`clothing_package.py:89-123`, `:480-518`) | Find DayZ / DayZ Tools on another PC | Registry, Steam libraries, drives | Game/tools paths | none (stdlib `os`, `re`, `time`, `winreg`) |
@@ -465,7 +479,7 @@ Algorithms worth reimplementing headless. "Input" is what the routine consumes; 
   untested on this pack's items; they are a lead for check 5, not a replacement for it.
 - The **item memory-point formulas** (`invview` with `1.9*max(r)`, `max(0.25, ...)`; throwing impulse at
   the second P3D coordinate `+ 0.1*r[1]`) have not been compared with the values in a vanilla item of the same size.
-- The **building decimation gate** (`max(0.1, 0.015*size)`, 2° dissolve) has not been measured on a building
+- The **building decimation check** (`max(0.1, 0.015*size)`, 2° dissolve) has not been measured on a building
   here; the BVH deviation metric and its acceptance bound are upstream design only.
 - The **`author = SAPlugin` → `saplugin`** lowercase normalisation has not been reproduced with this pack's
   Binarize; treat "a named LOD property may change case on binarize" as the lead to test.
@@ -476,5 +490,3 @@ Algorithms worth reimplementing headless. "Input" is what the routine consumes; 
   guidance; only the template shape is recorded, not a verified class hierarchy.
 - The **preview clip paths** under `P:\DZ\anims\anm\player\` assume that mount exists on the machine; they
   were not opened. The **test poses** were not applied to a skeleton here.
-- These preview findings (clips and poses) were kept in this harvest for completeness even though their
-  suggested home is an in-game test bench, not the PBO build.

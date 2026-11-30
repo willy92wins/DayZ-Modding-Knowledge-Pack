@@ -5317,6 +5317,32 @@
       "source_id": "expansion-scripts",
       "source_revision": "8f75d554fda209b257c00deb8f01c181e67c980a",
       "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-pbo-build/references/dayz-model-tools-harvest.md",
+      "claim_id": "CLAIM-DMT-BINARIZE-ARGV",
+      "evidence_locator": "dayz_model_tools/modules/clothing_package.py:453-457",
+      "license": "MIT",
+      "line_end": 73,
+      "line_start": 68,
+      "observed_at": "2026-11-30",
+      "promotion_artifact_id": "skill/dayz-pbo-build",
+      "source_id": "dayz-model-tools",
+      "source_revision": "1.37.2",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-pbo-build/references/dayz-model-tools-harvest.md",
+      "claim_id": "CLAIM-DMT-FILEBANK-ARGV",
+      "evidence_locator": "dayz_model_tools/modules/clothing_package.py:468",
+      "license": "MIT",
+      "line_end": 81,
+      "line_start": 74,
+      "observed_at": "2026-11-30",
+      "promotion_artifact_id": "skill/dayz-pbo-build",
+      "source_id": "dayz-model-tools",
+      "source_revision": "1.37.2",
+      "verification_level": "source_verified"
     }
   ],
   "schema_version": 1

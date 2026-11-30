@@ -90,8 +90,9 @@ and what changed and what was left out in
 ### DayZ Model Tools 1.37.2 (quoted excerpts only)
 
 - Component: the `dayz-model-tools-harvest*.md` references under `skills/*/references/`. They quote short
-  excerpts of the text templates the add-on emits (`config.cpp`, `model.cfg`, `.rvmat`, command lines) and
-  individual constants, each with an upstream `path:line` citation.
+  excerpts of the add-on, each with an upstream `path:line` citation: text templates it emits (`config.cpp`,
+  `model.cfg`, `.rvmat`, command lines), config examples reconstructed from its emitters, individual constants,
+  and Python fragments of up to three lines.
 - Upstream: "DayZ Model Tools" Blender add-on, version 1.37.2 (archive sha256
   `ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db`)
 - License: MIT

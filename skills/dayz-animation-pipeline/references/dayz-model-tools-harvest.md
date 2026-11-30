@@ -26,7 +26,8 @@
 - A **hand rig reference** (`hand_rig.json`) with one hand's phalanges, wrist and forearm points, consumed by
   the glove-fitting code, for adjusting a grip or a glove.
 - A shape-matching **item-grip finder**: 48 vanilla donor items, 24 orientations, no rescale, donors restricted
-  by behaviour group, and a near-tie rule that prefers the rotation closest to identity — a different approach
+  by behaviour group in automatic mode (and by UI validation for explicit choices), and a near-tie rule that
+  prefers the rotation closest to identity — a different approach
   from the IK-pose grip this skill already describes.
 
 ## `.anm` binary format (AnimSet 5 and 6)
@@ -134,11 +135,16 @@ candidate reference for that gap.
 
 To place a new item in a gripping hand, the add-on **shape-matches** the model against **48 vanilla items**
 (for example a cereal box, a can, a bottle, an apple, a bandage) and tries **24 orientations**. It **does not
-change the model's size**. Donor choice is restricted by behaviour group: food, drink, bandage, pills and case
-items only match donors of their own group, while a generic item may match any group. The similarity score is
-defined in the code: a two-sided mean nearest-neighbour distance between surface point sets,
-`_near(Q, C).mean() + _near(C, Q).mean()`, over up to 240 sampled surface points of the candidate against every
-second donor surface point, each orientation recentred on the donor's bounding-box centre before scoring. It
+change the model's size**. In automatic mode, donor choice is restricted by behaviour group: food, drink,
+bandage, pills and case items only match donors of their own group, while a generic item may match any group.
+The item UI enforces the same restriction for an explicit choice: its grip dropdown only lists donors returned
+by `grip_names(kind)`, and `build()` coerces any other value to `AUTO`. A `forced` donor passed directly to
+`fit_grip()` bypasses that restriction whenever it is present in the library, because `fit_grip()` uses
+`[forced]` in that case. The similarity score is defined in the code: a two-sided mean nearest-neighbour
+distance between surface point sets, `_near(Q, C).mean() + _near(C, Q).mean()`, over candidate surface points
+— 240 points requested from the sampler — against every second donor surface point, each orientation recentred
+on the donor's bounding-box centre before scoring. If the sampler raises, `fit_grip()` falls back to
+`P[::max(1, len(P)//240)]`, which is not capped at 240 (a 300-vertex mesh yields all 300 points). It
 picks the most similar donor and rotates/translates the model to that donor's place; the translation is then
 refined by up to 12 nearest-point shift iterations. Near-ties resolve toward the original orientation: among
 candidates scoring `<= low * 1.05 + 1e-4` for the winning donor, the winner maximises the rotation trace (the
@@ -148,9 +154,13 @@ Validation stated upstream: **46 of 48** vanilla items returned exactly to their
 
 `[UPSTREAM-CLAIM]` (the 48 / 24 / 46-of-48 figures and the two symmetric failures) — citations:
 `dayz_model_tools/CHANGELOG.md:59-60`, `dayz_model_tools/CHANGELOG.md:87`. `[UPSTREAM-CODE]` (the metric, the
-group restriction and the near-tie rule) — citations: `dayz_model_tools/modules/item_fit.py:87-88`
-(`GRIP_GROUPS`), `:104-106` (donor names by group), `:109-149` (`_near` and `fit_grip`),
-`dayz_model_tools/modules/melee_fit.py:30-40` (the 24 rotations). Note the contrast with this skill:
+automatic and UI group restriction, the forced-donor bypass, the sampler request and stride fallback, and the
+near-tie rule) — citations: `dayz_model_tools/modules/item_fit.py:87-88` (`GRIP_GROUPS`), `:104-106` (donor
+names by group), `:109-149` (`_near` and `fit_grip`), `:120-127` (forced donor choice, 240-point sampler
+request and stride fallback), `dayz_model_tools/modules/item_ui.py:48-51` (grip dropdown limited to
+`grip_names(kind)`), `:105` (out-of-group value coerced to `AUTO`),
+`dayz_model_tools/modules/weapon_fit.py:146-151` (`surface_points` sampler), `dayz_model_tools/modules/melee_fit.py:30-40`
+(the 24 rotations). Note the contrast with this skill:
 `weapon-in-hands.md` and `dayz-weapons` state that a grip is fixed by the IK pose in the `.anm` and geometric
 parity, **not** by points in the weapon. This add-on adds a donor-item lookup as an alternative, not a
 replacement: it still ends at a hand pose, it just derives that pose from the closest vanilla item rather than
@@ -197,7 +207,8 @@ rather than drop-in code.
   add-on's own importer ignores scale tracks, so this is open.
 - The ANM→Blender `(q3,q0,q2,q1)` / `(p0,p2,p1)` swap assumes the add-on's import convention (DayZ left-handed
   model space into Blender). Confirm the resulting pose is not mirrored before trusting it, and note the rotation
-  base is taken in stored order, so the first key is not identity by construction.
+  base is taken in stored order, so the first imported rotation is not guaranteed to be identity, even for a
+  stored identity first key.
 - The item-grip finder's metric and near-tie rule are defined in the code (`item_fit.py:109-149`); the
   48 / 24 / 46-of-48 figures are an upstream claim, not a measurement here. Re-run the 46-of-48 round-trip before
   relying on it.

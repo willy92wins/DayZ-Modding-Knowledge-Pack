@@ -13,8 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   with an upstream `path:line` citation: templates, constants, thresholds and algorithms for textures and
   rvmats, P3D/LODs, weapons and optics, vehicles, clothing, items, buildings and packing. Marked
   `unverified`: nothing in them was checked by this pack against vanilla data or in game. Every item was
-  audited against the cited add-on lines after a first review found mismatches. The references quote
-  short excerpts of the text templates the add-on emits, attributed in `THIRD_PARTY_NOTICES.md`; none of
+  audited against the cited add-on lines after two reviews found mismatches. The references quote short
+  excerpts of the add-on (emitted text templates, config examples reconstructed from its emitters,
+  constants and Python fragments of up to three lines), attributed in `THIRD_PARTY_NOTICES.md`; none of
   its modules is redistributed, and its bundled Bohemia-derived resources are described by schema with a
   few example values only. Each skill gets one pointer section.
 

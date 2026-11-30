@@ -129,8 +129,9 @@ skeleton and with arms stuck to the body, the plugin warns**. Citation: `dayz_mo
 ### Automatic torso/limb detection and limb axes
 
 `[UPSTREAM-CODE]` `detect_top` uses a low band at 3–20 % of height for the centre, a central strip in X for the torso
-midline, and accepts an arm only if the subset already beyond `half*1.05` has ≥20 vertices and its reach extends
-past `half*1.35`; the arm tip is the mean of the vertices whose reach is within `height*0.03` of the maximum reach.
+midline, and accepts an arm only if the subset already beyond `half*1.05` has ≥20 vertices and its maximum reach
+is at least `half*1.35` (`reach.max() >= half*1.35`; equality is accepted, because the code only rejects
+`reach.max() < half*1.35`); the arm tip is the mean of the vertices whose reach is within `height*0.03` of the maximum reach.
 `detect_pants` finds the crotch as the last Z (scanning upward, breaking after 30 % of height once sections stop
 separating) where the section separates from the centre. `_limb_axis` refines the axis with an SVD of slice centres
 (each centre is the midpoint of slice min/max, outer half of slices only). Citations:
@@ -154,7 +155,10 @@ torso is not widened. Sleeves are left untouched (weight `free` excludes them). 
 ### Conform: a slow field that keeps pockets and zips
 
 `[UPSTREAM-CODE]` `stage_conform` applies up to 8 rounds of a smooth field (sigma 0.024–0.055 by garment) that pushes
-the cloth toward the body without copying the skin; parts marked `push_only` (neck/head/hands) only push, never pull.
+the cloth toward the body without copying the skin; for sample points whose body face is on a `push_only` bone
+(neck/head/hands), the direct pull amount is zeroed only when the cloth is outside the target gap (`excess>0`),
+before the field is smoothed on the grid and applied to every vertex, so a smoothed pull from neighbouring points
+can still move them; when too close (`excess<0`) those points still push out.
 The leg below the knee is allowed to fall (not cinched to the calf) and the edge is relaxed. The intent is stated
 explicitly: "silhouette yes, pockets and zips stay". Citations: `dayz_model_tools/modules/clothing_fit.py:390-411`,
 `dayz_model_tools/modules/clothing_fit.py:42`, `dayz_model_tools/modules/clothing_fit.py:396-407`.
@@ -172,7 +176,10 @@ Citations: `dayz_model_tools/modules/clothing_fit.py:414-468`, `dayz_model_tools
 ### Tighten and hem against the body
 
 `[UPSTREAM-CODE]` `stage_tighten` (6 rounds, non-pants only in `fit_garment`) pulls the cloth to `gap` from the body
-per vertex with along-mesh smoothing (it does not shrink or wrinkle); vertices on push-only bones are not pulled.
+per vertex with along-mesh smoothing (it does not shrink or wrinkle); the direct pull amount is zeroed for vertices
+whose nearest body face is on a push-only bone (`amount[np.isin(body.poly_bone[poly],body.push_only)]=0.0`), before
+the move is smoothed along the mesh (`_smooth_scalar`, 5 iterations) and applied to every vertex
+(`Q=Q+move*0.8`), so a smoothed pull from neighbouring vertices can still move them.
 `pull_hem` keeps the lower edge close to the torso by computing a narrower `limit` at the lower border
 (`HEM_EDGE=0.020` rising to `HEM_LIMIT=0.028`) and measuring only against a fixed bone set (`pelvis`, `spine`,
 `spine1`, both `upleg`/`uplegroll`/`hipextra`), not against a hanging arm.
@@ -198,10 +205,17 @@ excess is below 0.0005) and smooths. Citations:
 ### Small parts follow the cloth with an SVD rotation
 
 `[UPSTREAM-CODE]` `stage_attach_parts`/`stage_rigid_parts` move connected components as rigid bodies, but skip the
-main component and any component that is >25 % of vertices, has <3 vertices, or has a bbox span norm >0.40 m;
-the rest (zips, loops, pockets) are translated/rotated using the transform of the nearest cloth face (SVD with
-reflection correction `sign(det)`) and re-seated toward `min_gap` (attach: up to 3 pushes of the worst vertex;
-rigid: a single mean-normal shift). Citations: `dayz_model_tools/modules/clothing_fit.py:704-747`.
+main component and any component that is >25 % of vertices, has <3 vertices, or has a bbox span norm >0.40 m.
+The two stages handle the rest (zips, loops, pockets) differently. In `stage_attach_parts`, the translation is
+the averaged displacement of the nearest main-cloth face: for each source vertex of the component it adds
+`shift+=(P[face]-P0[face]).mean(0)` and finally divides by the hit count. Its rotation does not come from that
+face: it is an SVD fit (with reflection correction `sign(det)`) between the component's own centred source
+vertices (`a=P0[sel]-P0[sel].mean(0)`) and its current centred vertices (`b_=P[sel]-P[sel].mean(0)`), placed at
+`P0[sel].mean(0)` plus that averaged shift, then re-seated toward `min_gap` with up to 3 pushes of the worst
+vertex. In `stage_rigid_parts` the same own-vertex SVD rotation is placed at the component's current centre
+(`P[sel].mean(0)`), its signed height above the cloth is restored along the averaged cloth normal
+(`height0-now.mean()`), and only then, if still below `min_gap` against the body, a single mean body-normal
+shift is applied. Citations: `dayz_model_tools/modules/clothing_fit.py:704-747`.
 
 ### Opening linings and the neck plug
 
@@ -360,10 +374,14 @@ Citations: `dayz_model_tools/modules/clothing_fit.py:29-40`,
 
 ### Push-only bones
 
-`[UPSTREAM-CODE]` `PUSH_ONLY = ('neck','neck1','head','lefthand','righthand')`. In conform and tighten the cloth does
-not cling to those bones (neck/head/hand push the cloth away but do not drag it around themselves). Citations:
-`dayz_model_tools/modules/clothing_fit.py:42`, `dayz_model_tools/modules/clothing_fit.py:396-406`,
-`dayz_model_tools/modules/clothing_fit.py:697`.
+`[UPSTREAM-CODE]` `PUSH_ONLY = ('neck','neck1','head','lefthand','righthand')`. In conform and tighten only the
+direct pull toward those bones is vetoed, and only before smoothing: conform zeroes the pull amount for
+push-only faces when `excess>0`, and tighten zeroes `amount` for vertices whose nearest body face is on a
+push-only bone. Both stages then smooth the field/move (grid smoothing in conform, `_smooth_scalar` along the
+mesh in tighten) and apply the result to every vertex, so movement from neighbouring vertices can still
+propagate onto push-only vertices; they are not guaranteed to stay unpulled. Citations:
+`dayz_model_tools/modules/clothing_fit.py:42`, `dayz_model_tools/modules/clothing_fit.py:395-410`,
+`dayz_model_tools/modules/clothing_fit.py:691-701`.
 
 `neck`, `neck1`, `head`, `lefthand`, `righthand`.
 
@@ -393,10 +411,11 @@ the body there is no need to swap L↔R selections (unlike re-exporting an alrea
 `x>0.065` (`mask[np.ix_(P[:,0]<-0.065,left)]=0.0`, `mask[np.ix_(P[:,0]>0.065,right)]=0.0`); vertices inside
 `|x|<=0.065` keep both sides, so the mask alone does not guarantee that no vertex crosses the midline. On torso
 garments the sleeve is faded from spine bones and the torso from arm bones by smoothstep weights (not a hard veto);
-the hem follows mostly `pelvis` (thigh only ×0.3). On pants, only bones whose names contain `arm`, `hand`,
-`shoulder`, `neck`, `head`, `spine2`, `spine3`, `wrist` or `elbow` are nulled above the hip — `spine` and `spine1`
-are outside that veto and remain available; below the crotch the opposite leg is nulled, and `toebase` is always
-nulled for pants. The final weights are not guaranteed by the mask alone: vertices left empty after masking are
+the hem follows mostly `pelvis` (thigh only ×0.3). On pants, bones whose names contain `arm`, `hand`,
+`shoulder`, `neck`, `head`, `spine2`, `spine3`, `wrist` or `elbow` are nulled for every vertex
+(`mask[:,upper]=0.0`, with no height condition) — `spine` and `spine1` are outside that veto and remain
+available; only the opposite-leg veto is height-gated, applying below the crotch
+(`below=P[:,2]<labels.get('crotch',0.8)`), and `toebase` is always nulled for pants. The final weights are not guaranteed by the mask alone: vertices left empty after masking are
 filled from the pre-mask raw weights (`if empty.any(): W[empty]=raw[empty]`). Citations:
 `dayz_model_tools/modules/clothing_fit.py:481-511`, `dayz_model_tools/modules/clothing_fit.py:538-553`.
 
@@ -589,8 +608,10 @@ allowance 0.007, blend `1-smoothstep(0.92,1.04)`, `keep=0.25`, and only for non-
 gap 2.5 mm + ease and cuff 4.5 mm + ease (`_hug_palm`). Citations:
 `dayz_model_tools/modules/clothing_gear.py:779-785`, `dayz_model_tools/modules/clothing_gear.py:563-578`.
 
-`[UPSTREAM-CODE]` `_finger_table` samples the body finger radius with rays (22×24, range 0.035, clip 0.002–typical*1.5)
-and smooths 3 times; `_unfold` detects folded faces (`cross·normal<0.25`), smooths them and returns them to the body
+`[UPSTREAM-CODE]` `_finger_table` samples the body finger radius with rays on a 22×24 grid: each ray starts
+0.035 m outward from the finger-axis point (`Vector(origin+d*0.035)`), is cast inward (`Vector(-d)`) with a
+0.06 m ray length, and the recorded radius is `0.035-hit[3]`; the table is clipped to 0.002–typical*1.5 and
+smoothed 3 times. `_unfold` detects folded faces (`cross·normal<0.25`), smooths them and returns them to the body
 (gap); budget 4 cycles × 16 iterations. Citations: `dayz_model_tools/modules/clothing_gear.py:440-453`,
 `dayz_model_tools/modules/clothing_gear.py:593-620`.
 

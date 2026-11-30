@@ -40,8 +40,11 @@
    returned: `metal_hint > 0.5` → `METAL`; `metal_hint < 0.3` with a default of `METAL`/`PAINT` → `PLASTIC`;
    otherwise the default is returned.
 
-The word `glass` is skipped (`continue`) when the same text matches `opaque|mirror|frame|_ram\b|rameno`
-(`dayz_model_tools/modules/rvmat_builder.py:214`), so a glass frame or mirror is not classified as glass.
+Inside the `WORDS` loop only, a `GLASS` name match is skipped (`continue`) when the same text matches
+`opaque|mirror|frame|_ram\b|rameno`, and the loop moves on to the next pattern
+(`dayz_model_tools/modules/rvmat_builder.py:207-221`). That skip bars only classification by that name match: the
+manual property has already returned before the loop, and `Transmission > 0.5` is tested after it, so the same
+material can still end up `GLASS` by either of those routes.
 
 Default surface by model type `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:53`):
 
@@ -104,8 +107,9 @@ Table T02. Regex applied to material name + image name. Source: `dayz_model_tool
 | METAL | `metal\|steel\|iron\|chrome\|alu\|brass\|copper\|barrel\|bolt\|ocel\|kov\|желез\|метал` |
 | PLASTIC | `plastic\|polymer\|plast\|пласт` |
 
-GLASS is excluded when the text matches `opaque|mirror|frame|_ram\b|rameno`
-`[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:214`).
+A `GLASS` name match is skipped, within the `WORDS` loop only, when the text matches
+`opaque|mirror|frame|_ram\b|rameno`; that does not exclude `GLASS` by the manual property or by transmission
+`[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:207-221`).
 
 ## PBR map resolution: sibling discovery and graph walking
 
@@ -142,12 +146,13 @@ Table T03. Source: `dayz_model_tools/modules/rvmat_builder.py:136-143` `[UPSTREA
 (`dayz_model_tools/modules/rvmat_builder.py:79`, `dayz_model_tools/modules/rvmat_builder.py:88-112`):
 
 - Traverses `TEX_IMAGE` nodes.
-- Traverses `Separate RGB/Color/XYZ` nodes, which fix the channel by `sock.name` via the map
-  `R/Red/X=0, G/Green/Y=1, B/Blue/Z=2, Alpha=3`.
+- Traverses `Separate RGB/Color/XYZ` nodes, which fix the channel by `sock.name` via `_CHANNEL`
+  (`R/Red/X=0, G/Green/Y=1, B/Blue/Z=2` for those outputs).
 - Toggles the inverted flag at an `Invert` node.
 - Passes through `Normal Map`/`Bump` nodes without fixing a channel from them, following their linked inputs.
 - Returns `(image, channel, invert)` or `None`.
-- If the socket is `Alpha` on the texture node, channel is fixed to 3.
+- At a `TEX_IMAGE` node, and only while the channel is still unresolved (`ch is None`), an `Alpha` output socket
+  fixes the channel to 3; any other texture output gives -1 (mean RGB).
 
 For glTF imports, `_occlusion_input` looks for a `GROUP` node with an input named `Occlusion` that is linked — the
 point where Blender's glTF importer exposes the AO `[UPSTREAM-CODE]`
@@ -252,7 +257,7 @@ Table T06. Source: `dayz_model_tools/modules/rvmat_builder.py` `[UPSTREAM-CODE]`
 | Suffix | Contents | Condition / citation |
 |---|---|---|
 | `_co` | opaque colour | no alpha cut, `dayz_model_tools/modules/rvmat_builder.py:292` |
-| `_ca` | colour with alpha | `blend_method!=OPAQUE` + alpha linked, `dayz_model_tools/modules/rvmat_builder.py:286-288` |
+| `_ca` | colour with alpha | `blend_method!=OPAQUE` + alpha linked + a colour image present (`color is not None`), `dayz_model_tools/modules/rvmat_builder.py:286-295` |
 | `_nohq` | normal | if `Normal` exists, `dayz_model_tools/modules/rvmat_builder.py:296-300` |
 | `_smdi` | R=1, G=spec, B=gloss | if metal/gloss per pixel, `dayz_model_tools/modules/rvmat_builder.py:327-333` |
 | `_as` | AO in G, R/B/A=1 | if AO exists, `dayz_model_tools/modules/rvmat_builder.py:334-340` |
@@ -264,13 +269,17 @@ For `GLASS`, `damage_params` returns before the Stage3 macro/specular branch: it
 (`_destruct`), both under `dz\vehicles\data\` `[UPSTREAM-CODE]`
 (`dayz_model_tools/modules/rvmat_builder.py:362-366`).
 
-### Colour fallback when `_co` is missing
+### Colour fallback for the returned texture
 
 `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:200-201`,
-`dayz_model_tools/modules/rvmat_builder.py:301-303`, `dayz_model_tools/modules/rvmat_builder.py:315-316`): with no
-colour texture, the stage uses `#(argb,8,8,3)color(base_rgb,1,CO)` where `base_rgb` is the BSDF `Base Color`
-converted to sRGB (`_srgb`), or `(0.45,0.45,0.42)` by default. `_srgb` uses the IEC curve: `12.92*c` if
-`c<=0.0031308`, otherwise `1.055*c^(1/2.4)-0.055`.
+`dayz_model_tools/modules/rvmat_builder.py:301-303`, `dayz_model_tools/modules/rvmat_builder.py:315-316`,
+`dayz_model_tools/modules/rvmat_builder.py:352-356`): on the non-glass path (glass has already returned), if
+`texture` is still unset after the colour write, it is
+set to `#(argb,8,8,3)color(base_rgb,1,CO)` and returned as the first element of
+`return texture, params, surface`. No entry of `params['stages']` uses that `CO` value; the stages stay the
+separate list in `params`. `base_rgb` is the BSDF `Base Color` converted to sRGB (`_srgb`), or
+`(0.45,0.45,0.42)` by default. `_srgb` uses the IEC curve: `12.92*c` if `c<=0.0031308`, otherwise
+`1.055*c^(1/2.4)-0.055`.
 
 ### Emissive formula
 
@@ -325,11 +334,16 @@ the rvmat is `{game_prefix}\data\{stem}` with `stem=<meshname>_<i>`. Positional 
 
 ### Reticles and optics
 
-Collimator shader placement `[UPSTREAM-CODE]` (`dayz_model_tools/modules/optic_sight.py:39-42`,
-`dayz_model_tools/modules/optic_sight.py:162-164`): `collimdot.rvmat` (nodiffuse_glowing) belongs only on the
-model's glass — "in the ocular it colours the whole screen" (Czech: *patří jen na sklo modelu, v okuláru obarví celou
-obrazovku*). In an optic's ocular, use `nodiffuse` on the reticle and add the glow on a separate quad with
-`tritium_medium.rvmat` in the `reddot` selection.
+Collimator materials `[UPSTREAM-CODE]` (`dayz_model_tools/modules/optic_sight.py:39-42`,
+`dayz_model_tools/modules/optic_sight.py:154-164`, `dayz_model_tools/modules/optic_sight.py:245-251`): the comment
+at line 39 says `collimdot.rvmat` belongs only on the model's glass — "in the ocular it colours the whole screen"
+(Czech: *patří jen na sklo modelu, v okuláru obarví celou obrazovku*). That is a different material from the one
+the dot presets give their own reticle: `REDDOT`, `CHEVRON` and `HOLO` assign `nodiffuse_glowing.rvmat` as the
+material of the reticle quad itself (`_quad(..., ('reticle',))` receives the preset's `material`), while the
+eyepiece presets, `DONUT` and a custom image use `nodiffuse.rvmat`. A separate glowing quad is only the optional `glow`
+argument of `opticview_p3d` (default `''`): when `glow` is non-empty, a second quad is placed at `zr - 0.001`
+with that texture, `tritium_medium.rvmat` and the `reddot` selection. `make_sight` calls
+`opticview_p3d(..., tex, kind, half, mat)` without `glow`, so the normal generated path creates no such quad.
 
 `compose_reticle` `[UPSTREAM-CODE]` (`dayz_model_tools/modules/optic_sight.py:185-225`): if the image is opaque
 (`alpha.min>0.98`), measure the mean luminance of the four corners — light background means dark lines are the
@@ -463,11 +477,16 @@ Building doors `[UPSTREAM-CODE]` (`dayz_model_tools/modules/asset_workflow_blend
 
 ### Ladders
 
-For `LADDER_BUILDING` `[UPSTREAM-CODE]` (`dayz_model_tools/modules/asset_workflow_blender.py:77-86`,
-`dayz_model_tools/modules/asset_workflow_blender.py:154-159`): `base = 'ladder{n}'`; VIEW_GEOMETRY receives `base`;
-MEMORY receives `ladder{n}_bottom_front`, `_middle_left`, `_middle_right`, `_top_front`, `_top_left`, `_top_right`,
-`ladder{n}`, `_dir`, `_con`, `_con_dir`. The comment says the DayZ ladder workflow is Memory-point driven: the
-add-on supplies the names, the user places the positions. GEOMETRY also receives `class=house`.
+For `LADDER_BUILDING`, the `dayz.prepare_asset` operator (`DAYZ_OT_prepare_asset`)
+`[UPSTREAM-CODE]` (`dayz_model_tools/modules/asset_workflow_blender.py:46-48`,
+`dayz_model_tools/modules/asset_workflow_blender.py:77-86`) prepares the groups: with `base = 'ladder{n}'`, when
+that LOD object exists it calls `ensure_named_group(view, base)` for VIEW_GEOMETRY and
+`ensure_named_group(mem, name)` for each MEMORY name —
+`ladder{n}_bottom_front`, `_middle_left`, `_middle_right`, `_top_front`, `_top_left`, `_top_right`, `ladder{n}`,
+`_dir`, `_con`, `_con_dir` — skipping a group that already exists, and adds `class=house` to GEOMETRY when missing.
+The limit is in the branch's own comment: the DayZ ladder workflow is Memory-point driven, so the operator only
+prepares the names; the user places the points. The validator's list is at
+`dayz_model_tools/modules/asset_workflow_blender.py:154-159`.
 
 ### Clothing config preset
 
@@ -535,9 +554,14 @@ specularPower=%g;
 renderFlags[]={"..."};              // only if p['flags']
 PixelShaderID="Super";
 VertexShaderID="Super";
-class Stage1{texture="...";uvSource="none";};
+class Stage1{texture="...";uvSource="tex";class uvTransform{aside[]={1,0,0};up[]={0,1,0};dir[]={0,0,0};pos[]={0,0,0};};};
 class Stage2{texture="...";uvSource="tex";class uvTransform{aside[]={%g,0,0};up[]={0,%g,0};dir[]={0,0,0};pos[]={0,0,0};};};
 ```
+
+In both builders Stage1 is `(nohq, 1)`, so the emitter writes `uvSource="tex"` with the identity transform above;
+it writes `uvSource="none"` only for a stage whose `uv` is `None` — the fresnel and ENV stages in those lists
+(`dayz_model_tools/modules/rvmat_builder.py:70-74`, `dayz_model_tools/modules/rvmat_builder.py:310-313`,
+`dayz_model_tools/modules/rvmat_builder.py:352-355`).
 
 [DESIGN] Procedural texture form. Citation: `dayz_model_tools/modules/rvmat_builder.py:59`. Tags used by the module:
 `NOHQ`, `CA`, `CO`, `DT`, `MC`, `AS`, `SMDI` (`dayz_model_tools/modules/rvmat_builder.py:290`,
@@ -611,7 +635,7 @@ Algorithms worth lifting into a headless script. "Deps" names only what the core
 |---|---|---|---|
 | **`_smdi` from metal/roughness**: packs specular and gloss into the DayZ SMDI layout. | Surface `base`, metal map/scalar, gloss or roughness map/scalar; `METAL_PEAK = 0.32` | per-pixel `(R=1, G=spec, B=gloss)` array or a scalar `color(1,spec,gloss,1,SMDI)`; mean fallback if no map | `numpy`; `bpy` only to read/bake images |
 | **Sibling-map discovery**: resolves loose ORM/ARM/MR/roughness/metallic/AO/gloss files next to a base colour. | base colour filename, containing directory, extension priority | `(ao, rough, metal)` channel references plus an inversion flag for `_gloss` | none (string/regex + filesystem); no `bpy`, no `numpy` |
-| **Node-graph walk**: normalises imported glTF/FBX material graphs before baking. | BSDF input socket | `(image, channel, invert)` or `None`, where channel follows `R/Red/X=0 … Alpha=3` | `bpy` node tree |
+| **Node-graph walk**: normalises imported glTF/FBX material graphs before baking. | BSDF input socket | `(image, channel, invert)` or `None`; Separate outputs give `R/Red/X=0, G/Green/Y=1, B/Blue/Z=2`, and `Alpha=3` only at a texture node while the channel is unresolved | `bpy` node tree |
 | **Pixel reader**: yields `(h,w,4)` float arrays with per-channel selection and optional inversion. | image, target `w`/`h`, channel `ch` (-1 = mean RGB), invert flag | `(h,w,4)` float32 array | `numpy`; `bpy` for `pixels.foreach_get` |
 | **Reticle composer**: turns a flat PNG into a masked, alpha-bearing overlay. | source PNG (transparent or opaque) | square PNG (default 1024) with circular mask for eyepieces; alpha derived from luminance when opaque | `bpy` (image load/save) + `numpy` |
 | **Full `build_material`**: end-to-end PBR→rvmat param builder. | a Blender material | `(texture_path, params, surface)` with ordered stages | `bpy` + `numpy` |
