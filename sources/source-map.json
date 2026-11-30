@@ -3602,10 +3602,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e52bed1ea9e548561919756d7efe19156ca115315238ca200fe66dfbe2857a8a",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "f246ace696cac255d3925fe70ad2be9f873eed4115a7f25f6069126b29a0b730",
+      "output_hash": "e52bed1ea9e548561919756d7efe19156ca115315238ca200fe66dfbe2857a8a",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -8697,10 +8707,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5383be80dfa1e3152ad184e98a2231989fc3fe0bbbf6739cd9d5a414944b7cbd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "3344a06e120df1c8248ed472a968a39b31cbca5afe214a558fc4b99469fd6d4c",
+      "output_hash": "5383be80dfa1e3152ad184e98a2231989fc3fe0bbbf6739cd9d5a414944b7cbd",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -26274,10 +26294,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "38faa8cfe75c4c5d459feffa214e52b5b4c31ecbea4ee5e70ab1a19c0f7a9840",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "66a13107489454930f0566a1e264dc4b086e0a54de87995c3506254f3684e366",
+      "output_hash": "38faa8cfe75c4c5d459feffa214e52b5b4c31ecbea4ee5e70ab1a19c0f7a9840",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -41370,11 +41400,43 @@
           "source_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e5b302e7bc11037b9f667daf459df02c57261039f79aa5ae61d1f74790394176",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a16504051e2929a2278ff3f9b994a6c8a74fbc29080802221b7958adabec4d3b",
+      "output_hash": "e5b302e7bc11037b9f667daf459df02c57261039f79aa5ae61d1f74790394176",
       "output_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
+      "routing_artifact_id": "skill/dayz-ai-patterns",
+      "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ai-patterns/references/eai-freeze-bubble.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "08d150886e914e1997b363d566992f60cfaa884137e5e975d87eb2a9da199173",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/references/eai-freeze-bubble.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "08d150886e914e1997b363d566992f60cfaa884137e5e975d87eb2a9da199173",
+      "output_path": "skills/dayz-ai-patterns/references/eai-freeze-bubble.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
     },
