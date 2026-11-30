@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `skills/<skill>/references/dayz-model-tools-harvest.md` for `dayz-texture-pipeline`, `dayz-model-pipeline`, `dayz-clothing`, `dayz-vehicles`, `dayz-weapons`, `dayz-p3d-inspector`, `dayz-pbo-build`, `dayz-doors`, `dayz-animation-pipeline`: leads read from the
+  third-party MIT Blender add-on "DayZ Model Tools" 1.37.2 (archive sha256 `ddbf6e2f7a55...`), each with an
+  upstream `path:line` citation: templates, constants, thresholds and algorithms for textures and
+  rvmats, P3D/LODs, weapons and optics, vehicles, clothing, items, buildings and packing. Marked
+  `unverified`: nothing in them was checked by this pack against vanilla data or in game. The add-on
+  is registered as a reference-only source (no code and none of its bundled Bohemia-derived
+  resources were copied), and each skill gets one pointer section.
+
 - `skills/dayz-ai-patterns/references/eai-server-cost.md`: DayZDiag server FPS windows and
   sampled eAI group states from one run (2026-11-27), read against the `Dormant` entry guard of
   Expansion revision `8f75d554`. Two `runtime_verified` claims

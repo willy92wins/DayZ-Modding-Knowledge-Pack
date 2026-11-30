@@ -1988,3 +1988,7 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 
 - **LL-566** — A 1PP occlusion patch calculated from one camera eye position must be tested against what it blocks from other eye heights and across steering-column/hand sweeps, not only what it reveals from the reference eye.
 - **LL-573** — 1PP closures generated from a single viewpoint can hang out over the exterior when viewed from other eye positions; gate closures against exterior-connected background rather than local cockpit bounds alone.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about cloning a vanilla car template, wheel fitting, memory-point remapping, `model.cfg`/`config.cpp` templates, mass distribution and the 1.30 electricity-source hooks. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.

@@ -1306,3 +1306,7 @@ Building is one step of the loop in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md) (
 ## Promoted Lessons (2026-11-25)
 
 - **LL-564** — `AddonBuilder` with binarize writes `.p3d` ODOLs under `<temp>\<prefix>` while `FileBank` packs `<temp>\<sourceFolder>`: when `-prefix` differs from the source folder name, `AddonBuilder` reports `Build Successful` while silently omitting every `.p3d` from the PBO. Keep source folder and `-prefix` aligned and verify the packed PBO file index.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about binarize and FileBank command lines, binarize limits and inheritance workarounds, `types.xml` placement. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
