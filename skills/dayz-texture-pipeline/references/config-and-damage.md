@@ -59,6 +59,46 @@ hiddenSelectionsMaterials[]=
 
 The arrays must align with the model selections. Do not add a material path for a selection that does not exist.
 
+### Multi-material models: clear the inherited hidden selections (added 2026-11-30)
+
+A vanilla parent declares its own selection, and the name differs by family: the M4A1 has
+`hiddenSelections[]={"camo"}` with its own textures and material
+(`P:\DZ\weapons\firearms\m4\config.cpp:84` to `:87`, `:220` to `:227`), while a torso base
+uses `hiddenSelections[]={"personality"}` and a concrete torso overrides only its texture and
+material (`P:\DZ\characters\tops\config.cpp:37` to `:44`, `:46` to `:55`). A subclass that
+inherits those arrays keeps the donor selection and its camo texture/rvmat, which the engine
+can apply over the model's own per-face materials.
+
+When the `.p3d` carries its own per-face materials (one material slot per surface, no single
+selection meant to be repainted), emit all three arrays empty on the subclass:
+
+[DESIGN]
+
+```cpp
+hiddenSelections[]          = {};
+hiddenSelectionsTextures[]  = {};
+hiddenSelectionsMaterials[] = {};
+```
+
+Keep a single selection (`camo` on weapons, `camo1` in the addon's clothing config,
+`personality` on the vanilla torso above) plus texture and material entry only when every
+visible face is meant to use one texture/material pair. When one part must keep the parent's
+selection layout (for example a flashlight part), do not clear that part's arrays: the addon
+emits no hidden-selection arrays for the flashlight part, so it inherits the parent's instead
+of copying them. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+### Shared material: one texture set, one rvmat (added 2026-11-30)
+
+Deduplicate by material name, not by slot index: the addon keys its reuse table by
+`material.name`, so two slots with the same material name share one `_co`/`_nohq`/`_smdi`/`_as`
+set (where those maps exist) and one `.rvmat`; baking them twice produces duplicate files
+that can drift. Name the output by asset and the slot index of the material's first occurrence
+(`<asset>_<slot>_co.paa`, `<asset>_<slot>_nohq.paa`, `<asset>_<slot>.rvmat`) rather than from
+the source texture file alone, because two source textures can share a basename. Keep the
+slot-to-material mapping for the config, and record the chosen surface class on the material
+for auditability. The dedup key is the name alone, so a renamed copy of the same material
+(for example a `.001` suffix) does not merge and bakes twice. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
 ## Damage and destruct health levels
 
 Use `healthLevels[]` to bind normal, damaged, and destroyed materials.
@@ -85,6 +125,44 @@ For custom assets:
 - keep Stage1 normal and Stage5 SMDI consistent unless damage should also change those maps;
 - verify the class hierarchy actually uses `DamageSystem` for the asset type.
 
+### Redeclare healthLevels and list every material (added 2026-11-30)
+
+`healthLevels[]` is inherited, and the inherited entries point at the parent's rvmats:
+re-skinning a mesh without redeclaring the levels leaves the damage states switching to the
+donor's materials. Vanilla concrete subclasses redeclare them — the hatchback hood base
+(`P:\DZ\vehicles\wheeled\config.cpp:1060`) and its blue variant (`:2996`) each declare their
+own levels; a doors damage zone likewise declares its own zone levels (`:974`).
+
+When the model has several materials, each level lists every material's rvmat in the same
+order as the slots, not one rvmat for all:
+
+[DESIGN]
+
+```cpp
+healthLevels[]=
+{
+	{ 1.0, { "myaddon\data\a.rvmat", "myaddon\data\b.rvmat" } },
+	{ 0.7, { "myaddon\data\a.rvmat", "myaddon\data\b.rvmat" } },
+	{ 0.5, { "myaddon\data\a_damage.rvmat", "myaddon\data\b_damage.rvmat" } },
+	{ 0.3, { "myaddon\data\a_damage.rvmat", "myaddon\data\b_damage.rvmat" } },
+	{ 0.0, { "myaddon\data\a_destruct.rvmat", "myaddon\data\b_destruct.rvmat" } }
+};
+```
+
+A single-material array leaves the other faces on the base material at every health state.
+Vanilla also shows two variants worth copying instead of inventing: a level can be an empty
+array (`{}` at `P:\DZ\vehicles\wheeled\config.cpp:940`), and the 0-health entry can be the
+literal string `"hidden"` to make the part vanish (`:960` to `:962`).
+
+For weapons, the addon copies `hitpoints` from the vanilla parent chain of the same asset
+class — the M4A1 uses 200 (`P:\DZ\weapons\firearms\m4\config.cpp:234`), the hatchback hood
+500 (`P:\DZ\vehicles\wheeled\config.cpp:1055`). Its weapon table lookup falls back silently
+to 100 when the class is not in the table; that 100 is a placeholder, not vanilla durability:
+it changes how many hits the item survives. The addon's other routes do not look the value up
+at all (its clothing config hard-codes 150). If the hitpoint table is unavailable, say so and
+run a TTK comparison against the vanilla parent before shipping.
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
 ## Damage/destruct rvmat pattern
 
 Vanilla Saiga evidence:
@@ -93,6 +171,43 @@ Vanilla Saiga evidence:
 - damage material Stage3 uses `dz\weapons\data\weapons_damage_generic_mc.paa`: `P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:35`.
 - destruct material Stage3 uses `dz\weapons\data\weapons_destruct_generic_mc.paa`: `P:\DZ\weapons\shotguns\saiga\data\saiga_destruct.rvmat:35`.
 - damage/destruct Stage3 uses 4x tiling: `saiga_damage.rvmat:39` to `:40`, `saiga_destruct.rvmat:39` to `:40`.
+
+### Damage macro family and specular scale vary per asset (added 2026-11-30)
+
+Pick the damage/destruct overlay from the nearest vanilla material of the same class, not from
+one global folder:
+
+- Weapon family: the Saiga uses `dz\weapons\data\weapons_damage_generic_mc.paa` /
+  `weapons_destruct_generic_mc.paa` on Stage3 (`P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:35`,
+  `saiga_destruct.rvmat:35`).
+- A different weapon layout: the Mosin puts `dz\weapons\data\weapons_damage_generic_dt.paa` /
+  `weapons_destruct_generic_dt.paa` on Stage2 and keeps its own `mosin_9130_mc.paa` on Stage3
+  (`P:\DZ\weapons\firearms\mosin9130\data\mosin_9130_damage.rvmat:23`, `:35`;
+  `mosin_9130_destruct.rvmat:23`, `:35`).
+- Gear / generic items: the 300-round box uses the character macros
+  `dz\characters\data\generic_damage_mc.paa` / `generic_destruct_mc.paa` on Stage3
+  (`P:\DZ\gear\containers\data\300roundbox_damage.rvmat:35`,
+  `300roundbox_destruct.rvmat:35`).
+
+A macro in a different family still loads as a valid `.paa`, so a wrong folder stays silent
+until the damage state looks wrong. The tiling is family-specific too: 4x on the Saiga
+(`saiga_damage.rvmat:39` to `:40`), 1x on the 300-round box (`300roundbox_damage.rvmat:39`
+to `:40`) and 3x on the Mosin Stage2 (`mosin_9130_damage.rvmat:27` to `:28`). Cross-check the
+macro-family comparison in `rvmat-cookbook.md`. The addon does the opposite of this rule: for
+every non-glass surface it writes the character-family macro
+(`dz\characters\data\generic_damage_mc.paa` / `generic_destruct_mc.paa`, or the plastic/wood
+damage variants by surface) on Stage3 at 4x. Glass is the exception in the addon: its damage
+branch changes Stage1 and Stage5 and leaves the Stage3 macro pattern out. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+Do not scale `specular[]` by a fixed factor. The Saiga and the 300-round box keep `specular[]`
+identical to their base files (`saiga.rvmat:5` = `saiga_damage.rvmat:5` = `saiga_destruct.rvmat:5`;
+`300roundbox.rvmat:5` = `300roundbox_damage.rvmat:5` = `300roundbox_destruct.rvmat:5`), while
+the Mosin lowers it and changes `specularPower`: base `{0.4,0.4,0.4}`/`50`, damage
+`{0.27,0.26,0.22}`/`40`, destruct `{0.3,0.3,0.3}`/`80` (`mosin_9130.rvmat:5` to `:6`, `mosin_9130_damage.rvmat:5` to `:6`,
+`mosin_9130_destruct.rvmat:5` to `:6`). Measure the vanilla pair of the same family and record
+the exact factor, or leave `specular[]` alone when the vanilla pair leaves it alone. The
+`_damage` x0.7 / `_destruct` x0.35 factors are the addon's and match none of the three pairs
+above. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## Vehicle light material swaps
 
@@ -114,6 +229,97 @@ When adapting:
 - do not assume these properties apply to non-vehicle classes;
 - clone the nearest vehicle family;
 - keep on/off material paths paired and verify case-sensitive packed paths.
+
+### Vehicle light selections and on/off pairs (added 2026-11-30)
+
+Declare the light selections in `hiddenSelections[]` and fill `hiddenSelectionsMaterials[]`
+in the same order. Vanilla Niva lists nine light selections, all nine pointing at the light
+rvmat, followed by eight `dmgZone_*` selections that take the body rvmat:
+
+```cpp
+hiddenSelections[]=
+{
+	"light_left", "light_right", "light_brake_1_2", "light_brake_2_2",
+	"light_reverse_1_2", "light_reverse_2_2", "light_1_2", "light_2_2",
+	"light_dashboard", "dmgZone_chassis", "dmgZone_front", "dmgZone_back",
+	"dmgZone_roof", "dmgZone_fender_1_1", "dmgZone_fender_1_2",
+	"dmgZone_fender_2_1", "dmgZone_fender_2_2"
+};
+hiddenSelectionsMaterials[]=
+{
+	"dz\vehicles\wheeled\offroadhatchback\data\offroadhatchback_lights.rvmat", /* x9, lights */
+	"dz\vehicles\wheeled\offroadhatchback\data\green\niva_body.rvmat"          /* first of x10, dmg zones */
+};
+```
+
+Source: `P:\DZ\vehicles\wheeled\config.cpp:1265` to `:1284` (selections) and `:1307` to
+`:1328` (materials).
+
+The addon emits a different, shorter layout: only the nine light selections, with
+`hiddenSelectionsMaterials[]` as lamp, lamp, then the body rvmat seven times, so only
+`light_left` and `light_right` get the lamp material there. Do not read the vanilla layout
+above as what the addon generates. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+Five on/off pairs are declared in vanilla, not only dashboard and front reflector:
+`dashboardMatOn/Off`, `frontReflectorMatOn/Off`, `brakeReflectorMatOn/Off`,
+`ReverseReflectorMatOn/Off`, `TailReflectorMatOn/Off`
+(`P:\DZ\vehicles\wheeled\config.cpp:1329` to `:1338`). Keep the vanilla capitalisation
+(`Reverse`, `Tail`). Copy the selections, indices and pair names from the nearest vanilla
+vehicle family. The `_on` material is not always the same mesh material with a raised
+`emmisive[]`: the hatchback light pair differs only in the fourth `emmisive[]` component
+(`{1,1,1,0}` off, `{1,1,1,50}` on;
+`P:\DZ\vehicles\wheeled\offroadhatchback\data\offroadhatchback_lights.rvmat:4`,
+`offroadhatchback_lights_e.rvmat:4`), while the front-reflector pair points at two different
+material files (`niva_lights.rvmat` on, `green\niva_body.rvmat` off;
+`P:\DZ\vehicles\wheeled\config.cpp:1331` to `:1332`). Measure the exact pair of the family
+(see `rvmat-cookbook.md` §Emissive materials). The addon declares all five pair names but
+sets `brakeReflectorMatOn/Off`, `ReverseReflectorMatOn/Off`, `TailReflectorMatOn/Off` and
+`dashboardMatOn/Off` to the body rvmat on both sides, so its pairs other than the front
+reflector do not switch. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+### Vehicle damage zones bind their own materials (added 2026-11-30)
+
+Vehicle damage visuals are bound per damage zone, not only on `GlobalHealth`. A zone's
+`class Health` can carry `RefTexsMats[]` and `healthLevels[]` listing the materials that zone
+repaints, but not every vanilla zone carries both: the base hatchback `Doors` zone and the
+white variant's `Roof` zone declare both, while the base `Window` zone declares
+`healthLevels[]` only and no `RefTexsMats[]`
+(`P:\DZ\vehicles\wheeled\config.cpp:921` to `:963`, `:966` to `:1016`, `:3177` to `:3226`).
+The doors zone is a clean five-level example (thresholds as shipped):
+
+```cpp
+class Doors: Doors
+{
+	class Health: Health
+	{
+		RefTexsMats[]=
+		{
+			"dz\vehicles\wheeled\offroadhatchback\data\green\niva_door.rvmat"
+		};
+		healthLevels[]=
+		{
+			{ 1, { "dz\vehicles\wheeled\offroadhatchback\data\green\niva_door.rvmat" } },
+			{ 0.69999999, { "dz\vehicles\wheeled\offroadhatchback\data\green\niva_door.rvmat" } },
+			{ 0.5, { "dz\vehicles\wheeled\offroadhatchback\data\green\niva_door_damage.rvmat" } },
+			{ 0.30000001, { "dz\vehicles\wheeled\offroadhatchback\data\green\niva_door_damage.rvmat" } },
+			{ 0, { "dz\vehicles\wheeled\offroadhatchback\data\green\niva_door_destruct.rvmat" } }
+		};
+	};
+};
+```
+
+For that single-material doors zone, `RefTexsMats[]` repeats the first `healthLevels[]`
+material list. Do not generalise the repeat: colour variants can leave `RefTexsMats[]`
+pointing at the previous colour while their levels use the new one (the white `Roof` zone
+keeps the green body in `RefTexsMats[]` at
+`P:\DZ\vehicles\wheeled\config.cpp:3180` to `:3183` and uses the white body in its levels at
+`:3187` to `:3193`). Verify each list in the nearest vanilla vehicle instead of assuming they
+match. The addon instead emits every zone with the model's full material list in both
+`RefTexsMats[]` and each level, from its own hard-coded zone table (zone names, memory points,
+transfer and inventory coefficients); copy zone names, memory points and transfer coefficients
+from the nearest vanilla vehicle rather than reusing that table blindly. Source:
+DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); the per-zone emission is
+the addon's, the structure above is vanilla.
 
 ## Runtime material/texture changes
 

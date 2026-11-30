@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Contract tests for the NEW rvmat_lint codes (stdlib only).
+
+Codes under test: EMMISIVE_SPELLING, UVSOURCE_TEX_NO_TRANSFORM,
+PROCEDURAL_STAGE_USES_TEX. Each has a firing
+fixture and a near-identical non-firing one. Vanilla shapes checked by
+hand against _dmt/vanilla (see _dmt/CONTRACT.md) must stay quiet.
+
+Run: python -m pytest skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py -q
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import rvmat_lint as rl  # noqa: E402
+
+NEW_CODES = {"EMMISIVE_SPELLING", "UVSOURCE_TEX_NO_TRANSFORM",
+             "PROCEDURAL_STAGE_USES_TEX"}
+
+
+def _codes(text, name="x.rvmat"):
+    return {f.code for f in rl.lint_text(text, name)}
+
+
+def _super(stage3_texture, stage3_aside="{1,0,0}", stage3_up="{0,1,0}",
+           stage1_texture=r"dz\weapons\firearms\m4\data\m4_nohq.paa",
+           extra=""):
+    return f'''PixelShaderID="Super";
+VertexShaderID="Super";
+{extra}
+class Stage1 {{ texture="{stage1_texture}"; uvSource="tex";
+  class uvTransform {{ aside[]={{1,0,0}}; up[]={{0,1,0}}; }}; }};
+class Stage3 {{ texture="{stage3_texture}"; uvSource="tex";
+  class uvTransform {{ aside[]={stage3_aside}; up[]={stage3_up}; }}; }};
+class Stage5 {{ texture="dz\\weapons\\x_smdi.paa"; uvSource="tex";
+  class uvTransform {{ aside[]={{1,0,0}}; up[]={{0,1,0}}; }}; }};
+'''
+
+
+# --- EMMISIVE_SPELLING -------------------------------------------------
+
+def test_emissive_spelling_fires():
+    text = 'emissive[]={1,1,1,1};\nPixelShaderID="Super";\nVertexShaderID="Super";\n'
+    findings = [f for f in rl.lint_text(text, "x.rvmat")
+                if f.code == "EMMISIVE_SPELLING"]
+    assert len(findings) == 1
+    assert findings[0].severity == "WARN" and findings[0].line == 1
+
+
+def test_correct_emmisive_spelling_is_quiet():
+    text = 'emmisive[]={1,1,1,120};\nPixelShaderID="Super";\nVertexShaderID="Super";\n'
+    assert "EMMISIVE_SPELLING" not in _codes(text)
+
+
+def test_emissive_spelling_fires_even_beside_correct_key():
+    text = ('emmisive[]={0,0,0,1};\nemissive[]={1,1,1,1};\n'
+            'PixelShaderID="Super";\nVertexShaderID="Super";\n')
+    assert "EMMISIVE_SPELLING" in _codes(text)
+
+
+# --- UVSOURCE_TEX_NO_TRANSFORM -----------------------------------------
+
+def test_tex_without_transform_fires_on_file_texture():
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'class Stage1 { texture="dz\\\\x\\\\x_nohq.paa"; uvSource="tex"; };\n'
+            'class Stage5 { texture="dz\\\\x\\\\x_smdi.paa"; uvSource="tex";'
+            ' class uvTransform { aside[]={1,0,0}; up[]={0,1,0}; }; };\n')
+    findings = [f for f in rl.lint_text(text, "x.rvmat")
+                if f.code == "UVSOURCE_TEX_NO_TRANSFORM"]
+    assert len(findings) == 1 and findings[0].severity == "WARN"
+
+
+def test_tex_with_transform_is_quiet():
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'class Stage1 { texture="dz\\\\x\\\\x_nohq.paa"; uvSource="tex";'
+            ' class uvTransform { aside[]={1,0,0}; up[]={0,1,0}; }; };\n')
+    assert "UVSOURCE_TEX_NO_TRANSFORM" not in _codes(text)
+
+
+def test_procedural_tex_without_transform_is_quiet():
+    # Vanilla shape: nodiffuse_glowing Stage0 / sedan lights Stage6.
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'class Stage1 { texture="#(argb,8,8,3)color(0.5,0.5,1,1,NOHQ)";'
+            ' uvSource="tex"; };\n')
+    assert "UVSOURCE_TEX_NO_TRANSFORM" not in _codes(text)
+
+
+def test_uvsource_none_is_never_flagged():
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'class Stage1 { texture="dz\\\\x\\\\x_nohq.paa"; uvSource="none"; };\n'
+            'class Stage5 { texture="dz\\\\x\\\\x_smdi.paa"; uvSource="tex";'
+            ' class uvTransform { aside[]={1,0,0}; up[]={0,1,0}; }; };\n')
+    assert "UVSOURCE_TEX_NO_TRANSFORM" not in _codes(text)
+
+
+# --- Discarded damage tiling rule: vanilla control ----------------------
+
+GENERIC = r"dz\weapons\data\weapons_damage_generic_mc.paa"
+
+
+def test_weapons_damage_generic_macro_untiled_produces_no_new_codes():
+    # Synthetic control in the shape of mosin_sawn_damage.rvmat (not copied):
+    # Stage1 under weapons, Stage3 generic_damage_mc macro, 1x uvTransform.
+    text = _super(r"dz\characters\data\generic_damage_mc.paa")
+    codes = _codes(text, "example_damage.rvmat")
+    assert not (codes & NEW_CODES)
+    assert "DAMAGE_STAGE3_NOT_TILED" not in codes
+
+
+def test_damage_procedural_stage3_keeps_preexisting_code():
+    text = _super("#(argb,8,8,3)color(0,0,0,0,MC)")
+    codes = _codes(text, "x_damage.rvmat")
+    assert "DAMAGE_STAGE3_PROCEDURAL" in codes  # pre-existing code, kept
+
+
+# --- PROCEDURAL_STAGE_USES_TEX ------------------------------------------
+
+def _stage67(stage6_aside="{1,0,0}", stage6_up="{0,1,0}",
+             stage6_uv='"tex"', stage7_aside="{1,0,0}", stage7_up="{0,1,0}"):
+    return f'''PixelShaderID="Super";
+VertexShaderID="Super";
+class Stage1 {{ texture="dz\\\\x\\\\x_nohq.paa"; uvSource="tex";
+  class uvTransform {{ aside[]={{1,0,0}}; up[]={{0,1,0}}; }}; }};
+class Stage5 {{ texture="dz\\\\x\\\\x_smdi.paa"; uvSource="tex";
+  class uvTransform {{ aside[]={{1,0,0}}; up[]={{0,1,0}}; }}; }};
+class Stage6 {{ texture="#(ai,32,128,1)fresnel(2.86,0.1)"; uvSource={stage6_uv};
+  class uvTransform {{ aside[]={stage6_aside}; up[]={stage6_up}; }}; }};
+class Stage7 {{ texture="dz\\\\data\\\\data\\\\env_land_co.paa"; uvSource="tex";
+  class uvTransform {{ aside[]={stage7_aside}; up[]={stage7_up}; }}; }};
+'''
+
+
+def test_fresnel_with_nonidentity_transform_fires():
+    assert "PROCEDURAL_STAGE_USES_TEX" in _codes(
+        _stage67(stage6_aside="{4,0,0}", stage6_up="{0,4,0}"))
+
+
+def test_env_with_nonidentity_transform_fires():
+    assert "PROCEDURAL_STAGE_USES_TEX" in _codes(
+        _stage67(stage7_aside="{4,0,0}", stage7_up="{0,4,0}"))
+
+
+def test_procedural_identity_transform_is_quiet():
+    assert "PROCEDURAL_STAGE_USES_TEX" not in _codes(_stage67())
+
+
+def test_procedural_none_uvsource_is_quiet_even_when_scaled():
+    assert "PROCEDURAL_STAGE_USES_TEX" not in _codes(
+        _stage67(stage6_aside="{4,0,0}", stage6_up="{0,4,0}",
+                 stage6_uv='"none"'))
+
+
+def test_file_stage_with_nonidentity_transform_is_quiet():
+    # Tiling a real texture (damage DT, detail maps) is legitimate.
+    assert "PROCEDURAL_STAGE_USES_TEX" not in _codes(
+        _super(GENERIC, stage3_aside="{4,0,0}", stage3_up="{0,4,0}"))
+
+
+def test_new_codes_are_warnings_and_vanilla_super_shape_is_quiet():
+    text = _super(GENERIC, stage3_aside="{4,0,0}", stage3_up="{0,4,0}",
+                  extra='emmisive[]={0,0,0,1};\n')
+    findings = [f for f in rl.lint_text(text, "m4_damage.rvmat")
+                if f.code in NEW_CODES]
+    assert findings == []
+    firing = _super(GENERIC, extra='emissive[]={1,1,1,1};\n')
+    severities = {f.severity for f in rl.lint_text(firing, "m4_damage.rvmat")
+                  if f.code in NEW_CODES}
+    assert severities <= {"WARN"}

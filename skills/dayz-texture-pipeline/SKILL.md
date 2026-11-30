@@ -531,3 +531,28 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about PBR to `_smdi`/`_as`/`_ca` conversion formulas, per-surface rvmat constants, damage and destruct material generation, glass and emissive presets. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+## Texture intake, optics and conversion scripts (added 2026-11-30)
+
+References:
+
+- `references/texture-intake-and-export.md` — finding and relinking the textures of an imported model, UV handling on
+  P3D export, build and preview steps.
+- `references/optics-reticles.md` — 2D and 3D optics materials and reticle textures.
+
+Scripts (each has `--help`; tests in `tests/`):
+
+- `scripts/pbr_siblings.py` — from the base colour file, find the sibling PBR maps by name (ORM/ARM, MR, roughness,
+  gloss, metallic, AO) with channel and inversion.
+- `scripts/paa_convert.py` — ImageToPAA wrapper that checks the exit code, removes a stale destination first and fails
+  loudly when the tool is missing; power-of-two check that never rounds each axis on its own.
+- `scripts/pbr_to_dayz.py` — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage`
+  and `_destruct` `.rvmat`. Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a vanilla asset
+  of the same family.
+- `scripts/healthlevels.py` — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
+- `scripts/texture_relink.py` — basename/stem index of a texture tree and a relink plan for broken paths.
+- `scripts/calm_normals.py` — smooth a normal map for small first-person pieces without wrapping the atlas edges.
+- `scripts/reticle_alpha.py` — derive a reticle alpha from a flat image.
+- `scripts/surface_preset.py` — guess a surface class from names and return a `[DESIGN]` starting preset.
+- `scripts/rvmat_lint.py` gains `EMMISIVE_SPELLING`, `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`;
+  `scripts/rvmat_template.py` gains `glass`, `glass_damage` and `--level` for `damage`.

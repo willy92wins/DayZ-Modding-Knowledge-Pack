@@ -1,0 +1,48 @@
+# Optics and Reticles
+
+This reference covers optic view models, reticle textures and the materials that draw them. It combines the optic leads of the MIT Blender add-on "DayZ Model Tools" 1.37.2 with what the vanilla optic config and `.rvmat` files under `P:\DZ\weapons\attachments\optics` actually declare. The config and rvmat fields below are quoted from those vanilla files; the addon's 2D/3D geometry, eyepiece PNG layout and reticle-alpha recipe cannot be read from text files, so they are recorded as leads and marked.
+
+## Two optic view paths (added 2026-11-30)
+
+DayZ has two optic view paths. **3D** (`modelOptics="-"`): the camera sits at `eyeScope` and looks through the optic's own model; that a collimator's reticle is painted on the glass through the `reddot` hidden selection is the add-on's account of the script side, not something the config fields below prove. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla. Vanilla: `memoryPointCamera="eyeScope"` and `modelOptics="-"` with `opticsZoomMin=0.52359998` on `M4_CarryHandleOptic` (`P:\DZ\weapons\attachments\optics\config.cpp:127-132`) and on `M68Optic` (`:334-342`); `M68Optic` declares `hiddenSelections[]={"camo","reddot"}` (`:269-273`), puts `lensglass_ca.paa` in its lens health level (`:296`) and points `opticSightTexture` at `collimdot_red_ca.paa` (`:350`).
+
+**2D** (`useModelOptics=1`, `modelOptics=opticview_*.p3d`): a small quad with the reticle and a glass quad is drawn across the screen in the add-on's generated model. Vanilla: `useModelOptics=1` with `modelOptics="\DZ\weapons\attachments\optics\opticview_longrange.p3d"` (`config.cpp:1270-1272`, `:1390-1391`), `opticview_mark4.p3d` (`:1813`) and `1PN51_opticview.p3d` on `KazuarOptic` (`:2649-2651`); `OpticsModelInfo` repeats the `reddot` selection and an empty `hiddenSelectionsTextures[]` (`:1840-1849`, `:2670-2679`). The camera memory point is per asset, not a marker of the 2D path: `eyeScope_temp` on the first longrange class and on `KazuarOptic` (`:1268`, `:2647`), but plain `eyeScope` on the second longrange class and on mark4 (`:1388`, `:1810`).
+
+The addon places the 2D reticle quad at `z=-0.045` and the glass quad at `z=-0.0277` (its header comment rounds this to `-0.028`); that is geometry of its generated `opticview_*.p3d`, not something these config files settle. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+## Reticle and lens materials (added 2026-11-30)
+
+| Vanilla file | What it is | Evidence |
+| --- | --- | --- |
+| `nodiffuse.rvmat` | Super, no diffuse, procedural CA, `NoReceiveShadow` | `P:\DZ\weapons\attachments\optics\data\nodiffuse.rvmat:2-12`, `:15` |
+| `opticview_default.rvmat` | Super, procedural CA/NOHQ/DT/MC/AS/SMDI plus fresnel and CO stages | `P:\DZ\weapons\attachments\optics\data\opticview_default.rvmat:7-99` |
+| `collimdot.rvmat` | Super + `AddBlend`, `emmisive[]={8,8,8,1}`, red dot in Stage8 | `P:\DZ\weapons\attachments\optics\data\collimdot.rvmat:4`, `:9-12`, `:97-99` |
+| `nodiffuse_glowing.rvmat` | Super, `emmisive[]={3,3,3,1}`, `NoReceiveShadow` | `P:\DZ\weapons\attachments\optics\data\nodiffuse_glowing.rvmat:4`, `:8-11` |
+| `tritium_medium.rvmat` | Super + `AddBlend`, `emmisive[]={1.25,1.25,1.25,1}` | `P:\DZ\weapons\attachments\optics\data\tritium_medium.rvmat:5`, `:10-13` |
+| `lensglass_clearer.rvmat` | lens glass; `renderFlags[]={"NoZWrite"}` (keyword lower-case, value capitalised) | `P:\DZ\weapons\attachments\optics\data\lensglass_clearer.rvmat:9-12` |
+
+`opticview_default.rvmat` is self-contained: its stages are procedural colours and it does not reference `lensglass_ca.paa`. The addon groups `opticview_default.rvmat` with `lensglass_ca.paa`; in the vanilla files read here they are separate (the `_ca` lens textures are used by the optic classes, e.g. `config.cpp:296`). `tritium_medium.rvmat` is the `opticSightMaterial` both for 3D PSO-family sights, in `OpticsInfo` (`config.cpp:2046`, `:2175`, `:2298`), and for 2D sights, in `OpticsModelInfo` (`config.cpp:1888`, `:2718`, `:2920`).
+
+**`collimdot.rvmat` belongs on the model's glass only.** The addon author reports that applying it to an eyepiece tints the whole screen; that placement effect was not reproduced here. Use `nodiffuse_glowing.rvmat` for a red-dot/chevron/holo quad and `tritium_medium.rvmat` for the optional glow layer (the `opticview_p3d` glow quad), then verify the result in the scope. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+## Zoom and FOV (added 2026-11-30)
+
+Vanilla expresses the 1× field of view as `0.52359998` (≈ `0.5236`) and most magnified ones as `0.3926 / zoom`:
+
+- 1×: `opticsZoomMin/Max/Init=0.52359998` on `M4_CarryHandleOptic` (`config.cpp:130-132`) and on `ACOGOptic`'s iron-sight weapon override (`:832-834`).
+- Magnified 3D: `0.3926/4` (`config.cpp:817-819`), `0.3926/6.0` (`:952-954`), `0.3926/3.5` (`:1076-1078`), `0.3926/2.38` (`:1183-1185`).
+- Magnified 2D: `0.3926/2.08` to `0.3926/7.5` (`config.cpp:1280-1282`), `0.3926/4` to `0.3926/12` (`:1400-1402`), `0.3926/3.5` to `0.3926/10` (`:1822-1824`), `0.3926/3.5` (`:2659-2661`).
+- Exception: the PSO family writes `0.3926/4*5/4` (`config.cpp:2047-2049`, `:2176-2178`), so the plain quotient is not universal.
+- `opticsDisablePeripherialVision=0.67000002` accompanies those magnified optics (`config.cpp:1273`, `:1393`, `:2652`), but it also appears on the 1× `M68Optic` (`:337`), so it is not a magnified-only marker.
+
+So `fov(zoom) = 0.3926 / zoom` for a magnified optic and `0.5236` at 1× are the add-on's simplified `fov()` (rounded at 1×, with no `*5/4` case), fitted to the common vanilla forms above, not a vanilla rule. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+## 2D eyepiece layout (added 2026-11-30)
+
+A 2D sight uses a square RGBA PNG as the eyepiece: in the candidate script the reticle is fitted inside a circle at 92 % of the canvas by default, and the area outside the circle is opaque black; the add-on's own composer fits an eyepiece image to 92 % of the canvas (100 % for a dot) with a soft black ring outside 94 %. If the source image already carries alpha, use it as-is; if not, derive it from luminance (next section). Keep the reticle centred and preserve its aspect ratio; do not stretch it to fill the square. [DESIGN] The black surround can be `#(argb,8,8,3)color(0,0,0,1,co)`.
+
+The selection names the addon targets are `reticle` (the reticle quad), `reddot` (the optional glow quad) and `zbytek` (the black surround in an eyepiece; in the reticle/dot kinds the full-screen glass quad is tagged both `scope` and `zbytek`, and an eyepiece has no `scope` quad). Of those, only `reddot` appears in the vanilla optic config read here, as the `OpticsModelInfo` hidden selection (`config.cpp:1842-1845`, `:2672-2675`); the other three are model-internal selection names and were not found in the text files, so treat the full set as a lead. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+## Reticle alpha from a flat image (added 2026-11-30)
+
+If the source has no meaningful alpha, derive it from luminance: take the mean of the four corner patches to decide whether the background is light or dark, then `alpha = clip(((1−lum) if light else lum)/0.92 − 0.08, 0, 1)`. In the candidate script `reticle_alpha.py`, a light background keeps saturated pixels (saturation ≥ 0.25, e.g. a red dot) in colour and forces the rest to black, without boosting their alpha; on a dark background it keeps the bright lines as-is. It composites into a square canvas (1024 by default), fits the reticle to the fill fraction (0.92 by default), and paints everything outside that circle black opaque with a hard edge. The add-on's `compose_reticle` differs there: it boosts alpha by saturation and caps neutral lines at 0.05 instead of black, and softens the circle edge. Verify the result in the scope, especially the edge of the circle and the alpha of thin lines. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.

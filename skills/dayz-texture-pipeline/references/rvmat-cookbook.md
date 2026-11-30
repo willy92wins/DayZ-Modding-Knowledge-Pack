@@ -32,6 +32,54 @@ Evidence:
 - Vanilla vehicle example: `P:\DZ\vehicles\wheeled\van_01\data\van_01_body.rvmat:7` to `:83`.
 - Vanilla weapon example: `P:\DZ\weapons\shotguns\saiga\data\saiga.rvmat:7` to `:77`.
 
+### [DESIGN] Surface presets (starting points, not measured vanilla) (added 2026-11-30)
+
+A per-class table is useful to pick a first `specularPower`, Stage6 fresnel and `_smdi` dielectric level, but it is
+not a substitute for measuring the nearest vanilla material. The tool that produced these numbers names
+`m4_body`, `mosin_9130`, `300roundbox`, `bdu_jacket` and `niva_glass` as its sources without citing files or lines,
+and several rows do not match those files exactly (see below). Recalibrate `specular[]`, `specularPower`, Stage6
+fresnel and Stage7 env against the same-family vanilla material before shipping, and never copy a row across
+families.
+
+| Surface | `specularPower` | Stage6 fresnel | `_smdi` base factor | `_smdi` gloss factor |
+| --- | ---: | --- | ---: | ---: |
+| METAL | 100 | `#(ai,64,64,1)fresnel(1.82,0.71)` | 0.10 | 0.50 |
+| PAINT | 150 | `#(ai,64,64,1)fresnel(1,0.8)` | 0.22 | 0.65 |
+| PLASTIC | 80 | `#(ai,64,64,1)fresnel(1,0.8)` | 0.10 | 0.45 |
+| RUBBER | 30 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.05 | 0.25 |
+| WOOD | 50 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.06 | 0.35 |
+| LEATHER | 70 | `#(ai,64,64,1)fresnel(0.85,0.36)` | 0.09 | 0.40 |
+| CLOTH | 60 | `#(ai,64,64,1)fresnel(0.85,0.36)` | 0.05 | 0.25 |
+| STONE | 20 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.03 | 0.15 |
+| GLASS | 2500 | `#(ai,32,128,1)fresnel(2.86,0.1)` | 0.17 | 1.00 |
+
+Where the rows came from, checked against the vanilla copies:
+
+- WOOD matches `P:\DZ\weapons\firearms\mosin9130\data\mosin_9130.rvmat:6` (`specularPower=50`) and `:71`
+  (`fresnel(0.6,0.6)`).
+- CLOTH matches `P:\DZ\characters\tops\data\bdu_jacket.rvmat:6` (`specularPower=60`) and `:71`
+  (`fresnel(0.85,0.36)`).
+- GLASS matches `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass.rvmat:6` (`specularPower=2500`) and `:75`
+  (`fresnel(2.86,0.1)`).
+- PAINT's Stage6 fresnel matches `P:\DZ\gear\containers\data\300roundbox.rvmat:71` (`fresnel(1,0.8)`), but that
+  file's `specularPower` is `90` (`:6`), not `150`.
+- METAL's `specularPower=100` matches `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:6`, but its Stage6 fresnel is
+  `fresnel(3.31,4.4)` (`:71`); the table's `fresnel(1.82,0.71)` appears instead on the damage variant,
+  `P:\DZ\weapons\firearms\m4\data\m4_body_damage.rvmat:71`.
+
+Classifying a material as metal, paint, plastic, rubber, wood, leather, cloth, stone or glass is a heuristic, not a
+measurement. The tool's order is: an explicit per-material override (`dayz_surface`) when it names a known class;
+then keyword matches on the material and albedo name in the order glass, rubber, wood, leather, cloth, paint,
+stone, metal, plastic (so `paint` and `glass` are both tried before `metal`; a glass match is skipped, not
+decided, when `opaque`, `mirror`, `frame`, `_ram` or `rameno` also matches); then transmission (or transmission
+weight when there is no transmission input) above 0.5 for glass; then the mean metallic value, which returns
+metal above 0.5 and plastic below 0.3 when the per-asset-kind default was metal or paint; and only then the
+per-asset-kind default (weapon metal, clothing cloth, item plastic, vehicle paint, building stone). Log the
+chosen class and let the artist override it. Do not promote the classifier to a rule: the
+skill still requires the closest vanilla `.rvmat` of the same family, measured, before a material is calibrated.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
 ## [DESIGN] Super material template
 
 Replace paths and stage values with verified addon paths and a category-near vanilla reference.
@@ -95,6 +143,17 @@ Notes:
 - Vanilla Stage2 `DT` alpha varies by asset class. Do not hard-fail alpha differences without an in-engine reason.
 - The spelling `emmisive` is the engine-facing field used by vanilla `.rvmat` files.
 
+### `uvSource="none"` on procedural and environment stages (added 2026-11-30)
+
+Vanilla uses `uvSource="none"` on some fresnel (Stage6) and environment (Stage7) stages, so it is a valid
+choice for them; do not make a template or linter require `uvSource="tex"` on every stage. Vanilla is not
+uniform, though: `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat` uses `none` on its fresnel Stage6 (`:72`) while its
+Stage7 env map uses `tex`; `P:\DZ\weapons\shotguns\saiga\data\saiga.rvmat` uses `none` on both (`:72`, `:77`); and
+`P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass.rvmat:76` uses `tex` with an identity `uvTransform` on the
+same fresnel stage. Emit `none` for a procedural stage unless the vanilla family you are cloning uses `tex`; either
+way, keep the vanilla spelling (`none`, not `None`). For textured stages, `dir[]` is not canonical — check `aside`,
+`up` and `pos`, not `dir`.
+
 ## Damage/destruct Stage3
 
 For damage/destruct materials, Stage3 should normally be a macro overlay texture, not only a procedural tint.
@@ -105,12 +164,66 @@ Vanilla evidence:
 - Destruct overlay: `P:\DZ\weapons\shotguns\saiga\data\saiga_destruct.rvmat:35`.
 - Tiling 4x in both: `saiga_damage.rvmat:39` to `:40`, `saiga_destruct.rvmat:39` to `:40`.
 
+### Damage/destruct: macro family and specular (added 2026-11-30)
+
+Stage3 on a damage/destruct material is a macro overlay. Its tiling is per-asset: 4x (`aside[]={4,0,0}`,
+`up[]={0,4,0}`) in the two pairs cited below, 1x in others such as
+`P:\DZ\weapons\firearms\mosin9130\data\mosin_sawn_damage.rvmat:39` to `:40`, so do not treat 4x as a rule. In the
+two pairs cited below the Stage1 normal and Stage5 `_smdi` also stay as in the base material. Which macro folder is used is per-asset, not per
+category: two shipped weapons already disagree, so copy the nearest material instead of choosing a folder by kind.
+
+- Weapon using the weapons family: `P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:35`
+  (`dz\weapons\data\weapons_damage_generic_mc.paa`) and `saiga_destruct.rvmat:35`
+  (`dz\weapons\data\weapons_destruct_generic_mc.paa`), both tiled at `:39` to `:40`.
+- Weapon using the characters family: `P:\DZ\weapons\firearms\m4\data\m4_body_damage.rvmat:35`
+  (`dz\characters\data\generic_damage_mc.paa`) and `m4_body_destruct.rvmat:35`
+  (`dz\characters\data\generic_destruct_mc.paa`), both tiled at `:39` to `:40`.
+
+The general-purpose set under `characters\data` also has `generic_plastic_damage_mc.paa`,
+`generic_wood_damage_mc.paa` and `generic_wood_destruct_mc.paa`. Both folders ship `.paa` files, so file
+existence alone does not tell you which folder a given asset uses; copy the nearest material.
+
+Do not scale `specular[]` by a fixed factor for a damage/destruct material: neither shipped pair does that. Saiga
+keeps `specular[]={0.4,...}` in base, damage and destruct (`P:\DZ\weapons\shotguns\saiga\data\saiga.rvmat:5`,
+`saiga_damage.rvmat:5`, `saiga_destruct.rvmat:5`), and the M4 files raise it from `0.72` to `1`
+(`P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:5`, `m4_body_damage.rvmat:5`). Measure the vanilla pair; if it does
+not change `specular[]`, leave yours unchanged. (A pipeline that multiplies `specular` by 0.7 for `_damage` and 0.35
+for `_destruct` is doing something these vanilla files do not.)
+
+Glass does not use this Stage3-macro pattern at all; see §Glass/chrome materials below.
+
 ## Emissive materials
 
 Use an on/off material pair when a config or script swaps material state. Vanilla sedan lights show the pattern:
 
 - on: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights_e.rvmat:4` has `emmisive[]={1,1,1,120}`.
 - off: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights.rvmat:4` has `emmisive[]={1,1,1,0}`.
+
+### Emissive strength is family-specific (added 2026-11-30)
+
+In the two light pairs below the on/off pair keeps RGB at `{1,1,1,...}` and changes only the fourth component.
+That value is not a constant: among shipped vehicles it spans more than an order of magnitude. The dashboard
+pair below is different: it changes the RGB components as well as the fourth.
+
+- Sedan lights: on `emmisive[]={1,1,1,120}`, off `{1,1,1,0}`
+  (`P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights_e.rvmat:4` and `sedan_02_lights.rvmat:4`).
+- Offroad hatchback lights: on `{1,1,1,50}`, off `{1,1,1,0}`
+  (`P:\DZ\vehicles\wheeled\offroadhatchback\data\offroadhatchback_lights_e.rvmat:4` and
+  `offroadhatchback_lights.rvmat:4`).
+- Dashboard light: on `{0.8,0.8,0.8,8}`, off `{0,0,2.1457673e-08,1}`
+  (`P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_dashboard_light.rvmat:4` and
+  `niva_dashboard.rvmat:4`).
+
+Copy the exact on/off pair of the nearest vanilla light of the same kind and change one field at a time. Do not move
+the energy into RGB (a pair such as `{6,6,5.5,1}` leaves the fourth component at 1, far below the on values
+cited above). Do not reuse `120` across families: it is one light's value.
+
+In Blender the tool reads the Principled `Emission Color` socket first and falls back to `Emission` (4.0 renamed
+the socket); when the largest emission component is above 0.01 and `Emission Strength` is above 0 it writes
+`emmisive` as each component times strength times 2, capped at 6, with the fourth component set to 1. That puts
+the energy in RGB, which is not the vanilla on/off pattern above; do not copy it as a vanilla light pair.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## Glass/chrome materials
 
@@ -121,6 +234,57 @@ Example vanilla glass:
 - `P:\DZ\vehicles\wheeled\van_01\data\van_01_glass.rvmat:6` uses `specularPower=500`.
 - `P:\DZ\vehicles\wheeled\van_01\data\van_01_glass.rvmat:71` uses fresnel.
 - `P:\DZ\vehicles\wheeled\van_01\data\van_01_glass.rvmat:83` uses `dz\data\data\env_land_co.paa`.
+
+### [DESIGN] Glass preset (verified against `niva_glass`) (added 2026-11-30)
+
+The Niva interior glass is a complete, shipped glass preset; every field below is copied from it:
+
+```cpp
+ambient[]={0.75,0.75,0.75,0.125};
+diffuse[]={0.3,0.3,0.3,0.5};
+forcedDiffuse[]={1.4,1.4,1.4,0.24};
+emmisive[]={0,0,0,1};
+specular[]={0.172,0.172,0.172,1};
+specularPower=2500;
+renderFlags[]={"noZwrite"};
+PixelShaderID="Super";
+VertexShaderID="Super";
+// Stage1 color(0.5,0.5,1,1,NOHQ), Stage2 color(0.5,0.5,0.5,1,DT), Stage3 color(0,0,0,0,MC),
+// Stage4 color(1,1,1,1,AS), Stage5 dz\vehicles\wheeled\offroadhatchback\data\niva_glass_smdi.paa,
+// Stage6 #(ai,32,128,1)fresnel(2.86,0.1), Stage7 dz\data\data\env_land_co.paa
+```
+
+Fields: `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass.rvmat:1` to `:6` for the constants, `:7` to `:8`
+for the shaders, `:9` to `:12` for `renderFlags[]` (`noZwrite`, mixed case), `:15`, `:27`, `:39`, `:51` and `:63`
+for the Stage1 to Stage5 textures, `:75` for the fresnel and `:87` for `env_land_co.paa`. Treat it as one
+family's preset: another vanilla glass may use a different `specularPower`, fresnel or env map — clone the nearest
+one.
+
+Glass damage does not add a Stage3 macro. It changes Stage1 and Stage5 and re-tunes the constants:
+
+- `_damage`: Stage1 `dz\vehicles\data\glass_ruined_nohq.paa`, Stage5 `dz\vehicles\data\glass_damaged_smdi.paa`,
+  `specular[]={4,4,4,1}`, `specularPower=1500`, `fresnel(2.86,0.53)`, `env_land_chrome_co`
+  (`P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass_damage.rvmat:5`, `:6`, `:15`, `:63`, `:75`, `:87`).
+- `_destruct`: same Stage1 and env, Stage5 `dz\vehicles\data\glass_ruined_smdi.paa`, `specular[]={4,4,4,1}`,
+  `specularPower=1500`, `fresnel(1.47,0.01)`
+  (`P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass_destruct.rvmat:5`, `:6`, `:15`, `:63`, `:75`, `:87`).
+
+Both keep Stage3 as the base procedural MC and keep `renderFlags[]`. In `_damage` only the Stage3 tiling
+changes (`:43` to `:44`, 1x to 3x); in `_destruct` the Stage3 `uvSource` also changes from `tex` to `tex1`
+(`:40`) alongside the same tiling lines.
+Copy the constants from the exact glass family; do not reuse the base glass `specularPower` for the damaged states.
+
+### Procedural `_ca` glass without an alpha texture (added 2026-11-30)
+
+When a glass material has no cut-alpha `_ca` texture (no texture whose alpha is linked in a non-opaque blend
+mode), the tool substitutes a procedural `color(r,g,b,a,CA)` stage. It takes the Blender alpha when that is a
+number below 0.99 and 0.4 otherwise, clamps the result to 0.15–0.7, and tints it `(0.06,0.07,0.08)` when a color
+image exists or `0.12` times the base color when none does. That range and those tints come from the tool, not
+from vanilla — a shipped light `CA` stage uses alpha `0.1`
+(`P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights.rvmat:99`) — so
+verify the value against the target family in game.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ### Stage7: choose the env map by the specular of the parts that use it (added 2026-11-02, LL-571)
 
@@ -166,6 +330,30 @@ VertexShaderID="Basic";
 ```
 
 Source: `P:\DZ\data\data\penetration\wood_desk.rvmat:1` to `:9`.
+
+### Vanilla penetration materials to reuse (added 2026-11-30)
+
+Vanilla already ships penetration materials for common surfaces under `P:\DZ\data\data\penetration\`, each with
+`surfaceInfo` pointing at its `.bisurf`. Assign the matching one to the `FIRE_GEOMETRY` faces instead of authoring a
+new `.bisurf` for a common material:
+
+| Surface | Material | `surfaceInfo` line |
+| --- | --- | --- |
+| plastic | `dz\data\data\penetration\plastic.rvmat` | `:1` |
+| wood (crates, doors, planks) | `dz\data\data\penetration\wood.rvmat` | `:1` |
+| cloth | `dz\data\data\penetration\cloth.rvmat` | `:1` |
+| concrete | `dz\data\data\penetration\concrete.rvmat` | `:1` |
+| metal | `dz\data\data\penetration\metalplate.rvmat` | `:1` |
+| building glass | `dz\data\data\penetration\glass_house.rvmat` | `:1` |
+
+Verified: `plastic.rvmat:1`, `wood.rvmat:1`, `cloth.rvmat:1`, `concrete.rvmat:1`, `metalplate.rvmat:1` and
+`glass_house.rvmat:1` all carry `surfaceInfo="dz\data\data\penetration\<name>.bisurf"` (the `.bisurf` name keeps its
+original case inside the file, e.g. `metalPlate.bisurf` and `glass_House.bisurf`). Assign them to the collision/FIRE faces, not to the visual LOD.
+
+Do not put a visual surface `.rvmat` into the fire slot on the assumption that any material works there. Fire
+Geometry needs `surfaceInfo` → `.bisurf` (the six files above carry it at `:1`); a material without it leaves
+bullets with the wrong impact response. Keep
+the visual and penetration materials separate even when they share a base name.
 
 
 ## A root-level `uvTransform` does not reach a texture set by `SetObjectTexture` (SP-385)

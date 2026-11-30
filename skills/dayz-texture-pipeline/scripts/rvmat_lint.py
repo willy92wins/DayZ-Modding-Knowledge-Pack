@@ -74,6 +74,57 @@ def string_value(text: str, name: str) -> str | None:
     return match.group(1) if match else None
 
 
+def class_body(body: str, name: str) -> str | None:
+    """Return the inner body of the first ``class <name> { ... }`` in *body*."""
+    match = re.search(rf"\bclass\s+{name}\b", body, re.IGNORECASE)
+    if not match:
+        return None
+    open_index = body.find("{", match.end())
+    if open_index == -1:
+        return None
+    depth = 0
+    for index in range(open_index, len(body)):
+        char = body[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return body[open_index + 1 : index]
+    return None
+
+
+def vector_value(body: str, name: str) -> list[float] | None:
+    match = re.search(rf"\b{name}\s*\[\s*\]\s*=\s*\{{([^}}]*)\}}", body, re.IGNORECASE)
+    if not match:
+        return None
+    values: list[float] = []
+    for token in match.group(1).split(","):
+        try:
+            values.append(float(token.strip()))
+        except ValueError:
+            return None
+    return values
+
+
+def parse_uv_transform(body: str) -> tuple[list[float], list[float]] | None:
+    transform = class_body(body, "uvTransform")
+    if transform is None:
+        return None
+    aside = vector_value(transform, "aside")
+    up = vector_value(transform, "up")
+    if aside is None or up is None:
+        return None
+    return aside, up
+
+
+def is_identity(vector: list[float] | None, target: tuple[float, float, float],
+                tolerance: float = 1e-6) -> bool:
+    if vector is None or len(vector) < 3:
+        return False
+    return all(abs(vector[i] - target[i]) <= tolerance for i in range(3))
+
+
 def top_string_value(text: str, name: str) -> str | None:
     match = re.search(rf"^\s*{name}\s*=\s*\"([^\"]*)\"\s*;", text, re.IGNORECASE | re.MULTILINE)
     return match.group(1) if match else None
@@ -215,6 +266,40 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
                 uses_tex1 = uses_tex1 or (str((texgen or {}).get("uvSource") or "").lower() == "tex1")
             if not uses_tex1:
                 add(findings, file_path, int(stage4["line"]), "ERROR", "MULTI_MASK_NOT_TEX1", "Multi Stage4 mask should use UVSet1 / tex1.")
+
+    # New warn-only checks. None of these proves an engine failure on its own.
+    emissive_match = re.search(r"^\s*emissive\s*\[\]", text, re.IGNORECASE | re.MULTILINE)
+    if emissive_match:
+        add(
+            findings, file_path, line_at(text, emissive_match.start()), "WARN", "EMMISIVE_SPELLING",
+            "English-spelled emissive[] is dead in .rvmat; the engine key is emmisive[].",
+        )
+
+    for stage_num, stage in sorted(stages.items()):
+        body = str(stage["body"])
+        texture = stage.get("texture")
+        uv_source = str(stage.get("uvSource") or "").lower()
+        if not texture or uv_source != "tex":
+            continue
+        texture_str = str(texture)
+
+        if texture_str.lower().endswith(".paa") and class_body(body, "uvTransform") is None:
+            add(
+                findings, file_path, int(stage["line"]), "WARN", "UVSOURCE_TEX_NO_TRANSFORM",
+                f"Stage{stage_num} samples a .paa file with uvSource=\"tex\" but has no uvTransform.",
+            )
+
+        basename = re.split(r"[\\/]", texture_str)[-1].lower()
+        is_procedural = "fresnel(" in texture_str.lower() or basename.startswith("env_")
+        if is_procedural:
+            transform = parse_uv_transform(body)
+            if transform is not None:
+                aside, up = transform
+                if not is_identity(aside, (1, 0, 0)) or not is_identity(up, (0, 1, 0)):
+                    add(
+                        findings, file_path, int(stage["line"]), "WARN", "PROCEDURAL_STAGE_USES_TEX",
+                        f"Stage{stage_num} is procedural but uvSource=\"tex\" with a non-identity uvTransform.",
+                    )
 
     return findings
 
