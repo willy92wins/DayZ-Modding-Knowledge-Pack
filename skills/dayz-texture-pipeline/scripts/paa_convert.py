@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Wrap an external ImageToPAA converter without accepting bad output.
 
-The converter is injected by the caller (a sequence command, an executable
+The converter is injected by the caller (a command sequence, an executable
 path, or a ``.py`` helper run with the current interpreter), so this module
-never searches for, installs or substitutes a tool. A conversion only counts
-as successful when the process exits zero *and* leaves a non-empty destination;
-a stale destination or a partial write is always removed before the caller
-sees an error.
+never searches for, installs or substitutes a tool. A conversion happens into
+a fresh temporary file next to the destination and only counts as successful
+when the process exits zero, the temporary file is non-empty and starts with a
+known PAA type tag (``b"PA"`` or ``b"GG"``). Only then is the temporary file
+moved over the destination with :func:`os.replace`. A stale destination, a
+partial write or a no-op converter therefore never survives as a success: on
+any failure the temporary file and the destination are removed.
 
 Usage as a library::
 
@@ -25,7 +28,10 @@ import argparse
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+PAA_TYPE_TAGS = (b"PA", b"GG")
 
 
 class PaaConvertError(RuntimeError):
@@ -59,8 +65,8 @@ def power_of_two_size(
     ``mode="reject"`` returns ``(width, height)`` unchanged when both axes are
     already powers of two and raises ``ValueError`` otherwise. ``mode="pad"``
     grows each axis independently to the next power of two without ever
-    shrinking it. ``max_dim`` rejects a result that would exceed it on either
-    axis.
+    shrinking it (``1000x700 -> (1024, 1024)``, never ``1024x512``).
+    ``max_dim`` rejects a result that would exceed it on either axis.
     """
     if width < 1 or height < 1:
         raise ValueError(f"width and height must be >= 1, got {width!r}x{height!r}")
@@ -78,18 +84,29 @@ def power_of_two_size(
         result = (next_power_of_two(width), next_power_of_two(height))
 
     if max_dim is not None and (result[0] > max_dim or result[1] > max_dim):
-        raise ValueError(
-            f"{result[0]}x{result[1]} exceeds max_dim {max_dim}"
-        )
+        raise ValueError(f"{result[0]}x{result[1]} exceeds max_dim {max_dim}")
     return result
 
 
 def _remove(path: Path) -> None:
+    """Best-effort removal; a locked file is left for the caller's error."""
     try:
         if path.exists():
             path.unlink()
     except OSError:
         pass
+
+
+def _same_file(first: Path, second: Path) -> bool:
+    """Return True when *first* and *second* name the same existing file."""
+    try:
+        if first.exists() and second.exists():
+            return os.path.samefile(first, second)
+    except OSError:
+        pass
+    left = os.path.normcase(os.path.realpath(first))
+    right = os.path.normcase(os.path.realpath(second))
+    return left == right
 
 
 def _resolve_prefix(tool) -> list[str]:
@@ -107,6 +124,15 @@ def _resolve_prefix(tool) -> list[str]:
     return prefix
 
 
+def _has_paa_tag(path: Path) -> bool:
+    """Return True when *path* starts with a known two-byte PAA type tag."""
+    try:
+        with path.open("rb") as handle:
+            return handle.read(2) in PAA_TYPE_TAGS
+    except OSError:
+        return False
+
+
 def convert(
     source: str | Path,
     dest: str | Path,
@@ -117,8 +143,11 @@ def convert(
     """Convert *source* to *dest* with the injected converter command.
 
     Raises ``FileNotFoundError`` for a missing source or a missing single-file
-    tool, and ``PaaConvertError`` on timeout, non-zero exit, or a missing or
-    empty destination. An existing destination never survives a failed call.
+    tool, and ``PaaConvertError`` on timeout, non-zero exit, a missing, empty
+    or wrongly tagged output, or a failed/ineffective replacement. An existing
+    destination never survives a failed conversion attempt; pre-validation
+    errors (missing tool, source aliased to the destination) leave it
+    untouched.
     """
     source_path = Path(source)
     if not source_path.is_file():
@@ -127,10 +156,27 @@ def convert(
     prefix = _resolve_prefix(tool)
 
     dest_path = Path(dest)
-    dest_path.parent.mkdir(parents=True, exist_ok=True)
-    _remove(dest_path)
+    if _same_file(source_path, dest_path):
+        raise PaaConvertError(
+            f"source and destination refer to the same file: {source_path}"
+        )
 
-    command = prefix + [str(source_path), str(dest_path)]
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{dest_path.stem}.",
+        suffix=dest_path.suffix or ".tmp",
+        dir=str(dest_path.parent),
+    )
+    os.close(fd)
+    temp_path = Path(temp_name)
+
+    def fail(message: str) -> "PaaConvertError":
+        _remove(temp_path)
+        _remove(dest_path)
+        return PaaConvertError(message)
+
+    command = prefix + [str(source_path), str(temp_path)]
     try:
         result = subprocess.run(
             command,
@@ -139,29 +185,46 @@ def convert(
             timeout=timeout,
         )
     except subprocess.TimeoutExpired as exc:
-        _remove(dest_path)
         stderr = exc.stderr or ""
         if isinstance(stderr, bytes):
             stderr = stderr.decode(errors="replace")
-        raise PaaConvertError(
-            f"converter timeout after {timeout}s: {stderr}"
-        ) from exc
+        stderr = stderr or (exc.stdout or "")
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode(errors="replace")
+        raise fail(f"converter timeout after {timeout}s: {stderr}") from exc
     except OSError as exc:
-        _remove(dest_path)
-        raise PaaConvertError(f"converter could not be run: {exc}") from exc
+        raise fail(f"converter could not be run: {exc}") from exc
 
     if result.returncode != 0:
-        _remove(dest_path)
-        raise PaaConvertError(
+        raise fail(
             f"converter failed with exit status {result.returncode}: "
             f"{result.stderr}"
         )
 
-    if not dest_path.exists() or dest_path.stat().st_size == 0:
-        _remove(dest_path)
-        raise PaaConvertError(
+    if not temp_path.exists() or temp_path.stat().st_size == 0:
+        raise fail(
             f"converter exited with status {result.returncode} but produced "
             f"no output: {result.stderr}"
+        )
+
+    if not _has_paa_tag(temp_path):
+        raise fail(
+            f"converter exited with status {result.returncode} but produced "
+            f"an unrecognised PAA type tag: {result.stderr}"
+        )
+
+    try:
+        os.replace(temp_path, dest_path)
+    except OSError as exc:
+        raise fail(
+            f"could not publish converted output (exit status "
+            f"{result.returncode}): {exc}: {result.stderr}"
+        ) from exc
+
+    if not dest_path.exists() or dest_path.stat().st_size == 0 or not _has_paa_tag(dest_path):
+        raise fail(
+            f"destination does not hold the converted bytes (exit status "
+            f"{result.returncode}): {result.stderr}"
         )
 
     return dest_path

@@ -39,7 +39,96 @@ def line_at(text: str, offset: int) -> int:
     return text.count("\n", 0, max(0, offset)) + 1
 
 
-def find_class_blocks(text: str, prefixes: tuple[str, ...]) -> dict[str, dict[str, object]]:
+def _blank(chars: list[str], start: int, end: int) -> None:
+    for index in range(start, end):
+        if chars[index] not in ("\n", "\r"):
+            chars[index] = " "
+
+
+def strip_comments(text: str) -> str:
+    """Blank ``/* ... */`` and ``// ...`` comments, preserving offsets and lines.
+
+    Quoted strings are honoured so a ``//`` inside a texture path is not a
+    comment. The result has exactly the same length as *text*, so every offset
+    and line number found in it also holds in the original.
+    """
+    chars = list(text)
+    index = 0
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char in ('"', "'"):
+            quote = char
+            index += 1
+            while index < length:
+                if text[index] == "\\" and index + 1 < length:
+                    index += 2
+                    continue
+                if text[index] == quote:
+                    index += 1
+                    break
+                index += 1
+            continue
+        if char == "/" and index + 1 < length and text[index + 1] == "/":
+            end = text.find("\n", index)
+            end = length if end == -1 else end
+            _blank(chars, index, end)
+            index = end
+            continue
+        if char == "/" and index + 1 < length and text[index + 1] == "*":
+            end = text.find("*/", index + 2)
+            end = length if end == -1 else end + 2
+            _blank(chars, index, end)
+            index = end
+            continue
+        index += 1
+    return "".join(chars)
+
+
+def mask_strings(text: str) -> str:
+    """Blank quoted-string contents, preserving offsets and lines.
+
+    Used to find declarations in active code only: a ``class Stage1`` that
+    lives inside a string is not a declaration.
+    """
+    chars = list(text)
+    index = 0
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char not in ('"', "'"):
+            index += 1
+            continue
+        quote = char
+        chars[index] = " "
+        index += 1
+        while index < length:
+            if text[index] == "\\" and index + 1 < length:
+                chars[index] = " "
+                chars[index + 1] = " "
+                index += 2
+                continue
+            if text[index] == quote:
+                chars[index] = " "
+                index += 1
+                break
+            chars[index] = " "
+            index += 1
+    return "".join(chars)
+
+
+def active_code(text: str) -> str:
+    """Text with comments and string contents blanked, offsets preserved."""
+    return mask_strings(strip_comments(text))
+
+
+def find_class_blocks(
+    text: str,
+    prefixes: tuple[str, ...],
+    body_text: str | None = None,
+) -> dict[str, dict[str, object]]:
+    if body_text is None:
+        body_text = text
     blocks: dict[str, dict[str, object]] = {}
     for match in re.finditer(r"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)\b", text):
         name = match.group(1)
@@ -62,7 +151,8 @@ def find_class_blocks(text: str, prefixes: tuple[str, ...]) -> dict[str, dict[st
         if close_index is None:
             continue
         blocks[name] = {
-            "body": text[open_index + 1 : close_index],
+            "body": body_text[open_index + 1 : close_index],
+            "code_body": text[open_index + 1 : close_index],
             "line": line_at(text, match.start()),
             "offset": match.start(),
         }
@@ -173,8 +263,13 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
     if surface_info and not surface_info.lower().endswith(".bisurf"):
         add(findings, file_path, 1, "WARN", "SURFACEINFO_NOT_BISURF", "surfaceInfo should normally point to a .bisurf file.")
 
-    stage_blocks = find_class_blocks(text, ("Stage",))
-    texgen_blocks = find_class_blocks(text, ("TexGen",))
+    # Declarations are located in active code only: comments and quoted-string
+    # bodies are blanked first, preserving offsets, so a commented-out
+    # ``class uvTransform`` or ``emissive[]`` never counts (REVIEW #13).
+    code = active_code(text)
+    no_comments = strip_comments(text)
+    stage_blocks = find_class_blocks(code, ("Stage",), body_text=no_comments)
+    texgen_blocks = find_class_blocks(code, ("TexGen",), body_text=no_comments)
 
     stages: dict[int, dict[str, object]] = {}
     for name, block in stage_blocks.items():
@@ -187,6 +282,7 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
         stages[number] = {
             "name": name,
             "body": body,
+            "code_body": str(block["code_body"]),
             "line": int(block["line"]),
             "texture": texture_match.group(1) if texture_match else None,
             "texture_line": int(block["line"]) + body.count("\n", 0, texture_match.start()) if texture_match else int(block["line"]),
@@ -268,7 +364,7 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
                 add(findings, file_path, int(stage4["line"]), "ERROR", "MULTI_MASK_NOT_TEX1", "Multi Stage4 mask should use UVSet1 / tex1.")
 
     # New warn-only checks. None of these proves an engine failure on its own.
-    emissive_match = re.search(r"^\s*emissive\s*\[\]", text, re.IGNORECASE | re.MULTILINE)
+    emissive_match = re.search(r"^[ \t]*emissive[ \t]*\[\]", code, re.IGNORECASE | re.MULTILINE)
     if emissive_match:
         add(
             findings, file_path, line_at(text, emissive_match.start()), "WARN", "EMMISIVE_SPELLING",
@@ -277,13 +373,14 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
 
     for stage_num, stage in sorted(stages.items()):
         body = str(stage["body"])
+        code_body = str(stage["code_body"])
         texture = stage.get("texture")
         uv_source = str(stage.get("uvSource") or "").lower()
         if not texture or uv_source != "tex":
             continue
         texture_str = str(texture)
 
-        if texture_str.lower().endswith(".paa") and class_body(body, "uvTransform") is None:
+        if texture_str.lower().endswith(".paa") and class_body(code_body, "uvTransform") is None:
             add(
                 findings, file_path, int(stage["line"]), "WARN", "UVSOURCE_TEX_NO_TRANSFORM",
                 f"Stage{stage_num} samples a .paa file with uvSource=\"tex\" but has no uvTransform.",

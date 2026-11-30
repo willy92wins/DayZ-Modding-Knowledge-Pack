@@ -41,12 +41,17 @@ def test_strong_spike_is_reduced_but_not_erased():
 
 def test_detail_below_threshold_is_not_flattened():
     arr = np.tile(np.array(FLAT, dtype=np.uint8), (16, 16, 1))
-    # checkerboard with |xy| ~= 0.098 < threshold (0.2) on every texel
+    # checkerboard with |xy| ~= 0.098 < threshold (0.2) on every texel.
+    # Round 2 (REVIEW #6): X/Y survive exactly, but Z is always rebuilt
+    # from X/Y, so B is 254 for these texels, not the copied 255.
     for y in range(16):
         for x in range(16):
             arr[y, x] = (140, 128, 255) if (x + y) % 2 else (116, 128, 255)
     out = _px(cn.calm_normals(_img(arr)))
-    assert (out == _px(_img(arr))).all()
+    expected = _px(_img(arr))
+    assert (out[:, :, 0] == expected[:, :, 0]).all()
+    assert (out[:, :, 1] == expected[:, :, 1]).all()
+    assert (out[:, :, 2] == 254).all()
 
 
 def test_borders_do_not_wrap():
@@ -76,6 +81,54 @@ def test_invalid_parameters_raise():
         cn.calm_normals(img, limit=-0.1)
     with pytest.raises(ValueError):
         cn.calm_normals(img, threshold=-0.1)
+
+
+def test_calm_f6_quiet_texels_always_rebuild_positive_z():
+    # REVIEW #6: (128,127,128), (128,128,0) and (128,128,255) all have
+    # quiet X/Y, so every B must be the rebuilt positive Z (255).
+    img = _img(np.array([[(128, 127, 128), (128, 128, 0),
+                          (128, 128, 255)]], dtype=np.uint8))
+    out = _px(cn.calm_normals(img))
+    assert list(out[0, 0]) == pytest.approx([128, 127, 255], abs=1)
+    assert list(out[0, 1]) == pytest.approx([128, 128, 255], abs=1)
+    assert list(out[0, 2]) == pytest.approx([128, 128, 255], abs=1)
+
+
+def test_calm_mut_borders_use_reflect_not_wrap():
+    # Mutation killed: with wrap, the strong column 0 leaks into the
+    # smoothing of column 15 and its R rises from 153 to about 159.
+    arr = np.tile(np.array(FLAT, dtype=np.uint8), (16, 16, 1))
+    arr[:, 0] = (255, 128, 255)
+    arr[:, 15] = (200, 128, 255)
+    out = _px(cn.calm_normals(_img(arr)))
+    assert out[0, 15, 0] == pytest.approx(153, abs=2)
+
+
+def test_calm_f19_help_and_clear_error_without_dependencies(tmp_path):
+    # REVIEW #19: same dependency contract as test_pbr_to_dayz.
+    import os
+    import subprocess
+    blocker = tmp_path / "blockers"
+    (blocker / "PIL").mkdir(parents=True)
+    (blocker / "numpy.py").write_text(
+        "raise ImportError('blocked numpy for test')\n", encoding="utf-8")
+    (blocker / "PIL" / "__init__.py").write_text(
+        "raise ImportError('blocked Pillow for test')\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONPATH=str(blocker))
+    script = str(Path(__file__).resolve().parents[1]
+                 / "scripts" / "calm_normals.py")
+    help_run = subprocess.run([sys.executable, "-B", script, "--help"],
+                              capture_output=True, text=True, env=env,
+                              timeout=30)
+    assert help_run.returncode == 0
+    assert "usage" in help_run.stdout.lower()
+    assert "Traceback" not in help_run.stderr
+    work = subprocess.run([sys.executable, "-B", script, "--input", "x.png",
+                           "--output", "y.png"],
+                          capture_output=True, text=True, env=env, timeout=30)
+    assert work.returncode == 1
+    assert "Traceback" not in work.stderr
+    assert "numpy" in work.stderr.lower() or "pillow" in work.stderr.lower()
 
 
 def test_cli_roundtrip(tmp_path):

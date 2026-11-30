@@ -80,14 +80,83 @@ def test_plan_uses_name_when_filepath_is_empty(tmp_path):
 
 
 def test_plan_is_deterministic_with_duplicate_basenames(tmp_path):
+    # Round 2 (REVIEW #8): a/dup and b/dup share only the basename with
+    # author/dup, so the tie stays unresolved and candidates are returned.
     _touch(tmp_path / "a" / "dup.png")
     _touch(tmp_path / "b" / "dup.png")
     missing = str(tmp_path / "author" / "dup.png")
     first = tr.plan_relink(str(tmp_path), [{"filepath": missing, "name": "dup"}])
     second = tr.plan_relink(str(tmp_path), [{"filepath": missing, "name": "dup"}])
     assert first == second
-    assert first["resolved"][missing] == sorted(
-        [str(tmp_path / "a" / "dup.png"), str(tmp_path / "b" / "dup.png")])[0]
+    assert missing in first["unresolved"]
+    assert missing not in first["resolved"]
+    assert first["candidates"][missing] == sorted(
+        [str(tmp_path / "a" / "dup.png"), str(tmp_path / "b" / "dup.png")])
+
+
+def test_relink_f8_longest_path_suffix_wins(tmp_path):
+    # REVIEW #8: textures/albedo is the broken path's own suffix; an AO
+    # map with the same basename must not win by lexicographic order.
+    _touch(tmp_path / "archive" / "ao" / "Panel Ñ.PNG")
+    _touch(tmp_path / "textures" / "albedo" / "Panel Ñ.PNG")
+    broken = r"X:\archive_export\textures\albedo\Panel Ñ.PNG"
+    plan = tr.plan_relink(str(tmp_path),
+                          [{"filepath": broken, "name": "Panel Ñ.PNG"}])
+    assert plan["resolved"][broken] == \
+        str(tmp_path / "textures" / "albedo" / "Panel Ñ.PNG")
+    assert plan["unresolved"] == []
+
+
+def test_relink_f8_equal_suffix_tie_stays_unresolved_with_candidates(
+        tmp_path):
+    # REVIEW #8: both candidates share the same trailing suffix (b/).
+    _touch(tmp_path / "x" / "b" / "Panel.png")
+    _touch(tmp_path / "y" / "b" / "Panel.png")
+    broken = r"X:\export\a\b\Panel.png"
+    plan = tr.plan_relink(str(tmp_path),
+                          [{"filepath": broken, "name": "Panel.png"}])
+    assert plan["unresolved"] == [broken]
+    assert broken not in plan["resolved"]
+    assert plan["candidates"][broken] == sorted([
+        str(tmp_path / "x" / "b" / "Panel.png"),
+        str(tmp_path / "y" / "b" / "Panel.png")])
+
+
+def test_relink_mut_extension_filter_is_respected(tmp_path):
+    # Mutation killed: ignoring `extensions` would find the .tga through
+    # the default list even when the caller restricted to .png.
+    _touch(tmp_path / "textures" / "foo.tga")
+    missing = str(tmp_path / "author" / "foo.tga")
+    plan = tr.plan_relink(str(tmp_path),
+                          [{"filepath": missing, "name": "foo"}],
+                          extensions=[".png"])
+    assert plan["resolved"] == {}
+    assert plan["unresolved"] == [missing]
+
+
+def test_relink_p2_17_non_object_images_are_an_error(tmp_path, capsys):
+    # REVIEW #17: [42] is invalid input (CLI 1, API ValueError), never
+    # a traceback.
+    with pytest.raises(ValueError):
+        tr.plan_relink(str(tmp_path), [42])
+    images = tmp_path / "images.json"
+    images.write_text(json.dumps([42]), encoding="utf-8")
+    assert tr.main(["--model-folder", str(tmp_path),
+                    "--images", str(images)]) == 1
+    capsys.readouterr()
+
+
+def test_relink_p2_17_root_that_is_a_file_is_an_error(tmp_path, capsys):
+    # REVIEW #17: a regular file is not a model folder.
+    a_file = _touch(tmp_path / "not_a_dir.png")
+    with pytest.raises((FileNotFoundError, ValueError)):
+        tr.plan_relink(str(a_file), [{"filepath": "x.png", "name": "x"}])
+    images = tmp_path / "images.json"
+    images.write_text(json.dumps([{"filepath": "x.png", "name": "x"}]),
+                      encoding="utf-8")
+    assert tr.main(["--model-folder", str(a_file),
+                    "--images", str(images)]) == 1
+    capsys.readouterr()
 
 
 def test_missing_folder_raises(tmp_path):

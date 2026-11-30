@@ -7,9 +7,16 @@ square RGBA texture in which the reticle lines are opaque and the glass between
 them is fully transparent, with everything outside the circular eyepiece forced
 to opaque black.
 
+Every input, real-alpha included, is resampled with bilinear filtering so thin
+strokes survive a downscale. Sixteen-bit greyscale sources are scaled over
+their real range instead of saturating.
+
 Usage:
     python reticle_alpha.py --input reticle.png --output reticle_rgba.png \\
         [--size 1024] [--fill-fraction 0.92]
+
+numpy and Pillow are required for a real conversion; ``--help`` works without
+them and a real invocation reports the missing dependency instead of raising.
 
 Adapted from DayZ Model Tools 1.37.2 (MIT); values are [DESIGN] starting
 points, not measured vanilla data.
@@ -20,27 +27,40 @@ from __future__ import annotations
 import argparse
 import sys
 
-import numpy as np
-from PIL import Image
+_SIXTEEN_BIT_MODES = frozenset({"I;16", "I;16L", "I;16B", "I;16N"})
 
 
-def _byte_channel(value: np.ndarray) -> np.ndarray:
-    """Encode a [0, 1] float channel to a byte, round-half-to-even."""
-    return np.clip(np.rint(value * 255.0), 0, 255).astype(np.uint8)
+def _dependencies():
+    """Import numpy and Pillow, turning a missing dependency into a clear error."""
+    try:
+        import numpy
+        from PIL import Image
+    except ImportError as exc:
+        missing = getattr(exc, "name", None) or exc
+        raise ImportError(
+            "reticle_alpha requires numpy and Pillow; missing dependency: "
+            f"{missing}") from exc
+    return numpy, Image
 
 
-def _derive_layer(source: Image.Image) -> tuple[Image.Image, bool]:
-    """Return the source reticle layer as RGBA and whether alpha was real.
+def _as_rgba(source, np, Image):
+    """Return the source as a float RGBA array, scaling 16-bit input by range."""
+    if source.mode in _SIXTEEN_BIT_MODES:
+        values = np.asarray(source, dtype=np.float64) / 65535.0
+        scaled = np.clip(np.rint(values * 255.0), 0, 255).astype(np.uint8)
+        rgba_image = Image.fromarray(scaled, "L").convert("RGBA")
+    else:
+        rgba_image = source.convert("RGBA")
+    return np.asarray(rgba_image, dtype=np.float64)
 
-    ``real_alpha`` is ``True`` when the source already carries meaningful
-    transparency; such a mask must keep its exact alpha, so it is resampled
-    with nearest-neighbour rather than blended.
-    """
-    rgba = np.asarray(source.convert("RGBA"), dtype=np.float64)
+
+def _derive_layer(source, np, Image):
+    """Return the source as an RGBA reticle layer with alpha filled in if needed."""
+    rgba = _as_rgba(source, np, Image)
     height, width = rgba.shape[:2]
 
     if rgba[:, :, 3].min() <= 249:
-        return Image.fromarray(rgba.astype(np.uint8), "RGBA"), True
+        return Image.fromarray(rgba.astype(np.uint8), "RGBA")
 
     red = rgba[:, :, 0]
     green = rgba[:, :, 1]
@@ -76,27 +96,26 @@ def _derive_layer(source: Image.Image) -> tuple[Image.Image, bool]:
         layer[:, :, 2] = blue
     layer[:, :, 3] = alpha * 255.0
 
-    image_out = Image.fromarray(
+    return Image.fromarray(
         np.clip(np.rint(layer), 0, 255).astype(np.uint8), "RGBA")
-    return image_out, False
 
 
-def derive_reticle(image: Image.Image, *, size: int = 1024,
-                   fill_fraction: float = 0.92) -> Image.Image:
+def derive_reticle(image, *, size: int = 1024, fill_fraction: float = 0.92):
     """Return a ``size`` x ``size`` RGBA eyepiece reticle."""
+    np, Image = _dependencies()
+
     if size < 1:
         raise ValueError("size must be >= 1")
     if not 0.0 < fill_fraction <= 1.0:
         raise ValueError("fill_fraction must be in (0, 1]")
 
-    layer, real_alpha = _derive_layer(image)
+    layer = _derive_layer(image, np, Image)
     width, height = layer.size
 
     scale = min(fill_fraction * size / width, fill_fraction * size / height)
     new_width = max(1, int(round(width * scale)))
     new_height = max(1, int(round(height * scale)))
-    resample = Image.NEAREST if real_alpha else Image.BILINEAR
-    resized = layer.resize((new_width, new_height), resample)
+    resized = layer.resize((new_width, new_height), Image.BILINEAR)
 
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     offset_x = (size - new_width) // 2
@@ -127,13 +146,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        _, Image = _dependencies()
+    except ImportError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    try:
         with Image.open(args.input) as source:
             result = derive_reticle(source, size=args.size,
                                     fill_fraction=args.fill_fraction)
         result.save(args.output)
-    except FileNotFoundError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

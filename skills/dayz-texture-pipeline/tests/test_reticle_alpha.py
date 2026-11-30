@@ -77,7 +77,10 @@ def test_real_alpha_is_used_as_is():
     for x in range(40):
         px[x, 20] = (10, 20, 30, 255)
     out = _rgba(ra.derive_reticle(img, size=SIZE))
-    assert out[SIZE // 2, SIZE // 2][3] == 255
+    # Round 2 (REVIEW #7): real alpha is resampled with BILINEAR like
+    # every other input, so the upscaled 1px line centre is ~210, not
+    # the nearest-neighbour 255.
+    assert out[SIZE // 2, SIZE // 2][3] == pytest.approx(210, abs=5)
     assert out[SIZE // 2 - 10, SIZE // 2][3] == 0
 
 
@@ -88,6 +91,79 @@ def test_invalid_geometry_raises():
         ra.derive_reticle(_flat_light(), size=SIZE, fill_fraction=0.0)
     with pytest.raises(ValueError):
         ra.derive_reticle(_flat_light(), size=SIZE, fill_fraction=1.5)
+
+
+def test_reticle_f7_one_pixel_line_survives_2048_to_1024():
+    # REVIEW #7: a 1px red stroke must survive the production downscale;
+    # bilinear gives alpha up to ~96 in the centre crop, nearest gives 0.
+    img = Image.new("RGBA", (2048, 2048), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(1000, 1048):
+        px[1024, y] = (255, 0, 0, 255)
+    out = ra.derive_reticle(img, size=1024, fill_fraction=1)
+    alpha = _rgba(out)[:, :, 3]
+    centre = alpha[496:528, 496:528]
+    assert 30 <= int(centre.max()) <= 200
+
+
+def test_reticle_f7_small_dot_uses_bilinear_not_nearest():
+    # REVIEW #7 / contract probe: 8x8 one-dot to 4x4 keeps A~36 at the
+    # centre under bilinear; nearest loses the dot entirely.
+    img = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    img.putpixel((4, 4), (255, 0, 0, 255))
+    out = _rgba(ra.derive_reticle(img, size=4, fill_fraction=1))
+    assert out[2, 2][3] == pytest.approx(36, abs=6)
+
+
+def test_reticle_f4_sixteen_bit_grey_is_scaled_not_saturated():
+    # REVIEW #4: paper 65535 and mark 8192 (0.125) over the full 16-bit
+    # range give the mark alpha ~222, never a saturated 0.
+    img = Image.new("I;16", (5, 3), 65535)
+    img.putpixel((2, 1), 8192)
+    out = _rgba(ra.derive_reticle(img, size=5, fill_fraction=1))
+    centre = out[2, 2]
+    assert centre[3] == pytest.approx(222, abs=5)
+    assert list(centre[:3]) == [0, 0, 0]  # neutral mark forced black
+
+
+def test_reticle_mut_non_square_source_is_not_squashed():
+    # Mutation killed: resizing to (new_width, new_width) stretches this
+    # 40x20 layer over 64 rows instead of 32, moving its opaque middle
+    # row from y=32 to y=48 and covering y=48 at all.
+    img = Image.new("RGBA", (40, 20), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(40):
+        px[x, 10] = (255, 0, 0, 255)
+    out = _rgba(ra.derive_reticle(img, size=64, fill_fraction=1))
+    assert out[32, 32][3] >= 100
+    assert out[48, 32][3] == 0
+
+
+def test_reticle_f19_help_and_clear_error_without_dependencies(tmp_path):
+    # REVIEW #19: same dependency contract as test_pbr_to_dayz.
+    import os
+    import subprocess
+    blocker = tmp_path / "blockers"
+    (blocker / "PIL").mkdir(parents=True)
+    (blocker / "numpy.py").write_text(
+        "raise ImportError('blocked numpy for test')\n", encoding="utf-8")
+    (blocker / "PIL" / "__init__.py").write_text(
+        "raise ImportError('blocked Pillow for test')\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONPATH=str(blocker))
+    script = str(Path(__file__).resolve().parents[1]
+                 / "scripts" / "reticle_alpha.py")
+    help_run = subprocess.run([sys.executable, "-B", script, "--help"],
+                              capture_output=True, text=True, env=env,
+                              timeout=30)
+    assert help_run.returncode == 0
+    assert "usage" in help_run.stdout.lower()
+    assert "Traceback" not in help_run.stderr
+    work = subprocess.run([sys.executable, "-B", script, "--input", "x.png",
+                           "--output", "y.png"],
+                          capture_output=True, text=True, env=env, timeout=30)
+    assert work.returncode == 1
+    assert "Traceback" not in work.stderr
+    assert "numpy" in work.stderr.lower() or "pillow" in work.stderr.lower()
 
 
 def test_cli_roundtrip(tmp_path):

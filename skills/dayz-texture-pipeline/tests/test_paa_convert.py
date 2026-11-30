@@ -144,6 +144,74 @@ def test_power_of_two_size_bad_inputs():
         pc.power_of_two_size(5000, 100, mode="pad", max_dim=2048)
 
 
+VALID_TAG = "import sys; open(sys.argv[2],'wb').write(b'PAA-DATA-VALID')"
+PARTIAL_ZERO = "import sys; open(sys.argv[2],'wb').write(b'partial')"
+UNKNOWN_TAG = "import sys; open(sys.argv[2],'wb').write(b'ZZZZZZZZZZ')"
+EMPTY_OUT = "import sys; open(sys.argv[2],'wb').close()"
+
+
+def test_paa_f1_partial_zero_exit_output_is_rejected(tmp_path):
+    # REVIEW #1: exit 0 with a 7-byte partial write is not a conversion.
+    dest = tmp_path / "out.paa"
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(_tool(tmp_path, PARTIAL_ZERO))])
+    assert not dest.exists()
+
+
+def test_paa_f1_unknown_paa_type_tag_is_rejected(tmp_path):
+    # REVIEW #1 (round 2): the fresh output must start with a known
+    # two-byte PAA type tag (b'PA' or b'GG', case-sensitive).
+    dest = tmp_path / "out.paa"
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(_tool(tmp_path, UNKNOWN_TAG))])
+    assert not dest.exists()
+
+
+def test_paa_f1_locked_stale_destination_is_never_a_success(tmp_path):
+    # REVIEW #1: destination still holding the old bytes while a no-op
+    # converter reports success must be an error, never exit 0.
+    dest = tmp_path / "out.paa"
+    dest.write_bytes(b"OLD-PAA")
+    src = _src(tmp_path)
+    with dest.open("rb") as held:
+        assert held.read() == b"OLD-PAA"
+        with pytest.raises(pc.PaaConvertError):
+            pc.convert(str(src), str(dest),
+                       tool=[sys.executable, str(_tool(tmp_path, NOOP))])
+
+
+def test_paa_mut_zero_byte_output_is_rejected(tmp_path):
+    # Mutation killed: accepting any existing destination, even 0 bytes.
+    dest = tmp_path / "out.paa"
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(_tool(tmp_path, EMPTY_OUT))])
+    assert not dest.exists()
+
+
+def test_paa_p2_17_same_source_and_destination_preserves_source(tmp_path):
+    # REVIEW #17: aliasing must be rejected before anything is deleted.
+    same = tmp_path / "same.png"
+    same.write_bytes(b"original source")
+    with pytest.raises((pc.PaaConvertError, ValueError)):
+        pc.convert(str(same), str(same),
+                   tool=[sys.executable, str(_tool(tmp_path, OK))])
+    assert same.read_bytes() == b"original source"
+
+
+def test_paa_p2_17_missing_tool_preserves_existing_destination(tmp_path):
+    # REVIEW #17 (round 2): a pre-validation error (tool missing, before
+    # any conversion is attempted) leaves an existing destination untouched.
+    dest = tmp_path / "out.paa"
+    dest.write_bytes(b"OLD-PAA")
+    with pytest.raises(FileNotFoundError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=str(tmp_path / "no_such_tool.exe"))
+    assert dest.read_bytes() == b"OLD-PAA"
+
+
 def test_cli_exit_codes(tmp_path, capsys):
     src = _src(tmp_path)
     dest = tmp_path / "cli.paa"

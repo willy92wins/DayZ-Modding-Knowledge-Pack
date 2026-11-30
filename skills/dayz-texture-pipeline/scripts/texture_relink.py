@@ -12,7 +12,10 @@ Usage::
         [--extensions .png,.tga] [--max-depth N]
 
 ``images.json`` is a JSON list of ``{"filepath": ..., "name": ...}`` objects.
-The plan ``{"resolved": {...}, "unresolved": [...]}`` is printed as JSON.
+The plan ``{"resolved": {...}, "unresolved": [...], "candidates": {...}}`` is
+printed as JSON. When several indexed files share a basename, the winner is
+the one with the longest trailing path suffix in common with the broken
+reference; a genuine tie stays unresolved and its candidates are reported.
 
 Adapted from DayZ Model Tools 1.37.2 (MIT); values are [DESIGN] starting
 points, not measured vanilla data.
@@ -23,7 +26,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 DEFAULT_EXTENSIONS = (".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff",
@@ -89,10 +94,45 @@ def _search_roots(root_path: Path) -> list[Path]:
     return roots
 
 
+def _path_components(path) -> list[str]:
+    """Split a reference on either separator, lower-cased, dropping empties."""
+    return [part for part in re.split(r"[\\/]", str(path).lower()) if part]
+
+
+def _trailing_suffix_len(candidate: str, broken_components: list[str]) -> int:
+    """Number of trailing path components *candidate* shares with the broken path."""
+    candidate_components = _path_components(candidate)
+    shared = 0
+    for left, right in zip(reversed(candidate_components),
+                           reversed(broken_components)):
+        if left != right:
+            break
+        shared += 1
+    return shared
+
+
+def _pick_candidate(candidates: list[str], broken_components: list[str]):
+    """Return the unique best candidate, or ``(None, tied)`` when ambiguous.
+
+    The winner shares the longest trailing path-component suffix with the
+    broken reference. A tie is left unresolved rather than settled by a
+    lexicographic coin flip; the tied candidates are returned for the caller.
+    """
+    if len(candidates) == 1:
+        return candidates[0], []
+    scored = [(_trailing_suffix_len(candidate, broken_components), candidate)
+              for candidate in candidates]
+    best = max(score for score, _candidate in scored)
+    winners = sorted(candidate for score, candidate in scored if score == best)
+    if len(winners) == 1:
+        return winners[0], []
+    return None, winners
+
+
 def plan_relink(root, images, *, extensions=None, max_depth: int = 3) -> dict:
     """Plan a rebind for each image reference, reporting what is unresolved."""
     root_path = Path(root)
-    if not root_path.exists():
+    if not root_path.exists() or not root_path.is_dir():
         raise FileNotFoundError(root_path)
 
     indexes = [build_index(search_root, extensions=extensions, max_depth=max_depth)
@@ -101,8 +141,11 @@ def plan_relink(root, images, *, extensions=None, max_depth: int = 3) -> dict:
 
     resolved: dict[str, str] = {}
     unresolved: list[str] = []
+    ambiguity: dict[str, list[str]] = {}
 
     for image in images:
+        if not isinstance(image, Mapping):
+            raise ValueError(f"image entry must be a mapping, got {image!r}")
         filepath = image.get("filepath") or ""
         name = image.get("name") or ""
         key = filepath if filepath else name
@@ -112,17 +155,29 @@ def plan_relink(root, images, *, extensions=None, max_depth: int = 3) -> dict:
             continue
 
         query = filepath if filepath else name
-        basename = Path(query).name.lower()
+        broken_components = _path_components(query)
+        if not broken_components:
+            unresolved.append(key)
+            continue
+        basename = broken_components[-1]
+        stem = os.path.splitext(basename)[0]
+
         candidates = combined["by_name"].get(basename)
         if not candidates:
-            stem = Path(query).stem.lower()
             candidates = combined["by_stem"].get(stem)
-        if candidates:
-            resolved[key] = candidates[0]
-        else:
+        if not candidates:
             unresolved.append(key)
+            continue
 
-    return {"resolved": resolved, "unresolved": unresolved}
+        winner, tied = _pick_candidate(candidates, broken_components)
+        if winner is None:
+            unresolved.append(key)
+            ambiguity[key] = tied
+        else:
+            resolved[key] = winner
+
+    return {"resolved": resolved, "unresolved": unresolved,
+            "candidates": ambiguity}
 
 
 def _parse_extensions(value: str):
@@ -158,6 +213,9 @@ def main(argv: list[str] | None = None) -> int:
                            extensions=extensions, max_depth=args.max_depth)
     except FileNotFoundError as exc:
         print(f"texture_relink: model folder not found: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"texture_relink: invalid input: {exc}", file=sys.stderr)
         return 1
 
     print(json.dumps(plan))

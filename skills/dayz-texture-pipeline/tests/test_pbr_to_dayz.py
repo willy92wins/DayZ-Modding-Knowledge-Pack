@@ -3,7 +3,10 @@
 
 Run: python -m pytest skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py -q
 """
+import inspect
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,10 +31,44 @@ def _uniform(mode, size, value):
     return Image.new(mode, size, value)
 
 
+_HAS_CONVENTION = "normal_convention" in inspect.signature(pz.convert).parameters
+
+
 def _convert(tmp_path, **kwargs):
     kwargs.setdefault("stem", "gun")
     kwargs.setdefault("surface", "METAL")
+    # Round 2 replaces flip_green with the mandatory normal_convention.
+    # Translate so unrelated round-1 tests keep their pixel assertions
+    # against either signature; the f3 tests call pz.convert directly.
+    convention = kwargs.pop("normal_convention", None)
+    if convention is None:
+        convention = "gl" if kwargs.pop("flip_green", True) else "dx"
+    else:
+        kwargs.pop("flip_green", None)
+    if _HAS_CONVENTION:
+        kwargs["normal_convention"] = convention
+    else:
+        kwargs["flip_green"] = convention == "gl"
     return pz.convert(**kwargs)
+
+
+def _stage_texture(text, stage):
+    match = re.search(rf"class {stage}\b.*?texture=\"([^\"]*)\"", text, re.S)
+    assert match, text
+    return match.group(1)
+
+
+def _run_blocked(script, tmp_path, *args):
+    blocker = tmp_path / "blockers"
+    (blocker / "PIL").mkdir(parents=True, exist_ok=True)
+    (blocker / "numpy.py").write_text(
+        "raise ImportError('blocked numpy for test')\n", encoding="utf-8")
+    (blocker / "PIL" / "__init__.py").write_text(
+        "raise ImportError('blocked Pillow for test')\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONPATH=str(blocker))
+    return subprocess.run(
+        [sys.executable, "-B", str(script), *args],
+        capture_output=True, text=True, env=env, timeout=30)
 
 
 def _base_files(tmp_path, size=(8, 8)):
@@ -174,12 +211,192 @@ def test_unknown_surface_and_missing_input_fail(tmp_path):
                  normal=str(normal), out_dir=str(tmp_path / "o"))
 
 
+def test_pbr_f2_ao_links_generated_as_in_all_three_rvmats(tmp_path):
+    # REVIEW #2: with AO present (here from ORM), Stage4 of every variant
+    # references the generated _as, never the procedural white.
+    color, normal = _base_files(tmp_path)
+    orm = _save(_uniform("RGB", (8, 8), (100, 102, 255)), tmp_path / "gun_ORM.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), orm=str(orm),
+                   prefix=r"kit\data\panel")
+    for key in ("rvmat", "rvmat_damage", "rvmat_destruct"):
+        text = Path(out[key]).read_text(encoding="utf-8")
+        assert _stage_texture(text, "Stage4") == r"kit\data\panel_as.paa", key
+
+
+def test_pbr_f2_without_ao_stage4_stays_procedural_white(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    for key in ("rvmat", "rvmat_damage", "rvmat_destruct"):
+        text = Path(out[key]).read_text(encoding="utf-8")
+        assert _stage_texture(text, "Stage4") == \
+            "#(argb,8,8,3)color(1,1,1,1,AS)", key
+
+
+def test_pbr_mut_explicit_ao_overrides_orm_ao(tmp_path):
+    # Mutation killed: ignoring an explicit --ao keeps the ORM/white AO.
+    color, normal = _base_files(tmp_path)
+    orm = _save(_uniform("RGB", (8, 8), (100, 102, 255)), tmp_path / "gun_ORM.png")
+    ao = _save(_uniform("L", (8, 8), 200), tmp_path / "gun_AO.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), orm=str(orm), ao=str(ao))
+    as_img = np.asarray(Image.open(out["as"]).convert("RGB")).astype(int)
+    assert as_img[0, 0, 1] == 200
+
+
+def test_pbr_f3_convert_without_normal_convention_is_an_error(tmp_path):
+    # REVIEW #3: the API parameter has no default; omitting it while a
+    # normal is given must not silently choose a convention.
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(TypeError):
+        pz.convert(base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), stem="gun")
+
+
+def test_pbr_f3_gl_inverts_green_and_dx_keeps_it(tmp_path):
+    color, normal = _base_files(tmp_path)  # normal green = 200
+    gl = pz.convert(base_color=str(color), normal=str(normal),
+                    out_dir=str(tmp_path / "gl"), stem="gun",
+                    normal_convention="gl")
+    assert Image.open(gl["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 55, 30)
+    dx = pz.convert(base_color=str(color), normal=str(normal),
+                    out_dir=str(tmp_path / "dx"), stem="gun",
+                    normal_convention="dx")
+    assert Image.open(dx["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 200, 30)
+
+
+def test_pbr_f3_cli_normal_convention_is_mandatory_and_selectable(
+        tmp_path, capsys):
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(SystemExit) as missing:
+        pz.main(["--base-color", str(color), "--normal", str(normal),
+                 "--stem", "gun", "--out", str(tmp_path / "o1")])
+    assert missing.value.code == 2
+    code = pz.main(["--base-color", str(color), "--normal", str(normal),
+                    "--normal-convention", "dx", "--stem", "gun",
+                    "--out", str(tmp_path / "o2")])
+    assert code == 0
+    assert Image.open(tmp_path / "o2" / "gun_nohq.png").convert(
+        "RGB").getpixel((0, 0)) == (10, 200, 30)
+    capsys.readouterr()
+
+
+def test_pbr_f4_sixteen_bit_maps_are_scaled_not_saturated(tmp_path):
+    # REVIEW #4: I;16 values 16384/32768 are 0.25/0.5 of the real range.
+    color = _save(_uniform("RGB", (2, 1), (20, 100, 200)), tmp_path / "c.png")
+    ao16 = Image.new("I;16", (2, 1))
+    ao16.putpixel((0, 0), 16384)
+    ao16.putpixel((1, 0), 32768)
+    ao_path = _save(ao16, tmp_path / "ao16.png")
+    rough_path = _save(ao16.copy(), tmp_path / "rough16.png")
+    out = _convert(tmp_path, base_color=str(color),
+                   out_dir=str(tmp_path / "out"), ao=str(ao_path),
+                   roughness=str(rough_path))
+    as_img = np.asarray(Image.open(out["as"]).convert("RGB")).astype(int)
+    assert as_img[0, 0, 1] == pytest.approx(64, abs=TOL)
+    assert as_img[0, 1, 1] == pytest.approx(128, abs=TOL)
+    smdi = np.asarray(Image.open(out["smdi"]).convert("RGB")).astype(int)
+    assert smdi[0, 0, 2] == pytest.approx(191, abs=TOL)  # gloss 0.75
+    assert smdi[0, 1, 2] == pytest.approx(128, abs=TOL)  # gloss 0.5
+
+
+def test_pbr_f5_glass_surface_is_rejected_and_points_to_glass_template(
+        tmp_path, capsys):
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(ValueError) as exc:
+        _convert(tmp_path, base_color=str(color), normal=str(normal),
+                 out_dir=str(tmp_path / "o1"), surface="glass")
+    assert "rvmat_template.py glass" in str(exc.value)
+    with pytest.raises(SystemExit) as usage:
+        pz.main(["--base-color", str(color), "--normal", str(normal),
+                 "--normal-convention", "dx", "--surface", "glass",
+                 "--stem", "gun", "--out", str(tmp_path / "o2")])
+    assert usage.value.code == 2
+    assert "rvmat_template.py glass" in capsys.readouterr().err
+
+
+def test_pbr_f5_alpha_colour_on_non_glass_gets_nozwrite(tmp_path):
+    # REVIEW #5 (round 2): Super alone ignores _ca alpha; the measured
+    # vanilla remedy is renderFlags[]={"nozwrite"} on every variant.
+    transparent = _save(_uniform("RGBA", (8, 8), (200, 100, 50, 70)),
+                        tmp_path / "gun_BaseColor.png")
+    normal = _save(_uniform("RGB", (8, 8), (10, 200, 30)),
+                   tmp_path / "gun_Normal.png")
+    out = _convert(tmp_path, base_color=str(transparent), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    assert Path(out["color"]).name == "gun_ca.png"
+    for key in ("rvmat", "rvmat_damage", "rvmat_destruct"):
+        text = Path(out[key]).read_text(encoding="utf-8")
+        flags = re.search(r"renderFlags\[\]=\s*\{([^}]*)\}", text)
+        assert flags and "nozwrite" in flags.group(1).lower(), key
+
+
+def test_pbr_f5_opaque_colour_has_no_nozwrite(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    assert Path(out["color"]).name == "gun_co.png"
+    text = Path(out["rvmat"]).read_text(encoding="utf-8")
+    assert "nozwrite" not in text.lower()
+
+
+def test_pbr_p2_15_rerun_with_other_alpha_mode_removes_stale_colour(
+        tmp_path):
+    # REVIEW #15 (round 2): switching alpha mode in the same out_dir must
+    # not leave the previous run's _ca/_co next to the current one.
+    out_dir = tmp_path / "out"
+    alpha = _save(_uniform("RGBA", (8, 8), (200, 100, 50, 70)),
+                  tmp_path / "alpha.png")
+    first = _convert(tmp_path, base_color=str(alpha),
+                     out_dir=str(out_dir))
+    assert Path(first["color"]).name == "gun_ca.png"
+    opaque = _save(_uniform("RGBA", (8, 8), (200, 100, 50, 255)),
+                   tmp_path / "opaque.png")
+    second = _convert(tmp_path, base_color=str(opaque),
+                      out_dir=str(out_dir))
+    assert Path(second["color"]).name == "gun_co.png"
+    assert (out_dir / "gun_co.png").exists()
+    assert not (out_dir / "gun_ca.png").exists()
+
+
+def test_pbr_p2_20_damage_overlay_slashes_are_normalised(tmp_path):
+    # REVIEW #20: the library path (which pbr_to_dayz feeds) must emit
+    # packed backslash paths just like the CLI does.
+    color, normal = _base_files(tmp_path)
+    out = _convert(
+        tmp_path, base_color=str(color), normal=str(normal),
+        out_dir=str(tmp_path / "out"),
+        damage_overlay="dz/characters/data/generic_damage_mc.paa")
+    text = Path(out["rvmat_damage"]).read_text(encoding="utf-8")
+    assert _stage_texture(text, "Stage3") == \
+        r"dz\characters\data\generic_damage_mc.paa"
+
+
+def test_pbr_f19_help_and_clear_error_without_dependencies(tmp_path):
+    # REVIEW #19: --help must work, and real work must fail with a clear
+    # dependency message (no traceback) when numpy/Pillow are absent.
+    script = Path(__file__).resolve().parents[1] / "scripts" / "pbr_to_dayz.py"
+    help_run = _run_blocked(script, tmp_path, "--help")
+    assert help_run.returncode == 0
+    assert "usage" in help_run.stdout.lower()
+    assert "Traceback" not in help_run.stderr
+    work = _run_blocked(script, tmp_path, "--base-color", "x.png",
+                        "--out", "y")
+    assert work.returncode == 1
+    assert "Traceback" not in work.stderr
+    assert "numpy" in work.stderr.lower() or "pillow" in work.stderr.lower()
+
+
 def test_cli_writes_all_outputs(tmp_path):
     color, normal = _base_files(tmp_path)
     out_dir = tmp_path / "cli_out"
-    code = pz.main(["--base-color", str(color), "--normal", str(normal),
-                    "--surface", "METAL", "--stem", "gun",
-                    "--out", str(out_dir)])
+    cli_args = ["--base-color", str(color), "--normal", str(normal),
+                "--surface", "METAL", "--stem", "gun",
+                "--out", str(out_dir)]
+    if _HAS_CONVENTION:
+        cli_args += ["--normal-convention", "gl"]
+    code = pz.main(cli_args)
     assert code == 0
     for name in ("gun_co.png", "gun_nohq.png", "gun_smdi.png", "gun_as.png",
                  "gun.rvmat", "gun_damage.rvmat", "gun_destruct.rvmat"):

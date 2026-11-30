@@ -149,7 +149,7 @@ healthLevels[]=
 };
 ```
 
-A single-material array leaves the other faces on the base material at every health state.
+A single-material array may leave the other faces on the base material at every health state. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 Vanilla also shows two variants worth copying instead of inventing: a level can be an empty
 array (`{}` at `P:\DZ\vehicles\wheeled\config.cpp:940`), and the 0-health entry can be the
 literal string `"hidden"` to make the part vanish (`:960` to `:962`).
@@ -233,11 +233,15 @@ When adapting:
 ### Vehicle light selections and on/off pairs (added 2026-11-30)
 
 Declare the light selections in `hiddenSelections[]` and fill `hiddenSelectionsMaterials[]`
-in the same order. Vanilla Niva lists nine light selections, all nine pointing at the light
-rvmat, followed by eight `dmgZone_*` selections that take the body rvmat:
+in the same order. The Niva example below is abbreviated: vanilla declares 17 selections
+(nine light selections followed by eight `dmgZone_*` selections), while
+`hiddenSelectionsTextures[]` has 19 empty strings and `hiddenSelectionsMaterials[]` has 19
+entries (nine light rvmat entries followed by ten body rvmat entries, two more than the
+17 selections listed):
 
 ```cpp
-hiddenSelections[]=
+// Abbreviated: counts in the prose above are the vanilla lengths; entries are grouped here.
+hiddenSelections[]= // 17 entries: 9 light, then 8 dmgZone_*
 {
 	"light_left", "light_right", "light_brake_1_2", "light_brake_2_2",
 	"light_reverse_1_2", "light_reverse_2_2", "light_1_2", "light_2_2",
@@ -245,15 +249,15 @@ hiddenSelections[]=
 	"dmgZone_roof", "dmgZone_fender_1_1", "dmgZone_fender_1_2",
 	"dmgZone_fender_2_1", "dmgZone_fender_2_2"
 };
-hiddenSelectionsMaterials[]=
+hiddenSelectionsMaterials[]= // 19 entries: x9 lights, then x10 body
 {
 	"dz\vehicles\wheeled\offroadhatchback\data\offroadhatchback_lights.rvmat", /* x9, lights */
-	"dz\vehicles\wheeled\offroadhatchback\data\green\niva_body.rvmat"          /* first of x10, dmg zones */
+	"dz\vehicles\wheeled\offroadhatchback\data\green\niva_body.rvmat"          /* x10, body */
 };
 ```
 
-Source: `P:\DZ\vehicles\wheeled\config.cpp:1265` to `:1284` (selections) and `:1307` to
-`:1328` (materials).
+Source: `P:\DZ\vehicles\wheeled\config.cpp:1265` to `:1284` (17 selections), `:1285` to
+`:1306` (19 empty texture entries) and `:1307` to `:1328` (19 material entries).
 
 The addon emits a different, shorter layout: only the nine light selections, with
 `hiddenSelectionsMaterials[]` as lamp, lamp, then the body rvmat seven times, so only

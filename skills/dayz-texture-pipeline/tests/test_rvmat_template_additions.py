@@ -119,6 +119,32 @@ def test_cli_new_kinds_and_levels(tmp_path, capsys):
     capsys.readouterr()
 
 
+def _stage_block(text, stage):
+    match = re.search(rf"class {stage}\b(.*?)(?=class Stage|\Z)", text, re.S)
+    assert match, text
+    return match.group(1)
+
+
+def test_template_mut_damage_stage3_uv_is_tiled_4x():
+    # Mutation killed: Stage3 of damage/destruct tiles the macro 4x;
+    # flattening it to 1x must be visible to the oracle.
+    overlay = r"dz\weapons\data\weapons_damage_generic_mc.paa"
+    for level in ("damage", "destruct"):
+        block = _stage_block(rt.render_damage(PREFIX, overlay, level=level),
+                             "Stage3")
+        assert "aside[]={4,0,0}" in block, level
+        assert "up[]={0,4,0}" in block, level
+
+
+def test_template_p2_20_overlay_slashes_are_normalised_by_api():
+    # REVIEW #20: render_damage (the library entry pbr_to_dayz feeds)
+    # normalises / to \ in the Stage3 overlay, like the CLI does.
+    text = rt.render_damage(PREFIX, "dz/characters/data/generic_damage_mc.paa")
+    assert _stage_texture(text, "Stage3") == \
+        r"dz\characters\data\generic_damage_mc.paa"
+    assert "/" not in _stage_texture(text, "Stage3")
+
+
 def test_self_test_still_passes(capsys):
     assert rt.main(["--self-test"]) == 0
     assert "passed" in capsys.readouterr().out

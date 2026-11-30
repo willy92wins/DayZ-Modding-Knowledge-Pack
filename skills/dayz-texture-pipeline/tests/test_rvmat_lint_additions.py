@@ -156,6 +156,45 @@ def test_file_stage_with_nonidentity_transform_is_quiet():
         _super(GENERIC, stage3_aside="{4,0,0}", stage3_up="{0,4,0}"))
 
 
+def test_lint_mut_procedural_one_modified_axis_fires():
+    # Mutation killed (or -> and): deforming only one axis must fire.
+    assert "PROCEDURAL_STAGE_USES_TEX" in _codes(
+        _stage67(stage6_aside="{1,0,0}", stage6_up="{0,4,0}"))
+    assert "PROCEDURAL_STAGE_USES_TEX" in _codes(
+        _stage67(stage7_aside="{4,0,0}", stage7_up="{0,1,0}"))
+
+
+def test_lint_p2_13_commented_transform_does_not_count():
+    # REVIEW #13: a uvTransform inside /* ... */ is not a declaration.
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'class Stage1 { texture="dz\\\\x\\\\x_nohq.paa"; uvSource="tex";'
+            ' /* class uvTransform { aside[]={1,0,0}; up[]={0,1,0}; }; */ };\n'
+            'class Stage5 { texture="dz\\\\x\\\\x_smdi.paa"; uvSource="tex";'
+            ' class uvTransform { aside[]={1,0,0}; up[]={0,1,0}; }; };\n')
+    findings = [f for f in rl.lint_text(text, "x.rvmat")
+                if f.code == "UVSOURCE_TEX_NO_TRANSFORM"]
+    assert len(findings) == 1
+
+
+def test_lint_p2_13_commented_emissive_does_not_fire():
+    # REVIEW #13: the English spelling inside a comment is dead text,
+    # and the correct emmisive[] next to it stays quiet.
+    text = ('/*\nemissive[]={1,1,1,1};\n*/\n'
+            'emmisive[]={0,0,0,1};\n'
+            'PixelShaderID="Super";\nVertexShaderID="Super";\n')
+    assert "EMMISIVE_SPELLING" not in _codes(text)
+
+
+def test_lint_p2_13_emissive_line_is_the_token_line():
+    # REVIEW #13: two blank lines before the typo on line 5 must be
+    # reported as line 5, not as the first blank line.
+    text = ('PixelShaderID="Normal";\nVertexShaderID="Basic";\n'
+            '\n\n  emissive[]={1,1,1,1};\n')
+    findings = [f for f in rl.lint_text(text, "x.rvmat")
+                if f.code == "EMMISIVE_SPELLING"]
+    assert len(findings) == 1 and findings[0].line == 5
+
+
 def test_new_codes_are_warnings_and_vanilla_super_shape_is_quiet():
     text = _super(GENERIC, stage3_aside="{4,0,0}", stage3_up="{0,4,0}",
                   extra='emmisive[]={0,0,0,1};\n')

@@ -95,6 +95,7 @@ def _scaled_specular(factor: float) -> str:
 def render_damage(prefix: str, overlay: str, level: str = "damage") -> str:
     if level not in DAMAGE_SPECULAR_FACTORS:
         raise ValueError(f"level must be one of {sorted(DAMAGE_SPECULAR_FACTORS)}, got {level!r}")
+    overlay = overlay.replace("/", "\\")
     content = render_super(prefix)
     content = content.replace("specular[]={0.4,0.4,0.4,1};",
                               _scaled_specular(DAMAGE_SPECULAR_FACTORS[level]))

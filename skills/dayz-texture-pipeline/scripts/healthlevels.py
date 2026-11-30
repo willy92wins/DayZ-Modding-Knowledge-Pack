@@ -23,6 +23,7 @@ points, not measured vanilla data.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -44,6 +45,8 @@ def _base_stem(path: str) -> str:
         text = text[: -len("_damage")]
     elif lowered.endswith("_destruct"):
         text = text[: -len("_destruct")]
+    if not text.rsplit("\\", 1)[-1].strip():
+        raise ValueError("material path has no file name: %r" % path)
     return text
 
 
@@ -105,8 +108,12 @@ def _format_hitpoints(hitpoints) -> str:
 
 def damage_system(materials: list[str], hitpoints) -> str:
     """Return a ``DamageSystem``/``GlobalHealth`` block with health levels."""
-    if hitpoints <= 0:
-        raise ValueError("hitpoints must be positive")
+    try:
+        value = float(hitpoints)
+    except (TypeError, ValueError):
+        raise ValueError("hitpoints must be a finite positive number") from None
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError("hitpoints must be a finite positive number")
     levels = health_levels(materials)
     indented = "\n".join("            " + line for line in levels.splitlines())
     return (
@@ -156,9 +163,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.output:
         path = Path(args.output)
-        if path.parent and str(path.parent):
-            path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content + "\n", encoding="utf-8")
+        try:
+            if path.parent and str(path.parent):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content + "\n", encoding="utf-8")
+        except OSError as exc:
+            print("error: cannot write %s: %s" % (path, exc), file=sys.stderr)
+            return 1
     else:
         print(content)
     return 0

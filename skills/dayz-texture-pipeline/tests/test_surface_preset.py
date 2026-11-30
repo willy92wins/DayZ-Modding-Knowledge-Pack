@@ -31,6 +31,13 @@ def test_glass_veto_words_defeat_the_glass_keyword():
     assert sp.classify("opaque_glass") != "GLASS"
 
 
+def test_surface_mut_glass_veto_ram_word():
+    # Mutation killed: dropping _ram from the veto lets this hit GLASS;
+    # vetoed, scanning falls through to the item default.
+    assert sp.classify("glass_ram_panel") == "PLASTIC"
+    assert sp.classify("glass_ram_panel") != "GLASS"
+
+
 def test_image_name_participates_in_classification():
     assert sp.classify("body", image_name="wooden_door_co.png") == "WOOD"
 

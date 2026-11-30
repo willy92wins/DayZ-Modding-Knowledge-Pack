@@ -83,6 +83,43 @@ def test_damage_system_rejects_nonpositive_hitpoints():
         hl.damage_system([A], -5)
 
 
+def test_health_f9_nonfinite_or_nonpositive_hitpoints_raise():
+    # REVIEW #9: nan/inf are not positive finite hitpoints.
+    for bad in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(ValueError):
+            hl.damage_system([A], bad)
+
+
+def test_health_f9_blank_material_path_raises():
+    # REVIEW #9: a path whose normalised name is empty is an error,
+    # never a row containing just ".rvmat".
+    for bad in (" ", "", "/", "myaddon/data/"):
+        with pytest.raises(ValueError):
+            hl.health_levels([bad])
+
+
+def test_health_f9_cli_rejects_nan_hitpoints(capsys):
+    assert hl.main(["--material", A, "--hitpoints", "nan"]) == 1
+    assert "hitpoints" in capsys.readouterr().err.lower()
+
+
+def test_health_mut_five_records_are_comma_separated():
+    # Mutation killed: removing every comma between the five records.
+    # The block parser above cannot see this, so assert the raw text.
+    lines = [line for line in hl.health_levels([A, B]).splitlines()
+             if line.startswith("    {")]
+    assert len(lines) == 5
+    for line in lines[:-1]:
+        assert line.endswith("},"), line
+    assert not lines[-1].endswith(","), lines[-1]
+
+
+def test_health_p2_17_output_directory_is_an_error_not_traceback(tmp_path):
+    # REVIEW #17: --output pointing at a directory returns 1.
+    assert hl.main(["--material", A, "--hitpoints", "100",
+                    "--output", str(tmp_path)]) == 1
+
+
 def test_cli_prints_damage_system(tmp_path, capsys):
     assert hl.main(["--material", A, "--material", B,
                     "--hitpoints", "100"]) == 0

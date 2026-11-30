@@ -277,7 +277,8 @@ Copy the constants from the exact glass family; do not reuse the base glass `spe
 ### Procedural `_ca` glass without an alpha texture (added 2026-11-30)
 
 When a glass material has no cut-alpha `_ca` texture (no texture whose alpha is linked in a non-opaque blend
-mode), the tool substitutes a procedural `color(r,g,b,a,CA)` stage. It takes the Blender alpha when that is a
+mode), the tool returns a procedural `color(r,g,b,a,CA)` face texture, assigned as the material's face
+texture rather than as one of its numbered stages. It takes the Blender alpha when that is a
 number below 0.99 and 0.4 otherwise, clamps the result to 0.15–0.7, and tints it `(0.06,0.07,0.08)` when a color
 image exists or `0.12` times the base color when none does. That range and those tints come from the tool, not
 from vanilla — a shipped light `CA` stage uses alpha `0.1`

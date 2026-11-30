@@ -124,6 +124,27 @@ def test_extension_matching_is_case_insensitive(tmp_path):
     assert _entry(result, "rough")[0].name == "Gun_Roughness.JPG"
 
 
+def test_siblings_mut_priority_packed_beats_single_on_collision(tmp_path):
+    # Mutation killed: equal priorities would let the lexicographically
+    # smaller single AO map (Gun_AO.png) beat the packed ORM/ARM claim.
+    _touch(tmp_path, "Gun_BaseColor.png",
+           "Gun_OcclusionRoughnessMetallic.png", "Gun_AO.png")
+    result = ps.resolve_siblings(str(tmp_path / "Gun_BaseColor.png"))
+    path, channel, invert = _entry(result, "ao")
+    assert path.name == "Gun_OcclusionRoughnessMetallic.png"
+    assert channel == 0 and invert is False
+
+
+def test_siblings_p2_16_turkish_dotted_capital_i_prefix(tmp_path):
+    # REVIEW #16: prefixes are equal after lower() (İ -> i + combining dot),
+    # so prefix and rest must be cut in the same normalised representation.
+    _touch(tmp_path, "İz_BaseColor.PNG", "i̇z_Roughness.PNG")
+    result = ps.resolve_siblings(str(tmp_path / "İz_BaseColor.PNG"))
+    path, channel, invert = _entry(result, "rough")
+    assert path.name == "i̇z_Roughness.PNG"
+    assert channel == -1 and invert is False
+
+
 def test_cli_prints_json(tmp_path, capsys):
     _touch(tmp_path, "Gun_BaseColor.png", "Gun_ORM.png")
     assert ps.main([str(tmp_path / "Gun_BaseColor.png")]) == 0

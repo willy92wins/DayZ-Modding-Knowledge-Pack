@@ -12,14 +12,23 @@ Usage as a library::
     from pbr_to_dayz import convert
     paths = convert(base_color="gun_BaseColor.png",
                     normal="gun_Normal.png",
+                    normal_convention="gl",
                     orm="gun_ORM.png",
                     out_dir="out", stem="gun", surface="METAL")
 
 Usage from the command line::
 
     python pbr_to_dayz.py --base-color gun_BaseColor.png \\
-        --normal gun_Normal.png --orm gun_ORM.png \\
+        --normal gun_Normal.png --normal-convention gl --orm gun_ORM.png \\
         --surface METAL --stem gun --out out
+
+The normal convention is mandatory whenever a normal map is supplied: it must
+have been measured first (``normal_convention.py``), never guessed. The glass
+surface is not the generic Super material and is refused here; use the glass
+templates in ``rvmat_template.py`` instead.
+
+numpy and Pillow are imported lazily so ``--help`` works without them; a real
+invocation fails with a clear message naming the missing dependency.
 
 Adapted from DayZ Model Tools 1.37.2 (MIT); values are [DESIGN] starting
 points, not measured vanilla data.
@@ -28,28 +37,67 @@ points, not measured vanilla data.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-
 import rvmat_template
 import surface_preset
+
+np = None
+Image = None
+
+_GLASS_MESSAGE = (
+    "the glass surface is not the generic Super material; "
+    "use rvmat_template.py glass"
+)
+_AS_PROCEDURAL = 'texture="#(argb,8,8,3)color(1,1,1,1,AS)";'
 
 _DEFAULT_FRESNEL_LINE = 'texture="#(ai,32,1,1)fresnel(1.12,0.78)";'
 _DEFAULT_POWER_LINE = "specularPower=80;"
 
 
+def _load_dependencies() -> None:
+    """Import numpy and Pillow lazily, with a dependency-named error."""
+    global np, Image
+    if np is None:
+        try:
+            import numpy
+        except ImportError as exc:  # pragma: no cover - exercised in subprocess
+            raise ImportError(
+                "numpy is required by pbr_to_dayz; install it with "
+                "'pip install numpy'"
+            ) from exc
+        np = numpy
+    if Image is None:
+        try:
+            from PIL import Image as _Image
+        except ImportError as exc:  # pragma: no cover - exercised in subprocess
+            raise ImportError(
+                "Pillow is required by pbr_to_dayz; install it with "
+                "'pip install Pillow'"
+            ) from exc
+        Image = _Image
+
+
+def _bilinear():
+    """Return the bilinear resampling enum across Pillow versions."""
+    try:
+        return Image.Resampling.BILINEAR
+    except AttributeError:  # pragma: no cover - very old Pillow
+        return Image.BILINEAR
+
+
 def metal_to_specular(metal, gloss, *, base: float = 0.10, peak: float = 0.32,
                       gloss_min: float = 0.35, gloss_max: float = 1.0):
-    """Blend metallic and glossiness weights into a specular byte value.
+    """Blend metallic and glossiness weights into a specular weight.
 
     ``metal`` and ``gloss`` are float arrays in ``[0, 1]`` of identical shape.
     The result is a float64 array of the same shape:
     ``(base + (peak - base) * metal) * (gloss_min + (gloss_max - gloss_min) *
     gloss)`` with each input clipped to ``[0, 1]``.
     """
+    _load_dependencies()
     metal_arr = np.asarray(metal, dtype=np.float64)
     gloss_arr = np.asarray(gloss, dtype=np.float64)
     if metal_arr.shape != gloss_arr.shape:
@@ -67,9 +115,9 @@ def metal_to_specular(metal, gloss, *, base: float = 0.10, peak: float = 0.32,
 
 def _to_byte(values) -> np.ndarray:
     """Convert a float channel in ``[0, 1]`` to bytes, round-half-to-even."""
-    return np.rint(np.clip(np.asarray(values, dtype=np.float64), 0.0, 1.0) * 255.0).astype(
-        np.uint8
-    )
+    return np.rint(
+        np.clip(np.asarray(values, dtype=np.float64), 0.0, 1.0) * 255.0
+    ).astype(np.uint8)
 
 
 def _require_file(value, label: str) -> Path:
@@ -79,17 +127,40 @@ def _require_file(value, label: str) -> Path:
     return path
 
 
-def _resized(image: Image.Image, size: tuple[int, int], mode: str) -> Image.Image:
+def _resized(image, size: tuple[int, int], mode: str):
     converted = image.convert(mode)
     if converted.size != size:
-        converted = converted.resize(size, Image.BILINEAR)
+        converted = converted.resize(size, _bilinear())
     return converted
 
 
-def _grey(image: Image.Image, size: tuple[int, int]) -> np.ndarray:
-    """Read a single-channel map as its grey (mean RGB) value in ``[0, 1]``."""
+def _is_wide(image) -> bool:
+    """True for sixteen-bit greyscale images that must scale over 0..65535."""
+    mode = image.mode
+    return mode.startswith("I;16") or mode == "I"
+
+
+def _grey(image, size: tuple[int, int]):
+    """Read a single-channel map as its grey value in ``[0, 1]``.
+
+    Sixteen-bit inputs are scaled over their real range (``v / 65535``) rather
+    than saturated to 255.
+    """
+    if _is_wide(image):
+        work = image.convert("I")
+        if work.size != size:
+            work = work.resize(size, _bilinear())
+        return np.asarray(work, dtype=np.float64) / 65535.0
     rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.float64)
     return rgb.mean(axis=2) / 255.0
+
+
+def _packed(image, size: tuple[int, int]):
+    """Read a packed RGB map as three channels in ``[0, 1]``."""
+    if _is_wide(image):
+        grey = _grey(image, size)
+        return np.repeat(grey[:, :, None], 3, axis=2)
+    return np.asarray(_resized(image, size, "RGB"), dtype=np.float64) / 255.0
 
 
 def _apply_surface(text: str, preset: dict) -> str:
@@ -101,6 +172,19 @@ def _apply_surface(text: str, preset: dict) -> str:
         _DEFAULT_POWER_LINE, f"specularPower={preset['specular_power']};"
     )
     return text
+
+
+def _point_stage4(text: str, prefix: str, ao_present: bool) -> str:
+    """Point Stage4 at the generated ``_as`` map when an AO source exists."""
+    if not ao_present:
+        return text
+    return text.replace(_AS_PROCEDURAL, f'texture="{prefix}_as.paa";')
+
+
+def _add_nozwrite(text: str) -> str:
+    """Add ``renderFlags[]={"nozwrite"}`` after the specularPower line."""
+    line = 'renderFlags[]={"nozwrite"};\n'
+    return re.sub(r"(specularPower=[^\n]*;\n)", r"\1" + line, text, count=1)
 
 
 def convert(
@@ -118,7 +202,7 @@ def convert(
     prefix=None,
     base=None,
     metal_peak=0.32,
-    flip_green=True,
+    normal_convention,
     damage_overlay=r"dz\weapons\data\weapons_damage_generic_mc.paa",
     destruct_overlay=r"dz\weapons\data\weapons_destruct_generic_mc.paa",
 ) -> dict[str, Path]:
@@ -126,9 +210,22 @@ def convert(
 
     Image arguments are paths (or ``None``). Missing files raise
     ``FileNotFoundError`` and an unknown ``surface`` raises ``ValueError``.
+    ``normal_convention`` (``"gl"``/``"dx"``, case-insensitive) is mandatory.
     The returned dict has the keys ``color, nohq, smdi, as, rvmat,
     rvmat_damage, rvmat_destruct``, each a :class:`~pathlib.Path`.
     """
+    _load_dependencies()
+
+    if str(surface).strip().upper() == "GLASS":
+        raise ValueError(_GLASS_MESSAGE)
+    if normal_convention is None:
+        raise ValueError("normal_convention is required (gl or dx)")
+    convention = str(normal_convention).strip().lower()
+    if convention not in ("gl", "dx"):
+        raise ValueError(
+            f"normal_convention must be 'gl' or 'dx', got {normal_convention!r}"
+        )
+
     preset = surface_preset.preset(surface)
 
     sources = {
@@ -156,7 +253,7 @@ def convert(
             prefix=prefix,
             base=base,
             metal_peak=metal_peak,
-            flip_green=flip_green,
+            convention=convention,
             damage_overlay=damage_overlay,
             destruct_overlay=destruct_overlay,
         )
@@ -166,7 +263,7 @@ def convert(
 
 
 def _convert_open(
-    opened: dict[str, Image.Image],
+    opened: dict,
     *,
     out_dir: Path,
     stem: str,
@@ -174,7 +271,7 @@ def _convert_open(
     prefix,
     base,
     metal_peak: float,
-    flip_green: bool,
+    convention: str,
     damage_overlay: str,
     destruct_overlay: str,
 ) -> dict[str, Path]:
@@ -198,7 +295,7 @@ def _convert_open(
         normal_rgb = np.asarray(
             _resized(opened["normal"], target, "RGB"), dtype=np.uint8
         ).copy()
-        if flip_green:
+        if convention == "gl":
             normal_rgb[:, :, 1] = 255 - normal_rgb[:, :, 1]
         nohq = Image.fromarray(normal_rgb, "RGB")
     else:
@@ -210,19 +307,17 @@ def _convert_open(
         (height, width), 1.0 - float(preset["gloss"]), dtype=np.float64
     )
     ao_arr = np.ones((height, width), dtype=np.float64)
+    ao_present = False
 
     if "orm" in opened:
-        packed = np.asarray(
-            _resized(opened["orm"], target, "RGB"), dtype=np.float64
-        ) / 255.0
+        packed = _packed(opened["orm"], target)
         ao_arr = packed[:, :, 0]
         roughness_arr = packed[:, :, 1]
         metallic_arr = packed[:, :, 2]
+        ao_present = True
 
     if "mr" in opened:
-        packed_mr = np.asarray(
-            _resized(opened["mr"], target, "RGB"), dtype=np.float64
-        ) / 255.0
+        packed_mr = _packed(opened["mr"], target)
         roughness_arr = packed_mr[:, :, 1]
         metallic_arr = packed_mr[:, :, 2]
 
@@ -232,6 +327,7 @@ def _convert_open(
         metallic_arr = _grey(opened["metallic"], target)
     if "ao" in opened:
         ao_arr = _grey(opened["ao"], target)
+        ao_present = True
 
     gloss_arr = 1.0 - roughness_arr
     spec_base = float(preset["base"]) if base is None else float(base)
@@ -256,10 +352,14 @@ def _convert_open(
 
     if opaque:
         color_path = out_dir / f"{stem}_co.png"
+        stale = out_dir / f"{stem}_ca.png"
         color_rgba.convert("RGB").save(color_path)
     else:
         color_path = out_dir / f"{stem}_ca.png"
+        stale = out_dir / f"{stem}_co.png"
         color_rgba.save(color_path)
+    if stale.exists() and stale != color_path:
+        stale.unlink()
     paths["color"] = color_path
 
     nohq_path = out_dir / f"{stem}_nohq.png"
@@ -274,15 +374,23 @@ def _convert_open(
     as_image.save(as_path)
     paths["as"] = as_path
 
-    prefix_value = stem if prefix is None else prefix
-    base_text = _apply_surface(rvmat_template.render_super(prefix_value), preset)
-    damage_text = _apply_surface(
-        rvmat_template.render_damage(prefix_value, damage_overlay, level="damage"),
-        preset,
+    prefix_value = rvmat_template.normalize_prefix(
+        stem if prefix is None else str(prefix)
     )
-    destruct_text = _apply_surface(
-        rvmat_template.render_damage(prefix_value, destruct_overlay, level="destruct"),
-        preset,
+
+    def finish(text: str) -> str:
+        text = _apply_surface(text, preset)
+        text = _point_stage4(text, prefix_value, ao_present)
+        if not opaque:
+            text = _add_nozwrite(text)
+        return text
+
+    base_text = finish(rvmat_template.render_super(prefix_value))
+    damage_text = finish(
+        rvmat_template.render_damage(prefix_value, damage_overlay, level="damage")
+    )
+    destruct_text = finish(
+        rvmat_template.render_damage(prefix_value, destruct_overlay, level="destruct")
     )
 
     rvmat_path = out_dir / f"{stem}.rvmat"
@@ -307,6 +415,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base-color", required=True,
                         help="Base-colour texture.")
     parser.add_argument("--normal", help="Tangent-space normal map.")
+    parser.add_argument("--normal-convention", choices=["dx", "gl"],
+                        help="Normal map convention (required with --normal).")
     parser.add_argument("--orm", help="Packed occlusion/roughness/metallic map.")
     parser.add_argument("--mr", help="Packed roughness/metallic map.")
     parser.add_argument("--roughness", help="Separate roughness map.")
@@ -319,11 +429,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True, help="Output directory.")
     args = parser.parse_args(argv)
 
+    if args.surface.strip().lower() == "glass":
+        parser.error(_GLASS_MESSAGE)
+    if args.normal and not args.normal_convention:
+        parser.error("--normal-convention {dx,gl} is required with --normal")
+
     stem = args.stem if args.stem else Path(args.base_color).stem
     try:
         convert(
             base_color=args.base_color,
             normal=args.normal,
+            normal_convention=args.normal_convention,
             orm=args.orm,
             mr=args.mr,
             roughness=args.roughness,
@@ -334,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
             surface=args.surface,
             prefix=args.prefix,
         )
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, ImportError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0

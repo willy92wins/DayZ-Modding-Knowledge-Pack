@@ -61,13 +61,17 @@ PRIORITY_PACKED_MR = 1
 PRIORITY_SINGLE = 2
 
 
-def _derive_base(stem: str) -> str:
-    """Remove one trailing colour word if a non-empty base remains."""
-    lowered = stem.lower()
+def _derive_base(stem_lower: str) -> str:
+    """Remove one trailing colour word from an already lower-cased stem.
+
+    Working on the lower-cased form keeps the returned base in the same
+    representation used to cut the remainder, so a lower-case expansion such
+    as ``İ`` -> ``i`` + U+0307 cannot misalign the two.
+    """
     for word in COLOUR_WORDS:
-        if lowered.endswith(word) and len(stem) > len(word):
-            return stem[: -len(word)]
-    return stem
+        if stem_lower.endswith(word) and len(stem_lower) > len(word):
+            return stem_lower[: -len(word)]
+    return stem_lower
 
 
 def _claim(claims, key, priority, filename, path, channel, invert):
@@ -86,7 +90,7 @@ def resolve_siblings(color_path: str | Path, *, max_rest: int = 32) -> dict[str,
         return {}
 
     stem = color_path.stem
-    base = _derive_base(stem)
+    base_l = _derive_base(stem.lower())
 
     claims: dict[str, tuple] = {}
     for candidate in folder.iterdir():
@@ -97,13 +101,12 @@ def resolve_siblings(color_path: str | Path, *, max_rest: int = 32) -> dict[str,
         if candidate.suffix.lower() not in IMAGE_EXTENSIONS:
             continue
 
-        candidate_stem = candidate.stem
-        if not candidate_stem.lower().startswith(base.lower()):
+        candidate_l = candidate.stem.lower()
+        if not candidate_l.startswith(base_l):
             continue
-        rest = candidate_stem[len(base):]
-        if not (1 <= len(rest) <= max_rest):
+        rest_l = candidate_l[len(base_l):]
+        if not (1 <= len(rest_l) <= max_rest):
             continue
-        rest_l = rest.lower()
         path = str(folder / candidate.name)
 
         if ORM_RE.match(rest_l):
