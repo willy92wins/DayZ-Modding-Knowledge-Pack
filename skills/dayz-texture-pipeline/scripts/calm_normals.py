@@ -21,6 +21,7 @@ points, not measured vanilla data.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 
 _KERNEL = ((1.0, 1.0, 1.0),
@@ -64,12 +65,12 @@ def calm_normals(image, *, limit: float = 0.35, strength: float = 0.7,
     """Return a new RGB Pillow image with the tangent-space normals calmed."""
     np, Image = _dependencies()
 
-    if limit < 0:
-        raise ValueError("limit must be >= 0")
-    if not 0.0 <= strength <= 1.0:
-        raise ValueError("strength must be in [0, 1]")
-    if threshold < 0:
-        raise ValueError("threshold must be >= 0")
+    if not math.isfinite(limit) or limit < 0:
+        raise ValueError("limit must be finite and >= 0")
+    if not math.isfinite(strength) or not 0.0 <= strength <= 1.0:
+        raise ValueError("strength must be finite and in [0, 1]")
+    if not math.isfinite(threshold) or threshold < 0:
+        raise ValueError("threshold must be finite and >= 0")
 
     rgb = np.asarray(image.convert("RGB"), dtype=np.float64)
     red = rgb[:, :, 0]

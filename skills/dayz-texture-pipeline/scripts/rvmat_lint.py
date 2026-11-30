@@ -364,10 +364,12 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
                 add(findings, file_path, int(stage4["line"]), "ERROR", "MULTI_MASK_NOT_TEX1", "Multi Stage4 mask should use UVSet1 / tex1.")
 
     # New warn-only checks. None of these proves an engine failure on its own.
-    emissive_match = re.search(r"^[ \t]*emissive[ \t]*\[\]", code, re.IGNORECASE | re.MULTILINE)
+    # The whitespace between the token and ``[]`` may span a newline; the
+    # finding is reported at the line of the token itself (row 09).
+    emissive_match = re.search(r"(?im)^[ \t]*(emissive)\s*\[\]", code)
     if emissive_match:
         add(
-            findings, file_path, line_at(text, emissive_match.start()), "WARN", "EMMISIVE_SPELLING",
+            findings, file_path, line_at(text, emissive_match.start(1)), "WARN", "EMMISIVE_SPELLING",
             "English-spelled emissive[] is dead in .rvmat; the engine key is emmisive[].",
         )
 
@@ -389,10 +391,15 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
         basename = re.split(r"[\\/]", texture_str)[-1].lower()
         is_procedural = "fresnel(" in texture_str.lower() or basename.startswith("env_")
         if is_procedural:
-            transform = parse_uv_transform(body)
-            if transform is not None:
-                aside, up = transform
-                if not is_identity(aside, (1, 0, 0)) or not is_identity(up, (0, 1, 0)):
+            # Each known axis is judged on its own: one non-identity axis is
+            # enough, and an absent axis is not an identity claim (row 09).
+            transform_body = class_body(code_body, "uvTransform")
+            if transform_body is not None:
+                aside = vector_value(transform_body, "aside")
+                up = vector_value(transform_body, "up")
+                aside_broken = aside is not None and not is_identity(aside, (1, 0, 0))
+                up_broken = up is not None and not is_identity(up, (0, 1, 0))
+                if aside_broken or up_broken:
                     add(
                         findings, file_path, int(stage["line"]), "WARN", "PROCEDURAL_STAGE_USES_TEX",
                         f"Stage{stage_num} is procedural but uvSource=\"tex\" with a non-identity uvTransform.",

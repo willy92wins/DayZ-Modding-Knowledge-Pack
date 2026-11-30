@@ -140,6 +140,42 @@ def _is_wide(image) -> bool:
     return mode.startswith("I;16") or mode == "I"
 
 
+_ADMITTED_MODES = frozenset({"L", "LA", "RGB", "RGBA", "P"})
+
+
+def _validate_mode(image, filename: str, key: str) -> None:
+    """Reject image modes the contract does not admit, before any output.
+
+    Pillow can open a TIFF float map as mode ``F``; reading it as grey would
+    silently produce zeros or saturation, so it is refused with a diagnostic
+    instead of being quantised as if it were byte data.
+    """
+    mode = image.mode
+    if mode in _ADMITTED_MODES or mode.startswith("I;16") or mode == "I":
+        return
+    raise ValueError(
+        f"unsupported image mode {mode!r} for {key} file {filename}; admitted "
+        "modes are L, LA, RGB, RGBA, P and 16-bit integer (I;16)"
+    )
+
+
+def _color_to_rgba(image, size: tuple[int, int]):
+    """Load a colour image as RGBA, scaling sixteen-bit greys over its range."""
+    if _is_wide(image):
+        work = image.convert("I")
+        if work.size != size:
+            work = work.resize(size, _bilinear())
+        grey = np.asarray(work, dtype=np.float64) / 65535.0
+        byte = _to_byte(grey)
+        arr = np.empty((grey.shape[0], grey.shape[1], 4), dtype=np.uint8)
+        arr[:, :, 0] = byte
+        arr[:, :, 1] = byte
+        arr[:, :, 2] = byte
+        arr[:, :, 3] = 255
+        return Image.fromarray(arr, "RGBA")
+    return _resized(image, size, "RGBA")
+
+
 def _grey(image, size: tuple[int, int]):
     """Read a single-channel map as its grey value in ``[0, 1]``.
 
@@ -202,7 +238,7 @@ def convert(
     prefix=None,
     base=None,
     metal_peak=0.32,
-    normal_convention,
+    normal_convention=None,
     damage_overlay=r"dz\weapons\data\weapons_damage_generic_mc.paa",
     destruct_overlay=r"dz\weapons\data\weapons_destruct_generic_mc.paa",
 ) -> dict[str, Path]:
@@ -210,7 +246,10 @@ def convert(
 
     Image arguments are paths (or ``None``). Missing files raise
     ``FileNotFoundError`` and an unknown ``surface`` raises ``ValueError``.
-    ``normal_convention`` (``"gl"``/``"dx"``, case-insensitive) is mandatory.
+    ``normal_convention`` (``"gl"``/``"dx"``, case-insensitive) is mandatory
+    **only** when ``normal`` is given: omitting it then raises
+    :class:`TypeError`, because the convention must be measured, not guessed.
+    Without a normal it may be omitted and a flat NOHQ is emitted.
     The returned dict has the keys ``color, nohq, smdi, as, rvmat,
     rvmat_damage, rvmat_destruct``, each a :class:`~pathlib.Path`.
     """
@@ -218,13 +257,18 @@ def convert(
 
     if str(surface).strip().upper() == "GLASS":
         raise ValueError(_GLASS_MESSAGE)
-    if normal_convention is None:
-        raise ValueError("normal_convention is required (gl or dx)")
-    convention = str(normal_convention).strip().lower()
-    if convention not in ("gl", "dx"):
-        raise ValueError(
-            f"normal_convention must be 'gl' or 'dx', got {normal_convention!r}"
+    convention = None
+    if normal is not None and normal_convention is None:
+        raise TypeError(
+            "normal_convention is required when a normal map is given (gl or dx)"
         )
+    if normal_convention is not None:
+        convention = str(normal_convention).strip().lower()
+        if convention not in ("gl", "dx"):
+            raise ValueError(
+                "normal_convention must be 'gl' or 'dx', got "
+                f"{normal_convention!r}"
+            )
 
     preset = surface_preset.preset(surface)
 
@@ -245,6 +289,8 @@ def convert(
 
     opened = {key: Image.open(path) for key, path in checked.items()}
     try:
+        for key, image in opened.items():
+            _validate_mode(image, checked[key].name, key)
         return _convert_open(
             opened,
             out_dir=Path(out_dir),
@@ -287,7 +333,7 @@ def _convert_open(
             max_area = width * height
             target = (width, height)
 
-    color_rgba = _resized(opened["color"], target, "RGBA")
+    color_rgba = _color_to_rgba(opened["color"], target)
     color_rgba_arr = np.asarray(color_rgba)
     opaque = bool((color_rgba_arr[:, :, 3] == 255).all())
 

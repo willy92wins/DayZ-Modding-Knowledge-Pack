@@ -27,7 +27,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-_SIXTEEN_BIT_MODES = frozenset({"I;16", "I;16L", "I;16B", "I;16N"})
+_SIXTEEN_BIT_MODES = frozenset({"I;16", "I;16L", "I;16B", "I;16N", "I"})
 
 
 def _dependencies():
@@ -44,13 +44,23 @@ def _dependencies():
 
 
 def _as_rgba(source, np, Image):
-    """Return the source as a float RGBA array, scaling 16-bit input by range."""
+    """Return the source as a float RGBA array, scaling 16-bit input by range.
+
+    A ``tRNS`` transparency value on a 16-bit source is resolved against the
+    original 16-bit samples before the 8-bit reduction: the sample equal to
+    the marker becomes alpha 0 and every other sample alpha 255. This is the
+    real alpha that the composition must carry, not the derived luminance
+    alpha of an opaque image.
+    """
     if source.mode in _SIXTEEN_BIT_MODES:
-        values = np.asarray(source, dtype=np.float64) / 65535.0
-        scaled = np.clip(np.rint(values * 255.0), 0, 255).astype(np.uint8)
-        rgba_image = Image.fromarray(scaled, "L").convert("RGBA")
-    else:
-        rgba_image = source.convert("RGBA")
+        raw = np.asarray(source, dtype=np.float64)
+        scaled = np.clip(np.rint(raw / 65535.0 * 255.0), 0, 255).astype(np.uint8)
+        rgba = np.asarray(Image.fromarray(scaled, "L").convert("RGBA")).copy()
+        transparency = source.info.get("transparency")
+        if transparency is not None:
+            rgba[:, :, 3] = np.where(raw == float(transparency), 0, 255)
+        return rgba.astype(np.float64)
+    rgba_image = source.convert("RGBA")
     return np.asarray(rgba_image, dtype=np.float64)
 
 

@@ -195,6 +195,34 @@ def test_lint_p2_13_emissive_line_is_the_token_line():
     assert len(findings) == 1 and findings[0].line == 5
 
 
+def test_lint_r3_09_emissive_split_across_two_lines_fires():
+    # Row 09 (round 3): `emissive` on line 3 with `[]={...}` on line 4 is
+    # the same dead key; the pattern admits whitespace (newline included)
+    # between the token and the brackets, reported at the token line.
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'emissive\n[]={1,0,0,1};\n')
+    findings = [f for f in rl.lint_text(text, "x.rvmat")
+                if f.code == "EMMISIVE_SPELLING"]
+    assert len(findings) == 1
+    assert findings[0].severity == "WARN" and findings[0].line == 3
+
+
+def test_lint_r3_09_stage7_without_up_axis_still_fires():
+    # Row 09 (round 3): each known uvTransform axis is judged on its own;
+    # a fresnel Stage7 with only aside[]={2,0,0} (no up[]) already breaks
+    # identity, and so does one with only a deformed up[].
+    only_aside = (
+        'PixelShaderID="Super";\nVertexShaderID="Super";\n'
+        'class Stage7 { texture="#(ai,64,64,1)fresnel(1.82,0.71)"; '
+        'uvSource="tex"; class uvTransform { aside[]={2,0,0}; }; };\n')
+    assert "PROCEDURAL_STAGE_USES_TEX" in _codes(only_aside)
+    only_up = (
+        'PixelShaderID="Super";\nVertexShaderID="Super";\n'
+        'class Stage7 { texture="#(ai,64,64,1)fresnel(1.82,0.71)"; '
+        'uvSource="tex"; class uvTransform { up[]={0,4,0}; }; };\n')
+    assert "PROCEDURAL_STAGE_USES_TEX" in _codes(only_up)
+
+
 def test_new_codes_are_warnings_and_vanilla_super_shape_is_quiet():
     text = _super(GENERIC, stage3_aside="{4,0,0}", stage3_up="{0,4,0}",
                   extra='emmisive[]={0,0,0,1};\n')

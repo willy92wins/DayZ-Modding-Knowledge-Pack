@@ -128,6 +128,23 @@ def test_cli_prints_damage_system(tmp_path, capsys):
     assert len(_levels(out)) == 5
 
 
+def test_health_r3_04_only_packed_paths_are_accepted(capsys):
+    # Row 04 (round 3): only packed game paths may enter healthLevels[];
+    # a drive letter, a UNC path or any absolute path is an error in the
+    # API (ValueError) and in the CLI (exit 1).
+    assert _levels(hl.health_levels([r"dz\vehicles\data\panel.rvmat"]))
+    for bad in (r"C:\tmp\panel.rvmat", "C:/tmp/panel.rvmat",
+                r"\\server\share\panel.rvmat", "/tmp/panel.rvmat",
+                r"\panel.rvmat"):
+        with pytest.raises(ValueError):
+            hl.health_levels([bad])
+        with pytest.raises(ValueError):
+            hl.damage_system([bad], 250)
+    assert hl.main(["--material", r"C:\tmp\panel.rvmat",
+                    "--hitpoints", "250"]) == 1
+    assert capsys.readouterr().err.strip()
+
+
 def test_cli_writes_output_file(tmp_path):
     target = tmp_path / "config_snippet.txt"
     assert hl.main(["--material", A, "--hitpoints", "80",

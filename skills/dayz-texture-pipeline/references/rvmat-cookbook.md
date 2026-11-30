@@ -166,7 +166,7 @@ Vanilla evidence:
 
 ### Damage/destruct: macro family and specular (added 2026-11-30)
 
-Stage3 on a damage/destruct material is a macro overlay. Its tiling is per-asset: 4x (`aside[]={4,0,0}`,
+On a damage/destruct material with the `Super` layout of the Saiga and M4 donors cited below, Stage3 is a macro overlay (`P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:7` to `:8`, `:35`; `P:\DZ\weapons\firearms\m4\data\m4_body_damage.rvmat:7` to `:8`, `:35`). That rule does not extend to other layouts in the same paragraph's scope: glass keeps a procedural Stage3 (see §Glass/chrome materials below; `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass_damage.rvmat:37` to `:39`), and a `Multi` damage material keeps its family stages — `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_body_damage.rvmat:7` is `PixelShaderID="Multi"` and its Stage3 is a procedural colour with `texGen="3"` (`:112` to `:115`), not a macro overlay. Its tiling is per-asset: 4x (`aside[]={4,0,0}`,
 `up[]={0,4,0}`) in the two pairs cited below, 1x in others such as
 `P:\DZ\weapons\firearms\mosin9130\data\mosin_sawn_damage.rvmat:39` to `:40`, so do not treat 4x as a rule. In the
 two pairs cited below the Stage1 normal and Stage5 `_smdi` also stay as in the base material. Which macro folder is used is per-asset, not per

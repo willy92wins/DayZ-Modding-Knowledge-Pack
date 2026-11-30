@@ -159,6 +159,25 @@ def test_relink_p2_17_root_that_is_a_file_is_an_error(tmp_path, capsys):
     capsys.readouterr()
 
 
+def test_relink_r3_10_non_string_filepath_or_name_is_a_clean_error(
+        tmp_path, capsys):
+    # Row 10 (round 3): a non-string filepath/name is bounded input error
+    # (API ValueError, CLI exit 1), never a TypeError traceback.
+    with pytest.raises(ValueError):
+        tr.plan_relink(str(tmp_path),
+                       [{"filepath": 42, "name": "Panel Ñ.PNG"}])
+    with pytest.raises(ValueError):
+        tr.plan_relink(str(tmp_path),
+                       [{"filepath": "x/Panel.png", "name": 42}])
+    images = tmp_path / "images.json"
+    images.write_text(json.dumps([{"filepath": 42, "name": "Panel Ñ.PNG"}]),
+                      encoding="utf-8")
+    assert tr.main(["--model-folder", str(tmp_path),
+                    "--images", str(images)]) == 1
+    err = capsys.readouterr().err
+    assert err.strip() and "Traceback" not in err
+
+
 def test_missing_folder_raises(tmp_path):
     with pytest.raises((FileNotFoundError, ValueError)):
         tr.plan_relink(str(tmp_path / "nope"),

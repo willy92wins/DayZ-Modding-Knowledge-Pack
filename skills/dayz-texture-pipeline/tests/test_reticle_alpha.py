@@ -166,6 +166,40 @@ def test_reticle_f19_help_and_clear_error_without_dependencies(tmp_path):
     assert "numpy" in work.stderr.lower() or "pillow" in work.stderr.lower()
 
 
+def _save_16bit_trns(tmp_path):
+    # Safe on a second call: plain overwrite, no directory creation.
+    src = tmp_path / "wide16.png"
+    img = Image.new("I;16", (8, 8), 0)
+    img.putpixel((4, 4), 8192)
+    img.save(src, transparency=0)
+    return src
+
+
+def test_reticle_r3_02_16bit_trns_transparency_is_respected(tmp_path):
+    # Row 02 (round 3): tRNS=0 is resolved against the original 16-bit
+    # values before the 8-bit reduction: background 0 is transparent, the
+    # 8192 mark is opaque grey 32. Helper called twice must not fail.
+    src = _save_16bit_trns(tmp_path)
+    src = _save_16bit_trns(tmp_path)
+    with Image.open(src) as opened:
+        assert opened.info.get("transparency") == 0
+        out = _rgba(ra.derive_reticle(opened, size=8, fill_fraction=1))
+    assert [int(v) for v in out[4, 4]] == pytest.approx(
+        [32, 32, 32, 255], abs=2)
+    assert out[3, 4][3] == 0  # neighbouring background stays transparent
+
+
+def test_reticle_r3_02_16bit_trns_via_cli(tmp_path):
+    # Row 02 (round 3), CLI surface of the same behaviour.
+    src = _save_16bit_trns(tmp_path)
+    dst = tmp_path / "reticle.png"
+    assert ra.main(["--input", str(src), "--output", str(dst),
+                    "--size", "8", "--fill-fraction", "1"]) == 0
+    with Image.open(dst) as opened:
+        assert list(opened.convert("RGBA").getpixel((4, 4))) == (
+            pytest.approx([32, 32, 32, 255], abs=2))
+
+
 def test_cli_roundtrip(tmp_path):
     src = tmp_path / "reticle.png"
     dst = tmp_path / "reticle_rgba.png"

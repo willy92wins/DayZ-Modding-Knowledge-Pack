@@ -146,8 +146,8 @@ def plan_relink(root, images, *, extensions=None, max_depth: int = 3) -> dict:
     for image in images:
         if not isinstance(image, Mapping):
             raise ValueError(f"image entry must be a mapping, got {image!r}")
-        filepath = image.get("filepath") or ""
-        name = image.get("name") or ""
+        filepath = _string_field(image, "filepath")
+        name = _string_field(image, "name")
         key = filepath if filepath else name
 
         if filepath and Path(filepath).is_file():
@@ -178,6 +178,22 @@ def plan_relink(root, images, *, extensions=None, max_depth: int = 3) -> dict:
 
     return {"resolved": resolved, "unresolved": unresolved,
             "candidates": ambiguity}
+
+
+def _string_field(image: Mapping, field: str) -> str:
+    """Return a present string field, or ``""`` when absent/``None``.
+
+    A non-string value is refused as bounded input error rather than letting
+    ``Path(...)`` raise a ``TypeError`` further down (contract §5, row 10).
+    """
+    value = image.get(field)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValueError(
+            f"image field {field!r} must be a string, got "
+            f"{type(value).__name__!r}")
+    return value
 
 
 def _parse_extensions(value: str):

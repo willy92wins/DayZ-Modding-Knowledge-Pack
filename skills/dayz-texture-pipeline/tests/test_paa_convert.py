@@ -60,22 +60,26 @@ def test_zero_exit_without_output_raises(tmp_path):
     assert not dest.exists()
 
 
-def test_stale_destination_is_not_accepted_on_failure(tmp_path):
+def test_stale_destination_is_preserved_on_failure(tmp_path):
+    # Round 3: a failed conversion leaves the previous destination
+    # byte-for-byte intact; it is never accepted as a success.
     dest = tmp_path / "out.paa"
     dest.write_bytes(b"OLD-PAA")
     with pytest.raises(pc.PaaConvertError):
         pc.convert(str(_src(tmp_path)), str(dest),
                    tool=[sys.executable, str(_tool(tmp_path, FAIL))])
-    assert not dest.exists()  # never the stale file, never a partial file
+    assert dest.read_bytes() == b"OLD-PAA"
 
 
-def test_stale_destination_is_not_accepted_on_silent_noop(tmp_path):
+def test_stale_destination_is_preserved_on_silent_noop(tmp_path):
+    # Round 3: a no-op converter (exit 0, no new output) is an error,
+    # and the previous destination stays byte-for-byte intact.
     dest = tmp_path / "out.paa"
     dest.write_bytes(b"OLD-PAA")
     with pytest.raises(pc.PaaConvertError):
         pc.convert(str(_src(tmp_path)), str(dest),
                    tool=[sys.executable, str(_tool(tmp_path, NOOP))])
-    assert not dest.exists()
+    assert dest.read_bytes() == b"OLD-PAA"
 
 
 def test_partial_output_is_removed_on_failure(tmp_path):
@@ -192,7 +196,7 @@ def test_paa_mut_zero_byte_output_is_rejected(tmp_path):
 
 
 def test_paa_p2_17_same_source_and_destination_preserves_source(tmp_path):
-    # REVIEW #17: aliasing must be rejected before anything is deleted.
+    # REVIEW #17: aliasing must be rejected before anything is overwritten.
     same = tmp_path / "same.png"
     same.write_bytes(b"original source")
     with pytest.raises((pc.PaaConvertError, ValueError)):
@@ -210,6 +214,127 @@ def test_paa_p2_17_missing_tool_preserves_existing_destination(tmp_path):
         pc.convert(str(_src(tmp_path)), str(dest),
                    tool=str(tmp_path / "no_such_tool.exe"))
     assert dest.read_bytes() == b"OLD-PAA"
+
+
+# --- Round 3: REVIEW R1-1 / 08 (second review) -------------------------
+# Bytes are built here from the format the Pack reader decodes
+# (tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py: type is a little-endian
+# uint16; tools/dayz-3d-viewer/tests/_support.py:91-102 DXT1 fixture shape).
+# The viewer package is NOT imported.
+import struct  # noqa: E402
+
+
+def _dxt1_paa_bytes() -> bytes:
+    block = struct.pack("<HH", 0xF800, 0x0000) + b"\x00\x00\x00\x00"
+    return (
+        struct.pack("<H", 0xFF01)  # DXT1, little-endian: bytes 01 ff
+        + struct.pack("<H", 0)  # no GGAT tags
+        + struct.pack("<HH", 4, 4)
+        + bytes((len(block), 0, 0))
+        + block
+        + b"\x00" * 6
+    )
+
+
+def _payload_tool(tmp_path: Path, payload: bytes) -> Path:
+    # Safe to call twice in one test: no directory creation, plain overwrite.
+    (tmp_path / "fixture.paa").write_bytes(payload)
+    tool = tmp_path / "payload_tool.py"
+    tool.write_text(
+        "from pathlib import Path\nimport sys\n"
+        "Path(sys.argv[2]).write_bytes("
+        "Path(__file__).with_name('fixture.paa').read_bytes())\n",
+        encoding="utf-8",
+    )
+    return tool
+
+
+def test_paa_r3_r1_1_viewer_dxt1_fixture_is_accepted(tmp_path):
+    # R1-1 (round 3): a decodable DXT1 PAA must pass even though its first
+    # two bytes are 01 ff, not b'PA'/b'GG'. Helper called twice on purpose:
+    # the second call must not fail.
+    tool = _payload_tool(tmp_path, _dxt1_paa_bytes())
+    tool = _payload_tool(tmp_path, _dxt1_paa_bytes())
+    dest = tmp_path / "out.paa"
+    out = pc.convert(str(_src(tmp_path)), str(dest),
+                     tool=[sys.executable, str(tool)])
+    assert Path(out).read_bytes() == _dxt1_paa_bytes()
+
+
+def test_paa_r3_r1_1_truncated_dxt1_fixture_is_rejected_and_dest_kept(tmp_path):
+    # R1-1 (round 3): the same fixture truncated inside its mip payload,
+    # converter exit 0, is not a conversion; the old destination stays.
+    truncated = _dxt1_paa_bytes()[:15]  # header promises 8 payload bytes
+    tool = _payload_tool(tmp_path, truncated)
+    dest = tmp_path / "out.paa"
+    dest.write_bytes(b"OLD-PAA")
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(tool)])
+    assert dest.read_bytes() == b"OLD-PAA"
+
+
+def test_paa_r3_r1_1_partial_pa_output_exit0_is_rejected_and_dest_kept(tmp_path):
+    # R1-1 (round 3): 50 41 00 00 00 00 00 with exit 0 and a late stderr
+    # error was published as success by the two-byte-tag rule.
+    tool = _payload_tool(tmp_path, b"PA\x00\x00\x00\x00\x00")
+    dest = tmp_path / "out.paa"
+    dest.write_bytes(b"OLD-PAA")
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(tool)])
+    assert dest.read_bytes() == b"OLD-PAA"
+
+
+def test_paa_r3_dest_survives_failed_conversion_and_validation(tmp_path):
+    # Round 3 decision 2: the previous destination is only replaced by a
+    # validated new result; conversion failure and validation failure both
+    # leave it byte-for-byte intact with an error status.
+    dest = tmp_path / "out.paa"
+    dest.write_bytes(b"OLD-PAA")
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(_tool(tmp_path, FAIL))])
+    assert dest.read_bytes() == b"OLD-PAA"
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(_tool(tmp_path, UNKNOWN_TAG))])
+    assert dest.read_bytes() == b"OLD-PAA"
+
+
+def test_paa_r3_failed_replace_is_an_error_and_dest_kept(tmp_path, monkeypatch):
+    # Surviving mutation (round 3): returning dest as success when
+    # os.replace fails. The fake converter produces a valid DXT1 result so
+    # execution really reaches the replacement step.
+    tool = _payload_tool(tmp_path, _dxt1_paa_bytes())
+    dest = tmp_path / "out.paa"
+    dest.write_bytes(b"OLD-PAA")
+    attempted = []
+
+    def _boom(src, dst):
+        attempted.append((src, dst))
+        raise OSError("simulated replace failure")
+
+    monkeypatch.setattr(pc.os, "replace", _boom)
+    with pytest.raises(pc.PaaConvertError):
+        pc.convert(str(_src(tmp_path)), str(dest),
+                   tool=[sys.executable, str(tool)])
+    assert attempted, "converter output never reached os.replace"
+    assert dest.read_bytes() == b"OLD-PAA"
+
+
+def test_paa_r3_parent_that_is_a_file_is_a_clean_cli_error(tmp_path, capsys):
+    # Row 08 (round 3): a destination parent that is a regular file gives a
+    # clean diagnostic and exit 1, never a traceback.
+    blocker = tmp_path / "not-a-dir"
+    blocker.write_text("preserve", encoding="utf-8")
+    tool = _payload_tool(tmp_path, _dxt1_paa_bytes())
+    code = pc.main([str(_src(tmp_path)), str(blocker / "out.paa"),
+                    "--tool", str(tool)])
+    assert code == 1
+    err = capsys.readouterr().err
+    assert err.strip() and "Traceback" not in err
+    assert blocker.read_text(encoding="utf-8") == "preserve"
 
 
 def test_cli_exit_codes(tmp_path, capsys):

@@ -66,8 +66,9 @@ A vanilla parent declares its own selection, and the name differs by family: the
 (`P:\DZ\weapons\firearms\m4\config.cpp:84` to `:87`, `:220` to `:227`), while a torso base
 uses `hiddenSelections[]={"personality"}` and a concrete torso overrides only its texture and
 material (`P:\DZ\characters\tops\config.cpp:37` to `:44`, `:46` to `:55`). A subclass that
-inherits those arrays keeps the donor selection and its camo texture/rvmat, which the engine
-can apply over the model's own per-face materials.
+does not redeclare those arrays inherits the donor selection and its camo texture/rvmat as
+declared in config; that declaration alone does not prove the engine applies it over the
+model's own per-face materials.
 
 When the `.p3d` carries its own per-face materials (one material slot per surface, no single
 selection meant to be repainted), emit all three arrays empty on the subclass:
@@ -237,7 +238,9 @@ in the same order. The Niva example below is abbreviated: vanilla declares 17 se
 (nine light selections followed by eight `dmgZone_*` selections), while
 `hiddenSelectionsTextures[]` has 19 empty strings and `hiddenSelectionsMaterials[]` has 19
 entries (nine light rvmat entries followed by ten body rvmat entries, two more than the
-17 selections listed):
+17 selections listed), so same-order alignment with the selections cannot be read for the
+two surplus entries from this declaration alone; which selections, if any, those two entries
+serve is not settled by the config lines cited below:
 
 ```cpp
 // Abbreviated: counts in the prose above are the vanilla lengths; entries are grouped here.

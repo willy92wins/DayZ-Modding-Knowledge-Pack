@@ -104,6 +104,31 @@ def test_calm_mut_borders_use_reflect_not_wrap():
     assert out[0, 15, 0] == pytest.approx(153, abs=2)
 
 
+def test_calm_r3_11_nonfinite_threshold_and_limit_are_rejected():
+    # Row 11 (round 3): NaN/inf are outside `threshold >= 0` / `limit >= 0`
+    # (NaN comparisons are all false, so an explicit finiteness check is
+    # required); rejection happens before any texel is written.
+    img = _img(np.tile(np.array(FLAT, dtype=np.uint8), (4, 4, 1)))
+    for kwargs in ({"threshold": float("nan")}, {"threshold": float("inf")},
+                   {"limit": float("nan")}, {"limit": float("inf")}):
+        with pytest.raises(ValueError):
+            cn.calm_normals(img, **kwargs)
+
+
+def test_calm_r3_11_cli_nan_threshold_fails_before_writing(tmp_path):
+    # Row 11 (round 3), CLI: --threshold nan exits 1 and the pre-existing
+    # output file keeps its bytes.
+    src = tmp_path / "quiet.png"
+    _img(np.array([[(115, 127, 254), (140, 127, 254)],
+                   [(140, 127, 254), (115, 127, 254)]],
+                  dtype=np.uint8)).save(src)
+    dst = tmp_path / "result.png"
+    dst.write_bytes(b"sentinel")
+    assert cn.main(["--input", str(src), "--output", str(dst),
+                    "--threshold", "nan"]) == 1
+    assert dst.read_bytes() == b"sentinel"
+
+
 def test_calm_f19_help_and_clear_error_without_dependencies(tmp_path):
     # REVIEW #19: same dependency contract as test_pbr_to_dayz.
     import os

@@ -85,6 +85,10 @@ class Stage7
 
 
 DAMAGE_SPECULAR_FACTORS = {"damage": 0.7, "destruct": 0.35}
+DEFAULT_DAMAGE_OVERLAYS = {
+    "damage": r"dz\weapons\data\weapons_damage_generic_mc.paa",
+    "destruct": r"dz\weapons\data\weapons_destruct_generic_mc.paa",
+}
 
 
 def _scaled_specular(factor: float) -> str:
@@ -280,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate starter DayZ .rvmat templates.")
     parser.add_argument("kind", nargs="?", choices=["super", "damage", "emissive", "penetration", "multi", "glass", "glass_damage"], help="Template kind.")
     parser.add_argument("--prefix", help="Packed path prefix without suffix, e.g. myaddon\\data\\asset.")
-    parser.add_argument("--overlay", default=r"dz\weapons\data\weapons_damage_generic_mc.paa", help="Damage/destruct Stage3 overlay path.")
+    parser.add_argument("--overlay", default=None, help="Damage/destruct Stage3 overlay path. Defaults to the level's generic macro (weapons_damage_generic_mc for damage, weapons_destruct_generic_mc for destruct).")
     parser.add_argument("--surface", default=r"dz\data\data\penetration\wood.bisurf", help="Penetration .bisurf path.")
     parser.add_argument("--strength", default="25", help="Emissive alpha/strength value.")
     parser.add_argument("--level", default="damage", choices=["damage", "destruct"], help="Damage/destruct or glass_damage level.")
@@ -301,7 +305,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.kind == "super":
             content = render_super(args.prefix)
         elif args.kind == "damage":
-            content = render_damage(args.prefix, args.overlay.replace("/", "\\"), level=args.level)
+            overlay = args.overlay if args.overlay is not None else DEFAULT_DAMAGE_OVERLAYS[args.level]
+            content = render_damage(args.prefix, overlay.replace("/", "\\"), level=args.level)
         elif args.kind == "emissive":
             content = render_emissive(args.prefix, args.strength)
         elif args.kind == "multi":

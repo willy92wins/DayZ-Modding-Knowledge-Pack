@@ -403,3 +403,107 @@ def test_cli_writes_all_outputs(tmp_path):
         assert (out_dir / name).exists(), name
     assert pz.main(["--base-color", str(tmp_path / "nope.png"),
                     "--out", str(tmp_path / "x")]) == 1
+
+
+# --- Round 3: REVIEW 01 / 07 (second review) ----------------------------
+
+def _r3_save(img, path):
+    # Safe on a second call: parent creation tolerates existing dirs.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+    return path
+
+
+def test_pbr_r3_01_base_color_i16_is_scaled_to_its_range(tmp_path):
+    # Row 01 (round 3): I;16 base colour 16384/32768 is grey 64/128, not
+    # saturated white. Helper is exercised twice in this test.
+    def _make():
+        img = Image.new("I;16", (2, 1))
+        img.putpixel((0, 0), 16384)
+        img.putpixel((1, 0), 32768)
+        return img
+
+    color = _r3_save(_make(), tmp_path / "paper16.png")
+    color = _r3_save(_make(), tmp_path / "paper16.png")
+    out = _convert(tmp_path, base_color=str(color),
+                   out_dir=str(tmp_path / "out"))
+    px = Image.open(out["color"]).convert("RGB")
+    assert px.getpixel((0, 0)) == pytest.approx((64, 64, 64), abs=TOL)
+    assert px.getpixel((1, 0)) == pytest.approx((128, 128, 128), abs=TOL)
+
+
+def test_pbr_r3_01_admitted_modes_are_accepted(tmp_path):
+    # Row 01 (round 3): L, LA, RGB, RGBA, P and I;16 are the admitted modes.
+    cases = []
+    cases.append(_r3_save(Image.new("L", (2, 1), 100), tmp_path / "m_l.png"))
+    cases.append(_r3_save(Image.new("LA", (2, 1), (100, 255)),
+                          tmp_path / "m_la.png"))
+    cases.append(_r3_save(Image.new("RGB", (2, 1), (10, 20, 30)),
+                          tmp_path / "m_rgb.png"))
+    cases.append(_r3_save(Image.new("RGBA", (2, 1), (10, 20, 30, 255)),
+                          tmp_path / "m_rgba.png"))
+    pal = Image.new("P", (2, 1), 1)
+    pal.putpalette([0, 0, 0, 10, 20, 30] + [0, 0, 0] * 254)
+    cases.append(_r3_save(pal, tmp_path / "m_p.png"))
+    wide = Image.new("I;16", (2, 1), 32768)
+    cases.append(_r3_save(wide, tmp_path / "m_i16.png"))
+    for index, path in enumerate(cases):
+        out = _convert(tmp_path, base_color=str(path),
+                       out_dir=str(tmp_path / f"o{index}"), stem=f"s{index}")
+        assert Path(out["color"]).exists(), path
+    # The I;16 case must also carry its scaled value, not a saturation.
+    px = Image.open(tmp_path / "o5" / "s5_co.png").convert("RGB")
+    assert px.getpixel((0, 0)) == pytest.approx((128, 128, 128), abs=TOL)
+
+
+def test_pbr_r3_01_float_mode_is_rejected_before_any_output(tmp_path):
+    # Row 01 (round 3): TIFF float (mode F) is outside the contract and is
+    # rejected with a clear message before anything is written, whether it
+    # arrives as a derived map or as the base colour.
+    rgb = _r3_save(Image.new("RGB", (3, 2), (5, 10, 20)), tmp_path / "c.png")
+    floating = Image.new("F", (3, 2), 0.5)
+    floating.putpixel((0, 0), 0.25)
+    float_path = _r3_save(floating, tmp_path / "float.tiff")
+    out_dir = tmp_path / "float-out"
+    with pytest.raises(ValueError) as exc:
+        _convert(tmp_path, base_color=str(rgb), out_dir=str(out_dir),
+                 ao=str(float_path), roughness=str(float_path))
+    assert "F" in str(exc.value) and (
+        "mode" in str(exc.value).lower()
+        or "unsupported" in str(exc.value).lower())
+    assert not out_dir.exists() or not any(out_dir.iterdir())
+    out2 = tmp_path / "float-base-out"
+    with pytest.raises(ValueError):
+        _convert(tmp_path, base_color=str(float_path), out_dir=str(out2))
+    assert not out2.exists() or not any(out2.iterdir())
+
+
+def test_pbr_r3_07_no_normal_needs_no_convention_api(tmp_path):
+    # Row 07 (round 3): --normal-convention is only mandatory with a
+    # normal. Without a normal the API succeeds and emits the flat NOHQ.
+    color = _r3_save(Image.new("RGB", (4, 4), (20, 100, 200)),
+                     tmp_path / "c.png")
+    out = pz.convert(base_color=str(color), out_dir=str(tmp_path / "out"),
+                     stem="gun", surface="METAL")
+    assert set(out) == {"color", "nohq", "smdi", "as", "rvmat",
+                        "rvmat_damage", "rvmat_destruct"}
+    assert Image.open(out["nohq"]).convert("RGB").getpixel((0, 0)) == (
+        128, 128, 255)
+    for path in out.values():
+        assert Path(path).exists()
+
+
+def test_pbr_r3_07_no_normal_needs_no_convention_cli(tmp_path):
+    # Row 07 (round 3): the documented minimum (base colour + out only)
+    # exits 0 via the CLI and writes all seven outputs.
+    color = _r3_save(Image.new("RGB", (4, 4), (20, 100, 200)),
+                     tmp_path / "c.png")
+    out_dir = tmp_path / "cli-out"
+    assert pz.main(["--base-color", str(color), "--out", str(out_dir)]) == 0
+    stem = Path(color).stem
+    for name in (f"{stem}_co.png", f"{stem}_nohq.png", f"{stem}_smdi.png",
+                 f"{stem}_as.png", f"{stem}.rvmat", f"{stem}_damage.rvmat",
+                 f"{stem}_destruct.rvmat"):
+        assert (out_dir / name).exists(), name
+    assert Image.open(out_dir / f"{stem}_nohq.png").convert(
+        "RGB").getpixel((0, 0)) == (128, 128, 255)

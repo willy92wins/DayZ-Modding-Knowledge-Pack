@@ -14,7 +14,10 @@ Usage::
 
 Without ``--output`` the block is printed to stdout. The input paths are the
 base (undamaged) materials; feeding an already ``_damage``/``_destruct``
-suffixed path is idempotent.
+suffixed path is idempotent. Only packed game paths are accepted (forward
+slashes are normalised to backslashes); a drive letter, a UNC prefix or any
+rooted/absolute filesystem path raises ``ValueError`` because a config block
+may only name resources inside a packed addon.
 
 Adapted from DayZ Model Tools 1.37.2 (MIT); values are [DESIGN] starting
 points, not measured vanilla data.
@@ -24,10 +27,13 @@ from __future__ import annotations
 
 import argparse
 import math
+import re
 import sys
 from pathlib import Path
 
 DAMAGE_LEVELS = (1.0, 0.7, 0.5, 0.3, 0.0)
+
+_DRIVE_LETTER = re.compile(r"^[A-Za-z]:")
 
 
 def _normalize_packed(path: str) -> str:
@@ -35,9 +41,23 @@ def _normalize_packed(path: str) -> str:
     return str(path).strip().strip('"').replace("/", "\\")
 
 
+def _require_packed(text: str, original: str) -> None:
+    """Reject filesystem absolute paths; only packed game paths are valid.
+
+    ``healthLevels[]`` is a config block naming resources inside a packed
+    addon, so a drive letter, a UNC prefix or any rooted path is an error.
+    """
+    if text.startswith("\\") or _DRIVE_LETTER.match(text):
+        raise ValueError(
+            "material must be a packed game path, not an absolute path: %r"
+            % original
+        )
+
+
 def _base_stem(path: str) -> str:
     """Strip a trailing ``.rvmat`` and ``_damage``/``_destruct`` suffix."""
     text = _normalize_packed(path)
+    _require_packed(text, path)
     if text.lower().endswith(".rvmat"):
         text = text[: -len(".rvmat")]
     lowered = text.lower()
@@ -140,7 +160,9 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         required=True,
         metavar="PATH",
-        help="Base .rvmat path (repeatable, at least one).",
+        help="Base .rvmat packed game path, e.g. myaddon\\data\\body.rvmat "
+        "(repeatable, at least one; absolute/rooted filesystem paths are "
+        "rejected).",
     )
     parser.add_argument(
         "--hitpoints",

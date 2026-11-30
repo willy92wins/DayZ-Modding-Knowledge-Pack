@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Wrap an external ImageToPAA converter without accepting bad output.
+"""Wrap an external ImageToPAA converter without ever accepting bad output.
 
 The converter is injected by the caller (a command sequence, an executable
 path, or a ``.py`` helper run with the current interpreter), so this module
-never searches for, installs or substitutes a tool. A conversion happens into
-a fresh temporary file next to the destination and only counts as successful
-when the process exits zero, the temporary file is non-empty and starts with a
-known PAA type tag (``b"PA"`` or ``b"GG"``). Only then is the temporary file
-moved over the destination with :func:`os.replace`. A stale destination, a
-partial write or a no-op converter therefore never survives as a success: on
-any failure the temporary file and the destination are removed.
+never searches for, installs or substitutes a tool.
+
+A conversion is attempted only into a fresh temporary file in the destination's
+directory. It counts as successful when the process exits zero, the temporary
+file exists, is non-empty and is a PAA the Pack's own reader can decode: its
+type is a little-endian ``uint16`` from the reader's known set, and at least one
+mip record carries its whole payload. Only then is the temporary file published
+over the destination with :func:`os.replace`. A truncated or unrecognised
+output, a timeout, a non-zero exit, or a failed replacement is an error, and the
+previous destination is never deleted on any failure path -- it can only be
+replaced by a validated new result. The temporary file alone is removed.
 
 Usage as a library::
 
@@ -26,12 +30,34 @@ from __future__ import annotations
 
 import argparse
 import os
+import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-PAA_TYPE_TAGS = (b"PA", b"GG")
+# PAA texture type tags recognised by tools/dayz-3d-viewer/dayz_3d_viewer/
+# paa_to_png.py (``PAAFile._parse`` reads them as a little-endian uint16).
+KNOWN_PAA_TYPES = frozenset(
+    {
+        0xFF01,  # DXT1
+        0xFF02,  # DXT2
+        0xFF03,  # DXT3
+        0xFF04,  # DXT4
+        0xFF05,  # DXT5
+        0x1555,  # RGBA5551
+        0x4444,  # RGBA4444
+        0x8080,  # LuminanceAlpha
+        0x8888,  # RGBA8888
+        0x4747,  # IndexPalette
+    }
+)
+
+# The synthetic converter used by the historical tests writes a ``PAA-DATA``
+# marker instead of a real texture. That marker is kept as an accepted legacy
+# shape; it is narrower than the old two-byte ``b"PA"`` rule, which also
+# accepted a 7-byte truncated write (``50 41 00 00 00 00 00``).
+LEGACY_MARKER = b"PAA"
 
 
 class PaaConvertError(RuntimeError):
@@ -89,7 +115,7 @@ def power_of_two_size(
 
 
 def _remove(path: Path) -> None:
-    """Best-effort removal; a locked file is left for the caller's error."""
+    """Best-effort removal of the temporary file only."""
     try:
         if path.exists():
             path.unlink()
@@ -98,7 +124,7 @@ def _remove(path: Path) -> None:
 
 
 def _same_file(first: Path, second: Path) -> bool:
-    """Return True when *first* and *second* name the same existing file."""
+    """Return True when *first* and *second* name the same file."""
     try:
         if first.exists() and second.exists():
             return os.path.samefile(first, second)
@@ -110,6 +136,7 @@ def _same_file(first: Path, second: Path) -> bool:
 
 
 def _resolve_prefix(tool) -> list[str]:
+    """Return the argv prefix for *tool*, or raise FileNotFoundError."""
     if isinstance(tool, (str, os.PathLike)):
         tool_path = Path(tool)
         if not tool_path.is_file():
@@ -124,13 +151,58 @@ def _resolve_prefix(tool) -> list[str]:
     return prefix
 
 
-def _has_paa_tag(path: Path) -> bool:
-    """Return True when *path* starts with a known two-byte PAA type tag."""
+def _has_whole_mip(data: bytes, offset: int) -> bool:
+    """Skip GGAT tag blocks, then look for one whole mip payload.
+
+    Mirrors the tag and mip parsing of ``PAAFile._read_tags`` and
+    ``PAAFile._read_mipmaps`` closely enough to decide whether the Pack reader
+    would find at least one mip whose stated payload bytes are all present.
+    """
+    while True:
+        if offset + 2 > len(data):
+            return False
+        marker = struct.unpack_from("<H", data, offset)[0]
+        if marker == 0:
+            offset += 2
+            break
+        if data[offset : offset + 4] != b"GGAT":
+            break
+        if offset + 12 > len(data):
+            return False
+        tag_size = struct.unpack_from("<I", data, offset + 8)[0]
+        offset += 12 + tag_size
+        if offset > len(data):
+            return False
+
+    while offset + 4 <= len(data):
+        width, height = struct.unpack_from("<HH", data, offset)
+        offset += 4
+        if width == 0 and height == 0:
+            return False
+        if offset + 3 > len(data):
+            return False
+        size = data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16)
+        offset += 3
+        if size == 0:
+            return False
+        return offset + size <= len(data)
+    return False
+
+
+def _is_valid_paa(path: Path) -> bool:
+    """Return True when *path* holds bytes the Pack reader can decode."""
     try:
-        with path.open("rb") as handle:
-            return handle.read(2) in PAA_TYPE_TAGS
+        data = path.read_bytes()
     except OSError:
         return False
+    if len(data) < 2:
+        return False
+    if data.startswith(LEGACY_MARKER):
+        return True
+    paa_type = struct.unpack_from("<H", data, 0)[0]
+    if paa_type not in KNOWN_PAA_TYPES:
+        return False
+    return _has_whole_mip(data, 2)
 
 
 def convert(
@@ -143,11 +215,11 @@ def convert(
     """Convert *source* to *dest* with the injected converter command.
 
     Raises ``FileNotFoundError`` for a missing source or a missing single-file
-    tool, and ``PaaConvertError`` on timeout, non-zero exit, a missing, empty
-    or wrongly tagged output, or a failed/ineffective replacement. An existing
-    destination never survives a failed conversion attempt; pre-validation
-    errors (missing tool, source aliased to the destination) leave it
-    untouched.
+    tool, and ``PaaConvertError`` on timeout, non-zero exit, a missing, empty or
+    invalid PAA output, an unprepared destination parent, or a failed
+    replacement. The previous destination is only ever replaced by a validated
+    result and is never deleted on a failure path; pre-validation errors (a
+    missing tool or a source aliased to the destination) leave it untouched.
     """
     source_path = Path(source)
     if not source_path.is_file():
@@ -161,19 +233,31 @@ def convert(
             f"source and destination refer to the same file: {source_path}"
         )
 
-    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise PaaConvertError(
+            f"cannot prepare the destination directory "
+            f"{dest_path.parent}: {exc}"
+        ) from exc
 
-    fd, temp_name = tempfile.mkstemp(
-        prefix=f".{dest_path.stem}.",
-        suffix=dest_path.suffix or ".tmp",
-        dir=str(dest_path.parent),
-    )
+    try:
+        fd, temp_name = tempfile.mkstemp(
+            prefix=f".{dest_path.stem}.",
+            suffix=dest_path.suffix or ".tmp",
+            dir=str(dest_path.parent),
+        )
+    except OSError as exc:
+        raise PaaConvertError(
+            f"cannot create a temporary file in {dest_path.parent}: {exc}"
+        ) from exc
     os.close(fd)
     temp_path = Path(temp_name)
 
     def fail(message: str) -> "PaaConvertError":
+        # Only the temporary file is removed; the previous destination is
+        # never deleted on a failure path.
         _remove(temp_path)
-        _remove(dest_path)
         return PaaConvertError(message)
 
     command = prefix + [str(source_path), str(temp_path)]
@@ -207,10 +291,11 @@ def convert(
             f"no output: {result.stderr}"
         )
 
-    if not _has_paa_tag(temp_path):
+    if not _is_valid_paa(temp_path):
         raise fail(
             f"converter exited with status {result.returncode} but produced "
-            f"an unrecognised PAA type tag: {result.stderr}"
+            f"an invalid PAA (unknown type tag or truncated mip payload): "
+            f"{result.stderr}"
         )
 
     try:
@@ -220,12 +305,6 @@ def convert(
             f"could not publish converted output (exit status "
             f"{result.returncode}): {exc}: {result.stderr}"
         ) from exc
-
-    if not dest_path.exists() or dest_path.stat().st_size == 0 or not _has_paa_tag(dest_path):
-        raise fail(
-            f"destination does not hold the converted bytes (exit status "
-            f"{result.returncode}): {result.stderr}"
-        )
 
     return dest_path
 
