@@ -6830,10 +6830,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "promotion-18d6362@2026-11-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "promotion of main 60f3f0c (#237) on 2026-11-30, authorised by the owner on 2026-11-30 (\"S\u00ed, promueve\"). promote --check from the root of receipt dd16d4cea487498329e44585 (.worktrees/promotion-2b35147-20261118, moved to 60f3f0c on branch promotions/receipt-60f3f0c) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=77, 139 operations (76 obsidian_snapshots and 1 skill operation: dayz-ai-patterns to agents_user_skills and claude_user_skills through one physical target). promote --apply PASS, transaction 95a31ba6939b9ee81a749c72, completed_at 2026-11-30T12:26:37.073507+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 139/139 operation target paths at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots.",
+          "license": "MIT",
+          "source_hash": "f94e0758b728cf9c880827ccd91808ba246bc6d5064a55c4cf6108de68bdd2e8",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "promotion-60f3f0c@2026-11-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2fab75b1956b5a889ba1b3e76c30ec65dadbdc566ab0bfe57e6cb9acff6926fd",
+      "output_hash": "f94e0758b728cf9c880827ccd91808ba246bc6d5064a55c4cf6108de68bdd2e8",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -43455,6 +43465,28 @@
       "license": "MIT",
       "output_hash": "0b78b948a5d6faf887819da555a30c64bfd9759c218e9ec487e288c0d21cda0f",
       "output_path": "promotions/receipts/dd16d4cea487498329e44585.json",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/promotions/receipts/95a31ba6939b9ee81a749c72.json",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "promotion of main 60f3f0c (#237) on 2026-11-30, authorised by the owner on 2026-11-30 (\"S\u00ed, promueve\"). promote --check from the root of receipt dd16d4cea487498329e44585 (.worktrees/promotion-2b35147-20261118, moved to 60f3f0c on branch promotions/receipt-60f3f0c) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=77, 139 operations (76 obsidian_snapshots and 1 skill operation: dayz-ai-patterns to agents_user_skills and claude_user_skills through one physical target). promote --apply PASS, transaction 95a31ba6939b9ee81a749c72, completed_at 2026-11-30T12:26:37.073507+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 139/139 operation target paths at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots.",
+          "license": "MIT",
+          "source_hash": "6bde2c5c25bc686d2b0934cebd4bea1e982a4873ce7cca78023c21871a195346",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/95a31ba6939b9ee81a749c72.json",
+          "source_revision": "promotion-60f3f0c@2026-11-30",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6bde2c5c25bc686d2b0934cebd4bea1e982a4873ce7cca78023c21871a195346",
+      "output_path": "promotions/receipts/95a31ba6939b9ee81a749c72.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "offline_tested"
     },
