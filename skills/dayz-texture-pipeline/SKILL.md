@@ -544,9 +544,9 @@ Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
 
 - `scripts/pbr_siblings.py` (claim: CLAIM-TEX-SCRIPT-PBR-SIBLINGS) — from the base colour file, find the sibling PBR maps by name (ORM/ARM, MR, roughness, gloss,
   metallic, AO) with channel and inversion.
-- `scripts/paa_convert.py` (claim: CLAIM-TEX-SCRIPT-PAA-CONVERT) — ImageToPAA wrapper: converts to a fresh temporary file, checks the exit code and the PAA type tag,
-  and only then replaces the destination; fails loudly when the tool is missing. Power-of-two helpers that never
-  round each axis on its own.
+- `scripts/paa_convert.py` (claim: CLAIM-TEX-SCRIPT-PAA-CONVERT) — ImageToPAA wrapper: converts to a fresh temporary file, checks the exit code and that the result
+  is a readable PAA, and only then replaces the destination; on any failure the previous destination is left as
+  it was. Fails loudly when the tool is missing. Power-of-two helpers that never round each axis on its own.
 - `scripts/pbr_to_dayz.py` (claim: CLAIM-TEX-SCRIPT-PBR-TO-DAYZ) — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage` and
   `_destruct` `.rvmat`. The normal map convention must be stated (`--normal-convention dx|gl`); glass is refused
   (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
@@ -557,5 +557,7 @@ Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
 - `scripts/calm_normals.py` (claim: CLAIM-TEX-SCRIPT-CALM-NORMALS) — smooth a normal map for small first-person pieces without wrapping the atlas edges.
 - `scripts/reticle_alpha.py` (claim: CLAIM-TEX-SCRIPT-RETICLE-ALPHA) — derive a reticle alpha from a flat image.
 - `scripts/surface_preset.py` (claim: CLAIM-TEX-SCRIPT-SURFACE-PRESET) — guess a surface class from names and return a `[DESIGN]` starting preset.
-- `scripts/rvmat_lint.py` gains `EMMISIVE_SPELLING`, `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`;
-  `scripts/rvmat_template.py` gains `glass`, `glass_damage` and `--level` for `damage`.
+- `scripts/rvmat_lint.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-LINT-ADDITIONS) — gains the codes `EMMISIVE_SPELLING`,
+  `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`.
+- `scripts/rvmat_template.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-TEMPLATE-ADDITIONS) — gains the kinds `glass` and
+  `glass_damage`, and `--level damage|destruct` for `damage` (the default overlay follows the level).

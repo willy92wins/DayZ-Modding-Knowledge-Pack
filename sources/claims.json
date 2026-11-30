@@ -5447,6 +5447,32 @@
       "source_id": "pack-r21-authored",
       "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/skill.md",
+      "claim_id": "CLAIM-TEX-SCRIPT-RVMAT-LINT-ADDITIONS",
+      "evidence_locator": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py; skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py (pytest green on the receiver's machine)",
+      "license": "MIT",
+      "line_end": 561,
+      "line_start": 560,
+      "observed_at": "2026-11-30",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/skill.md",
+      "claim_id": "CLAIM-TEX-SCRIPT-RVMAT-TEMPLATE-ADDITIONS",
+      "evidence_locator": "skills/dayz-texture-pipeline/scripts/rvmat_template.py; skills/dayz-texture-pipeline/tests/test_rvmat_template_additions.py (pytest green on the receiver's machine)",
+      "license": "MIT",
+      "line_end": 563,
+      "line_start": 562,
+      "observed_at": "2026-11-30",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1
