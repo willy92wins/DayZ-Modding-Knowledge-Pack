@@ -33,8 +33,9 @@
 
 ## 1. Weapon LOD chain, mandatory LODs and proxy placement
 
-The add-on validates a weapon export by name and by re-reading the written P3D. Treat the chain as a
-contract, and note that "Geometry" here means the collision body (`Component01`), not the visual LOD.
+The add-on validates a weapon export by name and by re-reading the written P3D. The chain below is the
+add-on validator's own list (`WEAPON_REQUIRED_LOD_TYPES`), not an independently verified game contract,
+and "Geometry" here means the collision body (`Component01`), not the visual LOD.
 
 - On export, if `asset_type=='WEAPON'` (or a weapon marker is present) it: **removes `LANDCONTACT`**, re-adds
   any required LOD that is missing (`is_required_weapon_lod`), **strips the mass from `VIEW_GEOMETRY` and
@@ -46,37 +47,39 @@ contract, and note that "Geometry" here means the collision body (`Component01`)
   carry `Component01` (the check also accepts lowercase `component01`); **Memory** must contain — as a
   **warning, not an error** — `usti hlavne, konec hlavne, bolt_axis, trigger_axis, eye, boundingbox_min,
   boundingbox_max, invview, magazine`, and it warns if Memory carries proxy selections; **View** and **Fire**
-  must each contain at least one `component\d+` selection (`✗` if absent). `[UPSTREAM-CODE]`
+  must, when present, each contain at least one `component\d+` selection (`✗` if a present LOD has none;
+  a missing View/Fire LOD is only warned about earlier in the same function). `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/validation.py:72`, `:73`, `:74`, `:75`, `:76`, `:77`, `:78`, `:79`, `:81`, `:82`, `:83`, `:84`, `:85`, `:87`, `:88`
 - **The four special weapon LODs share one transform**, so `Geometry`, `Memory`, `View Geometry` and
   `Fire Geometry` stay aligned with each other. The autofit uses the bounds of the real weapon body **without
   proxy points**, and proxy selections are **ignored entirely** — including helper triangles/bodies that used
   to deform the bounds. `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:298-301`, `:305-306`
-- **Proxies do not belong in the Memory LOD.** The memory dict is filtered with
-  `memory={k:v for … if not k.lower().startswith('proxy:') …}`. The comment: «proxy patri do LODu s plochou;
-  v Memory je binarize odmita (vanilla je tam ma jen z editoru)» — proxies go in the LOD with surface area
-  (the visual/resolution LOD); in Memory, binarize rejects them (vanilla only has them there from the editor).
-  `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:769`, `:770`, `:771`
+- **Proxies do not belong in the Memory LOD.** The memory dict drops keys starting with `proxy:` and any
+  key containing a `DROP_PROXY` name (`buttstock`/`handguard`). The code comment states, in translation:
+  proxies go in the LOD with surface area (the visual/resolution LOD); in Memory, binarize rejects them
+  (vanilla only has them there from the editor). `[UPSTREAM-CODE]`
+  `dayz_model_tools/modules/weapon_fit.py:769`, `:770`, `:771`
 
 **Box-LOD resolutions the add-on writes** `[UPSTREAM-CODE]` (`dayz_model_tools/modules/weapon_fit.py`):
 
 | LOD | Resolution | Extras | Citation |
 |---|---|---|---|
-| `GEOMETRY` | `1.0e13` | `autocenter=0`, mass distributed `mass/8` per vertex | `:766`, `:587-597` |
+| `GEOMETRY` | `1.0e13` | properties copied from the template's first Geometry LOD (fallback `autocenter=0` only if the template has none), mass distributed `mass/8` per vertex | `:765-766`, `:587-597` |
 | `VIEW_GEOMETRY` | `6.0e15` | — | `:767` |
 | `FIRE_GEOMETRY` | `7.0e15` | `metalplate.rvmat` | `:768` |
 | `MEMORY` | `1.0e15` | `autocenter=0` | `:608` |
 
-**Generated visual-LOD ratios** (`LOD_RATIOS`; the written resolution is the value − 1) `[UPSTREAM-CODE]`
-(`dayz_model_tools/modules/weapon_fit.py:20`):
+**Generated visual-LOD ratios** (`LOD_RATIOS`; the loop value is an input label and the written
+resolution is that value − 1, via `_set_lod(obj,'RESOLUTION',resolution-1.0,...)`) `[UPSTREAM-CODE]`
+(`dayz_model_tools/modules/weapon_fit.py:20`, `:754-763`):
 
-| Resolution written | Ratio | Notes |
-|---|---|---|
-| 1.0 | 1.0 | LOD0 |
-| 2.0 | 0.5 | |
-| 3.0 | 0.25 | |
-| 4.0 | 0.12 | |
-| 5.0 | 0.06 | |
+| Loop value | Resolution written | Ratio | Notes |
+|---|---|---|---|
+| 1.0 | 0.0 | 1.0 | first LOD; only this one receives the template LOD0 properties, or `lodnoshadow=1` if the template has none |
+| 2.0 | 1.0 | 0.5 | |
+| 3.0 | 2.0 | 0.25 | |
+| 4.0 | 3.0 | 0.12 | |
+| 5.0 | 4.0 | 0.06 | |
 
 ## 2. Memory points: catalogue and derivation
 
@@ -91,9 +94,12 @@ The add-on's weapon memory-point list (the operator reports which ones already e
 This overlaps the nine names the validator requires (§1) and adds `nabojnicestart`/`nabojniceend`
 (shell-eject side, see W-MEM1 in `p3d-selection-contract.md`). The Czech memory-point names stay as-is.
 
-- **`eye` height follows the front sight.** `sight = max(y)` over vertices with `x < min+0.09`; if the
-  template stores `front_sight_top`, shift `eye` in Y by `(sight − template.front_sight_top)`. In the template,
-  `front_sight_top` is the maximum Y of vertices near the muzzle (`x < usti.x+0.09`). `[UPSTREAM-CODE]`
+- **`eye` height follows the front sight.** In the Blender-frame mesh `Q`, `sight` is `front[:,2].max()`
+  over vertices with `Q[:,0] < Q[:,0].min()+0.09`; if the template stores `front_sight_top`, that
+  difference is added to component `[1]` (the P3D up component) of the stored `eye` point. In the
+  template, `front_sight_top` is the maximum P3D Y (component `[1]`) of points near the muzzle
+  (`x < usti.x+0.09`). The two frames are not interchangeable: the mesh value is index 2 in Blender
+  order, the stored point value is index 1 in P3D order. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:777`, `:778`, `:779`;
   `dayz_model_tools/modules/weapon_templates.py:156`, `:157`, `:158`, `:159`
 - **`barrel_length` is the euclidean distance `usti hlavne`↔`konec hlavne`**, stored in the template; the
@@ -112,7 +118,7 @@ This overlaps the nine names the validator requires (§1) and adds `nabojnicesta
   | `konec hlavne` | 1 | chamber / end of barrel |
   | `nabojnicestart` / `nabojniceend` | 1 + 1 | shell ejection |
   | `bolt_axis` | 2 | bolt axis |
-  | `magazine` | 8 | magazine outline |
+  | `magazine` | varies by template | magazine outline (point count is template data, not a fixed 8) |
 
 ## 3. Model axes, orientation and template alignment
 
@@ -122,26 +128,32 @@ only states as a symptom today.
 
 - **Axis convention.** The P3D is `(x, y up, z)`; Blender is `(x, z, y)`. Conversion helpers
   `_bl(p)=Vector((p[0],p[2],p[1]))` and `_p3d(V)` (stacks `(V[:,0],V[:,2],V[:,1])`). The **canonical weapon
-  orientation is length along X, muzzle toward −X**, sight/grip pointing down. Code comment: «Delka podel X,
-  usti na -X jako u vanilla» (length along X, muzzle on −X like vanilla). `[UPSTREAM-CODE]`
+  orientation is length along X, muzzle toward −X**, magazine and grip pointing down; what counts as
+  the top is decided by shape match to the template. Code comment, in translation: length along X,
+  muzzle on −X like vanilla, magazine and grip down. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:23`, `:26`, `:182-184`
 - **Template alignment by 24 cube rotations.** Enumerates the cube's own 24 rotations (`_rotations`), tries
   each with a translation that equalises the bounding-box centres, and scores with `_chamfer` (mean
-  bidirectional nearest-neighbour distance to the neighbour). For curved blades (kukri) it refines with
-  **10 translation steps + bidirectional ICP for 30 iterations**. `[UPSTREAM-CODE]`
+  bidirectional nearest-neighbour distance). For curved blades (kukri) it then refines, only when a
+  surface sample exists (`surf is not None`), with **up to 10 translation steps and up to 30
+  bidirectional ICP iterations**, each loop breaking early on convergence. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/melee_fit.py:24-40`, `:43-89`
 - **Muzzle seat and the pistol special case.** Take the extreme-end vertices (`x < x.min()+0.012`; if fewer
   than 4, fall back to 0.03) and compute the "bore": normally the median Y/Z of the end; but if the front
-  section is very tall and narrow (`ptp(z) > 2.2·width`), place the bore at `top − 0.55·width` in Z (the
-  barrel is inside the slide, not at the centre of both). Then translate so that bore lands on the template's
+  section is very tall and narrow (`ptp(tip[:,2]) > 2.2·max(width, 0.004)` — the width in the
+  comparison has a 4 mm floor), place the bore at `top − width·0.55` in Z, using the unfloored
+  `width` (the barrel is inside the slide, not at the centre of both). Then translate so that bore lands on the template's
   `usti hlavne`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:268-278`
-- **Pistol grip shift.** Shift X over the range −0.10…+0.10 m (step 4 mm, refine 0.5 mm) so the part of the
+- **Pistol grip shift.** Only when the template category starts with `pistol` and the template has a
+  `surface`: shift X over the range −0.10…+0.10 m (step 4 mm, refine 0.5 mm) so the part of the
   model below the bore (`z < bore−0.03`) matches the vanilla pistol grip; record `grip_shift_mm`. Then
-  reclassify pieces. `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:244-254`, `:714`, `:715`, `:716`, `:717`, `:718`
-- **Second fit by the magazine seat.** If it is not a pistol and a magazine was detected, take the top of the
-  model's magazine (`M[:,2] > max−0.02`) and shift X so its mean falls on the template's
-  `magazine_seat.top_centre`; then reclassify. Comment: «ruka drzi rukojet a sachtu, delka hlavne se muze
-  lisit» (the hand holds the grip and the well; barrel length can differ). `[UPSTREAM-CODE]`
+  reclassify pieces. (`_grip_shift` itself returns 0.0 when either side has fewer than 20 such points.)
+  `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:244-254`, `:714`, `:715`, `:716`, `:717`, `:718`
+- **Second fit by the magazine seat.** Otherwise (`elif`), when a magazine seat exists and a magazine
+  was detected, take the top of the model's magazine (`M[:,2] > max−0.02`) and shift X so its mean
+  falls on the template's `magazine_seat.top_centre`; then reclassify. A pistol template without a
+  `surface` can therefore still take this branch. Comment, in translation: the hand holds the grip
+  and the well; barrel length can differ. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:712`, `:713`, `:714`, `:715`, `:716`, `:717`, `:718`, `:719`, `:720`, `:721`, `:722`
 - **Orientation by flat faces, not mass distribution.** Axes come from the **flat faces** (side and spine of
   the receiver); muzzle and "up" are decided by **shape match to the vanilla template**; round models
@@ -159,13 +171,16 @@ only states as a symptom today.
   40 rotations give the same result (**≤3 mm**, round bat ≤6 mm) where before half rotated differently.
   `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:156`, `:179`
 - **Melee template choice.** For each melee template that has a `cloud`, orient the model and compute
-  `err = shape_error_mm/max(template_len_mm,1) + |log(length_m/template_len_m)|`; pick the minimum. Comment:
-  «kratky nuz nesmi vyjit jako boxer» (a short knife must not come out as a knuckle-duster). `[UPSTREAM-CODE]`
-  `dayz_model_tools/modules/melee_fit.py:182-191` (the comment line is `[UPSTREAM-CLAIM]`)
-- **Firearm template choice.** `DAYZ_OT_weapon_suggest` first looks for the vanilla class whose normalized
-  name appears in the object/folder names text (≥3 chars, no `testbed`); if none, `_shape_pick`: orient every
-  template, trim the cloud on the muzzle side (`x>usti−0.03 & x<usti+2.0`), compute mean distance and penalise
-  parts outside the buttstock when the vanilla has no buttstock proxy. Melee uses `MF.suggest`. `[UPSTREAM-CODE]`
+  `err = shape_error_mm/max(template_length_m*1000,1) + abs(log(length_m/template_length_m))`; pick
+  the minimum. Comment, in translation: a short knife must not come out as a knuckle-duster.
+  `[UPSTREAM-CODE]` `dayz_model_tools/modules/melee_fit.py:182-191` (the comment line is `[UPSTREAM-CLAIM]`)
+- **Firearm template choice.** `DAYZ_OT_weapon_suggest` first collects vanilla classes of at least 3
+  characters whose normalized name appears in the object/folder/material names text (excluding
+  `testbed` and matching the firearm/melee kind) and picks the longest such name; if none,
+  `_shape_pick`: orient every non-melee template with a cloud and a muzzle point, trim the cloud on
+  the muzzle side (`x>usti−0.03 & x<usti+2.0`), sum the two mean nearest-neighbour distances and add
+  `0.1` times the outside fraction only when the vanilla has no buttstock proxy. Melee uses
+  `MF.suggest`. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_ui.py:95-117`, `:77-92`
 
 ## 4. Moving selections and part classification
@@ -183,13 +198,15 @@ Only those that exist as a region in the template are detected. `[UPSTREAM-CODE]
 `dayz_model_tools/modules/weapon_fit.py:382-391`
 
 - **Moving-piece acceptance.** A piece is accepted if it falls **entirely** inside the region box with
-  **16 mm** slack, has **≥8 faces**, and its max size is **< 35 %** of the total length. For `bolt`
+  **16 mm** slack, has **≥8 vertices** (the per-component vertex count, not a face count), and its max size is **< 35 %** of the total length. For `bolt`
   additionally `hi[p].x ≥ max_region.x − 0.06`: the bolt sits in the receiver, not along the gas tube (which
   is also upper rings/handguard). This is the concrete geometric version of W-SEL1. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:375-391`
-- **Magazine detection.** First by words (`MAG_WORDS`), then by position: the `magazine_seat` box (slack
-  **60/30/60 mm**), discarding anything **behind** the seat or above its top edge; require **≥60 %** of the
-  volume inside, a proportion ratio **≤1.7/2.0**, and its centre below the bore. Pistol case is stricter:
+- **Magazine detection.** First by words (`MAG_WORDS`, pieces of at least 4 vertices), then by position:
+  the `magazine_seat` box expanded by **60/30/60 mm on the low side and 60/30/0 mm on the high side**,
+  discarding anything **behind** the seat (`centre.x > seat.max.x + 0.008`) or above its top edge
+  (`hi.z > seat_top + 0.015`); require **strictly more than 60 %** of the volume inside, size at most
+  `raw·1.7 + 0.03` by `raw·2.0 + 0.02`, and its centre below the bore. Pistol case is stricter:
   fraction-inside **≥0.85**, width ≤ vanilla magazine, centred in Y within **±6 mm**, volume **≥20 %** of
   vanilla (so grip/straps are not mistaken for a magazine). `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:392-424`
@@ -231,10 +248,11 @@ Only those that exist as a region in the template are detected. `[UPSTREAM-CODE]
   `DROP_PROXY=('buttstock','handguard')`: the new weapon already carries the buttstock/handguard in the model,
   so it does not need those proxies. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:18-19`, `:748-751`, `:961-962`
-- **Accessory check names and the low-confidence orientation warning.** The check's accessory names are
-  `muzzle` (suppressor), `optic`, `buttstock`, `handguard`, `light`. If `LAST_FRAME_SCORE < 0.3` it warns
-  «Natočení: méně jisté (kulatý tvar)» ("orientation: less certain, round shape"). MELEE is only rotated by
-  template. `[UPSTREAM-CODE]` `dayz_model_tools/modules/model_check.py:127`, `:133`, `:134`, `:138`, `:139`, `:143`, `:144`
+- **Accessory check names and the low-confidence orientation warning.** The check's accessory keys are
+  `muzzle` (suppressor), `optic`, `buttstock`, `handguard`, `light`. If `LAST_FRAME_SCORE < 0.3` it
+  warns, in translation: "orientation: less certain (round shape)". For `MELEE` the check only
+  reports that the weapon is rotated by its template and separates nothing. `[UPSTREAM-CODE]`
+  `dayz_model_tools/modules/model_check.py:127`, `:133`, `:134`, `:138`, `:139`, `:143`, `:144`
 
 ## 5. Config classes, `hiddenSelections`, mass and per-part defaults
 
@@ -247,9 +265,10 @@ These are the config deltas the add-on writes around a new weapon or accessory. 
   Sections[]=…; }; class <name>_mag: Default{Sections[]={"camo","magazine"};}; }`. Accessory models are declared
   `class <att>: Default { Sections[]={"camo","zbytek","light_body"}; }`. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_fit.py:886`, `:887` … `:924`
-- **Sections and bones.** Sections always include `camo` and `zbytek`; bones are only those present in
-  `template['sections']` plus a forced `magazine`. The complete list consulted is the 12 `MOVING` names + `bullet`.
-  `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:888-890`
+- **Sections and bones.** Sections always include `camo` and `zbytek`; bones are the consulted names
+  that appear in `template['sections']`, plus a forced `magazine`. The complete list consulted is the
+  12 `MOVING` names plus `magazine` and `bullet` (14 names). `[UPSTREAM-CODE]`
+  `dayz_model_tools/modules/weapon_fit.py:888-890`
 - **`requiredAddons` and `requiredVersion`.** Firearm `CfgPatches` writes `requiredVersion=0.1` and
   `requiredAddons[]={"DZ_Data","DZ_Weapons_Firearms","DZ_Weapons_Magazines","DZ_Pistols","DZ_Weapons_Muzzles",
   "DZ_Weapons_Optics","DZ_Weapons_Supports","DZ_Weapons_Lights"}`. Melee is `{"DZ_Data","DZ_Weapons_Melee"}`.
@@ -260,9 +279,9 @@ These are the config deltas the add-on writes around a new weapon or accessory. 
   `dayz_model_tools/modules/weapon_fit.py:979-988`
 - **`hiddenSelections`: one texture vs many.** With **one** texture it writes
   `hiddenSelections[]={"camo"}; hiddenSelectionsTextures[]={"<tex>"}; hiddenSelectionsMaterials[]={"<rvmat>"};`.
-  With **several** textures (each face with its own material) it empties all three arrays. Comment:
-  «zdedene vanilla camo (napr. M4A1 m4_body_co + m4_body.rvmat) by je prepsalo - ve hre pak telo zbrane uplne
-  zmizi» (the inherited vanilla camo would overwrite them and the weapon body disappears completely in game).
+  With **several** textures (each face with its own material) it empties all three arrays. Comment, in
+  translation: the inherited vanilla camo (e.g. M4A1 `m4_body_co` + `m4_body.rvmat`) would overwrite
+  them and the weapon body then disappears completely in game.
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:952-956`, `:741-745`
 - **The invisible-weapon trap, restated from the changelog.** On weapons and knives with **several textures**
   the config empties the inherited `hiddenSelections`. The vanilla camo (e.g. M4A1 with `m4_body_co` and
@@ -278,7 +297,8 @@ These are the config deltas the add-on writes around a new weapon or accessory. 
   <empty hidden arrays>; [hasRailFunctionality=1 if handguard and a light exists]; [OpticsInfo if an optic]; }`.
   The light keeps the vanilla `hiddenSelections` (its model has no camo); the rest empty theirs so textures
   are not lost. `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:930-949`
-- **Mass defaults.** `mass=round(sum(geometry.mass),3)`; creating the GEOMETRY uses `template.mass or 4.0`; the
+- **Mass defaults.** A template's `mass` is built as `round(sum(geometry.mass),3)` (or `None` when the
+  Geometry LOD has no mass); creating the weapon GEOMETRY box uses `template.mass or 4.0`; the
   weapon's own magazine carries `mass=0.43`; each accessory uses
   `ATT_MASS={muzzle:0.35, optic:0.45, buttstock:0.4, handguard:0.3, light:0.15}`. `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_templates.py:160`; `dayz_model_tools/modules/weapon_fit.py:766`, `:800`, `:827`
@@ -289,15 +309,16 @@ The add-on treats a separate optic as either a true 3D sight or a **2D ocular ov
 This section recovers the mechanism and the exact values. It is new territory for this skill; the closest
 existing notes are the 1.30 pistol/optic material in `dayz-1-30-weapons.md`.
 
-- **Two kinds of vanilla optic** `[UPSTREAM-CODE]` (header cites vanilla sources):
+- **Two kinds of optic, as described in the add-on's module header** `[UPSTREAM-CLAIM]` (the header
+  states this was checked against the vanilla optics config, the `ItemOptics` script and the author's
+  local MLOD conversions; this pack has not repeated that check):
   - `modelOptics="-"` → **3D**: camera at `eyeScope` looking through the model; collimators carry a surface in
     the hidden selection `reddot` and an `opticSightTexture`; ACOG/PSO/PU use transparent lenses with a
     reticle.
   - `useModelOptics=1` → **2D**: on aiming, a small model is drawn full-screen: a frame with the reticle at
-    `z=−0.045` and glass out to the edges (`±3.07 × ±2.30`, `z=−0.028`). Upstream lists the 2D optics as
-    **Mark4, Hunting, LongRange, Groza, Kazuar, Starlight**.
-  Vanilla references named: `P:\DZ\weapons\attachments\optics\config.cpp`,
-  `P:\scripts\4_World\Entities\Core\Inherited\ItemOptics.c`, MLOD conversions in `P:\DMT_Ref`.
+    `z=−0.045` and glass out to the edges (about `±3.07 × ±2.30`, `z=−0.028` in the header's rounded
+    figures; the generator's own constants are in the `opticview` item below). Upstream lists the 2D
+    optics as **Mark4, Hunting, LongRange, Groza, Kazuar, Starlight**.
   `dayz_model_tools/modules/optic_sight.py:3-12`, `:135-141`
 - **The 2D ocular is an overlay, not a 3D model** `[UPSTREAM-CLAIM]`. Aiming through a separate optic of an
   unloaded weapon spawns a **2D ocular**: a small model drawn over the screen while aiming, like the vanilla
@@ -310,15 +331,18 @@ existing notes are the 1.30 pistol/optic material in `dayz-1-30-weapons.md`.
   among (ACOG, PSO, PU, Starlight, Mark 4, Hunting, dot, chevron, holo, ring) and magnification **1× to 12×**.
   `dayz_model_tools/CHANGELOG.md:6`, `:8-9`
 - **Exact FOV.** `fov(zoom) = 0.5236 if zoom<=1 else 0.3926/zoom`. When writing config it emits `"@FOV@"`,
-  later replaced by `0.5236` or `"0.3926/<zoom>"`. Vanilla confirms: ACOG `"0.3926/4"`, ACOG6 `"0.3926/6.0"`,
-  PU `"0.3926/3.5"`, PSO `"0.3926/4*5/4"`, Mark4 init `"0.3926/10"`. `[UPSTREAM-CODE]`
+  later replaced by `0.5236` or `"0.3926/<zoom>"`. In the add-on's own extracted
+  `optics_vanilla.json` (an upstream extraction, not an independent check by this pack), example
+  `opticsZoomInit` values include ACOG `"0.3926/4"`, ACOG6 `"0.3926/6.0"`, PU `"0.3926/3.5"`, PSO
+  `"0.3926/4*5/4"` and Mark4 `"0.3926/10"`. `[UPSTREAM-CODE]` for the formula;
+  `[UPSTREAM-CLAIM]` for the extracted examples.
   `dayz_model_tools/modules/optic_sight.py:58-64`, `:279-292`;
   `dayz_model_tools/resources/optics_vanilla.json:383-385`, `:1316-1318`
-- **`OpticsInfo` must be materialised without inheritance.** «Rodic je v modu jen deklarovany (class
-  ACOGOptic;), takze 'class OpticsInfo: OpticsInfo' binarize odmita» (the parent is only declared in the mod,
-  so binarize rejects `class OpticsInfo: OpticsInfo`). It therefore declares the parent class with no
-  inheritance and writes every value inherited from `optics_vanilla.json`. `[UPSTREAM-CODE]`
-  `dayz_model_tools/modules/optic_sight.py:264-296`; `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:11`
+- **`OpticsInfo` must be materialised without inheritance.** The code comment states, in translation:
+  the parent is only declared in the mod, so binarize rejects `class OpticsInfo: OpticsInfo`. It
+  therefore declares the parent class with no inheritance and writes every value inherited from
+  `optics_vanilla.json`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:264-296`;
+  `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:11`
 - **2D `OpticsInfo` parameters.** It copies the vanilla `values`, sets
   `memoryPointCamera`/`cameraDir` to `('eyescope2d','cameradir2d')`, `useModelOptics=1`,
   `modelOptics="\<model_path>"`, `opticsDisablePeripherialVision=0.67 if zoom>1 else 0.0`, sets
@@ -326,40 +350,33 @@ existing notes are the 1.30 pistol/optic material in `dayz-1-30-weapons.md`.
   opticSightMaterial, preloadOpticType`. If `discreteDistance` is missing: zoom>1 → `100…600` in steps of 100;
   zoom≤1 → `25…200` with `[25,50,100,200]`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:270-288`
 - **2D camera points in front of the front glass.** For a separate optic it generates `eyescope2d` (at
-  `x.min()−0.012`) and `cameradir2d` (at `x.min()−0.4`) in the proxy frame. Comment: «ve hre se pod 2D
-  okularem dal kresli model optiky a neprusvitne sklo stazeneho modelu by jinak zakrylo vyhled (overeno ve
-  hre)» — under the 2D ocular the optic model is still drawn, and the opaque glass of the collapsed model
-  would otherwise block the view (verified in game, upstream). It also generates `eyescope`, `cameradir`,
+  `x.min()−0.012`) and `cameradir2d` (at `x.min()−0.4`) in the proxy frame. Comment, in translation:
+  under the 2D ocular the optic model is still drawn, and the opaque glass of the imported model
+  would otherwise block the view (stated as verified in game, upstream). It also generates `eyescope`, `cameradir`,
   `eyeironsights`, `cameradirironsights`, `usti hlavne` (muzzle only) and `beamstart`/`beamend` (light only).
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:856-871`;
   `dayz_model_tools/modules/optic_sight.py:265-268`
-- **Post-processing by eyepiece type.** `_mask_for`: **dot** → `[0.5,0.5,0.4,0.05]`, `[1,0.15,0,0]`, blur
-  `0.2`; **model** → `[0.5,0.5,0.48,0.1]`, `[0.075,0.15,0,0]`, `0.3`; **eyepiece (magnification)** →
-  `[0.5,0.5,0.375,0.05]`, `[0.5,0.15,0,0]`, `0.6`. These match vanilla (ACOG 0.375/0.05, Hunting 0.47/0.1,
-  Kashtan 0.4/0.08, Starlight 0.5/0.06). `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:256-261`;
-  `dayz_model_tools/resources/optics_vanilla.json:397-409`, `:730-742`
-- **`OpticsInfo` for the 2D version keeps damage textures.** For 2D optics `OpticsModelInfo.healthLevels` is
-  `[[1.0,["lensglass_ca.paa"]],[0.7,[]],[0.5,["lensglass_damage_ca.paa"]],[0.3,[]],[0.0,
-  ["lensglass_destruct_ca.paa"]]]` and it adds `opticSightTexture` + `opticSightMaterial=tritium_medium.rvmat`
-  (Mark4/Hunting/Kazuar/Starlight). `OpticsInfoWeaponOverride` gives the iron-sight view (`eyeIronsights`,
-  `0.5236`, `25…200`). `[UPSTREAM-CODE]`
-  `dayz_model_tools/resources/optics_vanilla.json:747-785`, `:946-985`, `:413-436`
-- **Discrete-zoom optics.** LongRange: zoom 2.08…7.5 with
-  `discretefov=["0.3926/2.08","0.3926/3.89","0.3926/5.69","0.3926/7.5"]`; Hunting 4/8/12; Mark4 3.5/6.5/10;
-  PSO6 fixed 6; Groza 4× with `discreteDistance=[100,200,400]` and init index 1. `[UPSTREAM-CODE]`
-  `dayz_model_tools/resources/optics_vanilla.json:650-659`, `:709-717`, `:904-912`, `:1491-1501`
-- **`zoom`/`plan` policy.** `plan()` returns `{'kind':'2d'|'iron', 'reticle', 'zoom', 'image'}`. AUTO uses the
-  reticle/zoom of the template's vanilla optic; mechanical sights (carry handle, BUIS) stay 3D — «tam se miri
-  dirkou v modelu a okular by je zakryl» (there you aim through a hole in the model and an ocular would cover
-  it). `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:117-131`
+- **Post-processing by eyepiece type.** `_mask_for` returns fixed triples by kind: **dot** →
+  `[0.5,0.5,0.4,0.05]`, `[1,0.15,0,0]`, blur `0.2`; **model** → `[0.5,0.5,0.48,0.1]`,
+  `[0.075,0.15,0,0]`, `0.3`; **eyepiece (any other kind)** → `[0.5,0.5,0.375,0.05]`,
+  `[0.5,0.15,0,0]`, `0.6`. Only the eyepiece mask coincides with the ACOG entry in the extracted
+  JSON; other extracted entries differ (e.g. Hunting and Starlight carry different mask values in
+  that file), so the code's fixed triples must not be read as per-optic vanilla values.
+  `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:256-261`
+- **`zoom`/`plan` policy.** `plan()` returns `{'kind':'2d'|'iron', 'reticle', 'zoom', 'image'}` (the
+  `iron` result carries only `kind`). AUTO uses the reticle/zoom of the template's vanilla optic; a
+  class with no mapped reticle and no custom image stays `iron` — the comment gives mechanical sights
+  (carry handle, BUIS) as the reason, in translation: there you aim through a hole in the model and
+  an ocular would cover it. `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:117-131`
 - **`vanilla_zoom` evaluation.** `_eval_fov` parses chained multiplications/divisions; `vanilla_zoom` is `1.0`
   if `fov≥0.5`, otherwise `round(0.3926/fov,1)`; `is_vanilla_2d` is `modelOptics` other than `''`/`'-'`.
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:94-114`
-- **`optics_vanilla.json` schema.** `{clase: {'OpticsInfo': node, 'OpticsInfoWeaponOverride': node|null,
-  'OpticsModelInfo': node|null, 'model': str, 'hiddenSelections': [str], 'battery': bool}}`. Built by parsing
-  `P:\DZ\weapons\attachments\optics\config.cpp` and resolving inheritance with `vehicle_templates.resolve`, so
-  it does not depend on `P:\DZ` on another machine. `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:74-91`;
-  `dayz_model_tools/resources/optics_vanilla.json:1-42` (schema only — Bohemia-derived, not reproduced in full)
+- **`optics_vanilla.json` schema.** `{class: {'OpticsInfo': node, 'OpticsInfoWeaponOverride': node|null,
+  'OpticsModelInfo': node|null, 'model': str, 'hiddenSelections': [str], 'battery': bool}}`. Built by
+  parsing the vanilla optics `config.cpp` (on the author's machine) and resolving inheritance with
+  `vehicle_templates.resolve`; the packaged JSON is then loaded at runtime, so no vanilla tree is
+  needed on another machine. `[UPSTREAM-CODE]` `dayz_model_tools/modules/optic_sight.py:74-91`
+  (schema only — Bohemia-derived, not reproduced in full)
 
 **Reticle catalogue (`RETICLES`; key, type, square half, zoom, material)** `[UPSTREAM-CODE]`
 (`dayz_model_tools/modules/optic_sight.py:24-53`):
@@ -398,12 +415,10 @@ vanilla models `opticview_mark4.p3d`, `opticview_longrange.p3d`, `opticview_pso1
 This skill is firearm-centric today. The add-on treats melee as a second entity family with its own config
 surface; these are the deltas that matter if a melee branch is ever added here.
 
-- **Melee convention.** «Vanilla konvence: ruka drzi model v pocatku, delka miri po +Y (P3D), ostri nebo hlava
-  ma u kazde predlohy svou stranu. Drzeni a udery urcuje trida (DayZPlayerCfgBase: AddItemInHandsProfileIK
-  plati i pro odvozene tridy), proto nova zbran dedi tridu predlohy.» — the hand holds the model at the origin,
-  length runs along **+Y** (P3D), and blade/head side is per template. Grip and strikes are defined by the class
-  (`AddItemInHandsProfileIK` applies to derived classes too), so a new weapon **inherits the template class**.
-  `[UPSTREAM-CODE]` `dayz_model_tools/modules/melee_fit.py:1-5`
+- **Melee convention.** The module docstring states, in translation: the hand holds the model at the
+  origin, length runs along **+Y** (P3D), and blade/head side is per template. Grip and strikes are
+  defined by the class (`AddItemInHandsProfileIK` applies to derived classes too), so a new weapon
+  **inherits the template class**. `[UPSTREAM-CODE]` `dayz_model_tools/modules/melee_fit.py:1-5`
 - **Melee config uses `CfgVehicles`, not `CfgWeapons`.** `class CfgPatches { class <name> { units[]={"<name>"};
   weapons[]={}; requiredVersion=0.1; requiredAddons[]={"DZ_Data","DZ_Weapons_Melee"}; }; }` and
   `class CfgVehicles { class <base>; class <name>: <base> { scope=2; displayName; descriptionShort; model;
@@ -420,22 +435,27 @@ surface; these are the deltas that matter if a melee branch is ever added here.
 These are reference tables the add-on ships to set QA defaults; the category map is source code and the
 hitpoints table is a packaged resource, shown here with a handful of example rows (see `## Not verified`).
 
-- **`weapon_hitpoints.json` — `health` (armour) per class.** Dictionary `class → hp`. Example bands: firearms
-  100–300, accessories low, knives ~130–150, grenades 20–50. `[UPSTREAM-CODE]`
-  `dayz_model_tools/resources/weapon_hitpoints.json:1-310`. The default the code passes is `100`
-  (`dayz_model_tools/modules/weapon_fit.py:960`, `dayz_model_tools/modules/melee_fit.py:140`); the
-  `rvmat_builder` module is not in this directory, so **how the JSON is consumed is not verified**.
+- **`weapon_hitpoints.json` — hitpoints per class.** Dictionary `class → hp` (schema only; the file is
+  a packaged resource whose provenance is not established here, so only a few single examples are
+  shown). It is consumed by `rvmat_builder.vanilla_hitpoints(chain, default)`, which loads the JSON
+  once, returns the value of the first class in `chain` present in the file, and otherwise returns
+  `default`. Both config emitters pass the template chain with default `100`, and
+  `rvmat_builder.damage_system` writes that value as `hitpoints` (emitting nothing when no valid
+  rvmat slot exists). `[UPSTREAM-CODE]` `dayz_model_tools/modules/rvmat_builder.py:393-419`;
+  `dayz_model_tools/modules/weapon_fit.py:959-960`; `dayz_model_tools/modules/melee_fit.py:139-140`
 
   | Class | hp |
   |---|---|
-  | `AK101`, `AKM`, `SKS` | 300 |
-  | `M4A1`, `Glock19` | 200, 150 |
-  | `AK_Suppressor`, `M4_Suppressor` | 4 |
-  | `PSO1Optic`, `HoloOptic`, `UniversalLight` | 50, 30, 70 |
-  | `CombatKnife`, `HuntingKnife` | 150, 130 |
+  | `AK101` | 300 |
+  | `AK_Suppressor` | 4 |
+  | `PSO1Optic` | 50 |
+  | `UniversalLight` | 70 |
+  | `CombatKnife` | 150 |
 
-- **Weapon categories from the vanilla parent chain (`CATEGORIES`).** The first base that appears in the
-  parent chain wins; otherwise `other`. `[UPSTREAM-CODE]`
+- **Weapon categories from the vanilla parent chain (`CATEGORIES`).** `category(chain)` iterates the
+  `CATEGORIES` tuple in its own order and returns the kind of the first base that appears anywhere
+  in the chain — priority is the tuple order, not the position in the chain; otherwise `other`.
+  `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/weapon_templates.py:12-16`, `:117-120`
 
   | Base class | Category |
@@ -452,61 +472,59 @@ hitpoints table is a packaged resource, shown here with a handful of example row
   | `Rifle_Base` | `rifle` |
 
   The skill already warns that `BoltActionRifle_Base` and `Pistol_Base` extend `Weapon_Base` directly; this
-  map (category → base, by chain) is the other direction and should be cotejado against vanilla.
+  map (category → base, by chain) is the other direction and should be checked against vanilla.
 
 ## 9. Template library, config parser and surface sampling
 
 The add-on builds its whole alignment/validation logic on a parsed config tree and a per-weapon template JSON.
 Both are portable to a headless Python tool (see `## Porting candidates`).
 
-- **`parse_config` — a `config.cpp`/`CfgVehicles` tokenizer.** Tokenises braces, single/double quotes,
-  `class NAME : PARENT {…|;}` and assignments `key[] = …;`, respecting nesting and commas. `_value` converts
+- **`parse_config` — a `config.cpp`/`CfgVehicles` tokenizer.** Tokenises braces and double-quoted
+  strings, `class NAME : PARENT {…|;}` and assignments `key[] = …;`, respecting nesting and commas. `_value` converts
   `{…}` to lists, `"…"` to str, numbers (int if no `.`/`e`). `_strip` removes `//`, `/*…*/` and `#` directives.
   `load_configs` walks every `config.cpp` under a folder and treats the header name case-insensitively
   (`CfgWeapons`≡`cfgWeapons`). `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_templates.py:23-97`
 - **`resolve` — config inheritance with depth limit 30.** Returns `(values_merged, [name, parent, …])`; merges
   by `_canon` (case-insensitive over `model, scope` + `FIELDS`); cuts at `depth>30`. The resulting chain feeds
   `chain`/`category`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_templates.py:100-114`
-- **`surface_samples` — area-weighted sampling, proxies excluded.** Picks **700** triangles weighted by area
-  (RNG seed **7**), samples barycentrically, and **excludes** faces of `proxy:` selections and orphan triangles
-  (<4 connected vertices). Comment: «AK101 ma dva pres 2 m; podle plochy by braly skoro vsechny vzorky» (the
-  AK101 has two [triangles] over 2 m that would take almost all samples by area). `[UPSTREAM-CODE]`
-  `dayz_model_tools/modules/weapon_templates.py:194-228`, `:274-277`
+- **`surface_samples` — area-weighted sampling, proxies excluded.** Picks **700 points** sampled
+  barycentrically from triangles chosen with probability proportional to area (RNG seed **7**), and
+  **excludes** faces of `proxy:` selections and faces whose connected component has at most 3
+  vertices. Comment, in translation: the AK101 has two triangles over 2 m that would take almost
+  all samples by area. `[UPSTREAM-CODE]`
+  `dayz_model_tools/modules/weapon_templates.py:194-228`
 - **`model_layout` — reads LODs/memory/sections/proxies/bbox/regions.** Walks the MLOD; classifies LOD by
   `lod_type`; in MEMORY reads selections to points; in RESOLUTION collects sections and proxies (stripping the
   `.NNN` suffix); in the first RESOLUTION computes `regions` (min/max/faces per selection) and `proxy_tris`
-  (first triangle of the proxy selection). `front_sight_top` and `barrel_length` as in §2; `mass` from GEOMETRY.
+  (first triangle of the proxy selection). `front_sight_top` and `barrel_length` as in §2; `mass` is
+  `round(sum(geometry.mass),3)` when a Geometry LOD with mass exists, otherwise `None`.
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_templates.py:128-164`
-- **`weapon_templates.json` — per-weapon schema.** **117 keys**; each is `{class, chain[3], category, model,
-  config_file, config{weight, itemSize, magazines, chamberableFrom, chamberSize, modes, attachments,
-  weaponStateAnim, simpleHiddenSelections, hiddenSelections, hiddenSelectionsTextures, PPDOFProperties,
-  recoilModifier, swayModifier, repairableWithKits, repairCosts, initSpeedMultiplier, DisplayName,
-  descriptionShort, barrelArmor}, lods[10], memory{…}, sections[8], proxies[10], bbox_lod0, front_sight_top,
-  regions{8}, proxy_tris{11}, mass, barrel_length, cloud[~420], magazine_seat{proxy, top_centre, min, max},
-  surface[700], proxy_items{kind, class, slots}}`. `[UPSTREAM-CODE]`
-  `dayz_model_tools/resources/weapon_templates.json`
+- **`weapon_templates.json` — per-weapon schema.** **117 keys**; each entry carries the field names
+  `class, chain, category, model, config_file, config{weight, itemSize, magazines, chamberableFrom,
+  chamberSize, modes, attachments, weaponStateAnim, simpleHiddenSelections, hiddenSelections,
+  hiddenSelectionsTextures, PPDOFProperties, recoilModifier, swayModifier, repairableWithKits,
+  repairCosts, initSpeedMultiplier, DisplayName, descriptionShort, barrelArmor}, lods, memory,
+  sections, proxies, bbox_lod0, front_sight_top, regions, proxy_tris, mass, barrel_length, cloud,
+  magazine_seat{proxy, top_centre, min, max}, surface, proxy_items{kind, class, slots}`. List lengths
+  and point counts vary per weapon and are not part of the schema. `[UPSTREAM-CODE]`
+  `dayz_model_tools/resources/weapon_templates.json`; field selection in
+  `dayz_model_tools/modules/weapon_templates.py:17-19`, `:253-255`
 
-  Example values (five rows; the JSON is Bohemia-derived, see `## Not verified`):
+  Example values (five single examples; the JSON is Bohemia-derived, see `## Not verified`):
 
   | Weapon | Field | Value |
   |---|---|---|
   | AK101 | `PPDOFProperties` | `[1,0.5,50,160,4,10]` |
-  | (generic) | `swayModifier` | `[2.2,2.2,0.85]` |
-  | AK101 / AKM | `barrelArmor` | 1.806 / 4.444 |
-  | AK101 / AK74 | `initSpeedMultiplier` | 0.9 / 0.7 |
-  | AKM/AK101 | `barrel_length` | 0.4079 m |
+  | AK101 | `swayModifier` | `[2.2,2.2,0.85]` |
+  | AK101 | `barrelArmor` | 1.806 |
+  | AK74 | `initSpeedMultiplier` | 0.7 |
+  | AKM | `barrel_length` | 0.4079 m |
 
-- **What the packaged resources are, and what is not a resource.** Upstream names a single JSON,
+- **What the packaged resource is.** Upstream's changelog names a single JSON,
   `resources/weapon_templates.json`: weapon templates (87 as of 1.23.0) with config parents, LODs, memory
   points, selections, proxies, barrel length, magazines, ammo, modes, state animations; since 1.28.0 it also
-  holds surface samples to decide muzzle/up by shape match. Everything else named as a "resource" is a script
-  or folder: `modules/weapon_templates.py`, `modules/weapon_fit.py`, `modules/melee_fit.py`,
-  `modules/vehicle_fit.py`, `modules/vehicle_templates.py`, `modules/building_fit.py`,
-  `modules/model_import.py`, `modules/fbx_compat.py`; the folder `<mod>_scripts` with the
-  `ModItemRegisterCallbacks` script; and the economy XMLs `<mod>_server\types.xml` + `cfgeconomycore.xml`.
-  The names/fields are `[UPSTREAM-CLAIM]`; that the JSON stores exactly those fields **1:1 is `[INFERRED]`**
-  (the text says the library keeps them, not that the JSON schema matches). `[UPSTREAM-CLAIM]`
-  `dayz_model_tools/CHANGELOG.md:189`, `:164`, `:163`, `:61`, `:55`
+  holds surface samples to decide muzzle/up by shape match. `[UPSTREAM-CLAIM]`
+  `dayz_model_tools/CHANGELOG.md:189`, `:163-164`
 
 ## 10. End-to-end flow (as a checklist)
 
@@ -521,7 +539,9 @@ The four documented steps of a firearm import, useful as an ordering checklist. 
 
 ## Templates
 
-`[DESIGN]` Firearm `config.cpp` (the f-string result, `{name}`, `{base}`, etc. substituted). Citation:
+`[DESIGN]` Firearm `config.cpp` (the f-string result, `{name}`, `{base}`, etc. substituted; the
+`CfgMagazines` block is emitted only when a magazine class exists, and a `CfgVehicles` block for
+extracted accessories follows it when there are attachments). Citation:
 `dayz_model_tools/modules/weapon_fit.py:979-1002`.
 
 ```cpp
@@ -529,7 +549,7 @@ class CfgPatches
 {
 	class <name>
 	{
-		units[] = {<accesorios>};
+		units[] = {<attachments>};
 		weapons[] = {"<name>"};
 		requiredVersion = 0.1;
 		requiredAddons[] = {"DZ_Data","DZ_Weapons_Firearms","DZ_Weapons_Magazines","DZ_Pistols","DZ_Weapons_Muzzles","DZ_Weapons_Optics","DZ_Weapons_Supports","DZ_Weapons_Lights"};
@@ -642,11 +662,14 @@ class CfgVehicles
 };
 ```
 
-`[DESIGN]` Generated 2D `OpticsInfo` (values substituted; `@FOV@` → `0.5236` or `"0.3926/<zoom>"`). Citation:
-`dayz_model_tools/modules/optic_sight.py:270-296`, with Mark4 example values from
-`dayz_model_tools/resources/optics_vanilla.json:890-942`. The
-`OpticsInfoWeaponOverride` variant re-emits the vanilla iron-sight values
-(`dayz_model_tools/modules/optic_sight.py:293-296`).
+`[DESIGN]` Generated 2D `OpticsInfo` (values substituted; `@FOV@` → `0.5236` or `"0.3926/<zoom>"`).
+Citation: `dayz_model_tools/modules/optic_sight.py:264-296`. The example below follows a Mark4
+donor: because that donor already carries `discreteDistance`, the emitter keeps its distances
+(100–1100, `distanceZoomMax = 1100`) instead of generating the 100–600 fallback (generated only,
+for `zoom > 1`, when `discreteDistance` is absent; for `zoom ≤ 1` the generated fallback is
+25–200). The `discretefov`/`discreteInitIndex` entries are removed by the emitter, so they do not
+appear. The `OpticsInfoWeaponOverride` variant, when the donor has one, re-emits its stored values
+unchanged (`dayz_model_tools/modules/optic_sight.py:293-296`).
 
 ```cpp
 class OpticsInfo
@@ -662,24 +685,19 @@ class OpticsInfo
 	opticsZoomMax = "@FOV@";
 	opticsZoomInit = "@FOV@";
 	distanceZoomMin = 100;
-	distanceZoomMax = 600;
-	discreteDistance[] = {100,200,300,400,500,600};
+	distanceZoomMax = 1100;
+	discreteDistance[] = {100,200,300,400,500,600,700,800,900,1000,1100};
 	discreteDistanceInitIndex = 0;
-	PPMaskProperties[] = {0.5,0.5,0.375,0.05};
-	PPLensProperties[] = {0.5,0.15,0,0};
-	PPBlurProperties = 0.6;
+	PPMaskProperties[] = {0.5,0.5,0.48,0.1};
+	PPLensProperties[] = {0.075,0.15,0,0};
+	PPBlurProperties = 0.3;
 };
 ```
 
-`[DESIGN]` 2D `opticview` quad: vertex order and planes. Citation:
+`[DESIGN]` 2D `opticview` quad, in prose: each quad is emitted in the order top-left, top-right,
+bottom-right, bottom-left in its plane; the reticle plane sits at `z = -0.045` and the glass plane
+at `z = -0.0277`, with `SCREEN = (3.0714, 2.3039)` and `EYE_HALF = 0.34`. Citation:
 `dayz_model_tools/modules/optic_sight.py:144-173`.
-
-```python
-# _quad: vanilla order "top-left, top-right, bottom-right, bottom-left"
-points += [(x0, y1, z), (x1, y1, z), (x1, y0, z), (x0, y0, z)]
-# reticle  zr = -0.045 ; glass  zg = -0.0277
-# SCREEN = (3.0714, 2.3039)   EYE_HALF = 0.34
-```
 
 ## Porting candidates
 
@@ -717,17 +735,11 @@ probe these:
   `class OpticsInfo: OpticsInfo`" restriction against the 1.30 toolchain.
 - **Category base names** (§8): check `BoltActionRifle_ExternalMagazine_Base` / `BoltActionRifle_InnerMagazine_Base`
   and the rest against the vanilla `CfgWeapons` tree; the map is only as good as those names.
-- **`weapon_hitpoints.json` consumption** (§8): the module that reads it (`rvmat_builder`) is not in this
-  directory, so only the data, not its use, was read.
 - **Packaged JSON/P3D provenance** (§2, §6, §9): `resources/weapon_templates.json`,
   `resources/optics_vanilla.json`, `DayzSkeleton.p3d`, `WeaponSpecialLODs.p3d`, `InfectedSpecialLODs.p3d`
   derive from Bohemia assets. Their schemas are described here; their contents are **not** reproduced, and a
   consumer must not treat them as this pack's data. `resources/weapon_hitpoints.json` is a packaged resource
-  too; its origin was not established here, and only example rows are shown (§8).
+  too; its origin was not established here, and only single example values are shown (§8).
 - **Melee** (§7): the add-on's melee branch is new to this skill; validate `CfgVehicles` inheritance and the
   `meleerangeend` rescale against a shipped melee weapon before relying on them.
-- **No `## Conflicts with this skill` entry was written**: none of the three reader corrections
-  (normal-map green, `camo1`, vertex ceiling) applies to findings in this skill's harvest, and no finding here
-  is tagged CONTRADICE. Correction 4 (Bohemia-derived JSON/P3D: describe schema, cap tables at five rows) was
-  applied to §2, §6, §8 and §9.
 

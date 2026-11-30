@@ -17,7 +17,7 @@
 - **The `#UVSet#` / `#Property#` / `#Mass#` / `#SharpEdges#` / named-selection payloads**, plus the fact that a named selection splits its payload positionally into `npoints` weight bytes and `nfaces` face bits.
 - **A 24-entry special-LOD resolution table reaching `2.1e16`** (`GEOMETRY_BUOYANCY`, `GEOMETRY_PHYSX`, the `VIEW_COMMANDER/PILOT/GUNNER` families, `SUB_PARTS`, the `SHADOW_*` family, `WRECK`) and a classifier with explicit float32-rounding tolerance.
 - **The exact tag ordering that Object Builder accepts**, and the rule that `#Selected#` is always regenerated to `points + faces` bytes (the add-on's changelog says a stale one made Object Builder stop loading later LODs).
-- **A verified-in-code round-trip criterion** (`test_p3d_core.py`): same LOD/point/face counts, resolution within `max(1, |res|*1e-6)`.
+- **A verified-in-code round-trip criterion** (`test_p3d_core.py`): same LOD/point/face counts, resolution within `max(1, abs(res)*1e-6)`.
 - **A validation rule set per asset type** (Resolution/Memory/View/Fire presence, duplicate LODs, n-gons > 4, closed Geometry, memory-point and selection catalogs) and the numeric thresholds of the model check.
 - **A mass rule to compare against the pack's heuristic**: for a `GEOMETRY` LOD without `p3d_mass`, spread `total_mass / max(1, npoints)` evenly.
 - **The writer's own quirks to strip if the codec is reused**: a fixed `author=SAPlugin` signature and a hand-authored tag order.
@@ -28,7 +28,7 @@
 - **Point record: 16 bytes, `struct '<3fI'`.** Each point is `x, y, z` (three `float32`) plus a `uint32` flags field. Flags are kept per point in `lod.point_flags` and re-emitted truncated to 32 bits with `int(fl)&0xffffffff`. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:105`, `dayz_model_tools/p3d.py:106`, `dayz_model_tools/p3d.py:169`, `dayz_model_tools/p3d.py:170`
 - **Face record: `nv` then always four 16-byte vertex slots.** For each face the reader takes `u32 nv`, then reads four records of `struct '<IIff'` — `(point_idx, normal_idx, u, v)` — even when `nv` is 3; the fourth is discarded. Then `u32 flags`, cstring `texture`, cstring `material`. The writer does the same and zero-fills the unused slot of a triangle. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:108`, `dayz_model_tools/p3d.py:109`, `dayz_model_tools/p3d.py:112`, `dayz_model_tools/p3d.py:113`, `dayz_model_tools/p3d.py:114`, `dayz_model_tools/p3d.py:116`, `dayz_model_tools/p3d.py:176`, `dayz_model_tools/p3d.py:182`
   The four-slot reservation itself is already in this skill (`skills/dayz-p3d-inspector/SKILL.md:506`–`517`) and its warning stands: pad bytes carry no face data, so a changed hash is not by itself data loss. What is new here is the exact `<IIff` layout and the trailing `flags`/`texture`/`material` fields.
-- **Triangles and quads only; a 5+ n-gon is a hard failure.** If `nv` is neither 3 nor 4 the reader raises `unsupported face vertex count` and the writer raises `P3DM writer supports triangles/quads only`. On the Blender side, before conversion, the import aborts with `n-gons >4 must be triangulated before P3D export`. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:110`, `dayz_model_tools/p3d.py:174`, `dayz_model_tools/modules/p3d_blender.py:15`
+- **Triangles and quads only; a 5+ n-gon is a hard failure.** If `nv` is neither 3 nor 4 the reader raises `unsupported face vertex count` and the writer raises `P3DM writer supports triangles/quads only`. On the Blender side, `mesh_to_lod` (the export conversion) raises `n-gons >4 must be triangulated before P3D export` before writing. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:110`, `dayz_model_tools/p3d.py:174`, `dayz_model_tools/modules/p3d_blender.py:15`
   This is complementary to, not in conflict with, this skill's builder: `skills/dayz-p3d-inspector/SKILL.md:185` says the builder fan-triangulates n-gons. The builder repairs input; the MLOD format itself does not accept 5+ n-gons.
 
 ## The `TAGG` block: payloads and writer order
@@ -39,9 +39,9 @@
 - **A selection splits by counts, never by payload length.** `pw = data[:npoints]` and `fs = data[npoints:npoints+nfaces]`; on write both arrays are padded with zeros or truncated to exactly `len(points)` and `len(faces)`. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:133`, `dayz_model_tools/p3d.py:134`, `dayz_model_tools/p3d.py:202`, `dayz_model_tools/p3d.py:203`
 - **Missing `UV0` is recovered from face UVs.** After reading the resolution, if `0 not in lod.uv_sets` the reader fills set 0 by flattening the face UVs in loop order; the writer does the same before emitting `#UVSet#`. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:137`, `dayz_model_tools/p3d.py:138`, `dayz_model_tools/p3d.py:139`, `dayz_model_tools/p3d.py:225`, `dayz_model_tools/p3d.py:226`, `dayz_model_tools/p3d.py:227`
 - **Tag order exists for Object Builder compatibility.** The writer's comment: "Object Builder compatibility: keep the same tag ordering used by BI-authored editable MLOD files. Some OB builds are surprisingly strict when special LODs contain editor tags in a different order." `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:185`, `dayz_model_tools/p3d.py:186`, `dayz_model_tools/p3d.py:187`
-- **Literal writer order:** (1) `#SharpEdges#`; (2) `#Selected#` if it existed; (3) named selections; (4) `#Property#`; (5) `#Mass#`; (6) other preserved editor tags not regenerated above; (7) `#UVSet#` last, "matching BI MLOD output exactly"; (8) `#EndOfFile#`. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:190`, `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:200`, `dayz_model_tools/p3d.py:205`, `dayz_model_tools/p3d.py:210`, `dayz_model_tools/p3d.py:215`, `dayz_model_tools/p3d.py:221`, `dayz_model_tools/p3d.py:232`, `dayz_model_tools/p3d.py:233`
+- **Literal writer order:** (1) `#SharpEdges#`, only if `lod.sharp_edges` is non-empty; (2) `#Selected#` if it existed; (3) named selections; (4) `#Property#`; (5) `#Mass#`, only if `lod.mass is not None`; (6) other preserved editor tags not regenerated above; (7) `#UVSet#` last, "matching BI MLOD output exactly"; (8) `#EndOfFile#`. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:190`, `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:200`, `dayz_model_tools/p3d.py:205`, `dayz_model_tools/p3d.py:210`, `dayz_model_tools/p3d.py:215`, `dayz_model_tools/p3d.py:221`, `dayz_model_tools/p3d.py:232`, `dayz_model_tools/p3d.py:233`
 - **Regenerate `#Selected#`; never copy a template payload.** If the template carried `#Selected#`, the writer emits `b'\0'*(len(points)+len(faces))`, with the comment "Never copy stale payload from a template; regenerate it to exactly points+faces bytes." `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:196`, `dayz_model_tools/p3d.py:197`, `dayz_model_tools/p3d.py:198`
-  The changelog gives the failure this prevents: a stale `#Selected#` after deleting proxy geometry made **Object Builder stop loading the LODs that followed Geometry**; the export check keeps valid `#Selected#` tags and only fixes an invalid length. `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:248`, `dayz_model_tools/CHANGELOG.md:276`, `dayz_model_tools/CHANGELOG.md:280-282`, `dayz_model_tools/CHANGELOG.md:249`
+  The changelog gives the failure this prevents: a stale `#Selected#` after deleting proxy geometry made **Object Builder stop loading the LODs that followed Geometry**. The changelog also says an export check keeps valid `#Selected#` tags and only fixes an invalid length; the `p3d.py` writer itself regenerates the payload whenever the tag was present, regardless of its previous length. `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:248`, `dayz_model_tools/CHANGELOG.md:276`, `dayz_model_tools/CHANGELOG.md:280-282`, `dayz_model_tools/CHANGELOG.md:249` `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:196`, `dayz_model_tools/p3d.py:198`
 - **`#Property#` truncates each field to 63 bytes + NUL.** Key and value are encoded, cut with `[:63]`, NUL-padded to 64 and concatenated. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:206`, `dayz_model_tools/p3d.py:207`, `dayz_model_tools/p3d.py:208`
 - **`#Mass#` and selections are padded or truncated to the LOD's counts.** Mass: `(lod.mass+[0.0]*len(lod.points))[:len(lod.points)]`; selections as above in the count split. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:212`, `dayz_model_tools/p3d.py:213`, `dayz_model_tools/p3d.py:202`
 - **Point-only LODs still carry `#UVSet#`.** The writer's comment: "BI-authored MLOD files DO contain #UVSet# for point-only LODs such as Memory/LandContact. With zero face loops the payload is exactly the 4-byte UV set id. Do not omit it." `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:221`, `dayz_model_tools/p3d.py:222`, `dayz_model_tools/p3d.py:223`, `dayz_model_tools/p3d.py:224`
@@ -113,7 +113,7 @@
 
 ## The writer's plugin signature
 
-- **`author=SAPlugin`, overwriting any other author.** `_sign()` removes every `author` property (case-insensitive) from all LODs and appends `('author','SAPlugin')` to the first `GEOMETRY` LOD, or to the first LOD if none is Geometry. The Czech comment says "Pevny podpis pluginu … Prepise cizi author" (fixed plug-in signature; overwrites a foreign author). `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:149`, `dayz_model_tools/p3d.py:151`, `dayz_model_tools/p3d.py:152`, `dayz_model_tools/p3d.py:153`, `dayz_model_tools/p3d.py:154`, `dayz_model_tools/p3d.py:155`, `dayz_model_tools/p3d.py:156`, `dayz_model_tools/p3d.py:157`, `dayz_model_tools/p3d.py:158`, `dayz_model_tools/p3d.py:161`
+- **`author=SAPlugin`, overwriting any other author.** `_sign()` removes every `author` property (case-insensitive) from all LODs and appends `('author','SAPlugin')` to the first `GEOMETRY` LOD, or to the first LOD if none is Geometry. The code comment describes this as a fixed plug-in signature that overwrites a foreign author. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:149`, `dayz_model_tools/p3d.py:151`, `dayz_model_tools/p3d.py:152`, `dayz_model_tools/p3d.py:153`, `dayz_model_tools/p3d.py:154`, `dayz_model_tools/p3d.py:155`, `dayz_model_tools/p3d.py:156`, `dayz_model_tools/p3d.py:157`, `dayz_model_tools/p3d.py:158`, `dayz_model_tools/p3d.py:161`
   If this codec is reused, remove `_sign()` or it will stamp every output. Removing a foreign `author` is destructive to provenance.
 
 ## Import, inspect and round-trip behaviour
@@ -130,13 +130,13 @@
 - **Base `validate_model`.** It marks `✗` when no `RESOLUTION` LOD exists; `⚠` when there are fewer than 2 ("doporučeno 2+", 2+ recommended); `⚠` when Memory, View Geometry or Fire Geometry is missing. `[UPSTREAM-CODE]` `dayz_model_tools/modules/validation.py:20`, `dayz_model_tools/modules/validation.py:22`, `dayz_model_tools/modules/validation.py:23`, `dayz_model_tools/modules/validation.py:29`, `dayz_model_tools/modules/validation.py:30`
 - **Duplicate LODs detected by `(type, resolution rounded to 6 decimals)`.** It walks all LODs, keys on `(obj.dayz.lod_type, round(float(obj.dayz.lod_resolution), 6))`, and reports `✗ Duplicitní LOD: <new> a <previous>` on a repeat. `[UPSTREAM-CODE]` `dayz_model_tools/modules/validation.py:35`, `dayz_model_tools/modules/validation.py:36`, `dayz_model_tools/modules/validation.py:37`, `dayz_model_tools/modules/validation.py:38`, `dayz_model_tools/modules/validation.py:39`
 - **Global n-gon check.** At the end, for each LOD: `if any(len(polygon.vertices) > 4 ...)` → `✗ '<name>: n-gon má více než 4 vrcholy'`. This is consistent with the codec's hard `nv ∈ {3,4}` rule. `[UPSTREAM-CODE]` `dayz_model_tools/modules/validation.py:89`, `dayz_model_tools/modules/validation.py:90`
-- **Closed-mesh diagnostic for View/Fire Geometry.** When `special_geometry_check_closed` is set, `mesh_closed_info(obj)` returns `closed, boundary, nonmanifold, loose`, stored in `obj['dayz_mesh_closed']`, `obj['dayz_boundary_edges']`, `obj['dayz_nonmanifold_edges']`, `obj['dayz_loose_edges']`. If not closed the report says "POZOR: otevřený mesh (N problémových hran)" (warning: open mesh, N problem edges). `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:107`, `dayz_model_tools/modules/dayz_lod_blender.py:108`, `dayz_model_tools/modules/dayz_lod_blender.py:109`, `dayz_model_tools/modules/dayz_lod_blender.py:110`, `dayz_model_tools/modules/dayz_lod_blender.py:111`
+- **Closed-mesh diagnostic for View/Fire Geometry.** In the special-LOD copy operator, when `special_geometry_check_closed` is enabled (the `getattr` default is `True`), `mesh_closed_info(obj)` returns `closed, boundary, nonmanifold, loose`, stored in `obj['dayz_mesh_closed']`, `obj['dayz_boundary_edges']`, `obj['dayz_nonmanifold_edges']`, `obj['dayz_loose_edges']`. If not closed the status text shows the non-manifold count only: "warning: open mesh (N problem edges)" with `N` taken from `nonmanifold`, not from the sum of the three counts. `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:107`, `dayz_model_tools/modules/dayz_lod_blender.py:108`, `dayz_model_tools/modules/dayz_lod_blender.py:109`, `dayz_model_tools/modules/dayz_lod_blender.py:110`, `dayz_model_tools/modules/dayz_lod_blender.py:111`
   This skill requires convex collision components (`skills/dayz-model-pipeline/SKILL.md:211`) but describes no boundary/non-manifold/loose counts. Those four counts are the useful part: they distinguish an open shell from a non-manifold seam.
 - **Model-check preview is disposable and clearly marked.** The preview lives in a collection marked `dmt_check`; cleaning deletes its objects, orphan meshes, and unused materials prefixed `DMT_check_`. Pieces are drawn with `show_in_front=True`, `hide_select=True`, and a colour per group. `[UPSTREAM-CODE]` `dayz_model_tools/modules/model_check.py:12`, `dayz_model_tools/modules/model_check.py:24`, `dayz_model_tools/modules/model_check.py:25`, `dayz_model_tools/modules/model_check.py:28`, `dayz_model_tools/modules/model_check.py:31`, `dayz_model_tools/modules/model_check.py:32`, `dayz_model_tools/modules/model_check.py:33`, `dayz_model_tools/modules/model_check.py:34`, `dayz_model_tools/modules/model_check.py:42`, `dayz_model_tools/modules/model_check.py:50`
-- **`DAYZ_OT_check_model` writes results, creates no geometry.** It runs `CHECKS[kind]` (`BUILDING` / `VEHICLE` / `WEAPON`), stores `check_kind` and `check_result` (lines joined with `\n`), and reports the first 3. `check_clear` removes the preview and the text. `bl_options={'REGISTER','UNDO'}`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/model_check.py:152`, `dayz_model_tools/modules/model_check.py:155`, `dayz_model_tools/modules/model_check.py:157`, `dayz_model_tools/modules/model_check.py:160`, `dayz_model_tools/modules/model_check.py:162`, `dayz_model_tools/modules/model_check.py:164`, `dayz_model_tools/modules/model_check.py:165`, `dayz_model_tools/modules/model_check.py:166`, `dayz_model_tools/modules/model_check.py:170`, `dayz_model_tools/modules/model_check.py:175`
-- **What the pre-build check summarises per asset type.** It prints what it found and highlights pieces in colour on the model (temporary "DayZ Kontrola" collection; nothing else is created). **Building:** size, number of buildings in the file, doors with dimensions, glass, a units-and-size warning. **Car:** four wheels with diameter and roundness, steering wheel, seats, lights, doors/hood/trunk. **Weapon:** template, length, magazine, attachments. If a marked door is not a vertical slab, it warns. `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:96-97`
+- **`DAYZ_OT_check_model` writes results; the checks it runs create preview geometry.** The operator itself runs `CHECKS[kind]` (`BUILDING` / `VEHICLE` / `WEAPON`), stores `check_kind` and `check_result` (lines joined with `\n`), and reports the first 3. The building/vehicle/weapon checks call `preview()`, which creates the temporary preview meshes, materials and objects described above; the melee-weapon branch and the vehicle-error branch instead only clear the preview. `check_clear` removes the preview and the text. `bl_options={'REGISTER','UNDO'}`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/model_check.py:38`, `dayz_model_tools/modules/model_check.py:47`, `dayz_model_tools/modules/model_check.py:50`, `dayz_model_tools/modules/model_check.py:84`, `dayz_model_tools/modules/model_check.py:122`, `dayz_model_tools/modules/model_check.py:148`, `dayz_model_tools/modules/model_check.py:152`, `dayz_model_tools/modules/model_check.py:155`, `dayz_model_tools/modules/model_check.py:160`, `dayz_model_tools/modules/model_check.py:162`, `dayz_model_tools/modules/model_check.py:165`, `dayz_model_tools/modules/model_check.py:166`, `dayz_model_tools/modules/model_check.py:170`, `dayz_model_tools/modules/model_check.py:175`
+- **What the pre-build check summarises per asset type.** It prints what it found and highlights pieces in colour on the model (temporary "DayZ Kontrola" preview collection, whose meshes/materials/objects are created by `preview()`). **Building:** size, number of buildings in the file, doors with dimensions, glass, a units-and-size warning. **Car:** four wheels with diameter and roundness, steering wheel, seats, lights, doors/hood/trunk. **Weapon:** template, length, magazine, attachments. If a marked door is not a vertical slab, it warns. `[UPSTREAM-CLAIM]` `dayz_model_tools/CHANGELOG.md:96-97`
   This skill's preflight counts LODs (`skills/dayz-model-pipeline/SKILL.md:42`), not a per-type pre-build check with wheel diameter/roundness or a units warning. See `## Porting candidates`.
-- **`lodnoshadow=1` on two specific LODs.** The weapon's `1.0` resolution LOD gets the property `lodnoshadow=1` when the template brings no other properties, and the magazine's first LOD also receives `lodnoshadow=1`. The `1.0` LOD's properties are copied from the template. `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:762-763`, `dayz_model_tools/modules/weapon_fit.py:795-798`
+- **`lodnoshadow=1` on the written `0.0` LODs.** In the weapon loop the input value `resolution == 1.0` is written as `resolution - 1.0`, i.e. `0.0`; that LOD first receives the template's first-LOD properties, and only if those are empty does it fall back to `lodnoshadow=1`. The magazine loop writes its resolutions as-is (`0.0`–`3.0`), and its written `0.0` LOD receives `lodnoshadow=1`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/weapon_fit.py:762`, `dayz_model_tools/modules/weapon_fit.py:763`, `dayz_model_tools/modules/weapon_fit.py:795`, `dayz_model_tools/modules/weapon_fit.py:798`
 
 ### `validation.py` rule table
 
@@ -170,7 +170,7 @@
 | Building / door | `door_share > 0.5` | probably the whole house was marked | `dayz_model_tools/modules/model_check.py:76`–`77` |
 | Weapon | `LAST_FRAME_SCORE < 0.3` | orientation uncertain (round shape) | `dayz_model_tools/modules/model_check.py:139` |
 | Export | `binarize` reports > 65535 vertices | "Too many vertices" (per the code comment; conflicts with this pack's measured ceiling — see `## Conflicts with this skill`) | `dayz_model_tools/modules/p3d_blender.py:117` |
-| Export | LOD resolution tolerance | `max(1, |res|*1e-6)` in the round-trip | `dayz_model_tools/test_p3d_core.py:16` |
+| Export | LOD resolution tolerance | `max(1, abs(res)*1e-6)` in the round-trip | `dayz_model_tools/test_p3d_core.py:16` |
 
 `[UPSTREAM-CODE]` (table assembled from the cited lines)
 
@@ -182,7 +182,7 @@
   - Generic: `boundingbox_min`, `boundingbox_max`, `ce_center`, `ce_radius`, `throwingimpulseposition`, `invview`.
 - **Generic and LandContact memory-point positions are derived from the bounding box.** `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:135`, `dayz_model_tools/modules/dayz_lod_blender.py:147`
   - Generic: `locations=[minimum, maximum, center, center+Vector((radius,0,0)), center, center]`.
-  - LandContact: `[(min_x,min_y,zmin),(max_x,min_y,zmin),(max_x,max_y,zmin),(min_x,max_y,zmin)]`.
+  - LandContact: four corners at the minimum height, `(minimum_x,minimum_y,height)`, `(maximum_x,minimum_y,height)`, `(maximum_x,maximum_y,height)`, `(minimum_x,maximum_y,height)`, where `height` is the minimum point `z`.
 - **Ladder point names are a fixed suffix ladder.** `[UPSTREAM-CODE]` `dayz_model_tools/modules/validation.py:48`, `dayz_model_tools/modules/validation.py:51`
   `[f'{base}_bottom_front', f'{base}_middle_left', f'{base}_middle_right', f'{base}_top_front', f'{base}_top_left', f'{base}_top_right', base, f'{base}_dir', f'{base}_con', f'{base}_con_dir']`
 
@@ -205,13 +205,13 @@
 | Building | `class=house` | — | — | `dayz_model_tools/modules/validation.py:40`–`42` |
 | Building doors | `animation.selection` | `animation.source or selection` | `animation.source or selection` | `dayz_model_tools/modules/validation.py:45` |
 | Ladder building | — | `ladder<N>` | — | `dayz_model_tools/modules/validation.py:49` |
-| Infected | `class=man`, `1a` (warn), `1a–34a` / `1c–8c` | `component01`, `dmgzone_spine` (warn) | `component01`, `dmgzone_spine` (warn) | `dayz_model_tools/modules/validation.py:55`–`64`, `dayz_model_tools/modules/dayz_lod_blender.py:74` |
-| Animal | `component01`, `1a`+`34a` (warn), `1a–34a`+`Component01` | — | — | `dayz_model_tools/modules/validation.py:67`–`68`, `dayz_model_tools/modules/dayz_lod_blender.py:72` |
+| Infected | `class=man`; validation warns only on missing `1a` (the generator label mentions `1a–34a` / `1c–8c`, not validated as a range) | `component01`, `dmgzone_spine` (warn) | `component01`, `dmgzone_spine` (warn) | `dayz_model_tools/modules/validation.py:55`–`64`, `dayz_model_tools/modules/dayz_lod_blender.py:74` |
+| Animal | `component01`; validation warns only if `1a` or `34a` is missing (the generator label mentions `1a–34a`, not validated as a range) | — | — | `dayz_model_tools/modules/validation.py:67`–`68`, `dayz_model_tools/modules/dayz_lod_blender.py:72` |
 | Weapon | `Component01` / `component01` | ≥ 1 `component\d+` | ≥ 1 `component\d+` | `dayz_model_tools/modules/validation.py:79`–`88` |
 
 `[UPSTREAM-CODE]` (table assembled from the cited lines)
 
-### Properties imposed on the Geometry LOD by asset type
+### Properties added to the Geometry LOD by asset type (only when the key is absent)
 
 | Type | Imposed properties |
 |---|---|
@@ -231,28 +231,9 @@
 
 ## Templates
 
-No `config.cpp`, `model.cfg` or `.rvmat` templates exist in this lane's sources: searches for `class CfgVehicles`, `CfgModels`, `CfgSkeletons`, `hiddenSelections`, `AnimationSources`, `class Stage`, `texture =`, `ambient[]`, and for `ImageToPAA`, `binarize.exe`, `AddonBuilder`, `Buldozer`, `DayZDiag` returned nothing in the add-on's source. The literal blocks available are P3D/tag format and name catalogs.
+This harvest reproduces no `config.cpp`, `model.cfg` or `.rvmat` template. The blocks below are limited to the P3D/tag format and name catalogs covered by this skill.
 
-Block 1 — writer tag order, quoted in the code (`dayz_model_tools/p3d.py:185`–`233`):
-
-```
-# Object Builder compatibility: keep the same tag ordering used by
-# BI-authored editable MLOD files. Some OB builds are surprisingly
-# strict when special LODs contain editor tags in a different order.
-# 1) Sharp edges
-# 2) Editor selection state. Never copy stale payload from a template;
-#    regenerate it to exactly points+faces bytes.
-# 3) Named selections
-# 4) Properties
-# 5) Mass
-# 6) Other preserved editor tags, excluding tags regenerated above.
-# 7) UV sets last, matching BI MLOD output exactly.
-#    BI-authored MLOD files DO contain #UVSet# for point-only LODs such
-#    as Memory/LandContact. With zero face loops the payload is exactly
-#    the 4-byte UV set id. Do not omit it.
-```
-
-`[DESIGN]` `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:185`, `dayz_model_tools/p3d.py:190`, `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:200`, `dayz_model_tools/p3d.py:205`, `dayz_model_tools/p3d.py:210`, `dayz_model_tools/p3d.py:215`, `dayz_model_tools/p3d.py:221`
+Block 1 — writer tag order (paraphrased): emit sharp edges, regenerated `#Selected#`, named selections, properties, mass, other preserved tags, then UV sets last; the code comment attributes this order to Object Builder compatibility with BI-authored MLOD files. `[DESIGN]` `[UPSTREAM-CLAIM]` `dayz_model_tools/p3d.py:185`, `dayz_model_tools/p3d.py:190`, `dayz_model_tools/p3d.py:194`, `dayz_model_tools/p3d.py:200`, `dayz_model_tools/p3d.py:205`, `dayz_model_tools/p3d.py:210`, `dayz_model_tools/p3d.py:215`, `dayz_model_tools/p3d.py:221`
 
 Block 2 — literal `#Property#` encoding:
 
@@ -274,72 +255,15 @@ _tag(f, s.name, data)
 
 `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:202`, `dayz_model_tools/p3d.py:203`
 
-Block 4 — literal `_sign()` (remove it if the codec is reused):
+Block 4 — `_sign()` algorithm (paraphrased; remove it if the codec is reused): if the model has no LODs, do nothing; otherwise choose the first `GEOMETRY` LOD (or the first LOD), delete every `author` property (case-insensitive) from all LODs, and append `author=SAPlugin` to the chosen LOD. `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:149`, `dayz_model_tools/p3d.py:151`, `dayz_model_tools/p3d.py:155`, `dayz_model_tools/p3d.py:157`, `dayz_model_tools/p3d.py:158`
 
-```
-AUTHOR_KEY, AUTHOR_VALUE = 'author', 'SAPlugin'
+Block 5 — Geometry properties by asset type: see the table under "Properties added to the Geometry LOD by asset type" above; each key is added only when absent. `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:83`, `dayz_model_tools/modules/dayz_lod_blender.py:85`
 
-def _sign(model: P3D):
-    """Pevny podpis pluginu: named property author=SAPlugin v Geometry LOD
-    (bez Geometry LOD v prvnim LODu). Prepise cizi author."""
-    if not model.lods: return
-    target=next((l for l in model.lods if lod_type(l.resolution)=='GEOMETRY'),model.lods[0])
-    for l in model.lods:
-        l.properties=[(k,v) for k,v in l.properties if k.lower()!=AUTHOR_KEY]
-    target.properties=list(target.properties)+[(AUTHOR_KEY,AUTHOR_VALUE)]
-```
+Block 6 — memory-point name lists: see the lists under "Memory points, selections and properties by asset type" above. `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:128`, `dayz_model_tools/modules/dayz_lod_blender.py:129`, `dayz_model_tools/modules/dayz_lod_blender.py:135`
 
-`[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:149`, `dayz_model_tools/p3d.py:152`, `dayz_model_tools/p3d.py:153`, `dayz_model_tools/p3d.py:154`, `dayz_model_tools/p3d.py:155`, `dayz_model_tools/p3d.py:156`, `dayz_model_tools/p3d.py:157`, `dayz_model_tools/p3d.py:158`
+Block 7 — memory-point positions (paraphrased): the generic six locations are the minimum, maximum, centre, centre offset by `radius` on X, centre and centre; LandContact uses the four bounding-box corners at the minimum height. `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:135`, `dayz_model_tools/modules/dayz_lod_blender.py:147`
 
-Block 5 — mandatory Geometry properties by asset type:
-
-```
-required={'INFECTED':(('class','man'),),
-          'ANIMAL':(('autocenter','0'),),
-          'WEAPON':(('autocenter','0'),('canocclude','0'),('canbeoccluded','1'))}.get(
-          asset_type,(('autocenter','0'),('lodnoshadow','1')))
-```
-
-`[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:83`, `dayz_model_tools/modules/dayz_lod_blender.py:84`, `dayz_model_tools/modules/dayz_lod_blender.py:85`
-
-Block 6 — literal memory-point lists:
-
-```
-# WEAPON (line 128)
-['usti hlavne','konec hlavne','nabojnicestart','nabojniceend','bolt_axis',
- 'trigger_axis','eye','boundingbox_min','boundingbox_max','invview','magazine']
-
-# ANIMAL (line 129)
-'aimpoint, camera, head, pilot, spine2'
-
-# Generic (line 135)
-['boundingbox_min','boundingbox_max','ce_center','ce_radius',
- 'throwingimpulseposition','invview']
-```
-
-`[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:128`, `dayz_model_tools/modules/dayz_lod_blender.py:129`, `dayz_model_tools/modules/dayz_lod_blender.py:135`
-
-Block 7 — generic and LandContact memory-point positions:
-
-```
-# generic (line 135)
-locations=[minimum, maximum, center, center+Vector((radius,0,0)), center, center]
-
-# LandContact (line 147)
-[(min_x,min_y,zmin),(max_x,min_y,zmin),(max_x,max_y,zmin),(min_x,max_y,zmin)]
-```
-
-`[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:135`, `dayz_model_tools/modules/dayz_lod_blender.py:147`
-
-Block 8 — literal ladder point names:
-
-```
-[f'{base}_bottom_front', f'{base}_middle_left', f'{base}_middle_right',
- f'{base}_top_front', f'{base}_top_left', f'{base}_top_right',
- base, f'{base}_dir', f'{base}_con', f'{base}_con_dir']
-```
-
-`[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/validation.py:48`, `dayz_model_tools/modules/validation.py:51`
+Block 8 — ladder point names (paraphrased): from base `ladder<N>`, the suffixes `_bottom_front`, `_middle_left`, `_middle_right`, `_top_front`, `_top_left`, `_top_right`, the base itself, `_dir`, `_con` and `_con_dir`. `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/validation.py:48`, `dayz_model_tools/modules/validation.py:51`
 
 Block 9 — literal `TAGG` writer:
 
@@ -368,34 +292,25 @@ ratios=[1.00,0.80,0.60,0.40,0.25,0.12]
 
 `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_lod_blender.py:28`
 
-Block 12 — `.anm` constants:
-
-```
-ANIMSET5=3842772606135127617
-ANIMSET6=3914830200173055553
-SCALE=1.52590219e-05
-SIG_DATA=1096040772
-```
-
-`[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_anm.py:9`, `dayz_model_tools/modules/dayz_anm.py:10`, `dayz_model_tools/modules/dayz_anm.py:11`, `dayz_model_tools/modules/dayz_anm.py:12`
+Block 12 — `.anm` constants: `ANIMSET5=3842772606135127617`, `ANIMSET6=3914830200173055553`, `SCALE=1.52590219e-05`, `SIG_DATA=1096040772`. `[DESIGN]` `[UPSTREAM-CODE]` `dayz_model_tools/modules/dayz_anm.py:9`, `dayz_model_tools/modules/dayz_anm.py:10`, `dayz_model_tools/modules/dayz_anm.py:11`, `dayz_model_tools/modules/dayz_anm.py:12`
 
 ## Porting candidates
 
-- **Headless MLOD read/write + round-trip gate.** Resolves: inspect and re-emit a `.p3d` without Blender. Input: an MLOD `.p3d`. Output: LOD/point/face counts, per-LOD resolution/type, tag payloads, and a pass/fail on the `max(1, |res|*1e-6)` criterion. Dependencies: `struct`/stdlib only; no `bpy`, no `numpy`. This is the highest-value port: it duplicates `py3d`'s job, so use it as a cross-check rather than a replacement.
+- **Headless MLOD read/write + round-trip gate.** Resolves: inspect and re-emit a `.p3d` without Blender. Input: an MLOD `.p3d`. Output: LOD/point/face counts, per-LOD resolution/type, tag payloads, and a pass/fail on the `max(1, abs(res)*1e-6)` criterion. Dependencies: `struct`/stdlib only; no `bpy`, no `numpy`. This is the highest-value port: it duplicates `py3d`'s job, so use it as a cross-check rather than a replacement.
 - **`TAGG` parser/emitter with unknown-tag preservation.** Resolves: lossless round-trip of editor tags the tool does not understand. Input: tag bytes plus `npoints`/`nfaces`. Output: named payloads, a regenerated `#Selected#`, preserved unknown tags in fixed order. Dependencies: none.
 - **Resolution classifier.** Resolves: name a special LOD from its float resolution. Input: `res: float`. Output: one of the 24 types or `RESOLUTION`/`VIEW`/`SHADOW`/`EDIT`/`CUSTOM`. Dependencies: none. Port it only after settling the range conflict below.
 - **Selection split/pad.** Resolves: keep point weights and face bits aligned when point/face counts change. Input: payload bytes, `npoints`, `nfaces`. Output: two byte arrays padded or truncated. Dependencies: none.
 - **Mass distributor.** Resolves: give a Geometry LOD plausible per-point mass without materials. Input: `total_mass`, `npoints`. Output: `total_mass / max(1, npoints)` per point. Dependencies: none. Compare against the pack's density heuristic before choosing.
 - **Validation rule engine.** Resolves: offline report per asset type. Input: LOD list with type/resolution/points/faces/properties/selections and memory-point names. Output: ordered `✗`/`⚠` lines. Dependencies: counts and name matching are pure Python; the n-gon and closed-mesh checks need mesh topology (`bpy` if run inside Blender, or a mesh library otherwise).
 - **Model-check thresholds.** Resolves: catch wrong units, oversized buildings, non-vertical doors, uncertain weapon orientation. Input: world-space extents, polygon counts, door patch dimensions, a frame score. Output: warning strings. Dependencies: geometry math; `numpy` convenient but not required.
-- **Memory-point and AABB generators.** Resolves: emit the generic six points and the LandContact four corners from a bounding box. Input: `minimum`, `maximum`, `center`, `radius`, `zmin`. Output: named positions and an 8-vertex/6-quad box. Dependencies: vector math; no `bpy` needed in principle (the source uses `mathutils.Vector`).
+- **Memory-point and AABB generators.** Resolves: emit the generic six points and the LandContact four corners from a bounding box. Input: `minimum`, `maximum`, `center`, `radius`, and the minimum height. Output: named positions and an 8-vertex/6-quad box. Dependencies: vector math; no `bpy` needed in principle (the source uses `mathutils.Vector`).
 - **Import naming and selection-map conventions.** Resolves: stable model name and selection persistence outside Blender. Input: file path; selection assignment. Output: `stem.replace('_mlod','')` and JSON `{name, w: dzw_<i>, f: dzf_<i>}`. Dependencies: `pathlib`/`json` only.
 - **Closed-mesh diagnostic.** Resolves: separate open shell, boundary edges, non-manifold edges and loose edges. Input: mesh topology. Output: four counts plus a verdict. Dependencies: `bpy` in the source; any topology library that exposes boundary and non-manifold edge counts will do.
 
 ## Conflicts with this skill
 
 - **LOD classification ranges.** This skill (`skills/dayz-p3d-inspector/SKILL.md:164`–`165`) says `0.0..10` is visual and `1.0e3..1.5e4` is shadow. The add-on instead returns `RESOLUTION` for every value `< 1000`, `VIEW` for `1000–2000`, `SHADOW` for `10000–12000`, and adds an `EDIT` band `20000–30000`. Both agree on the special constants from `1.0e13` upward. The add-on's `RESOLUTION` bucket is broader than "visual LOD": it is the default for any small resolution. **Resolution:** keep this skill's table until the add-on's ranges are checked against vanilla MLODs or Object Builder; do not adopt its ranges on the strength of the code alone. `[UPSTREAM-CODE]` `dayz_model_tools/p3d.py:21`–`30`
-- **Vertex cap: the add-on's 65535 comment against this pack's measured ceiling.** A model-check/export row cites a `binarize` result of `> 65535` vertices and the message "Too many vertices" (`dayz_model_tools/modules/p3d_blender.py:117`). This pack has measured the ceiling lower and non-portable: **46.133** on the HH-60G (×1.4205 over its own counter), ×1.46 on the OH-1, because the engine caps post-split vertices in `(point, normal, uv)` triples (`skills/dayz-vehicles/SKILL.md:545`–`547`). **The pack's measurement wins.** Do not gate a model on 65535; a dense mesh can pass that number and still be refused by `binarize`.
+- **Vertex cap: the add-on's 65535 comment against this pack's measured ceiling.** A model-check/export row cites the code comment that `binarize` rejects `> 65535` vertices, with the message "Too many vertices" (`dayz_model_tools/modules/p3d_blender.py:117`). This pack has measured the ceiling lower and non-portable: **46.133** on the HH-60G (×1.4205 over its own counter), ×1.46 on the OH-1, because the engine caps post-split vertices in `(point, normal, uv)` triples (`skills/dayz-vehicles/SKILL.md:545`–`547`). **The pack's measurement wins.** Do not gate a model on 65535; a dense mesh can pass that number and still be refused by `binarize`.
 - **No contradiction in the n-gon rule.** The add-on rejects 5+ n-gons in the codec, while this skill's builder fan-triangulates them. They act at different layers: the builder repairs input, the MLOD format only stores triangles and quads. Not a conflict; do not "fix" either side.
 
 ## Not verified
@@ -406,9 +321,9 @@ SIG_DATA=1096040772
 - **Selection payload semantics.** The positional `npoints` weights + `nfaces` bits split is what the codec does. Whether every consumer (engine, Object Builder) interprets the point bytes as weights was not checked.
 - **Mass policy.** The even `total_mass / npoints` split is plausible but unmeasured; compare it with real vanilla masses and with this skill's density heuristic before using it for a physics-bearing Geometry LOD.
 - **Validation catalogs and thresholds.** The weapon/animal/infected/ladder memory-point lists, the required selections per type, and the numeric limits (80 m / 2 m / 300000 polygons / door `s[1] < 0.5` / `door_share > 0.5` / weapon score `< 0.3`) are the add-on's, not vanilla-verified. Several may be project conventions.
-- **`lodnoshadow=1` on the weapon `1.0` LOD and the magazine's first LOD.** Read from the generator; not confirmed against a shipped weapon.
+- **`lodnoshadow=1` on the written `0.0` weapon and magazine LODs.** Read from the generator; not confirmed against a shipped weapon.
 - **`author=SAPlugin` and the destructive author removal.** Code behaviour, not an engine requirement; exactly what it would overwrite in a real model was not tested.
 - **`SPECIAL_RES` as the generator's real capability.** The ten-entry subset is what the code exposes; whether the generators can actually produce `GEOMETRY_PHYSX` or `GEOMETRY_BUOYANCY` in a useful model was not checked.
 - **`#Property#` 63-byte truncation.** Whether truncation silently loses a meaningful key/value (rather than only long descriptive strings) was not tested on a real model.
-- **Packaged Bohemia-derived assets.** The add-on ships `resources/weapon_templates.json`, `vehicle_templates.json`, `optics_vanilla.json`, `item_grips.json`, and the `.p3d` templates `DayzSkeleton.p3d`, `WeaponSpecialLODs.p3d`, `InfectedSpecialLODs.p3d`, which derive from Bohemia assets. This lane's findings did not cover their schemas, so none of their content is reproduced or claimed here.
+- **Packaged Bohemia-derived assets.** The delivered source tree contains `resources/weapon_templates.json`, `vehicle_templates.json`, `optics_vanilla.json` and `item_grips.json`; no `.p3d` template files were present in that tree. Their schemas were not covered here, so none of their content is reproduced or claimed here.
 

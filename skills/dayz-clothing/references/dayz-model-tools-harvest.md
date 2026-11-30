@@ -17,9 +17,9 @@
   → limit ends → pull hem → rigid parts → weights → openings), all evaluated in REST pose, plus per-garment numeric
   presets. None of this ordering or these numbers exist in this skill; see `autofit-from-official-rig.md` for the
   pack's own rig-based fit and this file for the add-on's variant.
-- **Concrete body landmarks in metres** (shoulder/elbow/wrist, hip/knee/ankle) and the clarification of the **four
-  different bone counts** that circulate in clothing (44 reference skin groups, 159 clothing skeleton pairs, 172
-  player-rig bones, 114 community FBX bones).
+- **Concrete body landmarks in metres** (shoulder/elbow/wrist, hip/knee/ankle) and the clarification of the
+  bone counts that circulate in clothing (44 reference skin groups and 159 packaged skeleton pairs are the two
+  counts the add-on citations here support).
 - A **weight-transfer algorithm** to replace bone-heat on a garment: nearest-face inverse-distance, a per-vertex
   bone mask that forbids crossing the midline, spatial and mesh smoothing, rigid small parts, top-4 normalisation.
 - A **quantitative fit gate**: `inside_pct`, `pokes`, `min_mm`, `median_mm`, `gap_mm` per region, `through_layers`,
@@ -80,42 +80,39 @@ technical mesh and fixes the exact XOB armature as the DayZ Armature. Auto Sleev
 directly. Previously the elbow was estimated at the midpoint of `Arm`/`ForeArm`, so the armature and the fitted
 sleeve used different axes. Citations: `dayz_model_tools/CHANGELOG.md:391-394`.
 
-### Four bone counts that must not be confused
+### Bone counts that must not be confused
 
-`[UPSTREAM-CODE]` These sources mix **four** distinct numbers: (a) **44** skin groups of the reference mesh
-`DayzSkeleton.p3d` (proportions + Weight Paint names, not an armature); (b) **159** bone→parent pairs of
-`DayzTemporarySkeleton` in `clothing_skeleton.cfg`, which is what goes into the clothing p3d `model.cfg`; (c) **172**
-bones of the player's real rig `player_testing.xob` (the pack's `dayz-characters` skill names it); (d) **114** bones
-of the "community" FBX armature, which fails for clothing on both name and count. Optionally (e) **95** of the zed's
-`hermit_newbindpose.xob`. The **44** is the add-on reference's fourth figure and must not be mistaken for the number
-of bones in a clothing p3d. Citations: `dayz_model_tools/README_AUTOFIT_1_9.md:19-20`,
-`dayz_model_tools/resources/clothing_skeleton.cfg:9-167`.
+`[UPSTREAM-CODE]` Only two of the bone counts in circulation are supported by the add-on citations here:
+(a) **44** skin groups of the reference mesh `DayzSkeleton.p3d` (proportions + Weight Paint names, not an
+armature); (b) **159** bone→parent pairs of `DayzTemporarySkeleton` in `clothing_skeleton.cfg`. Citations:
+`dayz_model_tools/README_AUTOFIT_1_9.md:19-20`, `dayz_model_tools/resources/clothing_skeleton.cfg:9-167`.
+Other counts used elsewhere in this pack (for the player's real rig, a community FBX armature, or a zed rig)
+are not established by those citations and are not restated here as add-on facts. The **44** must not be
+mistaken for the number of bones in a clothing p3d.
 
 ### Clothing skeleton hierarchy
 
-`[UPSTREAM-CODE]` `DAYZ_CLOTHING_SKELETON` defines `(bone, parent)` pairs in lowercase, starting `pelvis→""`,
-`spine→pelvis`, `spine1/2/3`, `neck→spine3`, `neck1→neck`, `head→neck1`, and full arm chains
-(`leftshoulder→spine3`, `leftarm→leftshoulder`, `leftarmextra→leftarm`, `leftarmroll→leftarm`,
-`leftelbowextra→leftarmroll`, `leftforearm→leftarmroll`, `leftforearmextra→leftforearm`,
-`leftforearmroll→leftforearm`, `leftwristextra→leftforearmroll`, `lefthand→leftforearmroll`) and leg chains
-(`lefthipextra→pelvis`, `leftupleg→pelvis`, `leftuplegroll→leftupleg`, `leftkneeextra→leftupleg`,
-`leftleg→leftupleg`, `leftlegroll→leftleg`, `leftfoot→leftlegroll`, `lefttoebase→leftfoot`). Citations:
+`[UPSTREAM-CODE]` Two distinct skeleton definitions exist and must not be conflated. (a) The short tuple
+`DAYZ_CLOTHING_SKELETON` in code defines `(bone, parent)` pairs in lowercase; examples only: `pelvis→""`,
+`spine→pelvis`, `leftleg→leftupleg`, `leftkneeextra→leftupleg`. Citations:
 `dayz_model_tools/addon.py:869-875`; lowercase/reference-sample comment at `dayz_model_tools/addon.py:866-868`.
-
-The full 159-pair file is `dayz_model_tools/resources/clothing_skeleton.cfg`; a key-chain extract is in
-[Templates](dayz-model-tools-harvest-2.md#templates). It matches this skill's `references/model.cfg.template`
-requirement (`IsDiscrete=0`, `DayzTemporarySkeleton`), but the add-on side does not confirm the pair order is
-identical to this pack's template.
+(b) The packaged resource `dayz_model_tools/resources/clothing_skeleton.cfg` (159 pairs, lines 9–167) is a
+different, fuller skeleton loaded for the packaged `model.cfg`: in that resource, by contrast,
+`leftleg→propthighleft` and `leftkneeextra→propthighleft` via the intermediate `propthighleft→leftupleg`.
+Citations: `dayz_model_tools/resources/clothing_skeleton.cfg:150-156`. Parents quoted for the short tuple do
+not describe the packaged resource, and vice versa.
 
 ## The fit pipeline: order, REST pose and stages
 
-### Mandatory stage order (all in REST pose, Blender space)
+### Stage order by garment kind (all in REST pose, Blender space)
 
 `[UPSTREAM-CODE]` The module describes: (1) align scale/proportion, (2) straighten sleeves and trouser legs to the
 joints, (3) adapt to the body with a slow field that preserves details, (4) push intersections out, (5) transfer
-weights by body region. The master function `fit_garment` runs:
-`align → conform → tighten → collide → 3×(relax+collide) → (pants waist) → limit_ends → collide → pull_hem →
-rigid pieces → weights → openings`. Citations: `dayz_model_tools/modules/clothing_fit.py:1-6`,
+weights by body region. The master function `fit_garment` is conditional on `kind`, not one mandatory order for
+all garments: `align → conform → [tighten only if kind != 'pants'] → collide → 3×(relax+collide) →
+[if kind == 'pants': pants_waist → collide] → [if kind in ('top','pants'): limit_ends → collide →
+[pull_hem only if kind == 'top']] → rigid/attach pieces → weights → openings`. Applying the bracketed steps to
+the wrong kind changes the fit. Citations: `dayz_model_tools/modules/clothing_fit.py:1-6`,
 `dayz_model_tools/modules/clothing_fit.py:977-1003`, `dayz_model_tools/README.md:61`.
 
 ### REST for transfer and bind; Parent Inverse prevents the jump
@@ -132,21 +129,26 @@ skeleton and with arms stuck to the body, the plugin warns**. Citation: `dayz_mo
 ### Automatic torso/limb detection and limb axes
 
 `[UPSTREAM-CODE]` `detect_top` uses a low band at 3–20 % of height for the centre, a central strip in X for the torso
-midline, and accepts an arm only if it extends past `half*1.35` with ≥20 vertices; the arm tip is the mean of the
-vertices in the extreme 3 %. `detect_pants` finds the crotch as the last Z where the section separates from the
-centre. `_limb_axis` refines the axis with an SVD of slice centres. Citations:
+midline, and accepts an arm only if the subset already beyond `half*1.05` has ≥20 vertices and its reach extends
+past `half*1.35`; the arm tip is the mean of the vertices whose reach is within `height*0.03` of the maximum reach.
+`detect_pants` finds the crotch as the last Z (scanning upward, breaking after 30 % of height once sections stop
+separating) where the section separates from the centre. `_limb_axis` refines the axis with an SVD of slice centres
+(each centre is the midpoint of slice min/max, outer half of slices only). Citations:
 `dayz_model_tools/modules/clothing_fit.py:257-293`, `dayz_model_tools/modules/clothing_fit.py:178-195`.
 
 ### Alignment by shoulder/hip width plus torso depth
 
 `[UPSTREAM-CODE]` `stage_align_top` scales by shoulder width: with two arms `scale = 0.45 / (torso_half*2)`, else
 `0.47 / …`; it places the centre at `(0, 0.012, 1.425)`. `stage_align_pants` scales by hip `scale = 0.40 / src_hip`,
-puts the crotch at `z=0.815`, the waist at `PANTS_WAIST=1.065` and lengthens the leg `PANTS_CUFF_EXTRA=0.05`.
-Citations: `dayz_model_tools/modules/clothing_fit.py:302-309`,
+puts the crotch at `z=0.815` and lengthens the leg by `PANTS_CUFF_EXTRA=0.05`. The pants waist is only compressed
+toward `PANTS_WAIST=1.065` when the scaled top already exceeds it (`if top>PANTS_WAIST:`); a lower waist is not
+raised to that value. Citations: `dayz_model_tools/modules/clothing_fit.py:302-309`,
 `dayz_model_tools/modules/clothing_fit.py:331-348`, `dayz_model_tools/modules/clothing_fit.py:32`.
 
 `[UPSTREAM-CODE]` Beyond width, `stage_align_top` measures the model torso's front-back depth (percentiles 1/99 of Y)
-and rescales it to the body depth `(back-front)+2*0.018` m; sleeves are left untouched. Citations:
+and rescales it toward the body depth `(back-front)+2*0.018` m, but only when more than 8 torso vertices qualify
+(`if torso.sum()>8:`) and only downward: the factor is capped at `k=min(1.0, wanted/max(hi-lo,1e-6))`, so a narrower
+torso is not widened. Sleeves are left untouched (weight `free` excludes them). Citations:
 `dayz_model_tools/modules/clothing_fit.py:296-299`, `dayz_model_tools/modules/clothing_fit.py:322-327`.
 
 ### Conform: a slow field that keeps pockets and zips
@@ -160,46 +162,55 @@ explicitly: "silhouette yes, pockets and zips stay". Citations: `dayz_model_tool
 ### Collision: minimum gap and poke expulsion with caps
 
 `[UPSTREAM-CODE]` `stage_collide` pushes vertices whose signed distance to the body is below `min_gap`; `body_pokes`
-detects body vertices that pierce the cloth (raycast from just outside the body inward) and injects displacement; the
-same body point is repeated at most 5 times; the field is smoothed (wider at hem/crotch) and total displacement is
-capped at **0.03 m** (0.02 m per step) to avoid spikes. Citations:
-`dayz_model_tools/modules/clothing_fit.py:414-468`, `dayz_model_tools/modules/clothing_fit.py:462-467`.
+detects body vertices that pierce the cloth (raycast from just outside the body inward) and injects displacement.
+For non-pants kinds only (`if cfg['kind']!='pants' and attempts[vi]>5: continue`), the same body point is skipped
+after more than 5 attempts; pants take a separate branch with no such repeat limit. Likewise the per-step
+displacement cap of 0.02 m and the total displacement cap of **0.03 m** apply only under
+`if cfg['kind']!='pants':`; pants are not capped by those two limits. The field is smoothed (wider at hem/crotch).
+Citations: `dayz_model_tools/modules/clothing_fit.py:414-468`, `dayz_model_tools/modules/clothing_fit.py:462-467`.
 
 ### Tighten and hem against the body
 
-`[UPSTREAM-CODE]` `stage_tighten` (6 rounds) pulls the cloth to `gap` from the body per vertex with along-mesh
-smoothing (it does not shrink or wrinkle). `pull_hem` keeps the lower edge close to the torso by computing a narrower
-`limit` at the lower border (`HEM_EDGE=0.020`) and measuring only against hip bones (not against a hanging arm).
+`[UPSTREAM-CODE]` `stage_tighten` (6 rounds, non-pants only in `fit_garment`) pulls the cloth to `gap` from the body
+per vertex with along-mesh smoothing (it does not shrink or wrinkle); vertices on push-only bones are not pulled.
+`pull_hem` keeps the lower edge close to the torso by computing a narrower `limit` at the lower border
+(`HEM_EDGE=0.020` rising to `HEM_LIMIT=0.028`) and measuring only against a fixed bone set (`pelvis`, `spine`,
+`spine1`, both `upleg`/`uplegroll`/`hipextra`), not against a hanging arm.
 Citations: `dayz_model_tools/modules/clothing_fit.py:691-701`, `dayz_model_tools/modules/clothing_fit.py:631-660`.
 
 ### Sleeve/leg ends and boot tuck
 
-`[UPSTREAM-CODE]` `limit_tube` computes the body radius around the arm/leg axis in 0.05 m bands and compresses what
-overhangs toward the axis; at the sleeve end it blends with `smoothstep`. `stage_limit_ends` applies a 0.011 m gap at
-the wrist (using the glove layer beneath if present) and, for pants, tucks the leg under the boot
-(`BOOT_TUCK=0.22`, gap 0.004→0.032). Citations: `dayz_model_tools/modules/clothing_fit.py:602-620`,
-`dayz_model_tools/modules/clothing_fit.py:663-688`.
+`[UPSTREAM-CODE]` `limit_tube` computes the body radius around the arm/leg axis in bands of the normalised axis
+parameter `t` (bin edges from −0.4 to 1.8 in steps of 0.05, not 0.05 m bands) and compresses what overhangs toward
+the axis (keeping 12 % of the excess, `keep=0.12`); at the sleeve end it blends with `smoothstep`.
+`stage_limit_ends` applies a 0.011 m gap at the wrist (using the glove layer beneath if present) and, for pants,
+tucks the leg under the boot (`BOOT_TUCK=0.22`, gap 0.004→0.032 rising with Z above the boot top). Citations:
+`dayz_model_tools/modules/clothing_fit.py:602-620`, `dayz_model_tools/modules/clothing_fit.py:663-688`.
 
 ### Pants waist tucked so the jacket hem clears it
 
-`[UPSTREAM-CODE]` `stage_pants_waist` limits the pants to `pant_max=0.022` m from the body in the waist zone
-`z=0.84..0.92`, so the jacket hem does not intersect; it iterates 6 times and smooths. Citations:
+`[UPSTREAM-CODE]` `stage_pants_waist` limits the pants to `pant_max=0.022` m from the body with a weight that ramps
+in over `z=0.84..0.92` (`_smoothstep(0.84,0.92,z)`) and stays at full weight above 0.92 — it is a ramp, not a
+bounded 0.84–0.92 zone — so the jacket hem does not intersect; it iterates up to 6 times (breaking early when the
+excess is below 0.0005) and smooths. Citations:
 `dayz_model_tools/modules/clothing_fit.py:567-579`, `dayz_model_tools/modules/clothing_fit.py:51`.
 
 ### Small parts follow the cloth with an SVD rotation
 
-`[UPSTREAM-CODE]` `stage_attach_parts`/`stage_rigid_parts` detect small connected components (zips, loops, pockets)
-and translate/rotate them as a rigid body using the transform of the nearest cloth face (SVD with reflection
-correction `sign(det)`), re-seating them on the body at `min_gap`. Citations:
-`dayz_model_tools/modules/clothing_fit.py:704-747`.
+`[UPSTREAM-CODE]` `stage_attach_parts`/`stage_rigid_parts` move connected components as rigid bodies, but skip the
+main component and any component that is >25 % of vertices, has <3 vertices, or has a bbox span norm >0.40 m;
+the rest (zips, loops, pockets) are translated/rotated using the transform of the nearest cloth face (SVD with
+reflection correction `sign(det)`) and re-seated toward `min_gap` (attach: up to 3 pushes of the worst vertex;
+rigid: a single mean-normal shift). Citations: `dayz_model_tools/modules/clothing_fit.py:704-747`.
 
 ### Opening linings and the neck plug
 
-`[UPSTREAM-CODE]` `add_openings` detects boundary loops larger than 0.05 m, **duplicates the faces near the edge,
-inverts them and offsets them 0.003 m** to give an inner lining (so the game does not see the body through the
-neckline). For torso garments it adds a "neck plug": it copies the part of the reference torso the garment does not
-cover in the zone `z 1.15..1.535, |x|<0.13, n.y<0.2`, with the neck UV and bone weights. Citations:
-`dayz_model_tools/modules/clothing_fit.py:750-812`.
+`[UPSTREAM-CODE]` `add_openings` detects boundary loops whose point-span norm is larger than 0.05 m, **duplicates
+the faces whose centres are within 0.035 m of those boundary points, inverts them and offsets them 0.003 m** to
+give an inner lining (so the game does not see the body through the neckline). For torso garments (`kind=='top'`
+only) it adds a "neck plug": it copies only the exposed part of the reference torso (raycast finds no garment
+within 0.15 m) in the zone `z 1.15..1.535, |x|<0.13, n.y<0.2`, offset 0.002 m along the body normal, with a single
+sampled UV and the bone weights above 0.02. Citations: `dayz_model_tools/modules/clothing_fit.py:750-812`.
 
 ### Which body part each garment covers (for poke checks)
 
@@ -266,9 +277,11 @@ still has to move to the DayZ wrist. Citations: `dayz_model_tools/CHANGELOG.md:2
 ### Layer ranking (what sits on top of what)
 
 `[UPSTREAM-CODE]` `LAYER_RANK = {PANTS:1, SHIRT:2, JACKET:3, VEST:4, BELT:5}`; a piece only stacks over
-already-made layers of lower rank (`under_layers`). Rigid pieces only "settle" and are pushed over whatever is
-beneath. Citations: `dayz_model_tools/modules/clothing_fit.py:20`,
-`dayz_model_tools/modules/clothing_fit.py:22-27`, `dayz_model_tools/modules/clothing_fit.py:915-926`.
+already-made layers of lower rank (`under_layers`, latest object per kind). The rigid-piece rule is not uniform:
+in `_fit_rigid`, `HEADGEAR`/`GLASSES` get no displacement iterations at all (`range(0 …)`), while other rigid
+kinds get up to 6 settle/push rounds per component. Citations: `dayz_model_tools/modules/clothing_fit.py:20`,
+`dayz_model_tools/modules/clothing_fit.py:22-27`, `dayz_model_tools/modules/clothing_fit.py:868-888`,
+`dayz_model_tools/modules/clothing_fit.py:915-926`.
 
 | Rank | Type |
 |---|---|
@@ -297,16 +310,18 @@ beneath. Citations: `dayz_model_tools/modules/clothing_fit.py:20`,
 
 `[UPSTREAM-CODE]` `GARMENTS`: JACKET `gap 0.009, min_gap 0.005, tight 1.0, layered, relax 40, sigma 0.024,
 sleeve_tube 0.062`; SHIRT `0.007/0.004/1.0/40/0.024/sleeve_tube 0.056`; VEST `gap 0.032, min_gap 0.020, tight 0.8`;
-PANTS `gap 0.012, min_gap 0.005, tight 0.9, pant_max 0.022, sigma 0.055, relax 70`. Values are in metres; `ease`
-(looseness) is added: `gap += ease`, `min_gap += ease*0.5`, `sleeve_tube += ease`. Citations:
+PANTS `gap 0.012, min_gap 0.005, tight 0.9, pant_max 0.022, sigma 0.055, relax 70`. Values are in metres. `ease`
+(looseness) is added only for non-pants kinds: under `if kind!='pants' and ease:`, `gap += ease` and
+`min_gap += ease*0.5`, and `sleeve_tube += ease` only under its own separate condition `if cfg.get('sleeve_tube'):`;
+none of those additions adjusts pants. Citations:
 `dayz_model_tools/modules/clothing_fit.py:44-52`, `dayz_model_tools/modules/clothing_fit.py:966-969`.
 
 | Garment | kind | gap (m) | min_gap (m) | tight | layered | relax | sigma | sleeve_tube | pant_max |
 |---|---|---|---|---|---|---|---|---|---|
 | JACKET | top | 0.009 | 0.005 | 1.0 | yes | 40 | 0.024 | 0.062 | — |
 | SHIRT | top | 0.007 | 0.004 | 1.0 | yes | 40 | 0.024 | 0.056 | — |
-| VEST | vest | 0.032 | 0.020 | 0.8 | yes | (default) | (default) | — | — |
-| PANTS | pants | 0.012 | 0.005 | 0.9 | (default) | 70 | 0.055 | — | 0.022 |
+| VEST | vest | 0.032 | 0.020 | 0.8 | yes | (code default 120) | (code default 0.03) | — | — |
+| PANTS | pants | 0.012 | 0.005 | 0.9 | no | 70 | 0.055 | — | 0.022 |
 
 ### `ease` semantics: 0 = tight, ~0.010 = vanilla/SFM
 
@@ -340,7 +355,7 @@ Citations: `dayz_model_tools/modules/clothing_fit.py:29-40`,
 | Upper centre | (0, 0.012, 1.425) | 309 |
 | Pants hip scale | 0.40 / src_hip | 336 |
 | Pants crotch | 0.815 | 337 |
-| Collision displacement cap | 0.03 | 467 |
+| Collision displacement cap (non-pants only) | 0.03 total / 0.02 per step | 462-467 |
 | L/R side threshold (bone mask) | 0.065 | 490 |
 
 ### Push-only bones
@@ -372,20 +387,27 @@ the body there is no need to swap L↔R selections (unlike re-exporting an alrea
 
 ## Weighting: masks, transfer, cleanup and blend
 
-### Per-vertex bone mask (never cross the midline)
+### Per-vertex bone mask (lateral veto only outside the midline band)
 
-`[UPSTREAM-CODE]` `_bone_mask` forbids a vertex from using opposite-side bones when `|x|>0.065`; on torso garments the
-sleeve cannot use spine bones and the torso cannot use arm bones; the hem follows mostly `pelvis` (thigh only ×0.3);
-on pants everything above the hip is nulled and, below the crotch, the opposite leg; never `toebase`. Citations:
-`dayz_model_tools/modules/clothing_fit.py:481-511`.
+`[UPSTREAM-CODE]` `_bone_mask` zeroes left bones only for vertices with `x<-0.065` and right bones only for
+`x>0.065` (`mask[np.ix_(P[:,0]<-0.065,left)]=0.0`, `mask[np.ix_(P[:,0]>0.065,right)]=0.0`); vertices inside
+`|x|<=0.065` keep both sides, so the mask alone does not guarantee that no vertex crosses the midline. On torso
+garments the sleeve is faded from spine bones and the torso from arm bones by smoothstep weights (not a hard veto);
+the hem follows mostly `pelvis` (thigh only ×0.3). On pants, only bones whose names contain `arm`, `hand`,
+`shoulder`, `neck`, `head`, `spine2`, `spine3`, `wrist` or `elbow` are nulled above the hip — `spine` and `spine1`
+are outside that veto and remain available; below the crotch the opposite leg is nulled, and `toebase` is always
+nulled for pants. The final weights are not guaranteed by the mask alone: vertices left empty after masking are
+filled from the pre-mask raw weights (`if empty.any(): W[empty]=raw[empty]`). Citations:
+`dayz_model_tools/modules/clothing_fit.py:481-511`, `dayz_model_tools/modules/clothing_fit.py:538-553`.
 
 ### Weight transfer by inverse distance to the nearest face
 
 `[UPSTREAM-CODE]` `stage_weights` takes the nearest body face, interpolates its weights by `1/max(dist,1e-4)`,
 applies the bone mask, smooths in space (`Grid`, sigma 0.022) and along the mesh (`_smooth_scalar`, 12 iterations);
-fills empty spots with raw weight; makes small parts rigid (<20 % of vertices and bbox < 0.08 m: zips, loops,
-buttons) and normalises top-4. It reports `rigid_parts` and `components`. Citations:
-`dayz_model_tools/modules/clothing_fit.py:532-553`.
+fills empty spots with the pre-mask raw weights (see the bone-mask section above); makes small parts rigid
+(<20 % of vertices and bbox span norm < 0.08 m: zips, loops, buttons, averaged per component, which can re-spread
+weights within that component) and normalises top-4 with threshold 0.05 for pants and 0.07 otherwise. It reports
+`rigid_parts` and `components`. Citations: `dayz_model_tools/modules/clothing_fit.py:532-553`.
 
 The add-on's README names the equivalent as **"Nearest Face Interpolated"** transfer:
 `dayz_model_tools/README_AUTOFIT_1_9.md:37`.
@@ -403,8 +425,9 @@ righthipextra, rightupleg, rightuplegroll, rightkneeextra, rightleg, rightlegrol
 
 `[UPSTREAM-CODE]` In the weight preview, if the garment is `PANTS` and lacks the stamp
 `dayz_pants_preview_weights=='full-body-v1'`, it redoes the transfer from the reference in REST with
-`clear_existing=True` and cleanup (looseness normalised by `max_influences`), because the preview needs whole-body
-weights. Citation: `dayz_model_tools/modules/clothing_blender.py:1066-1077`.
+`clear_existing=True` and then calls `_cleanup_weights(context,obj,settings.clothing_weight_clean,settings.clothing_max_influences,...)`
+— a weight-clean threshold and a maximum-influences limit, not a garment looseness value — because the preview
+needs whole-body weights. Citation: `dayz_model_tools/modules/clothing_blender.py:1066-1077`.
 
 ### `weight_stats` ignores technical selections; 1e-6 threshold
 
@@ -488,8 +511,9 @@ with lower layers) and `rigid_moved`; the final message concatenates "inside bod
 min gap Z mm, typical W mm". Citations: `dayz_model_tools/modules/clothing_fit.py:1008-1013`,
 `dayz_model_tools/modules/clothing_oneclick.py:60-65`, `dayz_model_tools/modules/clothing_fit.py:929-938`.
 
-`[UPSTREAM-CODE]` The gear path's `_result_log` records `final={inside_pct, min_mm, median_mm, pokes}` computed
-against the body (`sd<0` = inside); it is a numeric criterion for "the garment does not pierce the skin". Citations:
+`[UPSTREAM-CODE]` The gear path's `_result_log` records `final={inside_pct, min_mm, median_mm, pokes}` against the
+body (`sd<0` = inside), but its `pokes` field is hard-coded to 0, not computed; only `inside_pct`, `min_mm` and
+`median_mm` are measured criteria there. Citations:
 `dayz_model_tools/modules/clothing_gear.py:105-108`, `dayz_model_tools/modules/clothing_gear.py:1010-1020`.
 
 ## Gear: boots, helmets, gloves, masks and glasses
@@ -520,9 +544,11 @@ favoured (×1.7). Citations: `dayz_model_tools/modules/clothing_gear.py:1-5`,
 `[UPSTREAM-CODE]` `fit_helmet` detects the inner cavity with rays from an origin at 42 % of height; it computes
 `ratio_x/ratio_y` so the head fits (`gap=HELMET_GAP+ease`); if the front face is open (`open_face`, forward rays with
 `dirs[:,1]<-0.45` and <55 % hit) it uses only `ratio_x`; it limits external size to 0.205–0.34 m; it then pushes so
-skull/helmet do not pass through the shell and trims the outer "shell" to ~`HELMET_SHELL` (35th percentile). If no
-cavity is detected (<20 points) it raises `RuntimeError('Helma nemá poznatelnou vnitřní dutinu')`. Citations:
-`dayz_model_tools/modules/clothing_gear.py:938-988`, `dayz_model_tools/modules/clothing_gear.py:917-935`.
+skull/helmet do not pass through the shell and re-scales toward the outer shell target `HELMET_SHELL` using the
+35th percentile of shell excess (scale factor clipped to 0.82–1.0, and unchanged if fewer than 40 shell rays hit).
+If no cavity is detected (<20 points) it raises a `RuntimeError` reporting that the helmet has no recognisable
+inner cavity. Citations: `dayz_model_tools/modules/clothing_gear.py:938-988`,
+`dayz_model_tools/modules/clothing_gear.py:917-935`.
 
 `[UPSTREAM-CLAIM]` Helmet size is decided by the **outer shell above the skull (24 mm like the templates)**, not by
 the inner cavity; a thick helmet used to come out giant. Citation: `dayz_model_tools/CHANGELOG.md:203`.
@@ -547,17 +573,20 @@ recognise fingers (mitten), it uses a length/direction rigid fit. Citations:
 
 `[UPSTREAM-CODE]` Glove weights use a temporary `dmt_hand` armature with bones `prefix+'hand'` and, per finger,
 `prefix+'hand'+{thumb,index,middle,ring,pinky}+{1,2,3}`; it does `parent_set(type='ARMATURE_AUTO')` (heat weights) and
-blends the body's hand weight with the phalanx weights; fingers get 100 % hand weight if `finger>=0`. At the end it
-limits to top-k with threshold 0.03 and normalises. Citations:
+blends the body's hand weight with the phalanx weights; for finger vertices (`finger>=0`) the hand share is forced
+to 1.0 and then redistributed across hand+phalanx bones by the heat weights (not left as 100 % on the hand bone
+alone). At the end it limits to top-k with threshold 0.03 and normalises. Citations:
 `dayz_model_tools/modules/clothing_gear.py:657-689`, `dayz_model_tools/modules/clothing_gear.py:692-711`.
 
 `[UPSTREAM-CODE]` If `verts/hands < HAND_MIN_VERTS(1200)` it subdivides (up to 2 rounds). If only one hand of a pair is
-recognised, the other is discarded and the good one mirrored (`mirror_copy` on X) instead of deforming badly.
-Citations: `dayz_model_tools/modules/clothing_gear.py:714-721`,
-`dayz_model_tools/modules/clothing_gear.py:741-743`, `dayz_model_tools/modules/clothing_gear.py:111-119`.
+recognised, the other is discarded and the good one mirrored (`mirror_copy` on X) instead of deforming badly; a
+single-glove input is likewise mirrored to form the pair. Citations:
+`dayz_model_tools/modules/clothing_gear.py:714-721`, `dayz_model_tools/modules/clothing_gear.py:741-743`,
+`dayz_model_tools/modules/clothing_gear.py:771-775`, `dayz_model_tools/modules/clothing_gear.py:111-119`.
 
 `[UPSTREAM-CODE]` The cuff is limited with `limit_tube` over `forearm`, `forearmroll`, `forearmextra`, `wristextra`,
-radius 0.007 and blend `1-smoothstep(0.92,1.04)`; palm gap 2.5 mm and cuff 4.5 mm (`_hug_palm`). Citations:
+allowance 0.007, blend `1-smoothstep(0.92,1.04)`, `keep=0.25`, and only for non-finger vertices of that side; palm
+gap 2.5 mm + ease and cuff 4.5 mm + ease (`_hug_palm`). Citations:
 `dayz_model_tools/modules/clothing_gear.py:779-785`, `dayz_model_tools/modules/clothing_gear.py:563-578`.
 
 `[UPSTREAM-CODE]` `_finger_table` samples the body finger radius with rays (22×24, range 0.035, clip 0.002–typical*1.5)
@@ -573,15 +602,16 @@ gloves are **smoothed before fitting** (sparse mesh), points split at **texture 
 
 ### Mask vs scarf: "tube" topology
 
-`[UPSTREAM-CODE]` `_tube_axis` decides whether the model is a scarf/collar (two large opposed openings, length ≥15 %
-of span, axis aligned ≥0.8 with an axis, no dome, height ≤2× width); if so it uses `fit_scarf` (scale by
-neck+lower-jaw width + 18 mm; it must not go above z 1.675 or it blocks the view). Otherwise it treats it as a
-hood/mask over the skull. Citations: `dayz_model_tools/modules/clothing_gear.py:863-875`,
-`dayz_model_tools/modules/clothing_gear.py:878-893`, `dayz_model_tools/modules/clothing_gear.py:896-909`.
+`[UPSTREAM-CODE]` `_tube_axis` decides whether the model is a scarf/collar (at least two openings with the second
+at least 35 % of span, separation length ≥15 % of span, axis aligned ≥0.8 with a coordinate axis, height ≤2× width);
+if so it uses `fit_scarf` (scale by neck+lower-jaw width + 18 mm; it must not go above z 1.675 or it blocks the
+view). Otherwise it treats it as a hood/mask over the skull. Citations:
+`dayz_model_tools/modules/clothing_gear.py:863-875`, `dayz_model_tools/modules/clothing_gear.py:878-893`,
+`dayz_model_tools/modules/clothing_gear.py:896-909`.
 
 `[UPSTREAM-CODE]` Target width = neck + lower-face width (z<1.66) + 18 mm; the bottom rests 1 cm below the neck's
-minimum Z; `fit_scarf` uses cfg `gap=0.006+ease, tight=1.0, relax=24, hug=0.04` and weights by
-`stage_weights(...,'head')`. Citation: `dayz_model_tools/modules/clothing_gear.py:878-893`.
+minimum Z; `fit_scarf` uses cfg `gap=0.006+ease, min_gap=0.002+ease*0.5, tight=1.0, sigma=0.014, relax=24, hug=0.04`
+and weights by `stage_weights(...,'head')`. Citation: `dayz_model_tools/modules/clothing_gear.py:878-893`.
 
 ### Glasses: width from the face at eye height
 
@@ -593,7 +623,7 @@ the `head` bone. Citation: `dayz_model_tools/modules/clothing_gear.py:991-998`.
 
 `[UPSTREAM-CODE]` The gear module delegates to `clothing_fit` (`Body`, `stage_conform`, `stage_collide`,
 `stage_weights`, `limit_tube`, `Grid`, `_smoothstep`, `_components`, `_top_k_normalize`, `ARM_JOINTS`, `LEG_JOINTS`,
-`GARMENTS`). Its implementation (conform/collision/weight thresholds) cannot be verified from the gear lane alone.
+`GARMENTS`); the conform/collision/weight thresholds it inherits are those defined in `clothing_fit`.
 Citations: `dayz_model_tools/modules/clothing_gear.py:19`,
 `dayz_model_tools/modules/clothing_gear.py:198-201`, `dayz_model_tools/modules/clothing_gear.py:291-292`.
 

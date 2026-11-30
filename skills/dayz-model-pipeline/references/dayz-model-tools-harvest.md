@@ -47,16 +47,20 @@
   `DiffuseColor`; video → texture via `Media`; default `UnitScaleFactor` 1.0 (cm). FBX 5 (version < 6000) is rejected.
   Citations: `dayz_model_tools/modules/fbx_compat.py:1-8`, `dayz_model_tools/modules/fbx_compat.py:260-374`,
   `dayz_model_tools/modules/fbx_compat.py:417-436`.
-- **Flat frame before PCA** `[UPSTREAM-CODE]`: before falling back to PCA the fitter tries to derive axes from the large
-  **flat faces**. Quote: in a pistol the mass (the grip) drags the PCA off by 6–14°, while the sides and the top edge of
+- **Flat frame before PCA** `[UPSTREAM-CODE]`: when faces are supplied, the fitter first tries to derive axes from the
+  large **flat faces**. In a pistol the mass (the grip) drags the PCA off by 6–14°, while the sides and the top edge of
   the slide keep the barrel direction. `_flat_frame` scores normals by area and requires ≥0.2 of aligned area; otherwise
-  it returns `None` and falls back to PCA with snapping of near-straight axes (>0.97). Citations:
-  `dayz_model_tools/modules/weapon_fit.py:114-143`, `dayz_model_tools/modules/weapon_fit.py:182-194`.
-- **Model unit detection** `[UPSTREAM-CODE]`: choose the scale factor that minimises
-  `|log(length*factor/template_length)|` over `(1.0, 0.1, 0.01, 0.001, 0.0254, 0.3048)`; if the result lies outside
-  `0.4×…2.5×` the template length, force scale `template_length/length`. In `_place` the factor list also includes 10
-  and 100. Citations: `dayz_model_tools/modules/melee_fit.py:60-64`, `dayz_model_tools/modules/weapon_fit.py:257`,
-  `dayz_model_tools/modules/weapon_fit.py:260-267`.
+  it returns `None` and the caller falls back to PCA (SVD) with snapping of near-straight axes (>0.97). Citations:
+  `dayz_model_tools/modules/weapon_fit.py:114-143`, `dayz_model_tools/modules/weapon_fit.py:186-194`.
+- **Model unit detection — melee and firearm paths differ** `[UPSTREAM-CODE]`: in the melee path
+  (`melee_fit.orient`) the factor minimising `|log(length*factor/template_length)|` over
+  `(1.0, 0.1, 0.01, 0.001, 0.0254, 0.3048)` is tried first; if the scaled length then lies outside
+  `0.4×…2.5×` the template length, the scale is forced to `template_length/length`. In the firearm path
+  (`weapon_fit._place`) no factor is tried while the length ratio is in range: only if
+  `length/template_length` lies outside `0.4…2.5` is a discrete factor chosen from
+  `(1.0, 0.01, 0.001, 0.0254, 0.1, 0.3048, 10.0, 100.0)` by the same log-distance rule, so size differences from the
+  template are preserved. Citations: `dayz_model_tools/modules/melee_fit.py:60-64`,
+  `dayz_model_tools/modules/weapon_fit.py:257`, `dayz_model_tools/modules/weapon_fit.py:260-267`.
 - **Very small model scaled up** `[UPSTREAM-CLAIM]`: a model received at 1:100 (a 5 cm car) is enlarged to **2.5–15 m**;
   before this change the wheels were not found. Citation: `dayz_model_tools/CHANGELOG.md:151`.
 - **Model below 2 cm scaled ×100; textures on another drive by name** `[UPSTREAM-CLAIM]`: a model below 2 cm (wrong
@@ -68,8 +72,9 @@
   moved. Tested on a house offset 30×20×5 m. Citation: `dayz_model_tools/CHANGELOG.md:111`.
 - **Building orientation/normalisation** `[UPSTREAM-CODE]`: `orient()` detects units by extent (`>2000` → mm ×0.001,
   `>150` → cm ×0.01), estimates the dominant angle of the vertical faces (area-weighted histogram, 90 bins) and rotates
-  to align walls to the axes; then centres the footprint in x/z and puts the floor at y=0. It stores the inverse
-  transform to return the LODs to the source model's position in Blender. Citations:
+  to align walls to the axes; then centres the footprint in x/z and puts the floor at y=0. It stores the forward
+  source→output transform in `log['_to_output']`; the build code inverts that matrix to return the finished LODs to
+  the source model's position in Blender. Citations:
   `dayz_model_tools/modules/building_fit.py:86-107`, `dayz_model_tools/modules/building_fit.py:575-583`.
 - **Installation requirements** `[UPSTREAM-CLAIM]`: the add-on requires Blender 3.6, DayZ Tools (Steam → Library →
   Tools), the `P:` drive mounted from DayZ Tools → Workdrive → Mount, and DayZ; it installs as a zip without unpacking;
@@ -93,9 +98,10 @@
   before Geometry deliberately. Citations: `dayz_model_tools/modules/dayz_lod.py:28`,
   `dayz_model_tools/modules/dayz_lod.py:30-45`, `dayz_model_tools/addon.py:100-124`,
   `dayz_model_tools/CHANGELOG.md:286-287` (name recovery added to the exporter).
-- **Minimal set of "exportable" LODs by name** `[UPSTREAM-CODE]`: accept a mesh marked `is_lod` or whose inferred name is
-  in `{GEOMETRY, MEMORY, VIEW_GEOMETRY, FIRE_GEOMETRY, LANDCONTACT}` (never `RESOLUTION`). Citations:
-  `dayz_model_tools/modules/dayz_lod.py:48-56`, `dayz_model_tools/addon.py:126-135`.
+- **Minimal set of "exportable" LODs by name** `[UPSTREAM-CODE]`: accept any mesh marked `is_lod` (including a
+  `RESOLUTION` LOD so marked); for unmarked meshes, accept only an inferred name in
+  `{GEOMETRY, MEMORY, VIEW_GEOMETRY, FIRE_GEOMETRY, LANDCONTACT}` — the name-inferred set never yields `RESOLUTION`.
+  Citations: `dayz_model_tools/modules/dayz_lod.py:48-56`, `dayz_model_tools/addon.py:126-135`.
 - **Which objects are exportable** `[UPSTREAM-CODE]`: `lod_objects_from_candidates` takes only `MESH` objects that are
   marked `obj.dayz.is_lod` or whose name infers a type in `special_res`. Citation:
   `dayz_model_tools/modules/p3d_blender.py:89-97`.
@@ -131,9 +137,13 @@
   or `abs(resolution_obj - resolution) < 1e-6`. Citations: `dayz_model_tools/modules/dayz_lod.py:15-25`,
   `dayz_model_tools/addon.py:84-94`, `dayz_model_tools/modules/ui_panels_blender.py:71` (UI states "an existing LOD is
   never duplicated").
-- **Generators never duplicate LODs; the validator warns about duplicates** `[UPSTREAM-CLAIM]`: if a Geometry, Memory,
-  LandContact, View Geometry, Fire Geometry or a visual LOD 0–5 already exists, the plugin leaves it and creates only
-  what is missing. Citation: `dayz_model_tools/README.md:5`, `dayz_model_tools/README.md:7`, `dayz_model_tools/README.md:48`.
+- **Generators never duplicate LODs; the validator warns about duplicates** `[UPSTREAM-CLAIM]`: the README states
+  that if a Geometry, Memory, LandContact, View Geometry, Fire Geometry or a visual LOD 0–5 already exists, the
+  plugin leaves it and creates only what is missing. In the code this holds for the visual-LOD and Memory/LandContact
+  generators, but the View/Fire operator replaces an existing LOD and the Geometry operator removes and recreates an
+  existing one for infected/animal assets. Citation: `dayz_model_tools/README.md:5`,
+  `dayz_model_tools/README.md:48`; code: `dayz_model_tools/modules/dayz_lod_blender.py:67-69`,
+  `dayz_model_tools/modules/dayz_lod_blender.py:92-94`.
 - **Visual LOD generation 0–5** `[UPSTREAM-CODE]`: `dayz.generate_res_lods` copies the mesh and applies Decimate with
   ratios `[1.00, 0.80, 0.60, 0.40, 0.25, 0.12]`; each checkbox `lod_generate_0..5` enables one; it skips and reports any
   LOD that already exists by level or resolution. Citations: `dayz_model_tools/modules/dayz_lod_blender.py:22-25`,
@@ -143,15 +153,18 @@
   generator creates only the marked, missing LODs and never duplicates. View Geometry ≈ 70 % of polygons removed; Fire
   Geometry the same simplification plus an optional penetration RVMat. Citations: `dayz_model_tools/README.md:34`,
   `dayz_model_tools/README.md:48`, `dayz_model_tools/README.md:36-37`.
-- **UI label vs default ratio (not fully verifiable)** `[UPSTREAM-CODE]`: the panel labels LOD0..5 as 100/80/60/40/25/12 %
-  while the settings expose `lod2_ratio=0.55`, `lod3_ratio=0.25`, `lod4_ratio=0.08`; the generator that consumes them is
-  in a module absent from this source tree, so which ratio each button really uses could not be confirmed. Citations:
-  `dayz_model_tools/__init__.py:204-212`, `dayz_model_tools/modules/ui_panels_blender.py:61-70`.
-- **Copying a visual LOD: clear modifiers, unparent keeping matrix, force `slot.link='DATA'`** `[UPSTREAM-CODE]`: before
-  decimating, the operator clears `obj.modifiers` (especially an `Armature` inherited from clothing), sets
-  `obj.parent=None` keeping `matrix_world`, and for each material slot tries `slot.link='DATA'`. The comment warns that
-  otherwise the Blender 4.2+/5.x depsgraph "can … fall over (EXCEPTION_ACCESS_VIOLATION)". Citation:
-  `dayz_model_tools/modules/dayz_lod_blender.py:37-47`.
+- **UI label vs settings ratios** `[UPSTREAM-CODE]`: the panel labels LOD0..5 as 100/80/60/40/25/12 % and the
+  generator in this tree applies exactly the hard-coded list `[1.00, 0.80, 0.60, 0.40, 0.25, 0.12]` as
+  `modifier.ratio`; the separate settings `lod2_ratio=0.55`, `lod3_ratio=0.25`, `lod4_ratio=0.08` are defined in
+  `__init__.py` but are not read by that generator. Citations: `dayz_model_tools/__init__.py:204-212`,
+  `dayz_model_tools/modules/ui_panels_blender.py:61-70`, `dayz_model_tools/modules/dayz_lod_blender.py:28-36`,
+  `dayz_model_tools/modules/dayz_lod_blender.py:48-52`.
+- **Copying a visual LOD: clear modifiers, unparent keeping matrix, force `slot.link='DATA'`** `[UPSTREAM-CODE]`: on
+  copying, the operator clears `obj.modifiers` (especially an `Armature` inherited from clothing), sets
+  `obj.parent=None` keeping `matrix_world`, and for each material slot tries `slot.link='DATA'`; a Decimate modifier
+  is then applied only when the LOD's ratio is below 0.999. The comment warns that otherwise the Blender 4.2+/5.x
+  depsgraph can fall over (`EXCEPTION_ACCESS_VIOLATION`). Citation:
+  `dayz_model_tools/modules/dayz_lod_blender.py:37-52`.
 - **View/Fire Geometry as a 30 % decimated copy** `[UPSTREAM-CODE]`: `simplified_copy_from_source` copies the source
   mesh, sets the requested LOD resolution, clears modifiers (mainly Armature), nulls `parent` keeping `matrix_world`,
   forces `material_slot.link='DATA'` and deletes the `p3d_mass` attribute; if it has >12 polygons it adds a `DECIMATE`
@@ -159,18 +172,27 @@
   `rebuild_components`. Removing the rig and unifying slots avoids a Blender 4.2+/5.x depsgraph
   `EXCEPTION_ACCESS_VIOLATION`. Citation: `dayz_model_tools/addon.py:777-812`.
 - **Weapon LOD ratios and moving-part decimation ×2.5** `[UPSTREAM-CODE]`:
-  `LOD_RATIOS=((1.0,1.0),(2.0,0.5),(3.0,0.25),(4.0,0.12),(5.0,0.06))`; the written resolution is `resolution−1.0`
-  (LOD0→0, LOD1→1.0…). Moving parts are decimated with ratio `ratio*2.5` (capped at 1.0), "inak zmizi" (otherwise they
-  disappear). Citations: `dayz_model_tools/modules/weapon_fit.py:20`, `dayz_model_tools/modules/weapon_fit.py:561-572`,
-  `dayz_model_tools/modules/weapon_fit.py:754-763`.
+  `LOD_RATIOS=((1.0,1.0),(2.0,0.5),(3.0,0.25),(4.0,0.12),(5.0,0.06))`; each listed ratio is first multiplied by the
+  vertex-budget scale `cap` from `budget_scale(parts)`, and the written resolution is `resolution−1.0`
+  (the 1.0 entry writes 0.0, the 2.0 entry writes 1.0, and so on). Inside `_lod_from_parts`, parts other than the
+  static body (`part != 'zbytek'`) are decimated with `ratio*2.5` (capped at 1.0) so small moving parts do not
+  disappear; the static body uses the ratio as passed. Citations: `dayz_model_tools/modules/weapon_fit.py:20`,
+  `dayz_model_tools/modules/weapon_fit.py:561-572`, `dayz_model_tools/modules/weapon_fit.py:753-763`.
 - **Box LODs for weapons: magic resolutions** `[UPSTREAM-CODE]`: GEOMETRY `1.0e13`, VIEW_GEOMETRY `6.0e15`,
-  FIRE_GEOMETRY `7.0e15`. GEOMETRY carries `autocenter=0` and per-vertex mass `mass/8`; FIRE uses
+  FIRE_GEOMETRY `7.0e15`. GEOMETRY copies the properties of the template's first GEOMETRY LOD, falling back to
+  `[('autocenter','0')]` only when the template has no such LOD, and carries per-vertex mass `mass/8`; FIRE uses
   `rvmat='dz\data\data\penetration\metalplate.rvmat'`. MEMORY is emitted at resolution `1.0e15` with `autocenter=0`.
-  Citations: `dayz_model_tools/modules/weapon_fit.py:587-609`, `dayz_model_tools/modules/weapon_fit.py:766-768`,
+  Citations: `dayz_model_tools/modules/weapon_fit.py:587-609`, `dayz_model_tools/modules/weapon_fit.py:765-768`,
   `dayz_model_tools/modules/weapon_fit.py:800-805`.
-- **Melee LODs derived from the template's face count** `[UPSTREAM-CODE]`: use only the template's `RESOLUTION` LODs and
-  scale the decimation by `faces/top` of each; if the model's own ratio falls below half the target face count, raise the
-  ratio. Resolution-0 LOD goes to ratio 1. Citation: `dayz_model_tools/modules/melee_fit.py:104-110`.
+- **Melee LODs derived from the template's face count** `[UPSTREAM-CODE]`: only the template's `RESOLUTION` LODs are
+  used. Per LOD, by list index (index 0 → target ratio 1.0; later indices → `min(1.0, max(0.02, faces/top))` where
+  `top` is the first template LOD's face count), and if the model's own face count times that ratio falls below half
+  the template LOD's face count the ratio is raised to `min(1.0, faces/max(own,1))`. That target ratio is then passed
+  to `_lod_from_parts` as `ratio/2.5`; because the melee body is the single static part `zbytek`, the ×2.5 moving-part
+  compensation inside `_lod_from_parts` does not apply to it, so the static body is decimated at `ratio/2.5` (0.4 for
+  the index-0 LOD). The written resolution and the object name come from each template LOD's own `resolution` value,
+  independently of the list index. Citation: `dayz_model_tools/modules/melee_fit.py:104-110`;
+  `_lod_from_parts` compensation at `dayz_model_tools/modules/weapon_fit.py:561-572`.
 - **Building check thresholds** `[UPSTREAM-CODE]`: warn if `size.max()>80` (building >80 m), `size.max()<2` (units),
   `len(polygons)>300000` (lower LODs will be simplified a lot), `door_share>0.5` (doors cover >50 % → probably the whole
   building was marked), or if a door is not a vertical plate: `s[1]<0.5` (height <0.5 m) or `min(s[0],s[2])>0.4`.
@@ -184,9 +206,10 @@
   `special_geometry_check_closed` (default True) runs this after creating View/Fire. Citations:
   `dayz_model_tools/addon.py:235-247`, `dayz_model_tools/addon.py:991-997`, `dayz_model_tools/__init__.py:195-199`.
 - **Ground-model LOD set for clothing (`_g`)** `[UPSTREAM-CODE]`: `GROUND_LODS=((0.0,1.0),(1.0,0.55),(2.0,0.3),(3.0,0.12))`;
-  the ground model also carries `GEOMETRY` at `1.0e13` with `p3d_mass=1.0`, a `MEMORY`, `VIEW_GEOMETRY` at `6.0e15`
+  the ground model also carries `GEOMETRY` at `1.0e13` built with `_box(..., mass=1.0)` (the mass argument is spread
+  as `mass/8` per vertex in the `p3d_mass` attribute), a `MEMORY`, `VIEW_GEOMETRY` at `6.0e15`
   and `FIRE_GEOMETRY` at `7.0e15`. Citations: `dayz_model_tools/modules/clothing_package.py:18`,
-  `dayz_model_tools/modules/clothing_package.py:241-256`.
+  `dayz_model_tools/modules/clothing_package.py:177-188`, `dayz_model_tools/modules/clothing_package.py:241-256`.
 - **LOD properties: `lodnoshadow`, `autocenter`** `[UPSTREAM-CODE]`: the worn LOD0 and the ground LOD0 carry
   `lodnoshadow=1` and `autocenter=0`; the rest carry no properties; `_GEOM`/`_g_geo` use `autocenter=0`. `_set_lod` sets
   `dayz.is_lod`, `lod_type`, `lod_resolution` and clears/fills `properties`. Citations:
@@ -196,34 +219,31 @@
 ## Writing the P3D: axes, winding, normals, UVs, materials, tags
 
 - **Closed-piece normal repair happens only on the temporary mesh** `[UPSTREAM-CODE]`: if the mesh lacks the
-  `p3d_corner_normal` attribute, a `bmesh` is built from the evaluated mesh, `weapon_fit.fix_closed_normals(bm)` is
-  called (flips closed pieces outward) and, if it changed anything, it is written to the temporary mesh; the user's object
-  is not modified. Comment: "uzavrene kusy s plochami dovnitr by byly ve hre naruby" (closed pieces with inward faces
-  would appear inside-out in game). Citation: `dayz_model_tools/modules/p3d_blender.py:16`,
-  `dayz_model_tools/modules/p3d_blender.py:17`, `dayz_model_tools/modules/p3d_blender.py:19`,
-  `dayz_model_tools/modules/p3d_blender.py:21`, `dayz_model_tools/modules/p3d_blender.py:22`,
-  `dayz_model_tools/modules/p3d_blender.py:23`, `dayz_model_tools/modules/p3d_blender.py:24`.
+  `p3d_corner_normal` attribute and has at least one polygon, a `bmesh` is built from the evaluated mesh,
+  `weapon_fit.fix_closed_normals(bm)` is called (flips closed pieces outward) and, if it changed anything, it is
+  written to the temporary mesh; the user's object is not modified (closed pieces with inward faces would appear
+  inside-out in game). Citation: `dayz_model_tools/modules/p3d_blender.py:16-24`.
 - **Mirrored object (determinant < 0) reverses face order on export** `[UPSTREAM-CODE]`: `order = reversed` if
-  `world.determinant()<0`, otherwise `rev`; applied to the loops and vertices of each polygon. Comment: "zrcadleny
-  objekt: bez obraceni by plochy byly naruby" (mirrored object: without flipping, faces would be inside-out). Citation:
-  `dayz_model_tools/modules/p3d_blender.py:27`, `dayz_model_tools/modules/p3d_blender.py:39`.
+  `world.determinant()<0`, otherwise `rev` (the identity reorder in `addon.py`); applied to the loops and vertices of
+  each polygon (mirrored object: without flipping, faces would be inside-out). Citations:
+  `dayz_model_tools/modules/p3d_blender.py:27`, `dayz_model_tools/modules/p3d_blender.py:39`,
+  `dayz_model_tools/addon.py:253-257`.
 - **Exported normals: inverse-transpose, negated sign, deduplicated to 7 decimals** `[UPSTREAM-CODE]`:
   `normal_matrix = world.to_3x3().inverted_safe().transposed()`; if no preserved normals,
-  `from_bl((normal_matrix @ -loop.normal).normalized())` (negative sign: "P3D je uklada obracene (dovnitr), viz vanilla
-  modely"). Normals are deduplicated by key `tuple(round(float(v),7) for v in normal)` and indexed per loop. On Blender
-  <4.1 it calls `calc_normals_split()`. Citations: `dayz_model_tools/modules/p3d_blender.py:27`,
-  `dayz_model_tools/modules/p3d_blender.py:29`, `dayz_model_tools/modules/p3d_blender.py:30`,
-  `dayz_model_tools/modules/p3d_blender.py:31`, `dayz_model_tools/modules/p3d_blender.py:32`,
-  `dayz_model_tools/modules/p3d_blender.py:33`, `dayz_model_tools/modules/p3d_blender.py:34`,
-  `dayz_model_tools/modules/p3d_blender.py:35`.
+  `from_bl((normal_matrix @ -loop.normal).normalized())` (the negative sign is the code comment's convention: P3D
+  stores normals reversed/inward, as in vanilla models). Normals are deduplicated by key
+  `tuple(round(float(v),7) for v in normal)` and indexed per loop. When there is no preserved-normal attribute and
+  the mesh object exposes `calc_normals_split`, that method is called first. Citations:
+  `dayz_model_tools/modules/p3d_blender.py:27-35`.
 - **Exported UVs with inverted V (`1.0 - uv.y`) and up to 8 UV layers** `[UPSTREAM-CODE]`: at most
   `list(mesh.uv_layers)[:8]`; for each layer the V is written as `1.0 - layer.data[...].uv.y`. Citations:
   `dayz_model_tools/modules/p3d_blender.py:37`, `dayz_model_tools/modules/p3d_blender.py:40`,
   `dayz_model_tools/modules/p3d_blender.py:41`.
 - **Texture and rvmat come from material custom properties** `[UPSTREAM-CODE]`:
-  `texture=material.get('dayz_texture','')`, `rvmat=material.get('dayz_rvmat','')`; if the evaluated mesh loses the
-  custom props it falls back to the source object slot with the same index, to preserve "the authored body/coat PAA and
-  RVMat paths". Citations: `dayz_model_tools/modules/p3d_blender.py:42-50`.
+  `texture=material.get('dayz_texture','')`, `rvmat=material.get('dayz_rvmat','')`; when either value is empty and
+  the polygon's material index exists on the source object, both values are re-read from that source slot with the
+  same index, to preserve the authored body/coat PAA and RVMat paths that evaluated meshes can drop. Citations:
+  `dayz_model_tools/modules/p3d_blender.py:42-50`.
 - **Material dedupe by `(texture, rvmat)`** `[UPSTREAM-CODE]`: `unique_material(tex, rvmat)` deduplicates by key
   `(tex+'|'+rvmat).lower()` stored in `material['dayz_key']`, and stores `dayz_texture`/`dayz_rvmat` as custom props to
   rebuild the P3D. Citation: `dayz_model_tools/addon.py:300-306`.
@@ -240,12 +260,12 @@
   point-only LODs; for **0 faces a 4-byte UV-set id is written**, as in DayZ reference P3Ds. (The earlier bug was not
   writing the tag at all; 1.9.15 overshot by never writing it.) Citations: `dayz_model_tools/CHANGELOG.md:247`,
   `dayz_model_tools/CHANGELOG.md:275`.
-- **`footprint`/`bbox` and `boundingbox` are always recomputed from the new model** `[UPSTREAM-CODE]`: for a weapon the
-  `lo`/`hi` of the body mesh (`np.vstack` of all pieces) set `boundingbox_min/max` (with the Blender→P3D swap) and also
-  the GEOMETRY box; for melee the same with the oriented cloud. The magazine/accessory carry their own memory box
-  `boundingbox_*`, `ce_center/radius`, `invview`. Citations: `dayz_model_tools/modules/weapon_fit.py:764-781`,
-  `dayz_model_tools/modules/weapon_fit.py:803-805`, `dayz_model_tools/modules/melee_fit.py:111-126`,
-  `dayz_model_tools/modules/weapon_fit.py:844-849`.
+- **Weapon and melee bounding boxes are recomputed from the new model** `[UPSTREAM-CODE]`: for a firearm the
+  `lo`/`hi` of the body mesh (`np.vstack` of all pieces) set the Memory `boundingbox_min/max` (with the Blender→P3D
+  swap) and also the GEOMETRY box; for melee the same holds with the oriented cloud. The magazine and each accessory
+  carry their own Memory `boundingbox_*`, `ce_center`/`ce_radius` and `invview` entries. Citations:
+  `dayz_model_tools/modules/weapon_fit.py:764-781`, `dayz_model_tools/modules/weapon_fit.py:803-805`,
+  `dayz_model_tools/modules/melee_fit.py:111-126`, `dayz_model_tools/modules/weapon_fit.py:844-849`.
 - **Export operator is `dayz.export_p3d`** `[UPSTREAM-CODE]`: `bl_idname='dayz.export_p3d'`,
   `filename_ext='.p3d'`, `filter_glob='*.p3d'`; on error it reports and returns `CANCELLED`; on success it reports
   "Exported N LODs: …". Citations: `dayz_model_tools/modules/p3d_blender.py:142-150`.
@@ -259,23 +279,27 @@
   `dayz_model_tools/addon.py:394-415`, `dayz_model_tools/addon.py:513-532`.
 - **Batch-export metadata per collection** `[UPSTREAM-CODE]`: `_rv_asset_collection` marks the collection with
   `sa_dayz_lod_collection=True`, `sa_dayz_asset_name`, `sa_dayz_asset_type`, `sa_dayz_asset_export_subdir`,
-  `sa_dayz_asset_export_filename` (default delegated to `_module_batch_export_filename(asset_name)`, missing module).
-  The collection name derives from `_module_lod_collection_name(asset_name)`. Citation:
-  `dayz_model_tools/addon.py:550-565`.
+  `sa_dayz_asset_export_filename` (when the setting is empty, the default is `batch_export_filename(asset_name)` —
+  `safe_asset_name(asset_name)+'.p3d'` — from `modules/rv_assets.py`, present in this tree). The collection name
+  derives from `lod_collection_name(asset_name)` in the same module. Citations: `dayz_model_tools/addon.py:550-565`,
+  `dayz_model_tools/addon.py:20`, `dayz_model_tools/modules/rv_assets.py:38-50`.
 
 ## Named selections, weight encoding and component reconstruction
 
 - **Selections from vertex groups; a face belongs to a selection if ALL its vertices carry weight** `[UPSTREAM-CODE]`:
-  for each name (mapped + vertex groups) a `point_weights` array is built with `weight_encode(entry.weight)` and a face
-  array. With no prior mapping: `if all(point_weights[index] for index in polygon.vertices):
-  face_weights[polygon_index]=1`. The mapping JSON may supply alternative `w`/`f` attributes. Citations:
+  for each name (mapped + vertex groups) a `point_weights` array is built — with `weight_encode(entry.weight)` when a
+  vertex group with that name exists, otherwise from the mapped `w` attribute when the name comes only from the
+  mapping — and a face array. With no prior mapping entry for that name:
+  `if all(point_weights[index] for index in polygon.vertices): face_weights[polygon_index]=1`; with a mapping entry,
+  the face array is read from its `f` attribute instead. Citations:
   `dayz_model_tools/modules/p3d_blender.py:63-81`.
 - **Named-selection weight convention is byte-inverted (Object Builder)** `[UPSTREAM-CODE]`: `weight_decode(b)`:
   `0 → 0.0`, otherwise `1.0 - (b-1)/255` (byte 1 = 1.0, byte 129 ≈ 0.5, byte 255 = minimum non-zero influence).
   `weight_encode(w)`: `w<=0.0001 → 0`; `w>=0.995 → 1`; otherwise `max(2, min(255, round((1-w)*255)+1))`. Comment: the old
   branch multiplied by 2.5555 and discarded almost all blending below 0.4, so animal skinning lost bind-pose weights and
   regions stretched at spikes. Citation: `dayz_model_tools/addon.py:261-275`; used at
-  `dayz_model_tools/addon.py:371-372` (import) and `dayz_model_tools/addon.py:283` (export).
+  `dayz_model_tools/addon.py:371-372` (import, via `weight_decode`) and
+  `dayz_model_tools/modules/p3d_blender.py:69-73` (export, via `weight_encode`).
 
 | Byte | Decoded weight |
 |---|---|
@@ -291,13 +315,16 @@
   `dayz_model_tools/addon.py:259`, `dayz_model_tools/addon.py:365-374`, `dayz_model_tools/addon.py:575-582`.
 - **Other per-object data stored by the importer/exporter** `[UPSTREAM-CODE]`: `p3d_point_flags` (INT, POINT),
   `p3d_face_flags` (INT, FACE), `p3d_mass` (FLOAT, POINT), `p3d_corner_normal` (FLOAT_VECTOR, CORNER),
-  `dayz_unknown_tags` (JSON base64), and the boolean flags `dayz_animal_template`, `dayz_weapon_template`,
-  `dayz_infected_template`, `dayz_generated_source`, `dayz_ignore_proxies`, `dayz_do_not_export`. Citation:
-  `dayz_model_tools/addon.py:365-374`.
-- **RV-asset proxies: Memory LOD and per-face selection attributes** `[UPSTREAM-CODE]`: `_rv_memory_lod` finds/creates a
-  Memory LOD in the collection; `_rv_selection_face_attr` keeps the selection map and returns/creates the FACE attribute
-  `dzf_NNN`; `_rv_proxy_group_indices` returns vertices with weight >0.0001 of the group; `_rv_remove_proxy_geometry`
-  deletes the group's vertices with bmesh and cleans the map. Citation: `dayz_model_tools/addon.py:568-607`.
+  `dayz_unknown_tags` (JSON base64), and the boolean object flags `dayz_animal_template`, `dayz_weapon_template`,
+  `dayz_infected_template`, `dayz_generated_source`, `dayz_ignore_proxies`, `dayz_do_not_export`. Citations:
+  `dayz_model_tools/addon.py:334-375` (attributes and unknown tags), `dayz_model_tools/addon.py:423-424`,
+  `dayz_model_tools/addon.py:540-542`, `dayz_model_tools/addon.py:737-738`, `dayz_model_tools/addon.py:756-757`
+  (template/source flags).
+- **RV-asset proxies: Memory LOD and per-face selection attributes** `[UPSTREAM-CODE]`: `_rv_memory_lod` finds a
+  Memory LOD in the collection and creates one only when called with `create=True`; `_rv_selection_face_attr` keeps
+  the selection map and returns/creates the FACE attribute `dzf_NNN`; `_rv_proxy_group_indices` returns vertices with
+  weight >0.0001 of the group; `_rv_remove_proxy_geometry` deletes the group's vertices with bmesh and cleans the
+  map. Citation: `dayz_model_tools/addon.py:568-607`.
 - **`ComponentNN` rebuilt from connected components** `[UPSTREAM-CODE]`: `rebuild_components` deletes vertex groups
   matching `(?i)^component\d+$` and creates `component{i:02d}` (from 1) with each topologically connected component of
   the mesh (`components_from_mesh`), weight 1.0, then rewrites the `dayz_selection_map`. Comment: Geometry/View/Fire of a
@@ -346,9 +373,9 @@
   Each point is a vertex with a weight-1 vertex group and its entry in `dayz_selection_map`. Citation:
   `dayz_model_tools/modules/dayz_lod_blender.py:132-137`.
 - **LandContact: 4 vertices at the bbox corners at minimum Z** `[UPSTREAM-CODE]`:
-  `create_lod('LOD LandContact', 2e15, [(min_x,min_y,zmin),(max_x,min_y,zmin),(max_x,max_y,zmin),(min_x,max_y,zmin)], [])`.
-  Citations: `dayz_model_tools/modules/dayz_lod_blender.py:139`, `dayz_model_tools/modules/dayz_lod_blender.py:146`,
-  `dayz_model_tools/modules/dayz_lod_blender.py:147`.
+  `create_lod('LOD LandContact', special_res['LANDCONTACT'], [(min_x,min_y,zmin),(max_x,min_y,zmin),(max_x,max_y,zmin),(min_x,max_y,zmin)], [])`
+  with `special_res['LANDCONTACT']=2.0e15`. Citations: `dayz_model_tools/modules/dayz_lod_blender.py:139-147`,
+  `dayz_model_tools/modules/dayz_lod.py:8-12`.
 - **Animation axis: exactly 2 points separated ±0.5 in X from the 3D cursor** `[UPSTREAM-CODE]`: `dayz.add_axis`
   finds/creates the Memory LOD and adds two vertices `cursor + (-0.5,0,0)` and `cursor + (0.5,0,0)` assigned to the axis
   vertex group (`door1_axis` by default); if the group already exists it does nothing. Citations:
@@ -364,12 +391,14 @@
   `WEAPON_REFERENCE_MAX=(0.4207562, 0.0493031, 0.1709383)`. Comment: the original values included proxy points (optic,
   suppressor, magazine…), so weapon LODs were scaled to a huge range and ended up outside the model. These are the bounds
   "of the real AK12 body without proxy triangles". Citation: `dayz_model_tools/addon.py:66-72`.
-- **Animal memory generated as named points** `[UPSTREAM-CODE]` names / `[INFERRED]` exact positions:
+- **Animal memory generated as named points** `[UPSTREAM-CODE]`:
   `create_animal_memory` builds a `Memory [Animal]` LOD (`res=1.0e15`) with exactly `aimpoint`, `camera`, `head`,
-  `pilot`, `spine2`, each in its weight-1.0 vertex group; the position comes from
-  `_module_animal_memory_points(mn,mx,forward_axis)` (module absent, so only the bbox-fraction recipe above is known).
-  `forward_axis` ∈ `X+`, `X-`, `Y+`, `Y-` (indicates where the head is). Citations: `dayz_model_tools/addon.py:742-758`;
-  enum `dayz_model_tools/__init__.py:137-146`; UI `dayz_model_tools/modules/ui_panels_blender.py:80`.
+  `pilot`, `spine2`, each in its weight-1.0 vertex group; the positions come from
+  `animal_memory_points(mn,mx,forward_axis)` in `modules/dayz_lod.py` (present in this tree and imported as
+  `_module_animal_memory_points`), i.e. the bbox-fraction recipe above. `forward_axis` ∈ `X+`, `X-`, `Y+`, `Y-`
+  (indicates where the head is). Citations: `dayz_model_tools/addon.py:742-758`,
+  `dayz_model_tools/modules/dayz_lod.py:96-123`; enum `dayz_model_tools/__init__.py:137-146`; UI
+  `dayz_model_tools/modules/ui_panels_blender.py:82`.
 - **Weapon memory-point catalogue from the UI** `[UPSTREAM-CODE]`: the `WEAPON` mode UI enumerates Memory:
   "ústí/konec hlavně, bolt/trigger axis, eye, bbox, invview, magazine" (barrel muzzle/end, bolt/trigger axes, eye, bbox,
   invview, magazine) and states "Proxy selections are deliberately not created nor checked". Citations:
@@ -378,32 +407,38 @@
   `((lo.x+hi.x)/2, lo.y-0.3, (lo.z+hi.z)/2)` with vertex groups `boundingbox_min`, `boundingbox_max`, `invview`; a
   `MEMORY`-type LOD at `1.0e15` with `autocenter=0`. The `invview` point is displaced 0.3 m in −Y. Citations:
   `dayz_model_tools/modules/clothing_package.py:197-203`.
-- **Animal memory points, quick table** `[UPSTREAM-CODE]` / `[INFERRED]` positions:
+- **Animal memory points, quick table** `[UPSTREAM-CODE]` (positions from the bbox-fraction recipe above, not
+  inferred):
 
 | Name | Origin |
 |---|---|
-| `aimpoint` | `_module_animal_memory_points(mn,mx,forward_axis)` |
+| `aimpoint` | `animal_memory_points(mn,mx,forward_axis)` |
 | `camera` | same |
 | `head` | same |
 | `pilot` | same |
 | `spine2` | same |
 
-  Citation: `dayz_model_tools/addon.py:742-758`; `forward_axis` ∈ `X+`, `X-`, `Y+`, `Y-`
-  (`dayz_model_tools/__init__.py:137-146`).
-- **Weapon memory-point concepts** `[UPSTREAM-CODE]` (UI text, exact selection names likely in
-  `resources/WeaponSpecialLODs.p3d`):
+  Citations: `dayz_model_tools/addon.py:742-758`, `dayz_model_tools/modules/dayz_lod.py:96-123`; `forward_axis` ∈
+  `X+`, `X-`, `Y+`, `Y-` (`dayz_model_tools/__init__.py:137-146`).
+- **Weapon memory-point names** `[UPSTREAM-CODE]`: the UI panel summarises the set in words, and the literal
+  selection names are the ones the generator and validator look up:
 
-| Concept | Name / category |
+| Concept (UI wording) | Literal selection name |
 |---|---|
-| Barrel muzzle / end | "ústí / konec hlavně" |
-| Bolt | "bolt axis" |
-| Trigger | "trigger axis" |
+| Barrel muzzle | `usti hlavne` |
+| Barrel end | `konec hlavne` |
+| Cartridge start / end (generator list only) | `nabojnicestart`, `nabojniceend` |
+| Bolt axis | `bolt_axis` |
+| Trigger axis | `trigger_axis` |
 | Eye point | `eye` |
-| Bounding box | `bbox` |
+| Bounding box | `boundingbox_min`, `boundingbox_max` |
 | Inverted view | `invview` |
 | Magazine | `magazine` |
 
-  Citation: `dayz_model_tools/modules/ui_panels_blender.py:85`.
+  Citations: `dayz_model_tools/modules/ui_panels_blender.py:85`,
+  `dayz_model_tools/modules/dayz_lod_blender.py:128`, `dayz_model_tools/modules/validation.py:81`. The UI text
+  itself says only "bbox" for the bounding box; the literal names above are the code's lookup names, not the UI
+  label.
 
 ---
 

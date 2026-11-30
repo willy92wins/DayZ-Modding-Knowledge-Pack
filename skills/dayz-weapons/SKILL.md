@@ -279,4 +279,4 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 
 ## DayZ Model Tools harvest (third-party leads)
 
-- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about template-based weapon fitting, memory points, optics (2D eyepiece, `OpticsInfo`, FOV rule), melee fitting and vertex budgeting. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about template-based weapon fitting, memory points, optics (2D eyepiece, `OpticsInfo`, FOV rule), melee fitting and LOD decimation ratios. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.

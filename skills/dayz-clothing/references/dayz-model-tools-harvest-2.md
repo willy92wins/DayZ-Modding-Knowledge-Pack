@@ -36,15 +36,16 @@
 ### Name classification by word boundary, then by height
 
 `[UPSTREAM-CODE]` Words shorter than 4 letters require a word boundary (`(^|[^a-z])word`) so `top` does not match
-`RetopoFlow`; words ≥4 may be glued (`rusjacket`). Then by normalised height `zc=center.z/height`: `>0.86` → helmet
-(if `max_z/height>0.97` and width>0.17) or glasses; `>0.80` and `|x|<0.12` and width<0.30 → hood; `>0.56` → vest;
-`>0.38` → belt; else → pants. `helm` at `z1<=0.85` is reclassified as vest (patches on a vest with a helmet material).
-Citation: `dayz_model_tools/modules/clothing_split.py:58-87`.
+`RetopoFlow`; words ≥4 may be glued (`rusjacket`). A name with `pouch` or `bag` skips the `PARTS` keyword loop (the
+earlier `helm` check still applies) and falls through to height. Then by normalised height `zc=center.z/height`:
+`>0.86` → helmet (if `max_z/height>0.97` and width>0.17) or glasses; `>0.80` and `|x|<0.12` and width<0.30 → hood;
+`>0.56` → vest; `>0.38` → belt; else → pants. `helm` at `z1<=0.85` is reclassified as vest (patches on a vest with a
+helmet material). Citation: `dayz_model_tools/modules/clothing_split.py:58-87`.
 
 ### Skin of the figure is discarded (DayZ supplies the body)
 
 `[UPSTREAM-CODE]` `_is_skin` samples the texture colour at the UVs (not the whole texture): skin if `r>g>b`, `r>0.25`,
-saturation 0.18–0.7, `r-g>0.04`, and >60 % of samples. Teeth, eyes, tongue and `dummy` are ignored. Skin patches are
+saturation in (0.18, 0.7), `r-g>0.04`, and strictly more than 60 % of samples. Teeth, eyes, tongue and `dummy` are ignored. Skin patches are
 not turned into a garment. Citations: `dayz_model_tools/modules/clothing_split.py:44-55`,
 `dayz_model_tools/modules/clothing_split.py:28`, `dayz_model_tools/modules/clothing_split.py:64-66`.
 
@@ -52,7 +53,8 @@ not turned into a garment. Citations: `dayz_model_tools/modules/clothing_split.p
 
 `[UPSTREAM-CODE]` `_separate_spread` splits by `mesh.separate(type='LOOSE')` meshes without a name whose Z range ≥35 %
 of height and ≥50 vertices (shared equipment texture); it tags each piece `dmt_gear_piece` then classifies by
-position. Equipment pieces: `zc>0.86` helmet/glasses, `>0.80` hood, else vest (`zc>0.52`) or belt. Citations:
+position. Equipment pieces: `zc>0.86` helmet (if `max_z/height>0.97` and width>0.17) or glasses, `>0.80` hood only
+if `|x|<0.12` and width<0.30, else vest (`zc>0.52`) or belt. Citations:
 `dayz_model_tools/modules/clothing_split.py:95-108`, `dayz_model_tools/modules/clothing_split.py:76-80`.
 
 ### Retarget an armature to the DayZ pose
@@ -60,22 +62,25 @@ position. Equipment pieces: `zc>0.86` helmet/glasses, `>0.80` hood, else vest (`
 `[UPSTREAM-CODE]` `retarget_to_dayz` rotates arm chains (`upperarm|upper_arm|…arm$`, `forearm|lowerarm|…`,
 `hand$|wrist$`) and leg chains (`thigh|upleg|upperleg`, `calf|lowerleg|shin|…leg$|knee$`, `foot$|ankle$`) to the
 `fit.ARM_JOINTS`/`LEG_JOINTS`; it scales each bone's length (children inherit), an unstretched hand follows the
-forearm direction and the foot is left flat. `_find_bone` filters `twist|share|roll` and picks the shortest root;
+forearm direction and the foot is left flat. `_find_bone` filters `twist|share|roll` and picks the candidate with the fewest ancestors;
 it recognises XNALara `rght` suffixes. Citations: `dayz_model_tools/modules/clothing_split.py:128-167`,
 `dayz_model_tools/modules/clothing_split.py:31-34`.
 
 ### Normalise a foreign skeleton's scale/position
 
-`[UPSTREAM-CODE]` It scales by shoulder width (`2*ARM_JOINTS[0][0]/width`), then by trunk length (shoulders↔hips
-versus `ARM_JOINTS[0][2]-LEG_JOINTS[0][2]`); it moves the shoulder midpoint to
-`(0, ARM_JOINTS[0][1], ARM_JOINTS[0][2])`. If `|scale-1|<0.1` and the centre is within 0.08 m, nothing is touched.
-Citation: `dayz_model_tools/modules/clothing_split.py:179-200`.
+`[UPSTREAM-CODE]` It first sets `pose_position='POSE'`, clears animation data and resets every pose bone, even if
+no mesh move follows. It computes one scale: by shoulder width (`2*ARM_JOINTS[0][0]/width`), replaced by trunk
+length (shoulders↔hips versus `ARM_JOINTS[0][2]-LEG_JOINTS[0][2]`) when both hip bones exist and the torso is
+measurable; it moves the shoulder midpoint to `(0, ARM_JOINTS[0][1], ARM_JOINTS[0][2])`. If `|scale-1|<0.1` and
+the centre is within 0.08 m it returns without applying that transform (the armature reset above has already
+happened). Citation: `dayz_model_tools/modules/clothing_split.py:179-200`.
 
-### Fit order outside-in (each piece sees the layers under it)
+### Fit order inside-out (each piece sees the layers under it)
 
 `[UPSTREAM-CODE]` `FIT_ORDER=('Boty','Rukavice','Kalhoty','Bunda','Vesta','Opasek','Kukla','Helma','Bryle')`. The
-torso is aligned with a 1.1–1.4 m band and pants/belt with 0.86–1.0 m; glasses fit on their own if there is no hood,
-or use the hood's offset. Citations: `dayz_model_tools/modules/clothing_split.py:287-324`.
+torso is aligned with a 1.1–1.4 m band and pants/belt with 0.86–1.0 m; glasses fit on their own if there is no
+`Kukla` collection with objects, otherwise they are shifted by the head shift computed from the `Kukla` pieces.
+Citations: `dayz_model_tools/modules/clothing_split.py:287-324`.
 
 | # | Piece |
 |---|---|
@@ -98,8 +103,8 @@ bake_anim=False, path_mode='COPY', embed_textures=False, axis_forward='-Z', axis
 
 ### FBX type/version detection
 
-`[UPSTREAM-CODE]` `file_kind` detects binary by the magic `Kaydara FBX Binary` and reads the version at bytes 23–27;
-ASCII by `FBX \d+.\d+.\d+` (v1000*M+…) or `FBXVersion:\s*(\d+)`. `needs_conversion = ascii or ver<7100`. Citations:
+`[UPSTREAM-CODE]` `file_kind` detects binary by the magic `Kaydara FBX Binary` and reads the version at
+`head[23:27]`; ASCII by `FBX\s+(\d+)\.(\d+)\.(\d+)` (v1000*M+…) or `FBXVersion:\s*(\d+)`. `needs_conversion = ascii or ver<7100`. Citations:
 `dayz_model_tools/modules/fbx_compat.py:46`, `dayz_model_tools/modules/fbx_compat.py:64-74`,
 `dayz_model_tools/modules/fbx_compat.py:417-419`.
 
@@ -123,13 +128,14 @@ Property70 types: `int/Integer/enum/bool`, `KTime/ULongLong/Time`, `float/Float`
 
 `[UPSTREAM-CODE]` Text format: number of bones; per bone `name`, `parent`, XYZ position; number of meshes; per mesh
 `name`, number of UV layers, textures (basename, flag), number of vertices, and per vertex position + normal + colour
-(omitted) + UV per layer + bone indices + weights; number of faces (triangles). Coordinates XNALara→Blender
-`(x,-z,y)` (Y up, character toward +Z → Blender Z up, toward −Y). Normals are inverted if `cross·stored<0`; UV
-`v→1-v`. Citations: `dayz_model_tools/modules/import_xps.py:1-4`, `dayz_model_tools/modules/import_xps.py:19-44`,
+(omitted) + UV per layer + bone indices + weights (the bone-index/weight lines are read only when bones exist);
+number of faces (triangles). Coordinates XNALara→Blender `(x,-z,y)` (Y up, character toward +Z → Blender Z up,
+toward −Y). Mesh winding is flipped (`flip_normals`) if the mean `cross·stored<0`; only the first UV layer is
+written, with `v→1-v`. Citations: `dayz_model_tools/modules/import_xps.py:1-4`, `dayz_model_tools/modules/import_xps.py:19-44`,
 `dayz_model_tools/modules/import_xps.py:99-106`.
 
 `[UPSTREAM-CODE]` `_material` looks for the texture in `folder`, `parent`, `folder\textures`, `parent\textures`; if the
-name contains `alpha` it connects Alpha and sets `blend_method='HASHED'`. Short mesh names: take what follows the
+texture stem contains `alpha` it connects Alpha and sets `blend_method='HASHED'` (where that attribute exists). Short mesh names: take what follows the
 last `+`, cut at `.`, strip numeric suffixes (`5_+Russian Soldier.+mask.mask_0_0_0`→`mask`). Citation:
 `dayz_model_tools/modules/import_xps.py:47-72`.
 
@@ -175,8 +181,9 @@ excludes objects already marked (`not o.get('dayz_clothing_working')`) so alread
 Citations: `dayz_model_tools/modules/clothing_gear.py:1019`,
 `dayz_model_tools/modules/clothing_split.py:332`.
 
-`[UPSTREAM-CODE]` The fit creates a fresh working copy from the original import on every run (batch ids
-`dayz_clothing_<ms>` and `dayz_working_<ms>`), so the anatomical fit never accumulates transforms. Citations:
+`[UPSTREAM-CODE]` When the make-copy setting is enabled, the fit creates a fresh working copy from the original
+import (batch ids `dayz_clothing_<ms>` and `dayz_working_<ms>`), so the anatomical fit never accumulates
+transforms; with that setting off it works on the source parts directly. Citations:
 `dayz_model_tools/modules/clothing_blender.py:281-286`,
 `dayz_model_tools/modules/clothing_blender.py:393-405`,
 `dayz_model_tools/modules/clothing_blender.py:530-542`.
@@ -194,10 +201,12 @@ and an empty `_GEOM` LOD at `1.0e13`. Citations: `dayz_model_tools/modules/cloth
 View Geometry ≈70 % of polygons removed. Citations: `dayz_model_tools/README.md:34`,
 `dayz_model_tools/README.md:48`, `dayz_model_tools/README.md:36`.
 
-### Mandatory injury selections on worn clothing
+### Injury selections created by the generator on worn clothing
 
-`[UPSTREAM-CODE]` `INJURY_SELECTIONS=('body_injury','head_injury','l_arm_injury','r_arm_injury','personality')`; they
-are created as empty vertex groups in every copied LOD. Citations:
+`[UPSTREAM-CODE]` `INJURY_SELECTIONS=('body_injury','head_injury','l_arm_injury','r_arm_injury','personality')`; the
+generator ensures each exists as a vertex group (an existing group is kept, a missing one is created empty) on the
+copied visual LODs and the `_VIEW` LOD, not on the empty `_GEOM` LOD. Whether the game requires them is not shown
+by this code. Citations:
 `dayz_model_tools/modules/clothing_package.py:17`, `dayz_model_tools/modules/clothing_package.py:172-174`,
 `dayz_model_tools/modules/clothing_package.py:210`.
 
@@ -268,7 +277,7 @@ alternative to the skill's rule that the `_g` be a normal item p3d.
 ### Ground pose: arms folded and flattened
 
 `[UPSTREAM-CODE]` `ground_pose` is not just rigid: for tops/vests it rotates the sleeves (attributes `dz_limb_l`/
-`dz_limb_r`) about pivots `(±0.16, 0, 1.43)` toward −Z, then flattens `(x,z,-y*0.28)` and rests on z=0. The ground
+`dz_limb_r`) about pivots `(±0.16, 0, 1.43)` toward `(±0.05, 0, -1)` normalised, then flattens `(x,z,-y*0.28)` and rests on z=0. The ground
 base deletes all vertex groups except `camo1`. Citations:
 `dayz_model_tools/modules/clothing_package.py:218-256`.
 
@@ -295,8 +304,9 @@ mod". Citations: `dayz_model_tools/modules/clothing_ui.py:15-18`.
 
 ### `fit2`: garment vs "gear" dispatch and hanging-arm check
 
-`[UPSTREAM-CODE]` If the type is neither in `fit.GARMENTS` nor in `gear.GEAR` → error "not auto-fitted". If the model
-brings a skeleton, it is normalised/retargeted to DayZ, the pose is baked and it fits with `posed=True`; if not, for
+`[UPSTREAM-CODE]` If the type is neither in `fit.GARMENTS` nor in `gear.GEAR` → error "not auto-fitted". Gear types
+go straight to `fit_gear`. For the remaining garment types except `VEST`, if the model brings a skeleton it is
+normalised/retargeted to DayZ, the pose is baked and it fits with `posed=True`; if not (and for `VEST`), for
 `JACKET/SHIRT` it checks `hanging_arms` before fitting. Citation:
 `dayz_model_tools/modules/clothing_oneclick.py:31-54`.
 
@@ -310,8 +320,8 @@ folder in "Mod folder" (e.g. `P:\MyMod`) and BUILD MOD → `@MyMod` in the DayZ 
 ### Provenance of the measurements
 
 `[UPSTREAM-CLAIM]` The `clothing_gear` docstring attributes its measurements to "SFM MLOD items"; `clothing_package`
-attributes the LOD set to "the SFM_Loner_Jacket"; the EN text of `obleceni-cely` promises the model is tested in the
-game ("See Test in game"). There is no concrete crash/failure record in this lane's code. Citations:
+attributes the LOD set to "the SFM_Loner_Jacket"; the EN text of `obleceni-cely` ends with a link to a separate
+"Test in game" page. Citations:
 `dayz_model_tools/modules/clothing_gear.py:1-5`, `dayz_model_tools/modules/clothing_package.py:15`,
 `dayz_model_tools/docs/en/obleceni-cely.html`.
 
@@ -327,7 +337,7 @@ game ("See Test in game"). There is no concrete crash/failure record in this lan
 
 ### `CfgSkeletons / DayzTemporarySkeleton` (header and tail; full body in the file)
 
-`[DESIGN]` Citation: `dayz_model_tools/resources/clothing_skeleton.cfg:1-8` and
+`[DESIGN]` Citation: `dayz_model_tools/resources/clothing_skeleton.cfg:1-9` and
 `dayz_model_tools/resources/clothing_skeleton.cfg:162-170`.
 
 ```cpp
@@ -354,34 +364,29 @@ class CfgSkeletons
 };
 ```
 
-The remaining 159 `"bone", "parent"` pairs are in `dayz_model_tools/resources/clothing_skeleton.cfg:9-161`.
+The file holds 159 `"bone", "parent"` pairs in total at `dayz_model_tools/resources/clothing_skeleton.cfg:9-167`;
+seven of them are already shown in the two fragments above, so 152 further pairs follow there. In that resource
+`leftleg` has parent `propthighleft` (two distinct pairs: `"propthighleft", "leftupleg"` and
+`"leftleg", "propthighleft"`).
 
-Key-chain extract of the 159 pairs:
+Key-chain extract (sample only; the full list is the resource above):
 
 | Bone | Parent | Line |
 |---|---|---|
-| pelvis | (root) | 9 |
 | spine | pelvis | 36 |
-| spine1 | spine | 37 |
-| spine2 | spine1 | 39 |
 | spine3 | spine2 | 45 |
-| neck | spine3 | 48 |
-| neck1 | neck | 49 |
 | head | neck1 | 50 |
-| leftshoulder | spine3 | 96 |
-| leftarm | leftshoulder | 97 |
 | leftforearm | leftarmroll | 101 |
-| lefthand | leftforearmroll | 105 |
-| leftupleg | pelvis | 150 |
 | leftleg | propthighleft | 154 |
-| leftfoot | leftlegroll | 156 |
-| camera | (root) | 166 |
-| righthand_dummy | (root) | 167 |
 
 ### `config.cpp` (lines 380–418; `{...}` are Python interpolations)
 
 `[DESIGN]` Citation: `dayz_model_tools/modules/clothing_package.py:380-418`. With several materials,
-`hiddenSelections[]` and its two arrays are left empty (`:375-377`).
+`hiddenSelections[]` and its two arrays are left empty (`:375-377`). The usual `healthLevels[]` ramp comes from
+`rvmat_builder.health_levels(slots)`: base rvmat at 1.0/0.7, its `_damage` variant at 0.5/0.3 and `_destruct` at
+0.0, for every valid rvmat slot (`dayz_model_tools/modules/rvmat_builder.py:381-390`). Repeating the single
+`{rvmat}` at every level is only the fallback when no valid rvmat slot exists
+(`dayz_model_tools/modules/clothing_package.py:378-379`); the block below shows the usual ramp.
 
 ```cpp
 class CfgPatches
@@ -418,7 +423,7 @@ class CfgVehicles
 				class Health
 				{
 					hitpoints = 150;
-					healthLevels[] = {{1.0,{"{rvmat}"}},{0.7,{"{rvmat}"}},{0.5,{"{rvmat}"}},{0.3,{"{rvmat}"}},{0.0,{"{rvmat}"}}};
+					healthLevels[] = {{1.0,{"{rvmat}"}},{0.7,{"{rvmat}"}},{0.5,{"{rvmat_damage}"}},{0.3,{"{rvmat_damage}"}},{0.0,{"{rvmat_destruct}"}}};
 				};
 			};
 		};
@@ -482,20 +487,9 @@ FIRE_GEOMETRY   7.0e15
 
 ### FBX piece export call
 
-`[DESIGN]` Citation: `dayz_model_tools/modules/clothing_split.py:210-223`.
-
-```python
-bpy.ops.export_scene.fbx(
-    use_selection=True,
-    object_types={'MESH', 'ARMATURE'},
-    add_leaf_bones=False,
-    bake_anim=False,
-    path_mode='COPY',
-    embed_textures=False,
-    axis_forward='-Z',
-    axis_up='Y',
-)
-```
+`[DESIGN]` Citation: `dayz_model_tools/modules/clothing_split.py:210-223`. Pseudocode: export the selected
+meshes and armature to FBX with leaf bones off, animation baking off, texture paths copied (not embedded) and
+the `-Z` forward / `Y` up axes already listed in the FBX export section above.
 
 ## Porting candidates
 
@@ -511,17 +505,21 @@ Algorithms worth porting to a headless script. Inputs/outputs are as the add-on 
   `dayz_model_tools/modules/clothing_fit.py:532-553`.
 - **Bone mask** — `_bone_mask`. In: vertex position, bone names, garment kind. Out: allowed-bone set. Deps: none
   (pure geometry/rule table). Citation: `dayz_model_tools/modules/clothing_fit.py:481-511`.
-- **Collision / poke expulsion** — signed distance to body, raycast pokes, per-point iteration cap, displacement cap
-  0.03 m. In: garment + body meshes, `min_gap`. Out: displaced garment field. Deps: `numpy` + BVH. Citation:
+- **Collision / poke expulsion** — signed distance to body, raycast pokes; for non-pants kinds only, a per-point
+  poke-attempt cap, a 0.02 m per-step field cap and a 0.03 m total displacement cap. In: garment + body meshes,
+  `min_gap`. Out: displaced garment field. Deps: `numpy` + BVH. Citation:
   `dayz_model_tools/modules/clothing_fit.py:414-468`.
-- **Slow conform** — up to 8 rounds, sigma 0.024–0.055, `push_only` bones. In: garment + body field. Out: conformed
-  garment. Deps: `numpy`. Citation: `dayz_model_tools/modules/clothing_fit.py:390-411`.
+- **Slow conform** — `rounds` rounds (default 8), sigma from the garment config (0.024 for tops, 0.055 for pants,
+  0.03 fallback), `push_only` bones. In: garment + body field. Out: conformed garment. Deps: `numpy`. Citations:
+  `dayz_model_tools/modules/clothing_fit.py:390-411`, `dayz_model_tools/modules/clothing_fit.py:44-52`.
 - **Torso/limb detection and limb axes** — `detect_top`, `detect_pants`, `_limb_axis` (SVD of slice centres). In:
   garment mesh. Out: torso box, arm/leg axes and tips, crotch Z. Deps: `numpy`. Citations:
   `dayz_model_tools/modules/clothing_fit.py:257-293`, `dayz_model_tools/modules/clothing_fit.py:178-195`.
-- **Rigid small-part attachment (SVD)** — connected components below 20 % vertices / 0.08 m bbox moved with the
-  nearest cloth face transform (`sign(det)` reflection fix). In: garment mesh + components. Out: transformed
-  components. Deps: `numpy`. Citation: `dayz_model_tools/modules/clothing_fit.py:704-747`.
+- **Rigid small-part attachment (SVD)** — connected components of at most 25 % of the vertices and at most 0.40 m
+  bbox (and at least 3 vertices, not the main component) are moved as rigid bodies by an SVD rotation with a
+  `sign(det)` reflection fix; the attach variant also averages the shift of the nearest main-cloth face. In:
+  garment mesh + components. Out: transformed components. Deps: `numpy`. Citation:
+  `dayz_model_tools/modules/clothing_fit.py:704-747`.
 - **Folded ground mesh** — copies real geometry into a 3-layer pile with the width/length/height formulas and sleeve
   tuck. In: garment mesh + dims. Out: ground mesh with original UVs/materials. Deps: `numpy`/`bpy`. Citations:
   `dayz_model_tools/modules/clothing_blender.py:852-916`; `dayz_model_tools/modules/clothing_package.py:218-256`.
@@ -541,7 +539,8 @@ Algorithms worth porting to a headless script. Inputs/outputs are as the add-on 
   `dayz_model_tools/modules/clothing_split.py:128-200`.
 - **Fit diagnostic gate** — `inside_pct`, `pokes`, `min_mm`, `median_mm`, `gap_mm` per region, `through_layers`,
   `rigid_moved`. In: fitted garment + body + under-layers. Out: numeric report. Deps: `numpy` + BVH. Citations:
-  `dayz_model_tools/modules/clothing_fit.py:1008-1013`, `dayz_model_tools/modules/clothing_fit.py:929-938`.
+  `dayz_model_tools/modules/clothing_fit.py:1008-1013`, `dayz_model_tools/modules/clothing_fit.py:929-938`,
+  `dayz_model_tools/modules/clothing_fit.py:993-994`.
 - **FBX 6.x → 7.4 binary converter** — schema/array classification and reconstruct. In: FBX ASCII/FBX 6. Out: FBX
   7400 binary. Deps: stdlib only. Citations: `dayz_model_tools/modules/fbx_compat.py:17-34`,
   `dayz_model_tools/modules/fbx_compat.py:64-74`, `dayz_model_tools/modules/fbx_compat.py:147-195`. The sibling

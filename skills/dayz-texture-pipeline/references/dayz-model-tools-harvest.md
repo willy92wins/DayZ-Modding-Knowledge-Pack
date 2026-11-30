@@ -23,8 +23,8 @@
 - Literal rvmat templates for Super, glass and procedural colour, with every stage in order.
 - Concrete emissive, vehicle light, damage and destruct recipes, including `_on.rvmat` with
   `emmisive[]={6,6,5.5,1}` and health levels `{1.0, 0.7, 0.5, 0.3, 0.0}`.
-- The reticle composer is a self-contained numpy/PIL algorithm that turns a flat PNG into a masked,
-  alpha-bearing overlay ready for PAA conversion.
+- The reticle composer is a `bpy` + `numpy` algorithm (it loads and saves through `bpy.data.images`) that turns a
+  flat PNG into a masked, alpha-bearing overlay ready for PAA conversion.
 - Blender-side conventions (material custom properties, proxy triangles, LOD validation, batch-export guards) are
   cheap to reuse if you build a Blender pipeline, though most of it is model work rather than texture work.
 
@@ -36,8 +36,9 @@
 1. Manual property `material.dayz_surface`, if it is one of `SURFACES`.
 2. The `WORDS` regex applied to "material name + image name".
 3. `Transmission > 0.5` → `GLASS`.
-4. Default per model type (`KIND_DEFAULT`, below).
-5. `metal_hint > 0.5` → `METAL`; `metal_hint < 0.3` with a default of `METAL`/`PAINT` → `PLASTIC`.
+4. The `KIND_DEFAULT` value for the model type is computed, then `metal_hint` can override it before it is
+   returned: `metal_hint > 0.5` → `METAL`; `metal_hint < 0.3` with a default of `METAL`/`PAINT` → `PLASTIC`;
+   otherwise the default is returned.
 
 The word `glass` is skipped (`continue`) when the same text matches `opaque|mirror|frame|_ram\b|rameno`
 (`dayz_model_tools/modules/rvmat_builder.py:214`), so a glass frame or mirror is not classified as glass.
@@ -115,6 +116,7 @@ files `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:135-144`,
 - Colour-name strip regex `COLOR_WORDS = (base_?colou?r|albedo|diffuse|colou?r|_col|_bc|_co|_d|_basecolor)$`.
 - Candidate extensions: `.png, .jpg, .jpeg, .tga, .tif, .tiff, .bmp`.
 - Remaining suffix (`rest`) must be ≤ 32 characters.
+- If stripping the colour words leaves the stem unchanged (no colour suffix found), no siblings are returned.
 - Channel rules per matched suffix are in table T03 below.
 
 The changelog states the same convention from the user's point of view `[UPSTREAM-CLAIM]`
@@ -142,8 +144,8 @@ Table T03. Source: `dayz_model_tools/modules/rvmat_builder.py:136-143` `[UPSTREA
 - Traverses `TEX_IMAGE` nodes.
 - Traverses `Separate RGB/Color/XYZ` nodes, which fix the channel by `sock.name` via the map
   `R/Red/X=0, G/Green/Y=1, B/Blue/Z=2, Alpha=3`.
-- Marks an `Invert` node as inverted.
-- Ignores `Normal Map`/`Bump` nodes.
+- Toggles the inverted flag at an `Invert` node.
+- Passes through `Normal Map`/`Bump` nodes without fixing a channel from them, following their linked inputs.
 - Returns `(image, channel, invert)` or `None`.
 - If the socket is `Alpha` on the texture node, channel is fixed to 3.
 
@@ -187,7 +189,8 @@ METAL_PEAK = 0.32
 ```
 
 `gloss = 1 - rough` when a roughness map exists; with no map, `gloss = S['gloss']` (the surface constant) when
-rough is at its default `0.5`, or `1 - rough_val` when it differs. The code comment states that the SMDI G of a
+`rough_val` counts as default — `not isinstance(rough_val, float) or abs(rough_val - 0.5) < 1e-4` — or
+`1 - rough_val` otherwise. The code comment states that the SMDI G of a
 matte vanilla weapon measures 0.10–0.18 and polished steel 0.3–0.5 `[UPSTREAM-CLAIM]`.
 
 Map vs scalar `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:327-333`): if `metal` or `gloss` are
@@ -203,17 +206,18 @@ works with packed **ORM and metallicRoughness** maps (several channels in one fi
 The add-on always flips the green channel before saving `_nohq`, without checking the source convention
 `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:298` calls `_save_png(normal, png, True, calm=calm)`,
 whose third argument is `flip_green` at `dayz_model_tools/modules/clothing_package.py:296`; the inversion itself is
-at `dayz_model_tools/modules/clothing_package.py:306`). The original finding claimed there was no inversion; the
-correction resolves it: the inversion is unconditional, not absence. This is not a contradiction of the skill's
-colour-space rule, but it does not perform the source measurement the skill requires either.
+at `dayz_model_tools/modules/clothing_package.py:306`). The inversion is unconditional. This is not a contradiction
+of the skill's colour-space rule, but it does not perform the source measurement the skill requires either.
 
 Before saving a normal PNG, the clothing pipeline applies `[UPSTREAM-CODE]`
-(`dayz_model_tools/modules/clothing_package.py:287-308`, `dayz_model_tools/modules/clothing_package.py:259-260`):
+(`dayz_model_tools/modules/clothing_package.py:287-308`, `dayz_model_tools/modules/clothing_package.py:259-260`),
+in this order:
 
+- Resize to a power of two, each dimension capped at 2048.
+- Force alpha to 1.0 unless `keep_alpha` (the code comment reserves transparency for `_ca`: glass, netting,
+  foliage).
+- If `calm`, `_calm_normals` smooths and limits XY tilt (`limit=0.35`, `strength=0.7`).
 - If `flip_green`, invert the green channel: `px[1::4] = 1.0 - px[1::4]`.
-- Force alpha to 1.0 unless `keep_alpha` (transparency only for `_ca`: glass, net, slats).
-- `_calm_normals` smooths and limits XY tilt (`limit=0.35`, `strength=0.7`).
-- Resize to a power of two up to 2048.
 
 ## Texture suffix set and the `build_material` pipeline
 
@@ -226,8 +230,9 @@ it returns `(texture_path, params, surface)`. Sequence:
 4. Compute `metal`/`rough`/`ao` as arrays.
 5. `surface_of`.
 6. Alpha cut.
-7. Write `_ca`/`_co` and `_nohq`.
-8. Glass → special branch.
+7. Write `_ca`/`_co` and `_nohq` (only when `tools` is set and the PAA conversion succeeds).
+8. Glass → special branch, which returns at once with procedural DT/MC/AS/SMDI stages; steps 9–11 do not run
+   for glass.
 9. SMDI (map or scalar).
 10. AS (map or `1,1,1,1,AS`).
 11. Emissive.
@@ -251,8 +256,13 @@ Table T06. Source: `dayz_model_tools/modules/rvmat_builder.py` `[UPSTREAM-CODE]`
 | `_nohq` | normal | if `Normal` exists, `dayz_model_tools/modules/rvmat_builder.py:296-300` |
 | `_smdi` | R=1, G=spec, B=gloss | if metal/gloss per pixel, `dayz_model_tools/modules/rvmat_builder.py:327-333` |
 | `_as` | AO in G, R/B/A=1 | if AO exists, `dayz_model_tools/modules/rvmat_builder.py:334-340` |
-| `_damage` | base rvmat with UV4x macro, spec×0.7 | `dayz_model_tools/modules/rvmat_builder.py:359-372` |
-| `_destruct` | base rvmat with UV4x macro, spec×0.35 | `dayz_model_tools/modules/rvmat_builder.py:359-372` |
+| `_damage` | non-glass: base rvmat with UV4x macro in Stage3, spec×0.7; glass: Stage1/Stage5 replaced (see below) | `dayz_model_tools/modules/rvmat_builder.py:359-372` |
+| `_destruct` | non-glass: base rvmat with UV4x macro in Stage3, spec×0.35; glass: Stage1/Stage5 replaced (see below) | `dayz_model_tools/modules/rvmat_builder.py:359-372` |
+
+For `GLASS`, `damage_params` returns before the Stage3 macro/specular branch: it replaces Stage1 with
+`glass_ruined_nohq.paa` and Stage5 with `glass_damaged_smdi.paa` (`_damage`) or `glass_ruined_smdi.paa`
+(`_destruct`), both under `dz\vehicles\data\` `[UPSTREAM-CODE]`
+(`dayz_model_tools/modules/rvmat_builder.py:362-366`).
 
 ### Colour fallback when `_co` is missing
 
@@ -283,15 +293,17 @@ looks for `Emission Color` or `Emission`.
 The literal glass template `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:305-314`):
 `ambient=(0.75,0.75,0.75,0.125)`, `diffuse=(0.3,0.3,0.3,0.5)`, `forcedDiffuse=(1.4,1.4,1.4,0.24)`,
 `emmisive=(0,0,0,1)`, `specular=(0.172,0.172,0.172,1)`, `power=2500`, `renderFlags=['noZwrite']`, stages
-`[_nohq, DT, MC, AS, SMDI, fresnel(2.86,0.1), ENV]`, all with `uv=1`. If there is no texture with a cut alpha, it
-generates a procedural `color(tint,alpha,CA)` with `alpha` clamped between 0.15 and 0.7. The exact stage list is
+`[_nohq, DT, MC, AS, SMDI, fresnel(2.86,0.1), ENV]` — the first five stages with `uv=1`, the fresnel and ENV
+stages with `uv=None` (emitted as `uvSource="none"`). If there is no texture with a cut alpha, it
+generates a procedural `color(tint,alpha,CA)` with `alpha` clamped between 0.15 and 0.7; `tint` is
+`0.12 * base_rgb` when there is no colour image, otherwise `(0.06, 0.07, 0.08)`. The exact stage list is
 reproduced in P04.
 
 ### Vehicle damage/destruct/light extras
 
 `extra_rvmats` copies the base rvmat and generates `_damage` (diffuse and ambient `0.75,0.72,0.7,1`) and
-`_destruct` (`0.25,0.23,0.22,1`) by regex substitution, unless `rvmat_builder` already wrote them (the
-`generic_*_mc` macros); for the light slot it generates `_on` with `emmisive[]={6,6,5.5,1}`
+`_destruct` (`0.25,0.23,0.22,1`) by regex substitution, skipping a suffix whose `.rvmat` file already exists
+on disk; for the light slot it generates `_on` with `emmisive[]={6,6,5.5,1}`
 `[UPSTREAM-CODE]` (`dayz_model_tools/modules/vehicle_fit.py:1614-1628`,
 `dayz_model_tools/modules/vehicle_fit.py:1065-1066`). Vehicle health uses 5 levels `{1.0, 0.7, 0.5, 0.3, 0.0}`
 mapping to normal/damage/destruct.
@@ -302,8 +314,7 @@ The light slot is the mode of the `material_index` of the `light_left`/`light_ri
 
 Glass in vehicles is detected in `rvmat_builder` by a "transparent colour `_CA` and rvmat per vanilla `niva_glass`,
 including damage"; `write_materials` receives the `'vehicle'` context to apply that route `[UPSTREAM-CODE]`
-(`dayz_model_tools/modules/vehicle_ui.py:52-53`). The `rvmat_builder` itself is out of this lane, so the `niva_glass`
-route is not verified here.
+(`dayz_model_tools/modules/vehicle_ui.py:52-53`).
 
 ### ImageToPAA invocation
 
@@ -323,7 +334,9 @@ obrazovku*). In an optic's ocular, use `nodiffuse` on the reticle and add the gl
 `compose_reticle` `[UPSTREAM-CODE]` (`dayz_model_tools/modules/optic_sight.py:185-225`): if the image is opaque
 (`alpha.min>0.98`), measure the mean luminance of the four corners — light background means dark lines are the
 reticle (`alpha=(1-lum)/0.92-0.08`), dark background means light pixels are the reticle; saturated colours (red dot)
-are preserved. It crops to a 1024 square, scales to 92 % (ocular) or 100 % (dot), and for the ocular applies a
+are preserved. It fits the source, aspect ratio preserved and centred, onto a square canvas of `size` (default
+1024): the fitted side is 92 % of the canvas for an eyepiece or 100 % for a dot
+(`fit = size * (0.92 if eyepiece else 1.0)`, `sc = fit / max(w, h)`), and for the eyepiece it applies a
 circular mask (soft edge 0.94→0.99, black outside).
 
 The changelog adds the user-facing path `[UPSTREAM-CLAIM]` (`dayz_model_tools/CHANGELOG.md:10`): a PNG with
@@ -332,8 +345,10 @@ ocular circle with a black surround **when magnification is >1×** and converts 
 
 ## Damage system and config generation
 
-`damage_system(slots, hitpoints)` emits the block `[UPSTREAM-CODE]`
-(`dayz_model_tools/modules/rvmat_builder.py:412-419`):
+`damage_system(slots, hitpoints)` emits the block only when `health_levels(slots)` returns a value — that is,
+when at least one slot carries a valid `.rvmat` path; with no valid rvmat path it returns `''` and emits
+nothing `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:381-390`,
+`dayz_model_tools/modules/rvmat_builder.py:412-419`):
 
 ```
 class DamageSystem{ class GlobalHealth{ class Health{ hitpoints = N; healthLevels[] = {...}; }; }; };
@@ -344,11 +359,11 @@ with tab indentation (default 2 tabs). The docstring warns `[UPSTREAM-CLAIM]` th
 literal block is P07; the `healthLevels[]` line is P06.
 
 `vanilla_hitpoints` `[UPSTREAM-CODE]` (`dayz_model_tools/modules/rvmat_builder.py:393-409`) loads
-`resources/weapon_hitpoints.json` (relative to `src/`), caches it in `_HP`, and walks the class chain (`chain`),
-returning the first hitpoint found or `default=100`. Its declared purpose is that a weapon keeps the same durability
-after `DamageSystem` is rewritten. **Schema** `[INFERRED]`: a JSON object `{ "<className>": <number> }` (for example
-`{"AKM": 250, ...}`), inferred from a per-class `dict.get`; the file is not in this lane. Verify the real JSON schema
-before porting.
+`resources/weapon_hitpoints.json` (resolved relative to the add-on root), caches it in `_HP`, and walks the class
+chain (`chain`), returning the first class present in the table or `default=100`. Its declared purpose is that a
+weapon keeps the same durability after `DamageSystem` is rewritten. **Schema** `[UPSTREAM-CODE]`
+(`dayz_model_tools/modules/rvmat_builder.py:396-409`): a JSON object `{ "<className>": <number> }`; one example
+value from the bundled table is `"AKM": 300`.
 
 ## Blender authoring conventions (model/P3D side)
 
@@ -380,7 +395,7 @@ object-name convention, not a selection.
 
 `normalize_proxy_selection_name` turns `/`→`\`, strips any existing `proxy:` prefix, requires a `.p3d` ending
 (otherwise `ValueError('Proxy cesta musí končit příponou .p3d')`) and returns `'proxy:' + value`;
-`proxy_selection_names` recognises only selections whose name starts with `proxy:` `[UPSTREAM-CODE]`
+`proxy_selection_names` recognises only selections whose name starts with `proxy:` (compared lowercased) `[UPSTREAM-CODE]`
 (`dayz_model_tools/modules/rv_assets.py:12-35`).
 
 `proxy_add` adds to the Memory LOD mesh 3 vertices, 3 loops and 1 polygon at the cursor position (size
@@ -395,7 +410,7 @@ already have the group are skipped `[UPSTREAM-CODE]` (`dayz_model_tools/modules/
 ### Collection and file naming
 
 The LOD collection prefix is `SA DayZ LODs - ` + `safe_asset_name`; the sanitiser replaces `[<>:"/\\|?*\x00-\x1f]+`
-with `_`, trims `.`/spaces, and falls back to `dayz_asset`. The batch export name is `<safe>.p3d` `[UPSTREAM-CODE]`
+with `_`, trims leading/trailing `.`, spaces and `_`, and falls back to `dayz_asset`. The batch export name is `<safe>.p3d` `[UPSTREAM-CODE]`
 (`dayz_model_tools/modules/rv_assets.py:9`, `dayz_model_tools/modules/rv_assets.py:38-50`).
 
 ### RV flags
@@ -433,7 +448,8 @@ for `class=house`/`class=man` and other named properties `[UPSTREAM-CODE]`
 ### Doors
 
 Door wizard `[UPSTREAM-CODE]` (`dayz_model_tools/modules/asset_workflow_blender.py:31-41`): create an animation with
-`selection=door_name`, `source=source`, `axis=door_name+'_axis'`, `angle1=1.57079632679` (π/2 rad, 90°). It calls
+`selection=door_name`, `source=source`, `axis=door_name+'_axis'`, `angle1` from its angle property, whose default
+is `1.57079632679` (π/2 rad, 90°). It calls
 `dayz.add_axis(axis_name=a.axis)` and avoids duplicates by selection or by `name`.
 
 Building doors `[UPSTREAM-CODE]` (`dayz_model_tools/modules/asset_workflow_blender.py:61-76`), with
@@ -458,7 +474,9 @@ add-on supplies the names, the user places the positions. GEOMETRY also receives
 `apply_clothing_config_preset` sets `asset_type='CLOTHING'`, `parent_class='Clothing'`, the `inventory_slot` per
 garment, and `required_addons = 'DZ_Data,DZ_Characters,<addon>'`; with no hidden selections it sets `camo,zbytek`
 `[UPSTREAM-CODE]` (`dayz_model_tools/modules/asset_workflow_blender.py:98-108`). The concrete add-on is chosen by
-`_clothing_preset(clothing_type)`, which is not in these files, so the garment→slot/addon mapping is `[INFERRED]`.
+`clothing_preset(clothing_type)` in `dayz_model_tools/modules/config_generator.py:42-47`, which returns a
+`(inventory_slot, addon)` pair per garment type and falls back to `('Body', 'DZ_Characters_Tops')` for an
+unknown type `[UPSTREAM-CODE]`.
 
 ### Required memory points and selections
 
@@ -470,7 +488,7 @@ Table T04. All values `[UPSTREAM-CODE]`.
 | INFECTED (memory) | aimpoint, aiming_axis, head_axis, camera, pilot, pelvis, head, neck, leftfoot, rightfoot | `dayz_model_tools/modules/asset_workflow_blender.py:168` |
 | ANIMAL (memory) | aimpoint, camera, head, pilot, spine2 | `dayz_model_tools/modules/asset_workflow_blender.py:179` |
 | INFECTED (geometry) | class=man, humanoid selection `1a` | `dayz_model_tools/modules/asset_workflow_blender.py:164-166` |
-| ANIMAL (geometry) | Component01, selections `1a`–`34a` | `dayz_model_tools/modules/asset_workflow_blender.py:176-177` |
+| ANIMAL (geometry) | `component01` (lowercase, as looked up), selections `1a`–`34a` | `dayz_model_tools/modules/asset_workflow_blender.py:176-177` |
 | LADDER (memory) | ladder{n}_bottom_front, _middle_left, _middle_right, _top_front, _top_left, _top_right, ladder{n}, _dir, _con, _con_dir | `dayz_model_tools/modules/asset_workflow_blender.py:81`, `dayz_model_tools/modules/asset_workflow_blender.py:158` |
 | BUILDING_DOORS | class=house (geo), selection door (geo/view/fire), source (view/fire), axis 2 points, `<sel>_action` (memory) | `dayz_model_tools/modules/asset_workflow_blender.py:61-76` |
 | WEAPON LODs | GEOMETRY, MEMORY, VIEW_GEOMETRY, FIRE_GEOMETRY | `dayz_model_tools/modules/rv_assets.py:8` |
@@ -595,9 +613,9 @@ Algorithms worth lifting into a headless script. "Deps" names only what the core
 | **Sibling-map discovery**: resolves loose ORM/ARM/MR/roughness/metallic/AO/gloss files next to a base colour. | base colour filename, containing directory, extension priority | `(ao, rough, metal)` channel references plus an inversion flag for `_gloss` | none (string/regex + filesystem); no `bpy`, no `numpy` |
 | **Node-graph walk**: normalises imported glTF/FBX material graphs before baking. | BSDF input socket | `(image, channel, invert)` or `None`, where channel follows `R/Red/X=0 … Alpha=3` | `bpy` node tree |
 | **Pixel reader**: yields `(h,w,4)` float arrays with per-channel selection and optional inversion. | image, target `w`/`h`, channel `ch` (-1 = mean RGB), invert flag | `(h,w,4)` float32 array | `numpy`; `bpy` for `pixels.foreach_get` |
-| **Reticle composer**: turns a flat PNG into a masked, alpha-bearing overlay. | source PNG (transparent or opaque) | 1024-square PNG with circular mask; alpha derived from luminance when opaque | `numpy`/PIL (fully portable); `bpy` only if you start from a Blender image |
+| **Reticle composer**: turns a flat PNG into a masked, alpha-bearing overlay. | source PNG (transparent or opaque) | square PNG (default 1024) with circular mask for eyepieces; alpha derived from luminance when opaque | `bpy` (image load/save) + `numpy` |
 | **Full `build_material`**: end-to-end PBR→rvmat param builder. | a Blender material | `(texture_path, params, surface)` with ordered stages | `bpy` + `numpy` |
-| **`vanilla_hitpoints`**: keeps durability when rewriting `DamageSystem`. | class chain, `resources/weapon_hitpoints.json` | hitpoint integer (default 100) | stdlib `json`; schema unverified |
+| **`vanilla_hitpoints`**: keeps durability when rewriting `DamageSystem`. | class chain, `resources/weapon_hitpoints.json` | hitpoint number (default 100) | stdlib `json`; schema `{className: number}` |
 | **Surface classifier**: guesses a surface from names, transmission and metal hint. | material name, image name, `Transmission`, `metal_hint`, model type | surface key (`METAL`, `PAINT`, …) | regex only |
 | **Batch-export guard**: path-traversal refusal, no-overwrite, UTF-8 log. | collection, base dir, overwrite flag | `.p3d` per asset plus `.log` | stdlib `os`; `bpy` for export |
 
@@ -608,6 +626,18 @@ Algorithms worth lifting into a headless script. "Deps" names only what the core
   stage constants when vanilla diverges by asset class. The add-on ships a fixed table for nine surfaces (T01) that
   the author says was derived from vanilla but without citing a specific file. Do not adopt T01 as measured values:
   use it as a starting point and recalibrate against a vanilla asset of the same family, which is what rule 4 asks.
+- **Damage macro path by asset family**. The add-on writes every non-glass damage/destruct macro under
+  `dz\characters\data\` (`CH`, `dayz_model_tools/modules/rvmat_builder.py:20`,
+  `dayz_model_tools/modules/rvmat_builder.py:368`), including for weapon metal. The Pack's damage guide uses a
+  different family path for a weapon (`dz\weapons\data\weapons_damage_generic_mc.paa` for the Saiga,
+  `skills/dayz-texture-pipeline/references/config-and-damage.md:93`). Keep each path with its own asset family;
+  do not generalise the add-on's `characters` path to weapons.
+- **Vehicle light emissive by family**. The add-on caps its computed emissive at `6.0` per channel
+  (`dayz_model_tools/modules/rvmat_builder.py:341-351`) and writes `emmisive[]={6,6,5.5,1}` for a vehicle's
+  `_on.rvmat` (`dayz_model_tools/modules/vehicle_fit.py:1626-1628`). The Pack's cookbook measures
+  `emmisive[]={1,1,1,120}` on the vanilla sedan lamp
+  (`skills/dayz-texture-pipeline/references/rvmat-cookbook.md:112`). Keep each ramp as its source's value and
+  measure the vanilla asset of the family you are building before choosing.
 - **Normal green channel**. The add-on inverts green **unconditionally** when it writes `_nohq`
   (`dayz_model_tools/modules/rvmat_builder.py:298`, `dayz_model_tools/modules/clothing_package.py:296`,
   `dayz_model_tools/modules/clothing_package.py:306`). That agrees with the skill on the target convention, but it
@@ -627,14 +657,16 @@ confirm the important ones:
   same family before trusting the blend.
 - **`SURFACES` constants** (T01). Compare each row against the actual `.rvmat` of the cited vanilla families
   (`m4_body`, `mosin_9130`, `300roundbox`, `bdu_jacket`, `niva_glass`); the add-on cites the families, not the files.
-- **Glass preset and `renderFlags=['noZwrite']`**. Confirm stage order, `uv=1`, and alpha clamp in game.
+- **Glass preset and `renderFlags=['noZwrite']`**. Confirm stage order (`uv=1` on the first five stages,
+  `uvSource="none"` on fresnel/ENV), and alpha clamp in game.
   The `nozwrite` pattern is documented for decals in the skill, not here.
 - **Emissive formula** and **`_on.rvmat` `emmisive[]={6,6,5.5,1}`**. Verify the numeric ceiling
   against a lit vanilla vehicle lamp.
 - **Damage/destruct macros** `generic_*_damage_mc` / `generic_*_destruct_mc` and the vehicle 5-level health
   ramp `{1.0,0.7,0.5,0.3,0.0}`. Confirm the macro `.paa` exist and that the levels map as claimed.
-- **`weapon_hitpoints.json` schema**. The per-class `dict.get` is visible; the file is not in this lane.
-  Read the real JSON before porting.
+- **`weapon_hitpoints.json` values**. The schema (`{className: number}`) and the chain-first-match lookup are
+  read from the code and the bundled table; the correspondence of its values with the vanilla files they were
+  derived from was not checked.
 - **glTF occlusion via a `GROUP` node named `Occlusion`**. Confirm the exact node/input naming across the
   Blender versions you target.
 - **Unconditional green flip**. The add-on never checks the source convention; the skill requires measuring

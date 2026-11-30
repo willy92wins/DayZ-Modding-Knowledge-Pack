@@ -34,8 +34,9 @@
   from each pair of vertices of each edge and walks with a stack from every unseen vertex; it returns lists of vertex
   indices per topological component, in pure Python over `mesh.vertices`/`mesh.edges` (no numpy). Citations:
   `dayz_model_tools/modules/dayz_lod.py:59`, `dayz_model_tools/modules/dayz_lod.py:61-78`.
-- **Animal Geometry: collision box + `Component01` + `1a`..`34a`** `[UPSTREAM-CODE]`: `create_animal_geometry` builds a
-  `Geometry [Animal]` LOD (`res=1.0e13`) as a box from the source points, sets `Component01=1.0` on all vertices and adds
+- **Animal Geometry: collision box + `component01` + `1a`..`34a`** `[UPSTREAM-CODE]`: `create_animal_geometry` builds a
+  `Geometry [Animal]` LOD (`res=1.0e13`) as a box from the source points, sets `component01=1.0` on all vertices (the
+  generated literal is lowercase `component01`; `Component01` is the UI label) and adds
   empty vertex groups `1a`..`34a` (loop `range(1,35)`), plus `component01` in the selection map. Comment: reference
   animal P3Ds use numeric selections `1a..34a` + `Component01`; they are created empty so they can be assigned by hand
   without losing the expected P3D structure. Citations: `dayz_model_tools/addon.py:713-739`; UI
@@ -65,7 +66,7 @@
 
 | Asset | Selections | Citation |
 |---|---|---|
-| Animal Geometry | `component01` + `1a`..`34a` (35 groups) | `dayz_model_tools/addon.py:713-739` |
+| Animal Geometry | `component01` + `1a`..`34a` (35 groups; `Component01` in UI text only) | `dayz_model_tools/addon.py:713-739` |
 | Infected Geometry | `1a–34a`, `1c–8c`, `component01/03` (UI text) | `dayz_model_tools/modules/ui_panels_blender.py:94` |
 | Infected View/Fire | `ComponentXX` + body/damage selections | `dayz_model_tools/modules/ui_panels_blender.py:77` |
 
@@ -73,17 +74,18 @@
 
 - **Recommended weapon work order** `[UPSTREAM-CODE]`: the RV Assets UI shows literally "Weapon LOD workflow:
   Geometry → Memory → View → Fire" as the checked order. Citation: `dayz_model_tools/modules/ui_panels_blender.py:133`.
-- **The P3D export validates weapons through injected callbacks** `[UPSTREAM-CODE]` wiring / `[INFERRED]` semantics:
-  `_build_export_tools` receives, besides `read_p3d/write_p3d/lod_type/from_bl/rev/weight_encode/special_res/
-  infer_lod_type`, three weapon-validation callbacks: `has_weapon_marker`, `is_required_weapon_lod` and
-  `missing_weapon_lods` (all resolved by `_module_*`, absent). The names imply the export checks a "weapon marker" and
-  that some LODs are mandatory for weapons, but the list and criterion are not in this directory. Citation:
-  `dayz_model_tools/addon.py:278-288` (callbacks at 285-287).
-- **Vanilla weapon LOD counts** `[UPSTREAM-CLAIM]`: the upstream `dayz_model_tools/docs/en/predlohy.html` table lists 117 vanilla weapons with class, type, parent
-  and **LOD count** (e.g. `M4A1`/`M4A1_Base`/11, `AK74`/`AK74_Base`/10, `Crossbow`/`Crossbow_Base`/9,
-  `Sawedoff`/`SawedoffMosin9130_Base`/11, `CZ75`/`CZ75_Base`/10, `Mosin9130`/10, `Izh18`/10), and cars with door counts
-  (`CivilianSedan` 4, `OffroadHatchback` 2). It is a reference for imitating a vanilla weapon's LOD count. Citation:
-  `dayz_model_tools/docs/en/predlohy.html`.
+- **The P3D export validates weapons through injected callbacks** `[UPSTREAM-CODE]`: `_build_export_tools` receives,
+  besides `read_p3d/write_p3d/lod_type/from_bl/rev/weight_encode/special_res/infer_lod_type`, three
+  weapon-validation callbacks resolved from `modules/rv_assets.py`: `has_weapon_marker` (true when any object name
+  contains `[weapon]`, case-insensitive), `is_required_weapon_lod` and `missing_weapon_lod_types`. The required list is
+  `WEAPON_REQUIRED_LOD_TYPES = ('GEOMETRY','MEMORY','VIEW_GEOMETRY','FIRE_GEOMETRY')`. Citations:
+  `dayz_model_tools/addon.py:278-288` (callbacks at 285-287), `dayz_model_tools/modules/rv_assets.py:8`,
+  `dayz_model_tools/modules/rv_assets.py:68-80`.
+- **Vanilla weapon LOD counts** `[UPSTREAM-CLAIM]`: the upstream `dayz_model_tools/docs/en/predlohy.html` table lists
+  vanilla weapons with class, type, parent and **LOD count** (five examples at most are kept here, e.g.
+  `M4A1`/`M4A1_Base`/11, `AK74`/`AK74_Base`/10, `Crossbow`/`Crossbow_Base`/9, `CZ75`/`CZ75_Base`/10,
+  `Mosin9130`/10), and cars with door counts. It is a reference for imitating a vanilla weapon's LOD count; the full
+  table is in the cited document, not reproduced here. Citation: `dayz_model_tools/docs/en/predlohy.html`.
 - **Weapon accessory reference classes** `[UPSTREAM-CLAIM]`: suppressor `M4_Suppressor`, optic `ACOGOptic`, stock
   `M4_OEBttstck`, handguard `M4_PlasticHndgrd`, light `UniversalLight`; each with its memory (e.g. suppressor → muzzle,
   optic → optic eye, light → beam). Citation: `dayz_model_tools/CHANGELOG.md:120`.
@@ -119,10 +121,11 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
 ## Clothing
 
 - **Weight cleanup and statistics (max 4 influences)** `[UPSTREAM-CODE]`: `_cleanup_weights` works only on groups named
-  after DayZ bones, applies a per-vertex plan `(removed, normalized)` from `_module_normalized_weight_plan` (module
-  absent) and rewrites weights; `_weight_stats` counts unweighted vertices and vertices with >4 influences. Scene
-  defaults are `clothing_weight_clean=0.005` and `clothing_max_influences=4`. Citations:
-  `dayz_model_tools/addon.py:3462-3489`, `dayz_model_tools/__init__.py:265-266`.
+  after DayZ bones, applies a per-vertex plan `(removed, normalized)` from `normalized_weight_plan` in
+  `modules/clothing.py` (present in this tree) and rewrites weights; `_weight_stats` counts unweighted vertices and
+  vertices with >4 influences. Scene defaults are `clothing_weight_clean=0.005` and `clothing_max_influences=4`.
+  Citations: `dayz_model_tools/addon.py:3462-3489`, `dayz_model_tools/__init__.py:265-266`,
+  `dayz_model_tools/modules/clothing.py:18-39`.
 - **DayZ rig paths and hidden preview bones** `[UPSTREAM-CODE]`: expected local XOB player rig paths are
   `P:\DZ\characters\bodies\player_testing.xob` and `P:\DZ\characters\bodies\player_f_testing.xob`; armature names
   `DayZ_Player_Rig_XOB` / `DayZ_Player_Weight_Armature`. Bones hidden by default in preview (feet/legs): `leftfoot,
@@ -163,7 +166,7 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
   `JACKET/SHIRT/VEST/BACKPACK/PANTS` the uniform factor is `rz*0.82 + secondary*0.18` (height dominant, the other
   dimension only corrects), with `secondary` = whichever of `rx,ry` is closest to 1 in log;
   `factor=(1-strength + uniform*strength)*margin`. For the rest it uses the median of the three ratios. Then it centres X/Y
-  and aligns Z by type (torso/backpack/pants by top edge, boots by bottom edge). Citation:
+  and aligns Z by type (torso/backpack/pants/headgear/mask by top edge, boots by bottom edge). Citation:
   `dayz_model_tools/addon.py:1213-1261` (ratio 1231-1239; Z 1247-1258).
 - **Destructive Auto Fit vs non-destructive preview** `[UPSTREAM-CODE]`: the default
   `clothing_sleeve_non_destructive_preview=True` uses a temporary Armature modifier (preview); the destructive mode
@@ -187,9 +190,10 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
   it to decide whether a clothing mesh is ready. `_remove_foreign_deform_groups` deletes vertex groups that look like
   another rig's bones, keeping non-bone selections as `hiddenSelection`. Citations: `dayz_model_tools/addon.py:3379-3399`,
   `dayz_model_tools/addon.py:3481-3489`.
-- **Clothing preset: slot, forced `requiredAddons` and `Clothing` fields** `[UPSTREAM-CLAIM]`: `clothing_preset` maps
+- **Clothing preset: slot, forced `requiredAddons` and `Clothing` fields** `[UPSTREAM-CODE]`: `clothing_preset` maps
   JACKET/SHIRT → `Body` + `DZ_Characters_Tops`, VEST → `Vest` + `DZ_Characters_Vests`, PANTS → `Legs` +
-  `DZ_Characters_Pants`, BOOTS → `Feet` + `DZ_Characters_Footwear`, GLOVES → `Gloves` + `DZ_Characters_Footwear`. It
+  `DZ_Characters_Pants`, BOOTS → `Feet` + `DZ_Characters_Footwear`, GLOVES → `Gloves` + `DZ_Characters_Gloves`
+  (in `addon.py:877-882`; the `modules/config_generator.py:42-47` copy maps GLOVES to `DZ_Characters_Footwear`). It
   forces `DZ_Data`, `DZ_Characters` and the preset addon in `requiredAddons`. The config emits `inventorySlot[]`,
   `simulation="clothing"`, `itemInfo[]={"Clothing",slot}`, `itemSize`, `itemsCargoSize`, `weight`, `quickBarBonus`,
   `absorbency`, `heatIsolation`, `visibilityModifier`, `repairableWithKits[]={2}`, `repairCosts[]={10}`,
@@ -217,12 +221,12 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
 
 - **Marking doors by hand: 1/-1/0 in an INT layer per face or per-object property** `[UPSTREAM-CODE]`: in Edit Mode it
   writes `DOOR_ATTR` (face INT layer) with `value` 1 (is a door), -1 (is not a door) or 0 (clear); in Object Mode it
-  writes `o[DOOR_ATTR]`. If there is no selection it warns. The building check only searches doors by name/type when none
-  are marked by hand. Citations: `dayz_model_tools/modules/model_check.py:178`,
-  `dayz_model_tools/modules/model_check.py:182`, `dayz_model_tools/modules/model_check.py:184`,
-  `dayz_model_tools/modules/model_check.py:189`, `dayz_model_tools/modules/model_check.py:191`,
-  `dayz_model_tools/modules/model_check.py:197`, `dayz_model_tools/modules/model_check.py:202`,
-  `dayz_model_tools/docs/en/kontrola.html`.
+  writes `o[DOOR_ATTR]` for 1/-1 and deletes the property (and any face attribute) for 0. If there is no selection it
+  warns. The building check only searches doors by name/type when none are marked by hand. Citations:
+  `dayz_model_tools/modules/model_check.py:178`, `dayz_model_tools/modules/model_check.py:182`,
+  `dayz_model_tools/modules/model_check.py:184`, `dayz_model_tools/modules/model_check.py:189`,
+  `dayz_model_tools/modules/model_check.py:191`, `dayz_model_tools/modules/model_check.py:197`,
+  `dayz_model_tools/modules/model_check.py:202`, `dayz_model_tools/docs/en/kontrola.html`.
 - **Building: `class=house` mandatory on Geometry** `[UPSTREAM-CODE]`: for `BUILDING`, `BUILDING_DOORS`,
   `LADDER_BUILDING`, require a `class=house` property (case-insensitive) on Geometry; otherwise `✗`. Citation:
   `dayz_model_tools/modules/validation.py:40-42`.
@@ -256,8 +260,9 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
   `dayz_model_tools/__init__.py:131`, `dayz_model_tools/modules/ui_panels_blender.py:200`.
 - **Voxelised collision at 10 cm (20 cm if large)** `[UPSTREAM-CODE]`: fills the voxels occupied by the faces (triangle
   sampling at step `h/2`), and `_fill_gaps` seals gaps up to 3 voxels **only within one component**, so a two-face wall is
-  solid without joining bars or crossbeams. Voxel size `0.1` m, raised to `0.2` if the mesh exceeds 40 m or yields >1500
-  boxes. Citations: `dayz_model_tools/modules/building_fit.py:261-297`, `dayz_model_tools/modules/building_fit.py:523-527`.
+  solid without joining bars or crossbeams. Voxel size `0.1` m, raised to `0.2` when the mesh size is `>= 40` m
+  (`h=voxel if size.max()<40 else 0.2`), and re-run at `0.2` only if it yields >1500 boxes and `h<0.2`. Citations:
+  `dayz_model_tools/modules/building_fit.py:261-297`, `dayz_model_tools/modules/building_fit.py:523-527`.
 - **Greedy collision boxes and walkable-step filter** `[UPSTREAM-CODE]`: `greedy_boxes` merges occupied voxels first in X,
   then Z, then Y, returning inclusive boxes. When building `GEOMETRY`, "walkable" boxes are excluded: height ≤0.45 m and
   minimum footprint ≥0.2 m (steps, thresholds, low boards) so collision does not block a character climbing via Roadway;
@@ -324,8 +329,8 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
 | Word in material | Roadway surface | Penetration rvmat |
 |---|---|---|
 | wood / parquet / floor | wood_parquet_int | wood |
-| carpet | textile_carpet_int | cloth |
-| tile / roof | ceramic_tiles_roof_ext | (by word; e.g. bricks) |
+| carpet | textile_carpet_int | concrete (default; `carpet` is not a FIRE key) |
+| tile / roof | ceramic_tiles_roof_ext | concrete (default; neither is a FIRE key) |
 | stone | stone_ext | (concrete by default) |
 | metal / iron | metal_thin_ext | metalplate / iron |
 | plank / door | – | wood |
@@ -361,40 +366,42 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
 | Accepted as a door | Rejected / not a door |
 |---|---|
 | `Door`, `door_01`, `DoorLeft`, `dveře`, `Tür`, `porte`, `gate` | `Outdoor_Wall`, `Indoor`, `Doorway`, `DoorFrame`, `frame`, `jamb`, `trim` |
-| (car) `door`, `dveře`, `hood`, `bonnet`, `kapota`, `trunk`, `boot`, `tailgate`, `kufr` | — |
 
-  Citation: `dayz_model_tools/CHANGELOG.md:106`, `dayz_model_tools/CHANGELOG.md:139`.
+  Citation: `dayz_model_tools/CHANGELOG.md:106`.
 
 ## Items, containers, inventory and economy
 
 - **Inventory-size calibration: 0.09 m per cell and 1.9 l per slot** `[UPSTREAM-CODE]`: `CELL = 0.09` m per inventory
-  cell, `LITRES_PER_SLOT = 1.9`. `item_size` takes the two larger sides, `ceil(side/0.09)` clamped to 1..10, smaller
-  first (width×height). Docstring calibrates against vanilla: `BoxCereal 0.21x0.32x0.07` → itemSize 3x3, `WaterBottle` →
+  cell, `LITRES_PER_SLOT = 1.9`. `item_size` takes the two larger sides, `ceil(side/0.09 - 1e-6)` clamped to 1..10,
+  smaller first (width×height). Docstring calibrates against vanilla: `BoxCereal 0.21x0.32x0.07` → itemSize 3x3, `WaterBottle` →
   1x3, `Bandage`/`Painkillers` → 1x2, `Protector_Case` → 3x4, `wooden_case 0.43x0.26x0.80` cargo 10x5,
   `sea_chest 0.43x0.50x0.89` cargo 10x10. Citations: `dayz_model_tools/modules/item_fit.py:6-8`,
   `dayz_model_tools/modules/item_fit.py:39-40`, `dayz_model_tools/modules/item_fit.py:50-54`.
 - **Container cargo: `flat` inherits the itemSize; the rest derives from volume** `[UPSTREAM-CODE]`: `MAX_CARGO_W=10`,
   `MAX_CARGO_H=100` (comment: DayZ shows at most 10 columns; vanilla reaches 10 wide). If `cargo='flat'` (case) the cargo
-  equals the item size; otherwise `n = round(volume_m³*1000/1.9)` slots, width=min(10,n), height=ceil(n/width), with a
-  manual width or height override. Example: CRATE 88 l → 46 slots (vanilla 50), SeaChest 191 l → 100 (vanilla 100).
+  equals the item size; otherwise `n = round(volume_m³*1000/1.9)` slots clamped to 1..1000, width=min(10,n),
+  height=ceil(n/width), with a manual width or height override (both given wins over the automatic size). Example:
+  CRATE 88 l → 46 slots (vanilla 50), SeaChest 191 l → 100 (vanilla 100).
   Citations: `dayz_model_tools/modules/item_fit.py:40`, `dayz_model_tools/modules/item_fit.py:57-80`.
-- **Item model scale validation** `[UPSTREAM-CODE]`: `check_size` warns if the largest side <0.01 m (possible unit error),
-  if a non-container measures >1.5 m, or if it exceeds 12 m in any case; messages go to `log['warnings']`. Citation:
-  `dayz_model_tools/modules/item_fit.py:214-223`.
+- **Item model scale validation** `[UPSTREAM-CODE]`: `check_size` is an `if/elif` chain: it warns if the largest side
+  <0.01 m (possible unit error), else if a non-container measures >1.5 m, else if it exceeds 12 m; messages go to
+  `log['warnings']`. Citation: `dayz_model_tools/modules/item_fit.py:214-223`.
 - **Item grip fit against vanilla references** `[UPSTREAM-CODE]` algorithm / `[INFERRED]` portability: loads
   `resources/item_grips.json`; for each reference of the right group (`FOOD`/`DRINK`/`BANDAGE`/`PILLS`/`CASE`; `GENERIC` may
   use any because "it has no actions") it tries **24 rotations**, centres the point cloud and measures a mean bidirectional
-  surface-to-surface distance; discards those outside the best 5 %; among near-equal ones it prefers the "most identity"
-  rotation (so a symmetric can does not end upside down) and refines translation for 12 iterations until step <2e-4.
-  Inputs: points `P` (P3D) and triangles; output: template name, transform P→P′ and error in metres. It depends on `numpy`
-  plus two add-on modules (`weapon_fit.surface_points`, `melee_fit._rotations`); portable to headless except for those two
-  functions. Citations: `dayz_model_tools/modules/item_fit.py:87-88`, `dayz_model_tools/modules/item_fit.py:92-101`,
+  surface-to-surface distance; it keeps candidates with score `<= low*1.05 + 1e-4`, picks the template with the lowest
+  score among them, and within that template the rotation with the largest trace (closest to identity, so a symmetric can
+  does not end upside down); it then refines translation for up to 12 iterations until the step is <2e-4. Inputs: points
+  `P` (P3D) and triangles; output: template name, transform P→P′ and error in metres. It depends on `numpy` plus two
+  add-on modules (`weapon_fit.surface_points`, `melee_fit._rotations`, both present in this tree). Citations:
+  `dayz_model_tools/modules/item_fit.py:87-88`, `dayz_model_tools/modules/item_fit.py:92-101`,
   `dayz_model_tools/modules/item_fit.py:116-149`.
 - **Item `config.cpp` fields** `[UPSTREAM-CODE]`: `scope=2`, `displayName`, `descriptionShort`, `model`,
   `itemSize[]={w,h}`, `weight` (only if computed), `rotationFlags=17` for GENERIC, `hiddenSelections[]={"camo"}` +
   textures/materials (or empty arrays if several textures), `itemsCargoSize[]` flat or a block
   `class Cargo { itemsCargoSize; openable=0; allowOwnedCargoManipulation=1; }`, and `class DamageSystem/GlobalHealth/Health`
-  with `hitpoints` 600 (container) or 100 and a 5-level `healthLevels[]`. Citations:
+  with `hitpoints` 600 (container) or 100 and `healthLevels[]` from `rvmat_builder.health_levels(slots)` (the repeated
+  single-rvmat 5-level form is only the fallback when that returns empty). Citations:
   `dayz_model_tools/modules/item_fit.py:313-360` (`rotationFlags` 322; hiddenSelections 323-328; cargo 329-334; health
   337-340).
 - **Automatic weight only for GENERIC (litres×120, bounded 10..5000 g)** `[UPSTREAM-CODE]`: `_weight_g`: if a manual weight
@@ -414,13 +421,10 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
   chosen grip against `grip_names(kind)` (invalid → `AUTO`), calls `IF.build_item`, writes `config.cpp` (UTF-8) and
   `model.cfg` (ASCII) and creates the server files. `item_build_mod` binarizes and packs into `<DayZ>\@mod\addons`.
   Citations: `dayz_model_tools/modules/item_ui.py:82-114`, `dayz_model_tools/modules/item_ui.py:146-159`.
-- **`item_grips.json` schema** `[UPSTREAM-CODE]`: a dict with 48 keys; each entry has `group`
-  (`FOOD`/`DRINK`/`BANDAGE`/`PILLS`/`CASE`), `asi` (e.g.
-  `dz/anims/workspaces/player/player_main/props/player_main_1h_food_box.asi`), `anm` (e.g.
-  `dz/anims/anm/player/ik/gear/box_cereal.anm`), `model` (e.g. `\dz\gear\food\BoxCereal.p3d`), `dims`, `lo`, `hi` and
-  `surface` (400 points). Keys include BoxCerealCrunchin, BakedBeansCan, TunaCan, SardinesCan, WaterBottle, Canteen,
-  BandageDressing, PainkillerTablets, SmallProtectorCase, FirstAidKit, AmmoBox, etc. Per the corrections, this resource
-  derives from Bohemia assets: do not dump it, only its schema and up to five example rows. Citation:
+- **`item_grips.json` schema** `[UPSTREAM-CODE]`: a dict keyed by class name; each entry has `group`
+  (`FOOD`/`DRINK`/`BANDAGE`/`PILLS`/`CASE`), `asi`, `anm`, `model`, `dims`, `lo`, `hi` and `surface`. This resource
+  derives from Bohemia assets: only its schema is described here, with at most five example keys (for example
+  `BoxCerealCrunchin`, `WaterBottle`, `BandageDressing`, `PainkillerTablets`, `SmallProtectorCase`). Citation:
   `dayz_model_tools/resources/item_grips.json`; `dayz_model_tools/modules/item_fit.py:130`,
   `dayz_model_tools/modules/item_fit.py:140`, `dayz_model_tools/modules/item_fit.py:163`.
 - **Concrete vanilla classes for generic items** `[UPSTREAM-CLAIM]`: the item panel inherits a vanilla class by type:
@@ -576,13 +580,14 @@ selections are detailed in the "Memory points" and "Collision, View and Fire geo
 | CUSTOM | `model_cls` | `Inventory_Base` | 2 | `{}` |
 
 - **`config_generator`: asset type → parent and `scope`** `[UPSTREAM-CODE]`, citation
-  `dayz_model_tools/modules/config_generator.py:114`, `dayz_model_tools/modules/config_generator.py:119-125`:
+  `dayz_model_tools/modules/config_generator.py:111-125`:
 
 | asset_type | Game class | Parent | scope |
 |---|---|---|---|
-| BUILDING / BUILDING_DOORS / LADDER_BUILDING | `land_<model>` (if not already starting with land_) | HouseNoDestruct | 1 |
-| CONTAINER | `<model>` | Container_Base | 2 |
-| STATIC_ITEM / CLOTHING / rest | `<model>` | Inventory_Base | 2 |
+| CLOTHING | (early return to `clothing_config_cpp_text`) | Clothing (via that function) | 0 base / 2 public |
+| BUILDING / BUILDING_DOORS / LADDER_BUILDING | `land_<model>` (if not already starting with land_) | explicit parent if given and not `Inventory_Base`, else HouseNoDestruct | 1 |
+| CONTAINER | `<model>` | explicit parent if given and not `Inventory_Base`, else Container_Base | 2 |
+| STATIC_ITEM / rest | `<model>` | explicit parent if given, else Inventory_Base | 2 |
 
   Note: `building_fit.config_cpp` uses `scope=2` for buildings (`dayz_model_tools/modules/building_fit.py:707`), an
   **internal** contradiction with `config_generator`'s `scope=1`; see "Not verified". It is not a contradiction with this
@@ -651,8 +656,9 @@ selections are detailed in the "Memory points" and "Collision, View and Fire geo
 | Alpha of transparent materials | `_ca` with transparency | mesh, foliage, cut-out patches |
 | (per material) | `_damage`, `_destruct` | taken from vanilla damage textures |
 
-  Citation: `dayz_model_tools/CHANGELOG.md:17-20`.
-- **Surface and rvmat references cited by the changelog** `[UPSTREAM-CLAIM]`:
+  Citation: `dayz_model_tools/CHANGELOG.md:17-20`, `dayz_model_tools/CHANGELOG.md:22`.
+- **Surface and rvmat references cited by the changelog** `[UPSTREAM-CLAIM]` (pairing of surfaces to references is
+  `[INFERRED]` from the list in the cited line):
 
 | Surface | Vanilla reference cited |
 |---|---|
@@ -668,7 +674,8 @@ selections are detailed in the "Memory points" and "Collision, View and Fire geo
 
   Citation: `dayz_model_tools/CHANGELOG.md:15`, `dayz_model_tools/CHANGELOG.md:23`.
 - **Normal map green is always inverted** `[UPSTREAM-CODE]`: the add-on calls `_save_png(normal, png, True, calm=calm)` where the third argument is `flip_green`, so it
-  **always** inverts the green channel, without looking at the source convention. Citations:
+  **always** inverts the green channel, without looking at the source convention. See "Conflicts with this skill" for
+  the divergence from this pack's convention. Citations:
   `dayz_model_tools/modules/rvmat_builder.py:298`, `dayz_model_tools/modules/clothing_package.py:296` (the inversion is at
   `dayz_model_tools/modules/clothing_package.py:306`).
 
@@ -724,8 +731,8 @@ most are the author's own test statistics, not rules this pack has verified.
 > **Warning carried from the source.** P1–P5 are reconstructed from the code's f-strings; the concrete values are
 > substituted and field names/order are literal. In runtime `model_cfg_text`, `config_cpp_text` and
 > `clothing_config_cpp_text` are reassigned to versions in `modules/config_generator.py`
-> (`dayz_model_tools/addon.py:986-989`), which is **not** in this source tree, so the version that actually runs could not
-> be compared.
+> (`dayz_model_tools/addon.py:986-989`); that module **is** present in this tree, and the `addon.py` copies were
+> compared with it (the GLOVES preset addon differs; see the clothing preset bullet).
 
 [DESIGN] `dayz_model_tools/addon.py:895-922` — general `model.cfg` (CfgSkeletons + CfgModels + Animations):
 
@@ -1066,9 +1073,10 @@ class CfgVehicles
 `DZ_Characters_Footwear`; `GLOVES` → `Gloves`, `DZ_Characters_Gloves`. The `_Base` is `scope=0` and the public class
 `<name>` is `scope=2`.
 
-[DESIGN] `.rvmat` — **no template exists in this source tree.** There is only the penetration-path convention (table above)
-and `unique_material(tex, rvmat)`; any `.rvmat` builder lives in `modules/materials.py` / `modules/rvmat_builder.py`,
-absent from this directory. Citation: `dayz_model_tools/addon.py:300-306` (material convention).
+[DESIGN] `.rvmat` — the builder is present in this tree: `rvmat_text(p)` in
+`dayz_model_tools/modules/rvmat_builder.py` emits the `.rvmat` text from a parameter dict; no full literal template is
+reproduced here. The penetration-path convention (table above) and `unique_material(tex, rvmat)` are in
+`dayz_model_tools/addon.py:300-306`.
 
 [DESIGN] `dayz_model_tools/modules/item_fit.py:342-360` — item `config.cpp` template (body per field at
 `dayz_model_tools/modules/item_fit.py:315-340`):
@@ -1094,8 +1102,8 @@ class CfgVehicles
 		descriptionShort = "<description o display>";
 		model = "\\<game_prefix>\\<name>.p3d";
 		itemSize[] = {<w>, <h>};
-		weight = <g>;                      // solo si se calcula
-		rotationFlags = 17;                // solo GENERIC
+		weight = <g>;                      // only if computed
+		rotationFlags = 17;                // only GENERIC
 		hiddenSelections[] = {"camo"};
 		hiddenSelectionsTextures[] = {"<texture>"};
 		hiddenSelectionsMaterials[] = {"<rvmat>"};
@@ -1112,8 +1120,8 @@ class CfgVehicles
 			{
 				class Health
 				{
-					hitpoints = <600 contenedor | 100 item>;
-					healthLevels[] = {{1.0,{"<rvmat>"}},{0.7,{"<rvmat>"}},{0.5,{"<rvmat>"}},{0.3,{"<rvmat>"}},{0.0,{"<rvmat>"}}};
+					hitpoints = <600 container | 100 item>;
+					healthLevels[] = {<levels>};   // normally from rvmat_builder.health_levels(slots); the repeated single-rvmat form {{1.0,{"<rvmat>"}},...,{0.0,{"<rvmat>"}}} is only the fallback when that returns empty
 				};
 			};
 		};
@@ -1254,13 +1262,13 @@ class CfgVehicles
 [DESIGN] `dayz_model_tools/modules/item_fit.py:167-202` — grip script (`<mod>_grips.c`) and `CfgMods`:
 
 ```
-// DayZ Model Tools: poza ruky pro predmety modu (vanilla predmet nejpodobnejsiho tvaru)
+// DayZ Model Tools: hand pose for mod items (vanilla item of most similar shape)
 modded class ModItemRegisterCallbacks
 {
 	override void RegisterOneHanded(DayZPlayerType pType, DayzPlayerItemBehaviorCfg pBehavior)
 	{
 		super.RegisterOneHanded(pType, pBehavior);
-		pType.AddItemInHandsProfileIK("<cls>", "<asi>", pBehavior, "<anm>"); // uchop jako <src>
+		pType.AddItemInHandsProfileIK("<cls>", "<asi>", pBehavior, "<anm>"); // grip as <src>
 	}
 }
 ```
@@ -1317,7 +1325,7 @@ class CfgMods
 		<cost>100</cost>
 		<flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>
 		<category name="<cat>"/>
-		<usage name="<uso>"/>
+		<usage name="<usage>"/>
 	</type>
 ```
 
@@ -1332,7 +1340,7 @@ class CfgVehicles
 	{
 		scope = 0;
 		displayName = "<title>";
-		model = "<ground>";                 // por defecto \\<name>\\<name>_g.p3d
+		model = "<ground>";                 // by default \\<name>\\<name>_g.p3d
 		inventorySlot[] = {"<slot>"};
 		simulation = "clothing";
 		itemInfo[] = {"Clothing","<slot>"};
@@ -1481,7 +1489,7 @@ Algorithms worth lifting into a headless script. "Deps" is what the port would n
   - Solves: pick the closest vanilla holding pose/transform for a new item.
   - Input: item point cloud + triangles, `resources/item_grips.json` references.
   - Output: template name, P→P′ transform, error in metres.
-  - Deps: numpy + `weapon_fit.surface_points` + `melee_fit._rotations` (two add-on helpers not in this tree).
+  - Deps: numpy + `weapon_fit.surface_points` + `melee_fit._rotations` (both present in this tree).
     Citations: `dayz_model_tools/modules/item_fit.py:92-101`, `dayz_model_tools/modules/item_fit.py:116-149`.
 
 - **Sleeve selection (boundary loop + geodesic Dijkstra + corridor)** `[UPSTREAM-CODE]`
@@ -1532,6 +1540,11 @@ Algorithms worth lifting into a headless script. "Deps" is what the port would n
   number and this pack's measurement disagree, **use the pack's** and gate on `binarize`'s `Too many vertices` verdict.
   Citation for the pack measurement: [`dayz-vehicles/SKILL.md`](../../dayz-vehicles/SKILL.md) (line 546 and the
   `binarize-vertex-budget` section).
+- **Normal-map green channel: the add-on always flips, this pack flips only when needed.** The add-on calls
+  `_save_png(normal, png, True, calm=calm)` unconditionally (`dayz_model_tools/modules/rvmat_builder.py:298`,
+  `dayz_model_tools/modules/clothing_package.py:306`), while this pack's host skill states the DayZ OpenGL (Y-up)
+  convention and "flip green channel if needed", and the texture skill governs its `_nohq` output by measuring the
+  source convention first. Decide per map by the texture skill's criterion, not by the add-on's unconditional flip.
 - **Not a conflict, recorded so it is not mistaken for one:** the add-on's six-LOD visual profile
   `[1.00, 0.80, 0.60, 0.40, 0.25, 0.12]` differs from this pack's three-LOD `0.50, 0.25, 0.12` recipe; it is a different
   scheme, not a contradiction. Pick one per asset and gate the result.
@@ -1540,16 +1553,12 @@ Algorithms worth lifting into a headless script. "Deps" is what the port would n
 
 - **Vertex budget** — see Conflicts. The pack's 46.133 measurement must be re-checked per model with `binarize` before
   trusting any count derived from this add-on's 65535/60000.
-- **Animal Memory exact positions** — the recipe is in `modules/dayz_lod.py`, but the runtime generator
-  `_module_animal_memory_points` is absent, so only the bbox fractions are known, not the final placement code.
-- **Weapon required-LOD list and "weapon marker"** — the export receives `has_weapon_marker`, `is_required_weapon_lod`
-  and `missing_weapon_lods` (`dayz_model_tools/addon.py:278-288`), but the list/criterion lives in an absent
-  `modules/dayz_lod_weapon.py`.
-- **Ladder implementation** — `LADDER_BUILDING` names/types are visible, but the exact selection logic is in the absent
-  `modules/building_ui.py`; only the validator's list and the README names are known.
+- **Ladder implementation** — `LADDER_BUILDING` names/types are visible and `modules/building_ui.py` is present, but
+  no ladder selection creation was found in it; only the validator's list and the README names are known.
 - **Which config template actually runs** — `model_cfg_text`, `config_cpp_text` and `clothing_config_cpp_text` are
-  reassigned to `modules/config_generator.py` at `dayz_model_tools/addon.py:986-989`; that module is not in this tree, so
-  the literal P1–P5 blocks above may not be the ones that ship at runtime.
+  reassigned to `modules/config_generator.py` at `dayz_model_tools/addon.py:986-989`; that module is present in this
+  tree and was compared with the `addon.py` copies (see the GLOVES preset difference), but which copy Blender loads at
+  runtime was not executed here.
 - **Internal `scope` contradiction for buildings** — `building_fit` uses `scope=2` (`dayz_model_tools/modules/building_fit.py:707`)
   while `config_generator` uses `scope=1` (`dayz_model_tools/modules/config_generator.py:124`). This is an internal
   inconsistency of the add-on, not a conflict with this skill; the pack's `HouseNoDestruct`/`scope` guidance in
@@ -1571,10 +1580,8 @@ Algorithms worth lifting into a headless script. "Deps" is what the port would n
   add-on's documentation (`dayz_model_tools/docs/en/import.html`), not observations by this pack.
 - **Test statistics** — the numbers in "Assorted literal thresholds" (74/75, 14×64, 0.7°, etc.) are the author's own test
   results, unverified here.
-- **Decision taken without an operator** (non-interactive run): ambiguous documentation citations were converted to the
-  `.html` form without a line number and the item-grips structure dump to `resources/item_grips.json`, as the brief
-  instructed; the add-on's `README.md` and `CHANGELOG.md` were kept as `dayz_model_tools/README.md` and
-  `dayz_model_tools/CHANGELOG.md` with their line numbers, since they are not under the documentation folder.
+- **Documentation citations without line numbers** — claims taken from the `.html` docs are cited by file only, since
+  those files have no stable line numbering in this harvest.
 
 
 
