@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `skills/dayz-ai-patterns/references/eai-freeze-bubble.md`: a measured prototype that freezes
+  far Expansion eAI groups (2026-11-30, four DayZDiag runs): why `DisableSimulation` alone does
+  not stop a bot's FSM and targeting, route resume at the computed position, the fix for bots
+  frozen while `Dormant`, and server frame time with 24 far bots walking, frozen and removed.
+  Three `runtime_verified` claims (`CLAIM-EAI-FREEZE-RESUME-ROUTE`,
+  `CLAIM-EAI-FREEZE-DORMANT-WAKE`, `CLAIM-EAI-FREEZE-FRAMETIME`) and one `source_verified` claim
+  (`CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS`) in `sources/claims.json`.
+  `references/eai-server-cost.md` now points to it instead of the untested design idea, and
+  the skill's References list it.
+
 - `skills/dayz-ai-patterns/references/eai-server-cost.md`: DayZDiag server FPS windows and
   sampled eAI group states from one run (2026-11-27), read against the `Dormant` entry guard of
   Expansion revision `8f75d554`. Two `runtime_verified` claims
