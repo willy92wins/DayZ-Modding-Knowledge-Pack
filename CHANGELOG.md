@@ -283,6 +283,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `skills/dayz-enforce-script-reference/references/verified-api-catalog.md`: `EnScript.GetClassVar` returns `0`
+  whether it reads a member or the name misses (measured on DayZDiag 1.30.164423.89). Reading a member by name
+  now goes through the index on `inst.Type()` and `typename.GetVariableValue`. SP-175 no longer says both calls
+  return `1` and withdraws the `SetClassVar == 1` condition until that return is measured. Two `runtime_verified`
+  claims back it (`CLAIM-ENF-GETCLASSVAR-RETURN-130` and `CLAIM-ENF-GETVARIABLEVALUE-RETURN-130` in
+  `sources/claims.json`).
 - `dayz-terrain-builder-runner`, tests: `test_save_loop_counts_a_changed_file_without_focus_or_dialog` no longer
   depends on the system clock. `save_loop` counts a save when the `st_mtime_ns` of the `.tv4p` changes; the test
   wrote the file and its fake `PostMessageW` wrote it again about 1.5 ms later, and two writes within one tick of

@@ -3612,10 +3612,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-02: EnScript.GetClassVar returns 0 whether it reads the member or not (measured on DayZDiag 1.30.164423.89), so reading a member by name goes through its index and typename.GetVariableValue; SP-175 no longer says GetClassVar and SetClassVar return 1 and withdraws the SetClassVar == 1 condition until that return is measured. Claims CLAIM-ENF-GETCLASSVAR-RETURN-130 and CLAIM-ENF-GETVARIABLEVALUE-RETURN-130. Measured by Claude (Anthropic), text by Grok (xAI).",
+          "license": "MIT",
+          "source_hash": "12f548a97593fe0105158cd0cdef5ee48d9e88cee58051e0441399c14576a5c2",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-getclassvar@2026-12-02",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e52bed1ea9e548561919756d7efe19156ca115315238ca200fe66dfbe2857a8a",
+      "output_hash": "12f548a97593fe0105158cd0cdef5ee48d9e88cee58051e0441399c14576a5c2",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23011,10 +23021,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-02: EnScript.GetClassVar returns 0 whether it reads the member or not (measured on DayZDiag 1.30.164423.89), so reading a member by name goes through its index and typename.GetVariableValue; SP-175 no longer says GetClassVar and SetClassVar return 1 and withdraws the SetClassVar == 1 condition until that return is measured. Claims CLAIM-ENF-GETCLASSVAR-RETURN-130 and CLAIM-ENF-GETVARIABLEVALUE-RETURN-130. Measured by Claude (Anthropic), text by Grok (xAI).",
+          "license": "MIT",
+          "source_hash": "0963f379030b212a0055f4a5d3e654f00ecf3df7798744a5edb680a3e7a2f319",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
+          "source_revision": "kp-update-getclassvar@2026-12-02",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7529f8b807d30daeab6ae251e900b6013b0490a18d0229632f37d70c7a4b3b57",
+      "output_hash": "0963f379030b212a0055f4a5d3e654f00ecf3df7798744a5edb680a3e7a2f319",
       "output_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -26314,10 +26334,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-02: EnScript.GetClassVar returns 0 whether it reads the member or not (measured on DayZDiag 1.30.164423.89), so reading a member by name goes through its index and typename.GetVariableValue; SP-175 no longer says GetClassVar and SetClassVar return 1 and withdraws the SetClassVar == 1 condition until that return is measured. Claims CLAIM-ENF-GETCLASSVAR-RETURN-130 and CLAIM-ENF-GETVARIABLEVALUE-RETURN-130. Measured by Claude (Anthropic), text by Grok (xAI).",
+          "license": "MIT",
+          "source_hash": "0fd1b3cb2dc5a95906432b712f77377f29b5488d7a559a3e56d68c17821427fe",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-getclassvar@2026-12-02",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "38faa8cfe75c4c5d459feffa214e52b5b4c31ecbea4ee5e70ab1a19c0f7a9840",
+      "output_hash": "0fd1b3cb2dc5a95906432b712f77377f29b5488d7a559a3e56d68c17821427fe",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
