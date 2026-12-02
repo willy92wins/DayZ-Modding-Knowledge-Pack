@@ -43521,6 +43521,28 @@
       "verification_level": "offline_tested"
     },
     {
+      "artifact_id": "file/promotions/receipts/f0b6303654460fe6c4fd9c6e.json",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "promotion of main 2c16eed (#240) on 2026-12-02, authorised by the owner on 2026-12-02 (\"S\u00ed, promueve\"). promote --check from the root of receipt 95a31ba6939b9ee81a749c72 (.worktrees/promotion-2b35147-20261118, moved to 2c16eed) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=78, 139 operations (76 obsidian_snapshots and 2 skill operations change: dayz-enforce-script-reference to agents_user_skills and to claude_user_skills, each in its own directory). promote --apply PASS, transaction f0b6303654460fe6c4fd9c6e, completed_at 2026-12-02T22:03:26.143016+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 139/139 operation target paths, and 168/168 distinct destination paths, at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots. promotions/adjudications.json did not change.",
+          "license": "MIT",
+          "source_hash": "87c4eff99bec9cccde7ab9f6f51a7819fa49104b6518796618a10d3ce2f7ab90",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/f0b6303654460fe6c4fd9c6e.json",
+          "source_revision": "promotion-2c16eed@2026-12-02",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "87c4eff99bec9cccde7ab9f6f51a7819fa49104b6518796618a10d3ce2f7ab90",
+      "output_path": "promotions/receipts/f0b6303654460fe6c4fd9c6e.json",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/skills/dayz-underground/skill.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
