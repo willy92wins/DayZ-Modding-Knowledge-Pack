@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `skills/dayz-mod-workflow/SKILL.md`: a terrain-placed object hidden by script comes back on the
+  client (project NexoTrain, DayZ 1.30, 2026-12-04). A hide done once at mission start does not
+  last on the client: 115 listed wrecks had to be hidden again in one ride. Hide on the server and
+  on every client, keep re-applying it near the camera, and test with a client that travels away
+  and comes back. One `runtime_verified` claim (`CLAIM-WF-MAP-OBJECT-REHIDE-130`).
 - `skills/dayz-ai-patterns/references/eai-freeze-bubble.md`: a measured prototype that freezes
   far Expansion eAI groups (2026-11-30, four DayZDiag runs): why `DisableSimulation` alone does
   not keep Expansion's scheduled update from calling a bot's targeting and FSM, route resume at

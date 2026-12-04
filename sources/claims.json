@@ -5447,6 +5447,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "kp-update-windows-server-ready@2026-12-04",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-mod-workflow/skill.md",
+      "claim_id": "CLAIM-WF-MAP-OBJECT-REHIDE-130",
+      "evidence_locator": "Project NexoTrain (github.com/willy92wins/NexoTrain), development builds of 0.9.0-rc5, DayZ 1.30 (DAYZ_1_30 define in the run's script log), Chernarus, 2026-12-04, test mod NexoTrain_WreckClient, retail server plus one real client. Run w1-wreckclient, client.jsonl: list n=153; listed object 120 (train_wagon_flat.p3d) scanned at t=44808 ms with body false, visible false, solid false, and at t=301004 ms with body true, visible true; 115 rehide events; 1179 scan rows with visible true. Run w2-wreckclient: server.jsonl scan rows of the same listed objects read body false, visible false, solid false; client.jsonl cost rows reach n=300 sumMs=20.7711 maxMs=1.4032 hides=7. Hide code: NexoTrain/scripts/4_World/NexoTrain/NT_WreckRemover.c, Hide() and ClientFrameWrecks(). The run logs stay on the project's PC and are not in the public repository.",
+      "license": "MIT",
+      "line_end": 1010,
+      "line_start": 1010,
+      "observed_at": "2026-12-04",
+      "promotion_artifact_id": "skill/dayz-mod-workflow",
+      "source_id": "pack-r21-authored",
+      "source_revision": "kp-update-map-object-rehide@2026-12-04",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1

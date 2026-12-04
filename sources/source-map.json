@@ -3632,10 +3632,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-update-windows-server-ready@2026-12-04",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04, project NexoTrain: a terrain-placed object hidden by script on the client at mission start is visible and solid again later in the session (115 re-hides in one ride, runs w1-wreckclient and w2-wreckclient); new section at the end of dayz-mod-workflow with the rule to hide on both sides, re-apply on the client and test with a travelling client (CLAIM-WF-MAP-OBJECT-REHIDE-130). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5cdba0ef8a734f636393ef7fded63b45a06b0e46f59d33f9c68c128885eefede",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-map-object-rehide@2026-12-04",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4c17040511bd511cfb4a69b33a9d59fec106790751191ae4487fcf145b6d6db1",
+      "output_hash": "5cdba0ef8a734f636393ef7fded63b45a06b0e46f59d33f9c68c128885eefede",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -13261,10 +13271,20 @@
           "source_path": "skills/dayz-mod-workflow/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04, project NexoTrain: a terrain-placed object hidden by script on the client at mission start is visible and solid again later in the session (115 re-hides in one ride, runs w1-wreckclient and w2-wreckclient); new section at the end of dayz-mod-workflow with the rule to hide on both sides, re-apply on the client and test with a travelling client (CLAIM-WF-MAP-OBJECT-REHIDE-130). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ebac68f46958618c3d6ebe3588abb6eedaf171fd9e19faf6a35827124e9037f7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/SKILL.md",
+          "source_revision": "kp-update-map-object-rehide@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6c46af6148d2e8ad7c3a3a7b5e4f9c2547e201c8bf1d7b98567a4588f7c07131",
+      "output_hash": "ebac68f46958618c3d6ebe3588abb6eedaf171fd9e19faf6a35827124e9037f7",
       "output_path": "skills/dayz-mod-workflow/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -26394,10 +26414,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "kp-update-windows-server-ready@2026-12-04",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04, project NexoTrain: a terrain-placed object hidden by script on the client at mission start is visible and solid again later in the session (115 re-hides in one ride, runs w1-wreckclient and w2-wreckclient); new section at the end of dayz-mod-workflow with the rule to hide on both sides, re-apply on the client and test with a travelling client (CLAIM-WF-MAP-OBJECT-REHIDE-130). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b2f8720c45f8c5a8c0f98a8db58315299f8e816835d73ad40f83d0265573b26d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-map-object-rehide@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5d62ee8a57a45fecd9f3b92c1f07fdc2999044b6649b57b54606c91fc7c58fbf",
+      "output_hash": "b2f8720c45f8c5a8c0f98a8db58315299f8e816835d73ad40f83d0265573b26d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
