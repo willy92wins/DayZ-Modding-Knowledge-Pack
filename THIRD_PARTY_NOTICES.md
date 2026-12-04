@@ -98,6 +98,9 @@ and what changed and what was left out in
 - License: MIT
 - Copyright: © 2026, as stated in the add-on's `LICENSE.txt` (no holder is named there)
 
+`skills/dayz-texture-pipeline/scripts/surface_preset.py` and `pbr_to_dayz.py` adapt constants and
+ideas from it as `[DESIGN]` defaults, and say so in their docstrings.
+
 No module of the add-on is redistributed. The resources it bundles that derive from Bohemia Interactive
 assets (template JSON files and three P3D files) are not redistributed either: the references describe
 their schema with a few example values.

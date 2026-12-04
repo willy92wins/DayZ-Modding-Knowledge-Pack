@@ -8,6 +8,7 @@ Use this checklist before handing off texture/material work.
 - The relevant model selections are verified.
 - The intended behavior is classified: texture-only, material response, damage state, emissive/glass, penetration, Multi, or native PBR (MatPBR).
 - A close vanilla `.rvmat` / `config.cpp` reference has been read.
+- **(added 2026-11-30) Imported-model textures resolved, and no map silently blank.** Downloaded models store the author's absolute texture path, so rebind by name, not by that path: the addon indexes the model tree by lower-case file name and by stem (its index also accepts `.dds .exr .hdr .webp .paa` files). Separately, when `image.size[0] == 0`, its image check strips the extension from the path and retries only the sibling extensions `.png .jpg .jpeg .tga .tif .bmp`; an image already packed into the file is usable with no file on disk (`image.size[0] > 0`). A still-missing image is printed with `bpy.path.abspath(image.filepath)` on each failed image check (not once, and not necessarily with the original stored path) and returns no image, so name it in the build log instead of letting the downstream procedural/default stage stand in for it (see the failing-conversion item below). Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## Texture files
 
@@ -18,6 +19,9 @@ Use this checklist before handing off texture/material work.
 - `_smdi` channels are intentional: R near white, G specular, B gloss/specular power.
 - Alpha usage is deliberate for `_ca` or transparent materials.
 - Source files are not accidentally referenced from `.rvmat` or config.
+- **(added 2026-11-30) `_nohq` and `_co` are fully opaque; `_ca` alone keeps alpha.** The addon forces alpha to 255 in its PNG writer unless alpha is explicitly kept, and keeps it only for `_ca`; its `_ca` choice is exactly, inside the branch that requires a colour image and the converter tools: the material's blend method is not opaque, the Principled `Alpha` socket is linked, and a colour image is present — otherwise, in that same branch, it writes `_co`; with no colour image or no tools it writes neither and falls back to a procedural colour face texture. Flatten alpha to 255 before PAA export on `_nohq`/`_co` and keep an alpha channel only on `_ca` (or a deliberately transparent material); in TexView the normal and colour maps should show no transparent pixels. Do not present the forced alpha as a measured engine rule: this skill's measured SP-376 finding is that `Super` alone ignores a `_ca` alpha without `renderFlags[]={"nozwrite"}`, so the addon's opaque forcing is the safe pipeline behaviour, not proof that the engine reads every face texture's alpha. The addon reads the Blender material's `blend_method` (defaulting to opaque when absent) to make the `_ca` decision. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+- **(added 2026-11-30) `_smdi` / `_as` never fall back to the map average or a flat white stage.** The addon does fall back: a failed `_smdi` conversion becomes a procedural stage from the map averages (`mean(spec)`/`mean(gloss)`), and a failed `_as` conversion leaves the flat `(1,1,1,1,AS)` stage. Do not copy that fallback: it keeps the `.rvmat` valid but destroys every per-texel specular/gloss difference, and the build still looks successful. Fail the conversion, or keep a previous verified `.paa` explicitly, and report the missing map. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+- **(added 2026-11-30) A missing or failing `.paa` conversion stops the build.** The addon does not stop: with no converter tools or a failed conversion it writes no `_co`/`_ca` file and substitutes a procedural face texture (`CA` for glass without a cut-alpha texture, `CO` otherwise, and procedural/default `NOHQ`/`SMDI`/`AS` stages), which is indistinguishable from a successful conversion in the resulting `.rvmat` and ships an untextured part. Do not copy that substitution. Fail with the converter's message and the source path; use a procedural stage only when the material genuinely has no map. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## RVMAT
 
@@ -65,6 +69,31 @@ python .\scripts\rvmat_lint.py path\to\material.rvmat --json
 ```
 
 The linter intentionally reports category-dependent vanilla differences as warnings, not hard failures.
+
+### ImageToPAA wrapper (added 2026-11-30)
+
+Do not copy the addon's `ImageToPAA` call: it discards stdout/stderr, never checks the exit
+code, and returns only `os.path.isfile()` on the destination, so a stale `.paa` left by a
+previous run makes a failed conversion look successful and the `.rvmat` then points at the
+old texture. Wrap `ImageToPAA` instead as `scripts/paa_convert.py` does: convert to a
+temporary file, validate that temporary file, and only then replace the destination;
+if the conversion or validation fails, the previous destination is left as it was.
+Keep stderr: the converter's messages
+(`Error (Loading of img failed)`, `Error (Img is not of power of 2 size)`) are the only clue.
+The addon resolves the executable as `<DayZ Tools>\Bin\ImageToPAA\ImageToPAA.exe`.
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+### Build gate: binarize (added 2026-11-30)
+
+Run `binarize` with an explicit texture search path, `-textures=<dir>`, and compare the number
+of `.p3d` files it produced with the number in the source tree. The addon's gate fails only
+when fewer `.p3d` files were built than the source tree holds (it does not check the
+`binarize` exit code), after filtering stdout/stderr lines matching `error`, `cannot`,
+`invalid` or `out of bounds` and ignoring `No entry`; keep that count check and fail on any
+shortfall, since a build can still have skipped a model. For the staged PBO the addon
+excludes source `.png`, `.blend`, `.blend1` and `__pycache__`, stages no source `.p3d` or
+`model.cfg`, and copies back only the built `.p3d`; the source `.p3d` is not what ships.
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## In-game review
 

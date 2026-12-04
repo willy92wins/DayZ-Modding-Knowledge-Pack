@@ -531,3 +531,33 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about PBR to `_smdi`/`_as`/`_ca` conversion formulas, per-surface rvmat constants, damage and destruct material generation, glass and emissive presets. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+## Texture intake, optics and conversion scripts (added 2026-11-30)
+
+References:
+
+- `references/texture-intake-and-export.md` — finding and relinking the textures of an imported model, UV handling on
+  P3D export, build and preview steps.
+- `references/optics-reticles.md` — 2D and 3D optics materials and reticle textures.
+
+Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
+
+- `scripts/pbr_siblings.py` (claim: CLAIM-TEX-SCRIPT-PBR-SIBLINGS) — from the base colour file, find the sibling PBR maps by name (ORM/ARM, MR, roughness, gloss,
+  metallic, AO) with channel and inversion.
+- `scripts/paa_convert.py` (claim: CLAIM-TEX-SCRIPT-PAA-CONVERT) — ImageToPAA wrapper: converts to a fresh temporary file, checks the exit code and that the result
+  is a readable PAA, and only then replaces the destination; on any failure the previous destination is left as
+  it was. Fails loudly when the tool is missing. Power-of-two helpers that never round each axis on its own.
+- `scripts/pbr_to_dayz.py` (claim: CLAIM-TEX-SCRIPT-PBR-TO-DAYZ) — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage` and
+  `_destruct` `.rvmat`. The normal map convention must be stated (`--normal-convention dx|gl`); glass is refused
+  (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
+  vanilla asset of the same family.
+- `scripts/healthlevels.py` (claim: CLAIM-TEX-SCRIPT-HEALTHLEVELS) — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
+- `scripts/texture_relink.py` (claim: CLAIM-TEX-SCRIPT-TEXTURE-RELINK) — basename/stem index of a texture tree and a relink plan for broken paths; ambiguous matches
+  stay unresolved.
+- `scripts/calm_normals.py` (claim: CLAIM-TEX-SCRIPT-CALM-NORMALS) — smooth a normal map for small first-person pieces without wrapping the atlas edges.
+- `scripts/reticle_alpha.py` (claim: CLAIM-TEX-SCRIPT-RETICLE-ALPHA) — derive a reticle alpha from a flat image.
+- `scripts/surface_preset.py` (claim: CLAIM-TEX-SCRIPT-SURFACE-PRESET) — guess a surface class from names and return a `[DESIGN]` starting preset.
+- `scripts/rvmat_lint.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-LINT-ADDITIONS) — gains the codes `EMMISIVE_SPELLING`,
+  `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`.
+- `scripts/rvmat_template.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-TEMPLATE-ADDITIONS) — gains the kinds `glass` and
+  `glass_damage`, and `--level damage|destruct` for `damage` (the default overlay follows the level).

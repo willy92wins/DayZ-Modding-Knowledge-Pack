@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-texture-pipeline`: two new references (`texture-intake-and-export.md`, `optics-reticles.md`) and new
+  sections in `config-and-damage.md`, `rvmat-cookbook.md`, `map-conventions.md`, `validation-checklist.md` and
+  `multi-rvmat-section-texturing.md`, taken from a second pass over the DayZ Model Tools 1.37.2 add-on. Each
+  added statement either cites the vanilla file that shows it (`P:\DZ\...:line`) or is marked as an unverified
+  lead; where vanilla contradicts the add-on (damage macro tiling and family, fixed specular factors, emissive
+  strength) the text says what vanilla shows. Eight new scripts with offline tests (`pbr_siblings.py`,
+  `paa_convert.py`, `pbr_to_dayz.py`, `healthlevels.py`, `texture_relink.py`, `calm_normals.py`,
+  `reticle_alpha.py`, `surface_preset.py`), three new `rvmat_lint.py` codes and `glass`/`glass_damage`/`--level`
+  in `rvmat_template.py`. A fourth proposed lint code (damage Stage3 tiling) was dropped: it fired on 16 correct
+  vanilla materials.
+
 - `skills/<skill>/references/dayz-model-tools-harvest.md` for `dayz-animation-pipeline`, `dayz-clothing`, `dayz-doors`, `dayz-model-pipeline`, `dayz-p3d-inspector`, `dayz-pbo-build`, `dayz-texture-pipeline`, `dayz-vehicles`, `dayz-weapons` (with a
   `dayz-model-tools-harvest-2.md` continuation in `dayz-model-pipeline` and `dayz-clothing`): leads read
   from the third-party MIT Blender add-on "DayZ Model Tools" 1.37.2 (archive sha256 `ddbf6e2f7a55...`), each
