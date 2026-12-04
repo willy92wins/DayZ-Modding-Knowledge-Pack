@@ -527,3 +527,7 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 - **LL-543** — An automated geometry fit tuned to a single 2D reference photo can distort 3D proportions without tripping single-angle renders; inspect plan and elevation against the prior mesh before accepting.
 - **LL-555** — Normal maps (`_nohq`) containing null texels (`128,127,128`) or unbaked black background pixels (`0,0,0`) emit invented magenta/corrupted normals through `ImageToPAA`; verify round-trip `PNG -> PAA -> PNG` PSNR per channel.
 - **LL-576** — Per-channel RGB gains measured on a clean texture do not transfer directly to its dirty/worn variant (grey dirt shifts hue); apply the clean delta weighted by `luminance(used) / luminance(clean)` instead.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about PBR to `_smdi`/`_as`/`_ca` conversion formulas, per-surface rvmat constants, damage and destruct material generation, glass and emissive presets. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.

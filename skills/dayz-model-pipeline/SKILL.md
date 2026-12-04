@@ -937,3 +937,7 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 - **LL-553** — Fan triangulation from the first corner of concave n-gons (such as walls with door cutouts) flips triangles into reverse winding; use ear clipping (`mathutils.geometry.tessellate_polygon`) and match the parent face normal.
 - **LL-554** — A Shadow LOD inherited from an earlier version of a visible skin can enclose the updated visible mesh and cast self-shadow strips across it; sample visible surface points inward against the Shadow LOD volume.
 - **LL-558** — Displacing border vertices on cut meshes opens T-junction wedges where adjacent edges do not share that vertex; re-project edge-supported vertices onto their host edge at the same parameter.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` and `references/dayz-model-tools-harvest-2.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about special LOD resolutions, per-asset-type LOD properties and memory points, `model.cfg`/`config.cpp` templates, item and container setup, building collision voxelisation, Buldozer preview. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.

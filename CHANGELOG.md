@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `skills/<skill>/references/dayz-model-tools-harvest.md` for `dayz-animation-pipeline`, `dayz-clothing`, `dayz-doors`, `dayz-model-pipeline`, `dayz-p3d-inspector`, `dayz-pbo-build`, `dayz-texture-pipeline`, `dayz-vehicles`, `dayz-weapons` (with a
+  `dayz-model-tools-harvest-2.md` continuation in `dayz-model-pipeline` and `dayz-clothing`): leads read
+  from the third-party MIT Blender add-on "DayZ Model Tools" 1.37.2 (archive sha256 `ddbf6e2f7a55...`), each
+  with an upstream `path:line` citation: templates, constants, thresholds and algorithms for textures and
+  rvmats, P3D/LODs, weapons and optics, vehicles, clothing, items, buildings and packing. Marked
+  `unverified`: nothing in them was checked by this pack against vanilla data or in game. Every item was
+  audited against the cited add-on lines after two reviews found mismatches. The references quote short
+  excerpts of the add-on (emitted text templates, config examples reconstructed from its emitters,
+  constants and Python fragments of up to three lines), attributed in `THIRD_PARTY_NOTICES.md`; none of
+  its modules is redistributed, and its bundled Bohemia-derived resources are described by schema with a
+  few example values only. Each skill gets one pointer section.
 - `skills/dayz-mod-workflow/SKILL.md`: a terrain-placed object hidden by script comes back on the
   client (project NexoTrain, DayZ 1.30, 2026-12-04). A hide done once at mission start does not
   last on the client: 115 listed wrecks had to be hidden again in one ride. Hide on the server and

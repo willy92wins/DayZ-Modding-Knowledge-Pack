@@ -313,3 +313,7 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` and `references/dayz-model-tools-harvest-2.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about auto-fit stages and weight transfer, player rest-pose joint coordinates, per-garment clearances, the clothing config template, LOD sets, ground pose and gear fitting. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.

@@ -87,6 +87,21 @@ license text is in [`skills/dayz-task-observer/LICENSE`](skills/dayz-task-observ
 and what changed and what was left out in
 [`skills/dayz-task-observer/SOURCE.md`](skills/dayz-task-observer/SOURCE.md).
 
+### DayZ Model Tools 1.37.2 (quoted excerpts only)
+
+- Component: the `dayz-model-tools-harvest*.md` references under `skills/*/references/`. They quote short
+  excerpts of the add-on, each with an upstream `path:line` citation: text templates it emits (`config.cpp`,
+  `model.cfg`, `.rvmat`, command lines), config examples reconstructed from its emitters, individual constants,
+  and Python fragments of up to three lines.
+- Upstream: "DayZ Model Tools" Blender add-on, version 1.37.2 (archive sha256
+  `ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db`)
+- License: MIT
+- Copyright: © 2026, as stated in the add-on's `LICENSE.txt` (no holder is named there)
+
+No module of the add-on is redistributed. The resources it bundles that derive from Bohemia Interactive
+assets (template JSON files and three P3D files) are not redistributed either: the references describe
+their schema with a few example values.
+
 ## First-party binary fixtures
 
 The animation fixtures and the three ODOL v53/v54/v55 fixtures under
