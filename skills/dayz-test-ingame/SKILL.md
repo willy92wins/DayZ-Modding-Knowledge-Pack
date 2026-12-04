@@ -33,20 +33,22 @@ Use when the user wants to see a mod running in-game, iterate scripts/configs li
 up a local server+client. Do NOT use to author the mod (that is `dayz-model-pipeline` /
 `dayz-enforce-script-reference`), to validate/pack only (`dayz-pbo-build`), or to configure a
 production server. The retail `DayZ_x64.exe` is for final pre-release validation only —
-default to the diag exe. Retail is manual-only and external to this launcher.
-On this box retail does not load mission (LL-479): B-4 accredits 3_Game+4_World and 5_Mission
-only compiles in diag; coverage is written per module in the matrix, never "B-4 green".
+default to the diag exe. The retail client is manual-only and external to this launcher; the retail server
+is not, since dayz-mcp `5f68ae92` ("Headless retail server as parity term").
+Read in its own script log whether a retail server compiled `5_Mission`, never assume it: on one PC the 1.29
+one stayed idle before that module (LL-479), and 1.30.164423 loads it ("Ready is not the open port").
+Coverage is written per module in the matrix, never "B-4 green".
 
 ## SHARED SESSION PROTOCOL
 
 Read before launching:
 `<runbooks>\dayz-mcp-agent-session-protocol.md`.
-Official launcher is Diag-only and enforces this matrix:
+Official launcher is Diag-only, with the exception named in the second row, and enforces this matrix:
 
 | Route | Executable / role | Contract |
 |---|---|---|
 | Managed diag | `DayZDiag_x64.exe`, including `-server` role | `managed_lifecycle=true`; `dayz_test_run` possesses lease/heartbeat/release and returns `run_id`. |
-| Dedicated server | `DayZServer_x64.exe` | `managed_lifecycle=false`; probe-gated and not started by official launcher. |
+| Dedicated server | `DayZServer_x64.exe` | `managed_lifecycle=false`; probe-gated and not started by official launcher. Exception: `dayz_test_run(mode="server", server_executable="retail")` runs it under the contract of the row above ("Headless retail server as parity term"). |
 | External manual retail | Session opened by user outside launcher | No agent lifecycle; triggers quarantine. |
 
 1. Run `bridge_status`; under retail quarantine only reads are allowed.
@@ -145,8 +147,8 @@ The orchestrator checks these every run and fixes what it safely can. Verified o
 2026-05-30: missions present in DayZServer, AddonBuilder present, `P:\` mounted, but
 `P:\Mods` junction NOT yet created and `DAYZ_*` env vars unset (fallbacks used).
 
-- **Diag exe** — `DayZDiag_x64.exe`. Client AND server MUST be the diag binary; retail blocks
-  past the loading screen with `-filePatching`. [EXACT — DAYZ_INFRA.md §Mandatory diag binary for iteration]
+- **Diag exe** — `DayZDiag_x64.exe`. Client AND server MUST be the diag binary; the retail client blocks
+  past the loading screen with `-filePatching`. [EXACT — DAYZ_INFRA.md §Mandatory diag binary for iteration] The retail server on Windows does load with that flag ("Headless retail server as parity term"), but a diag client only joins a diag server (`0x00020017`, measured against the native Linux one).
 - **`P:\Mods` junction** -> `<DayZ>\!Workshop` so deployed PBOs land where the engine looks.
   The script creates it via `mklink /J` if missing (no admin needed). [EXACT — DAYZ_INFRA.md §Drive and mod layout]
 - **`allowFilePatching = 1`** in the server's `serverDZ.cfg`, else BattlEye kicks the client
@@ -156,6 +158,7 @@ The orchestrator checks these every run and fixes what it safely can. Verified o
   `chernarus`/`livonia`/`sakhal`. [EXACT — DAYZ_INFRA.md §Mission templates — canonical aliases]
 - **`class Missions` in `serverDZ.cfg`** — a dedicated server with a `dayzOffline.*` mission self-terminates before the mission loads (RPT countdown `[Server] :: termination in: N`) unless the config declares `class Missions { class DayZ { template="<mission>"; }; };`. With it, the server stays up with no client, which is what a server-side probe in the mission `init.c` needs. [EXACT] (measured in game, DayZ 1.30.164014 Exp, SP-434]
 - **`instanceId` in `serverDZ.cfg`** — keep it: without it a minimal config got the same countdown even though it declared `class Missions`. On the retail DayZServer 1.30.164289 (Windows, 2026-11-10) a hand-written `serverDZ.cfg` with `class Missions` and no `instanceId` counted down from `[Server] :: termination in: 10` right after `NETWORK : server: Player dpid=2 added`, with no `SteamGameServer_Init` line; the same file plus `instanceId = 1;` and nothing else passed Steam init, loaded the mission and ran until a test mod asked it to exit. Only `instanceId` was tested: whether another key of the shipped `serverDZ.cfg` would also avoid the countdown is unknown. The dev `serverDZ.cfg` the script generates already sets it (`templates/dayz-test.ps1:340`). [EXACT][CLAIM-TEST-SERVERCFG-INSTANCEID-130]
+- **Ready is not the open port** — a Windows dedicated server binds its UDP port first, compiles its scripts later and lets players in last. Seconds from the start of the process, server only, no client, 1.30.164423: the retail `DayZServer_x64.exe` without mods (four starts, 2026-12-03) had its port at 11.4 to 15.1 and the `Module: Mission; loaded ...` line of `script_*.log` at 20 to 27.7; with two or three mod folders and `-filePatching` (2026-12-04, the retail server twice and `DayZDiag_x64.exe -server` three times) the port came at 7.2 to 9.6, `Mission` at 16.3 to 22.4 and the RPT line `Player connect enabled` at 30 to 43. Call the scripts ready when **this start's own** script log has the `Mission` line, its RPT has no `[Server] :: termination in:` and the process is still alive at a later read; before connecting a client, wait for `Player connect enabled`. With players connected it was not measured. [EXACT][CLAIM-TEST-WIN-SERVER-READY-130]
 - **AddonBuilder** — only when `-Build`. [EXACT — DAYZ_INFRA.md §Canonical invocation commands — AddonBuilder]
 - **Steam client session** — for CLIENT-launching modes only (`offline`, `client`, `all`),
   `HKCU\Software\Valve\Steam\ActiveProcess` must have both `pid != 0` and
@@ -174,9 +177,12 @@ The orchestrator checks these every run and fixes what it safely can. Verified o
   - **Consequence for anyone alternating stacks** (testing your mod, then next one, then yours):
     you lose test persistence on each hop. If you need to preserve it, **copy
     `storage_1` manually beforehand**; archived ones all remain as siblings in mission directory.
-  - **Rotation DOES NOT leave a row in audit log** (known defect, emitter swallows its
-    exceptions silently). If one day you lose the world and look for why, check via
-    `storage_1.modset-*` folders and `seal` field, not audit log.
+  - **To keep it**: since dayz-mcp `5f68ae92`, `dayz_test_run(..., storage_policy="keep")` leaves `storage_1` where it is for
+    that launch and answers `storage_reset_notice="storage_kept_by_policy"`; the server reads it with the new mod set. The next
+    launch without the option archives that storage, whatever mods it loads. [EXACT][CLAIM-TEST-STORAGE-KEEP-130]
+  - **Each rotation leaves a row in the audit log**: `lifecycle_storage_rotated`, with the name of the archived folder
+    (four rotations, four rows, 2026-12-04). Two rotations of 2026-09-06 left none and the cause was never established, so
+    for an old loss look at the `storage_1.modset-*` folders and the `seal` field.
   - **It is deliberate and fixes something worse**: previously, that same stack hop corrupted savegame.
     Measured 2026-09-04 with previous bundle, an A→B hop produced **43,197** lines of
     `Scripted variables corrupted`; with seal, both signatures (`Failed to read modstorage` and
@@ -569,7 +575,7 @@ fine. Check the regex against a raw sample line before concluding the build is b
 | VPP asks for a password despite a `SuperAdmins.txt` superadmin | `serverDZ.cfg` predates the `vppDisablePassword = 1;` default (generated before 2026-06-09); the existing-cfg path only re-checked `allowFilePatching` | launch now self-heals (appends `vppDisablePassword = 1;` if absent) + restart; or add it manually [session 2026-06-15] |
 | Kicked `0x00010002` | mismatched signatures | rebuild PBO; or `verifySignatures=0` (dev cfg already does) [DAYZ_INFRA.md §BattlEye — most common kick codes] |
 | "PlayerConnect will stay disabled" | mission empty / `-mission` not absolute | pass an absolute mission path [DAYZ_INFRA.md §Canonical invocation commands — Server diag]. On the native Linux `DayZServer` it is the reverse: use a relative `mpmissions/<name>` ("On Linux") |
-| Stuck past loading screen | retail exe + filePatching | use `DayZDiag_x64.exe` [DAYZ_INFRA.md §Mandatory diag binary for iteration] |
+| Stuck past loading screen | retail client + filePatching (the retail server on Windows loads with it) | use `DayZDiag_x64.exe` [DAYZ_INFRA.md §Mandatory diag binary for iteration] |
 | Server/client does not exit | managed run still active | stop only the exact `run_id` with `-Kill -RunId <run_id>`; if ID is missing, declare `manual_cleanup_required` and do not look for another process to kill |
 | Mod not visible in-game | PBO landed outside `!Workshop` | ensure `P:\Mods` is a junction [DAYZ_INFRA.md §Drive and mod layout] |
 | Server boots then dies before UDP bind; RPT/log shows `!!! Serious stream damage detected during load` | half-written CE storage after an unclean server kill — masquerades as a mod bug | wipe (or rename) `<mission>\storage_1` before the next test; the server regenerates a fresh one. SOP: after ANY unclean server kill, wipe it preemptively |
@@ -1475,8 +1481,23 @@ Measurement observed defines `RELEASE, SERVER, NO_GUI, SERVER_FOR_WINDOWS` and r
 
 Use it as second term of a diag↔retail gate when server-side behavior may
 depend on `RELEASE` or developer-only APIs. It does not replace client for visual capture or for
-verbs requiring a connected player. This server remains outside official lifecycle: only
-a probe-gated runner possessing its exact PID can start and stop it.
+verbs requiring a connected player.
+
+Since dayz-mcp `5f68ae92` (2026-12-03), `dayz_test_run(mode="server", server_executable="retail")` starts this server under the
+managed lifecycle, with the same `-config`, `-profiles`, `-mission`, `-mod` and `-serverMod` as the diag one, and `dayz_test_close`
+ends it in order. The project needs `allow_retail_server` and `retail_server_executable` in the host's `launcher-policy.json`:
+without them the call is refused with `retail_server_not_allowed`, and with `mode="all"` or `"client"` with
+`retail_server_requires_server_mode`. The run writes `DayZServer_x64_*.RPT` and its script log defines `RELEASE`, with no `DIAG`.
+`no_bridge=true` also leaves `@DayZ_MCP` out, for performance measurements: the bridge tools answer `bridge_disabled` during
+that run. Outside this route, only a probe-gated runner possessing its exact PID can start and stop the server.
+[EXACT][CLAIM-TEST-RETAIL-SERVER-MANAGED-130]
+
+`-filePatching` does not hang this server on Windows (1.30.164423, no client). Without mods (2026-12-03) it bound its port at
+12.5 s and loaded `Mission` at 22.5 s with the flag, and at 15.1 and 27.7 s without it; both were alive 20 s later with no script
+errors. With mods (2026-12-04, two starts, always with the flag) it loaded `Mission` at 16.3 and 18 s, reached
+`Player connect enabled` and closed in order. The native Linux `DayZServer` is the opposite: with the same flag it never finishes
+loading ("On Linux"). Whether the retail server reads loose `.c` or `.cpp` files with it was not tested.
+[EXACT][CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130]
 
 ### Multi-peer cells: clock, replay, and bilateral probes (SP-276 / SP-278)
 

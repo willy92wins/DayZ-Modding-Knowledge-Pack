@@ -283,6 +283,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `skills/dayz-test-ingame/SKILL.md`: a Windows dedicated server opens its UDP port before its scripts finish loading, so
+  "ready" is the `Module: Mission; loaded` line of that start's script log, with no `[Server] :: termination in:` in its RPT
+  and the process alive later, and a client waits for `Player connect enabled`. The skill no longer says that the retail server
+  hangs with `-filePatching` on Windows or never loads the mission there (1.30.164423 loads the mission with that flag, with
+  and without mods; the native Linux server is the one that hangs), nor that it is always outside the managed lifecycle: dayz-mcp `5f68ae92` starts it with
+  `server_executable="retail"`. It also names `no_bridge`, `storage_policy="keep"` and the audit row of a storage rotation.
+  `skills/_shared/dayz-conventions.md` and `knowledge/DAYZ_INFRA.md` follow on the retail server and `-filePatching`.
+  Four `runtime_verified` claims back it (`CLAIM-TEST-WIN-SERVER-READY-130`, `CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130`,
+  `CLAIM-TEST-RETAIL-SERVER-MANAGED-130` and `CLAIM-TEST-STORAGE-KEEP-130` in `sources/claims.json`).
 - `skills/dayz-enforce-script-reference/references/verified-api-catalog.md`: `EnScript.GetClassVar` returns `0`
   whether it reads a member or the name misses (measured on DayZDiag 1.30.164423.89). Reading a member by name
   now goes through the index on `inst.Type()` and `typename.GetVariableValue`. SP-175 no longer says both calls

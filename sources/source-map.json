@@ -3622,10 +3622,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-update-getclassvar@2026-12-02",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4c17040511bd511cfb4a69b33a9d59fec106790751191ae4487fcf145b6d6db1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "12f548a97593fe0105158cd0cdef5ee48d9e88cee58051e0441399c14576a5c2",
+      "output_hash": "4c17040511bd511cfb4a69b33a9d59fec106790751191ae4487fcf145b6d6db1",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4918,10 +4928,20 @@
           "source_path": "knowledge/DAYZ_INFRA.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d27f02722c49603fdcc5865492e1932a3052cfc5aa126740d934bc9974d1ecd7",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/DAYZ_INFRA.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "26b7dbdb7d05163f77d343677f06240b4cd64ad2fc55a720f23c81a8d8288eff",
+      "output_hash": "d27f02722c49603fdcc5865492e1932a3052cfc5aa126740d934bc9974d1ecd7",
       "output_path": "knowledge/DAYZ_INFRA.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -7225,10 +7245,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "effde38f044bf11700a0c2524fdf8ec18cb17bff71ce425738eb83fc18e1111d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51ed2899201f0d11f9911fcd9f67bdbfabd66b926fc4560009498a211773a21c",
+      "output_hash": "effde38f044bf11700a0c2524fdf8ec18cb17bff71ce425738eb83fc18e1111d",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -18151,10 +18181,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "75362c08c625e5acae2cd57cd32c4b96d1a4d5edb745374ac40a5a89b35eb967",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bea68ef977b5a3ed022372614578f72907dcfdb8ec1c9ae5f9a5535019dfa83c",
+      "output_hash": "75362c08c625e5acae2cd57cd32c4b96d1a4d5edb745374ac40a5a89b35eb967",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -26344,10 +26384,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "kp-update-getclassvar@2026-12-02",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5d62ee8a57a45fecd9f3b92c1f07fdc2999044b6649b57b54606c91fc7c58fbf",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0fd1b3cb2dc5a95906432b712f77377f29b5488d7a559a3e56d68c17821427fe",
+      "output_hash": "5d62ee8a57a45fecd9f3b92c1f07fdc2999044b6649b57b54606c91fc7c58fbf",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
