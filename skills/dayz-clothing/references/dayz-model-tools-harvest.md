@@ -183,7 +183,9 @@ the move is smoothed along the mesh (`_smooth_scalar`, 5 iterations) and applied
 `pull_hem` keeps the lower edge close to the torso by computing a narrower `limit` at the lower border
 (`HEM_EDGE=0.020` rising to `HEM_LIMIT=0.028`) and measuring only against a fixed bone set (`pelvis`, `spine`,
 `spine1`, both `upleg`/`uplegroll`/`hipextra`), not against a hanging arm.
-Citations: `dayz_model_tools/modules/clothing_fit.py:691-701`, `dayz_model_tools/modules/clothing_fit.py:631-660`.
+Citations: `dayz_model_tools/modules/clothing_fit.py:691-701`, `dayz_model_tools/modules/clothing_fit.py:631-660`,
+`dayz_model_tools/modules/clothing_fit.py:981` (the non-pants gate), `dayz_model_tools/modules/clothing_fit.py:36-37`
+(the two hem constants).
 
 ### Sleeve/leg ends and boot tuck
 
@@ -258,7 +260,7 @@ natural looseness to torso and sleeves before REST and Weight Paint. Citation:
 `[UPSTREAM-CLAIM]` A fine **"shoulder/armpit softness"** control defaults to **0.35**; the correction is applied only
 to the `_DAYZ` working copy. The **shoulder/armpit blend** is **widened and smoothed from 10 % to 46 % of the upper
 arm**, so a hard crease or depression under the shoulder does not pass into the copy. The rigid shoulder transition in
-REST uses only 0–10 % near the seam. Citations: `dayz_model_tools/CHANGELOG.md:481`,
+REST uses only 0–10 % near the seam. Citations: `dayz_model_tools/CHANGELOG.md:485`,
 `dayz_model_tools/CHANGELOG.md:350-352`, `dayz_model_tools/CHANGELOG.md:469`.
 
 ### Gloves and boots as layers underneath

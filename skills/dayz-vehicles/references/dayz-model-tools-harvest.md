@@ -411,7 +411,7 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
   "camo"}; }` (role as in driver/codriver/cargo1/cargo2/hood/trunk), on the shared skeleton
   `<name>_CarDoors` with a single bone `doors`. This model name is not the `config.cpp` part class
   (`<name>_Door_Driver` etc.), which points at this model's `.p3d`. `[UPSTREAM-CODE]`
-  `dayz_model_tools/modules/vehicle_fit.py:992-997`, `:1011-1016`, `:702-703`
+  `dayz_model_tools/modules/vehicle_fit.py:992-997`, `:1011-1016`, `:702-703`, `:1093-1099`
 - **Bone list and `Sections[]` (literal).**
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:915-923`, `:976-991`
   - Bones (name/parent pairs): `drivewheel`, `wheel_1_1_damper`, `wheel_1_1_steering`, `wheel_1_1`,
@@ -462,9 +462,9 @@ The add-on ships a JSON distilled from two vanilla cars and re-anchors it onto t
   "wheel"). `[UPSTREAM-CODE]`
   `dayz_model_tools/modules/vehicle_fit.py:1145-1154`
 - **CfgNonAIVehicles `ProxyVehiclePart` for wheel and doors.**
-  `class Proxy<name>_wheel: ProxyVehiclePart { model="\\<prefix>\\<name>_wheel.p3d";
+  `class Proxy<name>_wheel: ProxyVehiclePart { model="\<prefix>\<name>_wheel.p3d";
   inventorySlot[]={"<name>_Wheel_1_1",…}; }`, and per opening
-  `class Proxy<name>_<role>: ProxyVehiclePart { model="\\<prefix>\\<name>_<role>.p3d";
+  `class Proxy<name>_<role>: ProxyVehiclePart { model="\<prefix>\<name>_<role>.p3d";
   inventorySlot[]={"<slot>"}; }` (the proxy class is named from the opening's model field).
   `[UPSTREAM-CODE]` `dayz_model_tools/modules/vehicle_fit.py:1155-1163`, `:1092`
 - **Car class attachments and light materials.**
@@ -804,7 +804,7 @@ class <name>_Wheel: <vanilla_wheel_class>
 	scope = 2;
 	displayName = "<display> - kolo";
 	descriptionShort = "Kolo pro <display>, sestaveno pluginem DayZ Model Tools.";
-	model = "\\<prefix>\\<name>_wheel.p3d";
+	model = "\<prefix>\<name>_wheel.p3d";
 	inventorySlot[] = {"<name>_Wheel_1_1", "<name>_Wheel_2_1", "<name>_Wheel_1_2", "<name>_Wheel_2_2"};
 	radius = <computed radius>;
 	width = <computed width>;
@@ -815,7 +815,7 @@ class <name>_Wheel_Ruined: <vanilla_wheel_ruined>
 {
 	scope = 2;
 	displayName = "<display> - zničené kolo";
-	model = "\\<prefix>\\<name>_wheel.p3d";
+	model = "\<prefix>\<name>_wheel.p3d";
 	inventorySlot[] = {"<name>_Wheel_1_1", "<name>_Wheel_2_1", "<name>_Wheel_1_2", "<name>_Wheel_2_2"};
 	radius = <computed radius*0.55>;
 	width = <computed width>;
@@ -846,12 +846,12 @@ class CfgNonAIVehicles
 	class ProxyVehiclePart;
 	class Proxy<name>_wheel: ProxyVehiclePart
 	{
-		model = "\\<prefix>\\<name>_wheel.p3d";
+		model = "\<prefix>\<name>_wheel.p3d";
 		inventorySlot[] = {"<name>_Wheel_1_1", "<name>_Wheel_2_1", "<name>_Wheel_1_2", "<name>_Wheel_2_2"};
 	};
 	class Proxy<name>_driver: ProxyVehiclePart
 	{
-		model = "\\<prefix>\\<name>_driver.p3d";
+		model = "\<prefix>\<name>_driver.p3d";
 		inventorySlot[] = {"<door slot>"};
 	};
 };
@@ -1057,7 +1057,7 @@ Algorithms worth reimplementing headless. "Input" is what the routine consumes; 
 | `opening_hinge` (`:305-316`) | Hinge axis per role | Opening boxes, side | Axis point/direction | none |
 | `Mapper` (`:463-488`) | Move a vanilla template onto another-scale car | Point + template knots | Re-anchored point | numpy (or stdlib) |
 | Config inheritance (`vehicle_templates.py:76-95`) | Flatten `config.cpp` class hierarchy | Parsed class tree | Resolved values/classes | none |
-| Watermark/clean mesh (`:32-70`) | Remove 3ds Max wire and watermark pops | Mesh objects | Clean mesh + removed list | mesh API only |
+| Watermark/clean mesh (`vehicle_fit.py:32-70`) | Remove 3ds Max wire and watermark pops | Mesh objects | Clean mesh + removed list | mesh API only |
 | Body hull split (`:556-599`) | Collision hulls without swallowing wheels | Body mesh, seat boxes | Convex hulls per zone | numpy + hull library |
 | `_pieces_lod` (`:530-553`) | `componentNN` + selections per piece | Convex pieces | LOD objects with groups | writer (`py3d`-like) |
 | Door submodel (`:786-810`) | Openable part with visible inside | Panel mesh, proxy origin | Submodel P3D | numpy + writer |

@@ -565,6 +565,7 @@ it writes `uvSource="none"` only for a stage whose `uv` is `None` — the fresne
 
 [DESIGN] Procedural texture form. Citation: `dayz_model_tools/modules/rvmat_builder.py:59`. Tags used by the module:
 `NOHQ`, `CA`, `CO`, `DT`, `MC`, `AS`, `SMDI` (`dayz_model_tools/modules/rvmat_builder.py:290`,
+`dayz_model_tools/modules/rvmat_builder.py:309`,
 `dayz_model_tools/modules/rvmat_builder.py:312`, `dayz_model_tools/modules/rvmat_builder.py:316`,
 `dayz_model_tools/modules/rvmat_builder.py:328`, `dayz_model_tools/modules/rvmat_builder.py:335`,
 `dayz_model_tools/modules/rvmat_builder.py:354`).

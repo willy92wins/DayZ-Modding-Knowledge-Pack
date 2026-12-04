@@ -599,7 +599,7 @@ class CfgWeapons
 		scope = 2;
 		displayName = "<display>";
 		descriptionShort = "<display>, sestaveno pluginem DayZ Model Tools z predlohy <base>.";
-		model = "\\<game_prefix>\\<name>.p3d";
+		model = "\<game_prefix>\<name>.p3d";
 		attachments[] = {<keep>};
 		magazines[] = {<mags>};
 		hiddenSelections[] = {"camo"};
@@ -615,7 +615,7 @@ class CfgMagazines
 	{
 		scope = 2;
 		displayName = "<display> zasobnik";
-		model = "\\<game_prefix>\\<name>_mag.p3d";
+		model = "\<game_prefix>\<name>_mag.p3d";
 		<hidden>
 	};
 };
@@ -693,7 +693,7 @@ class CfgVehicles
 		scope = 2;
 		displayName = "<display>";
 		descriptionShort = "<display>, sestaveno pluginem DayZ Model Tools z predlohy <base>.";
-		model = "\\<game_prefix>\\<name>.p3d";
+		model = "\<game_prefix>\<name>.p3d";
 		hiddenSelections[] = {"camo"};
 		hiddenSelectionsTextures[] = {"<texture>"};
 		hiddenSelectionsMaterials[] = {"<rvmat>"};
@@ -733,7 +733,7 @@ class OpticsInfo
 {
 	memoryPointCamera = "eyescope2d";
 	cameraDir = "cameradir2d";
-	modelOptics = "\\<game_prefix>\\<cls>_view.p3d";
+	modelOptics = "\<game_prefix>\<cls>_view.p3d";
 	useModelOptics = 1;
 	opticsDisablePeripherialVision = 0.67;
 	opticsZoomMin = "@FOV@";

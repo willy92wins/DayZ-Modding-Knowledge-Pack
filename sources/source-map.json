@@ -19111,7 +19111,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "0e37a0f9a304ec077d4f44641cfdad85b5c4e9317831b04f673aecd5c8cd4ec0",
+          "source_hash": "21729d676599630c2fea59a6a550a03671650d3320177a7de5435b1bde06fffa",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -19119,7 +19119,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0e37a0f9a304ec077d4f44641cfdad85b5c4e9317831b04f673aecd5c8cd4ec0",
+      "output_hash": "21729d676599630c2fea59a6a550a03671650d3320177a7de5435b1bde06fffa",
       "output_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "unverified"
@@ -39407,7 +39407,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "48e2a243272afa33a785d77fdb0e7a5be4f8439a37e8deb74a5a8c3f6fc64625",
+          "source_hash": "78bc11c269ded9a33ec4d3412b2b58c1b1bcbed9bcac02afb2be4bfb7b2cb4b3",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-p3d-inspector/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -39415,7 +39415,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "48e2a243272afa33a785d77fdb0e7a5be4f8439a37e8deb74a5a8c3f6fc64625",
+      "output_hash": "78bc11c269ded9a33ec4d3412b2b58c1b1bcbed9bcac02afb2be4bfb7b2cb4b3",
       "output_path": "skills/dayz-p3d-inspector/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-p3d-inspector",
       "verification_level": "unverified"
@@ -42034,7 +42034,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "2e12e5a36b089ff8d8e53ebf9e408b447f0d29eccb64bd2a2fa6f815ec7b8fa9",
+          "source_hash": "d766c5690dc9ce98f0eeac3ed1941275eb34f009e9a073b8c1666e0ad63344eb",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-clothing/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42042,7 +42042,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2e12e5a36b089ff8d8e53ebf9e408b447f0d29eccb64bd2a2fa6f815ec7b8fa9",
+      "output_hash": "d766c5690dc9ce98f0eeac3ed1941275eb34f009e9a073b8c1666e0ad63344eb",
       "output_path": "skills/dayz-clothing/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "unverified"
@@ -42056,7 +42056,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "b24f9df1dc176f677c70f7d3f43525ba925423c57f75be8a129f0652d3d329c1",
+          "source_hash": "841393b5ba30f30bd67399fada56e3a023bf19afdd7231887b7d5485709dc730",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-clothing/references/dayz-model-tools-harvest-2.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42064,7 +42064,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b24f9df1dc176f677c70f7d3f43525ba925423c57f75be8a129f0652d3d329c1",
+      "output_hash": "841393b5ba30f30bd67399fada56e3a023bf19afdd7231887b7d5485709dc730",
       "output_path": "skills/dayz-clothing/references/dayz-model-tools-harvest-2.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "unverified"
@@ -42468,7 +42468,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "433c43e59c201f6802cd2b0475adc4dd417c07d7e3157f074bdbb5142850e6aa",
+          "source_hash": "f94f1eeb79eb53ffec6468797d2c6ab75655017d5c4fbe2d1d3ef17c8e465d9d",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest-2.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42476,7 +42476,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "433c43e59c201f6802cd2b0475adc4dd417c07d7e3157f074bdbb5142850e6aa",
+      "output_hash": "f94f1eeb79eb53ffec6468797d2c6ab75655017d5c4fbe2d1d3ef17c8e465d9d",
       "output_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest-2.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "unverified"
@@ -43264,7 +43264,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "8530cb09fff8e274d0a5ed2ea1fe2f2be1247e9e36e3a03d3cf4eaac500ea529",
+          "source_hash": "1d19ad325427eb3dc7f27cb4adb6c218df051b2249dd05fb920d67ab83d608ac",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-vehicles/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -43272,7 +43272,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8530cb09fff8e274d0a5ed2ea1fe2f2be1247e9e36e3a03d3cf4eaac500ea529",
+      "output_hash": "1d19ad325427eb3dc7f27cb4adb6c218df051b2249dd05fb920d67ab83d608ac",
       "output_path": "skills/dayz-vehicles/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "unverified"
@@ -43318,7 +43318,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "053dd381b3857ed8506b365f04030025bebce1c3cc99b33a984c915e0c4926f7",
+          "source_hash": "76abce3e7c63d1aa71ec675aacd38c33df96eaee65e3413ed90386738a460ae7",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-weapons/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -43326,7 +43326,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "053dd381b3857ed8506b365f04030025bebce1c3cc99b33a984c915e0c4926f7",
+      "output_hash": "76abce3e7c63d1aa71ec675aacd38c33df96eaee65e3413ed90386738a460ae7",
       "output_path": "skills/dayz-weapons/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "unverified"

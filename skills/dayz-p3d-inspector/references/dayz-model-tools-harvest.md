@@ -224,7 +224,7 @@
 
 ## Add-on internals not worth porting
 
-- **Module registry.** `ToolModule` is a frozen dataclass with `key, label, description, status, legacy_owner`; `is_available` is `status == 'ACTIVE'`. Each module declares `MODULE = ToolModule(...)`; `p3d_core` re-exports the codec and declares `status='ACTIVE'`, `legacy_owner='p3d.py + modules/p3d_blender.py'`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/registry.py:11`–`17`, `dayz_model_tools/modules/registry.py:21`–`23`, `dayz_model_tools/modules/p3d_core.py:11`–`16`, `dayz_model_tools/modules/p3d_core.py:20`
+- **Module registry.** `ToolModule` is a frozen dataclass with `key, label, description, status, legacy_owner`; `is_available` is `status == 'ACTIVE'`. Each module declares `MODULE = ToolModule(...)`; `p3d_core` re-exports the codec and declares `status='ACTIVE'`, `legacy_owner='p3d.py + modules/p3d_blender.py'`. `[UPSTREAM-CODE]` `dayz_model_tools/modules/registry.py:11`–`19`, `dayz_model_tools/modules/registry.py:21`–`23`, `dayz_model_tools/modules/p3d_core.py:11`–`16`, `dayz_model_tools/modules/p3d_core.py:20`
   This is add-on architecture, not DayZ knowledge; it only matters if the harvest is used to lift source.
 - **No agent-directed text was found in the sources.** `dayz_model_tools/**` and `dayz_model_tools/docs/en/*.txt` hold Czech/English code comments and user documentation (for example "Model check", "Importing a model"); the Czech strings describe behaviour, not instructions. `[INFERRED]` `dayz_model_tools/docs/en/kontrola.html`, `dayz_model_tools/docs/en/import.html`, `dayz_model_tools/modules/p3d_blender.py:17`, `dayz_model_tools/modules/dayz_lod_blender.py:39`
   Recorded here only so a later reader knows the source was screened; it carries no technique.
