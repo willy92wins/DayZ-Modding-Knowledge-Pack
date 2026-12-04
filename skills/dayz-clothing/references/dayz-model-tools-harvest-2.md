@@ -114,9 +114,10 @@ bake_anim=False, path_mode='COPY', embed_textures=False, axis_forward='-Z', axis
 
 ### FBX import with relative-texture resolution
 
-`[UPSTREAM-CODE]` `import_fbx` writes a copy `~dmt_<name>_binary.fbx` next to the original (so relative texture paths
-keep resolving; if the folder is read-only it uses temp), imports, deletes the copy, and relocates images whose path
-does not exist by searching for the filename in the model folder. Citation:
+`[UPSTREAM-CODE]` `import_fbx` hands the file to Blender's importer as is when `needs_conversion(path)` is false.
+Otherwise it writes a copy `~dmt_<name>_binary.fbx` next to the original (so relative texture paths keep resolving;
+if the folder is read-only it uses temp), imports, deletes the copy, and relocates images whose path does not exist
+by searching for the filename in the model folder. Citation:
 `dayz_model_tools/modules/fbx_compat.py:439-464`.
 
 ### FBX array/property schema (for the converter)
@@ -411,14 +412,14 @@ class CfgVehicles
 		scope = 2;
 		displayName = "{display}";
 		descriptionShort = "{display}";
-		model = "{game_prefix}\\{name}_g.p3d";
+		model = "{game_prefix}\{name}_g.p3d";
 		hiddenSelections[] = {"camo1"};
 		hiddenSelectionsTextures[] = {"{texture}"};
 		hiddenSelectionsMaterials[] = {"{rvmat}"};
 		class ClothingTypes
 		{
-			male = "{game_prefix}\\{name}.p3d";
-			female = "{game_prefix}\\{name}.p3d";
+			male = "{game_prefix}\{name}.p3d";
+			female = "{game_prefix}\{name}.p3d";
 		};
 		class DamageSystem
 		{
@@ -507,7 +508,7 @@ Algorithms worth porting to a headless script. Inputs/outputs are as the add-on 
   positions + values, grid bounds, sigma. Out: field evaluated at arbitrary points, clamped at the border. Deps:
   `numpy` (no `bpy`). Citation: `dayz_model_tools/modules/clothing_fit.py:60-102`.
 - **Nearest-face inverse-distance weight transfer** — `stage_weights`. In: garment mesh, body mesh with weights,
-  bone mask. Out: per-vertex DayZ bone weights (top-4 normalised), rigid-part list, component count. Deps: `numpy`,
+  bone mask. Out: per-vertex DayZ bone weights (top-4 normalised), rigid-part count, component count. Deps: `numpy`,
   BVH (Blender's `BVHTree` in the add-on; `trimesh`/`py3d` could replace it). Citation:
   `dayz_model_tools/modules/clothing_fit.py:532-553`.
 - **Bone mask** — `_bone_mask`. In: vertex position, bone names, garment kind. Out: allowed-bone set. Deps: none

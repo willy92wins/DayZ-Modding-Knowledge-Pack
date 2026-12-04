@@ -12,6 +12,48 @@ Enforce Script has a powerful reflection system used by production mods for
 data binding, auto-registration, and dynamic dispatch.
 
 ### Reading/Writing Class Variables by Name
+
+[EXACT][CLAIM-ENF-GETCLASSVAR-RETURN-130] On a dedicated DayZDiag server, DayZ 1.30.164423.89 (2026-12-02), two server-only runs, `EnScript.GetClassVar(inst, "m_X", 0, value)` returned `0` in all 11 reads of existing members (8 on an LFHeli_OH1, script class `LFHeli_Placeholder` extending `CarScript`, and 3 on a `CivilianSedan`; public and protected, all declared in base classes of the object's class). Two of those members hold a value that is not the default, `LFHeli_Base.m_CollectiveLevel` (int 10) and `CarScript.m_EngineHealth` (float 1), and both values came out in the local, so the call does write its out value; the other nine hold 0 or false, so those reads show only the return. A name that does not exist (`m_NoSuchMember_MCPProbe`) also returned `0` and left the local as it was (77 before and after), so the return does not tell a read from a miss. The vanilla comment says `\returns \p int true when success` and its example prints `success = 1` (`1_core/proto/enscript.c:168-188`; signature `static proto int GetClassVar(Class inst, string varname,int index, out void result);` at `:188`). Never branch on `GetClassVar`'s return: `if (!EnScript.GetClassVar(...))` treats every read as a failure.
+
+[EXACT][CLAIM-ENF-GETVARIABLEVALUE-RETURN-130] To read a member by name, find its index in `inst.Type()` with `GetVariableCount` and `GetVariableName`, and read it with `GetVariableValue`. `typename.GetVariableValue(inst, index, value)` returned `true` in the 22 reads of the same 11 members (through `inst.Type()` and through the declaring class) with the same values. `inst.Type()` lists the inherited members too: 406 variables on the helicopter, 181 on the sedan. There is no need to walk up the base classes. With an out variable of another type, `GetVariableValue` returned `false` and left the local as it was: a float member into an `int` (77 stays 77), an int member into a `float` (77.5 stays 77.5) and a bool member into a `float` (77.5 stays 77.5). No VM exception. Not measured: members of a class type, int and bool crossed, strings, and an index outside the list. `GetVariableType(index).ToString()` gave the plain type text: `int`, `float`, `bool`, or the class name. The bridge of dayz-mcp (public repository willy92wins/dayz-mcp, PR #494, main e8161dca) reads mod members this way (`addon/scripts/5_Mission/MCPBridge.c:8632-8652`, ModVariableIndex), and in game it read them while they changed. DayZ 1.30 signatures: `proto native int GetVariableCount();`, `proto native owned string GetVariableName(int vIdx);`, `proto native typename GetVariableType(int vIdx);` and `proto bool GetVariableValue(Class var, int vIdx, out void val);` (`1_core/proto/enconvert.c:565-568`).
+
+[DESIGN] A helper for the index, and a read that stops when there is no such member or its type is another:
+
+```
+int IndexOfMember(Class inst, string name)
+{
+	typename type = inst.Type();
+	int count = type.GetVariableCount();
+	int i = 0;
+	while (i < count)
+	{
+		if (type.GetVariableName(i) == name)
+		{
+			return i;
+		}
+		i++;
+	}
+	return -1;
+}
+
+void ReadEngineHealth(Class inst)
+{
+	int index = IndexOfMember(inst, "m_EngineHealth");
+	if (index < 0)
+	{
+		return;
+	}
+	float health;
+	if (!inst.Type().GetVariableValue(inst, index, health))
+	{
+		return;
+	}
+	Print("engine health " + health);
+}
+```
+
+`EnScript.GetClassVar` fills the variable, but its return says nothing:
+
 ```
 // Read any class field by string name:
 int intVal;
@@ -22,7 +64,11 @@ EnScript.GetClassVar(instance, "fieldName", 0, strVal);
 
 Class classVal;
 EnScript.GetClassVar(instance, "fieldName", 0, classVal);
+```
 
+`EnScript.SetClassVar` writes a field by name. Its return has not been measured, so read the field back with `GetVariableValue` to know whether the write happened:
+
+```
 // Write any class field by string name:
 EnScript.SetClassVar(instance, "fieldName", 0, newValue);
 // Works with: int, float, string, bool, vector, Class
@@ -437,20 +483,20 @@ There is no Enforce method named `GetObjectTextures()` (plural). Runtime texture
 
 The config-array getters are `GetHiddenSelectionsTextures()` and `GetHiddenSelectionsMaterials()` (`3_game\entities\object.c:125-140`). For the embedded material list of a vobject, use `GetObjectMaterials(vobject, out string[])` (`1_core\proto\envisual.c:6-27`). Do not invent a plural runtime getter; an undefined call prevents the whole script module from compiling.
 
-### Reflection limits and fail-closed test fixtures (SP-175, added 2026-08-31)
+### Reflection limits and fail-closed test fixtures (SP-175, added 2026-08-31, corrected 2026-12-02)
 
-Correction to the broad `SetClassVar` guidance above: production use proves access to a `private bool`, but does **not** prove that reflection can replace a `ref` collection field. `EnScript.GetClassVar` and `EnScript.SetClassVar` return `1` on success. Eight runtime attempts to replace a `protected ref TManagedRefArray` returned `0`; there is no demonstrated reflection write for that field shape, so do not recommend it as a general test-hook technique.
+Correction to the broad `SetClassVar` guidance above: production use proves access to a `private bool`, but does **not** prove that reflection can replace a `ref` collection field. The section above shows that `EnScript.GetClassVar` does not return `1` on success: it returned `0` on a read and on a miss. What `EnScript.SetClassVar` returns, on success or on failure, has not been measured. Therefore the `0` returned by the eight attempts to replace a `protected ref TManagedRefArray` does not by itself say that nothing was written. There is still no demonstrated reflection write for a `ref` collection field, so it is not recommended as a general test hook.
 
 `Class.Cast` returns null when the runtime type does not match; it does not throw. Cast to a local and guard before dereferencing, especially for `array<ref Managed>` / `TManagedRefArray` collections.
 
 A reflection-based fixture is valid only when it is fail-closed:
 
-1. Require `SetClassVar == 1` **and** assert the injected state before calling the code under test. Otherwise report `SETUP_FAIL`, never PASS.
+1. Read the injected member back (index and `GetVariableValue`, or the class's own getter when the member is of a class type) and assert it before calling the code under test. Otherwise report `SETUP_FAIL`, never PASS. The old condition `SetClassVar == 1` is withdrawn until that return is measured.
 2. Run the same fixture against the build without the guard and require RED first.
 3. Use one invocation per case, so one exception cannot hide the remaining cases.
 4. Hash the production PBO before and after qualification, and keep the fixture outside the publish set. Do not use `modded class` as the fixture: it changes the compiled hierarchy being qualified.
 
-A failed write is not harmless. When `SetClassVar` returns `0`, abort the oracle and quarantine the subject; do not continue using it or send it through its normal deletion path. In the measured ref-collection probe, eight failed writes were followed by 48 null-pointer exceptions during deletion, while a no-reflection control had zero and retained valid elements. The internal mechanism is undetermined; do not claim a specific partial mutation.
+A failed write is not harmless. When the read-back does not show the injected state, abort the oracle and quarantine the subject; do not continue using it or send it through its normal deletion path. In the measured ref-collection probe, eight writes that returned `0` were followed by 48 null-pointer exceptions during deletion, while a no-reflection control had zero and retained valid elements. The internal mechanism is undetermined; do not claim a specific partial mutation.
 
 ## DayZ 1.30 — engine / inventory catalog
 

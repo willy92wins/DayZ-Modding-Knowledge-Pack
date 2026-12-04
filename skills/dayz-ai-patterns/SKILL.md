@@ -234,7 +234,8 @@ Nasdara ships native group-behaviour templates in `GroupBehaviourTemplates` (`ex
 - `references/eai-fsm-combat.md` — PC-5, PC-11, PC-13, PC-9a
 - `references/eai-pathfinding-groups.md` — PC-14, PC-7, PC-2, PC-9b, PC-15, PC-16, PC-17, PC-18
 - `references/dayz-1-30-ai.md` — 1.30: native noise attenuation, `MINDSTATE_COWER`, `AIParams`, animal group templates
-- `references/eai-server-cost.md` — DayZDiag server FPS windows and sampled eAI group states (2026-11-27), the `Dormant` waypoint guard, and the frozen-far-groups design idea (untested)
+- `references/eai-server-cost.md` — DayZDiag server FPS windows and sampled eAI group states (2026-11-27), the `Dormant` waypoint guard, and the frozen-far-groups idea
+- `references/eai-freeze-bubble.md` — measured prototype that freezes far eAI groups (2026-11-30): why `DisableSimulation` alone is not a freeze, route resume, the `Dormant` wake fix, and frame time frozen vs walking vs removed
 
 
 ## NoiseSystem — feeding noise the AI can hear (added 2026-06-06)

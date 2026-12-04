@@ -3612,9 +3612,49 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e52bed1ea9e548561919756d7efe19156ca115315238ca200fe66dfbe2857a8a",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-02: EnScript.GetClassVar returns 0 whether it reads the member or not (measured on DayZDiag 1.30.164423.89), so reading a member by name goes through its index and typename.GetVariableValue; SP-175 no longer says GetClassVar and SetClassVar return 1 and withdraws the SetClassVar == 1 condition until that return is measured. Claims CLAIM-ENF-GETCLASSVAR-RETURN-130 and CLAIM-ENF-GETVARIABLEVALUE-RETURN-130. Measured by Claude (Anthropic), text by Grok (xAI).",
+          "license": "MIT",
+          "source_hash": "12f548a97593fe0105158cd0cdef5ee48d9e88cee58051e0441399c14576a5c2",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-getclassvar@2026-12-02",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4c17040511bd511cfb4a69b33a9d59fec106790751191ae4487fcf145b6d6db1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04, project NexoTrain: a terrain-placed object hidden by script on the client at mission start is visible and solid again later in the session (115 re-hides in one ride, runs w1-wreckclient and w2-wreckclient); new section at the end of dayz-mod-workflow with the rule to hide on both sides, re-apply on the client and test with a travelling client (CLAIM-WF-MAP-OBJECT-REHIDE-130). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5cdba0ef8a734f636393ef7fded63b45a06b0e46f59d33f9c68c128885eefede",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-map-object-rehide@2026-12-04",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Harvest of 2026-11-29, revised 2026-11-30: Unreleased/Added entry for the dayz-model-tools-harvest references and the dayz-model-tools source. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "7c76c42012ab054f5c619524f92f9584658d9e38494926af52241a8f7d1ed8af",
+          "source_hash": "a43189a2d38d17f63d7328327164078a9cdb6d7d226a6c83bc1f30f290372bca",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -3624,7 +3664,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: Unreleased/Added entry. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "2457c51de701a7294b550da69108a9f50867bbe846f133909e39160976b35cb1",
+          "source_hash": "3cae15a52fc333104c7c0b68b1f3b7f3ca4cd29a54177807294e653840e9a698",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -3632,7 +3672,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2457c51de701a7294b550da69108a9f50867bbe846f133909e39160976b35cb1",
+      "output_hash": "3cae15a52fc333104c7c0b68b1f3b7f3ca4cd29a54177807294e653840e9a698",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4945,10 +4985,20 @@
           "source_path": "knowledge/DAYZ_INFRA.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d27f02722c49603fdcc5865492e1932a3052cfc5aa126740d934bc9974d1ecd7",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/DAYZ_INFRA.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "26b7dbdb7d05163f77d343677f06240b4cd64ad2fc55a720f23c81a8d8288eff",
+      "output_hash": "d27f02722c49603fdcc5865492e1932a3052cfc5aa126740d934bc9974d1ecd7",
       "output_path": "knowledge/DAYZ_INFRA.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6867,10 +6917,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "promotion-18d6362@2026-11-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "promotion of main 60f3f0c (#237) on 2026-11-30, authorised by the owner on 2026-11-30 (\"S\u00ed, promueve\"). promote --check from the root of receipt dd16d4cea487498329e44585 (.worktrees/promotion-2b35147-20261118, moved to 60f3f0c on branch promotions/receipt-60f3f0c) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=77, 139 operations (76 obsidian_snapshots and 1 skill operation: dayz-ai-patterns to agents_user_skills and claude_user_skills through one physical target). promote --apply PASS, transaction 95a31ba6939b9ee81a749c72, completed_at 2026-11-30T12:26:37.073507+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 139/139 operation target paths at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots.",
+          "license": "MIT",
+          "source_hash": "f94e0758b728cf9c880827ccd91808ba246bc6d5064a55c4cf6108de68bdd2e8",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "promotion-60f3f0c@2026-11-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2fab75b1956b5a889ba1b3e76c30ec65dadbdc566ab0bfe57e6cb9acff6926fd",
+      "output_hash": "f94e0758b728cf9c880827ccd91808ba246bc6d5064a55c4cf6108de68bdd2e8",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -7242,10 +7302,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "effde38f044bf11700a0c2524fdf8ec18cb17bff71ce425738eb83fc18e1111d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51ed2899201f0d11f9911fcd9f67bdbfabd66b926fc4560009498a211773a21c",
+      "output_hash": "effde38f044bf11700a0c2524fdf8ec18cb17bff71ce425738eb83fc18e1111d",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -8744,10 +8814,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5383be80dfa1e3152ad184e98a2231989fc3fe0bbbf6739cd9d5a414944b7cbd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "3344a06e120df1c8248ed472a968a39b31cbca5afe214a558fc4b99469fd6d4c",
+      "output_hash": "5383be80dfa1e3152ad184e98a2231989fc3fe0bbbf6739cd9d5a414944b7cbd",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -13290,10 +13370,20 @@
           "source_path": "skills/dayz-mod-workflow/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04, project NexoTrain: a terrain-placed object hidden by script on the client at mission start is visible and solid again later in the session (115 re-hides in one ride, runs w1-wreckclient and w2-wreckclient); new section at the end of dayz-mod-workflow with the rule to hide on both sides, re-apply on the client and test with a travelling client (CLAIM-WF-MAP-OBJECT-REHIDE-130). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ebac68f46958618c3d6ebe3588abb6eedaf171fd9e19faf6a35827124e9037f7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/SKILL.md",
+          "source_revision": "kp-update-map-object-rehide@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6c46af6148d2e8ad7c3a3a7b5e4f9c2547e201c8bf1d7b98567a4588f7c07131",
+      "output_hash": "ebac68f46958618c3d6ebe3588abb6eedaf171fd9e19faf6a35827124e9037f7",
       "output_path": "skills/dayz-mod-workflow/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -18240,10 +18330,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "75362c08c625e5acae2cd57cd32c4b96d1a4d5edb745374ac40a5a89b35eb967",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bea68ef977b5a3ed022372614578f72907dcfdb8ec1c9ae5f9a5535019dfa83c",
+      "output_hash": "75362c08c625e5acae2cd57cd32c4b96d1a4d5edb745374ac40a5a89b35eb967",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -19111,7 +19211,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "0e37a0f9a304ec077d4f44641cfdad85b5c4e9317831b04f673aecd5c8cd4ec0",
+          "source_hash": "21729d676599630c2fea59a6a550a03671650d3320177a7de5435b1bde06fffa",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -19119,7 +19219,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0e37a0f9a304ec077d4f44641cfdad85b5c4e9317831b04f673aecd5c8cd4ec0",
+      "output_hash": "21729d676599630c2fea59a6a550a03671650d3320177a7de5435b1bde06fffa",
       "output_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "unverified"
@@ -23682,10 +23782,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-02: EnScript.GetClassVar returns 0 whether it reads the member or not (measured on DayZDiag 1.30.164423.89), so reading a member by name goes through its index and typename.GetVariableValue; SP-175 no longer says GetClassVar and SetClassVar return 1 and withdraws the SetClassVar == 1 condition until that return is measured. Claims CLAIM-ENF-GETCLASSVAR-RETURN-130 and CLAIM-ENF-GETVARIABLEVALUE-RETURN-130. Measured by Claude (Anthropic), text by Grok (xAI).",
+          "license": "MIT",
+          "source_hash": "0963f379030b212a0055f4a5d3e654f00ecf3df7798744a5edb680a3e7a2f319",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
+          "source_revision": "kp-update-getclassvar@2026-12-02",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7529f8b807d30daeab6ae251e900b6013b0490a18d0229632f37d70c7a4b3b57",
+      "output_hash": "0963f379030b212a0055f4a5d3e654f00ecf3df7798744a5edb680a3e7a2f319",
       "output_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -26978,9 +27088,49 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "38faa8cfe75c4c5d459feffa214e52b5b4c31ecbea4ee5e70ab1a19c0f7a9840",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-02: EnScript.GetClassVar returns 0 whether it reads the member or not (measured on DayZDiag 1.30.164423.89), so reading a member by name goes through its index and typename.GetVariableValue; SP-175 no longer says GetClassVar and SetClassVar return 1 and withdraws the SetClassVar == 1 condition until that return is measured. Claims CLAIM-ENF-GETCLASSVAR-RETURN-130 and CLAIM-ENF-GETVARIABLEVALUE-RETURN-130. Measured by Claude (Anthropic), text by Grok (xAI).",
+          "license": "MIT",
+          "source_hash": "0fd1b3cb2dc5a95906432b712f77377f29b5488d7a559a3e56d68c17821427fe",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-getclassvar@2026-12-02",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04 (SP-554): on a Windows dedicated server the open UDP port is not ready, the Module: Mission line of its own script log is; -filePatching does not hang the retail server there (it does on native Linux); and the sentences of the same skill that the runs of that day proved out of date (the retail server inside the managed lifecycle, storage_policy keep, the audit row of a rotation). _shared/dayz-conventions.md and knowledge/DAYZ_INFRA.md no longer say that the retail server hangs. Claims CLAIM-TEST-WIN-SERVER-READY-130, CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130, CLAIM-TEST-RETAIL-SERVER-MANAGED-130 and CLAIM-TEST-STORAGE-KEEP-130; the claims below the new lines move down, text unchanged. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5d62ee8a57a45fecd9f3b92c1f07fdc2999044b6649b57b54606c91fc7c58fbf",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-windows-server-ready@2026-12-04",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-04, project NexoTrain: a terrain-placed object hidden by script on the client at mission start is visible and solid again later in the session (115 re-hides in one ride, runs w1-wreckclient and w2-wreckclient); new section at the end of dayz-mod-workflow with the rule to hide on both sides, re-apply on the client and test with a travelling client (CLAIM-WF-MAP-OBJECT-REHIDE-130). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b2f8720c45f8c5a8c0f98a8db58315299f8e816835d73ad40f83d0265573b26d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-update-map-object-rehide@2026-12-04",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Harvest of 2026-11-29, revised 2026-11-30: two source_verified claims for the binarize and FileBank command lines read from DayZ Model Tools 1.37.2 (CLAIM-DMT-BINARIZE-ARGV, CLAIM-DMT-FILEBANK-ARGV). Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "e113f6920526cfa5c85e7546cb10bbd9019c109c6f73aa8018200e9ffbb69ded",
+          "source_hash": "094be280fcca175990e491fc11fcc5aa07e1522ff9feb8445329d34d246a4a10",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -26990,7 +27140,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: one offline_tested claim per new script and the line ranges of existing claims shifted by the lines inserted above them. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "b3168a1f68509e9e21070b46806610c80e928dbf66a7711bc95949f70a3ade55",
+          "source_hash": "e2a7b3164ba7b6739b35f597386c1a0984d2402f4027298aa3464c7f22730c92",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -26998,7 +27148,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b3168a1f68509e9e21070b46806610c80e928dbf66a7711bc95949f70a3ade55",
+      "output_hash": "e2a7b3164ba7b6739b35f597386c1a0984d2402f4027298aa3464c7f22730c92",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -39807,7 +39957,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "48e2a243272afa33a785d77fdb0e7a5be4f8439a37e8deb74a5a8c3f6fc64625",
+          "source_hash": "78bc11c269ded9a33ec4d3412b2b58c1b1bcbed9bcac02afb2be4bfb7b2cb4b3",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-p3d-inspector/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -39815,7 +39965,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "48e2a243272afa33a785d77fdb0e7a5be4f8439a37e8deb74a5a8c3f6fc64625",
+      "output_hash": "78bc11c269ded9a33ec4d3412b2b58c1b1bcbed9bcac02afb2be4bfb7b2cb4b3",
       "output_path": "skills/dayz-p3d-inspector/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-p3d-inspector",
       "verification_level": "unverified"
@@ -42113,11 +42263,43 @@
           "source_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
           "source_revision": "kp-update-eai-server-cost@2026-11-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e5b302e7bc11037b9f667daf459df02c57261039f79aa5ae61d1f74790394176",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a16504051e2929a2278ff3f9b994a6c8a74fbc29080802221b7958adabec4d3b",
+      "output_hash": "e5b302e7bc11037b9f667daf459df02c57261039f79aa5ae61d1f74790394176",
       "output_path": "skills/dayz-ai-patterns/references/eai-server-cost.md",
+      "routing_artifact_id": "skill/dayz-ai-patterns",
+      "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ai-patterns/references/eai-freeze-bubble.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-11-30: measured prototype of the frozen-far-groups idea from eai-server-cost.md, four DayZDiag runs with Expansion AI via the DayZ MCP adapter (320968a1, fe57ad22, 72b20b94, 29f4f5b0); runtime claims CLAIM-EAI-FREEZE-RESUME-ROUTE, CLAIM-EAI-FREEZE-DORMANT-WAKE, CLAIM-EAI-FREEZE-FRAMETIME, source claim CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS at Expansion 8f75d554; the eAIBase code block is copied from the tested private mod. Measured and written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "08d150886e914e1997b363d566992f60cfaa884137e5e975d87eb2a9da199173",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/references/eai-freeze-bubble.md",
+          "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
+          "verification_level": "cross_checked"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "08d150886e914e1997b363d566992f60cfaa884137e5e975d87eb2a9da199173",
+      "output_path": "skills/dayz-ai-patterns/references/eai-freeze-bubble.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
     },
@@ -42402,7 +42584,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "2e12e5a36b089ff8d8e53ebf9e408b447f0d29eccb64bd2a2fa6f815ec7b8fa9",
+          "source_hash": "d766c5690dc9ce98f0eeac3ed1941275eb34f009e9a073b8c1666e0ad63344eb",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-clothing/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42410,7 +42592,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2e12e5a36b089ff8d8e53ebf9e408b447f0d29eccb64bd2a2fa6f815ec7b8fa9",
+      "output_hash": "d766c5690dc9ce98f0eeac3ed1941275eb34f009e9a073b8c1666e0ad63344eb",
       "output_path": "skills/dayz-clothing/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "unverified"
@@ -42424,7 +42606,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "b24f9df1dc176f677c70f7d3f43525ba925423c57f75be8a129f0652d3d329c1",
+          "source_hash": "841393b5ba30f30bd67399fada56e3a023bf19afdd7231887b7d5485709dc730",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-clothing/references/dayz-model-tools-harvest-2.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42432,7 +42614,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b24f9df1dc176f677c70f7d3f43525ba925423c57f75be8a129f0652d3d329c1",
+      "output_hash": "841393b5ba30f30bd67399fada56e3a023bf19afdd7231887b7d5485709dc730",
       "output_path": "skills/dayz-clothing/references/dayz-model-tools-harvest-2.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "unverified"
@@ -42836,7 +43018,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "433c43e59c201f6802cd2b0475adc4dd417c07d7e3157f074bdbb5142850e6aa",
+          "source_hash": "f94f1eeb79eb53ffec6468797d2c6ab75655017d5c4fbe2d1d3ef17c8e465d9d",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest-2.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -42844,7 +43026,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "433c43e59c201f6802cd2b0475adc4dd417c07d7e3157f074bdbb5142850e6aa",
+      "output_hash": "f94f1eeb79eb53ffec6468797d2c6ab75655017d5c4fbe2d1d3ef17c8e465d9d",
       "output_path": "skills/dayz-model-pipeline/references/dayz-model-tools-harvest-2.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "unverified"
@@ -43632,7 +43814,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "8530cb09fff8e274d0a5ed2ea1fe2f2be1247e9e36e3a03d3cf4eaac500ea529",
+          "source_hash": "1d19ad325427eb3dc7f27cb4adb6c218df051b2249dd05fb920d67ab83d608ac",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-vehicles/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -43640,7 +43822,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8530cb09fff8e274d0a5ed2ea1fe2f2be1247e9e36e3a03d3cf4eaac500ea529",
+      "output_hash": "1d19ad325427eb3dc7f27cb4adb6c218df051b2249dd05fb920d67ab83d608ac",
       "output_path": "skills/dayz-vehicles/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "unverified"
@@ -43686,7 +43868,7 @@
           "decision": "adopt",
           "decision_evidence": "Harvest of 2026-11-29, audited 2026-11-30: leads read from the third-party add-on DayZ Model Tools 1.37.2 (source dayz-model-tools), each with an upstream path:line citation. Drafted by DeepSeek V4.1; after a review by gpt-6.2-sol found mismatches, every item was audited against the cited lines by muse-wonder-1.0 and corrected. Not verified against vanilla data or in game.",
           "license": "MIT",
-          "source_hash": "053dd381b3857ed8506b365f04030025bebce1c3cc99b33a984c915e0c4926f7",
+          "source_hash": "76abce3e7c63d1aa71ec675aacd38c33df96eaee65e3413ed90386738a460ae7",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-weapons/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
@@ -43694,7 +43876,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "053dd381b3857ed8506b365f04030025bebce1c3cc99b33a984c915e0c4926f7",
+      "output_hash": "76abce3e7c63d1aa71ec675aacd38c33df96eaee65e3413ed90386738a460ae7",
       "output_path": "skills/dayz-weapons/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "unverified"
@@ -44268,6 +44450,50 @@
       "license": "MIT",
       "output_hash": "0b78b948a5d6faf887819da555a30c64bfd9759c218e9ec487e288c0d21cda0f",
       "output_path": "promotions/receipts/dd16d4cea487498329e44585.json",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/promotions/receipts/95a31ba6939b9ee81a749c72.json",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "promotion of main 60f3f0c (#237) on 2026-11-30, authorised by the owner on 2026-11-30 (\"S\u00ed, promueve\"). promote --check from the root of receipt dd16d4cea487498329e44585 (.worktrees/promotion-2b35147-20261118, moved to 60f3f0c on branch promotions/receipt-60f3f0c) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=77, 139 operations (76 obsidian_snapshots and 1 skill operation: dayz-ai-patterns to agents_user_skills and claude_user_skills through one physical target). promote --apply PASS, transaction 95a31ba6939b9ee81a749c72, completed_at 2026-11-30T12:26:37.073507+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 139/139 operation target paths at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots.",
+          "license": "MIT",
+          "source_hash": "6bde2c5c25bc686d2b0934cebd4bea1e982a4873ce7cca78023c21871a195346",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/95a31ba6939b9ee81a749c72.json",
+          "source_revision": "promotion-60f3f0c@2026-11-30",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6bde2c5c25bc686d2b0934cebd4bea1e982a4873ce7cca78023c21871a195346",
+      "output_path": "promotions/receipts/95a31ba6939b9ee81a749c72.json",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/promotions/receipts/f0b6303654460fe6c4fd9c6e.json",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "promotion of main 2c16eed (#240) on 2026-12-02, authorised by the owner on 2026-12-02 (\"S\u00ed, promueve\"). promote --check from the root of receipt 95a31ba6939b9ee81a749c72 (.worktrees/promotion-2b35147-20261118, moved to 2c16eed) with the unchanged local-targets.json: WARN with only PROMOTION-DRIFT operation_count=78, 139 operations (76 obsidian_snapshots and 2 skill operations change: dayz-enforce-script-reference to agents_user_skills and to claude_user_skills, each in its own directory). promote --apply PASS, transaction f0b6303654460fe6c4fd9c6e, completed_at 2026-12-02T22:03:26.143016+00:00. Verified after the apply with packctl's own digests (tree_digest / sha256_file): 139/139 operation target paths, and 168/168 distinct destination paths, at their after_digest; the receipt's source_commit and its 139 operations equal the plan's; it holds no absolute path; no packctl stage, old or recover residue in the skill roots. promotions/adjudications.json did not change.",
+          "license": "MIT",
+          "source_hash": "87c4eff99bec9cccde7ab9f6f51a7819fa49104b6518796618a10d3ce2f7ab90",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/f0b6303654460fe6c4fd9c6e.json",
+          "source_revision": "promotion-2c16eed@2026-12-02",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "87c4eff99bec9cccde7ab9f6f51a7819fa49104b6518796618a10d3ce2f7ab90",
+      "output_path": "promotions/receipts/f0b6303654460fe6c4fd9c6e.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "offline_tested"
     },

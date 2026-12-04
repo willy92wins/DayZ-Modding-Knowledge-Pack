@@ -440,7 +440,7 @@ are in the "LOD inventory", "Memory points" and "Writing the P3D" sections of th
   `model.cfg` (ASCII) and creates the server files. `item_build_mod` binarizes and packs into `<DayZ>\@mod\addons`.
   Citations: `dayz_model_tools/modules/item_ui.py:82-114`, `dayz_model_tools/modules/item_ui.py:146-159`.
 - **`item_grips.json` schema** `[UPSTREAM-CODE]`: a dict keyed by class name; each entry has `group`
-  (`FOOD`/`DRINK`/`BANDAGE`/`PILLS`/`CASE`), `asi`, `anm`, `model`, `dims`, `lo`, `hi` and `surface`. This resource
+  (`FOOD`/`DRINK`/`BANDAGE`/`PILLS`/`GENERIC`/`CASE`), `asi`, `anm`, `model`, `dims`, `lo`, `hi` and `surface`. This resource
   derives from Bohemia assets: only its schema is described here, with at most five example keys (for example
   `BoxCerealCrunchin`, `WaterBottle`, `BandageDressing`, `PainkillerTablets`, `SmallProtectorCase`). Citation:
   `dayz_model_tools/resources/item_grips.json`; `dayz_model_tools/modules/item_fit.py:130`,
@@ -735,7 +735,7 @@ most are the author's own test statistics, not rules this pack has verified.
 | 2–5 mm | glove palm/fist clearance | `dayz_model_tools/CHANGELOG.md:207` |
 | 9 mm | typical jacket clearance | `dayz_model_tools/CHANGELOG.md:222` |
 | 1.06 | clothing size margin (was 1.02) | `dayz_model_tools/CHANGELOG.md:478` |
-| 0.35 | shoulder/armpit softness | `dayz_model_tools/CHANGELOG.md:481` |
+| 0.35 | shoulder/armpit softness | `dayz_model_tools/CHANGELOG.md:485` |
 | 10–46 % | upper-arm span for the shoulder/armpit blend | `dayz_model_tools/CHANGELOG.md:351` |
 | 0–10 % | rigid transition span at the shoulder seam | `dayz_model_tools/CHANGELOG.md:469` |
 | 0.2 / 0.5 mm | wheel-centre error (Dodge / Olga) | `dayz_model_tools/CHANGELOG.md:129` |
@@ -1132,7 +1132,7 @@ class CfgVehicles
 		scope = 2;
 		displayName = "<display>";
 		descriptionShort = "<description o display>";
-		model = "\\<game_prefix>\\<name>.p3d";
+		model = "\<game_prefix>\<name>.p3d";
 		itemSize[] = {<w>, <h>};
 		weight = <g>;                      // only if computed
 		rotationFlags = 17;                // only GENERIC
@@ -1247,7 +1247,7 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "<display>";
-		model = "\\<game_prefix>\\<name>.p3d";
+		model = "\<game_prefix>\<name>.p3d";
 		class Doors
 		{
 			class Doors1
@@ -1372,7 +1372,7 @@ class CfgVehicles
 	{
 		scope = 0;
 		displayName = "<title>";
-		model = "<ground>";                 // by default \\<name>\\<name>_g.p3d
+		model = "<ground>";                 // by default \<name>\<name>_g.p3d
 		inventorySlot[] = {"<slot>"};
 		simulation = "clothing";
 		itemInfo[] = {"Clothing","<slot>"};
@@ -1508,7 +1508,9 @@ Algorithms worth lifting into a headless script. "Deps" is what the port would n
   - Output: a list of inclusive boxes for Geometry; separate top-face set for Roadway.
   - Deps: numpy (recommended for the voxel fill); pure Python possible but slow. Citations:
     `dayz_model_tools/modules/building_fit.py:261-297`, `dayz_model_tools/modules/building_fit.py:300-314`,
-    `dayz_model_tools/modules/building_fit.py:523-527`, `dayz_model_tools/modules/building_fit.py:556-560`.
+    `dayz_model_tools/modules/building_fit.py:523-527`, `dayz_model_tools/modules/building_fit.py:556-560`;
+    Roadway top faces `dayz_model_tools/modules/building_fit.py:360-367`, default voxel size
+    `dayz_model_tools/modules/building_fit.py:495`.
 
 - **Roadway + stair-to-ramp** `[UPSTREAM-CODE]`
   - Solves: emit walkable floor faces with 1.8 m clearance and convert stair chains into a ramp so characters climb.
