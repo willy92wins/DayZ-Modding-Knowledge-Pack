@@ -1002,3 +1002,19 @@ This skill governs how code is written and debugged. Scoping, API lookup, buildi
 ## Promoted Lessons (2026-11-25)
 
 - **LL-556** — Before abandoning or switching a hypothesis over a single log line, list chronologically every action and state transition that touched that object since the previous test run.
+
+## A terrain-placed object hidden by script comes back on the client (added 2026-12-04)
+
+A mod that takes an object of the map out of the way (a wreck on a track, a gate, a container) changes an object that every process loads on its own from the terrain. Measured in project NexoTrain, DayZ 1.30, Chernarus, 2026-12-04:
+
+- [EXACT][CLAIM-WF-MAP-OBJECT-REHIDE-130] A hide done once at mission start on the client does not last. The mod hid 153 train wrecks placed by the terrain with `obj.ClearFlags(EntityFlags.VISIBLE | EntityFlags.SOLID, true)` and, when `dBodyIsSet(obj)`, `dBodyDestroy(obj)`. A client probe then read the listed objects while the player rode the route: one that was hidden at 45 s (no visible flag, no physics body) was visible with a physics body again at 301 s, and 115 listed objects had to be hidden again in that one ride. The server's own probe kept reading them hidden.
+- The project's source also records that `GetGame().ObjectDelete` left such an object in place, still hit by a `PhxInteractionLayers.BUILDING` raycast, and that a hide done only on the server left the mesh and its collision on the client. Those two runs were not re-read for this entry: treat them as the project's report, not as a claim of this Pack.
+
+What to do:
+
+1. Apply the change on the server **and** on every client. The mod has to be a `-mod`, not a `-servermod`.
+2. On the client, keep applying it: check the listed objects near the camera again and hide the ones that are visible or have a body. NexoTrain checks one listed object per frame within range; 300 such checks cost 20.8 ms in all, 1.4 ms the worst one.
+3. Find the object by model file name and position, never by object id.
+4. Test with a real client that travels away and comes back. The server log line that counts the removed objects says nothing about what the client has loaded.
+
+Symptom when step 2 is missing: something the server moves through a removed object is fine in every server test, and a player riding it is pushed or thrown at the place of an object that is not there on the server. In NexoTrain this cost two rounds of blaming other objects first.

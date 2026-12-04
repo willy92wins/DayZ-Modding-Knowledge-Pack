@@ -18,6 +18,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   constants and Python fragments of up to three lines), attributed in `THIRD_PARTY_NOTICES.md`; none of
   its modules is redistributed, and its bundled Bohemia-derived resources are described by schema with a
   few example values only. Each skill gets one pointer section.
+- `skills/dayz-mod-workflow/SKILL.md`: a terrain-placed object hidden by script comes back on the
+  client (project NexoTrain, DayZ 1.30, 2026-12-04). A hide done once at mission start does not
+  last on the client: 115 listed wrecks had to be hidden again in one ride. Hide on the server and
+  on every client, keep re-applying it near the camera, and test with a client that travels away
+  and comes back. One `runtime_verified` claim (`CLAIM-WF-MAP-OBJECT-REHIDE-130`).
+- `skills/dayz-ai-patterns/references/eai-freeze-bubble.md`: a measured prototype that freezes
+  far Expansion eAI groups (2026-11-30, four DayZDiag runs): why `DisableSimulation` alone does
+  not keep Expansion's scheduled update from calling a bot's targeting and FSM, route resume at
+  the computed position, the fix for bots frozen while `Dormant`, and server frame time with 24
+  far bots walking, frozen and removed.
+  Three `runtime_verified` claims (`CLAIM-EAI-FREEZE-RESUME-ROUTE`,
+  `CLAIM-EAI-FREEZE-DORMANT-WAKE`, `CLAIM-EAI-FREEZE-FRAMETIME`) and one `source_verified` claim
+  (`CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS`) in `sources/claims.json`.
+  `references/eai-server-cost.md` now points to it instead of the untested design idea, and
+  the skill's References list it.
 
 - `skills/dayz-ai-patterns/references/eai-server-cost.md`: DayZDiag server FPS windows and
   sampled eAI group states from one run (2026-11-27), read against the `Dormant` entry guard of
@@ -284,6 +299,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `skills/dayz-test-ingame/SKILL.md`: a Windows dedicated server opens its UDP port before its scripts finish loading, so
+  "ready" is the `Module: Mission; loaded` line of that start's script log, with no `[Server] :: termination in:` in its RPT
+  and the process alive later, and a client waits for `Player connect enabled`. The skill no longer says that the retail server
+  hangs with `-filePatching` on Windows or never loads the mission there (1.30.164423 loads the mission with that flag, with
+  and without mods; the native Linux server is the one that hangs), nor that it is always outside the managed lifecycle: dayz-mcp `5f68ae92` starts it with
+  `server_executable="retail"`. It also names `no_bridge`, `storage_policy="keep"` and the audit row of a storage rotation.
+  `skills/_shared/dayz-conventions.md` and `knowledge/DAYZ_INFRA.md` follow on the retail server and `-filePatching`.
+  Four `runtime_verified` claims back it (`CLAIM-TEST-WIN-SERVER-READY-130`, `CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130`,
+  `CLAIM-TEST-RETAIL-SERVER-MANAGED-130` and `CLAIM-TEST-STORAGE-KEEP-130` in `sources/claims.json`).
+- `skills/dayz-enforce-script-reference/references/verified-api-catalog.md`: `EnScript.GetClassVar` returns `0`
+  whether it reads a member or the name misses (measured on DayZDiag 1.30.164423.89). Reading a member by name
+  now goes through the index on `inst.Type()` and `typename.GetVariableValue`. SP-175 no longer says both calls
+  return `1` and withdraws the `SetClassVar == 1` condition until that return is measured. Two `runtime_verified`
+  claims back it (`CLAIM-ENF-GETCLASSVAR-RETURN-130` and `CLAIM-ENF-GETVARIABLEVALUE-RETURN-130` in
+  `sources/claims.json`).
 - `dayz-terrain-builder-runner`, tests: `test_save_loop_counts_a_changed_file_without_focus_or_dialog` no longer
   depends on the system clock. `save_loop` counts a save when the `st_mtime_ns` of the `.tv4p` changes; the test
   wrote the file and its fake `PostMessageW` wrote it again about 1.5 ms later, and two writes within one tick of

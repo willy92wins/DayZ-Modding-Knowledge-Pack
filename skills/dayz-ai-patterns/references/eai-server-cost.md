@@ -81,15 +81,10 @@ loaded Expansion revision were unverified.
   positive frame-time gaps against their listed baselines. `HOLD` overhead remained
   unresolved. One eight-member `HOLD` group was observed in `Dormant`. The run did not split
   animation, physics, pathfinding and FSM, and did not measure replication.
-- **Freezing far groups is the idea to prototype, not a proven saving.** A group with more
-  than one waypoint stays out of `Dormant` wherever the players are (guard above).
-  `[DESIGN]` The idea, untested:
-  - prototype a server-side manager that suspends eligible distant groups;
-  - advance their stored route position;
-  - restore simulation when a player approaches.
-
-  It must handle the waypoint guard (store the route outside the group while it sleeps).
-  Measure total frame time, and verify that each group resumes its route.
+- **Freezing far groups was prototyped and measured on 2026-11-30.** A group with more than one
+  waypoint stays out of `Dormant` wherever the players are (guard above), so the prototype
+  freezes groups itself and stores their route outside the group. Results and limits:
+  `eai-freeze-bubble.md`.
 - **Headless clients were not part of this run.** In a separate test of public DayZDiag
   1.30.164014 Exp in September, the headless roboclient crashed in all three attempts
   (`CLAIM-DZ130-HEADLESS-CLIENT-CRASH` in
