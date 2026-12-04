@@ -18901,7 +18901,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "ac532e301626471685a041fab70ba4baac9a054c86c33a43f59b320f5b5f9ca9",
+          "source_hash": "acc214aad5f453b455ad70330c377b16a1331cd3a0f746c7c2eb13c6f625b48b",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18909,7 +18909,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ac532e301626471685a041fab70ba4baac9a054c86c33a43f59b320f5b5f9ca9",
+      "output_hash": "acc214aad5f453b455ad70330c377b16a1331cd3a0f746c7c2eb13c6f625b48b",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -18955,7 +18955,7 @@
           "decision": "merge",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "0bb0e4965f04a828d5bacaedeee27b6a1795fd5ad63ff41b7cf6517c79b5bf3a",
+          "source_hash": "f9bf79a50c5cdb2aac3771171fa5cd65cecd063a75e7916d328eda340b7e498a",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -18963,7 +18963,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0bb0e4965f04a828d5bacaedeee27b6a1795fd5ad63ff41b7cf6517c79b5bf3a",
+      "output_hash": "f9bf79a50c5cdb2aac3771171fa5cd65cecd063a75e7916d328eda340b7e498a",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19233,7 +19233,7 @@
           "decision": "adopt",
           "decision_evidence": "Texture pipeline improvements 2026-11-30: sections added by DeepSeek V4.1 from a second pass over DayZ Model Tools 1.37.2, insertion-only, each statement checked against the vanilla file it cites or marked as an unverified lead, audited by muse-wonder-1.0 and corrected after a review by gpt-6.2-sol.",
           "license": "MIT",
-          "source_hash": "1a73ca60ad3f025a58397f9cd856387f56971fcaf4f991740f0e970063a63a9c",
+          "source_hash": "e8ce7417b84affbb9380579201bb6a3d94423f929056243e87e6e8aa916358ab",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
@@ -19241,7 +19241,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "1a73ca60ad3f025a58397f9cd856387f56971fcaf4f991740f0e970063a63a9c",
+      "output_hash": "e8ce7417b84affbb9380579201bb6a3d94423f929056243e87e6e8aa916358ab",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
