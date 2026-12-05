@@ -73,7 +73,7 @@ each marker identifies the dead link without changing the condition blindly.
 Source anchors:
 
 - `scripts/4_world/classes/useractionscomponent/actionconstructor.c:27-34,297-303`
-- `scripts/4_world/entities/manbase/playerbase.c:1695-1745`
+- `scripts/4_world/entities/manbase/playerbase.c:1694-1741`
 
 ## Multi-LOD submodel instantiated by proxy
 

@@ -178,8 +178,8 @@ which moves every other value up by one. Overlap callback: `CollisionOverlapCall
 `extra.RelativeVelocityBefore.Length()` (`3_game/entities/inventoryitem.c:202`, threshold 0.3,
 throttled 0.33 s) — not with `Impulse`. `OnContact` "Can be called very frequently in
 one frame", as vanilla warns (1.29 `4_world/entities/vehicles/carscript.c:1453`; on 1.30 above `BoatScript.OnContact`,
-`4_world/entities/vehicles/boatscript.c:413`): buffer contacts, process once per tick (vanilla caches the first
-contact in `Transport.OnContact`, `3_game/vehicles/transport.c:318-346`, and consumes it in `EOnPostSimulate`).
+`4_world/entities/vehicles/boatscript.c:413`): buffer contacts, process once per tick (1.30.164289 vanilla cached the first
+contact in `Transport.OnContact`, 1.30.164289 `3_game/vehicles/transport.c:318-346`, and consumed it in `EOnPostSimulate`; since 1.30.164423 the engine processes vehicle contact damage natively and `OnContact` only logs, `transport.c:337-350`).
 
 ### Native dynamic-item path (drop/throw)
 
@@ -273,7 +273,7 @@ override void EOnContact(IEntity other, Contact extra)
 }
 ```
 `damageCoef` IS the velocity: real damage = base damage of ammo `"TransportHit"` × coef
-(1.29 `entityai.c:4089-4156`; desde 1.30: `RegisterTransportHit` at `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134`, Motorbike branch `:4166-4183`). The ammo lives in binary game data, not scripts. Vanilla resets its
+(1.29 `entityai.c:4089-4156`; desde 1.30: `RegisterTransportHit` at `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134`, Motorbike branch `:4166-4190`). The ammo lives in binary game data, not scripts. Vanilla resets its
 one-hit guard in the victim's `EEHitBy` (1.29 `dayzplayerimplement.c:1551`; desde 1.30: `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:1567`). Corpse launch only:
 `impulse = 40 * velocity; impulse[1] = 60; dBodyApplyImpulse(victim, impulse);` gated by
 `IsDamageDestroyed()` (truth #9). Full pipeline: `references/dano-transporthit.md`.

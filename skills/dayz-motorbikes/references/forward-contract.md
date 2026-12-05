@@ -100,7 +100,7 @@ class MiMoto extends MotorbikeScript
     {
         // [EXACT] Collision coefficients calibrated not to instantly kill the player
         m_VehicleContactDamageCoef = 0.03;   // exp\scripts\scripts\4_World\Entities\Vehicles\InheritedMotorbikes\Motorbike_01.c:5
-        m_CrewContactDamageCoef    = 0.018;  // Motorbike_01.c:6
+        m_CrewContactDamageCoef    = 0.01;   // Motorbike_01.c:6 (0.018 on 1.30.164289)
 
         // [EXACT] Engine SoundSet string binding (from exp\sounds_hpp\DZ\sounds\hpp\config.cpp:99196-99221)
         m_EngineStartOK   = "Motorbike_01_engine_start_SoundSet";
@@ -175,7 +175,7 @@ Since binary `.p3d` files cannot be read in plain text, the modder **must measur
 3. **`wheelfront`/`wheelback` and `turnfront`/`turnback`**: rotation (`animRotation`) and turning (`animTurn`) animations for each wheel, along with `wheelHub` names `wheel_1_damper_land` and `wheel_2_damper_land` (`config.cpp:90-105`).
 
 ### B. Required Memory Points in LOD Memory
-Names verified in script: lights `MotorbikeScript.c:69-71`, `engine` `:181`, `ptcExhaust_end`/`ptcExhaust_start` `:184, 188`, `ptcDustPos`/`ptcEnginePos` `:200-201`, `refill` `Transport.c:121-122` and `ActionFillFuel.c:13`; crew points come from `class Crew` (`config.cpp:67-85`).
+Names verified in script: lights `MotorbikeScript.c:69-71`, `engine` `:139-140` (1.30.164289 `:181`), `ptcExhaust_end`/`ptcExhaust_start` `:184, 188`, `ptcDustPos`/`ptcEnginePos` `:200-201`, `refill` `Transport.c:121-122` and `ActionFillFuel.c:13`; crew points come from `class Crew` (`config.cpp:67-85`).
 1. **Lights**:
    - `light_1_1` (headlight origin) and `light_1_1_dir` (normal vector where headlight focuses).
    - `light_1_2_reverse` (origin for rear tail and brake light).

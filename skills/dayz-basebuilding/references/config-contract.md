@@ -6,7 +6,7 @@ Every field below is read live at runtime by `construction.c` / `basebuildingbas
 — nothing is precomputed. Roots: `P:\scripts\` = `<dayz-projects>\scripts\`;
 config root `DZ\gear\camping\config.cpp`. Line numbers are for the Fence entity unless noted.
 (until 1.29: that live-on-instance read). (since 1.30: `ConstructionPartTypeData.InitPartTypeData` caches
-the same `g_Game.ConfigGet*` keys once per `EntityType` (`ConstructionPartTyped.c:45-70`); instances only
+the same `g_Game.ConfigGet*` keys once per `EntityType` (`ConstructionPartTyped.c:47-73`); instances only
 hold `m_PartTypeData` + built/sync state. Field names in the `Construction{}` block did not change.)
 
 ## 1. The entity class
@@ -122,9 +122,9 @@ Config field readers moved:
 | `build_action_type` | `construction.c:959, 966-1003` | `InitActionMasks` `ConstructionPartTyped.c:129-141` |
 | `Materials` | `construction.c:632-693` | `InitPartMaterials` `ConstructionPartTyped.c:143+` |
 
-`UpdateConstructionParts` on `ConstructionBase.c:575-606` no longer walks config children; it iterates
+`UpdateConstructionParts` on `ConstructionBase.c:584-616` no longer walks config children; it iterates
 `ConstructionDataTypeHolder.GetConstructionPartTypeDataArray()` (`ConstructionPartTypedHolder.c:115`, filled by `InitPartsTypeDataHolder` at `:10-63`).
 
 New optional config keys consumed by type data (rebuild-oriented, unused by vanilla Fence): `custom_part_type`,
-`StaticsSupportData`, `can_decay` / `can_decay_general` (`ConstructionPartTyped.c:34-69`). [DESIGN] A player
+`StaticsSupportData`, `can_decay` / `can_decay_general` (`ConstructionPartTyped.c:36-72`). [DESIGN] A player
 `BaseBuildingBase` can ignore those unless you are authoring a rebuildable `BuildingBase`.

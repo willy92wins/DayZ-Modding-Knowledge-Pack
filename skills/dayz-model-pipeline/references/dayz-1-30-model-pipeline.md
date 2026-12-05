@@ -89,7 +89,7 @@ class UAMisc
 
 Call-sites (same string, ViewGeometry level): `ActionWashHandsWell.c:38`,
 `ActionDrinkWellContinuous.c:54`, `ActionWashHeadWell.c:38`,
-`CCTLiquid.c:89` (`GetActionComponentsForSelectionName(…GetViewGeometryLevel(),
+`cctliquidframeprobe.c:260` (`CCTLiquidFrameProbe.IsWellComponentValid`, called from `CCTLiquid.c:100`; 1.30.164289 `CCTLiquid.c:89`) (`GetActionComponentsForSelectionName(…GetViewGeometryLevel(),
 UAMisc.LIQUID_SOURCE_SELECTION, …)`).
 
 [DESIGN] A custom well / pump `.p3d` that should accept wash/drink/fill must

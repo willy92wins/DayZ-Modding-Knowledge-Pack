@@ -103,7 +103,7 @@ motorbikes; omitting `HouseDestructible` drops destructible-house CE coverage.
 
 (since 1.30) `CfgGameplayJson` gained `ExternalLockData` and
 `SandstormData`; `ITEM_GeneralData` gained `disableBaseDecay`;
-`ITEM_VehicleData` gained wheel detach/damage flags.
+`ITEM_VehicleData` gained wheel detach/damage flags, and 1.30.164423 added `motorbikeDecayMultiplier` (default 1) and `carDecayMultiplier` (default 0) beside `boatDecayMultiplier`.
 
 ```
 // [EXACT] exp\scripts\scripts\3_Game\CfgGameplayDataJson.c:14-23
@@ -129,8 +129,10 @@ motorbikes; omitting `HouseDestructible` drops destructible-house CE coverage.
 ```
 
 ```
-// [EXACT] exp\scripts\scripts\3_Game\CfgGameplayDataJson.c:414-418
+// [EXACT] exp\scripts\scripts\3_Game\CfgGameplayDataJson.c:414-420
 	float boatDecayMultiplier = 1;
+	float motorbikeDecayMultiplier = 1;
+	float carDecayMultiplier = 0;
 	bool canDetachAttachedCarWheels = true;
 	bool canDamageAttachedCarWheels = true;
 	bool canDetachAttachedBikeWheels = true;

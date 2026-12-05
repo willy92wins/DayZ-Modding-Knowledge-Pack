@@ -57,7 +57,7 @@ LM_Planes-style `class LM_TigermothFrontLight extends CarLightBase` in `effects-
 
 ## Wreck scripts without models
 
-`StaticObj_Wreck_Chinook` (`Wreck_Chinook.c:1-24`) and `StaticObj_Wreck_Mi24_TK` (`Wreck_Mi24_TK.c:1-11`) exist in `scripts.pbo` and spawn a smoking particle when not dedicated. No matching `.p3d` in `work\pbo-listings` for `structures_wrecks` this build [UNVERIFIED] whether a later PBO will ship them. Do not config-depend on those classnames as placeable wrecks until a model listing exists.
+`StaticObj_Wreck_Chinook` (`Wreck_Chinook.c:1-22`) and `StaticObj_Wreck_Mi24_TK` (`Wreck_Mi24_TK.c:1-11`) exist in `scripts.pbo` and spawn a smoking particle when not dedicated. No matching `.p3d` in `work\pbo-listings` for `structures_wrecks` this build [UNVERIFIED] whether a later PBO will ship them. Do not config-depend on those classnames as placeable wrecks until a model listing exists.
 
 ## Migration checklist (CarScript aircraft)
 

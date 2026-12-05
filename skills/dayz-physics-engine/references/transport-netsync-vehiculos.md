@@ -249,7 +249,7 @@ Transport uses BOTH systems: native position stream (via Pawn) AND `SetSynchDirt
 ### OnContact + CheckContactCache
 
 ```cpp
-// 1.29 carscript.c:1453-1479 (on 1.30 the same logic is Transport.OnContact, transport.c:318-346, with VehicleContactData)
+// 1.29 carscript.c:1453-1479 (on 1.30.164289 the same logic is Transport.OnContact, 1.30.164289 transport.c:318-346, with VehicleContactData; since 1.30.164423 the engine does it natively and Transport.OnContact, transport.c:337-350, only logs)
 override void OnContact(string zoneName, vector localPos, IEntity other, Contact data)
 {
     if (g_Game.IsServer())
@@ -267,10 +267,10 @@ override void OnContact(string zoneName, vector localPos, IEntity other, Contact
 
 `OnContact` only runs on server (`g_Game.IsServer()`). Uses **momentum variation** (momentum delta = change in velocity × mass) as proxy for collision impulse. The `Contact data` struct has `data.Impulse` (transport.c:345; 1.29 carscript.c:1462).
 
-Actual processing occurs in `CheckContactCache()` called from `EOnPostSimulate`:
+On 1.30.164289 the actual processing occurred in `CheckContactCache()` called from `EOnPostSimulate` (since 1.30.164423 no script calls it):
 
 ```cpp
-// carscript.c:1279-1371
+// 1.30.164289 carscript.c:1279-1371 (since 1.30.164423 the engine does this natively; the script copy is the obsolete Transport.CheckContactCache, transport.c:748-849, fed by the CarScript overrides at carscript.c:1283-1322)
 void CheckContactCache()
 {
     float dmg = Math.AbsInt(data[0].impulse * m_dmgContactCoef);  // m_dmgContactCoef = 0.058 (carscript.c:223)
@@ -294,7 +294,7 @@ void CheckContactCache()
 
 ### Daño a tripulación
 
-`DamageCrew(float dmg)` — carscript.c:1374. If `dmg > CARS_CONTACT_DMG_KILLCREW` → `player.SetHealth(0.0)`. Otherwise, calculates shock + HP via `Math.InverseLerp`.
+`DamageCrew(float dmg)` — 1.30.164289 carscript.c:1374 (since 1.30.164423 the obsolete `Transport.DamageCrew`, transport.c:851-856, only calls the native `ApplyCrewContactDamage`). If `dmg > CARS_CONTACT_DMG_KILLCREW` → `player.SetHealth(0.0)`. Otherwise, calculates shock + HP via `Math.InverseLerp`.
 
 ### EEHitBy in Transport
 

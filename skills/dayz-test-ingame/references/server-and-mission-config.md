@@ -81,7 +81,7 @@ defaults, some of them from the section-2 keys (`:29-35`, `:62-68`). The whole o
 connect (`scripts/3_Game/CfgGameplayDataJson.c:1`; `CfgGameplayHandler.c:94-98`, called for
 `ClientPrepareEventTypeID` at `scripts/5_Mission/mission/missionServer.c:340`). The members of the four stock files
 carry the names of the fields of `CfgGameplayJson` and its `ITEM_*` classes (`CfgGameplayDataJson.c:15-23`, the
-classes at `:43-459`), with one exception: Chernarus and Livonia carry `disableColdAreaBuildingCheck` (line 76 in
+classes at `:43-461`), with one exception: Chernarus and Livonia carry `disableColdAreaBuildingCheck` (line 76 in
 both), which names no field. The field is `disableColdAreaPlacementCheck` (`CfgGameplayDataJson.c:252`, read at
 `CfgGameplayHandler.c:367-369`), the name the Sakhal and Nasdara files use. What the loader does with a member that
 names no field was not tested.

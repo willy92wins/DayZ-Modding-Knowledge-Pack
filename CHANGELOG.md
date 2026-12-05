@@ -515,6 +515,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `product-spec.md` now name 1.30.164423. Citations labelled with a build (1.29, 1.30.164200, 1.30.164289,
   1.30.164393), measurements, claim records in `sources/claims.json`, pinned blocks, `history/` and this
   changelog keep their lines. The citations whose cited code 1.30.164423 changed are a separate change.
+- Vanilla line numbers, second part of the move to stable DayZ 1.30.164423 (2026-12-05): the 90 citations
+  whose cited code 1.30.164423 changed were read against the new code. Where the claim still holds they
+  point at the 1.30.164423 lines; where 1.30.164423 changed what they describe, the text says what changed
+  and gives the old lines labelled 1.30.164289. What changed: vehicle contact damage is processed by the
+  engine (`Transport.OnContact` only logs, `CheckContactCache` and `DamageCrew` are obsolete and uncalled,
+  the tiers are getters and hooks) in `dayz-motorbikes`, `dayz-vehicles` and `dayz-physics-engine`; passive
+  decay moved from `BoatScript` to `Transport` and covers motorbikes by default, cars at 0 (`dayz-vehicles`,
+  `dayz-mod-workflow`); `Motorbike_01` crew contact coefficient 0.01, was 0.018; a fallen motorbike needs
+  more than 10 instead of 2 to register a transport hit; headgear sun protection is `SunProtectionCoef` over
+  `m_SunProtectionSlots` and no longer drops to "exposed" when other clothing is worn
+  (`dayz-environment-hazards`, `dayz-characters`); the bottle head wash reduces eye irritation by 16, was
+  1.6; the action cursor ray starts at the player's head distance (`dayz-mcp-verify`); the well check moved
+  to `CCTLiquidFrameProbe` and `allowSeaLevelCursorFallback` has no effect (`dayz-model-pipeline`,
+  `dayz-enforce-script-reference`); `CanBuildPartEx` takes a `ConstructionPartBuildData` and a ruined tool
+  fails it, `ConstructionPart` holds insider and excluder box arrays, and the Object Spawner passes
+  `objSpawner = true` (`dayz-basebuilding`). Also corrected: `DUST_BEHIND` sits at `ptcDustPos`, not
+  `engine` (wrong on 1.30.164289 too). Seven citations keep their lines: five labelled 1.29, 1.30.164014 Exp
+  or 1.30.164289, and two that cite the class `Motorbike_01_ColorBase` (`Motorbike_01.c:1-163` in both builds).
+  Two `sources/claims.json` claims move one line down with their markers in `dayz-1-30-construction-rebuilding.md`.
 - `dayz-script-validator`: the vanilla control is measured on DayZ 1.30.164423 stable (`DayZDiag_x64.exe`
   1.30.164.423, product version 1.30.164423.89). Its script tree is that of 1.30.164393 Experimental byte for byte
   (3060 files, digest `e99f99a9`); from 1.30.164289, 96 files change and 3 are new. On that tree the control failed

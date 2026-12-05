@@ -246,7 +246,7 @@ class Land_Wreck_Truck01_Aban1_Cistern_DE : Land_Wreck_Truck01_Aban1_Cistern {}
 
 `Land_Wreck_Truck01_Aban2_Cistern` is the same pattern (`Wreck_Truck01_Aban2_Cistern.c`). They drink as wells, not as vehicle wrecks.
 
-Chinook / Mi24 wreck *scripts* exist (`Wreck_Chinook.c:1-24`, `Wreck_Mi24_TK.c:1-11`) with no matching `.p3d` in `structures_wrecks` listings this build — aviation-adjacent; see aviation 1.30 note.
+Chinook / Mi24 wreck *scripts* exist (`Wreck_Chinook.c:1-22`, `Wreck_Mi24_TK.c:1-11`) with no matching `.p3d` in `structures_wrecks` listings this build — aviation-adjacent; see aviation 1.30 note.
 
 ## 9. Motorbike camera (pointer)
 
