@@ -1,4 +1,5 @@
 # Test suite — rules CANDIDATE-1..7 implemented in top-5; CANDIDATE-8/9/10 added 2026-05-19.
+import io
 import json
 import os
 import pathlib
@@ -6875,6 +6876,49 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
         self.assertNotEqual(spelt, spelt_capitals)
         self.assertEqual(folded, folded_capitals)
 
+    def test_the_generator_takes_both_digests_from_one_read_of_each_file(self):
+        # Review of PR #204, round 3, M1: the generator read each file once
+        # for tree_digest and again for tree_digest_casefold_v1, so a file
+        # changed between the two reads gave an index whose casefolded digest
+        # was of the changed tree and whose tables were of the tree it had
+        # parsed, and that index was read for the changed tree. Here a file
+        # changes, to the same size, right after it is first read as bytes.
+        self._index(self.stable)
+        root = self.experimental.resolve()
+        name = "4_world/fx_liquid_cursor.c"
+        before = build_vanilla_index.build_index_document(self.experimental)
+        real_open = pathlib.Path.open
+        reads = {}
+
+        def open_then_change(path, mode="r", *args, **kwargs):
+            if mode == "rb" and path.is_relative_to(root):
+                relative = path.relative_to(root).as_posix()
+                reads[relative] = reads.get(relative, 0) + 1
+                if relative == name and reads[relative] == 1:
+                    with real_open(path, "rb") as handle:
+                        data = handle.read()
+                    (root / name).write_bytes(self.TWIN[name])
+                    return io.BytesIO(data)
+            return real_open(path, mode, *args, **kwargs)
+
+        with mock.patch.object(pathlib.Path, "open", open_then_change):
+            document = build_vanilla_index.build_index_document(self.experimental)
+
+        self.assertEqual(self.TWIN[name], (root / name).read_bytes())
+        # Both digests are of the tree as that read saw it...
+        self.assertEqual(
+            (before["tree_digest"], before["tree_digest_casefold_v1"]),
+            (document["tree_digest"], document["tree_digest_casefold_v1"]),
+        )
+        self._put(document, self._beside("experimental"))
+
+        code, result = self._run(self.experimental, self.addon)
+
+        # ...so the changed tree is not taken for it.
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+        self.assertEqual(dict.fromkeys(self.EXPERIMENTAL, 1), reads)
+
     def test_an_index_beside_with_a_digest_not_as_written_is_not_read(self):
         # Each digest is 64 lower-case hex digits, as the generator writes
         # them; tree_digest_casefold_v1 may also be null or missing. A file
@@ -6934,6 +6978,45 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
 
         self.assertIsNotNone(spelt)
         self.assertIsNone(folded)
+
+    def test_files_that_only_casefold_alike_give_no_casefolded_digest(self):
+        # Review of PR #204, round 3, M2: strasse.c and straße.c are two
+        # files (NTFS does not take ß for ss), and casefolded they are one
+        # path, as STRASSE.c and Straße.c are; lower() keeps them apart. So
+        # the tree has no casefolded digest and is compared as spelt: its
+        # index is read for it, not for those other capitals.
+        from shared import vanilla_index_tree
+
+        self._index(self.stable)
+        cursor = self.EXPERIMENTAL["4_world/fx_liquid_cursor.c"]
+        liquid = self.EXPERIMENTAL["4_world/fx_liquid.c"]
+        root = self._write(
+            self.base / "eszett" / "scripts",
+            {"strasse.c": liquid, "straße.c": cursor},
+        )
+        if (root / "strasse.c").samefile(root / "straße.c"):
+            self.skipTest("this file system takes the two names for one file")
+        other = self._write(
+            self.base / "capitals" / "scripts",
+            {"STRASSE.c": liquid, "Straße.c": cursor},
+        )
+        spelt, folded = vanilla_index_tree.tree_digests(
+            vanilla_index_tree.collect_c_files(root), root
+        )
+        self.assertIsNotNone(spelt)
+        self.assertIsNone(folded)
+        beside = self._beside("eszett")
+        document = self._index(root, beside)
+        self.assertIsNone(document["tree_digest_casefold_v1"])
+
+        _code, result = self._run(root, self.addon)
+
+        self._assert_read_beside(result, beside)
+
+        code, result = self._run(other, self.addon)
+
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
 
     def test_a_path_utf8_cannot_write_is_no_match(self):
         # Review of PR #204, round 2, N3: NTFS keeps an unpaired surrogate in
