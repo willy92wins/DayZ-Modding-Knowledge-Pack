@@ -209,7 +209,7 @@ override protected void EOnContact(IEntity other, Contact extra)
 ### RegisterTransportHit — análisis línea a línea
 
 ```c
-// scripts/3_game/entities/entityai.c:4134-4224
+// scripts/3_game/entities/entityai.c:4134-4231
 void RegisterTransportHit(Transport transport)
 {
     if (!m_TransportHitRegistered)
@@ -290,7 +290,7 @@ void RegisterTransportHit(Transport transport)
 ```
 
 The generic branch has the lowest threshold (0.1 m/s). Any object inheriting from `Transport` without being `Car` or `Boat` falls here.
-(from 1.30: `RegisterTransportHit` starts at `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134`. A Motorbike branch sits between Car and Boat at `:4166-4183` — damage like Car when `GetSpeedometerAbsolute() > 2.0`; corpse impulse is `5.0 * velocity` with Y = 5.0, not 40/60. Generic is the last `else`. See section "DayZ 1.30" below.)
+(from 1.30: `RegisterTransportHit` starts at `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134`. A Motorbike branch sits between Car and Boat at `:4166-4190` — damage like Car when `GetSpeedometerAbsolute() > 2.0` (since 1.30.164423 `> 10.0` while the motorbike `IsFallen()`, `:4172-4176`); corpse impulse is `5.0 * velocity` with Y = 5.0, not 40/60. Generic is the last `else`. See section "DayZ 1.30" below.)
 
 ### Reset of m_TransportHitRegistered
 

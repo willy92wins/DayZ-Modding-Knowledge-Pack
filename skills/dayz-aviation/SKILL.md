@@ -866,7 +866,7 @@ jitter must satisfy all of these safeguards:
 
 1. **[VERIFIED by source] Vanilla `CarScript.OnDriverExit` stops a healthy engine whenever the
    gearbox is not neutral:** `if (GetGear() != GetNeutralGear()) EngineStop();`
-   (`carscript.c:1207-1215`). A CarScript-as-aviation design that forces one direct gear (for
+   (`carscript.c:945-953`). A CarScript-as-aviation design that forces one direct gear (for
    example `ShiftTo(FIRST)` from `OnInput`) therefore stops the engine on every driver dismount,
    without logging an error. Everything gated by `EngineIsOn()` can then close through
    `OnEngineStop` as well, including cameras, FLIR sessions and HUD state.

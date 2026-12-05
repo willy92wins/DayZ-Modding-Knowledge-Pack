@@ -82,7 +82,7 @@ IDs: `MDF_HEAT_STROKE1..4` (`eModifiers.c:66-69`). Sync: `MODIFIER_SYNC_HEAT_STR
 
 `ActionWashHeadWettingClothesBase.OnFinishProgressServer` (`ActionWashHeadWettingClothesBase.c:49-63`):
 
-- `ReduceAgent(EYES_IRRITATION, 10)` (bottle override 1.6 in `ActionWashHeadItemContinuous.c:41`).
+- `ReduceAgent(EYES_IRRITATION, 10)` (bottle override 16 in `ActionWashHeadItemContinuous.c:41`; it was 1.6 on 1.30.164289).
 - `ThermalBiasHandler.Add(-THERMAL_BIAS_WASH_HEAD_DECREMENT)`.
 - `SetTemporaryResistance(30 s)`. Since 1.30.164289 the bias drop and the resistance only happen when no resistance
   is left (`GetTemporaryResistance() <= 0.0`, `ActionWashHeadWettingClothesBase.c:55-60`), so washing again within
@@ -103,11 +103,11 @@ Timer: `GameConstants.ENVIRO_TICK_SHADOW_RC_CHECK = 30` (`constants.c:760`). **N
 
 `CheckShadowPresence` (`:665-720`): interior/roof/`Car` → true. Otherwise, capsule 50 m × radius 0.05 toward `-g_Game.GetWorld().GetSunOrMoonDirection()`, layers ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY, `DayZPhysics.CapsuleOverlapBullet`.
 
-If `!IsInShadow()`, temperature += `GetSunEffectOnTemperature(m_DayTime) * HeadGearProtectionAgainstSun()` (`Environment.c:868-872`). `GetSunEffectOnTemperature` scales by overcast (`WorldData.c:355-360`).
+If `!IsInShadow()`, temperature += `GetSunEffectOnTemperature(m_DayTime) * SunProtectionCoef()` (`Environment.c:875-879`; `HeadGearProtectionAgainstSun()` on 1.30.164289). `GetSunEffectOnTemperature` scales by overcast (`WorldData.c:355-360`).
 
 Tabla solar **Nasdara** (`Nasdara.c:67-73`): DAWN 2, MORNING 6, NOON 8, AFTERNOON 4, EVENING 2, DUSK 0, NIGHT 0. ChernarusPlus `Init` no escribe el mapa (`ChernarusPlus.c:31-80`).
 
-`HeadGearProtectionAgainstSun` (`Environment.c:2037-2065`): if `HEADGEAR` present, isolation * `HC_EXPOSED_HEAD_TO_SUN` + 0.4; if first clothing attachment is not headgear, return exposed. [DESIGN] loop exits on first clothing that is not HEADGEAR.
+`SunProtectionCoef` (`Environment.c:2044-2060`; on 1.30.164289 `HeadGearProtectionAgainstSun`): sums the heat isolation of the clothing in the slots of `m_SunProtectionSlots` (vanilla: `HEADGEAR` only, `:256-259`); if that is above 0, isolation * `HC_EXPOSED_HEAD_TO_SUN` + 0.4, otherwise exposed. On 1.30.164289 the loop returned exposed at the first clothing attachment that was not headgear (1.30.164289 `Environment.c:2037-2065`), so headgear counted only when no other clothing was worn; 1.30.164423 reads the listed slots only.
 
 ## Motorbike and boat (wind)
 

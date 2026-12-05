@@ -353,8 +353,8 @@ All start from spawn. `world_spawn(type=<classname>, pos=[x,y,z])` → PASS if `
   Visual LOD and the normals, supports the cause without deciding it.
 - **Picking an item up proves nothing about its collision** (added 2026-10-03; vanilla 1.29 and
   bridge source read, the pickup seen in the same run) [EXACT][CLAIM-MCPV-PICKUP-NO-RAY]. Vanilla
-  targeting casts `RaycastRVProxy` from the camera, 5 m, with the default `ObjIntersectView`
-  (`4_world/classes/useractionscomponent/actiontargets.c:241-255`, `3_game/global/dayzphysics.c:88`),
+  targeting casts `RaycastRVProxy` along the camera direction to 5 m past the camera (since 1.30.164423 the ray starts as far from that end as the player's head is, which vanilla's comment says is to stop a third-person camera from detecting objects behind the player, `actiontargets.c:248-249`), with the default `ObjIntersectView`
+  (`4_world/classes/useractionscomponent/actiontargets.c:241-257`, `3_game/global/dayzphysics.c:88`),
   and at a camera pitch of −45° or lower it also takes the objects of a 30°, 3 m cone and scores them
   by their distance to that ray, with no hit on them needed (`actiontargets.c:326-327`, `:533-534`,
   `:845-850`). The take action's target condition then checks only the distance to the object's

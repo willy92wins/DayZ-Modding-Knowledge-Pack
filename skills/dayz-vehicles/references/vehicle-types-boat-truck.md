@@ -160,7 +160,7 @@ anywhere in a boat's `SimulationModule`.
   the water — `GetWaterDepth(pos) < -0.2 → EngineStop()` in `EOnSimulate` —
   `boatscript.c:381-395`. Also stops on no-fuel — `:350-360`.
 - **Decay while unoccupied:** server-side `Timer DecayHealthTick` every 10s, ×4
-  if flipped — `boatscript.c:44-47,110-111,534-548`.
+  if flipped — 1.30.164289 `boatscript.c:44-47,110-111,534-548`. Since 1.30.164423 the timer and `DecayHealthTick` are in `Transport` (`transport.c:99-104`, `:134-138`, `:640-654`) for every vehicle whose `GetDecayMultiplier()` is above 0: boats `boatDecayMultiplier` (`boatscript.c:508-511`), motorbikes `motorbikeDecayMultiplier`, default 1, ×4 when fallen (`motorbikescript.c:1010-1018`), and cars `carDecayMultiplier`, default 0 (`carscript.c:297-300`; defaults at `CfgGameplayDataJson.c:414-416`).
 - **4 water particle effects** attached to memory points `ptcFxFront/Back/Side1/
   Side2` — `boatscript.c:118-133`. Effect classes `EffectBoatWaterFront/Back/Side`
   in `scripts\4_world\entities\effects\boatwatereffects.c:10,116,199` (speed-gated

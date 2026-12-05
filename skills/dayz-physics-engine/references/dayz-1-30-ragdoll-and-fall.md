@@ -258,6 +258,6 @@ Truth #2 is still true. Line drift only:
 - `SurfaceInfo.GetSoundHitType` / `SoundHitType` — listed in the official changelog
   (`work/changelog-1.30-exp-modding.md:9`) but **not present** in extracted `exp/scripts/scripts/3_Game/surfaceinfo.c`. [CHANGELOG]
   [UNVERIFIED] in this extract.
-- Motorbike branch inside `RegisterTransportHit` (`exp/scripts/scripts/3_Game/Entities/EntityAI.c:4166-4183`) — see
+- Motorbike branch inside `RegisterTransportHit` (`exp/scripts/scripts/3_Game/Entities/EntityAI.c:4166-4190`) — see
   `dano-transporthit.md`. Vehicle authoring is `dayz-vehicles` / `dayz-motorbikes`.
 - `DayZPlayer.IsFirstRenderFrame` (`exp/scripts/scripts/3_Game/dayzplayer.c:1186-1189`) — catchup skip, not rigid-body API.

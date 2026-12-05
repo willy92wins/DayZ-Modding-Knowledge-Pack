@@ -4,7 +4,7 @@ Authored 2026-09-16 (P08) from `exp\scripts\scripts\` (build 1.30.164014). Since
 
 ## 1. Type hierarchy
 
-`ConstructionBasic` in `3_Game` is a **stub** (`Construction_Basic.c:2-43`) — it does **not** contain `GetParent()` / `IsPartConstructed()` / `HasBase()`. Those live on `ConstructionBase` in `4_World`.
+`ConstructionBasic` in `3_Game` is a **stub** (`Construction_Basic.c:2-48`) — it does **not** contain `GetParent()` / `IsPartConstructed()` / `HasBase()`. Those live on `ConstructionBase` in `4_World`.
 
 ```c
 // [EXACT] exp/scripts/scripts/4_World/Classes/ConstructionBase.c:30
@@ -29,7 +29,7 @@ class Rebuilding : ConstructionBase
 ```
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Entities/ItemBase/BaseBuildingBase.c:871-885
+// [EXACT] exp/scripts/scripts/4_World/Entities/ItemBase/BaseBuildingBase.c:875-889
 	override protected ConstructionBasic CreateConstructionComponent()
 	{
 		m_Construction = new Construction(this);
@@ -65,7 +65,7 @@ class Rebuilding : ConstructionBase
 `ConstructionDataTypeHolderBasic` in `3_Game` is also a stub (`ConstructionTypeData_Basic.c:2-5`). The real holder is `ConstructionDataTypeHolder` (`ConstructionPartTypedHolder.c:2`).
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Classes/BaseBuilding/ConstructionPart.c:2-16
+// [EXACT] exp/scripts/scripts/4_World/Classes/BaseBuilding/ConstructionPart.c:2-17
 //! Instanced construction part data classes for dynamic data, statics now stored on EntityType level in ConstructionPartTypeData
 class ConstructionPart
 {
@@ -76,7 +76,8 @@ class ConstructionPart
 	protected ConstructionPartTypeData m_PartTypeData; //! Entity-type object storing non-instanced data
 	protected int 	m_LocalSyncBitMask = 0;
 	bool 	m_IsBuilt;			//defines part build state
-	protected ref TConstructionPartInsiderBoxData m_InsiderBoxData; //Grouped modelspace positions of min/max insidebox points
+	protected ref array<ref ConstructionPartInsiderBoxData> m_InsiderBoxDataArray; //Grouped modelspace positions of min/max insidebox points
+	protected ref array<ref ConstructionPartExcluderBoxData> m_ExcluderBoxDataArray; //Grouped modelspace positions of min/max/yaw angle excludebox data
 	
 	void ConstructionPart( string name, string part_name, string main_part_name, int id, bool is_built, bool is_base, bool is_gate, array<string> required_parts )
 	{
@@ -96,7 +97,7 @@ Digest J claimed a new ctor `ConstructionPart(notnull ConstructionPartTypeData)`
 	}
 ```
 
-`UpdateConstructionParts` (`ConstructionBase.c:575-606`) reads `entityType.GetConstructionDataHolderBasic()`, spawns the part, then `part.SetPartTypeData(typeData)`. Config field readers (`name`, `id`, `is_base`, `is_gate`, `required_parts`, `build_action_type`, …) now live on `ConstructionPartTypeData.InitPartTypeData` (`ConstructionPartTyped.c:45-70,75-107`).
+`UpdateConstructionParts` (`ConstructionBase.c:584-616`) reads `entityType.GetConstructionDataHolderBasic()`, spawns the part, then `part.SetPartTypeData(typeData)`. Config field readers (`name`, `id`, `is_base`, `is_gate`, `required_parts`, `build_action_type`, …) now live on `ConstructionPartTypeData.InitPartTypeData` (`ConstructionPartTyped.c:47-73,109-141`).
 
 `SetRequestBuiltState` is `[Obsolete("1.30: Use 'SetBuiltState' directly")]` (`ConstructionPart.c:614-622`). The 1.29 SKILL triage row about SP skipping the local set still describes the obsolete body.
 
@@ -455,7 +456,7 @@ Any `CfgVehicles` class with a `Construction` subclass gets its component when t
 
 ### 9.5 Object Spawner flag
 
-- **The flag.** `ECE_OBJECT_SPAWNER = 256` (`3_Game/CE/CentralEconomy.c:15`) is now set by the Object Spawner (`3_Game/ObjectSpawner.c:44,48`).
+- **The flag.** `ECE_OBJECT_SPAWNER = 256` (`3_Game/CE/CentralEconomy.c:15`) is now set by the Object Spawner (`3_Game/ObjectSpawner.c:44,48`; since 1.30.164423 the static-object call at `:44` passes `createLocal = false, objSpawner = true` to `CreateStaticObjectUsingP3D` (`3_Game/global/game.c:680`), where 1.30.164289 passed `createLocal = true`).
 - **New parameter.** `CreateObject` and `CreateStaticObjectUsingP3D` gained `bool objSpawner = false` (`3_Game/Global/Game.c:680,691`).
 - **Unknowns.** Script does not say what the engine does with the flag. Whether a rebuildable building placed by the Object Spawner keeps its parts across a restart is unmeasured.
 
