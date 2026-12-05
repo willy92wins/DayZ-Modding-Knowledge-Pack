@@ -200,8 +200,8 @@ def use_sibling_index(built_from_tree):
     except OSError:
         return None
     for path in siblings:
-        if path.name == INDEX_FILENAME + ".":
-            # Nothing after the dot is no name; only POSIX keeps that file.
+        if not path.name[len(INDEX_FILENAME) + 1:]:
+            # Nothing after the dot, in whatever capitals, is no name.
             continue
         data = _read_index(path)
         if data is None:

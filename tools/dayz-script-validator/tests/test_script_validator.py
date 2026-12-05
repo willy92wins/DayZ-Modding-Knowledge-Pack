@@ -7147,20 +7147,22 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
     def test_a_file_beside_with_an_empty_name_is_not_read(self):
         # Review of PR #212: POSIX keeps a file named "vanilla_index.json.",
         # with nothing after the dot, and in name order it came before a
-        # whole index of the tree. Windows drops the final dot of a name, so
-        # the listing and the reads are faked here, with both files whole
-        # indexes of the tree.
+        # whole index of the tree. Windows drops the final dot of a name
+        # unless the path starts with \\?\, and its glob ignores capitals
+        # (review of PR #248), so the listing and the reads are faked here,
+        # with both files whole indexes of the tree.
         document = build_vanilla_index.build_index_document(self.experimental)
-        empty = self.default.with_name(self.default.name + ".")
         exact = self._beside("exact")
-        with mock.patch.object(
-            pathlib.Path, "glob", return_value=iter([exact, empty])
-        ), mock.patch.object(
-            vanilla_reference, "_read_index", return_value=document
-        ):
-            chosen = vanilla_reference.use_sibling_index(lambda tree: True)
+        for name in ("vanilla_index.json.", "VANILLA_INDEX.JSON."):
+            empty = self.default.with_name(name)
+            with self.subTest(name=name), mock.patch.object(
+                pathlib.Path, "glob", return_value=iter([exact, empty])
+            ), mock.patch.object(
+                vanilla_reference, "_read_index", return_value=document
+            ):
+                chosen = vanilla_reference.use_sibling_index(lambda tree: True)
 
-        self.assertEqual(exact, chosen)
+                self.assertEqual(exact, chosen)
 
     def test_the_default_index_comes_first_then_the_names_in_order(self):
         self._index(self.experimental)

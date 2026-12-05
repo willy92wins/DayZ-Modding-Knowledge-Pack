@@ -3759,10 +3759,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, review round 1: the Unreleased Fixed entry says a file named vanilla_index.json. is passed over in any capitals, and no longer that only POSIX keeps it. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "56f94c922106b8be9129ca5b7b33954a9b591515df15d0f6784457a1b1e1d585",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "94d0963eeab7119ec9c7ba66dd2fbf58661dd5345ff8c4c72079126723ae513e",
+      "output_hash": "56f94c922106b8be9129ca5b7b33954a9b591515df15d0f6784457a1b1e1d585",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -28235,10 +28245,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, review round 1: the test of CLAIM-DSV-VANILLA-INDEX-COMPARED at test_script_validator.py:5956-5981 reads a pinned index (set_index_path_for_tests), so its label says so; CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT cites the test lines as they are now, 7147-7165 and 7167-7194. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0bc3384db8614fb3eabfce0059e427c1e08f907b1c727a1899224f6ed8bd3078",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bf01c3d76a1f8cfdb113672060ff2f0f0b64fc223f1dee1a3b6a15aeaf21e53c",
+      "output_hash": "0bc3384db8614fb3eabfce0059e427c1e08f907b1c727a1899224f6ed8bd3078",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -31850,10 +31870,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, review round 1, same line count: the PBO comparison's limit says a PBO entry of a .C file the POSIX walk misses counts as lacking or is compared with a .c file whose path casefolds alike (vanilla_build.py keys both sides by casefold); the Cherokee example is an older index of the one file U+13A0.c read for a copy U+AB70.c, but not U+13A0 U+00DF .c for U+AB70 U+00DF .c, as U+00DF folds to ss (both run with tree_digests and _whole_index_of_tree); a damaged table can also give a false finding (base_member_set takes a list inside base_members). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d5c1c94ff2ea186a195c982a2eadd38d9440fd76b9258b6d7d8d802ba516734e",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1e3298948e1daf7ecf19abe634e74b792b81447c80030f9c9f262853b537b804",
+      "output_hash": "d5c1c94ff2ea186a195c982a2eadd38d9440fd76b9258b6d7d8d802ba516734e",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -33100,10 +33130,20 @@
           "source_path": "tools/dayz-script-validator/scripts/shared/vanilla_reference.py",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, review round 1: use_sibling_index passes over a file beside the default index with nothing after the dot in whatever capitals (the part after vanilla_index.json. is empty), not only the literal vanilla_index.json.: Windows' glob ignores capitals and, through a \\\\?\\ path, lists and reads a name with its final dot (checked on Python 3.14.3). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4029e6019b4773ca6452cdcae2a6944c2c19180cdff94daf55fdded1df7f8e45",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/shared/vanilla_reference.py",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d7b4713ce52cacce7fe15b4b932043c61e521e251ae374e76f2286f2b81ec9e7",
+      "output_hash": "4029e6019b4773ca6452cdcae2a6944c2c19180cdff94daf55fdded1df7f8e45",
       "output_path": "tools/dayz-script-validator/scripts/shared/vanilla_reference.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37120,10 +37160,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, review round 1: test_a_file_beside_with_an_empty_name_is_not_read runs on vanilla_index.json. and VANILLA_INDEX.JSON., one subtest each; with the literal filter back the second fails (it chose VANILLA_INDEX.JSON.). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ce2427dbc6109557c293e9a35d5fd5b3e7b3157b9e26a08905574d16d202d684",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9288b40a297477ef9b942237477877b60ef0084108b5e10218e28b0251f9d5f2",
+      "output_hash": "ce2427dbc6109557c293e9a35d5fd5b3e7b3157b9e26a08905574d16d202d684",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

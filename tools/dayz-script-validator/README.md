@@ -341,10 +341,10 @@ tree gives a SKIP line, never a match. Without `--game-root` or
 `DAYZ_GAME_ROOT` nothing is compared. With `--game-root` on the command line,
 a mismatch is FAIL (in `errors`, exit 1) so a gate fails on a stale tree;
 with `DAYZ_GAME_ROOT`, it is WARN (in `warnings`, exit 2), which a gate that
-accepts WARN lets through. A limit left as it is: the tree's files are found
-with `rglob("*.c")`, which on POSIX tells capitals apart, so there a `.C`
-file of the tree is not seen and its PBO entry counts among the files the
-tree lacks; on Windows it is found.
+accepts WARN lets through. A limit left as it is: `rglob("*.c")` finds the
+tree's files and on POSIX tells capitals apart, so there a `.C` file is not
+seen; its PBO entry counts among the files the tree lacks, or is compared
+with a `.c` file whose path casefolds alike. On Windows a `.C` file is found.
 
 Measured on 2026-11-03: the 1.30.164014 Exp extract against a 1.30.164200
 game gives 111 `.c` files that differ and 14 that the tree lacks
@@ -481,16 +481,16 @@ tree without catching `OSError`, so an unreadable file can abort the run
 before any warning, SKIP line or result is produced). `casefold` also folds
 a few letters that are not ASCII (`ß` and `ss`, say), some of them to a
 capital: a small Cherokee letter folds to its capital (`ꭰ`, U+AB70, to `Ꭰ`,
-U+13A0), so an older index of a tree spelt with the capital is read for a
-copy spelt with the small letter. DayZ's script paths are ASCII.
+U+13A0), so an older index of `Ꭰ.c` is read for a copy `ꭰ.c`, though not
+one of `Ꭰß.c` for `ꭰß.c`, as `ß` folds too. DayZ's script paths are ASCII.
 
 Two limits remain:
 
 - Only the outer form of the four tables is checked: an index whose tables
   are objects, with one of them emptied or a value of another type inside
   one, is read (the default one on its two numbers, a file beside it on its
-  digest too), and gives a false PASS or an exception. Rebuild an index
-  that was damaged.
+  digest too), and gives a false PASS, a false finding or an exception.
+  Rebuild an index that was damaged.
 - The tree is walked once (`collect_c_files`) before it is counted and
   hashed, and the generator parses each file before it hashes that list: a
   file added after the walk is not in the list (so an index of the prior

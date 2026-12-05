@@ -5113,7 +5113,7 @@
     {
       "artifact_id": "file/tools/dayz-script-validator/README.md",
       "claim_id": "CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT",
-      "evidence_locator": "tools/dayz-script-validator/scripts/build_vanilla_index.py:619-624,672-677,684 (--out names the file write_index writes); tools/dayz-script-validator/scripts/shared/vanilla_reference.py:36,182-214 (the files beside the default index, vanilla_index.json.<name> with a name that is not empty, in name order; the first whole index of the tree is read); tools/dayz-script-validator/scripts/shared/vanilla_index_tree.py:86-91,323-331 (the warning offers --out; the choice is made when the default index is not known to be of the tree); tools/dayz-script-validator/tests/test_vanilla_index.py:32-45; tools/dayz-script-validator/tests/test_script_validator.py:6397-6421,7147-7163,7165-7192",
+      "evidence_locator": "tools/dayz-script-validator/scripts/build_vanilla_index.py:619-624,672-677,684 (--out names the file write_index writes); tools/dayz-script-validator/scripts/shared/vanilla_reference.py:36,182-214 (the files beside the default index, vanilla_index.json.<name> with a name that is not empty, in name order; the first whole index of the tree is read); tools/dayz-script-validator/scripts/shared/vanilla_index_tree.py:86-91,323-331 (the warning offers --out; the choice is made when the default index is not known to be of the tree); tools/dayz-script-validator/tests/test_vanilla_index.py:32-45; tools/dayz-script-validator/tests/test_script_validator.py:6397-6421,7147-7165,7167-7194",
       "license": "MIT",
       "line_end": 407,
       "line_start": 398,
@@ -5126,7 +5126,7 @@
     {
       "artifact_id": "file/tools/dayz-script-validator/README.md",
       "claim_id": "CLAIM-DSV-VANILLA-INDEX-COMPARED",
-      "evidence_locator": "tools/dayz-script-validator/scripts/shared/vanilla_index_tree.py:362-374 (compared is file_count and total_bytes, and tree_digest too when a file beside the default index is read); tools/dayz-script-validator/tests/test_script_validator.py:5956-5981 (the default index: file_count and total_bytes, at :5975),6397-6421 (a file beside it: tree_digest too, at :6417)",
+      "evidence_locator": "tools/dayz-script-validator/scripts/shared/vanilla_index_tree.py:362-374 (compared is file_count and total_bytes, and tree_digest too when a file beside the default index is read); tools/dayz-script-validator/tests/test_script_validator.py:5956-5981 (a pinned index, set_index_path_for_tests: file_count and total_bytes, at :5975),6397-6421 (a file beside it: tree_digest too, at :6417)",
       "license": "MIT",
       "line_end": 384,
       "line_start": 381,

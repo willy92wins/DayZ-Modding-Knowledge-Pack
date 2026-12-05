@@ -314,7 +314,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   is no index, as one that is not JSON: the run uses the curated tables and compares nothing. Only a file beside it
   was checked so, and with `"base_members": null` (or a list) `base_member_set` raised `AttributeError` and stopped
   the run; a pinned index (`set_index_path_for_tests`) is read through the same check. A file named
-  `vanilla_index.json.`, with nothing after the dot, which only POSIX keeps, is not read beside the default index: it
+  `vanilla_index.json.`, with nothing after the dot (in any capitals), is not read beside the default index: it
   came first in name order. The rest is what PR #212 left open from its reviews, in text, provenance and tests: the
   README says what `info.vanilla_index.compared` holds; that a default index taken on its two numbers keeps every
   file beside it from being tried; that an older index of a tree in capitals is read for that spelling only when the
