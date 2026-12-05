@@ -324,10 +324,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT` the file name, the command and today's evidence lines. The test of the name
   order lists the folder backwards, so it fails without `sorted`, and the control's test fails when the control
   opens an index that appears after its check; both passed with those mutations before. `sources/source-map.json`
-  says two limits where the README and this file list two, no longer names a private folder of the owner's, and
-  records the ten rounds and the paired runs of 2026-11-19 behind the README's timings and this file's "1.1 to 3.0 s
-  more". Left as limits, as the README says: a default index of another tree with the tree's count and bytes is read
-  even when a file beside it is of the tree, and only the outer form of the tables is checked.
+  says two limits where the README and this file list two, no longer names the folder of the owner's copy of the
+  1.30.164393 tree, which the README does not name, and records the ten rounds and the paired runs of 2026-11-19
+  behind the README's timings and this file's "1.1 to 3.0 s more". Left as limits, as the README says: a default
+  index of another tree with the tree's count and bytes is read even when a file beside it is of the tree, and only
+  the outer form of the tables is checked.
 - `dayz-script-validator`: `build_vanilla_index.py` takes `tree_digest` and `tree_digest_casefold_v1` from one read of
   each file, with one call of `shared/vanilla_index_tree.tree_digests`, as the choice of the index does. It read each
   file twice, once for each digest, so a file that changed between the two reads gave an index whose casefolded digest

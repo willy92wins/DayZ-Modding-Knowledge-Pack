@@ -3729,10 +3729,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05: the Fixed entry of this revision said that sources/source-map.json no longer names a private folder of the owner's. It still names the two folders of the 1.30.164289 tree that tools/dayz-script-validator/README.md names too (where that tree was kept on 2026-11-18 and where it is kept now, with the command that runs the vanilla control on it). The entry now says which folder it no longer names: that of the owner's copy of the 1.30.164393 tree, which the README does not name (0 occurrences in the README, 0 left in the source map). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "286b3fdab9667cfbae5d02b65a4eb62126bcab73d362dceaa24fde72fb8992a6",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e6542b14daf77312e406cfcb0a68ec312e231160e54553c1e244ac0c7469de8c",
+      "output_hash": "286b3fdab9667cfbae5d02b65a4eb62126bcab73d362dceaa24fde72fb8992a6",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
