@@ -3689,10 +3689,30 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05: an Unreleased Fixed entry for the generator taking both tree digests from one read of each file and for the new test that a casefold() -> lower() change fails, two findings of the third review of PR #204 that PR #212 left open. See the inputs of tools/dayz-script-validator/scripts/build_vanilla_index.py and tools/dayz-script-validator/tests/test_script_validator.py of the same revision. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "aeb01e44178a48c8b938f9ff30e63fa6d13c67dd3f2876ed108d7ecc68976d4b",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-fix-vanilla-index-one-read@2026-12-05",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05, merged with main after #247: the Unreleased Changed entry for moving the vanilla line numbers to stable DayZ 1.30.164423 and the Unreleased Fixed entry #247 added for the vanilla index generator are both kept as merged. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "699f90f1ffe622f561b753b35a519b2af6d9b8536dc14bd0b8230bf2de173e8d",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a5b218b359c012753089b5fa5d082c30d4f222f6e28f3e53888d45a137e2d4c9",
+      "output_hash": "699f90f1ffe622f561b753b35a519b2af6d9b8536dc14bd0b8230bf2de173e8d",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -31608,10 +31628,20 @@
           "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
           "source_revision": "kp-fix-pack-204-sol@2026-11-19",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, a finding of the third independent review of PR #204 (another model family, on 373c5d5) that PR #212 left open (its description lists it as P3, at build_vanilla_index.py:576): build_index_document read each file twice as bytes, once for tree_digest (tree_digest()) and again for tree_digest_casefold_v1 (shared/vanilla_index_tree.tree_digests), so a file changed between the two reads gave an index whose casefolded digest was of the changed tree and whose tables and tree_digest were of the tree it had parsed, and that index was read for the changed tree. Both digests now come from one call of tree_digests, one read of each file, as in the choice of the index. tree_digest(), which vanilla_control.py also uses for its baseline, does not change. Measured on the owner's PC on 2026-12-05 (Python 3.14.3), against main 4708142: the generator of main and this one write the same document, byte for byte, for P:\\scripts (DayZ 1.30.164423, 3059 files, tree_digest 756513dd67c5d613), for a copy of the 1.30.164393 tree (the same files) and for the 1.30.164289 tree (3056 files, 1885d025b6f465b5), the tree_digest of the owner's indexes of those builds, and for three synthetic trees (a folder named as a file, paths with capitals, two paths that only casefold alike); on a synthetic tree with a path UTF-8 cannot write, both stop with the same UnicodeEncodeError, raised in tree_digests. The vanilla control's digest of P:\\scripts is e99f99a9c431fb8a with both, that of tests/baselines/vanilla_control_baseline.json. A file changed, to the same size, right after its first read as bytes: on main each file was opened twice in binary, the document differed from the tree's only in tree_digest_casefold_v1 and was read for the changed tree (PASS, where an index of the changed tree gives ES-MEMBER-REDECLARE-BASE); now each file is opened once in binary, the document is that of the tree before the change, and the changed tree warns with the default index. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ac202745aef74e91b25402bbb18aab4ed94ee0f2d044ccea1c1675d3fa31c009",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
+          "source_revision": "kp-fix-vanilla-index-one-read@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "71118d109e64d4ace02bf811569d07c3ce94ea26fd46c2c4d1fa6ef7967c7070",
+      "output_hash": "ac202745aef74e91b25402bbb18aab4ed94ee0f2d044ccea1c1675d3fa31c009",
       "output_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36710,10 +36740,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, two findings of the third review of PR #204 (on 373c5d5) that PR #212 left open: two tests in TestVanillaIndexBesideTheDefault. test_the_generator_takes_both_digests_from_one_read_of_each_file (M1): a file of the tree changes, to the same size, right after its first read as bytes while the generator runs; the two digests of the document must be those of the tree before the change, the changed tree must warn with the default index, and each file must be read as bytes once. It fails on main 4708142 (the casefolded digest is that of the changed tree) and passes with the fix. test_files_that_only_casefold_alike_give_no_casefolded_digest (M2): strasse.c and its spelling with U+00DF are two files and casefold alike, so their tree has no casefolded digest, and its index is read for it but not for a copy named STRASSE.c and Stra(U+00DF)e.c with the same bytes. With relative.casefold() changed to relative.lower() in shared/vanilla_index_tree.py, a copy of main 4708142 passes every test (420 passed, 68 subtests) and a copy of this revision fails this one alone (1 failed, 421 passed); the copy without that change passes. python -m pytest tests: 422 passed and 68 subtests, without indexes and with copies of the owner's four beside the default one; Python 3.10, unittest: 422 tests, OK. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f220b0698cd1600fe0c904a7d168a7a3d1792495b3d4d33541cca6660a896f58",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "kp-fix-vanilla-index-one-read@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "671891769821ad0cbf41663e56ea36b9084bba5cdbb22e52f0b3b5204cd934f9",
+      "output_hash": "f220b0698cd1600fe0c904a7d168a7a3d1792495b3d4d33541cca6660a896f58",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

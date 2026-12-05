@@ -310,6 +310,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `dayz-script-validator`: `build_vanilla_index.py` takes `tree_digest` and `tree_digest_casefold_v1` from one read of
+  each file, with one call of `shared/vanilla_index_tree.tree_digests`, as the choice of the index does. It read each
+  file twice, once for each digest, so a file that changed between the two reads gave an index whose casefolded digest
+  was of the changed tree and whose tables and `tree_digest` were of the tree it had parsed, and that index was read for
+  the changed tree. `tree_digest()`, which the vanilla control also uses, does not change: on a tree that does not
+  change while it runs, the generator writes the same document as before, byte for byte (the 1.30.164423 and
+  1.30.164289 trees and three synthetic ones), and a path that UTF-8 cannot write stops it with the same
+  `UnicodeEncodeError`. A new test, with `strasse.c` and `straße.c`, two files whose paths only casefold alike, fails
+  when `casefold()` becomes `lower()` in `tree_digests`; every test passed with that change before. Both are findings
+  of the third review of PR #204 that PR #212 left open.
 - `skills/dayz-test-ingame/SKILL.md`: a Windows dedicated server opens its UDP port before its scripts finish loading, so
   "ready" is the `Module: Mission; loaded` line of that start's script log, with no `[Server] :: termination in:` in its RPT
   and the process alive later, and a client waits for `Player connect enabled`. The skill no longer says that the retail server
