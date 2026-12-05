@@ -152,14 +152,14 @@ proto native void Fill(MotorbikeFluid fluid, float amount);
 
 ## 3. Lifecycle and Synchronization in MotorbikeScript.c
 
-### Constructor (`MotorbikeScript.c:105-148`)
-1. Activates event mask: `SetEventMask(EntityEvent.POSTSIMULATE | EntityEvent.POSTFRAME);` (`line 111`).
+### Constructor (`MotorbikeScript.c:104-151`)
+1. Activates event mask: `SetEventMask(EntityEvent.POSTSIMULATE | EntityEvent.POSTFRAME);` (`line 110`).
 2. Instantiates `m_LightsComponent = VehicleLightsComponent(this);` and registers selections:
    - `"FrontOn"`, `"FrontOff"`, `"BrakeOn"`, `"BrakeOff"`, `"TailOn"`, `"TailOff"`, `"DashboardOn"`, `"DashboardOff"`.
    - Registers base profiles: `VehicleLightProfileFront` and `VehicleLightProfileRear`.
 3. Instantiates `m_HornComponent = VehicleHornComponent(this);` in `OFF` mode.
-4. Initializes particles via `InitializeParticles()` (`lines 174-205`).
-5. Deploys kickstand: `SetKickstand(1);` (`line 141`).
+4. Initializes particles via `InitializeParticles()` (`lines 177-206`); since 1.30.164423 the constructor sets `m_DrownEnginePos` from the `engine` memory point before that (`lines 138-140`), where 1.30.164289 set it inside `InitializeParticles`, which returns early on a dedicated server.
+5. Deploys kickstand: `SetKickstand(1);` (`line 144`).
 6. Registers network synchronization:
    ```c
    RegisterNetSyncVariableBool("m_BrakesArePressed");

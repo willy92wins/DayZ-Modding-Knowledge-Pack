@@ -637,7 +637,9 @@ Read a citation by what is next to it:
   2026-12-05 the citations of the 96 files were moved to their 1.30.164423 lines where
   1.30.164423 keeps the text they cite (a line counts as kept only when two independent diffs
   pair it with the same new line, and each moved line was read in the new tree); a citation
-  labelled with a build, 1.30.164289 included, keeps that build's lines.
+  labelled with a build, 1.30.164289 included, keeps that build's lines. Where 1.30.164423
+  changed the code they cite, the text says what changed, and a line it gives for 1.30.164289
+  names that build (`1.30.164289 MotorbikeScript.c:1278`).
 - **Measurements keep their build.** "Measured in game, DayZ 1.30.164014 Exp" says where and
   when something was observed. The re-checks of 2026-10-28, 2026-11-09 and 2026-12-05 moved citations; they
   did not repeat measurements, so unless the text says otherwise a measurement labelled with an

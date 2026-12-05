@@ -91,8 +91,8 @@ This document details all user actions specific to motorbikes in DayZ 1.30, the 
 - Synchronizes integer variable `m_HornComponent.m_Mode` over the network.
 
 ### `VehicleVFXComponent` (`VehicleVFXComponent.c:1-588`)
-- Registers particles in `MotorbikeScript.c:174-205`:
-  - `DUST_BEHIND` (`EffVehicleDust`) at `ConvertMemPointToPosition("engine")`.
+- Registers particles in `MotorbikeScript.c:177-206`:
+  - `DUST_BEHIND` (`EffVehicleDust`) at `ConvertMemPointToPosition("ptcDustPos")`.
   - `ENGINE_SMOKE` (`EffEngineSmoke`) at engine position.
   - `EXHAUST_SMOKE` (`EffExhaustSmoke`) oriented between `ptcExhaust_start` and `ptcExhaust_end`.
   - Wheel groups: `WHEEL_SMOKE` (`EffWheelSmoke`) and `WHEEL_CONTACT` (`EffWheelContact`), with a 2.0 s cooldown (third `VehicleVFXDataParams` argument, `VehicleVFXComponent.c:82-94`; 5.0 s until 1.30.164078) (`MotorbikeScript.c:204-205`).

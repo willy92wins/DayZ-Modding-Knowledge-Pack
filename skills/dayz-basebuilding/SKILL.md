@@ -56,9 +56,9 @@ restored from the sync bitmask (see PERSISTENCE). End-to-end flow:
 (until 1.29: `BaseBuildingBase` owned `ref Construction m_Construction` and `ConstructionPart` stored config
 fields per instance). (since 1.30: the field is `protected ref ConstructionBasic m_Construction`
 (`basebuildingbase.c:15`); `CreateConstructionComponent()` does `new Construction(this)` (`:874-878`);
-`GetConstruction()` is `Construction.Cast(m_Construction)` (`:882-885`). Config is cached once per
+`GetConstruction()` is `Construction.Cast(m_Construction)` (`:886-889`). Config is cached once per
 `EntityType` in `ConstructionPartTypeData` and attached via `SetPartTypeData` (`ConstructionPart.c:450-456`;
-`ConstructionBase.UpdateConstructionParts` `ConstructionBase.c:575-606`).)
+`ConstructionBase.UpdateConstructionParts` `ConstructionBase.c:584-616`).)
 
 1. **Craft the kit.** A `RecipeBase` (`craftfencekit.c:1`) consumes materials → a `KitBase: ItemBase`
    (`kitbase.c:1`, `IsBasebuildingKit()→true` `:5`).
@@ -239,14 +239,14 @@ map buildings — see `references/persistence-audit.md` §8 and `references/dayz
 | **A built part has no collision** | missing per-part proxy memory/selection, or (base) missing `"Deployed"` proxy | `dayz-model-pipeline` (+ `dayz-p3d-audit`) |
 | **Part state corrupts / two parts toggle together** | duplicate or out-of-range `id` in `Construction{}` (bitmask collision) | PREFLIGHT id≤93; `RegisterPartForSync` `basebuildingbase.c:136-163` |
 | **Damage never destroys a part** | damage-zone name ≠ part name lowercased | PREFLIGHT zone==part; `ConstructionBase.c:419-435` |
-| **The build action never appears** | tool's `build_action_type` doesn't AND-match the part's, or `CanBuildPart` fails (missing/ruined material, required part, conflict) | `ConstructionBase.c:641-668, 1506-1543` |
+| **The build action never appears** | tool's `build_action_type` doesn't AND-match the part's, or `CanBuildPart` fails (missing/ruined material, required part, conflict; since 1.30.164423 also a ruined tool) | `ConstructionBase.c:651-681, 1572-1609` |
 | **Dismantle is blocked** | the part `HasDependentPart` (something built depends on it) | `ConstructionBase.c:895-906` |
 | **"built but not shown until sync" in single-player** | `ConstructionPart.SetRequestBuiltState` skips the local set in SP and waits for sync | `constructionpart.c:615-622` |
 | **Placement / hologram won't confirm** | height check or collision fails on the hologram | `actiondeployobject.c:42-75`; `references/entity-lifecycle.md` |
 | **Perf hitch when building** | `UpdatePhysics()` is a "massive performance hit" per the code's own warning | `basebuildingbase.c:748` — avoid frequent calls |
 | **Override of `BuildPartServer` never runs (1.30)** | vanilla actions now call `BuildPartServerEx` | `actionbuildpart.c:170`; `ConstructionBase.c:2427-2433` |
 | **Compile error on `CreateCollisionTrigger` (1.30)** | methods still exist but are `[Obsolete("no replacement")]`; collision is `IsCollidingEx(CollisionCheckData)` | `ConstructionBase.c:1657,2481-2526` |
-| **Rebuilt house / well part resets** | mixed up `BaseBuildingBase` 3-int save with `Rebuilding` 10-int `HandleStoreSave` | `Rebuilding.c:473-514`; `Building.c:47-69` |
+| **Rebuilt house / well part resets** | mixed up `BaseBuildingBase` 3-int save with `Rebuilding` 10-int `HandleStoreSave` | `Rebuilding.c:473-514`; `Building.c:47-82` |
 | **Fence code lock ignored** | slot is `Att_CodeLock`; getter is `Fence.GetCodeLock()` | `fence.c:20,26,161-165` |
 | **Powered opener opens a locked fence** | caller used `OpenFence()` and skipped `CanOpenFence()` / `IsLocked()` | `fence.c:127-142,486-542` |
 
@@ -302,7 +302,7 @@ Digest J (`work/out2/digest-J-construction-locks-bunker.md` §§1,3–5). Every 
 ### What changes
 
 - **Hierarchy.** `EntityAI.CreateConstructionComponent()` (`EntityAI.c:3474`) returns null by default. `BaseBuildingBase` overrides it to `new Construction(this)` (`basebuildingbase.c:874-878`). `BuildingBase` overrides it to `new Rebuilding(this)` (`Building.c:47-50`). Field type on both is `protected ref ConstructionBasic m_Construction`.
-- **Static vs instance.** `ConstructionPartTypeData` caches `Construction{}` on `EntityType` (`ConstructionPartTyped.c:2-70`). `ConstructionPart` keeps `m_PartTypeData`, `m_LocalSyncBitMask`, `m_IsBuilt` (`ConstructionPart.c:9-12`). The old multi-arg constructor is empty (`:15-17`); instances are `ToType().Spawn()` then `SetPartTypeData` (`ConstructionBase.c:598-605`).
+- **Static vs instance.** `ConstructionPartTypeData` caches `Construction{}` on `EntityType` (`ConstructionPartTyped.c:2-73`). `ConstructionPart` keeps `m_PartTypeData`, `m_LocalSyncBitMask`, `m_IsBuilt` (`ConstructionPart.c:9-11`). The old multi-arg constructor is empty (`:15-17`); instances are `ToType().Spawn()` then `SetPartTypeData` (`ConstructionBase.c:598-605`).
 - **`*ServerEx`.** `BuildPartServer` / `DismantlePartServer` / `IsColliding` are `[Obsolete]` wrappers on `ConstructionBase` (`ConstructionBase.c:2427-2479`). Live path: `BuildPartServerEx` / `DismantlePartServerEx` / `IsCollidingEx(CollisionCheckData)` (`:223,234,1657`). Digest J's `IsCollidingEx(string, Object, bool, bool)` signature is **not** in the file.
 - **Collision triggers.** `CreateCollisionTrigger` / `DestroyCollisionTrigger` / `IsTriggerColliding` are **not deleted**. They are `[Obsolete("no replacement")]` (`ConstructionBase.c:2481-2526`). Calling them still compiles; do not build new code on them.
 - **`ConstructionActionData.SetSlotId` / `GetSlotId`.** Not deleted. `[Obsolete("1.30: Unsafe, overridden ActionData used in-system instead")]` (`constructionactiondata.c:620-630`).

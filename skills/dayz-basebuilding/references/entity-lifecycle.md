@@ -31,8 +31,8 @@ reads the `Construction{}` config block and populates `map<string, ref Construct
 m_Construction` (`basebuildingbase.c:15`). `ConstructionInit()` is on `EntityAI` (`EntityAI.c:3464-3471`)
 and calls `CreateConstructionComponent()` (`:3474`). `BaseBuildingBase` overrides that to
 `m_Construction = new Construction(this)` (`basebuildingbase.c:874-878`). `UpdateConstructionParts` is on
-`ConstructionBase.c:575-606` and fills parts from `ConstructionDataTypeHolder`, not by walking config on the
-instance. `GetConstruction()` is `Construction.Cast(m_Construction)` (`basebuildingbase.c:882-885`).)
+`ConstructionBase.c:584-616` and fills parts from `ConstructionDataTypeHolder`, not by walking config on the
+instance. `GetConstruction()` is `Construction.Cast(m_Construction)` (`basebuildingbase.c:886-889`).)
 
 ## 3. Base part
 
@@ -64,8 +64,8 @@ builds the `base` part (`is_base=1`). Building the base sets `HasBase()=true`, s
 
 - `CanBuildPart` (1.29 `construction.c:296-304`): `!IsPartConstructed && HasRequiredPart && !HasConflictPart &&
   HasMaterials && (!use_tool || CanUseToolToBuildPart) && !MaterialIsRuined`.
-  (since 1.30: `CanBuildPart` / `CanBuildPartEx` on `ConstructionBase.c:641-658`; failure bits in
-  `EConstructionInfoCategories` (`ConstructionConstants.c:1-11`).)
+  (since 1.30: `CanBuildPart` / `CanBuildPartEx` on `ConstructionBase.c:651-681`; since 1.30.164423 `CanBuildPartEx` takes a `ConstructionPartBuildData` (tool, failure mask, `m_IgnoreMaterialCondition`) instead of `(partName, tool, out failureReasonsMask)` and also fails on a ruined tool; failure bits in
+  `EConstructionInfoCategories` (`ConstructionConstants.c:1-12`; `TOOL_CONDITION = 128` is new in 1.30.164423).)
 - `CanDismantlePart` (1.29 `construction.c:468-476`): `IsPartConstructed && !HasDependentPart && CanUseToolToDismantlePart`;
   since 1.30 it also requires `SupportRemovalCheck` (`ConstructionBase.c:862-892`).
 - `CanDestroyPart` (1.29 `construction.c:566-574`; since 1.30 also `SupportRemovalCheck`,
@@ -130,7 +130,7 @@ shelter-specific config was not fully traced in this pass.
 
 - `CreateConstructionComponent` / `GetConstructionBasic` are the hooks; see
   `references/dayz-1-30-construction-rebuilding.md` §1 for EXACT getters.
-- `BuildingBase` uses the same hooks to install `Rebuilding` (`Building.c:47-74`). That path does **not**
+- `BuildingBase` uses the same hooks to install `Rebuilding` (`Building.c:47-87`). That path does **not**
   go through `FenceKit.OnPlacementComplete`.
 - `SetRequestBuiltState` is obsolete (`ConstructionPart.c:614-622`); use `SetBuiltState`.
 - Fence `OnStoreSave` in 1.30 is `fence.c:255-263` (still `super` then `m_GateState`, `m_IsOpened`).

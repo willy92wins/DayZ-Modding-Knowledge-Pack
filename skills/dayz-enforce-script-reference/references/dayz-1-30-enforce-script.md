@@ -145,7 +145,7 @@ the logger printed no move line):
   which marks it only when the copy lands on the ground, not when the player's cargo takes it
   (`CreateCopyOfItemInInventory`, `:6861`). `Magazine`'s own `SplitItemToInventoryLocation` and
   `SplitItem` (`Magazine.c:231`, `:256`) do not call `SetResultOfSplit`. The server's item-manipulation
-  handler calls them from `PlayerBase` (`PlayerBase.c:6640-6725`).
+  handler calls them from `PlayerBase` (`PlayerBase.c:6645-6730`).
 - Measured with a `modded class ItemBase` that wraps `CombineItems`, a `modded class Ammunition_Base`
   that wraps `CombineItems` (`Magazine` itself cannot be modded) and both reading the receiver's quantity
   before and after super: 10 rounds of `Ammo_762x39` stacked from the hands onto a pile in a crate, and 5
@@ -300,7 +300,7 @@ class ActionFillBottleBase: ActionContinuousBase
 ### 7.5 CCT: `CCTLiquid`, `CCTCursorInherited`, head distance
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\TargetConditionsComponents\CCTLiquid.c:37
+// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\TargetConditionsComponents\CCTLiquid.c:45
 	void CCTLiquid(int allowedLiquidSource, float maximalTargetDistance = UAMaxDistances.DEFAULT, float maxVerticalReach = UAMaxDistances.DEFAULT, SurfaceDetectionType surfaceDetectionType = SurfaceDetectionType.Roadway, bool allowSeaLevelCursorFallback = false)
 ```
 
@@ -311,7 +311,7 @@ class ActionFillBottleBase: ActionContinuousBase
 				bool fromPlayerHead = vector.DistanceSq(cursorHitPos, MiscGameplayFunctions.GetPlayerHeadPosition(player)) <= m_MaximalActionDistanceSq;
 ```
 
-`CCTCursor.c:35-36` also uses `GetPlayerHeadPosition`. Stance height, not Head bone (`MiscGameplayFunctions.c:778-786`).
+`CCTCursor.c:35-36` also uses `GetPlayerHeadPosition`. Stance height, not Head bone (`MiscGameplayFunctions.c:778-786`). Since 1.30.164423 the last `CCTLiquid` parameter, `allowSeaLevelCursorFallback`, is kept for the signature only and has no effect (`CCTLiquid.c:40-44`; it was read at 1.30.164289 `CCTLiquid.c:111`); the camera-based cursor reconstruction is the subclass `CCTLiquidSyntheticCursor` (`cctliquidsyntheticcursor.c:12`).
 
 ### 7.6 New inputs in `exp\bin\bin\constants.xml`
 

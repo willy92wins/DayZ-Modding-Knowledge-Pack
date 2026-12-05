@@ -154,7 +154,7 @@ proto static bool EntityOverlapBullet(...) / EntityOverlapSingleBullet(...) / Sp
 Who uses what (verified):
 | Use | API | Geometry/layers | Citation |
 |---|---|---|---|
-| Action cursor (1st pass) | `RaycastRVProxy` | `ObjIntersectView` (default) + `CollisionFlags.ALLOBJECTS` | `4_world/classes/useractionscomponent/actiontargets.c:245-255` |
+| Action cursor (1st pass) | `RaycastRVProxy` | `ObjIntersectView` (default) + `CollisionFlags.ALLOBJECTS` | `4_world/classes/useractionscomponent/actiontargets.c:248-257` |
 | Action cursor (ground fallback) | `RayCastBullet` | `ROADWAY\|TERRAIN\|WATERLAYER` | `actiontargets.c:385-386` |
 | Melee aiming/hitzone | `RaycastRV` | `ObjIntersectIFire` | `4_world/entities/dayzplayerimplementmeleecombat.c:625` |
 | Melee obstruction | `RayCastBullet` | `BUILDING\|DOOR\|VEHICLE\|ROADWAY\|TERRAIN\|ITEM_SMALL\|ITEM_LARGE\|FENCE` | `dayzplayerimplementmeleecombat.c:674-689` |
@@ -188,9 +188,9 @@ Registro: `SetEventMask(EntityEvent.CONTACT)` → override `event protected void
 Vanilla patterns:
 - Player: `4_world/entities/dayzplayerimplement.c:174` registers; (up to 1.29: `:3822-3835`; since 1.30: `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:3963-3976`) → if `other` is `Transport` and `g_Game.IsServer()` → `RegisterTransportHit(transport)`.
 - Infected/animal: `zombiebase.c:50,1030-1043`; `dayzanimal.c:707,957`.
-- `RegisterTransportHit` (up to 1.29: `3_game/entities/entityai.c:4089-4156`; since 1.30: `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134` with a new Motorbike branch at `:4166-4183` before Boat): damage `DT_CUSTOM ... "TransportHit"` with magnitude `GetVelocity(transport).Length()` and, if it dies, `dBodyApplyImpulse(this, 40*velocity)` (Motorbike corpse impulse is `5.0 * velocity`, not 40). ⚠️RELEVANT (same damage+impulse pattern used by stone S2).
+- `RegisterTransportHit` (up to 1.29: `3_game/entities/entityai.c:4089-4156`; since 1.30: `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134` with a new Motorbike branch at `:4166-4190` before Boat): damage `DT_CUSTOM ... "TransportHit"` with magnitude `GetVelocity(transport).Length()` and, if it dies, `dBodyApplyImpulse(this, 40*velocity)` (Motorbike corpse impulse is `5.0 * velocity`, not 40). ⚠️RELEVANT (same damage+impulse pattern used by stone S2).
 - ItemBase: `4_world/entities/itembase.c:1119-1148` — uses `extra.RelativeVelocityBefore.Length()` (via `ProcessImpactSoundEx`, `3_game/entities/inventoryitem.c:200-227`) for impact sound; client plays `#ifndef SERVER`, server sets SyncVar. Does **not** use `Impulse` for force.
-- Vehicles: high-level callback `Transport.OnContact(string zoneName, vector localPos, IEntity other, Contact data)` (`3_game/vehicles/transport.c:337`; 1.29 `CarScript` overrode it, 1.29 `carscript.c:1454-1480`, and on 1.30 cars inherit `Transport.OnContact`, `transport.c:318-346` — damage by own **momentum delta**, not by `data.Impulse`; the 1.29 comment `carscript.c:1453` warns "Can be called very frequently in one frame", on 1.30 it is on `boatscript.c:413`).
+- Vehicles: high-level callback `Transport.OnContact(string zoneName, vector localPos, IEntity other, Contact data)` (`3_game/vehicles/transport.c:337`; 1.29 `CarScript` overrode it, 1.29 `carscript.c:1454-1480`, and on 1.30.164289 cars inherited `Transport.OnContact`, 1.30.164289 `transport.c:318-346` — damage by own **momentum delta**, not by `data.Impulse`; since 1.30.164423 the engine processes the contact damage natively and `Transport.OnContact` only logs, `transport.c:337-350`; the 1.29 comment `carscript.c:1453` warns "Can be called very frequently in one frame", on 1.30 it is on `boatscript.c:413`).
 - ItemBase combined trigger+contact style: `easteregg.c:40` (`SetEventMask(CONTACT|TOUCH)`), `fireplace.c:17,55-87` (processes contact in `EOnPostSimulate` with flag, and checks `dBodyIsActive(this)`).
 
 ### 2.9 Native path for dynamic items (drop/throw) ⚠️RELEVANT (plan S3)
@@ -294,7 +294,7 @@ if (IsDamageDestroyed() && car.GetSpeedometerAbsolute() > 3) {
 }
 ```
 
-**Action cursor** — `actiontargets.c:245-255` (`RaycastRVProxy` + `CollisionFlags.ALLOBJECTS`, default type `ObjIntersectView`); proxies detected with `res.hierLevel > 0` (`:273`). (since 1.30: `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257`; fallback `:385-386`; liquid-without-object utility 0.01 at `:537-539`.)
+**Action cursor** — `actiontargets.c:248-257` (`RaycastRVProxy` + `CollisionFlags.ALLOBJECTS`, default type `ObjIntersectView`); proxies detected with `res.hierLevel > 0` (`:273`). (since 1.30: `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257`; fallback `:385-386`; liquid-without-object utility 0.01 at `:537-539`.)
 
 **Layer matrix query** — `transport.c:1021-1022` (see 2.6).
 
@@ -307,7 +307,7 @@ if (IsDamageDestroyed() && car.GetSpeedometerAbsolute() > 3) {
 1. `dSetInteractionLayer` modifies the **global matrix** of the world (layer↔layer), not a body; the 1st parameter only serves to resolve the world (`physicsworld.c:14-21`). Disabling `CHARACTER×DYNAMICITEM` affects ALL dynamic items on the server.
 2. `Contact` is `sealed` with private constructor/destructor (`contact.c:11-12`) — cannot be instantiated or inherited; only received.
 3. `EOnContact` only fires with `SetEventMask(EntityEvent.CONTACT)` active and active body; fireplace also checks `dBodyIsActive(this)` (`fireplace.c:62`). On passive receiver (player vs vehicle) it fires player event even if active body is the car.
-4. `OnContact` (per damage-zone) "Can be called very frequently in one frame" (1.29 `carscript.c:1453`; on 1.30 the warning is on `boatscript.c:413`, and cars inherit `Transport.OnContact`, `transport.c:318-346`) — buffer it (vanilla uses `m_ContactCache`).
+4. `OnContact` (per damage-zone) "Can be called very frequently in one frame" (1.29 `carscript.c:1453`; on 1.30 the warning is on `boatscript.c:413`, and cars inherit `Transport.OnContact`, `transport.c:337-350`, which since 1.30.164423 only logs) — buffer it (1.30.164289 vanilla used `m_ContactCache`; 1.30.164423 processes vehicle contact damage natively).
 5. `ObjIntersect*` constants are NOT defined in scripts (engine builtins); reliable values only from comment `dayzphysics.c:66-71`.
 6. `dBodyCreateDynamic/dBodyCreateStatic` (without `Ex`) only exist in `GAME_TEMPLATE` code — in DayZ they do not compile; use `Physics.CreateDynamic` (wrapper, `physics.c:189`) or `dBodyCreateDynamicEx`.
 7. Cursor (`RaycastRVProxy` with `ObjIntersectView`) sees **View Geometry**: without View Geometry LOD in .p3d there is no action target even if rigid body exists (body lives in Bullet world, which cursor does not query except for ground fallback `RayCastBullet` with `ROADWAY|TERRAIN|WATERLAYER`, `actiontargets.c:385-386`). ⚠️RELEVANT: explains "Push does not appear" bug. (since 1.30: `RaycastRVProxy` at `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257`; fallback `:385-386`. Truth still holds.)
@@ -385,8 +385,8 @@ DayZPhysics.RayCastBullet(from, to, PhxInteractionLayers.DYNAMICITEM|PhxInteract
 ## 7. Relevance for LF_RollingStone
 
 1. **"Passes through stone" bug**: architectural, not layers. Server-only `dBodyCreateDynamicEx` body will never collide with local client CCT (CCT is simulated client-side). Correct fix = body on client too: either call creation on both sides, or (better) native path `ThrowPhysically/CreateDynamicPhysics` which vanilla already executes on server+owner (`hand_actions.c:77-81`).
-2. **"Push does not appear" bug**: 100% confirmed — `actiontargets.c:245-255` uses `RaycastRVProxy` with `ObjIntersectView`; without View Geometry LOD there is no target. No physics layer fixes it. (since 1.30: same API at `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257`.)
-3. **S2 damage/impulse**: `EOnContact → IsServer → ProcessDirectDamage("TransportHit")` pattern is exactly vanilla from `dayzplayerimplement.c:3963-3976` + `entityai.c:4134-4220` — but inverted (in vanilla event is processed by victim, not striker). For stone: player `EOnContact` will not recognize stone as `Transport`; better for **stone** to detect contact and damage player, or register custom damage.
+2. **"Push does not appear" bug**: 100% confirmed — `actiontargets.c:248-257` uses `RaycastRVProxy` with `ObjIntersectView`; without View Geometry LOD there is no target. No physics layer fixes it. (since 1.30: same API at `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257`.)
+3. **S2 damage/impulse**: `EOnContact → IsServer → ProcessDirectDamage("TransportHit")` pattern is exactly vanilla from `dayzplayerimplement.c:3963-3976` + `entityai.c:4134-4227` — but inverted (in vanilla event is processed by victim, not striker). For stone: player `EOnContact` will not recognize stone as `Transport`; better for **stone** to detect contact and damage player, or register custom damage.
 4. **Maintain rolling**: `dBodyActive(ALWAYS_ACTIVE)` + low `dBodySetSleepingTreshold` + low `dBodySetDamping`; CCD with `dBodyEnableCCD(maxMotion≈diameter*0.8, inner_radius)`.
 5. **Push**: `dBodyApplyImpulseAt(stone, dir*F, contactPos)` generates natural roll (implicit torque) better than `dBodyApplyImpulse` at origin.
 6. **Runtime layer verification**: log `dGetInteractionLayer(this, PhxInteractionLayers.CHARACTER, dBodyGetInteractionLayer(this))` after creating body (`transport.c:1021-1022` pattern).

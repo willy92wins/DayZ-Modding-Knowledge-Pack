@@ -74,7 +74,14 @@ they cite, the text says what changed: heat stroke and head washing in
 scripts of Experimental `1.30.164393` byte for byte. Against `1.30.164289` it changed 96 script
 files, all `.c`, added three and left `scripts\config.cpp` the same; its data PBOs, models and
 terrain were not compared. The citations of the 96 files were moved to their `1.30.164423` lines
-where it keeps the text they cite.
+where it keeps the text they cite. Where it changed the code they cite, the text says what
+changed: contact damage, which the engine now processes, and passive decay, which moved from
+boats to `Transport` and runs on each vehicle with a decay multiplier above 0, by default boats
+and motorbikes but not cars (`dayz-vehicles`, `dayz-motorbikes`, `dayz-physics-engine`,
+`dayz-mod-workflow`), the sun protection of headgear and the bottle head wash
+(`dayz-environment-hazards`, `dayz-characters`), the action cursor ray (`dayz-mcp-verify`), the
+liquid condition (`dayz-model-pipeline`, `dayz-enforce-script-reference`), and the build check,
+the part fields and the Object Spawner (`dayz-basebuilding`).
 
 | Skill | Where the 1.30 content lives |
 |---|---|

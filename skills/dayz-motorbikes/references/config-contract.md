@@ -528,8 +528,8 @@ This document contains the literal (`[EXACT]`) configuration blocks for single-t
 | `Wheels.Front.animDamper` | Front suspension animation name | `"damperfront"` | `"damperfront"` | C++ engine / AnimationSources (`config.cpp:326, 832`) |
 | `Wheels.Rear.animDamper` | Rear suspension animation name | `"damperback"` | `"damperback"` | C++ engine / AnimationSources (`config.cpp:343, 849`) |
 | `NoiseCarHorn.strength` | Acoustic loudness for AI detection when sounding horn | `30.0` | `30.0` | `VehicleHornComponent.c:86` |
-| `m_VehicleContactDamageCoef` | Collision damage multiplier to vehicle | `0.03` | `0.035` | `MotorbikeScript.c:1278` (`Motorbike_01.c:5`, `Motorbike_02.c:5`) |
-| `m_CrewContactDamageCoef` | Collision damage multiplier to occupants | `0.018` | `0.012` | `MotorbikeScript.c:1279` (`Motorbike_01.c:6`, `Motorbike_02.c:6`) |
+| `m_VehicleContactDamageCoef` | Collision damage multiplier to vehicle | `0.03` | `0.035` | `Transport.c:701-704, 760` (1.30.164289 `MotorbikeScript.c:1278`) (`Motorbike_01.c:5`, `Motorbike_02.c:5`) |
+| `m_CrewContactDamageCoef` | Collision damage multiplier to occupants | `0.01` (`0.018` on 1.30.164289) | `0.012` | `Transport.c:707-710, 761` (1.30.164289 `MotorbikeScript.c:1279`) (`Motorbike_01.c:6`, `Motorbike_02.c:6`) |
 | `GetAnimInstance()` | Animation profile ID in Enfusion graph | `10` (`VehicleAnimInstances.MOTO1`) | `11` (`VehicleAnimInstances.MOTO2`) | `Vehicles.agf:1570`, `VehicleAnimInstances.c:13-14`, `Motorbike_01.c:47` and `Motorbike_02.c:48` |
 | `GetTransportCameraDistance()` | 3rd person camera distance (script override, not config key) | `2.5` | `3.0` | `DayZPlayerCameraVehicles.c:279`; value in `Motorbike_01.c:37`, `Motorbike_02.c:38` |
 | `GetTransportCameraOffset()` | Camera offset in model space (script override, not config key) | `"0 1.3 -0.25"` | `"0 1.4 -0.3"` | `DayZPlayerCameraVehicles.c:280`; value in `Motorbike_01.c:42`, `Motorbike_02.c:43` |
