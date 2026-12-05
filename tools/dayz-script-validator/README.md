@@ -645,8 +645,8 @@ over that tree and fails if the findings differ from a measured baseline.
 The vanilla tree is Bohemia's and is not redistributed. Without a local
 copy the control SKIPs (exit 2) instead of pretending the tree was clean.
 
-A full run on DayZ 1.30 takes about six minutes (340 s when the baseline was
-measured, on 2026-11-10). It is a gate, not a unit test — do not put it in
+A full run on DayZ 1.30 takes three to six minutes (212 s when the baseline
+was measured, on 2026-12-05). It is a gate, not a unit test — do not put it in
 `unittest discover`.
 
 ```powershell
@@ -687,6 +687,32 @@ on the digest and on `ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260`. That
 tree (3 060 files, 96 changed and 3 new) gives the same 8 errors and 434
 warnings; the three more are one `#else` each, which the rule does not
 analyse, in `constructionbase.c`, `actionmanagerclient.c` and `cctliquid.c`.
+
+On 2026-12-05 the baseline moved to DayZ 1.30.164423 stable
+(`DayZDiag_x64.exe` 1.30.164.423), whose script tree is that 1.30.164393
+tree byte for byte (3 060 files, digest `e99f99a9`). Measured on the
+owner's PC that day, with that build in `P:\scripts`: with no argument the
+control failed on the 1.30.164289 baseline as above. Full dumps of both
+trees with the same validator gave the same 8 errors, rule, file and line,
+and 431 against 434 warnings: those of the files that do not change are
+the same line for line, those of the changed files only move, and the
+three more are three new `#else` lines, `constructionbase.c:1034`,
+`actionmanagerclient.c:587` and `cctliquid.c:70`, each in an `#ifdef` or
+`#ifndef` block with a statement in both branches. That rule warns on
+every `#else` outside a comment, 259 in the 1.30.164289 tree and 262 in
+this one, and on one `#ifdef` with a tab inside its macro name,
+`ingamehudheatbuffer.c:166`, in both. `--update` changed only the warning
+counts, by those three, and the tree's digest, file count and bytes; then
+the control passed on that tree, with and without `--json`.
+
+The 1.30.164289 tree is kept in `P:\scripts_164289_20261205`. To run the
+control on it, name it and the baseline of that build, which is
+`tests/baselines/vanilla_control_baseline.json` as of commit `7ea95cc`,
+copied outside the repository:
+
+```powershell
+python scripts/vanilla_control.py --vanilla-root P:\scripts_164289_20261205 --baseline <copy of the 1.30.164289 baseline>
+```
 
 A local `scripts/shared/vanilla_index.json` holds the members and
 signatures of the tree it was built from, so rebuild it when the vanilla
