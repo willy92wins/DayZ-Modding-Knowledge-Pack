@@ -310,6 +310,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `dayz-script-validator`: a default `vanilla_index.json` whose four tables are not the objects the generator writes
+  is no index, as one that is not JSON: the run uses the curated tables and compares nothing. Only a file beside it
+  was checked so, and with `"base_members": null` (or a list) `base_member_set` raised `AttributeError` and stopped
+  the run; a pinned index (`set_index_path_for_tests`) is read through the same check. A file named
+  `vanilla_index.json.`, with nothing after the dot (in any capitals), is not read beside the default index: it
+  came first in name order. The rest is what PR #212 left open from its reviews, in text, provenance and tests: the
+  README says what `info.vanilla_index.compared` holds; that a default index taken on its two numbers keeps every
+  file beside it from being tried; that an older index of a tree in capitals is read for that spelling only when the
+  capitals are ASCII (a small Cherokee letter casefolds to its capital); that the comparison with the PBO does not
+  see a `.C` file on POSIX, a limit left as it is; and where `os.scandir` is used now. `sources/claims.json`
+  registers `CLAIM-DSV-VANILLA-INDEX-COMPARED` and `CLAIM-DSV-VANILLA-INDEX-CASEFOLD-DIGEST` and gives
+  `CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT` the file name, the command and today's evidence lines. The test of the name
+  order lists the folder backwards, so it fails without `sorted`, and the control's test fails when the control
+  opens an index that appears after its check; both passed with those mutations before. `sources/source-map.json`
+  says two limits where the README and this file list two, no longer names the folder of the owner's copy of the
+  1.30.164393 tree, which the README does not name, and records the ten rounds and the paired runs of 2026-11-19
+  behind the README's timings and this file's "1.1 to 3.0 s more". Left as limits, as the README says: a default
+  index of another tree with the tree's count and bytes is read even when a file beside it is of the tree, and only
+  the outer form of the tables is checked.
 - `dayz-script-validator`: `build_vanilla_index.py` takes `tree_digest` and `tree_digest_casefold_v1` from one read of
   each file, with one call of `shared/vanilla_index_tree.tree_digests`, as the choice of the index does. It read each
   file twice, once for each digest, so a file that changed between the two reads gave an index whose casefolded digest

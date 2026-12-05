@@ -341,7 +341,10 @@ tree gives a SKIP line, never a match. Without `--game-root` or
 `DAYZ_GAME_ROOT` nothing is compared. With `--game-root` on the command line,
 a mismatch is FAIL (in `errors`, exit 1) so a gate fails on a stale tree;
 with `DAYZ_GAME_ROOT`, it is WARN (in `warnings`, exit 2), which a gate that
-accepts WARN lets through.
+accepts WARN lets through. A limit left as it is: `rglob("*.c")` finds the
+tree's files and on POSIX tells capitals apart, so there a `.C` file is not
+seen; its PBO entry counts among the files the tree lacks, or is compared
+with a `.c` file whose path casefolds alike. On Windows a `.C` file is found.
 
 Measured on 2026-11-03: the 1.30.164014 Exp extract against a 1.30.164200
 game gives 111 `.c` files that differ and 14 that the tree lacks
@@ -375,24 +378,28 @@ that tree:
 python tools/dayz-script-validator/scripts/build_vanilla_index.py --vanilla-root <tree>
 ```
 
-`info.vanilla_index` holds both pairs of numbers either way, with
-`matches`. Moving the index away also clears the warning: the four rules
-then use only their curated tables. Without an index nothing is compared
-and nothing is reported. What cannot be compared is a SKIP line, never a
-match, and leaves the verdict as it was: an index with no vanilla tree, an
-index that does not record the two numbers or did not parse every file of
-its tree, a tree that cannot be read. The folder's path is not compared:
-the same path holds another build after a refresh, and the generator
-writes the resolved path, which a `subst` drive spells another way. WARN
-exits 2, so what the section above says of a gate that accepts WARN holds
-here too. The vanilla control never gets this far: it SKIPs when an index
-is in use.
+[EXACT][CLAIM-DSV-VANILLA-INDEX-COMPARED] `info.vanilla_index` holds both
+pairs of numbers either way, with `matches`, and `compared`, the list of
+what was compared: `file_count` and `total_bytes`, and `tree_digest` too
+when the index read is a file beside the default one (below). Moving the
+index away also clears the warning: the four rules then use only their
+curated tables. Without an index nothing is compared and nothing is
+reported; a file that is not JSON, of another `schema_version`, or without
+the four tables the rules read, each an object, is no index. What cannot be
+compared is a SKIP line, never a match, and leaves the verdict as it was:
+an index with no vanilla tree, an index that does not record the two
+numbers or did not parse every file of its tree, a tree that cannot be
+read. The folder's path is not compared: the same path holds another build
+after a refresh, and the generator writes the resolved path, which a
+`subst` drive spells another way. WARN exits 2, so what the section above
+says of a gate that accepts WARN holds here too. The vanilla control never
+gets this far: it SKIPs when an index is in use.
 
 [EXACT][CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT] A PC with more than one vanilla tree (the stable build's and an
 Experimental one, say) keeps an index of each: the default file for one
 and, for each other, a file beside it named
-`scripts/shared/vanilla_index.json.<name>`. The name is free; the build
-number serves. It is built with `--out`:
+`scripts/shared/vanilla_index.json.<name>`. The name is free but not empty;
+the build number serves. It is built with `--out`:
 
 ```powershell
 python tools/dayz-script-validator/scripts/build_vanilla_index.py --vanilla-root <tree> `
@@ -425,34 +432,39 @@ files are derived from Bohemia's scripts, and git ignores them. Index
 selection is process-wide state, so `validate_addon` does not support
 concurrent calls in the same process.
 
-For the default index the two numbers are compared and its `tree_digest`,
-a sha256 over the relative paths and the contents of the same files, is
-not, because hashing the tree on every run costs several times the count.
-The price is one blind spot: a tree with the same count and the same bytes
-but other contents is taken for the default index's tree. A file beside
-the default index is not taken on those two numbers: two trees can share
-them (one identifier renamed to another of the same length is enough), and
-taking one for the other would silence `VANILLA-INDEX-TREE-MISMATCH` and
-report a match. Its digest is compared too, and the tree is hashed only
-when a file beside the default index has the tree's two numbers.
+For the default index the two numbers are compared and its `tree_digest`, a
+sha256 over the relative paths and the contents of the same files, is not,
+because hashing the tree on every run costs several times the count. The
+price is one blind spot: a tree with the same count and the same bytes but
+other contents is taken for the default index's tree, and then no file
+beside it is tried, not even one built from the tree being read. A file
+beside the default index is not taken on those two numbers: two trees can
+share them (one identifier renamed to another of the same length is
+enough), and taking one for the other would silence
+`VANILLA-INDEX-TREE-MISMATCH` and report a match. Its digest is compared
+too, and the tree is hashed only when a file beside the default index has
+the tree's two numbers.
 
-That digest is compared up to the capitals of the paths, as the comparison
-with the PBO above takes them: `collect_c_files` matches `.c` regardless of
-case on POSIX as well as Windows, so an extraction that keeps the PBO's own
-capitals (`4_World/...` or `.C`) and one in lower case are one tree. Each
-file is read once for two digests of the tree: as spelt, which is
-`tree_digest`, and with each relative path casefolded and the files in the
-order of their casefolded parts, which the generator records as
-`tree_digest_casefold_v1`. For a tree whose paths are lower-case ASCII the
-two are one, so an index written before `tree_digest_casefold_v1` from such
-a tree, as `P:\scripts` and the extractions this pack describes are, is read
-for a copy in any ASCII capitals. One written from a copy with capitals is
-read for that spelling only, provided the older index recorded the same `.c`
-files (an older POSIX index of a tree with upper-case `.C` files omitted
-them, so its counts and digest do not match) and, across POSIX and Windows
-path-part orders, no two paths share the same lower-case spelling (when two
-paths tie in lower case, Windows `Path` sorting preserves directory traversal
-order and is not guaranteed to match across platforms), until it is rebuilt;
+[EXACT][CLAIM-DSV-VANILLA-INDEX-CASEFOLD-DIGEST] That digest is compared up
+to the capitals of the paths, as the comparison with the PBO above compares
+names: `collect_c_files` matches `.c` regardless of case on POSIX as well
+as Windows, so an extraction that keeps the PBO's own capitals
+(`4_World/...` or `.C`) and one in lower case are one tree. (The comparison
+with the PBO goes no further: on POSIX it does not see a `.C` file, as
+"Which build the vanilla tree is" says.) Each file is read once for two
+digests of the tree: as spelt, which is `tree_digest`, and with each
+relative path casefolded and the files in the order of their casefolded
+parts, which the generator records as `tree_digest_casefold_v1`. For a tree
+whose paths are lower-case ASCII the two are one, so an index written
+before `tree_digest_casefold_v1` from such a tree, as `P:\scripts` and the
+extractions this pack describes are, is read for a copy in any ASCII
+capitals. One written from a copy with ASCII capitals is read for that
+spelling only, provided the older index recorded the same `.c` files (an
+older POSIX index of a tree with upper-case `.C` files omitted them, so its
+counts and digest do not match) and, across POSIX and Windows path-part
+orders, no two paths share the same lower-case spelling (when two paths tie
+in lower case, Windows `Path` sorting preserves directory traversal order
+and is not guaranteed to match across platforms), until it is rebuilt;
 likewise, for a non-ASCII lower-case letter whose
 `casefold` differs from its lower case (`ß` folds to `ss`), `tree_digest`
 and `tree_digest_casefold_v1` differ, so an older index without
@@ -467,15 +479,18 @@ as before files beside it were read (when `--game-root` or `DAYZ_GAME_ROOT`
 is also active, `compare_vanilla_build` opens matching `.c` files from the
 tree without catching `OSError`, so an unreadable file can abort the run
 before any warning, SKIP line or result is produced). `casefold` also folds
-a few letters that are not ASCII (`ß` and `ss`, say); DayZ's script paths
-are ASCII.
+a few letters that are not ASCII (`ß` and `ss`, say), some of them to a
+capital: a small Cherokee letter folds to its capital (`ꭰ`, U+AB70, to `Ꭰ`,
+U+13A0), so an older index of `Ꭰ.c` is read for a copy `ꭰ.c`, though not
+one of `Ꭰß.c` for `ꭰß.c`, as `ß` folds too. DayZ's script paths are ASCII.
 
 Two limits remain:
 
-- Only the outer form of the four tables is checked: a file beside the
-  default index with the tree's digest and a table emptied, or a value of
-  another type inside one, is read, and gives a false PASS or an
-  exception. Rebuild an index that was damaged.
+- Only the outer form of the four tables is checked: an index whose tables
+  are objects, with one of them emptied or a value of another type inside
+  one, is read (the default one on its two numbers, a file beside it on its
+  digest too), and can give a false PASS, a false finding or an exception.
+  Rebuild an index that was damaged.
 - The tree is walked once (`collect_c_files`) before it is counted and
   hashed, and the generator parses each file before it hashes that list: a
   file added after the walk is not in the list (so an index of the prior
@@ -506,10 +521,14 @@ files, 14 001 771 bytes):
   the five `ES-MEMBER-REDECLARE-BASE` findings with this warning beside
   them. With the index rebuilt from the 164393 tree both runs report
   `matches`, the addon is PASS and the five findings are gone.
-- A walk with `os.scandir`, which reads the sizes from the directory
-  listing, gave the same two numbers on both trees in 0.03 to 0.09 s. It
-  is not used: the generator and the comparison count with one function,
-  `collect_c_files` in `scripts/shared/vanilla_index_tree.py`.
+- A walk with `os.scandir` that took the sizes from the directory listing
+  gave the same two numbers on both trees in 0.03 to 0.09 s. The count does
+  not take them from there: `collect_c_files` in
+  `scripts/shared/vanilla_index_tree.py`, the one function the generator
+  and the comparison count with, has walked with `os.scandir` since
+  2026-11-19 (a folder it cannot read then raises instead of being left
+  out), but it returns the paths, and each size is read with a `stat` of
+  its own.
 
 Measured there on 2026-11-19, with the 1.30.164289 tree back in
 `P:\scripts` and the 164393 tree in a folder of its own, the default index
