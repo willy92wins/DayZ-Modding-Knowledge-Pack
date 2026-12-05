@@ -489,7 +489,7 @@ Two limits remain:
 - Only the outer form of the four tables is checked: an index whose tables
   are objects, with one of them emptied or a value of another type inside
   one, is read (the default one on its two numbers, a file beside it on its
-  digest too), and gives a false PASS, a false finding or an exception.
+  digest too), and can give a false PASS, a false finding or an exception.
   Rebuild an index that was damaged.
 - The tree is walked once (`collect_c_files`) before it is counted and
   hashed, and the generator parses each file before it hashes that list: a

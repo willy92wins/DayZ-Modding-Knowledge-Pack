@@ -31880,10 +31880,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05, review round 2: the limit on the outer form of the four tables says a damaged index can give a false PASS, a false finding or an exception, not that it gives one: run with the validator on the tree and addon of TestVanillaIndexBesideTheDefault, a string for FX_Liquid inside base_members is ignored and the run is the intact index's PASS, while a list gives a false ES-MEMBER-REDECLARE-BASE. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "892156bd0a05deab1928b7f87f155bea22184c597ebc2cb57f4f277f5cca6804",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d5c1c94ff2ea186a195c982a2eadd38d9440fd76b9258b6d7d8d802ba516734e",
+      "output_hash": "892156bd0a05deab1928b7f87f155bea22184c597ebc2cb57f4f277f5cca6804",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
