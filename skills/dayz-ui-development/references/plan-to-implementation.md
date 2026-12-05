@@ -65,7 +65,7 @@ changes.
 Two things move color away from what you authored:
 - Global LV darkening — which is the PLAYER's HUD brightness, not an engine constant. There is
   no fix to apply: `SetLV`/`SetTextLV` are `proto static` (`enwidgets.c:114-117`) and vanilla
-  drives them from `EDayZProfilesOptions.HUD_BRIGHTNESS` (`dayzgame.c:3910-3919`), so calling
+  drives them from `EDayZProfilesOptions.HUD_BRIGHTNESS` (`dayzgame.c:3911-3920`), so calling
   them from a mod overwrites the player's choice. Author honest ARGB, verify at a dimmed HUD,
   and do NOT pre-boost values either.
 - Most mods set final colors in **script** via `SetColor(ARGB)` AFTER `CreateWidgets`, not in the

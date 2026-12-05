@@ -1040,30 +1040,30 @@ them again:
 
 1. **DayZDiag does NOT define DEVELOPER for scripts (DOES define DIAG and DIAG_DEVELOPER)** — measured with
    defines telemetry on connected client. Any vanilla mechanism under `#ifdef DEVELOPER`
-   (e.g. `SetGetInVehicleDebug`/`TryGetInVehicleDebug`, playerbase.c:3524-3549) DOES NOT EXIST in
+   (e.g. `SetGetInVehicleDebug`/`TryGetInVehicleDebug`, playerbase.c:3529-3554) DOES NOT EXIST in
    diag. Gate test code via command line parameter (`CommandlineGetParam`,
    game.c:661) or via `#ifdef DIAG`, never DEVELOPER.
 2. **Automated get-in in MP: `StartCommand_Vehicle` directly from client seats a
    local GHOST** (own=true, HUD active) but server NEVER registers crew (crew0=false,
    consumed=0, ObtainState silent). The route that works: inject real ACTION —
    `ActionManagerClient.PerformActionStart(GetAction(ActionGetInTransport), target, null)`
-   (actionmanagerclient.c:804; in MP enters through ActionStart, synchronized flow mirrored by
+   (actionmanagerclient.c:811; in MP enters through ActionStart, synchronized flow mirrored by
    server). Target componentIndex is obtained iterating `CrewPositionIndex(c)` until
-   it returns desired seat (transport.c:182). Success is observed with `GetCommand_Vehicle()`
+   it returns desired seat (transport.c:197). Success is observed with `GetCommand_Vehicle()`
    on next tick (with retry), not marking done upon injecting. NOTE: `ActionCondition` is
    protected — cannot be pre-validated from outside; manager validates on both sides.
 
    **The framework reconciling this with SP-295** (measured against vanilla tree, 2026-08-18):
    crew membership and vehicle command are TWO distinct things, and only real action
    produces both. Crew is NATIVE engine state, not a script netsync:
-   `Transport` registers a single variable (`m_EngineZoneReceivedHit`, transport.c:110) and
-   `CrewMember`/`CrewDriver` are `proto native` (transport.c:177-194), readable from any
+   `Transport` registers a single variable (`m_EngineZoneReceivedHit`, transport.c:119) and
+   `CrewMember`/`CrewDriver` are `proto native` (transport.c:192-209), readable from any
    client — that is why a client wanting to get in can reject an already occupied seat
    (actiongetintransport.c:50-52). `HumanCommandVehicle`, on the other hand, is created by
    `StartCommand_Vehicle` on THE MACHINE that calls it, and across the tree's 2,805 files there are
    exactly three call-sites: action itself (actiongetintransport.c:104), resumption
    after unconsciousness via `m_TransportCache` (dayzplayerimplement.c:2395) and a debug under
-   `#ifdef DEVELOPER` (playerbase.c:3531). **None starts the command upon finding out via network
+   `#ifdef DEVELOPER` (playerbase.c:3536). **None starts the command upon finding out via network
    that one is already seated.** From there arise both sides of the same fact: calling
    `StartCommand_Vehicle` directly from client gives command WITHOUT server crew (the ghost
    above); seating someone via script from server gives crew WITHOUT local command, and then

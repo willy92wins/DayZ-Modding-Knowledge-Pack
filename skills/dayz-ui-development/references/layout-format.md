@@ -710,7 +710,7 @@ ImageWidgetClass ClickBlocker {
    call `SetLV`.** *(Corrected twice. 2026-07-03 retired "boost colors 30%+". 2026-08-22 retired
    its replacement, `SetLV(0)` at init: those setters are `proto static`/global
    (`enwidgets.c:114-117`) and vanilla drives them from `EDayZProfilesOptions.HUD_BRIGHTNESS`
-   (`dayzgame.c:3910-3919`), so calling them from a mod overwrites the player's setting.)*
+   (`dayzgame.c:3911-3920`), so calling them from a mod overwrites the player's setting.)*
    Author ARGB honestly, pick colors that survive a dimmed HUD, and verify at a non-zero
    brightness. Saturated colors were barely affected; grays and pastels were the ones darkened.
    See SKILL.md COLOR SYSTEM.

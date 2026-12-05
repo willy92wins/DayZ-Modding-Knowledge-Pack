@@ -10,18 +10,18 @@ Migration of a 1.29 *car* mod also lives in `dayz-motorbikes/references/vehicle-
 |---|---|---|---|
 | Transport children | `Car` + `Boat` | third sibling `Motorbike` (`simulation = "motorbike"`) | `exp\bin\bin\config.cpp:1054-1059`, `Motorbike.c:30` |
 | Headlights | subclass `CarLightBase` + `CreateFrontLight`/`CreateRearLight` | `VehicleLightBase` + `VehicleLightProfileBase` registered on `m_LightsComponent` | `VehicleLightBase.c:1`, `CivilianSedanFrontLight.c:1`, `Offroad_02.c:21-22` |
-| Battery vital | `IsVitalCarBattery` / `IsVitalTruckBattery` | `NeedElectricitySourceDevice` / `GetElectricitySourceDevice` / `GetElectricitySourceDeviceType` | `Transport.c:830-842`, `CarScript.c:2811-2817` |
-| Horn actions | `ActionCarHornShort`/`Long` | `ActionVehicleHornShort`/`Long`; `CarHorn*ActionInput` are empty aliases | `CarScript.c:2319-2320`, `ActionCarHorn.c:1,69-70,213-214`, `ActionInput.c:757-758,773-774` |
+| Battery vital | `IsVitalCarBattery` / `IsVitalTruckBattery` | `NeedElectricitySourceDevice` / `GetElectricitySourceDevice` / `GetElectricitySourceDeviceType` | `Transport.c:1061-1073`, `CarScript.c:2712-2718` |
+| Horn actions | `ActionCarHornShort`/`Long` | `ActionVehicleHornShort`/`Long`; `CarHorn*ActionInput` are empty aliases | `CarScript.c:2215-2216`, `ActionCarHorn.c:1,69-70,213-214`, `ActionInput.c:757-758,773-774` |
 | Light toggle input | `UAToggleHeadlight` (`ToggleLightsActionInput`) | vehicle lights use `UAToggleVehicleLights` (`ToggleVehicleLightsActionInput`) | `ActionSwitchLights.c:16-18`, `ActionInput.c:776-782,849-855`, `bin\constants.xml:90-91` |
-| Forced light refresh | `ForceUpdateLightsStart`/`End` | `[Obsolete("1.30: no replacement")]` — delete the calls | `CarScript.c:2805-2809` |
+| Forced light refresh | `ForceUpdateLightsStart`/`End` | `[Obsolete("1.30: no replacement")]` — delete the calls | `CarScript.c:2706-2710` |
 | Headlight toggle | `CarScript.ToggleHeadlights()`, called by `ActionSwitchLights` | **deleted**, with no `[Obsolete]` stub; the action calls the native `Transport.LightToggle()` | 1.29 `CarScript.c:2088`; 1.30.164200 `transport.c:239`, `actionswitchlights.c:64` |
 | Script module path | `files[] = {"Mod\scripts\4_world"}` (backslashes) loaded | the same LFQuad path loaded nothing on 1.30.164200; forward slashes load | measured in game, below the table |
 | Ruined wheel swap | a `switch` over the vanilla wheel names; a mod wheel was never swapped | every wheel class is swapped for `<class>_Ruined`, and a missing one raises an error | 1.29 `InventoryItem.c:214-248`; 1.30.164200 `inventoryitemtype.c:17-46`; section 11 |
 | Fluids | `CarFluid` / isolated `BoatFluid` | `enum ETransportFluid`; `BoatFluid : ETransportFluid {}` | `Transport.c:52-63`, `Boat.c:13` |
 | Boat speedo | listed as Car-only | `Boat.GetSpeedometer` + `GetSpeedometerAbsolute` | `Boat.c:42-56` |
-| Get-in | `IsAreaAtDoorFree` | `CanGetIn()` then `IsAreaAtDoorFreeDiag`; script **does** call `CanReachSeatFromDoors` | `ActionGetInTransport.c:36,54,64`, `Transport.c:675-678` |
-| VFX scale | — | `GetWeightCoef()` (default 1.0) | `Transport.c:478-481` |
-| Ganged rear bulbs | — | `HasGangedTailAndBrakeLights()` (default false) | `CarScript.c:468-471,2061-2094` |
+| Get-in | `IsAreaAtDoorFree` | `CanGetIn()` then `IsAreaAtDoorFreeDiag`; script **does** call `CanReachSeatFromDoors` | `ActionGetInTransport.c:36,54,64`, `Transport.c:898-901` |
+| VFX scale | — | `GetWeightCoef()` (default 1.0) | `Transport.c:482-485` |
+| Ganged rear bulbs | — | `HasGangedTailAndBrakeLights()` (default false) | `CarScript.c:475-478,1957-1990` |
 | High-speed geom | changelog only | config `speedGeomActivation` + `speedGeoms[]` | `vehicles_singletrack\config.cpp:230-231`; changelog MODDING |
 | Motorbike 3PP camera | — | `DAYZCAMERA_3RD_VEHICLE_MOTORBIKE = 32` | `DayZPlayerCameras.c:20,63` — detail in `dayz-motorbikes/references/rider-animation.md` |
 
@@ -35,7 +35,7 @@ Migration of a 1.29 *car* mod also lives in `dayz-motorbikes/references/vehicle-
 
 (until 1.29: subclass `CarLightBase` / `CarRearLightBase` and override `CreateFrontLight`/`CreateRearLight`.)
 
-(since 1.30:) `CreateFrontLight`/`CreateRearLight` are `[Obsolete("1.30: use VehicleLightsComponent instead")]` (`CarScript.c:2936-2948`). Vanilla `*FrontLight` classes stay on disk as obsolete wrappers:
+(since 1.30:) `CreateFrontLight`/`CreateRearLight` are `[Obsolete("1.30: use VehicleLightsComponent instead")]` (`CarScript.c:2837-2849`). Vanilla `*FrontLight` classes stay on disk as obsolete wrappers:
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Entities\ScriptedLightBase\SpotLightBase\CarLightBase\CivilianSedanFrontLight.c:1-4
@@ -87,7 +87,7 @@ Headgear torches still bind `UAToggleHeadlight` (`ToggleLightsActionInput` at `A
 ## 2. Electricity: `NeedElectricitySourceDevice` (not `IsVital*Battery`)
 
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:830-843
+// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:1061-1074
 	bool NeedElectricitySourceDevice()
 	{
 		return true;
@@ -128,21 +128,21 @@ Headgear torches still bind `UAToggleHeadlight` (`ToggleLightsActionInput` at `A
 
 Magneto/kickstart bikes override `NeedElectricitySourceDevice()` to `false` (`Motorbike_02.c:31-34`).
 
-[EXACT][CLAIM-VEH-NO-BATTERY-DEFAULT-130] A battery car that does not override the three methods has no battery as far as 1.30 is concerned, with one attached. `Transport` answers `true`, `null` and `""` (1.30.164200 `transport.c:830-843`), and `CarScript.GetBattery()` casts that `null` (`carscript.c:2437-2440`). Three things follow:
-- `CheckOperationalRequirements` adds `NO_BATTERY` (`carscript.c:1768-1774`), so the engine never starts;
-- `OnBeforeLightOn` refuses (`carscript.c:1841-1851`);
+[EXACT][CLAIM-VEH-NO-BATTERY-DEFAULT-130] A battery car that does not override the three methods has no battery as far as 1.30 is concerned, with one attached. `Transport` answers `true`, `null` and `""` (1.30.164200 `transport.c:830-843`), and `CarScript.GetBattery()` casts that `null` (`carscript.c:2333-2336`). Three things follow:
+- `CheckOperationalRequirements` adds `NO_BATTERY` (`carscript.c:1664-1670`), so the engine never starts;
+- `OnBeforeLightOn` refuses (`carscript.c:1737-1747`);
 - `ActionSwitchLights` never offers itself to the driver (`actionswitchlights.c:38-43`).
 
-The 1.29 way, overriding `IsVitalCarBattery` or `IsVitalTruckBattery`, still compiles and has no effect (`carscript.c:2811-2821`). Source-verified on 1.30.164200 while porting the LFQuad, 2026-10-26.
+The 1.29 way, overriding `IsVitalCarBattery` or `IsVitalTruckBattery`, still compiles and has no effect (`carscript.c:2712-2722`). Source-verified on 1.30.164200 while porting the LFQuad, 2026-10-26.
 
 ## 3. Horn
 
-`CarScript.SetActions()` registers `ActionVehicleHornShort`/`Long` (`CarScript.c:2313-2321`). `ActionCarHornShort`/`Long` are `[Obsolete("replaced by ActionVehicleHornShort/Long")]` (`ActionCarHorn.c:69-70,213-214`). Empty aliases `CarHornShortActionInput : VehicleHornShortActionInput {}` (`ActionInput.c:757-758,773-774`) exist so old typenames still compile; logic lives on the VehicleHorn* parent. Register sounds on `m_HornComponent` in the ctor (`Offroad_02.c:33` pattern; trucks at `Truck_01_Base.c:25-26`).
+`CarScript.SetActions()` registers `ActionVehicleHornShort`/`Long` (`CarScript.c:2209-2217`). `ActionCarHornShort`/`Long` are `[Obsolete("replaced by ActionVehicleHornShort/Long")]` (`ActionCarHorn.c:69-70,213-214`). Empty aliases `CarHornShortActionInput : VehicleHornShortActionInput {}` (`ActionInput.c:757-758,773-774`) exist so old typenames still compile; logic lives on the VehicleHorn* parent. Register sounds on `m_HornComponent` in the ctor (`Offroad_02.c:33` pattern; trucks at `Truck_01_Base.c:25-26`).
 
 ## 4. `GetWeightCoef` and `HasGangedTailAndBrakeLights`
 
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:478-481
+// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:482-485
 	float GetWeightCoef()
 	{
 		return 1.0;
@@ -150,23 +150,23 @@ The 1.29 way, overriding `IsVitalCarBattery` or `IsVitalTruckBattery`, still com
 	
 ```
 
-Vanilla overrides (verified): `Truck_01_Base` → `2.0` (`Truck_01_Base.c:120-123`); `Offroad_02` → `1.5` (`Offroad_02.c:133-136`); `Motorbike_01` → `0.5` (`Motorbike_01.c:84-87`); `Motorbike_02` → `0.75` (`Motorbike_02.c:74-77`). `CarScript` feeds the coef into VFX float modifiers (`CarScript.c:720,793`). Digest M claimed motorbikes return `0.25` from `MotorbikeScript.c:661`; that line *uses* `GetWeightCoef()`, it does not return 0.25.
+Vanilla overrides (verified): `Truck_01_Base` → `2.0` (`Truck_01_Base.c:120-123`); `Offroad_02` → `1.5` (`Offroad_02.c:133-136`); `Motorbike_01` → `0.5` (`Motorbike_01.c:84-87`); `Motorbike_02` → `0.75` (`Motorbike_02.c:74-77`). `CarScript` feeds the coef into VFX float modifiers (`CarScript.c:727,800`). Digest M claimed motorbikes return `0.25` from `MotorbikeScript.c:674`; that line *uses* `GetWeightCoef()`, it does not return 0.25.
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:468-471
+// [EXACT] exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:475-478
 	bool HasGangedTailAndBrakeLights()
 	{
 		return false;
 	}
 ```
 
-When true, reverse/position material swaps do not turn the brake selection off (`CarScript.c:2061-2094`). Offroad_02 overrides it to `true` (`Offroad_02.c:68-71`). The bikes are `MotorbikeScript`, which has its own copy, also `false` (`MotorbikeScript.c:169-172`): until 1.30.164078 both vanilla bikes overrode it to `true` (1.30.164078 `motorbike_01.c:28` / `motorbike_02.c:29`), and on 1.30.164200 neither does.
+When true, reverse/position material swaps do not turn the brake selection off (`CarScript.c:1957-1990`). Offroad_02 overrides it to `true` (`Offroad_02.c:68-71`). The bikes are `MotorbikeScript`, which has its own copy, also `false` (`MotorbikeScript.c:172-175`): until 1.30.164078 both vanilla bikes overrode it to `true` (1.30.164078 `motorbike_01.c:28` / `motorbike_02.c:29`), and on 1.30.164200 neither does.
 
 ## 5. Get-in (1.30 condition)
 
 (until 1.29: four gates ending at `IsAreaAtDoorFree` + a claim that script never calls `CanReachSeatFromDoors`.)
 
-(since 1.30:) `ActionGetInTransport.ActionCondition` also requires `transport.CanGetIn()` (default `true` on `Transport`, `Transport.c:675-678`) and `IsAreaAtDoorFreeDiag(crewIndex)` (`ActionGetInTransport.c:36,54`). Gate 4 **is** invoked from script:
+(since 1.30:) `ActionGetInTransport.ActionCondition` also requires `transport.CanGetIn()` (default `true` on `Transport`, `Transport.c:898-901`) and `IsAreaAtDoorFreeDiag(crewIndex)` (`ActionGetInTransport.c:36,54`). Gate 4 **is** invoked from script:
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\ActionGetInTransport.c:54-66
@@ -189,7 +189,7 @@ The 1 m third argument is therefore observable: vanilla script passes `1.0` (`Ac
 
 *(Corrected 2026-10-26: the "until 1.29" note at the top of this section is wrong about 1.29, and so was the "engine-native only" reading there.)* [EXACT][CLAIM-VEH-GETIN-REACH-129] 1.29's `ActionGetInTransport.ActionCondition` already ended with the same `CanReachSeatFromDoors(selections[i], player.GetPosition(), 1.0)` loop (1.29 `ActionGetInTransport.c:73`), and `CarScript.CanReachSeatFromDoors` reads the same in both builds. The condition gained only two things in 1.30:
 - `CanGetIn()`, default `true` (1.30.164200 `transport.c:675-678`);
-- the `IsAreaAtDoorFreeDiag` wrapper, which returns `IsAreaAtDoorFree` unless the DiagMenu toggle `TRANSPORT_FREESPACE_DISABLED` is on (`transport.c:910-924`).
+- the `IsAreaAtDoorFreeDiag` wrapper, which returns `IsAreaAtDoorFree` unless the DiagMenu toggle `TRANSPORT_FREESPACE_DISABLED` is on (`transport.c:1141-1155`).
 
 `Start` also keeps its order: it runs `super.Start`, where `OnStartServer`/`OnStartClient` fire, before `StartCommand_Vehicle` (1.29 `ActionGetInTransport.c:82-91`, 1.30.164200 `actiongetintransport.c:71-104`). A mod that adjusts the player in those two hooks, such as a bilateral get-in, sees the same sequence on both builds.
 
@@ -222,7 +222,7 @@ enum BoatFluid : ETransportFluid {}
 	}
 ```
 
-`BoatScript.GetHeatComfortOverride()` at `BoatScript.c:256-259`. Config AI noise `NoiseBoatEngine { strength = 30; }` at `exp\vehicles_water\DZ\vehicles\water\config.cpp:59-63`. `ActionFillFuel` talks to `Transport` via `ETransportFluid.FUEL` (digest M; re-verify that action file if you override fill).
+`BoatScript.GetHeatComfortOverride()` at `BoatScript.c:245-248`. Config AI noise `NoiseBoatEngine { strength = 30; }` at `exp\vehicles_water\DZ\vehicles\water\config.cpp:59-63`. `ActionFillFuel` talks to `Transport` via `ETransportFluid.FUEL` (digest M; re-verify that action file if you override fill).
 
 ## 7. `speedGeomActivation` / `speedGeoms`
 
@@ -258,11 +258,11 @@ The core SKILL.md cited these symbols at their 1.29 lines; it now cites the 1.30
 
 | Symbol | until 1.29 (atlas) | since 1.30 |
 |---|---|---|
-| `CarScript` ctor `SetEventMask(POSTSIMULATE/POSTFRAME)` | `carscript.c:325-326` | `CarScript.c:207-208` |
-| `CarScript.EOnPostSimulate` | `carscript.c:948` | `CarScript.c:807` |
-| `CarScript.OnDriverExit` gear-stop | `carscript.c:1207-1215` | `CarScript.c:940-948` |
-| `Transport.OnDriverExit` empty body | `transport.c:161` | `Transport.c:227` |
-| `ForceUpdateLightsStart`/`End` | `carscript.c:535-536`, `:2981/:2990` | `[Obsolete]` at `CarScript.c:2805-2809`; no replacement |
+| `CarScript` ctor `SetEventMask(POSTSIMULATE/POSTFRAME)` | `carscript.c:325-326` | `CarScript.c:206-207` |
+| `CarScript.EOnPostSimulate` | `carscript.c:948` | `CarScript.c:814` |
+| `CarScript.OnDriverExit` gear-stop | `carscript.c:1207-1215` | `CarScript.c:945-953` |
+| `Transport.OnDriverExit` empty body | `transport.c:161` | `Transport.c:245` |
+| `ForceUpdateLightsStart`/`End` | `carscript.c:535-536`, `:2981/:2990` | `[Obsolete]` at `CarScript.c:2706-2710`; no replacement |
 
 ## 11. Wheels: a `_Ruined` twin and the 1.30 tyre fields
 
@@ -284,7 +284,7 @@ class LFQuad_Wheel_Front_Ruined: LFQuad_Wheel_Front
 ```
 
 ```c
-// scripts/4_world, as vanilla does at inventoryitem.c:450-468
+// scripts/4_world, as vanilla does at inventoryitem.c:456-474
 class LFQuad_Wheel_Front_Ruined extends CarWheel_Ruined {};
 ```
 
@@ -292,7 +292,7 @@ Vanilla also registers the two-handed carry profile of each ruined class (`dayzp
 
 Every vanilla 1.30 car wheel also declares `tyreType`, `tyreRoughness`, `tyreLongitudinalFriction` and `tyreLateralFriction`, which a 1.29 wheel does not (values and ranges: `dayz-motorbikes/references/vehicle-1.30-refactor.md`, section 3). The LFQuad took the `Offroad_02_Wheel` set (0, 1, 1.5, 1.8). A copy of that build with a manual gearbox, driven through the MCP bridge on 1.30.164200, reached 46 km/h in about 4.6 s and 71 km/h in 8.4 s on grass, and turned about 77 degrees in 2.8 s at full lock and 40 km/h without rolling over.
 
-[EXACT][CLAIM-VEH-RUINED-OVERRIDES-REDUNDANT-130] A 1.29 mod that already shipped `_Ruined` twins and returned them from overrides of `CarWheel.GetRuinedReplacement()` and `CarWheel_Ruined.GetReplacement()` still compiles on 1.30: both methods remain and now read the names `SetReplacementTypes()` derived (`inventoryitem.c:215-218`, `:342-345`), which are the names such overrides return. Arma2Quad v1.0.1 dropped its four overrides and kept empty script classes, the way vanilla declares its wheels (`inventoryitem.c:449-468`). In game on the stable 1.30.164200 DayZDiag (2026-10-26) its four wheel classes reported their own script class in `entities_query`, no `SetReplacementTypes` error was logged, each ruined wheel fitted the two slots of its own axle and was refused by the other's, and the mounted ruined wheels drew their own torn-tyre models through their proxies. A copy with a manual gearbox and the `Offroad_02_Wheel` tyre set reached 34 to 39 km/h in 2.8 s, turned about 65 degrees in 2.3 s at full lock and 38 to 47 km/h without rolling over, and stopped from about 38 km/h in about 1.6 s.
+[EXACT][CLAIM-VEH-RUINED-OVERRIDES-REDUNDANT-130] A 1.29 mod that already shipped `_Ruined` twins and returned them from overrides of `CarWheel.GetRuinedReplacement()` and `CarWheel_Ruined.GetReplacement()` still compiles on 1.30: both methods remain and now read the names `SetReplacementTypes()` derived (`inventoryitem.c:215-218`, `:342-345`), which are the names such overrides return. Arma2Quad v1.0.1 dropped its four overrides and kept empty script classes, the way vanilla declares its wheels (`inventoryitem.c:455-474`). In game on the stable 1.30.164200 DayZDiag (2026-10-26) its four wheel classes reported their own script class in `entities_query`, no `SetReplacementTypes` error was logged, each ruined wheel fitted the two slots of its own axle and was refused by the other's, and the mounted ruined wheels drew their own torn-tyre models through their proxies. A copy with a manual gearbox and the `Offroad_02_Wheel` tyre set reached 34 to 39 km/h in 2.8 s, turned about 65 degrees in 2.3 s at full lock and 38 to 47 km/h without rolling over, and stopped from about 38 km/h in about 1.6 s.
 
 ## Migration checklist (1.29 car → 1.30)
 

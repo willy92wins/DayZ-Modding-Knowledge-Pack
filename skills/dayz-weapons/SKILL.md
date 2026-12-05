@@ -209,10 +209,10 @@ ballistics, loot logic, scaling that must also work for modded weapons):
   `weapon_magazines.pbo`). This is how the coverage numbers above were established on a machine with no
   unpacked vanilla tree — reach for it before declaring a config claim unverifiable.
 - Cartridge -> ammo type for the damage system: `AmmoTypesAPI.MagazineTypeToAmmoType(magType, out ammoType)`
-  — `P:\scripts\3_game\global\ammotypes.c:26`, used by vanilla in `weapon_base.c:840` `[VERIFIED-vanilla]`.
+  — `P:\scripts\3_game\global\ammotypes.c:26`, used by vanilla in `weapon_base.c:868` `[VERIFIED-vanilla]`.
   Do not hand-roll a `CfgMagazines <t> ammo` lookup.
   (up to 1.29: `ammotypes.c:14`, used in `weapon_base.c:848`.) (since 1.30: `MagazineTypeToAmmoType` is
-  `exp\scripts\scripts\3_Game\Global\AmmoTypes.c:26`; vanilla `Weapon_Base.c:840`.
+  `exp\scripts\scripts\3_Game\Global\AmmoTypes.c:26`; vanilla `Weapon_Base.c:868`.
   `GetExplosionParticleID` is gone — MUST call `AmmoTypesAPI.GetExplosiveEffectData(ammoName, surfaceName)`
   and read `m_ParticleID` / `m_SoundSetName` on `ExplosiveEffectData`. → `dayz-1-30-weapons.md`.)
 - A cartridge damage profile is readable BEFORE firing:
@@ -236,7 +236,7 @@ What changes, what breaks, and the migration checklist. Full citations and `[EXA
   1.30.164200 ships them in `nasdara\addons\weapons_nasdara.pbo`.
 - Pistol FSM anim IDs are virtual getters on `Pistol_Base` (`Pistol_Base.c:611-629`, wired at `:203-212`).
 - `OpenBolt_Base.SetActions()` adds `FirearmActionDetachMagazine` (`OpenBolt_Base.c:388`).
-- `Weapon_Base.EEItemDetached` calls `ValidateAndRepair()` when the detached item is a magazine (`Weapon_Base.c:1121`).
+- `Weapon_Base.EEItemDetached` calls `ValidateAndRepair()` when the detached item is a magazine (`Weapon_Base.c:1149`).
 - Explosion FX: `ExplosiveEffectData` + `GetExplosiveEffectData(string, string)` replace
   `GetExplosionParticleID`. `ExplosivesBase.SetParticleExplosion` / `AddExplosionEffectForSurface` are
   `[Obsolete("1.30: Handled in AmmoTypes instead")]`.

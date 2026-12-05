@@ -1,6 +1,6 @@
 # 02 — DayZ sound system (Enfusion/Enforce Script)
 > Deep-dive verificado contra vanilla v1.24 scripts + prior art real. 2026-06-06.
-> Line numbers re-checked on 1.30.164200 (2026-10-28) and 1.30.164289 (2026-11-09); a cite labelled 1.29 is the 1.29 line.
+> Line numbers re-checked on 1.30.164200 (2026-10-28), 1.30.164289 (2026-11-09) and 1.30.164423 (2026-12-05); a cite labelled 1.29 is the 1.29 line.
 
 ---
 
@@ -441,7 +441,7 @@ Handled in `DayZPlayerImplement.OnStepEvent`:
 - Reads `DayZPlayerType.GetStepSoundLookupTable()` → surface table → soundset
 - Builds `SoundObjectBuilder` with environment variables
 - Calls `g_Game.GetSoundScene().Play3D(so, sob)` directly
-- **Executes only on client** (`#ifndef SERVER`) [scripts\4_world\entities\dayzplayerimplement.c:3326-3341+]
+- **Executes only on client** (`#ifndef SERVER`) [scripts\4_world\entities\dayzplayerimplement.c:3331-3346+]
 
 ### Archivos relevantes
 - `scripts/4_world/entities/manbase/dayzplayer/dayzplayercfgsounds.c` — [UNVERIFIED exact existence, path deduced from vanilla structure]
@@ -519,10 +519,10 @@ void AddNoise(NoiseParams noisePar, float noiseMultiplier = 1.0)
         g_Game.GetNoiseSystem().AddNoise(this, noisePar, noiseMultiplier);
 }
 ```
-[scripts\4_world\entities\dayzplayerimplement.c:3250-3254]
+[scripts\4_world\entities\dayzplayerimplement.c:3255-3259]
 
 (until 1.29: Multiplier is reduced with rain/wind via `NoiseAIEvaluate.GetNoiseReduction(g_Game.GetWeather())`.)
-(since 1.30: obsolete. `GetEnvironmentNoiseReduction(pos)` is AI source of truth (`Noise.c:13`). `GetNoiseReduction` / `GetNoiseReductionByWeather` are `[Obsolete]` (`SensesAIEvaluate.c:92`, `Weather.c:454`). Footsteps no longer pass weather multiplier: `GetNoiseMultiplier(this)` (`DayZPlayerImplement.c:3472-3474`). Infected `AddNoise` carries no weather (`ZombieBase.c:597-600`). `class AIParams` adds snow/fog/wind/sandstorm (`exp\dz\DZ\data\aiconfigs\config.cpp:19-27`). Do not pass a multiplier that already includes weather: engine attenuates natively and you would duplicate reduction.)
+(since 1.30: obsolete. `GetEnvironmentNoiseReduction(pos)` is AI source of truth (`Noise.c:13`). `GetNoiseReduction` / `GetNoiseReductionByWeather` are `[Obsolete]` (`SensesAIEvaluate.c:92`, `Weather.c:454`). Footsteps no longer pass weather multiplier: `GetNoiseMultiplier(this)` (`DayZPlayerImplement.c:3477-3479`). Infected `AddNoise` carries no weather (`ZombieBase.c:597-600`). `class AIParams` adds snow/fog/wind/sandstorm (`exp\dz\DZ\data\aiconfigs\config.cpp:19-27`). Do not pass a multiplier that already includes weather: engine attenuates natively and you would duplicate reduction.)
 Footsteps use noise types loaded from `DayZPlayerType.GetNoiseParamsLandLight()/LandHeavy()`. Gunfire uses `class NoiseShoot { strength = 82; type = "shot"; }` in weapon config [IMPWMODPart2\Weapons\Automatic\MCXSpear\config.cpp:73-77].
 
 `AddNoiseTarget` allows creating a noise "decoy" at a fixed position with duration — useful for stun grenades or decoys.
@@ -665,7 +665,7 @@ Detalle `[EXACT]` en `references/dayz-1-30-sound.md`.
 | `scripts\4_world\entities\itembase.c:2800-2829`, `:3297` | item sound RPCs in OnRPC, LegacyItemSoundSync (1.29: OnVariablesSynchronized dispatch, 1.29 `:3319`) |
 | `scripts\4_world\classes\soundhandlers\itemsoundhandler.c` | ItemSoundHandler |
 | `scripts\4_world\classes\soundhandlers\playersoundmanager.c` | PlayerSoundManagerBase |
-| `scripts\4_world\entities\dayzplayerimplement.c:3258,3269` | AddNoise, OnStepEvent |
+| `scripts\4_world\entities\dayzplayerimplement.c:3263,3274` | AddNoise, OnStepEvent |
 | `IMPWMODPart2\Weapons\Automatic\Sounds\config.cpp` | Prior art: CfgSoundShaders with inline rangeCurve |
 | `IMPWMODPart2\Weapons\Automatic\F2000\Sounds\config.cpp` | Prior art: vanilla base inheritance |
 | `IMPWMODPart2\Weapons\Automatic\MCXSpear\config.cpp:59` | Prior art: soundSetShot in weapon mode + NoiseShoot |

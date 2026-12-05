@@ -4,7 +4,7 @@ Insertion-only companion to `dayz-persistence`. Digests I, J, and O named this
 skill; every `[EXACT]` block below was copied from `exp\` after opening the
 file. Digest line numbers that disagreed with disk were discarded.
 
-Path prefix for all script cites: `exp\scripts\scripts\`. Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
+Path prefix for all script cites: `exp\scripts\scripts\`. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
 
 ## What changed
 
@@ -65,7 +65,7 @@ new fields. `ThermalBiasHandler` does not.)
 `stable-1.29\scripts\scripts\3_Game\Entities\EntityAI.c:2930-2933`. No
 construction handle.)
 (desde 1.30: `HandleStoreSave` is a no-op on `ConstructionBasic`
-(`3_Game\Systems\Construction_Basic.c:29-35`, `HandleStorageEvents` returns
+(`3_Game\Systems\Construction_Basic.c:34-40`, `HandleStorageEvents` returns
 `false`). Only `Rebuilding` overrides it and writes. Load:
 
 ```
@@ -92,12 +92,12 @@ ints) then `SaveVariables` at `:2951`.
 ## `PlayerBase` + `ThermalBiasHandler`
 
 Digest I cited `PlayerBase.c:941-950`. Those lines are volcanic-area ticks.
-The persistence hooks are at `:7353` / `:7408`.
+The persistence hooks are at `:7358` / `:7413`.
 
 On server MP save, after `ArrowManagerPlayer.Save`:
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:7392
+// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:7397
 			ArrowManagerPlayer arrowManager = ArrowManagerPlayer.Cast(GetArrowManager());
 			arrowManager.Save(ctx);
 			
@@ -109,7 +109,7 @@ On server MP save, after `ArrowManagerPlayer.Save`:
 Load is **not** version-gated:
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:7514
+// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:7519
 			if (version >= 134)
 			{
 				ArrowManagerPlayer arrowManager = ArrowManagerPlayer.Cast(GetArrowManager());
@@ -200,7 +200,7 @@ copy it. Stage, then commit.
 New 1.30 item. Entity stream is `super` then the component:
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Entities\ItemBase\CodeLock.c:505
+// [EXACT] exp\scripts\scripts\4_World\Entities\ItemBase\CodeLock.c:509
 	override void OnStoreSave(ParamsWriteContext ctx)
 	{
 		super.OnStoreSave(ctx);
@@ -218,7 +218,7 @@ New 1.30 item. Entity stream is `super` then the component:
 ```
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Classes\CodeLockComponent.c:257
+// [EXACT] exp\scripts\scripts\4_World\Classes\CodeLockComponent.c:271
 	void OnStoreSave(ParamsWriteContext ctx)
 	{
 		ctx.Write(m_LockPIN);

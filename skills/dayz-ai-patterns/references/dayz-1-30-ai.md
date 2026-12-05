@@ -1,6 +1,6 @@
 # DayZ 1.30 — vanilla AI noise, infected cower, animal groups
 
-Citations re-opened under `exp\` (build 1.30.164014). Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Expansion eAI scripts are **not** in this extract; this file is vanilla infected / animal / NoiseSystem.
+Citations re-opened under `exp\` (build 1.30.164014). Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Expansion eAI scripts are **not** in this extract; this file is vanilla infected / animal / NoiseSystem.
 
 ## Native environment noise reduction
 
@@ -21,7 +21,7 @@ HUD/debug (not AI itself) already reads that proto:
 Player steps no longer fold weather into the multiplier:
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Entities\DayZPlayerImplement.c:3472
+// [EXACT] exp\scripts\scripts\4_World\Entities\DayZPlayerImplement.c:3477
 			noiseMultiplier = NoiseAIEvaluate.GetNoiseMultiplier(this);
 									
 			AddNoise(noiseParams, noiseMultiplier);

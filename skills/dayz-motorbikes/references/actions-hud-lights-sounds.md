@@ -14,22 +14,22 @@ This document details all user actions specific to motorbikes in DayZ 1.30, the 
   - Vehicle is `MotorbikeScript` and its engine is off (`if (!vehicle || vehicle.EngineIsOn())` returns `false`, `line 33`).
   - The player is the driver (`vehicle.CrewDriver() == player`, `line 36`).
 - **Execution**:
-  - In `OnExecute` (`lines 66-75`): invokes `vehicle.OnIgnition()` (`line 74`), which plays the kickstart sound with `HandleEngineSound(MotorbikeEngineSoundState.STARTING)` (`MotorbikeScript.c:1613-1635`, called at `1619`).
+  - In `OnExecute` (`lines 66-75`): invokes `vehicle.OnIgnition()` (`line 74`), which plays the kickstart sound with `HandleEngineSound(MotorbikeEngineSoundState.STARTING)` (`MotorbikeScript.c:1477-1499`, called at `1619`).
   - In `OnFinishProgress` (`lines 39-64`): invokes `vehicle.EngineStart()` (`line 63`). According to the comment at `line 51`, validation is performed by C++ via the `Motorbike.OnBeforeEngineStart()` callback.
-- **Registration**: In `PlayerBase.c:1709` (`AddAction(ActionStartEngineMotorbike, InputActionMap);`) and in `ActionConstructor.c:223`.
+- **Registration**: In `PlayerBase.c:1705` (`AddAction(ActionStartEngineMotorbike, InputActionMap);`) and in `ActionConstructor.c:223`.
 
 ### `ActionStopEngineMotorbike`
 - **File**: `exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\SingleUse\Vehicles\ActionStopEngineMotorBike.c:1`.
 - **Type**: Single-use action (`ActionSingleUseBase`).
 - **Condition**: Driver on `MotorbikeScript`, engine running (`vehicle.EngineIsOn()`), and absolute speed $\le 8$ km/h (`if (vehicle.GetSpeedometerAbsolute() > 8)` returns `false`, `line 29`). Cannot be manually turned off at high speed.
-- **Registration**: In `PlayerBase.c:1712` and in `ActionConstructor.c:76`.
+- **Registration**: In `PlayerBase.c:1708` and in `ActionConstructor.c:76`.
 
 ### `ActionPickUpMotorbike`
 - **File**: `exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\Vehicles\ActionPickUpMotorBike.c:1`.
 - **Type**: Direct interaction (`ActionInteractBase`, `IsInstant() = true`).
 - **Condition**: The object is `Motorbike`, player is not carrying a heavy item in hands (`!IsHeavyBehaviour()`), cursor does not point to a seat (`trans.CrewPositionIndex(componentIndex) < 0`), and the bike is fallen over and eligible to be picked up (`trans.CanPickUp()`, `line 64`).
 - **Execution**: Invokes `trans.PickUp();` (`line 74`).
-- **Registration**: In `MotorbikeScript.c:367`, on the side fairings of `Motorbike_02` (`exp\scripts\scripts\4_World\Entities\Core\Inherited\InventoryItem.c:499, 511, 539, 551`), and in `ActionConstructor.c:348`.
+- **Registration**: In `MotorbikeScript.c:368`, on the side fairings of `Motorbike_02` (`exp\scripts\scripts\4_World\Entities\Core\Inherited\InventoryItem.c:505, 517, 545, 557`), and in `ActionConstructor.c:348`.
 
 ### `ActionAnimateMotorbikeSeat`
 - **File**: `exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\Vehicles\ActionAnimateMotorbikeSeat.c:1`.
@@ -54,7 +54,7 @@ This document details all user actions specific to motorbikes in DayZ 1.30, the 
 - **File**: `exp\scripts\scripts\5_Mission\GUI\Vehicles\MotorBikeHud.c:1-248` (in-game `scripts\5_Mission\GUI\Vehicles\MotorBikeHud.c`).
 - **Inheritance**: `class MotorbikeHud : VehicleHudBase`.
 - **Reused base layout**: `"gui/layouts/day_z_hud_cars.layout"` (`line 36`).
-- **Entity binding**: `MotorbikeScript.c:316-319` returns `"VehicleTypeMotorbike"`, registered in `exp\scripts\scripts\5_Mission\GUI\IngameHud.c:183` (`m_VehicleHudMap.Insert("VehicleTypeMotorbike", motorbikeHud)`).
+- **Entity binding**: `MotorbikeScript.c:317-320` returns `"VehicleTypeMotorbike"`, registered in `exp\scripts\scripts\5_Mission\GUI\IngameHud.c:183` (`m_VehicleHudMap.Insert("VehicleTypeMotorbike", motorbikeHud)`).
 - **Active instrumentation (`RefreshVehicleHud`)**:
   - **RPM and Tachometer**: Reads `EngineGetRPM() / EngineGetRPMMax()` (`line 105`). The needle rotates with `rpm_value * 270 - 130` (`line 109`). Redline is calculated with `EngineGetRPMRedline() / EngineGetRPMMax()` (`line 106`).
   - **Speedometer**: Absolute speed divided by 200 for needle (`speed_value * 260 - 130`, `line 110`) and numeric text via `Math.AbsInt(GetSpeedometer()).ToString()` (`line 111`).
@@ -76,14 +76,14 @@ This document details all user actions specific to motorbikes in DayZ 1.30, the 
   m_LightsComponent.RegisterSelection("FrontOn", {new VehicleLightSelectionData(0, "frontReflectorMatOn")});
   m_LightsComponent.RegisterSelection("BrakeOn", {new VehicleLightSelectionData(1, "brakeReflectorMatOn")});
   ```
-- Those are the base registrations (`MotorbikeScript.c:114-122`); the first argument is the `SetObjectMaterial` index (`VehicleLightsComponent.c:66-81`). Since 1.30.164200 the vanilla bikes register `FrontOn`/`FrontOff` again on their own index, and `Motorbike_02` moves its brake selection from 2 to 6 (`InheritedMotorbikes\Motorbike_01.c:19-22`: front 3, brake 2; `InheritedMotorbikes\Motorbike_02.c:20-23`: front 4, brake 6).
-- Rear light off: the `else` branch sets `"BrakeOff"` only when `HasGangedTailAndBrakeLights()` returns `false` (`MotorbikeScript.c:1251-1255`). Until 1.30.164078 both vanilla bikes overrode it to `true`; since 1.30.164200 neither does, so they keep the base `false` (`MotorbikeScript.c:169-172`). The `default` case of the same switch named the unregistered key `"BrakesOff"` until 1.30.164078 and names `"BrakeOff"` since 1.30.164200 (`MotorbikeScript.c:1246-1248`).
+- Those are the base registrations (`MotorbikeScript.c:113-121`); the first argument is the `SetObjectMaterial` index (`VehicleLightsComponent.c:66-81`). Since 1.30.164200 the vanilla bikes register `FrontOn`/`FrontOff` again on their own index, and `Motorbike_02` moves its brake selection from 2 to 6 (`InheritedMotorbikes\Motorbike_01.c:19-22`: front 3, brake 2; `InheritedMotorbikes\Motorbike_02.c:20-23`: front 4, brake 6).
+- Rear light off: the `else` branch sets `"BrakeOff"` only when `HasGangedTailAndBrakeLights()` returns `false` (`MotorbikeScript.c:1254-1258`). Until 1.30.164078 both vanilla bikes overrode it to `true`; since 1.30.164200 neither does, so they keep the base `false` (`MotorbikeScript.c:172-175`). The `default` case of the same switch named the unregistered key `"BrakesOff"` until 1.30.164078 and names `"BrakeOff"` since 1.30.164200 (`MotorbikeScript.c:1249-1251`).
 - Supports dedicated light profiles (`VehicleLightProfileBase`):
   - `Motorbike_01LightProfileFront`: brightness 8 (2 until 1.30.164078), radius 30m, angle 50º, RGB color `(0.85, 0.85, 0.68)`.
   - `Motorbike_01LightProfileRear`: brightness 4, radius 6m, angle 120º, RGB color `(0.95, 0.16, 0.05)`.
   - `Motorbike_02LightProfileFront`: brightness 8 (3 until 1.30.164078), radius 65m, angle 65º, RGB color `(0.85, 0.85, 0.68)`.
 - Handlebar attachment:
-  `int driveWheelIndex = GetBoneIndex("drivewheel");` and `m_LightsComponent.AttachLightOnObject("Front", GetMemoryPointPos(m_HeadLightPoint), vector.Zero, VehicleLightMode.SEGREGATED, driveWheelIndex);` (`MotorbikeScript.c:1122-1124`).
+  `int driveWheelIndex = GetBoneIndex("drivewheel");` and `m_LightsComponent.AttachLightOnObject("Front", GetMemoryPointPos(m_HeadLightPoint), vector.Zero, VehicleLightMode.SEGREGATED, driveWheelIndex);` (`MotorbikeScript.c:1125-1127`).
 
 ### `VehicleHornComponent` (`VehicleHornComponent.c:1-111`)
 - Manages modes `OFF`, `SHORT`, `LONG`.
@@ -95,7 +95,7 @@ This document details all user actions specific to motorbikes in DayZ 1.30, the 
   - `DUST_BEHIND` (`EffVehicleDust`) at `ConvertMemPointToPosition("engine")`.
   - `ENGINE_SMOKE` (`EffEngineSmoke`) at engine position.
   - `EXHAUST_SMOKE` (`EffExhaustSmoke`) oriented between `ptcExhaust_start` and `ptcExhaust_end`.
-  - Wheel groups: `WHEEL_SMOKE` (`EffWheelSmoke`) and `WHEEL_CONTACT` (`EffWheelContact`), with a 2.0 s cooldown (third `VehicleVFXDataParams` argument, `VehicleVFXComponent.c:82-94`; 5.0 s until 1.30.164078) (`MotorbikeScript.c:203-204`).
+  - Wheel groups: `WHEEL_SMOKE` (`EffWheelSmoke`) and `WHEEL_CONTACT` (`EffWheelContact`), with a 2.0 s cooldown (third `VehicleVFXDataParams` argument, `VehicleVFXComponent.c:82-94`; 5.0 s until 1.30.164078) (`MotorbikeScript.c:204-205`).
 
 ---
 

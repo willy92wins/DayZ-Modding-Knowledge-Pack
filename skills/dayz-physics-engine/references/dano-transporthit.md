@@ -1,7 +1,7 @@
 # Deep-Dive: Damage System, Hitzones and Armor — DayZ v1.24
 
 > Investigation: 2026-06-06  
-> Source of truth: `<dayz-projects>\scripts\` (vanilla v1.24; line numbers re-checked on 1.30.164200, 2026-10-28, and 1.30.164289, 2026-11-09; a cite labelled 1.29 is the 1.29 line)  
+> Source of truth: `<dayz-projects>\scripts\` (vanilla v1.24; line numbers re-checked on 1.30.164200, 2026-10-28, 1.30.164289, 2026-11-09, and 1.30.164423, 2026-12-05; a cite labelled 1.29 is the 1.29 line)  
 > Anti-confabulation: every cited API is verified with Grep/Read in the indicated files.
 
 ---
@@ -112,7 +112,7 @@ All are `proto native` on `Object` (`scripts/3_game/entities/object.c`):
 Referencia: `scripts/3_game/entities/object.c:981-1125`
 
 Known health types (used in scripts): `"Health"`, `"Blood"`, `"Shock"`.  
-Special zone `"GlobalHealth"` used in PlayerBase for HUD (`scripts/4_world/entities/manbase/playerbase.c:5594-5599`).
+Special zone `"GlobalHealth"` used in PlayerBase for HUD (`scripts/4_world/entities/manbase/playerbase.c:5599-5604`).
 
 ### 6. EEHitBy — full signature and parameters
 
@@ -186,7 +186,7 @@ void OnDamageDestroyed(int oldLevel);   // proto (override en clases concretas)
 ### Trigger: EOnContact in DayZPlayerImplement
 
 ```c
-// scripts/4_world/entities/dayzplayerimplement.c:3958-3974
+// scripts/4_world/entities/dayzplayerimplement.c:3963-3979
 override protected void EOnContact(IEntity other, Contact extra)
 {
     if (!IsAlive()) return;
@@ -204,7 +204,7 @@ override protected void EOnContact(IEntity other, Contact extra)
 ```
 
 **KEY**: `EOnContact` only reacts to `Transport.Cast(other)`. If the impacting entity is NOT a `Transport` (nor inherits from it), the TransportHit flow is NOT activated at all from the player. For LF_RollingStone as `ItemBase`, player does not automatically detect collision with the stone — it is the stone that must call `target.ProcessDirectDamage(...)` directly from its own `EOnContact`.
-(from 1.30: same Transport-only filter at `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:3958-3973`.)
+(from 1.30: same Transport-only filter at `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:3963-3978`.)
 
 ### RegisterTransportHit — análisis línea a línea
 
@@ -373,7 +373,7 @@ class MyCar : Transport
 - `transferToGlobalCoef`: fraction going to global health.
 - `fatalInjuryCoef`: if zone reaches 0 health and this coef > 0, object is destroyed [UNVERIFIED in scripts — no vanilla script of 1.29 or 1.30 names it; `actionrepairtent.c:157-175` reads only `transferToGlobalCoef`].
 
-**GlobalHealth**: special player zone accessed as `GetHealth("GlobalHealth", "Blood")` used by HUD (playerbase.c:5599). Not a zone defined in player config — it is a C++ aggregate.
+**GlobalHealth**: special player zone accessed as `GetHealth("GlobalHealth", "Blood")` used by HUD (playerbase.c:5604). Not a zone defined in player config — it is a C++ aggregate.
 
 **Health states** (GameConstants, `scripts/3_game/constants.c:909-913`):
 | Constant | Value | Description |
@@ -462,7 +462,7 @@ ref BleedingSourcesManagerServer m_BleedingManagerServer;
 ref BleedingSourcesManagerRemote m_BleedingManagerRemote;
 ```
 
-**Bleeding flow** (`bleedingsourcesmanagerserver.c:167-198`):
+**Bleeding flow** (`bleedingsourcesmanagerserver.c:162-193`):
 1. In `PlayerBase.EEHitBy`, if there is "Blood" damage and bleeding manager exists: `GetBleedingManagerServer().ProcessHit(dmg, source, component, zone, ammo, modelPos)`.
 2. `ProcessHit` reads `CfgAmmo ammo DamageApplied bleedThreshold` (float 0..1).
 3. If damage exceeds threshold, creates a `BleedingSource` in corresponding zone.
@@ -548,7 +548,7 @@ DamageSystem.ExplosionDamage(EntityAI source, Object directHitObject,
     string ammoTypeName, vector worldPos, int damageType);
 ```
 
-Ejemplo de uso (`dayzgame.c:3781`):
+Ejemplo de uso (`dayzgame.c:3782`):
 ```c
 DamageSystem.ExplosionDamage(EntityAI.Cast(source), null,
     "Explosion_40mm_Ammo", pos, DamageType.EXPLOSION);
@@ -587,7 +587,7 @@ Helper for tools that wear down upon use. Bypasses ammo system.
 
 8. **`componentName` in ProcessDirectDamage is not the model component name**: it is the DamageZone name (e.g. "Head", "Engine"). Code comment explicitly clarifies it (`object.c:1132`).
 
-9. **Boat has 0.5 damage factor** relative to Car at same speed (up to 1.29: `entityai.c:4129`; from 1.30: `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4196` after the Motorbike branch). The generic branch applies the same factor as Car.
+9. **Boat has 0.5 damage factor** relative to Car at same speed (up to 1.29: `entityai.c:4129`; from 1.30: `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4203` after the Motorbike branch). The generic branch applies the same factor as Car.
 
 10. **"Brain" zone exists only in headshot death tracking**: It is not a config DamageZone, but a string shooter sends in `dmgZone` when bullet impacts head component. Verifying if configured as real zone is pending.
 

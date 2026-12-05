@@ -418,7 +418,7 @@ override void OnWasDetached(EntityAI parent, int slot_id)
     // ...
 }
 // Verified: overrides in
-//   P:\scripts\4_world\entities\core\inherited\inventoryitem.c:82,150,502,542,1093
+//   P:\scripts\4_world\entities\core\inherited\inventoryitem.c:82,150,508,548,1099
 //   P:\scripts\4_world\entities\core\inherited\itemoptics.c:287,300
 //   P:\scripts\4_world\entities\explosivesbase\plastic_explosive.c:148,160
 ```
@@ -465,8 +465,8 @@ Two `GameInventory` pairs look nearly identical but do the OPPOSITE:
 
 | Pair | What it answers | Cite |
 |---|---|---|
-| `GetSlotIdCount()` / `GetSlotId(i)` | "number of slots **this item can belong to**" — where THIS item can attach **on another parent** | `P:\scripts\3_game\systems\inventory\inventory.c:167-175` |
-| `GetAttachmentSlotsCount()` / `GetAttachmentSlotId(i)` | "number of slots **for attachments**" — slots the container **declares** | `P:\scripts\3_game\systems\inventory\inventory.c:176-184` |
+| `GetSlotIdCount()` / `GetSlotId(i)` | "number of slots **this item can belong to**" — where THIS item can attach **on another parent** | `P:\scripts\3_game\systems\inventory\inventory.c:168-176` |
+| `GetAttachmentSlotsCount()` / `GetAttachmentSlotId(i)` | "number of slots **for attachments**" — slots the container **declares** | `P:\scripts\3_game\systems\inventory\inventory.c:177-185` |
 
 **Rule**: "what attachment slots does this entity declare?" → always `GetAttachmentSlotsCount()` / `GetAttachmentSlotId(i)`.
 `GetSlotIdCount()` / `GetSlotId(i)` only answer "where can THIS item be attached".
@@ -502,21 +502,21 @@ A failed write is not harmless. When the read-back does not show the injected st
 
 This catalog never listed `TakeEntityToCargo` / `World.Is3rdPersonDisabled` / `Weather.GetNoiseReductionByWeather` / "vector has no Cross" (digest E/O mapped those claims here; they were not in the 1.29 text). 1.30 additions, re-opened:
 
-- (hasta 1.29: `TakeEntityToCargo` / `TakeEntityToCargoEx` / `TakeEntityAsAttachment` / `TakeEntityAsAttachmentEx`). (desde 1.30: all four `[Obsolete]` at `Inventory.c:1345-1386`. Use `TakeEntityToTargetCargo` `:1077`, `TakeEntityToTargetCargoEx` `:1084`, `TakeEntityAsTargetAttachmentEx` `:1100`, `TakeEntityAsTargetAttachment` `:1142`.)
+- (hasta 1.29: `TakeEntityToCargo` / `TakeEntityToCargoEx` / `TakeEntityAsAttachment` / `TakeEntityAsAttachmentEx`). (desde 1.30: all four `[Obsolete]` at `Inventory.c:1346-1387`. Use `TakeEntityToTargetCargo` `:1078`, `TakeEntityToTargetCargoEx` `:1085`, `TakeEntityAsTargetAttachmentEx` `:1101`, `TakeEntityAsTargetAttachment` `:1143`.)
 - (hasta 1.29: `World.Is3rdPersonDisabled()` bool). (desde 1.30: `[Obsolete]`; `GetThirdPersonViewMode()` returns `ThirdPersonMode` {`DISABLED`,`ENABLED`,`VEHICLES_ONLY`} — `World.c:177`, `:291-305`. Digest O `:49-50` is moon/sun, not this API.)
 - (hasta 1.29: `Weather.GetNoiseReductionByWeather()`). (desde 1.30: **not deleted**. `[Obsolete]` → `GetNoiseReductionByWeatherEx(notnull Object object)` at `Weather.c:407-408`, itself `[Obsolete]` "Kept for HUD and old mods" because AI damping is native AIParams. Vanilla still calls Ex: `SensesAIEvaluate.c:23`.)
 - `vector.Cross(vector v)` was a script method in 1.30.164014 Exp and 1.30.164078 (`EnConvert.c:239-246`); 1.30.164200 stable removed it. Digest O `:29-36` is `int.MAX`/`MIN`.
 - `array<T>.Slice(int from, int to)` inclusive-`to` (`EnScript.c:720-727`). Digest O `:33-40` is `ClassName` docs.
 - `typename.EnumFlagsToString` / `Enum.EnumFlagsToString` (`EnConvert.c:593`, `:683`).
 - `class DoOnce` (`3_Game\DoOnce.c:1`); `DayZPlayer.IsFirstRenderFrame()` (`dayzplayer.c:1186-1189`); `Entity.DisableSimulation` / `GetIsSimulationDisabled` (`Entity.c:3-6`).
-- `GAME_STORAGE_VERSION = 144` (`Game.c:5`; 1.29 was `142` at the same line). `OnCEIterate` replaces `OnCEUpdate` (`EntityAI.c:3904`, `:4924-4925`).
+- `GAME_STORAGE_VERSION = 144` (`Game.c:5`; 1.29 was `142` at the same line). `OnCEIterate` replaces `OnCEUpdate` (`EntityAI.c:3904`, `:4931-4932`).
 
 Full `[EXACT]` bodies: `references/dayz-1-30-enforce-script.md`.
 
 ## DayZ 1.30.164289 — language limits, typedefs, weather, players, inventory, actions, mission hooks
 
 Paths are relative to the extracted vanilla `scripts/` tree of DayZ 1.30.164289 (Steam build 26220720 of the
-dedicated server), read from the source (path:line cited inline). "Measured" below means measured at runtime by the author in a dedicated server's mission `init.c` on that build (probe not in the Pack).
+dedicated server), read from the source (path:line cited inline; on 2026-12-05 the lines of the files that stable 1.30.164423 changed were moved to that build). "Measured" below means measured at runtime by the author in a dedicated server's mission `init.c` on that build (probe not in the Pack).
 
 ### Language limits and built-ins
 
@@ -570,11 +570,11 @@ server: overcast 0.484, rain 0, fog 0, wind speed 10.
 
 ### Inventory (`scripts/3_Game/Systems/Inventory/`)
 
-- `GameInventory` (`Inventory.c:80`): `CanAddEntityInCargo(EntityAI e, bool flip)` `:154`,
-  `CanAddAttachment(EntityAI e)` `:241`, `FindFreeLocationFor(EntityAI item, FindInventoryLocationType flags, out
-  InventoryLocation loc)` `:276`, `CreateEntityInCargo(string)` `:143`, `CreateAttachment(string)` `:209`,
-  `CreateInInventory(string)` `:876`, `AttachmentCount()` `:205`, `GetAttachmentFromIndex(int)` `:220`,
-  `GetCargo()` `:138` (a `CargoBase` with `GetItemCount()` / `GetItem(int)`, `Cargo.c:28`, `:32`), and
+- `GameInventory` (`Inventory.c:81`): `CanAddEntityInCargo(EntityAI e, bool flip)` `:155`,
+  `CanAddAttachment(EntityAI e)` `:242`, `FindFreeLocationFor(EntityAI item, FindInventoryLocationType flags, out
+  InventoryLocation loc)` `:277`, `CreateEntityInCargo(string)` `:144`, `CreateAttachment(string)` `:210`,
+  `CreateInInventory(string)` `:877`, `AttachmentCount()` `:206`, `GetAttachmentFromIndex(int)` `:221`,
+  `GetCargo()` `:139` (a `CargoBase` with `GetItemCount()` / `GetItem(int)`, `Cargo.c:28`, `:32`), and
   `TakeEntityToInventory(InventoryMode mode, FindInventoryLocationType flags, EntityAI item)` `:1013`.
 - `InventoryMode` is `PREDICTIVE`, `LOCAL`, `JUNCTURE`, `SERVER` (`Inventory.c:21-27`; `SERVER` only for code
   that runs on the server alone). `FindInventoryLocationType` is `ATTACHMENT`, `CARGO`, `HANDS`, `PROXYCARGO`,
@@ -582,10 +582,10 @@ server: overcast 0.484, rain 0, fog 0, wind speed 10.
 - `HumanInventory.CreateInHands(string)` (`HumanInventory.c:44`);
   `InventoryLocation.SetCargo(EntityAI parent, EntityAI e, int idx, int row, int col, bool flip)`
   (`InventoryLocation.c:152`).
-- Player moves on `Man` (`scripts/3_Game/Entities/Man.c`): `PredictiveTakeEntityToHands(EntityAI)` `:178`,
-  `PredictiveTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:381`,
-  `ServerTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:402`,
-  `PredictiveTakeToDst(InventoryLocation src, InventoryLocation dst)` `:738`.
+- Player moves on `Man` (`scripts/3_Game/Entities/Man.c`): `PredictiveTakeEntityToHands(EntityAI)` `:179`,
+  `PredictiveTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:382`,
+  `ServerTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:403`,
+  `PredictiveTakeToDst(InventoryLocation src, InventoryLocation dst)` `:739`.
 - Item hooks: `ItemBase.OnInventoryEnter(Man)` / `OnInventoryExit(Man)`
   (`scripts/4_World/Entities/ItemBase.c:3906`, `:3918`); `EntityAI.OnMovedWithinCargo(EntityAI container)`,
   `OnWasAttached(EntityAI parent, int slot_id)`, `OnWasDetached(EntityAI parent, int slot_id)`
@@ -623,7 +623,7 @@ server: overcast 0.484, rain 0, fog 0, wind speed 10.
 - Registration: on an item, `override void SetActions()` with `super.SetActions(); AddAction(MyAction);`
   (`scripts/4_World/Entities/ItemBase.c:246`, `:255`). On the player, the current form is
   `SetActions(out TInputActionMap InputActionMap)` with `AddAction(MyAction, InputActionMap)`
-  (`PlayerBase.c:1695`, `:1817`); the argument-less forms are kept only for backward compatibility (`:1747`, `:1838`).
+  (`PlayerBase.c:1694`, `:1813`); the argument-less forms are kept only for backward compatibility (`:1743`, `:1834`).
 
 ### `MissionServer` hooks (`scripts/5_Mission/mission/missionServer.c`)
 
@@ -635,5 +635,5 @@ new `PlayerBase`) followed by `InvokeOnConnect`; `OnClientReadyEvent(PlayerIdent
 character loaded from the database, also followed by `InvokeOnConnect(PlayerBase, PlayerIdentity)` `:435`;
 `OnClientRespawnEvent` `:611`; `OnClientReconnectEvent` `:633`; `OnClientDisconnectedEvent(identity, player,
 int logoutTime, bool authFailed)` `:641`. That one either starts the logout timer or, for an instant logout, calls
-`PlayerDisconnected(PlayerBase, PlayerIdentity, string uid)` `:690`, which runs `InvokeOnDisconnect` and handles the player according to its alive state (`HandleBody`, `missionserver.c:748-763` distinguishes the alive state; a corpse is not removed that way). `uid` is `identity.GetId()`, and the source warns that `identity` may already be deleted
-there (`:692`), so key any save on `uid`.
+`PlayerDisconnected(PlayerBase, PlayerIdentity, string uid)` `:690`, which runs `InvokeOnDisconnect` and handles the player according to its alive state (`HandleBody`, `missionserver.c:777-792` distinguishes the alive state; a corpse is not removed that way). `uid` is `identity.GetId()`, and the source warns that `identity` may already be deleted
+there (`:721`), so key any save on `uid`.

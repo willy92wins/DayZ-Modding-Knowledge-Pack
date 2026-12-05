@@ -170,12 +170,12 @@ class MiMoto extends MotorbikeScript
 Since binary `.p3d` files cannot be read in plain text, the modder **must measure** the following mandatory elements on their 3D model before compiling the addon, using `dayz-p3d-audit` or `py3d` tools:
 
 ### A. Skeleton Bones in `model.cfg`
-1. **`drivewheel` [MANDATORY]**: The front fork and handlebars must have this exact name. `MotorbikeScript.c:1122` executes `GetBoneIndex("drivewheel")` to attach the headlight cone. If the bone is named differently, the headlight will not rotate with steering.
+1. **`drivewheel` [MANDATORY]**: The front fork and handlebars must have this exact name. `MotorbikeScript.c:1125` executes `GetBoneIndex("drivewheel")` to attach the headlight cone. If the bone is named differently, the headlight will not rotate with steering.
 2. **`damperfront` and `damperback`**: names passed by config in `animDamper` (`config.cpp:95, 103`); they must exist as `model.cfg` animations with their bone [UNVERIFIED: vanilla `model.cfg` is not in the extraction].
 3. **`wheelfront`/`wheelback` and `turnfront`/`turnback`**: rotation (`animRotation`) and turning (`animTurn`) animations for each wheel, along with `wheelHub` names `wheel_1_damper_land` and `wheel_2_damper_land` (`config.cpp:90-105`).
 
 ### B. Required Memory Points in LOD Memory
-Names verified in script: lights `MotorbikeScript.c:69-71`, `engine` `:181`, `ptcExhaust_end`/`ptcExhaust_start` `:183, 187`, `ptcDustPos`/`ptcEnginePos` `:199-200`, `refill` `Transport.c:112-113` and `ActionFillFuel.c:13`; crew points come from `class Crew` (`config.cpp:67-85`).
+Names verified in script: lights `MotorbikeScript.c:69-71`, `engine` `:181`, `ptcExhaust_end`/`ptcExhaust_start` `:184, 188`, `ptcDustPos`/`ptcEnginePos` `:200-201`, `refill` `Transport.c:121-122` and `ActionFillFuel.c:13`; crew points come from `class Crew` (`config.cpp:67-85`).
 1. **Lights**:
    - `light_1_1` (headlight origin) and `light_1_1_dir` (normal vector where headlight focuses).
    - `light_1_2_reverse` (origin for rear tail and brake light).

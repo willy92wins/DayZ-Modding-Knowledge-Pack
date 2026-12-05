@@ -62,7 +62,7 @@ Not extracted under `exp\` (`.anm`). Existence only: `work/pbo-listings/exp__Add
 
 ## Surrender (no dummy item)
 
-(desde 1.30: `Man.IsSurrendered()` at `exp/scripts/scripts/3_Game/Entities/Man.c:67`; `PlayerBase.SetSurrenderState(bool)` at `PlayerBase.c:2116`; `EmoteManager.ForceSurrenderState` is `[Obsolete("1.30: Use PlayerBase::SetSurrenderState instead")]` at `EmoteManager.c:1255-1258`.)
+(desde 1.30: `Man.IsSurrendered()` at `exp/scripts/scripts/3_Game/Entities/Man.c:67`; `PlayerBase.SetSurrenderState(bool)` at `PlayerBase.c:2121`; `EmoteManager.ForceSurrenderState` is `[Obsolete("1.30: Use PlayerBase::SetSurrenderState instead")]` at `EmoteManager.c:1265-1268`.)
 
 The parent skill never documented `SurrenderDummyItem`. Do not detect surrender by an item-in-hands classname.
 

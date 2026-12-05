@@ -1,5 +1,5 @@
 # 04 — Vehicles and Network Synchronization (Transport / CarScript)
-> DayZ Standalone v1.24 · Decompiled Enforce Script · 2026-06-06 · line numbers re-checked on 1.30.164200 (2026-10-28) and 1.30.164289 (2026-11-09); a cite labelled 1.29 is the 1.29 line  
+> DayZ Standalone v1.24 · Decompiled Enforce Script · 2026-06-06 · line numbers re-checked on 1.30.164200 (2026-10-28), 1.30.164289 (2026-11-09) and 1.30.164423 (2026-12-05); a cite labelled 1.29 is the 1.29 line  
 > Source of truth: `<dayz-projects>\scripts\`  
 > Anti-confabulation: every class/signature verified with Grep/Read + path:line
 
@@ -47,21 +47,21 @@ Define active in v1.24: `1_core/defines.c:64` (documentation-only; activated fro
 
 | Method | Signature | Note |
 |--------|-------|------|
-| `Synchronize()` | `proto native void Synchronize()` | transport.c:172 — forces state sync when simulation is not running |
-| `CrewSize()` | `proto native int CrewSize()` | transport.c:178 |
-| `CrewPositionIndex(int componentIdx)` | `proto native int` | transport.c:182 — maps raycast component index to seat index |
-| `CrewMemberIndex(Human player)` | `proto native int` | transport.c:186 — returns -1 if not inside |
-| `CrewMember(int posIdx)` | `proto native Human` | transport.c:190 — null if empty |
-| `CrewDriver()` | `proto native Human` | transport.c:194 |
-| `CrewGetIn(Human player, int posIdx)` | `proto native void` | transport.c:209 |
-| `CrewGetOut(int posIdx)` | `proto native Human` | transport.c:212 |
-| `CrewDeath(int posIdx)` | `proto native void` | transport.c:215 |
-| `ApplyForce/Torque/Impulse…` | `proto void` | transport.c:263-278 — deterministic physics |
-| `Random/RandomRange/Random01` | `proto native` | transport.c:286-299 — only use in EOnSimulate/EOnPostSimulate |
-| `OnContact(zoneName, localPos, other, data)` | `void` | transport.c:318 — collision callback |
-| `OnInput(float dt)` | `void` | transport.c:356 — called after each input step |
-| `OnUpdate(float dt)` | `void` | transport.c:362 — every frame (client) / fixed rate (server) |
-| `IsTransport()` | `override bool → true` | transport.c:367 |
+| `Synchronize()` | `proto native void Synchronize()` | transport.c:187 — forces state sync when simulation is not running |
+| `CrewSize()` | `proto native int CrewSize()` | transport.c:193 |
+| `CrewPositionIndex(int componentIdx)` | `proto native int` | transport.c:197 — maps raycast component index to seat index |
+| `CrewMemberIndex(Human player)` | `proto native int` | transport.c:201 — returns -1 if not inside |
+| `CrewMember(int posIdx)` | `proto native Human` | transport.c:205 — null if empty |
+| `CrewDriver()` | `proto native Human` | transport.c:209 |
+| `CrewGetIn(Human player, int posIdx)` | `proto native void` | transport.c:224 |
+| `CrewGetOut(int posIdx)` | `proto native Human` | transport.c:227 |
+| `CrewDeath(int posIdx)` | `proto native void` | transport.c:230 |
+| `ApplyForce/Torque/Impulse…` | `proto void` | transport.c:281-296 — deterministic physics |
+| `Random/RandomRange/Random01` | `proto native` | transport.c:304-317 — only use in EOnSimulate/EOnPostSimulate |
+| `OnContact(zoneName, localPos, other, data)` | `void` | transport.c:337 — collision callback |
+| `OnInput(float dt)` | `void` | transport.c:360 — called after each input step |
+| `OnUpdate(float dt)` | `void` | transport.c:366 — every frame (client) / fixed rate (server) |
+| `IsTransport()` | `override bool → true` | transport.c:371 |
 
 ### Car — script physics API
 
@@ -109,11 +109,11 @@ proto native vector WheelGetContactPosition(int idx);
 ### EOnPostSimulate — signature and where it runs
 
 ```cpp
-// carscript.c:207 — registered in constructor:
+// carscript.c:206 — registered in constructor:
 SetEventMask(EntityEvent.POSTSIMULATE);
 SetEventMask(EntityEvent.POSTFRAME);
 
-// carscript.c:807
+// carscript.c:814
 override void EOnPostSimulate(IEntity other, float timeSlice)
 {
     m_Time += timeSlice;
@@ -127,14 +127,14 @@ override void EOnPostSimulate(IEntity other, float timeSlice)
 }
 ```
 
-`EOnPostSimulate` runs on **server and client**. The damage section (`CheckContactCache`) and fluid draining is guarded by `g_Game.IsServer()`. Visual effects are in `!g_Game.IsDedicatedServer()`. The `IsServerOrOwner()` function (carscript.c:2592) returns `IsServer()` for classic networking or `IsOwner()` when `NetworkMoveStrategy == PHYSICS`.
+`EOnPostSimulate` runs on **server and client**. The damage section (`CheckContactCache`) and fluid draining is guarded by `g_Game.IsServer()`. Visual effects are in `!g_Game.IsDedicatedServer()`. The `IsServerOrOwner()` function (carscript.c:2488) returns `IsServer()` for classic networking or `IsOwner()` when `NetworkMoveStrategy == PHYSICS`.
 
 `EOnSimulate` is not in carscript.c or transport.c — physics simulation is entirely **native**. Script does not override physics loop.
 
 ### OnInput and OnUpdate
 
 ```cpp
-// carscript.c:1041
+// carscript.c:1046
 override void OnInput(float dt)  // called by engine for script to apply controls
 {
     // (in DIAG: automatic test mode)
@@ -144,7 +144,7 @@ override void OnInput(float dt)  // called by engine for script to apply control
     SetHandbrake(0.0);
 }
 
-// carscript.c:1210
+// carscript.c:1215
 override void OnUpdate(float dt)
 {
     Human driver = CrewDriver();
@@ -200,7 +200,7 @@ ItemBase extends EntityAI                  ← NO es Pawn
 **Transport** sobreescribe estos tipos:
 
 ```cpp
-// transport.c:160-169
+// transport.c:175-184
 protected override event typename GetOwnerStateType() { return TransportOwnerState; }
 protected override event typename GetMoveType()        { return TransportMove;       }
 ```
@@ -224,7 +224,7 @@ class Transport extends Pawn
 ### Relevant network methods in Transport
 
 ```cpp
-// transport.c:171-172
+// transport.c:186-187
 //! Synchronizes car's state in case the simulation is not running.
 proto native void Synchronize();
 ```
@@ -232,7 +232,7 @@ proto native void Synchronize();
 This `Synchronize()` is a state "force push" for when vehicle is not in active simulation (e.g.: just activated, or driver exited and car remained still). Confirms normal synchronization is continuous by engine, and this is a manual override.
 
 ```cpp
-// transport.c:813-817
+// transport.c:1044-1048
 void SetEngineZoneReceivedHit(bool pState)
 {
     m_EngineZoneReceivedHit = pState;
@@ -265,7 +265,7 @@ override void OnContact(string zoneName, vector localPos, IEntity other, Contact
 }
 ```
 
-`OnContact` only runs on server (`g_Game.IsServer()`). Uses **momentum variation** (momentum delta = change in velocity × mass) as proxy for collision impulse. The `Contact data` struct has `data.Impulse` (transport.c:326; 1.29 carscript.c:1462).
+`OnContact` only runs on server (`g_Game.IsServer()`). Uses **momentum variation** (momentum delta = change in velocity × mass) as proxy for collision impulse. The `Contact data` struct has `data.Impulse` (transport.c:345; 1.29 carscript.c:1462).
 
 Actual processing occurs in `CheckContactCache()` called from `EOnPostSimulate`:
 
@@ -273,7 +273,7 @@ Actual processing occurs in `CheckContactCache()` called from `EOnPostSimulate`:
 // carscript.c:1279-1371
 void CheckContactCache()
 {
-    float dmg = Math.AbsInt(data[0].impulse * m_dmgContactCoef);  // m_dmgContactCoef = 0.058 (carscript.c:224)
+    float dmg = Math.AbsInt(data[0].impulse * m_dmgContactCoef);  // m_dmgContactCoef = 0.058 (carscript.c:223)
     float crewDmgBase = Math.AbsInt((data[0].impulse / dBodyGetMass(this)) * 1000 * m_dmgContactCoef);
     
     if (dmg < GameConstants.CARS_CONTACT_DMG_MIN) continue;    // minimum threshold
@@ -290,7 +290,7 @@ void CheckContactCache()
 }
 ```
 
-**Damage zones** (Engine, FuelTank, fenders, front, back) are mapped from model memory points (`dmgZone_engine`, `dmgZone_front`, etc.) — carscript.c:369-375.
+**Damage zones** (Engine, FuelTank, fenders, front, back) are mapped from model memory points (`dmgZone_engine`, `dmgZone_front`, etc.) — carscript.c:376-382.
 
 ### Daño a tripulación
 
@@ -298,7 +298,7 @@ void CheckContactCache()
 
 ### EEHitBy in Transport
 
-`Transport.EEHitBy` activates `SetEngineZoneReceivedHit(dmgZone == "Engine")` — transport.c:144-152. This flag is synchronized via `SetSynchDirty()`.
+`Transport.EEHitBy` activates `SetEngineZoneReceivedHit(dmgZone == "Engine")` — transport.c:159-167. This flag is synchronized via `SetSynchDirty()`.
 
 ---
 
@@ -343,17 +343,17 @@ All vanilla cars (OffroadHatchback, Truck_02, Van_01, etc.) instantiate `Univers
 2. `ActionGetInTransport.ActionCondition` verifies: `trans.CrewPositionIndex(componentIndex)` >= 0 and empty seat — actiongetintransport.c:45-69.
 3. In `Start()`: `player.StartCommand_Vehicle(trans, crew_index, seat)` → creates `HumanCommandVehicle`.
 4. On server (`OnStartServer`): updates lights.
-5. To exit: `ActionGetOutTransport` + `OnVehicleJumpOutServer` calculates speed damage when disembarking — carscript.c:950-1024.
+5. To exit: `ActionGetOutTransport` + `OnVehicleJumpOutServer` calculates speed damage when disembarking — carscript.c:955-1029.
 
 ---
 
 ## Gotchas
 
-1. **`OnContact` runs only on server** — transport.c:320 (1.29 carscript.c:1456). There is no collision callback on client for cars.
+1. **`OnContact` runs only on server** — transport.c:339 (1.29 carscript.c:1456). There is no collision callback on client for cars.
 2. **`EOnPostSimulate` runs on both** — but most logic is guarded by `g_Game.IsServer()`.
-3. **`Random/RandomRange/Random01` only in EOnSimulate/EOnPostSimulate** — transport.c:282-303. Using them outside these callbacks breaks determinism.
+3. **`Random/RandomRange/Random01` only in EOnSimulate/EOnPostSimulate** — transport.c:300-321. Using them outside these callbacks breaks determinism.
 4. **`GetController()` is obsolete** — use direct `Car` methods (SetThrottle, SetSteering, etc.).
-5. **`IsServerOrOwner()`** — carscript.c:2592. With new networking (`NetworkMoveStrategy.PHYSICS`), the "owner" (client driving) also executes the simulation. With classic networking, only the server.
+5. **`IsServerOrOwner()`** — carscript.c:2488. With new networking (`NetworkMoveStrategy.PHYSICS`), the "owner" (client driving) also executes the simulation. With classic networking, only the server.
 6. **`dBodyApplyImpulseAt` in ActionPushCar** — actionpushcar.c:52. Uses the global dBody API (not Transport's); the result propagates because the physics body does exist on server and Transport replicates it.
 7. **`Synchronize()`** — call manually when the vehicle transitions from static to active state, to force snapshot.
 8. **`CarContactData` uses `momentumDelta` as "impulse"** — it is not `data.Impulse` from the Contact struct in the main calculation; it is `GetMomentum() - m_MomentumPrevTick`.
@@ -366,7 +366,7 @@ All vanilla cars (OffroadHatchback, Truck_02, Van_01, etc.) instantiate `Univers
 
 - **`CarScript` with `SimulationModule` via script**: FALSE. `SimulationModule` is strictly config (CfgVehicles). There is no way to create wheel/axle physics parameters via Enforce Script code.
 - **Custom Transport without model with sim module**: FALSE. You need a P3D model with appropriate geometry (PhysX collision, LODs, memory points) registered in config.
-- **`GetCrewIndex()`**: DOES NOT EXIST under that name. Correct method is `CrewPositionIndex(int componentIdx)` (transport.c:182) or `CrewMemberIndex(Human player)` (transport.c:186).
+- **`GetCrewIndex()`**: DOES NOT EXIST under that name. Correct method is `CrewPositionIndex(int componentIdx)` (transport.c:197) or `CrewMemberIndex(Human player)` (transport.c:201).
 - **`EFluidType` enum for vehicles**: DOES NOT EXIST under that name. It is `CarFluid` (car.c:18) and `BoatFluid` (boat.c:13). `EFluidType` may exist for other systems (water, fireplace) but not for cars.
 - **`EOnSimulate` in CarScript**: NOT overridden in any car script class. Physics simulation is 100% native.
 - **`HelicopterScript` with full physics**: `HelicopterScript.EOnPostSimulate` is empty — helicopterscript.c:11-13. All flight is native in `HelicopterAuto`.

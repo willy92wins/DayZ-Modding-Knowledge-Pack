@@ -115,7 +115,7 @@ Run the **mandatory structural gate** (`script_validator.py`, and `ui_reconcile.
   ActionCondition must only rely on data available on BOTH sides; a
   client-only cache passes the menu but the server rejects the action
   start silently.
-(until 1.29: a listed action was assumed startable once `Can()` passed.) (since 1.30: the widget can still **show** an action whose `CanBeStarted()` is false; `ActionManagerClient.c:336` does not call `ActionStart`. Info actions override to false — `ActionPartInfo.c:18-21`. See `references/dayz-1-30-mod-workflow.md`.)
+(until 1.29: a listed action was assumed startable once `Can()` passed.) (since 1.30: the widget can still **show** an action whose `CanBeStarted()` is false; `ActionManagerClient.c:333` does not call `ActionStart`. Info actions override to false — `ActionPartInfo.c:18-21`. See `references/dayz-1-30-mod-workflow.md`.)
 - **OnStart/OnFinish/OnUpdate with "Server" suffix** runs on SERVER.
   Use server-only data here.
 - Server DOES re-execute `Can()` (and therefore `ActionCondition()`) before
@@ -245,7 +245,7 @@ Defer to `dayz-enforce-script-reference` for full rules. Key verified restrictio
 6. ActionCondition()  - custom override, runs CLIENT (menu) AND SERVER (start gate, actionmanagerserver.c:168)
 7. FullBody stance    - if full body, verify stance transition
 ```
-(until 1.29: steps 1–7 were treated as the full client start gate.) (since 1.30: after the widget lists the action, `CanBeStarted()` must be true or the client never calls `ActionStart` — `ActionManagerClient.c:336`. Vanilla pond wash/drink/fill uses `CCTLiquid`, not `CCTWaterSurfaceEx` — `ActionWashHandsWater.c:28`.)
+(until 1.29: steps 1–7 were treated as the full client start gate.) (since 1.30: after the widget lists the action, `CanBeStarted()` must be true or the client never calls `ActionStart` — `ActionManagerClient.c:333`. Vanilla pond wash/drink/fill uses `CCTLiquid`, not `CCTWaterSurfaceEx` — `ActionWashHandsWater.c:35`.)
 
 - [ ] CreateConditionComponents overridden with correct CCT/CCI
 - [ ] (since 1.30) `CanBeStarted()` returns true for performable actions; info-only overrides return false

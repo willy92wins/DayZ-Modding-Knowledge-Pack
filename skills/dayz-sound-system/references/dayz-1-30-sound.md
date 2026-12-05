@@ -1,6 +1,6 @@
 # DayZ 1.30 — sound, NoiseSystem, music, radios
 
-Citations re-opened under `exp\` (build 1.30.164014). Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Do not copy digest `[EXACT]` blocks; line numbers below are from the files opened here.
+Citations re-opened under `exp\` (build 1.30.164014). Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Do not copy digest `[EXACT]` blocks; line numbers below are from the files opened here.
 
 ## Server / headless guards
 
@@ -185,4 +185,4 @@ Macro `CUSTOM_PLAYER_MOVEMENT_SOUNDSETS` — `exp\dz\DZ\data\basicDefines.hpp:31
 
 ## NoiseSystem (shared with `dayz-ai-patterns`)
 
-See `dayz-ai-patterns/references/dayz-1-30-ai.md`. In this extract: `Noise.c:12-13`, `DayZPlayerImplement.c:3472-3474`, `ZombieBase.c:597-600`, `AIParams` at `exp\dz\DZ\data\aiconfigs\config.cpp:19-27`.
+See `dayz-ai-patterns/references/dayz-1-30-ai.md`. In this extract: `Noise.c:12-13`, `DayZPlayerImplement.c:3477-3479`, `ZombieBase.c:597-600`, `AIParams` at `exp\dz\DZ\data\aiconfigs\config.cpp:19-27`.

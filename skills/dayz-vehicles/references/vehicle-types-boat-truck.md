@@ -52,20 +52,20 @@ new class (see §4).
 ### 1.1 What Transport OWNS (shared by Car AND Boat)
 
 - Crew system (native): `CrewSize/CrewMemberIndex/CrewMember/CrewDriver/CrewEntry/
-  CrewEntryWS/CrewTransform/CrewGetIn/CrewGetOut/CrewDeath` — `transport.c:178-215`.
-  `OnDriverEnter/OnDriverExit` hooks — `transport.c:221-227`.
+  CrewEntryWS/CrewTransform/CrewGetIn/CrewGetOut/CrewDeath` — `transport.c:193-230`.
+  `OnDriverEnter/OnDriverExit` hooks — `transport.c:239-245`.
 - Lights: `LightIsOn/LightOn/LightOff/LightToggle`, `OnBeforeLightOn`,
-  `UpdateLights` — `transport.c:230-258,365`.
+  `UpdateLights` — `transport.c:248-276,369`.
 - Fuel refill point: `m_fuelPos` from memory point `"refill"`,
-  `GetRefillPointPosWS` — `transport.c:112-115,462-475`.
+  `GetRefillPointPosWS` — `transport.c:121-124,466-479`.
 - Flip detection scaffolding: `DetectFlipped` (override per-impl), `IsFlipped`,
   `DetectFlippedUsingSurface` (water-aware, uses `GetWaterDepth`) —
-  `transport.c:525-622`.
+  `transport.c:529-626`.
 - Deterministic physics helpers: `ApplyForce/ApplyTorque/ApplyImpulseAt/...` —
-  `transport.c:263-278`.
-- Get-in door-clearance: `IsAreaAtDoorFree` — `transport.c:853-908`.
+  `transport.c:281-296`.
+- Get-in door-clearance: `IsAreaAtDoorFree` — `transport.c:1084-1139`.
 - `GetVehicleType()` returns `"VehicleTypeUndefined"` on base —
-  `transport.c:457-460` (each subclass overrides).
+  `transport.c:461-464` (each subclass overrides).
 
 ### 1.2 CAR-only additions (`car.c`)
 
@@ -85,7 +85,7 @@ new class (see §4).
   ActionCloseCarDoorsOutside, ActionGetInTransport, ActionSwitchLights,
   ActionCarHornShort/Long, ActionPushCar` — 1.29 `carscript.c:2871-2880`.
   (hasta 1.29: `ActionCarHornShort/Long` as listed.)
-  (desde 1.30: `CarScript.SetActions()` at `exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:2313-2321` adds `ActionVehicleHornShort`/`ActionVehicleHornLong`. `ActionCarHornShort`/`Long` are `[Obsolete]` (`ActionCarHorn.c:69-70,213-214`). Empty aliases `CarHornShortActionInput : VehicleHornShortActionInput {}` at `ActionInput.c:757-758,773-774`.)
+  (desde 1.30: `CarScript.SetActions()` at `exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:2209-2217` adds `ActionVehicleHornShort`/`ActionVehicleHornLong`. `ActionCarHornShort`/`Long` are `[Obsolete]` (`ActionCarHorn.c:69-70,213-214`). Empty aliases `CarHornShortActionInput : VehicleHornShortActionInput {}` at `ActionInput.c:757-758,773-774`.)
 
 ---
 
@@ -101,10 +101,10 @@ Do NOT copy a car's `Axles`/brakes/`CarFluid` blocks into a boat.
 | Brakes | **none** (no brake/handbrake protos) | Car has full brake API |
 | Steering | `GetSteering/SetSteering(float)` — `boat.c:59-62` (Car's `SetSteering` has an extra `bool unused0`, `car.c:185`) | signature differs |
 | Sound ctrl | `BoatSoundCtrl` = ENGINE/SPEED/PLAYER — `boat.c:2-10` (no RPM, no DOORS) | Car adds RPM, DOORS |
-| Get-in | `CrewCanGetThrough/CanReachSeatFromSeat/...` all return **true** — `boatscript.c:205-223` (no doors, open cockpit) | Car GATES by door state |
-| Anim | `GetAnimInstance()` = `VehicleAnimInstances.ZODIAC` — `boatscript.c:195-198` | Car uses its own instance |
-| Actions | `SetActions()` = only `ActionGetInTransport` + `ActionPushBoat` — `boatscript.c:758-762` | Car adds doors/lights/horn |
-| Type | `GetVehicleType()` = `"VehicleTypeBoat"` — `boatscript.c:175-178` | Car returns its own |
+| Get-in | `CrewCanGetThrough/CanReachSeatFromSeat/...` all return **true** — `boatscript.c:194-212` (no doors, open cockpit) | Car GATES by door state |
+| Anim | `GetAnimInstance()` = `VehicleAnimInstances.ZODIAC` — `boatscript.c:184-187` | Car uses its own instance |
+| Actions | `SetActions()` = only `ActionGetInTransport` + `ActionPushBoat` — `boatscript.c:726-730` | Car adds doors/lights/horn |
+| Type | `GetVehicleType()` = `"VehicleTypeBoat"` — `boatscript.c:164-167` | Car returns its own |
 
 (hasta 1.29: `BoatFluid` listed as an isolated enum at `boat.c:13-16`.)
 (desde 1.30: `enum BoatFluid : ETransportFluid {}` at `exp\scripts\scripts\3_Game\Vehicles\Boat.c:13` — still fuel-only in practice, but it **inherits** the shared `ETransportFluid` base. Speedometer rows above are no longer Car-exclusive.)
@@ -115,7 +115,7 @@ This is the single most useful contrast for the core-skill reader. The CarScript
 preflight #1 exists because a bare `CarScript` inherits `CrewCanGetThrough()` →
 `false`, killing the get-in radial. A boat does NOT have that trap: `BoatScript`
 overrides `CrewCanGetThrough` (and `CanReachSeatFromSeat`, etc.) to return
-**true** unconditionally — `boatscript.c:205-223` — because it is an open cockpit
+**true** unconditionally — `boatscript.c:194-212` — because it is an open cockpit
 with no doors. There is no door-state gating to satisfy.
 
 ### 2.2 Water physics (config, not script)
@@ -158,19 +158,19 @@ anywhere in a boat's `SimulationModule`.
 
 - **Auto-stop out of water:** the engine auto-stops if the propeller lifts out of
   the water — `GetWaterDepth(pos) < -0.2 → EngineStop()` in `EOnSimulate` —
-  `boatscript.c:393-407`. Also stops on no-fuel — `:361-371`.
+  `boatscript.c:381-395`. Also stops on no-fuel — `:350-360`.
 - **Decay while unoccupied:** server-side `Timer DecayHealthTick` every 10s, ×4
   if flipped — `boatscript.c:44-47,110-111,534-548`.
 - **4 water particle effects** attached to memory points `ptcFxFront/Back/Side1/
-  Side2` — `boatscript.c:129-144`. Effect classes `EffectBoatWaterFront/Back/Side`
+  Side2` — `boatscript.c:118-133`. Effect classes `EffectBoatWaterFront/Back/Side`
   in `scripts\4_world\entities\effects\boatwatereffects.c:10,116,199` (speed-gated
   emitters; the Back effect reads `PropellerGetAngularVelocity` for speed
   `boatwatereffects.c:183`).
-- **Vital `SparkPlug`** gates engine start — `boatscript.c:278-286`
+- **Vital `SparkPlug`** gates engine start — `boatscript.c:267-275`
   (`CheckOperationalRequirements`). (Contrast the car's SparkPlug+GlowPlug double
   default in SKILL.md preflight #8 — the boat only ever demands its SparkPlug.)
 - **Flip uses the SURFACE detector** (water-aware), not wheels —
-  `boatscript.c:490-495`.
+  `boatscript.c:464-469`.
 
 ### 2.4 Boat actions (`scripts\4_world\...\actions\`)
 
@@ -184,7 +184,7 @@ anywhere in a boat's `SimulationModule`.
 - `ActionRepairBoatChassis/Engine extends ActionRepairVehiclePartBase` — repairs
   non-`Engine` zones between WORN and RUINED — `actionrepairboatchassis.c:1-47`.
 
-(desde 1.30: `BoatScript.GetHeatComfortOverride()` at `exp\scripts\scripts\4_World\Entities\Vehicles\BoatScript.c:256-259`. Config AI noise `class NoiseBoatEngine { type = "sound"; strength = 30; }` at `exp\vehicles_water\DZ\vehicles\water\config.cpp:59-63`.)
+(desde 1.30: `BoatScript.GetHeatComfortOverride()` at `exp\scripts\scripts\4_World\Entities\Vehicles\BoatScript.c:245-248`. Config AI noise `class NoiseBoatEngine { type = "sound"; strength = 30; }` at `exp\vehicles_water\DZ\vehicles\water\config.cpp:59-63`.)
 
 ---
 
