@@ -520,7 +520,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   left `scripts\config.cpp` the same; its scripts are byte for byte those of Experimental 1.30.164393. In the
   skills, the `knowledge/` notes, `product-spec.md` and `compatibility-matrix.md`, 682 citations in 100 files
   whose cited lines 1.30.164423 keeps with the same text were moved to their new lines: each line pair was found
-  by two independent diffs that agree, and each moved line was read in the new tree. The file headers,
+  by two independent diffs that agree, and each moved line was read in the new tree. A review found seven more
+  that the first pass had left on their 1.30.164289 lines (parts of composite and short citations); they moved
+  the same way, each line pair compared in the two trees. The file headers,
   `_shared/dayz-conventions.md` §Vanilla line numbers: which build, `compatibility-matrix.md` and
   `product-spec.md` now name 1.30.164423. Citations labelled with a build (1.29, 1.30.164200, 1.30.164289,
   1.30.164393), measurements, claim records in `sources/claims.json`, pinned blocks, `history/` and this

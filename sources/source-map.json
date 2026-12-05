@@ -3709,10 +3709,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05, review round 1: the Unreleased Changed entry for the move to 1.30.164423 says that a review found seven more citations left on 1.30.164289 lines and that they moved the same way. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ebec69607d83f808584fb014696989baeafc2906e1def390fa21819c07a435cd",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "699f90f1ffe622f561b753b35a519b2af6d9b8536dc14bd0b8230bf2de173e8d",
+      "output_hash": "ebec69607d83f808584fb014696989baeafc2906e1def390fa21819c07a435cd",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5865,10 +5875,20 @@
           "source_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05, review round 1: carscript.c:1783 -> 1679 in a composite citation; the text of 1.30.164289 line 1783 is that of 1.30.164423 line 1679. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "73c9f8f88096def78f0d9036ee90506e7658f458e9349d3831e9f1beb6b26058",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b47fff5051cb2fc5e823b17490e67c9b9c68488ab4d9f26b4e3d5756c21d26c0",
+      "output_hash": "73c9f8f88096def78f0d9036ee90506e7658f458e9349d3831e9f1beb6b26058",
       "output_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -12314,10 +12334,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05, review round 1: the short citation Building.c 4_World :440-447 -> :453-460; the eight 1.30.164289 lines have the text of the eight 1.30.164423 lines. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1d3117977a22048f5df1e6d24bb02b09611eda86584cb7d1cbdcda24d67f8771",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1eba7d4164c77ce79a9ece0be37379acd40971ba47c9c8d14a8bbc7f51611965",
+      "output_hash": "1d3117977a22048f5df1e6d24bb02b09611eda86584cb7d1cbdcda24d67f8771",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -22454,10 +22484,20 @@
           "source_path": "skills/dayz-vehicles/references/network-physics-ownership.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05, review round 1: carscript.c:577 -> 584 and 845 -> 850 in a composite citation; each 1.30.164289 line has the text of its 1.30.164423 line. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "72ff298c717ebbb2fcf5aea9811b07f5603fe9020c211aa5683461bf8f534370",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/network-physics-ownership.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c6b373a8ece93e917870ebbe5a7bf288e344ad87b3bb4ebe01df619a121b9189",
+      "output_hash": "72ff298c717ebbb2fcf5aea9811b07f5603fe9020c211aa5683461bf8f534370",
       "output_path": "skills/dayz-vehicles/references/network-physics-ownership.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -24532,10 +24572,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05, review round 1: the four short Man.c citations :178, :381, :402, :738 -> :179, :382, :403, :739; each 1.30.164289 line has the text of its 1.30.164423 line. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "59cb03d049065bcbdbf72292fe92422d4b3011ba3a5e895696a7ce9c33fa7af9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "dad636d582c94f802710943bf9a97d7e5cdff484db26e7fee85087ce8b5e9669",
+      "output_hash": "59cb03d049065bcbdbf72292fe92422d4b3011ba3a5e895696a7ce9c33fa7af9",
       "output_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"

@@ -582,10 +582,10 @@ server: overcast 0.484, rain 0, fog 0, wind speed 10.
 - `HumanInventory.CreateInHands(string)` (`HumanInventory.c:44`);
   `InventoryLocation.SetCargo(EntityAI parent, EntityAI e, int idx, int row, int col, bool flip)`
   (`InventoryLocation.c:152`).
-- Player moves on `Man` (`scripts/3_Game/Entities/Man.c`): `PredictiveTakeEntityToHands(EntityAI)` `:178`,
-  `PredictiveTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:381`,
-  `ServerTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:402`,
-  `PredictiveTakeToDst(InventoryLocation src, InventoryLocation dst)` `:738`.
+- Player moves on `Man` (`scripts/3_Game/Entities/Man.c`): `PredictiveTakeEntityToHands(EntityAI)` `:179`,
+  `PredictiveTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:382`,
+  `ServerTakeEntityToInventory(FindInventoryLocationType, EntityAI)` `:403`,
+  `PredictiveTakeToDst(InventoryLocation src, InventoryLocation dst)` `:739`.
 - Item hooks: `ItemBase.OnInventoryEnter(Man)` / `OnInventoryExit(Man)`
   (`scripts/4_World/Entities/ItemBase.c:3906`, `:3918`); `EntityAI.OnMovedWithinCargo(EntityAI container)`,
   `OnWasAttached(EntityAI parent, int slot_id)`, `OnWasDetached(EntityAI parent, int slot_id)`
