@@ -515,6 +515,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `product-spec.md` now name 1.30.164423. Citations labelled with a build (1.29, 1.30.164200, 1.30.164289,
   1.30.164393), measurements, claim records in `sources/claims.json`, pinned blocks, `history/` and this
   changelog keep their lines. The citations whose cited code 1.30.164423 changed are a separate change.
+- `dayz-script-validator`: the vanilla control is measured on DayZ 1.30.164423 stable (`DayZDiag_x64.exe`
+  1.30.164.423, product version 1.30.164423.89). Its script tree is that of 1.30.164393 Experimental byte for byte
+  (3060 files, digest `e99f99a9`); from 1.30.164289, 96 files change and 3 are new. On that tree the control failed
+  on the tree's digest and on `ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260`. Full dumps of both trees with the same
+  validator give the same 8 errors (rule, file and line) and 431 against 434 warnings: the 349 warnings of the files
+  that do not change are identical line by line, the 82 of the changed files only move, and the three more are three
+  new `#else` lines, each in an `#ifdef` or `#ifndef` block with a statement in both branches, which that rule
+  reports as a pattern it does not analyse: `4_world/classes/constructionbase.c:1034` (a new test against excluder
+  boxes; the `#else` that was at `:1001` is now at `:1066`),
+  `4_world/classes/useractionscomponent/actionmanagerclient.c:587` (the new `IsAnyMenuOpen`, under `NO_GUI`) and
+  `4_world/classes/useractionscomponent/targetconditionscomponents/cctliquid.c:70` (`Can` now profiles `CanInternal`
+  under `DIAG_DEVELOPER`). That rule warns on every `#else` outside a comment (259 in the 1.30.164289 tree, 262 in
+  this one) and on one `#ifdef` with a tab inside its macro name, `5_mission/gui/ingamehudheatbuffer.c:166`, in both.
+  The baseline names that build and the digest `e99f99a9` over 3060 files; its 8 entries and their notes are
+  unchanged, and only that warning count moves. The `--update` run, the check after it and a `--json` run took 214,
+  235 and 234 seconds by the wall clock on the owner's PC on 2026-12-05, the two checks side by side.
+  `tools/dayz-script-validator/README.md`, "Vanilla control", says so, and where the 1.30.164289 tree is kept and how
+  to run the control on it with the baseline of that build.
 - `dayz-pbo-build` `references/workshop-publish.md`, measured on 2026-11-12 and 2026-11-19: on a retail DayZServer
   with `verifySignatures = 2`, a client loading the signed mod is kicked in `AuthPlayerLoginState` (kick 120, "the
   client has a PBO the server does not have") while the server's `keys` lacks the `.bikey`, and joins with it
