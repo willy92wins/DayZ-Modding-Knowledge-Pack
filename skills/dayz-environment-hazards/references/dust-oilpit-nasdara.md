@@ -29,7 +29,7 @@ Wrappers obsoletos:
 
 ## Vehicles
 
-`VehicleVFXComponent.PlayEffectData` detects ground with `g_Game.GetSurface` and passes `SurfaceInfo` (`VehicleVFXComponent.c:177-186`). `EffVehicleDust.SelectFromSurface` uses `GetVehicleDustParticleId()`; override LIFETIME/REPEAT/WIND/VELOCITY/SIZE/AIR_RESISTANCE by speed×weight (`VehicleDust.c:5-35`). `Transport.GetWeightCoef()` default 1.0 (`Transport.c:478-481`); `Offroad_02` 1.5 (`Offroad_02.c:133-136`). Digest M: truck 2.0, motorbike 0.25 — not reopened here, cite `dayz-vehicles` / `dayz-motorbikes`.
+`VehicleVFXComponent.PlayEffectData` detects ground with `g_Game.GetSurface` and passes `SurfaceInfo` (`VehicleVFXComponent.c:177-186`). `EffVehicleDust.SelectFromSurface` uses `GetVehicleDustParticleId()`; override LIFETIME/REPEAT/WIND/VELOCITY/SIZE/AIR_RESISTANCE by speed×weight (`VehicleDust.c:5-35`). `Transport.GetWeightCoef()` default 1.0 (`Transport.c:482-485`); `Offroad_02` 1.5 (`Offroad_02.c:133-136`). Digest M: truck 2.0, motorbike 0.25 — not reopened here, cite `dayz-vehicles` / `dayz-motorbikes`.
 
 `EffWheelContact` (`:25-57`): `GetWheelContactParticleId` + `GetWheelContactSoundSetName`.
 

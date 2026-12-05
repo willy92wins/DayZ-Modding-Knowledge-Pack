@@ -515,6 +515,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Vanilla line numbers moved to stable DayZ 1.30.164423 (2026-12-05). Against 1.30.164289 that build changed
+  96 of the 3,076 script files, all `.c` (72 in `4_world`, 16 in `3_game`, 8 in `5_mission`), added three and
+  left `scripts\config.cpp` the same; its scripts are byte for byte those of Experimental 1.30.164393. In the
+  skills, the `knowledge/` notes, `product-spec.md` and `compatibility-matrix.md`, 682 citations in 100 files
+  whose cited lines 1.30.164423 keeps with the same text were moved to their new lines: each line pair was found
+  by two independent diffs that agree, and each moved line was read in the new tree. A review found seven more
+  that the first pass had left on their 1.30.164289 lines (parts of composite and short citations); they moved
+  the same way, each line pair compared in the two trees. The file headers,
+  `_shared/dayz-conventions.md` §Vanilla line numbers: which build, `compatibility-matrix.md` and
+  `product-spec.md` now name 1.30.164423. Citations labelled with a build (1.29, 1.30.164200, 1.30.164289,
+  1.30.164393), measurements, claim records in `sources/claims.json`, pinned blocks, `history/` and this
+  changelog keep their lines. The citations whose cited code 1.30.164423 changed are a separate change.
 - `dayz-script-validator`: the vanilla control is measured on DayZ 1.30.164423 stable (`DayZDiag_x64.exe`
   1.30.164.423, product version 1.30.164423.89). Its script tree is that of 1.30.164393 Experimental byte for byte
   (3060 files, digest `e99f99a9`); from 1.30.164289, 96 files change and 3 are new. On that tree the control failed

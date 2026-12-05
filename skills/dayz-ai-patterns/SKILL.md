@@ -254,7 +254,7 @@ Source-verified vs vanilla v1.24 and re-checked on 1.30.164200 (`3_game/noise.c:
   `NoiseAIEvaluate.GetNoiseReduction` and `Weather.GetNoiseReductionByWeather` are `[Obsolete]`
   (`SensesAIEvaluate.c:92-93`, `Weather.c:454-455`). Player steps no longer pass a weather multiplier:
   `noiseMultiplier = NoiseAIEvaluate.GetNoiseMultiplier(this)` then `AddNoise(noiseParams, noiseMultiplier)`
-  (`DayZPlayerImplement.c:3472-3474`). Infected voice noise is `AddNoise(this, sound_event.m_NoiseParams)`
+  (`DayZPlayerImplement.c:3477-3479`). Infected voice noise is `AddNoise(this, sound_event.m_NoiseParams)`
   with no climate multiplier (`ZombieBase.c:597-600`). Tune rain/snow/fog/wind/sandstorm in `class AIParams`
   (`exp\dz\DZ\data\aiconfigs\config.cpp:19-27`). Do **not** also multiply `AddNoise` by a script weather
   factor — the engine applies native attenuation on the coordinate and you would double-dampen.)

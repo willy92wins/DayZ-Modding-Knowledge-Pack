@@ -181,7 +181,7 @@ Cast a `Magazine` primero (cubre mags + ammo piles), fallback a `ItemBase.SetQua
 - `4_world\entities\itembase\magazine\magazine.c:70` → `proto native void ServerSetAmmoCount(int ammoCount);`
 - `3_game\entities\entityai.c:2227` → `bool SetQuantity(float value, bool destroy_config = true, bool destroy_forced = false, bool allow_client = false, bool clamp_to_stack_max = true);`
 
-Vanilla uses `ServerSetAmmoCount` in 20+ places (`weapon_base.c:797`, `cfgplayerspawnhandler.c:330,340`, `recipebase.c:314,420`, etc.). Live implementation: `Crate_Wooden.c::ApplyNodeAttributes`.
+Vanilla uses `ServerSetAmmoCount` in 20+ places (`weapon_base.c:825`, `cfgplayerspawnhandler.c:330,340`, `recipebase.c:314,420`, etc.). Live implementation: `Crate_Wooden.c::ApplyNodeAttributes`.
 
 ## Schema migration JSON — ExpansionSettingBase pattern
 **Problem:** I evolve schema (add fields), admin with old JSON lacks those fields. If constructor injects "didactic examples", on Load those examples remain intact → admin sees loot appearing out of nowhere, not knowing why.

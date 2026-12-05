@@ -268,7 +268,7 @@ in these runs either.
 - Pin the class anyway, to remove one variable; whether the class moves the eye is not established.
   [EXACT][CLAIM-TEST-PIN-CHARACTER-CREATECHARACTER] In a `modded class MissionServer`, override
   `PlayerBase CreateCharacter(PlayerIdentity identity, vector pos, ParamsReadContext ctx, string characterName)`
-  (`missionserver.c:499`, 1.29 `:486`; both spawn paths of `OnClientNewEvent` call it, `:573` and `:589`), set `characterName` from
+  (`missionserver.c:519`, 1.29 `:486`; both spawn paths of `OnClientNewEvent` call it, `:593` and `:609`), set `characterName` from
   `CommandlineGetParam` (`game.c:661`, 1.29 `:660`) behind the test flag (`SKILL.md`, "AUTOMATED in-game cell
   without pilot", point 1) and call `super`: all 7 runs that passed a class spawned it, and 17 runs without
   it drew 14 classes.

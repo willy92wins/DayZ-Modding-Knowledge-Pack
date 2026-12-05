@@ -993,7 +993,7 @@ void OnItemInHandsChanged()
 {
 }
 ```
-*(Verified in `exp/scripts/scripts/3_Game/Entities/Man.c:163-166`, overridden at `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:997`)*
+*(Verified in `exp/scripts/scripts/3_Game/Entities/Man.c:164-167`, overridden at `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:997`)*
 
 This enables mods to swap character weapon profiles dynamically when grips or attachments are mounted/unmounted at runtime without class hot-swapping hacks.
 

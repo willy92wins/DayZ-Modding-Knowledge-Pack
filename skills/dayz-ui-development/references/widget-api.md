@@ -81,7 +81,7 @@ proto native string GetStyleName();
 proto native void Update();                // force update
 
 // Global luminance control — STATIC. These are the PLAYER's setting, not yours:
-// vanilla SetHudBrightness() is exactly these two calls (dayzgame.c:3910-3914),
+// vanilla SetHudBrightness() is exactly these two calls (dayzgame.c:3911-3915),
 // fed from EDayZProfilesOptions.HUD_BRIGHTNESS. A mod must NOT call them.
 proto static void SetLV(float lv);         // widgets brightness [-15, 0], default 0
 proto static void SetTextLV(float lv);     // text brightness [-15, 0]

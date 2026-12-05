@@ -30,7 +30,7 @@ reads the `Construction{}` config block and populates `map<string, ref Construct
 (until 1.29: that field type and those line numbers). (since 1.30: `protected ref ConstructionBasic
 m_Construction` (`basebuildingbase.c:15`). `ConstructionInit()` is on `EntityAI` (`EntityAI.c:3464-3471`)
 and calls `CreateConstructionComponent()` (`:3474`). `BaseBuildingBase` overrides that to
-`m_Construction = new Construction(this)` (`basebuildingbase.c:870-874`). `UpdateConstructionParts` is on
+`m_Construction = new Construction(this)` (`basebuildingbase.c:874-878`). `UpdateConstructionParts` is on
 `ConstructionBase.c:575-606` and fills parts from `ConstructionDataTypeHolder`, not by walking config on the
 instance. `GetConstruction()` is `Construction.Cast(m_Construction)` (`basebuildingbase.c:882-885`).)
 
@@ -39,7 +39,7 @@ instance. `GetConstruction()` is `Construction.Cast(m_Construction)` (`basebuild
 The freshly-spawned entity has NO parts built. The player attaches the base material (e.g. WoodenLogs) then
 builds the `base` part (`is_base=1`). Building the base sets `HasBase()=true`, spawns a construction kit back
 (`OnPartBuiltServer` `basebuildingbase.c:553-559`), and toggles the `"Deployed"` animation/proxy
-(`InitVisuals` `:676-690`).
+(`InitVisuals` `:680-694`).
 
 ## 4. Build a part
 
@@ -54,9 +54,9 @@ builds the `base` part (`is_base=1`). Building the base sets `HasBase()=true`, s
    `lockable=1` locks the slot; else subtract `quantity`, or delete on `quantity==-1`), destroy the build
    collision trigger, call `GetParent().OnPartBuiltServer` (`basebuildingbase.c:548-579`).
    (until 1.29: `BuildPartServer` destroyed a construction-box trigger). (since 1.30: `ConstructionBase.BuildPartServerEx`
-   only `TakeMaterialsServer(part_name)` (`ConstructionBase.c:214-219`); `CreateCollisionTrigger` /
+   only `TakeMaterialsServer(part_name)` (`ConstructionBase.c:223-228`); `CreateCollisionTrigger` /
    `DestroyCollisionTrigger` / `IsTriggerColliding` remain as `[Obsolete("no replacement")]`
-   (`ConstructionBase.c:2400-2445`). Do not write new trigger calls.)
+   (`ConstructionBase.c:2481-2526`). Do not write new trigger calls.)
 4. `OnPartBuiltServer` → `RegisterPartForSync` (sets the part's `id` bit in `m_SyncParts01/02/03`
    `basebuildingbase.c:136-163`), sync, show part physics + visual, regen navmesh.
 
@@ -67,15 +67,15 @@ builds the `base` part (`is_base=1`). Building the base sets `HasBase()=true`, s
   (since 1.30: `CanBuildPart` / `CanBuildPartEx` on `ConstructionBase.c:641-658`; failure bits in
   `EConstructionInfoCategories` (`ConstructionConstants.c:1-11`).)
 - `CanDismantlePart` (1.29 `construction.c:468-476`): `IsPartConstructed && !HasDependentPart && CanUseToolToDismantlePart`;
-  since 1.30 it also requires `SupportRemovalCheck` (`ConstructionBase.c:837-867`).
+  since 1.30 it also requires `SupportRemovalCheck` (`ConstructionBase.c:862-892`).
 - `CanDestroyPart` (1.29 `construction.c:566-574`; since 1.30 also `SupportRemovalCheck`,
-  `ConstructionBase.c:1127-1133`): `IsPartConstructed && !HasDependentPart` (no tool/material gate — triggered
-  by damage, 1.29 `basebuildingbase.c:510-518`; 1.30 `ConstructionBase.c:410-426`).
+  `ConstructionBase.c:1193-1199`): `IsPartConstructed && !HasDependentPart` (no tool/material gate — triggered
+  by damage, 1.29 `basebuildingbase.c:510-518`; 1.30 `ConstructionBase.c:419-435`).
 
 ## 5. Upgrade
 
-Just building further parts whose `required_parts[]` are satisfied (`HasRequiredPart` `ConstructionBase.c:780-793`)
-and whose `conflicted_parts[]` are not built (`HasConflictPart` `:802-824`). E.g. `wall_wood_down` requires
+Just building further parts whose `required_parts[]` are satisfied (`HasRequiredPart` `ConstructionBase.c:805-818`)
+and whose `conflicted_parts[]` are not built (`HasConflictPart` `:827-849`). E.g. `wall_wood_down` requires
 `wall_base_down` and conflicts with `wall_metal_down`. Radial variants: multiple buildable parts under one
 selection produce N action variants — `ActionBuildPart` uses `m_VariantID`; `ConstructionActionData.OnUpdateActions`
 sets the variant count (`constructionactiondata.c:187`), and its `OnUpdateActions` (`:163-199`) calls
@@ -86,14 +86,14 @@ sets the variant count (`constructionactiondata.c:187`), and its `OnUpdateAction
 - `ActionDismantlePart` (`actiondismantlepart.c:23`) → `DismantlePartServer` (1.29 `construction.c:98-118`):
   refunds materials (`ReceiveMaterialsServer` → `StaticConstructionMethods.SpawnConstructionMaterialPiles`),
   drops non-usable materials, calls `OnPartDismantledServer`. Blocked if the part `HasDependentPart`
-  (`ConstructionBase.c:870-881`). Dismantling the **base** destroys the whole construction (`basebuildingbase.c:614-618`).
-  (since 1.30: `DismantlePartServerEx` (`ConstructionBase.c:225-241`, override `Construction.c:77-90`).
-  `HasDependentPart` is `ConstructionBase.c:870`.)
-- Destroy on ruin: `EEHealthLevelChanged` (1.29 `basebuildingbase.c:496-528`; 1.30 `ConstructionBase.OnHealthLevelChanged`, `ConstructionBase.c:410-426`) — when a zone hits `STATE_RUINED`,
+  (`ConstructionBase.c:895-906`). Dismantling the **base** destroys the whole construction (`basebuildingbase.c:614-618`).
+  (since 1.30: `DismantlePartServerEx` (`ConstructionBase.c:234-250`, override `Construction.c:77-90`).
+  `HasDependentPart` is `ConstructionBase.c:895`.)
+- Destroy on ruin: `EEHealthLevelChanged` (1.29 `basebuildingbase.c:496-528`; 1.30 `ConstructionBase.OnHealthLevelChanged`, `ConstructionBase.c:419-435`) — when a zone hits `STATE_RUINED`,
   `DestroyPartServer` that part + `DestroyConnectedParts` (1.29 `construction.c:141-154`, dependents, with a gate
   exception `ExceptionCheck` `:157-167`).
-- Fold: with no base and no attachments (`CanFoldBaseBuildingObject` `basebuildingbase.c:961-969`),
-  `ActionFoldBaseBuildingObject` → `FoldBaseBuildingObject` (`:971-977`) converts back to a kit in hands.
+- Fold: with no base and no attachments (`CanFoldBaseBuildingObject` `basebuildingbase.c:978-986`),
+  `ActionFoldBaseBuildingObject` → `FoldBaseBuildingObject` (`:988-994`) converts back to a kit in hands.
 
 ## 7. Persist → load reconciliation
 
@@ -132,5 +132,5 @@ shelter-specific config was not fully traced in this pass.
   `references/dayz-1-30-construction-rebuilding.md` §1 for EXACT getters.
 - `BuildingBase` uses the same hooks to install `Rebuilding` (`Building.c:47-74`). That path does **not**
   go through `FenceKit.OnPlacementComplete`.
-- `SetRequestBuiltState` is obsolete (`ConstructionPart.c:504-512`); use `SetBuiltState`.
+- `SetRequestBuiltState` is obsolete (`ConstructionPart.c:614-622`); use `SetBuiltState`.
 - Fence `OnStoreSave` in 1.30 is `fence.c:255-263` (still `super` then `m_GateState`, `m_IsOpened`).

@@ -5,7 +5,7 @@ description: "Use when: sonido DayZ, CfgSoundShaders, SoundSet, sound not playin
 
 # DayZ Sound System (Enforce Script + config)
 
-Verified reference for mod audio. Citations are `path:line` against the vanilla 1.30.164289 scripts
+Verified reference for mod audio. Citations are `path:line` against the vanilla 1.30.164423 scripts
 (first verified on v1.24, re-checked on 2026-10-28 and 2026-11-09; a cite labelled 1.29 is the 1.29 line; ±3 drift) and two real mods used as prior art (IMPWMODPart2 weapons, DoorLockSystem). The full
 deep-dive with every signature lives in `references/sonido-deep-dive.md` — load it for AbstractWave
 events, DynamicMusicPlayer internals, or PlayerSoundManager handlers. 1.30 cites:
@@ -158,7 +158,7 @@ NoiseParams np = new NoiseParams();  np.Load("name_in_CfgNoises");      // or Lo
 (desde 1.30: climate is native. Query `GetGame().GetNoiseSystem().GetEnvironmentNoiseReduction(pos)`
 — `exp\scripts\scripts\3_Game\Noise.c:13`. `GetNoiseReduction` / `GetNoiseReductionByWeather` are
 `[Obsolete]` (`SensesAIEvaluate.c:92`, `Weather.c:454`). Player steps pass only
-`NoiseAIEvaluate.GetNoiseMultiplier(this)` (`DayZPlayerImplement.c:3472-3474`). Infected
+`NoiseAIEvaluate.GetNoiseMultiplier(this)` (`DayZPlayerImplement.c:3477-3479`). Infected
 `AddNoise(this, sound_event.m_NoiseParams)` has no weather multiplier (`ZombieBase.c:597-600`).
 Tune rain/snow/fog/wind/sandstorm in `class AIParams` (`exp\dz\DZ\data\aiconfigs\config.cpp:19-27`).
 Do not also multiply `AddNoise` by a script weather factor — native attenuation would double-dampen.)

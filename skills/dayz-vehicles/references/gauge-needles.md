@@ -1141,7 +1141,7 @@ smoothed normal against its cross (LFQuad2, LOD 1-3: 5-7 faces each).
 
 **And in-game, inspect cluster also at NIGHT** or with dash lights turned on
 (`dashboardMatOn`, the material of the `DashboardOn` selection that 1.30 registers on `light_dashboard`,
-`carscript.c:230-231`; on 1.29 `DashboardShineOn` applied it, 1.29 `carscript.c:2481-2497`): normal defect only surfaces in low light. Winding defect is
+`carscript.c:229-230`; on 1.29 `DashboardShineOn` applied it, 1.29 `carscript.c:2481-2497`): normal defect only surfaces in low light. Winding defect is
 visible at any hour, but only when inspecting THAT specific part: global verdict does not break it down.
 
 **And winding instrument has its own failure mode: radial metric does not decide on

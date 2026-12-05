@@ -85,13 +85,13 @@ From `3_game/tools/uiscriptedmenu.c`:
 ## 4. Two instantiation strategies (pick per menu weight)
 
 - **(A) create-per-open** — `EnterScriptedMenu(MENU_X, parentMenu)`; vanilla pause menu:
-  `missiongameplay.c:1322` + `AddActiveInputExcludes({"menu"})` + INVENTORY restriction (:1328-1329);
-  closed via `Continue()` → RemoveActiveInputExcludes + `CloseMenu(MENU_INGAME)` (:1334-1349).
+  `missiongameplay.c:1326` + `AddActiveInputExcludes({"menu"})` + INVENTORY restriction (:1332-1333);
+  closed via `Continue()` → RemoveActiveInputExcludes + `CloseMenu(MENU_INGAME)` (:1338-1353).
   For cheap dialogs.
 - **(B) create-ONCE + show/hide** — vanilla inventory: `InitInventory()` creates once via
   `CreateScriptedMenu(MENU_INVENTORY, null)` (`missiongameplay.c:217-223`); `ShowInventory()` re-shows the SAME cached
-  instance via `ShowScriptedMenu(m_InventoryMenu, null)` (:1190-1209); `HideInventory()` →
-  HideScriptedMenu (:1211-1221). Keeps the Init()-built widget tree alive across opens — copy for
+  instance via `ShowScriptedMenu(m_InventoryMenu, null)` (:1194-1213); `HideInventory()` →
+  HideScriptedMenu (:1215-1225). Keeps the Init()-built widget tree alive across opens — copy for
   heavyweight menus (inventory rebuilds a whole container tree in Init).
 - Key-open pattern = input polling in Mission OnUpdate: `GetUApi().GetInputByID(UAGear).LocalPress()`
   → ShowInventory (`missiongameplay.c:510-521`); `UAUIMenu` → Pause (:700-706).

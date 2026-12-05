@@ -25,7 +25,7 @@ accepts a seat only when all four links pass:
    distance and applies a default 1 m horizontal limit.
 
 (hasta 1.29: the four gates above, with door clearance via `IsAreaAtDoorFree`.)
-(desde 1.30: `ActionGetInTransport.ActionCondition` first rejects when `!transport.CanGetIn()` (`ActionGetInTransport.c:36`; default `true` on `Transport` at `exp\scripts\scripts\3_Game\Vehicles\Transport.c:675-678`). Gate 3 in this build is `IsAreaAtDoorFreeDiag(crewIndex)` combined with `CrewCanGetThrough` (`ActionGetInTransport.c:54`). Gate 4 **is called from script** — see the block after the 1.29 anchors. Motorbikes that inherit `Motorbike_01_ColorBase` additionally require `GetAnimationPhase("SeatDriver") == 0.0` inside `CanGetIn()` (`Motorbike_01.c:89-95`).)
+(desde 1.30: `ActionGetInTransport.ActionCondition` first rejects when `!transport.CanGetIn()` (`ActionGetInTransport.c:36`; default `true` on `Transport` at `exp\scripts\scripts\3_Game\Vehicles\Transport.c:898-901`). Gate 3 in this build is `IsAreaAtDoorFreeDiag(crewIndex)` combined with `CrewCanGetThrough` (`ActionGetInTransport.c:54`). Gate 4 **is called from script** — see the block after the 1.29 anchors. Motorbikes that inherit `Motorbike_01_ColorBase` additionally require `GetAnimationPhase("SeatDriver") == 0.0` inside `CanGetIn()` (`Motorbike_01.c:89-95`).)
 
 Inspect and fix them in that order. Rebuilding `seat_con_*` cannot help while
 the cursor resolves an envelope component, and script changes cannot help while
@@ -34,13 +34,13 @@ the model lacks the final memory point.
 Source anchors (1.30.164200 line numbers; on 1.29.0.163451 the condition was 1.29 `actiongetintransport.c:26-80`):
 
 - `scripts/4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:26-69`
-- `scripts/3_game/vehicles/transport.c:180-182,727-734,853-895`
-- `scripts/4_world/entities/vehicles/carscript.c:2141-2160,2177-2199`
+- `scripts/3_game/vehicles/transport.c:195-197,958-965,1084-1126`
+- `scripts/4_world/entities/vehicles/carscript.c:2037-2056,2073-2095`
 
 (desde 1.30, re-opened 2026-09-17:)
 
 - `exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\ActionGetInTransport.c:26-69`
-- `CanGetIn` default: `exp\scripts\scripts\3_Game\Vehicles\Transport.c:675-678`
+- `CanGetIn` default: `exp\scripts\scripts\3_Game\Vehicles\Transport.c:898-901`
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\ActionGetInTransport.c:36-37
@@ -104,7 +104,7 @@ claim that every single-LOD engine proxy follows the same path.
 ## The 1 m limit is a signature default, not what the caller passes (added 2026-09-07)
 
 Gate 4 above says `CanReachSeatFromDoors` "applies a default 1 m horizontal limit". That number
-is the **default in the signature** (`carscript.c:2177`), and it is not evidence about what runs:
+is the **default in the signature** (`carscript.c:2073`), and it is not evidence about what runs:
 **no vanilla script calls that method**. The engine invokes it natively, so neither `pDistance`
 nor `pFromPos` are observable from script.
 

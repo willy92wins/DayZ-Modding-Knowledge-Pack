@@ -53,7 +53,7 @@ every saved base corrupts on the next load.
 
 ## 5. Version bumps
 
-- Base damage-system version: `GetDamageSystemVersionChange()→111` (`basebuildingbase.c:1132-1135`).
+- Base damage-system version: `GetDamageSystemVersionChange()→111` (`basebuildingbase.c:1149-1152`).
 - Fence gate persistence bumped at **v110** — `Fence.OnStoreLoad` reads a discarded bool for `version < 110`,
   then the gate fields for current versions (`fence.c:265-298`).
 
@@ -105,17 +105,17 @@ Verified unchanged on `BaseBuildingBase`:
 ```
 
 `RegisterPartForSync` still packs 1 bit per `id` into `m_SyncParts01/02/03` with the same 1..31 / 32..62 /
-63..93 ranges (`basebuildingbase.c:136-163`). `GetDamageSystemVersionChange()` is still `111` (`:1132-1135`).
+63..93 ranges (`basebuildingbase.c:136-163`). `GetDamageSystemVersionChange()` is still `111` (`:1149-1152`).
 
 `Rebuilding` (component on `BuildingBase`, created by `CreateConstructionComponent` at `Building.c:47-50`)
 is a **different** save:
 
 - version const `REBUILDING_STORAGE_VERSION = 1` (`Rebuilding.c:3`)
-- ten ints `m_SyncParts1`..`m_SyncParts10` (`Rebuilding.c:7-16`), netsync-registered on `BuildingBase` (`Building.c:59-68`)
+- ten ints `m_SyncParts1`..`m_SyncParts10` (`Rebuilding.c:7-16`), netsync-registered on `BuildingBase` (`Building.c:72-81`)
 - `HandleStoreSave` → `SerializeConstructionData`: version then the ten ints (`Rebuilding.c:473-514`)
 - 2 bits reserved per part (`ConstructionPart.BITWISE_SYNCINFO_SIZE_BASE = 2` at `ConstructionPart.c:6`)
 - capacity [DESIGN]: `BIT_INT_SIZE = 32` (`BitArray.c:4`) × 10 / 2 = **160 part ids**
-- bit 0 = built (`ConstructionPart.c:111-117`); `ConstructionPartRebuild` stores facing in bit 1 (`:1051-1057`)
+- bit 0 = built (`ConstructionPart.c:155-161`); `ConstructionPartRebuild` stores facing in bit 1 (`:1209-1215`)
 
 Do **not** put Rebuilding parts on a `BaseBuildingBase` entity or write the ten-int blob from a Fence/Watchtower
 subclass. Fence extra fields still go **after** `super.OnStoreSave` (`fence.c:255-263` in 1.30).
@@ -129,4 +129,4 @@ R9 extras for 1.30:
 
 8. Confirm you are editing `BaseBuildingBase` (3 ints, 1 bit, id 1..93) or `Rebuilding` (10 ints, 2 bits), never both on one class.
 9. If the entity attaches `CombinationLock`, `OnStoreLoad` handles `version >= 143`.
-10. `DigitalCodeLock` / `CodeLockComponent` persist `m_LockPIN`, `m_IsLocked`, `m_DoorIndex` (`CodeLockComponent.c:257-262`).
+10. `DigitalCodeLock` / `CodeLockComponent` persist `m_LockPIN`, `m_IsLocked`, `m_DoorIndex` (`CodeLockComponent.c:271-276`).
