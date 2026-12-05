@@ -22,7 +22,7 @@ change the environment, the player's "underground" state, and what Badlands buil
 (radio-announced bunkers, irrigation tunnel entrance).
 
 Citations `exp\scripts\scripts\…` were first read in `dta\scripts.pbo` of 1.30.164014 and compared
-with 1.29. Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Everything marked `source_verified` was opened in those files. **Nothing in
+with 1.29. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Everything marked `source_verified` was opened in those files. **Nothing in
 this skill has been tested in game yet**: §Verification Status states the level
 of each claim and §Before designing with holes, how to raise it.
 
@@ -134,7 +134,7 @@ proto native bool		SurfaceIsHole(float x, float z);
   (`exp\scripts\scripts\3_Game\UndergroundAreaLoader.c:105-125`).
 - Server creates boxes (`UndergroundTriggerCarrier`) on mission startup
   (`5_Mission\mission\missionServer.c:91`) and sends the entire JSON to each client upon
-  connecting (`UndergroundAreaLoader.c:174-177`; `missionServer.c:342,363`). A custom mission
+  connecting (`UndergroundAreaLoader.c:174-177`; `missionServer.c:362,383`). A custom mission
   JSON works without the client having the file.
 - Trigger type (`4_World\Entities\ScriptedEntities\Triggers\UndergroundTrigger.c:97-116`):
   - with `Breadcrumbs` it is `TRANSITIONING` (maximum 32);
@@ -166,13 +166,13 @@ proto native bool		SurfaceIsHole(float x, float z);
   trigger it is in (`:470-475`).
 - [EXACT][CLAIM-UG-PRESENCE-SYNC-130] In 1.30 the client sends it to the server.
   - `SetUnderground` sends `INPUT_UDT_UNDERGROUND_SYNC`
-    (`4_World\Entities\ManBase\PlayerBase.c:2853-2865`).
+    (`4_World\Entities\ManBase\PlayerBase.c:2858-2870`).
   - The server accepts it in `OnInputUserDataProcess` with only a range check
-    (`:6531`, `:6557-6563`).
+    (`:6536`, `:6562-6568`).
   - In 1.29 the value only existed on the client.
 - Consequence: the server now knows presence. Previously, any server-side
   check reading it saw `NONE`.
-- One such check is `CanPlaceItem` (`PlayerBase.c:2834-2846`, called from
+- One such check is `CanPlaceItem` (`PlayerBase.c:2839-2851`, called from
   `Hologram.c:438`): inside a trigger it blocks types from
   `disallowedTypesInUnderground`.
   - By default: `FenceKit`, `TerritoryFlagKit`, and `WatchtowerKit`

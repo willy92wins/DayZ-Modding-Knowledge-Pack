@@ -79,7 +79,7 @@ though the stock file does not list all of them):
 `:44-60`). Otherwise, or when neither file exists, every `ITEM_*` class runs its `InitServer`, which sets its
 defaults, some of them from the section-2 keys (`:29-35`, `:62-68`). The whole object is sent to each client on
 connect (`scripts/3_Game/CfgGameplayDataJson.c:1`; `CfgGameplayHandler.c:94-98`, called for
-`ClientPrepareEventTypeID` at `scripts/5_Mission/mission/missionServer.c:320`). The members of the four stock files
+`ClientPrepareEventTypeID` at `scripts/5_Mission/mission/missionServer.c:340`). The members of the four stock files
 carry the names of the fields of `CfgGameplayJson` and its `ITEM_*` classes (`CfgGameplayDataJson.c:15-23`, the
 classes at `:43-459`), with one exception: Chernarus and Livonia carry `disableColdAreaBuildingCheck` (line 76 in
 both), which names no field. The field is `disableColdAreaPlacementCheck` (`CfgGameplayDataJson.c:252`, read at
@@ -142,4 +142,4 @@ only commented examples (`MISSION/db/messages.xml:3-45`).
 With `-profiles=<dir>` the server writes `DayZServer_<date>_<time>.RPT` (engine), `script_<date>_<time>.log`
 and `error_<date>_<time>.log`. With `-adminlog` it also writes `DayZServer_<date>_<time>.ADM`, which starts with
 an `AdminLog started on <date> at <time>` header; without the switch no `.ADM` file appears (both measured at runtime by the author on the
-native Linux server, 1.30.164289, 2026-11-13; probe not in the Pack). The rest of this page was read from the 164289 source (paths cited inline), not measured at runtime.
+native Linux server, 1.30.164289, 2026-11-13; probe not in the Pack). The rest of this page was read from the 164289 source (paths cited inline; on 2026-12-05 the lines of the files that 1.30.164423 changed were moved to that build), not measured at runtime.

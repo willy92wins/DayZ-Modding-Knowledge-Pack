@@ -3669,10 +3669,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: an Unreleased Changed entry for moving the vanilla line numbers to stable DayZ 1.30.164423 (scripts byte for byte those of 1.30.164393). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c4795f65bfc7931767007435092cf4ac8d49d2bd710efa9f8ed751d64bdf33dc",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3cae15a52fc333104c7c0b68b1f3b7f3ca4cd29a54177807294e653840e9a698",
+      "output_hash": "c4795f65bfc7931767007435092cf4ac8d49d2bd710efa9f8ed751d64bdf33dc",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4309,10 +4319,20 @@
           "source_path": "compatibility-matrix.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: build declarations now name stable DayZ 1.30.164423 (96 script files changed against 1.30.164289, counted by sha256 of the two extracted trees). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8a025231179cb58ff8b4671a5a027bdf8f20954a5e6ac02b286b62e3fd1e7f20",
+          "source_id": "pack-r21-authored",
+          "source_path": "compatibility-matrix.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "32678cf1c03ebd8f71503f832e99533a652a59a1efba8f33b64e605ef79ed92c",
+      "output_hash": "8a025231179cb58ff8b4671a5a027bdf8f20954a5e6ac02b286b62e3fd1e7f20",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -5057,10 +5077,20 @@
           "source_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
           "source_revision": "kp-update-glb-reversal@2026-10-03",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "eed3344fddbc2ac1dd40d177184dbd528e127d0fa21adda86655b8cd24dac4b1",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1b8e78620e4e35ce87225eb9f16fc4ee09863f91e9926bc6578ba1b9f146d9b5",
+      "output_hash": "eed3344fddbc2ac1dd40d177184dbd528e127d0fa21adda86655b8cd24dac4b1",
       "output_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5089,10 +5119,20 @@
           "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
           "source_revision": "kp-update-wp-mcp@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "baa5bd6824575a8afa8ea88b15823f7a57c57eee83dd8e78fa4e632ad8362f68",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2495c6da7b98f74f5fa9117a5f127f27d0e64a070d8cfef9f9f7205f6e395c20",
+      "output_hash": "baa5bd6824575a8afa8ea88b15823f7a57c57eee83dd8e78fa4e632ad8362f68",
       "output_path": "knowledge/dayz-mcp-bridge-protocol.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5785,10 +5825,20 @@
           "source_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b47fff5051cb2fc5e823b17490e67c9b9c68488ab4d9f26b4e3d5756c21d26c0",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e37e2a54069235e747fd2c7fc3116ff94993bda7463f7846346167cbc6239dee",
+      "output_hash": "b47fff5051cb2fc5e823b17490e67c9b9c68488ab4d9f26b4e3d5756c21d26c0",
       "output_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5941,10 +5991,20 @@
           "source_path": "knowledge/vault-notes/dayz-world-arena-optimization.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9db67d8b3575da79111d1e592dae4ba9d80ba5c2108e04201c99639b38c4c3ba",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-world-arena-optimization.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "24c27217e8fbc66d4f08e25d27bd0d4789390b1f6b49442a01468cef0ec80987",
+      "output_hash": "9db67d8b3575da79111d1e592dae4ba9d80ba5c2108e04201c99639b38c4c3ba",
       "output_path": "knowledge/vault-notes/dayz-world-arena-optimization.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -6544,10 +6604,20 @@
           "source_path": "product-spec.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: build declarations now name stable DayZ 1.30.164423 (96 script files changed against 1.30.164289, counted by sha256 of the two extracted trees). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2c44197650d6164ae14c0fb23fec87bb463d77c452d5da43599bdb6bc4696002",
+          "source_id": "pack-r21-authored",
+          "source_path": "product-spec.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "28b272b0c0ea13937b1f3ab5c674a9781cdfe7eb185511c8a7a8e2ad5e2b6ad7",
+      "output_hash": "2c44197650d6164ae14c0fb23fec87bb463d77c452d5da43599bdb6bc4696002",
       "output_path": "product-spec.md",
       "routing_artifact_id": "root/product-spec",
       "verification_level": "cross_checked"
@@ -7312,10 +7382,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "kp-update-windows-server-ready@2026-12-04",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "413444d7d7fdb958a694c6419d5839d224be4a736eb7eab2b8d6c8daa4b9d08a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "effde38f044bf11700a0c2524fdf8ec18cb17bff71ce425738eb83fc18e1111d",
+      "output_hash": "413444d7d7fdb958a694c6419d5839d224be4a736eb7eab2b8d6c8daa4b9d08a",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -7414,10 +7494,20 @@
           "source_path": "skills/_shared/enscript-style.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "76e48a09dac233035cba6384d5703d4ad539c3885242d17d33afef57ecd50f53",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/enscript-style.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bfcafbc8192d23b6b2c31d277fc736c035c357f3393340ecdbd9522585a0ad67",
+      "output_hash": "76e48a09dac233035cba6384d5703d4ad539c3885242d17d33afef57ecd50f53",
       "output_path": "skills/_shared/enscript-style.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -8824,10 +8914,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "kp-update-eai-freeze-bubble@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6e0c552f2c1ee86a958e38ea8474acdf0c0b3c7062bb7f62186dccfc3051cf6f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5383be80dfa1e3152ad184e98a2231989fc3fe0bbbf6739cd9d5a414944b7cbd",
+      "output_hash": "6e0c552f2c1ee86a958e38ea8474acdf0c0b3c7062bb7f62186dccfc3051cf6f",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -9120,10 +9220,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 7 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a048783b721f006f0ceb6eca6e6544db83b919d70c100c37cd4206cb4e7e7d6b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f40cfed7ee4848ca06c37d67ddf07f5011d594396afed4a8874b9f034b305fea",
+      "output_hash": "a048783b721f006f0ceb6eca6e6544db83b919d70c100c37cd4206cb4e7e7d6b",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9232,10 +9342,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8703682b117988169a8862db2b11702a326b8bee5474dd876aab33b12e46fa73",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "eb7c27ac5d65603806399bef23261a97efc305ccc6e5091cc03c8adb8442cc83",
+      "output_hash": "8703682b117988169a8862db2b11702a326b8bee5474dd876aab33b12e46fa73",
       "output_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9378,10 +9498,20 @@
           "source_path": "dayz-animation-pipeline/references/dual-entry-action-pattern.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3b4ea4ff6d6da46cbfa2ac6a7368267d62fdca4ab6b98c3c4904fb7bc655310f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/dual-entry-action-pattern.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8ac8cd46c009b8b720ee34ea792634b112d44018ce4efaecd8376399f1a45629",
+      "output_hash": "3b4ea4ff6d6da46cbfa2ac6a7368267d62fdca4ab6b98c3c4904fb7bc655310f",
       "output_path": "skills/dayz-animation-pipeline/references/dual-entry-action-pattern.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9472,10 +9602,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "08e628c4e501269ff777c40d2b6faaa2b300006b2f47f7fc652841a6802e5b06",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f89bb76bc93c178c1b8edd62c4277d2b431cda7a49b7e480b46dc9fffef1dd91",
+      "output_hash": "08e628c4e501269ff777c40d2b6faaa2b300006b2f47f7fc652841a6802e5b06",
       "output_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9718,10 +9858,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 8 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0467433c84fe2a80604e630abc116dd20db0e114f462b38eeef8112087f861ac",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d16d05662a7fe21936c6479896ca7f0138e4f77e1374dfd05e68e5fdf00373ea",
+      "output_hash": "0467433c84fe2a80604e630abc116dd20db0e114f462b38eeef8112087f861ac",
       "output_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9842,10 +9992,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
           "source_revision": "rg1-phase-d@2026-11-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "159bdbc7b8316996a0734d7281dce3d39ccd36fce430bd14ed8b67c778dbbe54",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2785cf3d514c4264b3deb35b7dc213fd3057b182e782cb73721763982f05fd2a",
+      "output_hash": "159bdbc7b8316996a0734d7281dce3d39ccd36fce430bd14ed8b67c778dbbe54",
       "output_path": "skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -10324,10 +10484,20 @@
           "source_path": "skills/dayz-aviation/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 20 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "db066afaf393cf01ac1a9bf774012b32ebbe35e0548c85091cbfc4f120101605",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2f1f3c4658ece1651a75f9f79bde4f169a856dd16a61b6c34d46515059747649",
+      "output_hash": "db066afaf393cf01ac1a9bf774012b32ebbe35e0548c85091cbfc4f120101605",
       "output_path": "skills/dayz-aviation/SKILL.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -10770,10 +10940,20 @@
           "source_path": "skills/dayz-basebuilding/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 35 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a1d9ceb2b20cd89ecdf10f4334d3049d2248978e8466e5800418f33184e92c3f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "43869c97a35935cd609140f7d9d6ba37d1efd28c7c3cfd78d22b5133012e4554",
+      "output_hash": "a1d9ceb2b20cd89ecdf10f4334d3049d2248978e8466e5800418f33184e92c3f",
       "output_path": "skills/dayz-basebuilding/SKILL.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -10812,10 +10992,20 @@
           "source_path": "skills/dayz-basebuilding/references/config-contract.md",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 17 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6aafdc6ec375fa5bb9f225902c374c2e89c00e8c812a16be22f5ec0c4a5a8ab0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/config-contract.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4366a5b57be84df9a9fff9877ad7f8b81127fbc03581870a17a1449e193b2235",
+      "output_hash": "6aafdc6ec375fa5bb9f225902c374c2e89c00e8c812a16be22f5ec0c4a5a8ab0",
       "output_path": "skills/dayz-basebuilding/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -10864,10 +11054,20 @@
           "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
           "source_revision": "dayz-underground@2026-09-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 16 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "21dc4765b142bfe0cd19f6a735a47c441d3fd1a3f5316c04cbcc1feaa414f137",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bc6317517539b1bc6abefcaed46f27c7c28a4aacefca33e5b417c4a66f7c2dca",
+      "output_hash": "21dc4765b142bfe0cd19f6a735a47c441d3fd1a3f5316c04cbcc1feaa414f137",
       "output_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -10906,10 +11106,20 @@
           "source_path": "skills/dayz-basebuilding/references/fence-gate-case.md",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "abc589a7a440fa57f05e56f1547139aeda160081ab86e5501f447ff8cba1b070",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/fence-gate-case.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "04000990deb7d8d54bfd7da6f4730e282d3b5f1070e50e59e61846f0f9a9b305",
+      "output_hash": "abc589a7a440fa57f05e56f1547139aeda160081ab86e5501f447ff8cba1b070",
       "output_path": "skills/dayz-basebuilding/references/fence-gate-case.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -10958,10 +11168,20 @@
           "source_path": "skills/dayz-basebuilding/references/persistence-audit.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9ca88f8ad5af68ff008609b04213736c22aed7f3d7244b564a31974a1ee6ce91",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/persistence-audit.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6343dad6bc990b3cb1a1fd308c1d4bf989f46169221c429e2ca4d0bb8cbd4c9d",
+      "output_hash": "9ca88f8ad5af68ff008609b04213736c22aed7f3d7244b564a31974a1ee6ce91",
       "output_path": "skills/dayz-basebuilding/references/persistence-audit.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -12054,10 +12274,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1eba7d4164c77ce79a9ece0be37379acd40971ba47c9c8d14a8bbc7f51611965",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7d73c51dd7ae26a79a765b455b507d124b5b17fb81e8915de37a3bb2a31f72e0",
+      "output_hash": "1eba7d4164c77ce79a9ece0be37379acd40971ba47c9c8d14a8bbc7f51611965",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -12116,10 +12346,20 @@
           "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "705e56e42b1d4edf1a705b409de70cbd7102c8ce6b08bb885a1da48d83800e6d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8d760414115ee82a9bb7675fa2586a2fb85977ce215738f3ed43850e129032cf",
+      "output_hash": "705e56e42b1d4edf1a705b409de70cbd7102c8ce6b08bb885a1da48d83800e6d",
       "output_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -12210,10 +12450,20 @@
           "source_path": "skills/dayz-doors/references/worked-examples.md",
           "source_revision": "kp-update-doors-provenance@2026-10-02",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3bda4b20d4110fc89ebffb3752f070f55c60ad1b0a09d8aa30ab6271722af54e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/references/worked-examples.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6c9b630778db65a05cda59f70f8fbe0d90bf7ec6d7b2656ca1178d11689019e4",
+      "output_hash": "3bda4b20d4110fc89ebffb3752f070f55c60ad1b0a09d8aa30ab6271722af54e",
       "output_path": "skills/dayz-doors/references/worked-examples.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -12882,10 +13132,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0798ea27c1ee0805f654fbd8e2c3e8ce8d0dca9094feac2efe516205e9927a48",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4938241d190035ee6f74c80d07beb60650a5ea48ea320cff2d85afc219facbb1",
+      "output_hash": "0798ea27c1ee0805f654fbd8e2c3e8ce8d0dca9094feac2efe516205e9927a48",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -12954,10 +13214,20 @@
           "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
           "source_revision": "update/dayz-130-getin-action@2026-11-02",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "146b7e2069d269a7c53cecaa9f843bb3faf3e2683953fefa5c686e14f7115e64",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d117080f18f9c87f9cbe18222b21046975e22c0aa6ad52ae854b8b7bb7eb1997",
+      "output_hash": "146b7e2069d269a7c53cecaa9f843bb3faf3e2683953fefa5c686e14f7115e64",
       "output_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -13380,10 +13650,20 @@
           "source_path": "skills/dayz-mod-workflow/SKILL.md",
           "source_revision": "kp-update-map-object-rehide@2026-12-04",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1032c0b6154390d5f4d72e6479393ec131c3724f52bf848f1a349c15cf999f66",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ebac68f46958618c3d6ebe3588abb6eedaf171fd9e19faf6a35827124e9037f7",
+      "output_hash": "1032c0b6154390d5f4d72e6479393ec131c3724f52bf848f1a349c15cf999f66",
       "output_path": "skills/dayz-mod-workflow/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -13496,10 +13776,20 @@
           "source_path": "skills/dayz-mod-workflow/references/error-catalog.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7fec569b9f8af526ce83de9aa4246e1586f1fb80094759fb40b7a3771f56b2b7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/references/error-catalog.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "20678fef730d46e82bf3c1360067b7e9591356293d3b7f9adcf8a1e6f1722145",
+      "output_hash": "7fec569b9f8af526ce83de9aa4246e1586f1fb80094759fb40b7a3771f56b2b7",
       "output_path": "skills/dayz-mod-workflow/references/error-catalog.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -15020,10 +15310,20 @@
           "source_path": "skills/dayz-p3d-audit/references/vehicle-killers.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e5300765bf1e4d39f291f35326d8619ac9088806435cfde14dff0bf799756a52",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/references/vehicle-killers.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "34959e013bb81b329ae55c6a8426f5974ecf301fe33d6712ae41ef08e2fa9b57",
+      "output_hash": "e5300765bf1e4d39f291f35326d8619ac9088806435cfde14dff0bf799756a52",
       "output_path": "skills/dayz-p3d-audit/references/vehicle-killers.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -15518,10 +15818,20 @@
           "source_path": "dayz-particles/references/answeroverflow-2026-05-17.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a4019407a68796c64a3f8ec4fc90fc1c085cecd90d23fd12b90834aaf2cea471",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/answeroverflow-2026-05-17.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5a9c15c046f68fa7aa28f55a178eda49c665aa27f3082db7697a039042f9fcd3",
+      "output_hash": "a4019407a68796c64a3f8ec4fc90fc1c085cecd90d23fd12b90834aaf2cea471",
       "output_path": "skills/dayz-particles/references/answeroverflow-2026-05-17.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16468,10 +16778,20 @@
           "source_path": "skills/dayz-persistence/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "41fbe0a841dc84a53f2ae480dba2e41d35c7fb0e560412b93d0703e1e808b581",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e26da9b69a7e807b6f5125c7425da513138fe654be786fd6bdfc230532f3c5cc",
+      "output_hash": "41fbe0a841dc84a53f2ae480dba2e41d35c7fb0e560412b93d0703e1e808b581",
       "output_path": "skills/dayz-persistence/SKILL.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -16512,10 +16832,20 @@
           "source_path": "skills/dayz-persistence/references/migration-matrix.md",
           "source_revision": "r21-phase03-approved@2026-07-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "82502b96e6c2ed8c3408dde8b67fef60b56659dd0857adc31ee1f05e9a5f5abb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/migration-matrix.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ecf1b6c4db144e78665d17ccbf73e42541c8c4f47c353422f2484bb2ab7e51b3",
+      "output_hash": "82502b96e6c2ed8c3408dde8b67fef60b56659dd0857adc31ee1f05e9a5f5abb",
       "output_path": "skills/dayz-persistence/references/migration-matrix.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -16556,10 +16886,20 @@
           "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
           "source_revision": "r21-phase03-approved@2026-07-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "56d6294af136d29144f3cdda232a5418aed978221976baa561ae6f925a3c180e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d485d4f14acc79973c47dd643b403342d201e8a08d7015475c12f930a0f6636e",
+      "output_hash": "56d6294af136d29144f3cdda232a5418aed978221976baa561ae6f925a3c180e",
       "output_path": "skills/dayz-persistence/references/vanilla-stream.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -16768,10 +17108,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 15 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c2c161e1fe945c1ca450d6459b217fde91adeb8ae54a89d64a16ba6d834e7a8b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "49982c2bdccbe4428ea0168d9aa4eac752319fc7a1b9f1dc5122506e7ff8b6f4",
+      "output_hash": "c2c161e1fe945c1ca450d6459b217fde91adeb8ae54a89d64a16ba6d834e7a8b",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -16810,10 +17160,20 @@
           "source_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
           "source_revision": "pack-fixforward@2026-11-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 7 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6b6c12b08c227287721208c95398c25af3b65361cfff0adad3716f4c7c127ad4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7ca226bcfb49d9e177c4d593ac40d293e40c4056b4072b1de90204d184f085e2",
+      "output_hash": "6b6c12b08c227287721208c95398c25af3b65361cfff0adad3716f4c7c127ad4",
       "output_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -16842,10 +17202,20 @@
           "source_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 24 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8cfa506286e7625bae83b1e328b2a47fa83e5b2643325f1e551d4b2310233e80",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c8a5c4c532bf1c07e7e43d42a76a6108ad966e8449ba31837fd3ad3ef73885af",
+      "output_hash": "8cfa506286e7625bae83b1e328b2a47fa83e5b2643325f1e551d4b2310233e80",
       "output_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -16874,10 +17244,20 @@
           "source_path": "skills/dayz-physics-engine/references/transport-netsync-vehiculos.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 33 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "06257ff0e09d6f52955cbc182312e8aca2135f83b05a7ff9a8345a716f7dad9b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/transport-netsync-vehiculos.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9908ef1fa3e865ed5da2a349ae312282517a11bdae685306300cf16186dab441",
+      "output_hash": "06257ff0e09d6f52955cbc182312e8aca2135f83b05a7ff9a8345a716f7dad9b",
       "output_path": "skills/dayz-physics-engine/references/transport-netsync-vehiculos.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -17324,10 +17704,20 @@
           "source_path": "skills/dayz-realistic-animation-director/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "aeb930f62b04911487585eaa6b30017bb9682c237248b569681994296e07321f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-realistic-animation-director/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f3c7607aec2283c1d5eb33f384cd1b04a997cb6592694e8046503380d20571cc",
+      "output_hash": "aeb930f62b04911487585eaa6b30017bb9682c237248b569681994296e07321f",
       "output_path": "skills/dayz-realistic-animation-director/SKILL.md",
       "routing_artifact_id": "skill/dayz-realistic-animation-director",
       "verification_level": "cross_checked"
@@ -17452,10 +17842,20 @@
           "source_path": "skills/dayz-realistic-animation-director/references/domain-gates.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "224643ebf53d062291e4be11e121be7e2b42a29bf9131ed735f4a1255640ae16",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-realistic-animation-director/references/domain-gates.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "df99deb305e7df5e458cdeb87d770d2a3d243d052e6c86616d901584f875f200",
+      "output_hash": "224643ebf53d062291e4be11e121be7e2b42a29bf9131ed735f4a1255640ae16",
       "output_path": "skills/dayz-realistic-animation-director/references/domain-gates.md",
       "routing_artifact_id": "skill/dayz-realistic-animation-director",
       "verification_level": "cross_checked"
@@ -17926,10 +18326,20 @@
           "source_path": "skills/dayz-sound-system/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "04c6271d4fb91f184c159ea6c286b4dd41c01f50b6207d4319440dc766c9deae",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8fb31d8d8e5fe4164869276144c14e3c500dd134bb23824b89a9926e0cfe7f2d",
+      "output_hash": "04c6271d4fb91f184c159ea6c286b4dd41c01f50b6207d4319440dc766c9deae",
       "output_path": "skills/dayz-sound-system/SKILL.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -17958,10 +18368,20 @@
           "source_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2b40e593ca06bb75c6fc8f45748be8a4dd83407550bf6401802b1b3829ca64be",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ef448f8afd6147ec3fca179a5b915c31f48fc8b1844900aa60051235abce77db",
+      "output_hash": "2b40e593ca06bb75c6fc8f45748be8a4dd83407550bf6401802b1b3829ca64be",
       "output_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -18340,10 +18760,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "kp-update-windows-server-ready@2026-12-04",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1ffd901c085a27608fb3f47b418217e57d0410aae4cb5457ee44cea5bafb7131",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "75362c08c625e5acae2cd57cd32c4b96d1a4d5edb745374ac40a5a89b35eb967",
+      "output_hash": "1ffd901c085a27608fb3f47b418217e57d0410aae4cb5457ee44cea5bafb7131",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -18422,10 +18852,20 @@
           "source_path": "skills/dayz-test-ingame/references/session-findings.md",
           "source_revision": "kp-update-harness-teardown-crash@2026-11-18",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3288330d9f968def8adf1fbe3a8054c55ad785eba981b2f6caf5ef1f8dc8b8ee",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/references/session-findings.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d1ecdd982a63706cb2664c4c565d2553fb28c5a3fd0fbab6b5196181c3e5f58a",
+      "output_hash": "3288330d9f968def8adf1fbe3a8054c55ad785eba981b2f6caf5ef1f8dc8b8ee",
       "output_path": "skills/dayz-test-ingame/references/session-findings.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -18762,10 +19202,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "81cfdd57ed413c3916124bcafbd7aa02b1d3f6e7d5662b85c21fb80895241bb2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0dd79f30e1d60c4e22ccd6faf04a0b0a798a4cc03ccafc1feee0ce3259aa974c",
+      "output_hash": "81cfdd57ed413c3916124bcafbd7aa02b1d3f6e7d5662b85c21fb80895241bb2",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19858,10 +20308,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e291e2d7065c15b44b134f4ff6b4f1bb861b8f53bd5271adf37db35abc2cf0e4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f5450cd431d610cdb2e340f2b991af4908c973ab8b3274b0f3f78405d6d3c5a1",
+      "output_hash": "e291e2d7065c15b44b134f4ff6b4f1bb861b8f53bd5271adf37db35abc2cf0e4",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -19890,10 +20350,20 @@
           "source_path": "skills/dayz-ui-development/references/LFPG_UI_KnowledgeBase_v3.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "645fb4af2646118a1e99ed4745c86316b8f8dc016205463c3e55c6e6ee4cf91d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/LFPG_UI_KnowledgeBase_v3.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "14656e17f0bdbe2720b3d4b0ce45937c4721f6c20b41db5fd3a7c5e168b495f7",
+      "output_hash": "645fb4af2646118a1e99ed4745c86316b8f8dc016205463c3e55c6e6ee4cf91d",
       "output_path": "skills/dayz-ui-development/references/LFPG_UI_KnowledgeBase_v3.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -19922,10 +20392,20 @@
           "source_path": "skills/dayz-ui-development/references/LF_ColorTest_README.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c9f26f44ac91e5891676d49558641d34e0db237421cbc9c1f49bfb4f5724cfd8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/LF_ColorTest_README.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d6cdae28416548dfd50bafafa248d93f6c818dc66083c4ddf5fa7f4e0c2ed129",
+      "output_hash": "c9f26f44ac91e5891676d49558641d34e0db237421cbc9c1f49bfb4f5724cfd8",
       "output_path": "skills/dayz-ui-development/references/LF_ColorTest_README.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -19986,10 +20466,20 @@
           "source_path": "skills/dayz-ui-development/references/advanced-patterns.md",
           "source_revision": "kp-update-inbc-ui-units-fonts@2026-10-03",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cb078ac94a491fd575ec216beb1b96d385ef2603507a73dd768042211fbf2bf8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/advanced-patterns.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4185725f8b4c78a3d24378b863b26dc7dc0acf21237d6bad67d6eead2a62e6a9",
+      "output_hash": "cb078ac94a491fd575ec216beb1b96d385ef2603507a73dd768042211fbf2bf8",
       "output_path": "skills/dayz-ui-development/references/advanced-patterns.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -20210,10 +20700,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-format.md",
           "source_revision": "kp-update-ui-leaderboard-findings@2026-11-18",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c1c1d8be61c9d4d8c992919f2fc258a572c27bdfea7057b00cda5d7605b6aadb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-format.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2b601f725c080863c4fef142b5dadd6b5df4eb74153a17398643fd25a9944986",
+      "output_hash": "c1c1d8be61c9d4d8c992919f2fc258a572c27bdfea7057b00cda5d7605b6aadb",
       "output_path": "skills/dayz-ui-development/references/layout-format.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -20284,10 +20784,20 @@
           "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
           "source_revision": "claude/project-thread-l0hlko@2026-11-10",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ecfc6ba39792f63fa44c6744c2d2ba689ded0fec13966ad104e4299b893c7c79",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1f6dbe0aad5c6e04c1aa864bc2b5591d2920d012fe4443450292ecaa1bef8dc8",
+      "output_hash": "ecfc6ba39792f63fa44c6744c2d2ba689ded0fec13966ad104e4299b893c7c79",
       "output_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -20348,10 +20858,20 @@
           "source_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0d70d93b855d304aa5c5c8394a4fa3ab6def7530d7dc9ae118cff72d0338ea9d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8c60c3ab5249e7579d570c608a7c99ccc75ec3f9c34fca12010332e384853690",
+      "output_hash": "0d70d93b855d304aa5c5c8394a4fa3ab6def7530d7dc9ae118cff72d0338ea9d",
       "output_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -20400,10 +20920,20 @@
           "source_path": "skills/dayz-ui-development/references/widget-api.md",
           "source_revision": "kp-update-ui-leaderboard-findings@2026-11-18",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3c5f911388999986808f2cee0a3b0c3000379c8ddf7e723a2b55bab210ef49e6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/widget-api.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "99329d8c982d44e031d7391207902bc9cafb63cf7b463793598ea0e11acef1e5",
+      "output_hash": "3c5f911388999986808f2cee0a3b0c3000379c8ddf7e723a2b55bab210ef49e6",
       "output_path": "skills/dayz-ui-development/references/widget-api.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21120,10 +21650,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 54 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f2fb99cbe1ac500c34c1e22d7e35210e1771119e16b53f1bc3a9211bed6dc540",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d965efc12fe4e988a9aec2ea30d75715554a1d5c97ddb3cd35c4c4caf6bf7241",
+      "output_hash": "f2fb99cbe1ac500c34c1e22d7e35210e1771119e16b53f1bc3a9211bed6dc540",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -21614,10 +22154,20 @@
           "source_path": "skills/dayz-vehicles/references/gauge-needles.md",
           "source_revision": "kp-chips-privname@2026-10-03",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4eafb45840cdc500c2927e9ad7cb303b78b95d75e15d1078f548d98a83a11e08",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gauge-needles.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9cf79b60d781c5c8a5da1901474da9db71f562153b261972b72cf76ce10f734f",
+      "output_hash": "4eafb45840cdc500c2927e9ad7cb303b78b95d75e15d1078f548d98a83a11e08",
       "output_path": "skills/dayz-vehicles/references/gauge-needles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -21696,10 +22246,20 @@
           "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
           "source_revision": "update/crew-anchor-offset-binarize-cwd@2026-11-19",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "adb6c303c33be1ecca7d529b6e604041313261fa6f4d7b0337711ff69913ec41",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b424edebf5887ad383d8beac9ff007894bfa0fa7bf4305656ba55500c1919a0b",
+      "output_hash": "adb6c303c33be1ecca7d529b6e604041313261fa6f4d7b0337711ff69913ec41",
       "output_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -21812,10 +22372,20 @@
           "source_path": "skills/dayz-vehicles/references/materials-and-selections.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bbcc843a0fd9d9cd80a648eca21ccb3d457da4622b93fee1606752985263fa75",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/materials-and-selections.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6a45623b81746fcee37a2a17b20298aeecb8691c8ba9c7fdf66ee3bef53f960b",
+      "output_hash": "bbcc843a0fd9d9cd80a648eca21ccb3d457da4622b93fee1606752985263fa75",
       "output_path": "skills/dayz-vehicles/references/materials-and-selections.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -21844,10 +22414,20 @@
           "source_path": "skills/dayz-vehicles/references/network-physics-ownership.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 8 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c6b373a8ece93e917870ebbe5a7bf288e344ad87b3bb4ebe01df619a121b9189",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/network-physics-ownership.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d103d292ed56456f137614b6b9b0bff14bdbcd42c856c7da41f2899334ebe8d0",
+      "output_hash": "c6b373a8ece93e917870ebbe5a7bf288e344ad87b3bb4ebe01df619a121b9189",
       "output_path": "skills/dayz-vehicles/references/network-physics-ownership.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22032,10 +22612,20 @@
           "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f19ef4e1c0690bc7b4582eda2f9c504e3c75531643fac5f93300f684b522d36e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4f291a7c184f66cb1e67b063ea4607b9b076168158e8511beaf4d1c79acdd19a",
+      "output_hash": "f19ef4e1c0690bc7b4582eda2f9c504e3c75531643fac5f93300f684b522d36e",
       "output_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22176,10 +22766,20 @@
           "source_path": "skills/dayz-vehicles/references/rip-import.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7067fa6c1266ec477acb7845f4f4b49c5defc8ac128daa1d70f50f5e7142f7ac",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/rip-import.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "555b15f81f8c51171c4d3af100049ee4470c09e4872af12a9cc427f2a507135c",
+      "output_hash": "7067fa6c1266ec477acb7845f4f4b49c5defc8ac128daa1d70f50f5e7142f7ac",
       "output_path": "skills/dayz-vehicles/references/rip-import.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22258,10 +22858,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5764d0184cf3d06cd17a160fded4892d1e661ea08b23198064b6b89c3296b7a7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6c19e7b3498ae1bc0ce59c8196f659eeea559797cf1fdc1b3ca3d09fb2b54997",
+      "output_hash": "5764d0184cf3d06cd17a160fded4892d1e661ea08b23198064b6b89c3296b7a7",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22380,10 +22990,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-structural-parity.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 9 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bdbdb82ad8b8536f7843bc6fd62bcf746b99d5b349cce0ee9627dc32f26252ca",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-structural-parity.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1ed0b71a6b8125af4316c21dad556c2087a9c7a1ad2370a1ac5d05e8d51f4a89",
+      "output_hash": "bdbdb82ad8b8536f7843bc6fd62bcf746b99d5b349cce0ee9627dc32f26252ca",
       "output_path": "skills/dayz-vehicles/references/vehicle-structural-parity.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22422,10 +23042,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-types-boat-truck.md",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 20 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9768b95c2416f9b1e4b1db644bf42b116c80ebf3b7e48ecf8fcefc5ac0dfb3ac",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-types-boat-truck.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "028ee5b87110e566508199d716f47ba86c7879db23f2f616e9f47e4b26e4a2c6",
+      "output_hash": "9768b95c2416f9b1e4b1db644bf42b116c80ebf3b7e48ecf8fcefc5ac0dfb3ac",
       "output_path": "skills/dayz-vehicles/references/vehicle-types-boat-truck.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22750,10 +23380,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c7f5e49a85663ba472f6320172c139fc8d539c94bf12cac17ff07f0f0ffe9f15",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "dda5df05371d72d055272c801e181aaf8e3fe507691b223365dbfed98edfd829",
+      "output_hash": "c7f5e49a85663ba472f6320172c139fc8d539c94bf12cac17ff07f0f0ffe9f15",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -22844,10 +23484,20 @@
           "source_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
           "source_revision": "cleanroom-1.30.164289@2026-11-13",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ab55d33a814caa7497ac0cdcf9e6a098ebafb3156285564627b36593d2828a33",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "35914e914c9ff922075409450cd559d85bdf2ba6dcddb0c280574e557b7195de",
+      "output_hash": "ab55d33a814caa7497ac0cdcf9e6a098ebafb3156285564627b36593d2828a33",
       "output_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -23250,10 +23900,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 24 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e99db1eb1d2a2d0d7e16b322eeffb853025aebfb20d803a4b69c6d8dbffd1294",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a137754b00ba06f7f1531b85e6927288feb64cb8ae55d07c31239232e39dba5c",
+      "output_hash": "e99db1eb1d2a2d0d7e16b322eeffb853025aebfb20d803a4b69c6d8dbffd1294",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -23480,10 +24140,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
           "source_revision": "dayz-dev-integration-review-fixes@2026-11-14",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 12 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2488774a8e44c672be75f2bf780fdd9e63b80dc8a0c0855ddc460f977e5aa51b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bce842af86fb82166f714acced0a79fc6f3d3649e3e9d9f1f1b4cf7b1b50827c",
+      "output_hash": "2488774a8e44c672be75f2bf780fdd9e63b80dc8a0c0855ddc460f977e5aa51b",
       "output_path": "skills/dayz-enforce-script-reference/references/networking.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -23572,10 +24242,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "20ed4a9ee9701a5d290f7cc4cc8e235014a97825d22106d831c55b07667fc137",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "fd96d6fa6473e660993a6d4c2002c353f52b9b057e3f32e1f68902227c52b46a",
+      "output_hash": "20ed4a9ee9701a5d290f7cc4cc8e235014a97825d22106d831c55b07667fc137",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -23594,10 +24274,20 @@
           "source_path": "enforce-script-reference/references/production-patterns.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c58885ca99840ddbbb0ee93dc9a22c8971dd013c4ab31f4c6f1942fa5699449e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "240ee96398b969178694c01def8247532c50cbfc78f087baf4bd36c32378bcac",
+      "output_hash": "c58885ca99840ddbbb0ee93dc9a22c8971dd013c4ab31f4c6f1942fa5699449e",
       "output_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -23710,10 +24400,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: build declarations now name stable DayZ 1.30.164423 (96 script files changed against 1.30.164289, counted by sha256 of the two extracted trees). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4d20540ea8683de58a664425c6d01c76b5eb681f05a58c9966118107916edca6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c780d4911e486dfcff40538dca9de993e65a0e28703a1d6916da42ba000148ab",
+      "output_hash": "4d20540ea8683de58a664425c6d01c76b5eb681f05a58c9966118107916edca6",
       "output_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -23792,10 +24492,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
           "source_revision": "kp-update-getclassvar@2026-12-02",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 25 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "dad636d582c94f802710943bf9a97d7e5cdff484db26e7fee85087ce8b5e9669",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0963f379030b212a0055f4a5d3e654f00ecf3df7798744a5edb680a3e7a2f319",
+      "output_hash": "dad636d582c94f802710943bf9a97d7e5cdff484db26e7fee85087ce8b5e9669",
       "output_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24980,10 +25690,20 @@
           "source_path": "skills/dayz-rip-vehicle-import/cookbooks/family-b/get-in-ausente.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7defcd8ee3b61ce1e38e46c90ea37a5aff5a59da7ea614162dc2d10a59100d6d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-rip-vehicle-import/cookbooks/family-b/get-in-ausente.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ef5c7a45deeb2a21740725bafedd40b167b37694d4eee84c58fc7b398f10250",
+      "output_hash": "7defcd8ee3b61ce1e38e46c90ea37a5aff5a59da7ea614162dc2d10a59100d6d",
       "output_path": "skills/dayz-rip-vehicle-import/cookbooks/family-b/get-in-ausente.md",
       "routing_artifact_id": "skill/dayz-rip-vehicle-import",
       "verification_level": "cross_checked"
@@ -42241,10 +42961,20 @@
           "source_path": "skills/dayz-ai-patterns/references/dayz-1-30-ai.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "96650234913c1e72979f50689a7e7ee5129254763c8b3ff2a23eff72ac6b30bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/references/dayz-1-30-ai.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ca6e09d87cf480eb265acd3d58f479da155b9f8742a584cec3ab7ee87f57835",
+      "output_hash": "96650234913c1e72979f50689a7e7ee5129254763c8b3ff2a23eff72ac6b30bb",
       "output_path": "skills/dayz-ai-patterns/references/dayz-1-30-ai.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "historical"
@@ -42317,10 +43047,20 @@
           "source_path": "skills/dayz-aviation/references/dayz-1-30-aviation.md",
           "source_revision": "5ad3174929f731381eb876df7d3eca5db79f1671",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2370338a3d7a4d39a8e386d8233e9e158a040df077ac79e50ac67436c0d59945",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/references/dayz-1-30-aviation.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0ae9cfbbbedecc2097c93df062b18a0a12b6dcefc5482f8eaf0fcf6fb98b0412",
+      "output_hash": "2370338a3d7a4d39a8e386d8233e9e158a040df077ac79e50ac67436c0d59945",
       "output_path": "skills/dayz-aviation/references/dayz-1-30-aviation.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "historical"
@@ -42349,10 +43089,20 @@
           "source_path": "skills/dayz-basebuilding/references/dayz-1-30-construction-rebuilding.md",
           "source_revision": "dayz-underground@2026-09-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 25 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "22df3e9fc4c9bf5217c3be5d5a58148c33bcb15f04671ca2c9f61449d610ec9e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/dayz-1-30-construction-rebuilding.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8cc8da16547e64145d6f21be85fc980557e052359b4bc7e26a9aab906a0d7b1a",
+      "output_hash": "22df3e9fc4c9bf5217c3be5d5a58148c33bcb15f04671ca2c9f61449d610ec9e",
       "output_path": "skills/dayz-basebuilding/references/dayz-1-30-construction-rebuilding.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "historical"
@@ -42393,10 +43143,20 @@
           "source_path": "skills/dayz-characters/references/dayz-1-30-characters.md",
           "source_revision": "5ad3174929f731381eb876df7d3eca5db79f1671",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "02b6461cbe6bd27b91150ee5122f44a1355c448f340b254d7d3da157ddb67e40",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-characters/references/dayz-1-30-characters.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8ec9f5d23bfb7e70ae2a69033882acb7b457d75ac7866888c1e49038fc37d1a0",
+      "output_hash": "02b6461cbe6bd27b91150ee5122f44a1355c448f340b254d7d3da157ddb67e40",
       "output_path": "skills/dayz-characters/references/dayz-1-30-characters.md",
       "routing_artifact_id": "skill/dayz-characters",
       "verification_level": "historical"
@@ -42567,10 +43327,20 @@
           "source_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
           "source_revision": "5ad3174929f731381eb876df7d3eca5db79f1671",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e5a9173669d8635c8a5a22251115d321ed838f7975509e53a72dcc068d3da96e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2c5601b0f19545c89ca254f7a07ea92daeeef0e85caa35285a90360469543ad6",
+      "output_hash": "e5a9173669d8635c8a5a22251115d321ed838f7975509e53a72dcc068d3da96e",
       "output_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "historical"
@@ -42653,10 +43423,20 @@
           "source_path": "skills/dayz-environment-hazards/SKILL.md",
           "source_revision": "dayz-mod-dev@2026-11-13",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "90ff129eb858e04b7081125ee4f525864bbe3a74dfc31e3eeac17a5d4014f0b9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "417e73f2af1e43250badbcd241fdd60f4c9d4b72f75911e710fdb2a59e0c7059",
+      "output_hash": "90ff129eb858e04b7081125ee4f525864bbe3a74dfc31e3eeac17a5d4014f0b9",
       "output_path": "skills/dayz-environment-hazards/SKILL.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -42685,10 +43465,20 @@
           "source_path": "skills/dayz-environment-hazards/references/dust-oilpit-nasdara.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "16f51f0df7d457afe3dd6ef8812db9e469192dedf24ad81a0f158971ec9a35df",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/dust-oilpit-nasdara.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5f6c8dcec29085e653a46721e2596c80f79c32b75efbd4001f2f8884448b63df",
+      "output_hash": "16f51f0df7d457afe3dd6ef8812db9e469192dedf24ad81a0f158971ec9a35df",
       "output_path": "skills/dayz-environment-hazards/references/dust-oilpit-nasdara.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -42749,10 +43539,20 @@
           "source_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "53628383c262611d66ba470aaf87daf920375119ecc3056cab76f7b869785156",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a7347528c8e2a8aa309ed39b3efda449c499b0824dd3828e6848c8883e509b9c",
+      "output_hash": "53628383c262611d66ba470aaf87daf920375119ecc3056cab76f7b869785156",
       "output_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -42813,10 +43613,20 @@
           "source_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 8 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "14d046163d722c72464a80a4fc68fcad3bcf2275dca52282b00de9d674ab96be",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "92a8a9884e854e703e9b4f05490244e6b503c254727ce7dfc520389031133ddf",
+      "output_hash": "14d046163d722c72464a80a4fc68fcad3bcf2275dca52282b00de9d674ab96be",
       "output_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -42895,10 +43705,20 @@
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "pack-141-resolution@2026-11-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ea9bbf0f0049fe6ce6d81fde449cda4a784d1b4257469f2c4e9faf96643847ea",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "edded7c8c9f250c7b6d11b287591134e823aa6846a4347fc12c66b88b38c5c56",
+      "output_hash": "ea9bbf0f0049fe6ce6d81fde449cda4a784d1b4257469f2c4e9faf96643847ea",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"
@@ -42947,10 +43767,20 @@
           "source_path": "skills/dayz-mod-workflow/references/dayz-1-30-mod-workflow.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3a8b5aaa76c5101fd164c2f5a2ef8ce064316bf87fb22e1240e4fb5d8b2ccf85",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/references/dayz-1-30-mod-workflow.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d1792332de88560de4494393e5b3a37c79a33e1fa00f4feb31d6f1b5dab63b55",
+      "output_hash": "3a8b5aaa76c5101fd164c2f5a2ef8ce064316bf87fb22e1240e4fb5d8b2ccf85",
       "output_path": "skills/dayz-mod-workflow/references/dayz-1-30-mod-workflow.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "historical"
@@ -42979,10 +43809,20 @@
           "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
           "source_revision": "kp-update-96e0@2026-10-18",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: build declarations now name stable DayZ 1.30.164423 (96 script files changed against 1.30.164289, counted by sha256 of the two extracted trees). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5a5ab68f89fa122eeb11480683352e81f15cf7d5c4245de30f53a8d1970db8e7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "917517f9927934a11b72f6e685ddaf513e1e01c2f4a130f1b871b1358556cfb7",
+      "output_hash": "5a5ab68f89fa122eeb11480683352e81f15cf7d5c4245de30f53a8d1970db8e7",
       "output_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "historical"
@@ -43205,10 +44045,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "kp-update-one-seat-ducati@2026-11-18",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 11 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "48c2bdac43f52ddf3da4e5cbb85f4fece08e35e0b2567510c238dbb6be7ec1c1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "48878ca78c13153906b74bd5c255a95b2200704ce351933ed2dc2d45edbcb3e0",
+      "output_hash": "48c2bdac43f52ddf3da4e5cbb85f4fece08e35e0b2567510c238dbb6be7ec1c1",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43227,10 +44077,20 @@
           "source_path": "dayz-motorbikes/references/actions-hud-lights-sounds.md",
           "source_revision": "filesystem@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 12 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3a295153bb5f1599b6a0674af306b3978236dfb6ecca1bdda20a899a3ea406dc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0f4f9a4ec030c9eb73443a512e4f5653ff4988eece04fb2c4bc3eaf480f34b45",
+      "output_hash": "3a295153bb5f1599b6a0674af306b3978236dfb6ecca1bdda20a899a3ea406dc",
       "output_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43259,10 +44119,20 @@
           "source_path": "skills/dayz-motorbikes/references/config-contract.md",
           "source_revision": "kp-update-review@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "406c87c5036e1cdc98c4974f952cfa05dd7c22f1909010f727d9a05246eb6eec",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/config-contract.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7bb92984500b3674634b12b0c9db7a37dab0bedce5796aa50cf3279d3b2e95c9",
+      "output_hash": "406c87c5036e1cdc98c4974f952cfa05dd7c22f1909010f727d9a05246eb6eec",
       "output_path": "skills/dayz-motorbikes/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43301,10 +44171,20 @@
           "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f6071bf65e4fc5ffbe81676998ac0d2cff212800a0de55b4880f34309a8860f4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b9e474625456993a41ccd94dc1b19bae29e16aedb3283a5643e560ebf6a71dd6",
+      "output_hash": "f6071bf65e4fc5ffbe81676998ac0d2cff212800a0de55b4880f34309a8860f4",
       "output_path": "skills/dayz-motorbikes/references/forward-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43343,10 +44223,20 @@
           "source_path": "skills/dayz-motorbikes/references/rider-animation.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 8 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e16bc96316e74b437420007945128c122400578690f2220a5716583a22b5991a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/rider-animation.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "df55ad6463950c4ad447713b3981e7f89ca7026c48befadc012456482d3ab7f3",
+      "output_hash": "e16bc96316e74b437420007945128c122400578690f2220a5716583a22b5991a",
       "output_path": "skills/dayz-motorbikes/references/rider-animation.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43365,10 +44255,20 @@
           "source_path": "dayz-motorbikes/references/script-api.md",
           "source_revision": "filesystem@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "46ad31d758e18f2251a1b01076f9362c4bece803e0e1bc3caa9598cb089edf05",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/script-api.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b503e4c25fe198a31a4df9d2383d0d8f541c859a958939ef57aa5e409365971c",
+      "output_hash": "46ad31d758e18f2251a1b01076f9362c4bece803e0e1bc3caa9598cb089edf05",
       "output_path": "skills/dayz-motorbikes/references/script-api.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43441,10 +44341,20 @@
           "source_path": "skills/dayz-motorbikes/references/vehicle-1.30-refactor.md",
           "source_revision": "update/dayz-130-car-port-lfquad@2026-10-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 18 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "41e980907a19a5124b167c3a802d03146b87eecb5254912807c95417082e52e9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/vehicle-1.30-refactor.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c05ba820c73211d840abdeb44bb512a5a298d8af611769f89a8c94e973c37cb6",
+      "output_hash": "41e980907a19a5124b167c3a802d03146b87eecb5254912807c95417082e52e9",
       "output_path": "skills/dayz-motorbikes/references/vehicle-1.30-refactor.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -43463,10 +44373,20 @@
           "source_path": "skills/dayz-particles/references/dayz-1-30-particles.md",
           "source_revision": "5ad3174929f731381eb876df7d3eca5db79f1671",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: build declarations now name stable DayZ 1.30.164423 (96 script files changed against 1.30.164289, counted by sha256 of the two extracted trees). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "705f2868055b6268d65801ada3477f77c532da855f0c1f598d2c6acb160f04a1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/dayz-1-30-particles.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e90f3a22722c59fa44f68a13a93a4b2a2fbde093a9469abb8de56ac5dea9d820",
+      "output_hash": "705f2868055b6268d65801ada3477f77c532da855f0c1f598d2c6acb160f04a1",
       "output_path": "skills/dayz-particles/references/dayz-1-30-particles.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "historical"
@@ -43547,10 +44467,20 @@
           "source_path": "skills/dayz-persistence/references/dayz-1-30-persistence.md",
           "source_revision": "5ad3174929f731381eb876df7d3eca5db79f1671",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 7 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b00c7b409f401b543c1c0b3d813d38458bd6c0ed59bd86eb3ba232a98fddf2a9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/dayz-1-30-persistence.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c8609309e3a6817b728f588596e2cb42375d6cf53223c73aa3529cf3b93c9f59",
+      "output_hash": "b00c7b409f401b543c1c0b3d813d38458bd6c0ed59bd86eb3ba232a98fddf2a9",
       "output_path": "skills/dayz-persistence/references/dayz-1-30-persistence.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "historical"
@@ -43599,10 +44529,20 @@
           "source_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
           "source_revision": "update/pr-135-review@2026-10-28",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 8 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c5f21ac05adaa9d8c8a5e29d0dc27f869b9a021cf4c82e56858310dfec362332",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9625c900a4b33b13db6a2c5280e7298647dea38b1821b1fe63a84c5a52084f53",
+      "output_hash": "c5f21ac05adaa9d8c8a5e29d0dc27f869b9a021cf4c82e56858310dfec362332",
       "output_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "historical"
@@ -43621,10 +44561,20 @@
           "source_path": "skills/dayz-sound-system/references/dayz-1-30-sound.md",
           "source_revision": "5ad3174929f731381eb876df7d3eca5db79f1671",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7af4899eb2c8f5d6b32129ca9eb0e2a346777e33f28f51c15039a8596f2fc3b7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/dayz-1-30-sound.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "18656d3d30783f487600c2cf1cfee40ca4a848f6d54c287905da96defa33b9ba",
+      "output_hash": "7af4899eb2c8f5d6b32129ca9eb0e2a346777e33f28f51c15039a8596f2fc3b7",
       "output_path": "skills/dayz-sound-system/references/dayz-1-30-sound.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "historical"
@@ -43683,10 +44633,20 @@
           "source_path": "skills/dayz-test-ingame/references/dayz-1-30-test-ingame.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 2 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4cb20e29fa5caeabdaf93d1a8cae4851ec45a555a19ece775be5b732879d8a95",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/references/dayz-1-30-test-ingame.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "192d65a02d97d1a887d0ffc90a3987a7393db481769f331ae1c9b950f4a2bbba",
+      "output_hash": "4cb20e29fa5caeabdaf93d1a8cae4851ec45a555a19ece775be5b732879d8a95",
       "output_path": "skills/dayz-test-ingame/references/dayz-1-30-test-ingame.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "historical"
@@ -43715,10 +44675,20 @@
           "source_path": "skills/dayz-ui-development/references/hud-action-info-panels.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4aae5d8ce893ed6add72a61d996abe3553aecb9e3171ca44a8faaa64527a3435",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/hud-action-info-panels.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6190db7a971845a0dfdd7ebf2b6a1ed2cadcb59b3272d506dc41ecc93794d502",
+      "output_hash": "4aae5d8ce893ed6add72a61d996abe3553aecb9e3171ca44a8faaa64527a3435",
       "output_path": "skills/dayz-ui-development/references/hud-action-info-panels.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "historical"
@@ -43797,10 +44767,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "pack-140-resolution@2026-11-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 30 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cb843825c2ac7e4fe5ac2d13795e07249d86f5356b63e49d69a1bb4966a1d798",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6cf7f301702174a8fb4d4c70941449a1a5cf96bbfed419ec88cb04b283ac4ac7",
+      "output_hash": "cb843825c2ac7e4fe5ac2d13795e07249d86f5356b63e49d69a1bb4966a1d798",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -43851,10 +44831,20 @@
           "source_path": "skills/dayz-weapons/references/dayz-1-30-weapons.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 3 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "85a3fdf61554ce9dc2e98f5a060a1c41e894638f496baf4e4d2f6d4c1c46bea5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/references/dayz-1-30-weapons.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8b2d3d9026f30c768a0f5dc260f1ca846405486a275884be9b0c5ff0127364ef",
+      "output_hash": "85a3fdf61554ce9dc2e98f5a060a1c41e894638f496baf4e4d2f6d4c1c46bea5",
       "output_path": "skills/dayz-weapons/references/dayz-1-30-weapons.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "historical"
@@ -43935,10 +44925,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 10 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ae7324ad51ecbe857d24795a548b69990240f02dc4d11c5b7703204073065e5f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b80eaba4cef3677bc1efde73c3991047de84d56cddf243ba7038ddfdd5d5a743",
+      "output_hash": "ae7324ad51ecbe857d24795a548b69990240f02dc4d11c5b7703204073065e5f",
       "output_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "historical"
@@ -44551,10 +45551,20 @@
           "source_path": "skills/dayz-underground/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 5 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1c061c2184d60b1e4ebd9c69e6f2955a4ddea9b59b2156b72e3ec8d9a1000ead",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-underground/SKILL.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3475d740532b3f1842eee87f5f547872b8b2840937fdc4708c8ee06a41137ddd",
+      "output_hash": "1c061c2184d60b1e4ebd9c69e6f2955a4ddea9b59b2156b72e3ec8d9a1000ead",
       "output_path": "skills/dayz-underground/SKILL.md",
       "routing_artifact_id": "skill/dayz-underground",
       "verification_level": "source_verified"
@@ -44615,10 +45625,20 @@
           "source_path": "skills/dayz-underground/references/underground-triggers.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "58bd278d9422beeeba5565e3220517ca28606b5b1d072ce5cc7a18b21314e4cd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-underground/references/underground-triggers.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e58215352e3546065e022f2b90600087d2fb878c1b153f4166458e924cdb364f",
+      "output_hash": "58bd278d9422beeeba5565e3220517ca28606b5b1d072ce5cc7a18b21314e4cd",
       "output_path": "skills/dayz-underground/references/underground-triggers.md",
       "routing_artifact_id": "skill/dayz-underground",
       "verification_level": "source_verified"
@@ -48275,10 +49295,20 @@
           "source_path": "4_world/entities/building/underground/powergeneratorstatic.c",
           "source_revision": "119356",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 6 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9d40009b0b2e8850cb24750a0a4933858c7b66e8bcccc22bdf6aa46d09cdaeb3",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/mission-lifecycle.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b35f15802545fdf7a19af7e6cd6c672ec7f47fbc21ac6f058a5a88cd7c84e72d",
+      "output_hash": "9d40009b0b2e8850cb24750a0a4933858c7b66e8bcccc22bdf6aa46d09cdaeb3",
       "output_path": "knowledge/mission-lifecycle.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -48539,10 +49569,20 @@
           "source_path": "3_game/systems/testframework.c",
           "source_revision": "119356",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 4 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0faa4d092918a6eda946535cf6af9c64483937d13fcaa1ce9f55f83723a7626c",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/scripted-entity-triggers.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0695fa10e560a26d2c95ccc92a6a2bdae69686006fbca261bd993e0af7f4410e",
+      "output_hash": "0faa4d092918a6eda946535cf6af9c64483937d13fcaa1ce9f55f83723a7626c",
       "output_path": "knowledge/scripted-entity-triggers.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -48671,10 +49711,20 @@
           "source_path": "knowledge/script-input-user-data.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 16 vanilla citations of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6687dfa66cc78259cbd33545383f6400f52eab7abc19b9a704d0ce5fc8f33023",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/script-input-user-data.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "949f4d090b7659d42077140642bc067c1716aa2bb921f80ed5d6b7ce1d995cf6",
+      "output_hash": "6687dfa66cc78259cbd33545383f6400f52eab7abc19b9a704d0ce5fc8f33023",
       "output_path": "knowledge/script-input-user-data.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -50269,10 +51319,20 @@
           "source_path": "skills/dayz-test-ingame/references/server-and-mission-config.md",
           "source_revision": "servercfg-lines@2026-11-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05: 1 vanilla citation of script files that stable DayZ 1.30.164423 changed against 1.30.164289 moved to the 1.30.164423 line holding the same text (line pairs from two agreeing diffs; every moved line compared with P:\\scripts); build labels and pinned blocks kept. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "797b1d6a4afebdab294b3303e9c054785c0df800950f0eda113bcd87e1e1f82c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/references/server-and-mission-config.md",
+          "source_revision": "reanchor-1.30.164423@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9dc1473aadc8747ec5fc16e874c8049b13d37d3b4f2f23128efb8777d5d64e06",
+      "output_hash": "797b1d6a4afebdab294b3303e9c054785c0df800950f0eda113bcd87e1e1f82c",
       "output_path": "skills/dayz-test-ingame/references/server-and-mission-config.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "source_verified"

@@ -185,7 +185,7 @@ when seated" with the action class already correct.
    - `ActionConstructor.RegisterActions` - builds the instance into the global pool.
    - `PlayerBase.SetActions(out TInputActionMap)` - `AddAction(MyAction, InputActionMap)`.
      Vanilla puts `ActionOpenCarDoors`/`ActionCloseCarDoors` right there
-     (`playerbase.c:1714-1715`).
+     (`playerbase.c:1710-1711`).
    Registering only in the constructor builds an action the manager never offers, because
    `FindContextualUserActions` walks the player's `InputActionMap` per input, not the pool.
 
@@ -356,7 +356,7 @@ The final placement verdict remains in-game.
   modifier can animate while never reaching `OnFinishProgress`.
 - For an interface that uses `AddActiveInputExcludes(...)`, interrupt any action
   already in progress with `ActionManagerClient.RequestInterruptAction()`
-  (`actionmanagerclient.c:1341`). Excluding input first can swallow the release,
+  (`actionmanagerclient.c:1348`). Excluding input first can swallow the release,
   wedge the action manager, and suppress every later action. Record ownership and
   remove only that interface's exclude idempotently on close, force-close, abort
   and teardown; `SetDisabled(true)` alone does not block action input.
@@ -427,7 +427,7 @@ mounted, override the gate `ActionGetInTransport` already consults; do not add a
 parallel condition.
 
 ```c
-// scripts/3_game/vehicles/transport.c:727
+// scripts/3_game/vehicles/transport.c:958
 bool CrewCanGetThrough( int posIdx )
 
 // scripts/4_world/.../actiongetintransport.c:54

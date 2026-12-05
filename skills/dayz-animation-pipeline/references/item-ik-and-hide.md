@@ -165,12 +165,12 @@ To return the player character cleanly to the default unarmed state, DayZ 1.30 r
 		pType.AddItemInHandsProfileIK("Empty", "dz/anims/workspaces/player/player_main/player_main.asi", emptyHanded, "");
 	}
 ```
-The profile only makes that instance loaded: vanilla switches back by the `.asi` path, `SetAnimationInstanceByName("dz/anims/workspaces/player/player_main/player_main.asi", 1)` (`4_World/Entities/ManBase/PlayerBase.c:2107`), and a mod's child `.asi` registered the same way was switched to by its path (2026-09-28, `vehicle-rider-ik-pose.md` §Per-vehicle pose without a graph change). [UNVERIFIED] Passing the profile name `"Empty"` instead of a path has not been tried.
+The profile only makes that instance loaded: vanilla switches back by the `.asi` path, `SetAnimationInstanceByName("dz/anims/workspaces/player/player_main/player_main.asi", 1)` (`4_World/Entities/ManBase/PlayerBase.c:2112`), and a mod's child `.asi` registered the same way was switched to by its path (2026-09-28, `vehicle-rider-ik-pose.md` §Per-vehicle pose without a graph change). [UNVERIFIED] Passing the profile name `"Empty"` instead of a path has not been tried.
 
 ### Native Surrender System (No Dummy Item)
 In 1.29 and earlier, the surrender emote (`HandsUp`) required spawning an invisible `SurrenderDummyItem` in hands. In 1.30 nothing goes into the hands any more, but the dummy item's profile is still registered so that `player_main_surrender.asi` is preloaded (`DayZPlayerCfgBase.c:1541-1544`, preload at `:1653`), and `PlayerBase` switches to it with `SetAnimationInstanceByName`:
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:2081-2090
+// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:2086-2095
 	protected void OnStartTransitionToSurrender()
 	{		
 		m_StartedSurrenderTransition = true;
@@ -182,7 +182,7 @@ In 1.29 and earlier, the surrender emote (`HandsUp`) required spawning an invisi
 		m_SurrenderTransitionTimer = m_SurrenderAnimationTransitionTime;
 	}
 ```
-State is controlled via `player.SetSurrenderState(bool)` (`PlayerBase.c:2116`) and queried via `player.IsSurrendered()` (`Man.c:67`), completely eliminating dummy item desyncs.
+State is controlled via `player.SetSurrenderState(bool)` (`PlayerBase.c:2121`) and queried via `player.IsSurrendered()` (`Man.c:67`), completely eliminating dummy item desyncs.
 
 ## Syncing an object's pose to a continuous action (SP-442, added 2026-09-28)
 

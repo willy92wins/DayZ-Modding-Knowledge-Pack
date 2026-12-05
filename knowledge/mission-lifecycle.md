@@ -61,7 +61,7 @@ temperature — calls `m_RainProcHandler.Update(timeslice)` at `:124`, and only 
 at `:87`, and `Mission.OnUpdate` (`scripts/3_game/gameplay.c:703-708`) only advances the
 cursor timestamp under `FEATURE_CURSOR`; the rain handler is a `MissionServer` member
 (`scripts/5_mission/mission/missionserver.c:11`), returned by its
-`GetRainProcurementHandler` override at `:835-837`, while
+`GetRainProcurementHandler` override at `:864-866`, while
 `MissionBaseWorld.GetRainProcurementHandler`
 (`scripts/4_world/classes/missionbaseworld.c:3-6`) returns `null`, so a custom
 `MissionBase` that is not a `MissionServer` has no rain handler.
@@ -111,11 +111,11 @@ arrive from the server, whose `CreateZones()` is not guarded.
 
 ## RPC routing
 
-`DayZGame.OnRPC` (`scripts/3_game/dayzgame.c:3141`) calls `super.OnRPC(sender, target,
-rpc_type, ctx)` at `:3143`, fires its RPC event invoker at `:3144`, and, when a target
-object exists, calls `target.OnRPC(sender, rpc_type, ctx)` at `:3151`; with no target it
+`DayZGame.OnRPC` (`scripts/3_game/dayzgame.c:3142`) calls `super.OnRPC(sender, target,
+rpc_type, ctx)` at `:3144`, fires its RPC event invoker at `:3145`, and, when a target
+object exists, calls `target.OnRPC(sender, rpc_type, ctx)` at `:3152`; with no target it
 switches on the RPC type, and the gameplay-config case calls
-`CfgGameplayHandler.OnRPC(null, ctx)` at `:3161`, a separate static handler declared at
+`CfgGameplayHandler.OnRPC(null, ctx)` at `:3162`, a separate static handler declared at
 `scripts/3_game/cfggameplayhandler.c:102`. [EXACT][CLAIM-MISSION-RPC-ROUTING]
 
 So there are three distinct places an RPC can land, and they are not interchangeable:

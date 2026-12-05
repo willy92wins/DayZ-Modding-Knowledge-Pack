@@ -48,7 +48,7 @@ a bare `return` (`:130`, `:180`, `:241`, `:383`, `:424`, `:474`, `:521`, `:578`,
 the pending manipulation event, then runs all four deferred handlers
 (`HandleHandEvent`, `HandleTakeToDst`, `HandleSwapEntities`,
 `HandleForceSwapEntities`) and clears it only when the guard allows
-(`scripts/4_world/systems/inventory/dayzplayerinventory.c:4626-4631`).
+(`scripts/4_world/systems/inventory/dayzplayerinventory.c:4709-4714`).
 [EXACT][CLAIM-INPUT-USERDATA-GUARD]
 
 So the usable pattern is: check, then write, then send — in that order, every
@@ -71,13 +71,13 @@ builds hand-event and move packets the same way and sends each one
 
 Inventory is the heavy user, and it shows the second shape: a packet built to be
 handed on, not sent in place. Hand events are serialised into a fresh context at
-`scripts/4_world/systems/inventory/dayzplayerinventory.c:1603-1604`,
-`:1665-1666`, `:1701-1702`, `:1759-1760` and `:1890-1891`, and the resulting
+`scripts/4_world/systems/inventory/dayzplayerinventory.c:1619-1620`,
+`:1679-1680`, `:1715-1716`, `:1773-1774` and `:1907-1908`, and the resulting
 context is then consumed by the juncture/validation flow of the same file; other
-sites build one to pass to `SendSyncJuncture(...)` (`:3786`, `:4257`) or to build
-a writable serializer via the constructor form at `:3381`, `:3469` and `:4465`.
+sites build one to pass to `SendSyncJuncture(...)` (`:3869`, `:4340`) or to build
+a writable serializer via the constructor form at `:3421`, `:3512` and `:4548`.
 `CopyFrom(ParamsReadContext)` is what lets a read-side serializer be turned into
-one of these writable packets (`:3381-3383`, `:3469-3471`).
+one of these writable packets (`:3421-3423`, `:3512-3514`).
 [EXACT][CLAIM-INPUT-USERDATA-SEND]
 
 The first written value is the routing key: the inventory serializers write
@@ -95,7 +95,7 @@ origin, in the inventory's own header comment, is "engine -
 `DayZPlayerImplement.OnInputUserDataReceived`"
 (`scripts/4_world/systems/inventory/dayzplayerinventory.c:699-704`). That script
 entry point reads the first `int` as the user-data type and passes the rest of
-the context on (`scripts/4_world/entities/dayzplayerimplement.c:3040-3049`).
+the context on (`scripts/4_world/entities/dayzplayerimplement.c:3045-3054`).
 
 From there the inventory branch is three steps. `DayZPlayerInventory.OnInputUserDataProcess(ParamsReadContext)`
 stores the packet through the native `StoreInputUserData(ctx)` instead of
@@ -113,7 +113,7 @@ reaches the remote execution path (`:761-782`); the player routes the
 
 Because delivery is engine-driven, there is no script-side subscription to
 forget. The engine calls `DayZPlayerImplement.OnInputUserDataReceived`
-(`scripts/4_world/entities/dayzplayerimplement.c:3040-3049`), which routes the
+(`scripts/4_world/entities/dayzplayerimplement.c:3045-3054`), which routes the
 packet; a mod can override that entry point, but it cannot replace the delivery.
 A mod that needs custom input behaviour hooks the handling/validation side, or
 sends its own packet and handles it in its own player code.
@@ -128,7 +128,7 @@ has the same minimal shape (`scripts/3_game/gameplay.c:151-157`). The
 declarations alone do not say where they are used, but the 119356 call sites
 do: `ScriptRemoteInputUserData` is created, written and handed to
 `StoreInputForRemotes` in `SyncHandEventToRemote`
-(`scripts/4_world/systems/inventory/dayzplayerinventory.c:4375-4388`), and
+(`scripts/4_world/systems/inventory/dayzplayerinventory.c:4458-4471`), and
 `ScriptJunctureData` is created and written in
 `scripts/4_world/entities/dayzplayersyncjunctures.c` (for example `:46`, `:67`,
 `:91`, `:101`, `:146`). This note maps the class surface and those examples; it

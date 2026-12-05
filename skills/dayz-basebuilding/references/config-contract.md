@@ -27,9 +27,9 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 
 | Field | Meaning | Reader |
 |---|---|---|
-| `attachments[]` | every material and attachment slot the entity accepts | `GetAttachmentSlots()` reads `CfgVehicles <type> attachments` — `basebuildingbase.c:846-853`; declared `config.cpp:2683` |
-| `hybridAttachments[]` | attachments whose health mirrors a damage zone of the same name | `CheckForHybridAttachments` `basebuildingbase.c:1120-1130`; read in ctor `:53-57`; declared `config.cpp:2077` |
-| `mountables[]` | attachments that get proxy physics toggled (barbed wire) | read in ctor `basebuildingbase.c:58-62`; `UpdateAttachmentPhysics` early-returns if a slot is NOT in `mountables` `:784-785`; declared `config.cpp:2078` |
+| `attachments[]` | every material and attachment slot the entity accepts | `GetAttachmentSlots()` reads `CfgVehicles <type> attachments` — `basebuildingbase.c:850-857`; declared `config.cpp:2683` |
+| `hybridAttachments[]` | attachments whose health mirrors a damage zone of the same name | `CheckForHybridAttachments` `basebuildingbase.c:1137-1147`; read in ctor `:53-57`; declared `config.cpp:2077` |
+| `mountables[]` | attachments that get proxy physics toggled (barbed wire) | read in ctor `basebuildingbase.c:58-62`; `UpdateAttachmentPhysics` early-returns if a slot is NOT in `mountables` `:788-789`; declared `config.cpp:2078` |
 
 ## 3. The `Construction{}` block field-by-field
 
@@ -56,7 +56,7 @@ Two-level nesting: `Construction { class <main_part> { class <part> {...} } }`. 
 (until 1.29: enum on `construction.c:1-9` with those five values). (since 1.30: enum moved to
 `ConstructionBase.c:2-12` as `MATERIAL_NONE`..`MATERIAL_WIRE` plus `MATERIAL_BRICK = 6` and
 `MATERIAL_RUBBLE = 7`. SFX switch on `BaseBuildingBase` still only handles log/wood/stairs/metal/wire
-(`basebuildingbase.c:1088-1100`).)
+(`basebuildingbase.c:1105-1117`).)
 
 ### `Materials` sub-block
 
@@ -85,42 +85,42 @@ A tool participates by declaring `build_action_type` / `dismantle_action_type` i
 entry (1.29 `construction.c:966, 989`). Build is allowed when `(part_type & tool_type) > 0`. Shovel / Pickaxe /
 Pliers / SledgeHammer also switch the player animation command (1.29 `actionbuildpart.c:161-181`).
 (since 1.30: part masks are `EConstructionTools` including `TOOL_BRICKLAYING = 256`
-(`ConstructionConstants.c:13-26`). `BrickTrowel` uses `CMD_ACTIONFB_BRICKTROWEL` (`actionbuildpart.c:260-262`).
-Readers: `ConstructionPartTypeData.InitActionMasks` (`ConstructionPartTyped.c:95-107`) and
-`ConstructionBase` tool cfg path `cfgVehicles <type> build_action_type` (`ConstructionBase.c:1521-1526`).)
+(`ConstructionConstants.c:14-27`). `BrickTrowel` uses `CMD_ACTIONFB_BRICKTROWEL` (`actionbuildpart.c:260-262`).
+Readers: `ConstructionPartTypeData.InitActionMasks` (`ConstructionPartTyped.c:129-141`) and
+`ConstructionBase` tool cfg path `cfgVehicles <type> build_action_type` (`ConstructionBase.c:1587-1592`).)
 
 ## 6. DamageZones ↔ part mapping
 
 The entity's `class DamageSystem { class GlobalHealth ...; class DamageZones {...} }` (`config.cpp:2080+`).
 **Damage-zone names MUST match part names lowercased** — `EEHealthLevelChanged` lowercases the zone name and
-looks up the part by it (`ConstructionBase.c:410-426`; 1.29 `basebuildingbase.c:507-517`). A zone whose name does not match a part will not
+looks up the part by it (`ConstructionBase.c:419-435`; 1.29 `basebuildingbase.c:507-517`). A zone whose name does not match a part will not
 trigger that part's destruction on ruin.
 
 ## 7. What the readers verify (cross-check before shipping)
 
 - Base uses the `"Deployed"` proxy; every other part uses a per-part proxy via `AddProxyPhysics(part_name)`
   (1.29 `construction.c:591-599`). Missing memory point / selection → no collision on that part.
-- `show/hide` a part = `SetAnimationPhase(part_name, 0/1)` (`constructionpart.c:474-483`, phase 0 = visible).
+- `show/hide` a part = `SetAnimationPhase(part_name, 0/1)` (`constructionpart.c:584-593`, phase 0 = visible).
   Every `part_name` must be an AnimationSource in config AND a selection in the `.p3d`.
 
 ## 8. DayZ 1.30 — type cache, `IsCollidingEx`, obsolete trigger API
 
 Digest J §3 told this file to "purge" `CreateCollisionTrigger` / `DestroyCollisionTrigger` / `IsTriggerColliding`.
 Those names were **not** in this 1.29 reference. In 1.30 they still exist on `ConstructionBase`, tagged
-`[Obsolete("no replacement")]` (`ConstructionBase.c:2400-2445`). Do not call them from new code.
+`[Obsolete("no replacement")]` (`ConstructionBase.c:2481-2526`). Do not call them from new code.
 
-Collision for a build now goes through `IsCollidingEx(CollisionCheckData)` (`ConstructionBase.c:1591`).
+Collision for a build now goes through `IsCollidingEx(CollisionCheckData)` (`ConstructionBase.c:1657`).
 Fill `m_PartName` and optional `m_AdditionalExcludes` (vanilla inserts the player — `actionbuildpart.c:157-160`).
 
 Config field readers moved:
 
 | Field | 1.29 reader (kept as map) | 1.30 reader (verified) |
 |---|---|---|
-| `name` / `id` / `is_base` / `is_gate` | `UpdateConstructionParts` `construction.c:256-264` | `ConstructionPartTypeData.InitBasicStrings` `ConstructionPartTyped.c:75-86` |
-| `required_parts[]` | `HasRequiredPart` `construction.c:415-418` | still `HasRequiredPart` but on `ConstructionBase.c:780`; data from `InitRequiredParts` `ConstructionPartTyped.c:88-93` |
-| `conflicted_parts[]` | `HasConflictPart` `construction.c:441-443` | `ConstructionBase.c:802`; data from `InitConflictedParts` |
-| `build_action_type` | `construction.c:959, 966-1003` | `InitActionMasks` `ConstructionPartTyped.c:95-107` |
-| `Materials` | `construction.c:632-693` | `InitPartMaterials` `ConstructionPartTyped.c:109+` |
+| `name` / `id` / `is_base` / `is_gate` | `UpdateConstructionParts` `construction.c:256-264` | `ConstructionPartTypeData.InitBasicStrings` `ConstructionPartTyped.c:109-120` |
+| `required_parts[]` | `HasRequiredPart` `construction.c:415-418` | still `HasRequiredPart` but on `ConstructionBase.c:805`; data from `InitRequiredParts` `ConstructionPartTyped.c:122-127` |
+| `conflicted_parts[]` | `HasConflictPart` `construction.c:441-443` | `ConstructionBase.c:827`; data from `InitConflictedParts` |
+| `build_action_type` | `construction.c:959, 966-1003` | `InitActionMasks` `ConstructionPartTyped.c:129-141` |
+| `Materials` | `construction.c:632-693` | `InitPartMaterials` `ConstructionPartTyped.c:143+` |
 
 `UpdateConstructionParts` on `ConstructionBase.c:575-606` no longer walks config children; it iterates
 `ConstructionDataTypeHolder.GetConstructionPartTypeDataArray()` (`ConstructionPartTypedHolder.c:115`, filled by `InitPartsTypeDataHolder` at `:10-63`).

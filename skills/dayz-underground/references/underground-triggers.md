@@ -46,7 +46,7 @@ Player presence comes from type (`TranslateTriggerTypeToPresence`, `:190-203`).
    `CustomSpawn` (`SpawnAllTriggerCarriers`, `:135-154`, called in
    `5_Mission\mission\missionServer.c:91`).
 3. **Synchronization.** Upon player connection, server sends entire JSON via
-   `RPC_UNDERGROUND_SYNC` (`UndergroundAreaLoader.c:174-177`; `missionServer.c:342,363`) and client stores it
+   `RPC_UNDERGROUND_SYNC` (`UndergroundAreaLoader.c:174-177`; `missionServer.c:362,383`) and client stores it
    (`UndergroundAreaLoader.c:181-193`). Client does not need file locally.
 4. **Local.** In local game with `DIAG_DEVELOPER`, client loads and creates triggers
    itself (`5_Mission\mission\missionGameplay.c:112-117`).

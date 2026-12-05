@@ -320,14 +320,14 @@ Mission-file exception: [references/sidecar-files.md](references/sidecar-files.m
   `version >= 143` (`:2978-2984`). Empty for `BaseBuildingBase`; `Rebuilding`
   writes `REBUILDING_STORAGE_VERSION` plus ten ints.
 - `PlayerBase` MP save appends `m_ThermalBiasHandler.OnStoreSave` after the
-  arrow manager (`4_World\Entities\ManBase\PlayerBase.c:7395`). Load has **no**
-  version gate (`:7520-7524`). Payload is `float m_TemporaryResistanceTime`
+  arrow manager (`4_World\Entities\ManBase\PlayerBase.c:7400`). Load has **no**
+  version gate (`:7525-7529`). Payload is `float m_TemporaryResistanceTime`
   (`4_World\Classes\ThermalBiasHandler.c:67-77`).
 - `CombinationLock` writes `m_CombinationInside` and reads it at
   `version >= 143` (`4_World\Entities\ItemBase\CombinationLock.c:128-177`).
 - New `DigitalCodeLock` streams PIN / locked / door index through
-  `CodeLockComponent` (`ItemBase\CodeLock.c:505-518`;
-  `Classes\CodeLockComponent.c:257-277`).
+  `CodeLockComponent` (`ItemBase\CodeLock.c:509-522`;
+  `Classes\CodeLockComponent.c:271-291`).
 - New `$mission:BunkerBroadcastPersistenceStorage.bin` via `FileSerializer`
   (`Classes\BunkerBroadcastHandler.c:16-82`). Not the character/world bin.
 

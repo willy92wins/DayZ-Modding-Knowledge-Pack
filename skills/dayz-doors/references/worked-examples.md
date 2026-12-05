@@ -292,7 +292,7 @@ class AdditionalDoorInfo
 							break;
 ```
 
-`BuildingBase.CanReceiveAttachment` refuses a second lock on the twin slot (`HasConflictingDoorAttachment` swaps `Att_CodeLock` ↔ `Att_CombinationLock` suffixes) and refuses any external lock while that door is open (`Building.c:297-354`). `CanReleaseAttachment` refuses while `DigitalCodeLock.IsLocked()` or `CombinationLock.IsLocked()` (`Building.c:372-385`).
+`BuildingBase.CanReceiveAttachment` refuses a second lock on the twin slot (`HasConflictingDoorAttachment` swaps `Att_CodeLock` ↔ `Att_CombinationLock` suffixes) and refuses any external lock while that door is open (`Building.c:310-367`). `CanReleaseAttachment` refuses while `DigitalCodeLock.IsLocked()` or `CombinationLock.IsLocked()` (`Building.c:385-398`).
 
 ### Combination lock: two faces and explicit unlock
 
@@ -363,9 +363,9 @@ enum CodeLockStage
 }
 ```
 
-Brute-force thresholds: `CfgGameplayHandler.GetExternalLockProtectionCountStageOne`, `GetExternalLockProtectionCountStageTwo`, `GetExternalLockProtectionTime`, `GetExternalLockProtectionResetTime` (`CfgGameplayHandler.c:513-530`, `CodeLockComponent.c:66-67,468-479`). There is **no** `GetExternalLockProtectionTimeStageOne` in this dump.
+Brute-force thresholds: `CfgGameplayHandler.GetExternalLockProtectionCountStageOne`, `GetExternalLockProtectionCountStageTwo`, `GetExternalLockProtectionTime`, `GetExternalLockProtectionResetTime` (`CfgGameplayHandler.c:523-540`, `CodeLockComponent.c:71-72,609-620`). There is **no** `GetExternalLockProtectionTimeStageOne` in this dump.
 
-Component persist order: `m_LockPIN` (string), `m_IsLocked` (bool), `m_DoorIndex` (int) (`CodeLockComponent.c:257-262`).
+Component persist order: `m_LockPIN` (string), `m_IsLocked` (bool), `m_DoorIndex` (int) (`CodeLockComponent.c:271-276`).
 
 ### Bunker door (broadcast)
 

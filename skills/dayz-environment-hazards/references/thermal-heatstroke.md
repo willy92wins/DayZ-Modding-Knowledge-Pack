@@ -47,7 +47,7 @@ and heat comfort at or below `THRESHOLD_HEAT_COMFORT_PLUS_CRITICAL` loses bias t
 `THRESHOLD_HEAT_COMFORT_PLUS_CRITICAL`: above it the separate feed of `:75-82` adds 0.00032 or 0.0005 × deltaT,
 more than the 0.0002 × deltaT taken off, so the bias still rises.
 
-Constantes (`exp\scripts\scripts\3_Game\PlayerConstants.c:203-210`):
+Constantes (`exp\scripts\scripts\3_Game\PlayerConstants.c:206-213`):
 
 | Symbol | Value |
 |---|---|
@@ -99,7 +99,7 @@ IDs: `MDF_HEAT_STROKE1..4` (`eModifiers.c:66-69`). Sync: `MODIFIER_SYNC_HEAT_STR
 
 Timer: `GameConstants.ENVIRO_TICK_SHADOW_RC_CHECK = 30` (`constants.c:760`). **No** 5 s.
 
-`IsInShadow()` → `m_ShadowPresence` (`Environment.c:519-522`). Update (`:406-415`): if `IsInsideBuilding()` → true; otherwise, `CheckShadowPresence`.
+`IsInShadow()` → `m_ShadowPresence` (`Environment.c:526-529`). Update (`:413-422`): if `IsInsideBuilding()` → true; otherwise, `CheckShadowPresence`.
 
 `CheckShadowPresence` (`:665-720`): interior/roof/`Car` → true. Otherwise, capsule 50 m × radius 0.05 toward `-g_Game.GetWorld().GetSunOrMoonDirection()`, layers ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY, `DayZPhysics.CapsuleOverlapBullet`.
 
@@ -111,6 +111,6 @@ Tabla solar **Nasdara** (`Nasdara.c:67-73`): DAWN 2, MORNING 6, NOON 8, AFTERNOO
 
 ## Motorbike and boat (wind)
 
-`DetermineHeatcomfortBehavior` (`Environment.c:575-627`): `Car` with engine on → comfort 0; `Motorbike` if speed > 20; `Boat` if speed > 15 (`constants.c:792-798`). `SetHeatcomfortDirectly` subtracts comfort with `Easing.EaseInCubic` (`Environment.c:1369-1444`). `BoatScript.GetHeatComfortOverride` exists (digest M); full file was not reopened here — [UNVERIFIED] default value 0.0 cited by digest M `BoatScript.c:108`.
+`DetermineHeatcomfortBehavior` (`Environment.c:582-634`): `Car` with engine on → comfort 0; `Motorbike` if speed > 20; `Boat` if speed > 15 (`constants.c:792-798`). `SetHeatcomfortDirectly` subtracts comfort with `Easing.EaseInCubic` (`Environment.c:1376-1451`). `BoatScript.GetHeatComfortOverride` exists (digest M); full file was not reopened here — [UNVERIFIED] default value 0.0 cited by digest M `BoatScript.c:100`.
 
-Digest I cited `Environment.c:371-402` and `:884-942` for this wind: those lines are cargo cache and `GetWetDelta`, not motorbike behavior.
+Digest I cited `Environment.c:378-409` and `:891-949` for this wind: those lines are cargo cache and `GetWetDelta`, not motorbike behavior.

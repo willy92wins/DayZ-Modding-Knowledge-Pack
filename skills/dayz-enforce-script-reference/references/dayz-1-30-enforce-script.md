@@ -1,6 +1,6 @@
 # DayZ 1.30 — Enforce Script contract
 
-Consultation reference for `dayz-enforce-script-reference`. Facts re-opened under `exp\` (digests E / F / O as a map). Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). `[EXACT]` copied from those files. `[DESIGN]` = migration advice.
+Consultation reference for `dayz-enforce-script-reference`. Facts re-opened under `exp\` (digests E / F / O as a map). Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). `[EXACT]` copied from those files. `[DESIGN]` = migration advice.
 
 Until 1.29: CE tick `OnCEUpdate()`, inventory hooked `ProcessInputData`, fill-bottle `ActionFillBottleBase`, 3rd-person `World.Is3rdPersonDisabled()`, storage `142`. Since 1.30: replacements below.
 
@@ -21,7 +21,7 @@ Until 1.29: `EntityAI.OnCEUpdate()` had no time args (`stable-1.29\scripts\scrip
 ```
 
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\Entities\EntityAI.c:4924
+// [EXACT] exp\scripts\scripts\3_Game\Entities\EntityAI.c:4931
 	[Obsolete("1.30: Use OnCEIterate(float currentTime, float elapsedTime) instead")]
 	void OnCEUpdate();
 ```
@@ -41,7 +41,7 @@ static int GAME_STORAGE_VERSION = 144;
 
 ## 3. Inventory command pipeline (retail no longer calls `ProcessInputData`)
 
-Until 1.29: one `ProcessInputData(ParamsReadContext ctx, bool is_juncture, bool is_remote)`. Since 1.30 that method still exists (`DayZPlayerInventory.c:3319`) but call sites are `#ifdef DIAG_DEVELOPER` **and** `PluginInventoryDebug.IsOldProcessInputDataEnable()`. Retail uses Validate / Execute*.
+Until 1.29: one `ProcessInputData(ParamsReadContext ctx, bool is_juncture, bool is_remote)`. Since 1.30 that method still exists (`DayZPlayerInventory.c:3358`) but call sites are `#ifdef DIAG_DEVELOPER` **and** `PluginInventoryDebug.IsOldProcessInputDataEnable()`. Retail uses Validate / Execute*.
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Systems\Inventory\DayZPlayerInventory.c:669
@@ -68,7 +68,7 @@ Until 1.29: one `ProcessInputData(ParamsReadContext ctx, bool is_juncture, bool 
 
 | Method | Cite | Role |
 |---|---|---|
-| `bool ValidateInventoryCommandServer(ParamsReadContext ctx)` | `DayZPlayerInventory.c:3410` | Server juncture validation |
+| `bool ValidateInventoryCommandServer(ParamsReadContext ctx)` | `DayZPlayerInventory.c:3452` | Server juncture validation |
 | `bool ExecuteInventoryCommandServer(ParamsReadContext ctx)` | `:3501` | Server execute |
 | `bool ExecuteInventoryCommandClient(ParamsReadContext ctx)` | `:3569` | Owner-client after juncture |
 | `bool ExecuteInventoryCommandRemote(ParamsReadContext ctx)` | `:3633` | Remote-client execute |
@@ -85,7 +85,7 @@ const int INPUT_UDT_INVENTORY_CHECK					= 16;
 Caps: `INVENTORY_REPAIR_MAX_DISTANCE = 500.0`, `INVENTORY_REPAIR_MAX_ITEMS = 5` (`DayZPlayerInventory.c:163-164`, comments misspelled in vanilla).
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Systems\Inventory\DayZPlayerInventory.c:5003
+// [EXACT] exp\scripts\scripts\4_World\Systems\Inventory\DayZPlayerInventory.c:5083
 	override bool OnInventoryCheck(int userDataType, ParamsReadContext ctx)
 	{
 		if (userDataType == INPUT_UDT_INVENTORY_CHECK)
@@ -141,9 +141,9 @@ the logger printed no move line):
   The `ItemBase` split functions (`4_World/Entities/ItemBase.c:1584-1953`) mark the new item with
   `SetResultOfSplit(true)` (ten calls, `:1604` to `:1937`; definition `:2213`), except `SplitItem`
   (`:1953`): it creates the copy through
-  `PlayerBase.CreateCopyOfItemInInventoryOrGroundEx` (`4_World/Entities/ManBase/PlayerBase.c:6888-6899`),
+  `PlayerBase.CreateCopyOfItemInInventoryOrGroundEx` (`4_World/Entities/ManBase/PlayerBase.c:6893-6904`),
   which marks it only when the copy lands on the ground, not when the player's cargo takes it
-  (`CreateCopyOfItemInInventory`, `:6856`). `Magazine`'s own `SplitItemToInventoryLocation` and
+  (`CreateCopyOfItemInInventory`, `:6861`). `Magazine`'s own `SplitItemToInventoryLocation` and
   `SplitItem` (`Magazine.c:231`, `:256`) do not call `SetResultOfSplit`. The server's item-manipulation
   handler calls them from `PlayerBase` (`PlayerBase.c:6640-6725`).
 - Measured with a `modded class ItemBase` that wraps `CombineItems`, a `modded class Ammunition_Base`
@@ -166,7 +166,7 @@ the logger printed no move line):
 Until 1.29: `TakeEntityToCargo` / `ToCargoEx` / `AsAttachment` / `AsAttachmentEx`. Since 1.30 they are `[Obsolete]` wrappers (digest E said `:1388-1430`; real block is `:1345-1386`).
 
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\Systems\Inventory\Inventory.c:1345
+// [EXACT] exp\scripts\scripts\3_Game\Systems\Inventory\Inventory.c:1346
 	[Obsolete("1.30: Use TakeEntityToTargetCargo instead")]
 	bool TakeEntityToCargo(InventoryMode mode, notnull EntityAI item)
 ```
@@ -231,7 +231,7 @@ Category reach is a 1.5 m dome, vertical leeway `-range/5` (`AttachmentCategorie
 	}
 ```
 
-`InitInfoData()` is the empty hook (`ActionBase.c:159-161`). Info-only construction: `ActionPartInfo.c:18-21` `override bool CanBeStarted() { return false; }`. Client does not `ActionStart` unless `CanBeStarted()` (`ActionManagerClient.c:336-337`).
+`InitInfoData()` is the empty hook (`ActionBase.c:159-161`). Info-only construction: `ActionPartInfo.c:18-21` `override bool CanBeStarted() { return false; }`. Client does not `ActionStart` unless `CanBeStarted()` (`ActionManagerClient.c:333-334`).
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionInput.c:464
@@ -244,7 +244,7 @@ Category reach is a 1.5 m dome, vertical leeway `-range/5` (`AttachmentCategorie
 Until 1.29: SKILL.md cited `PerformAction` `:756` inside `#ifdef BOT` `:754-760`, `PerformActionStart` `:762`, `ActionBase.Can` `:912`. Since 1.30:
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionManagerClient.c:796
+// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionManagerClient.c:803
 #ifdef BOT
 	/// used for bots
 	void PerformAction(int user_action_id, ActionTarget target, ItemBase item, Param extraData = NULL)
@@ -279,7 +279,7 @@ class ActionFillBottleBase: ActionContinuousBase
 `RegisterActions` inserts `ActionObtainLiquidBase` (`ActionConstructor.c:156`), not FillBottle. `Bottle_Base.c:364` `AddAction(ActionObtainLiquidBase)`. Fill CCT:
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Continuous\ActionObtainLiquidBase.c:56
+// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Continuous\ActionObtainLiquidBase.c:58
 		m_ConditionItem 	= new CCINonRuined();
 		m_ConditionTarget 	= new CCTLiquid(m_AllowedLiquidMask, UAMaxDistances.DEFAULT, UAMaxDistances.DEFAULT);
 ```

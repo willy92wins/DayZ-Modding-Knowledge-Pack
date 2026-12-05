@@ -154,7 +154,7 @@ Entity-side only. Details and `[EXACT]` blocks: `dayz-1-30-weapons.md`.
   (`FirearmActionDetachMagazine.c:13`). Open-bolt bases register the new detach action in `SetActions()`
   (`OpenBolt_Base.c:388`).
 - **FSM repair on mag yank.** `Weapon_Base.EEItemDetached` → `ValidateAndRepair()` if
-  `item.IsMagazine()` (`weapon_base.c:1115-1121`).
+  `item.IsMagazine()` (`weapon_base.c:1143-1149`).
 - **Explosives.** Do not call `ExplosivesBase.SetParticleExplosion` / `AddExplosionEffectForSurface`
   (both `[Obsolete("1.30: Handled in AmmoTypes instead")]`, `ExplosivesBase.c:306-310` and `:433`).
   Use `CfgAmmo` `particle` + `AmmoTypesAPI.GetExplosiveEffectData`.
@@ -166,7 +166,7 @@ build.
 
 - `Weapon_Base.CreateWeaponWithAmmo(string weaponType, string magazineType = "", int flags = CHAMBER)` and
   `SpawnAmmo(string magazineType = "", int flags = CHAMBER)` load a weapon from script; an empty magazine type
-  picks one (`scripts/4_World/Entities/Firearms/Weapon_Base.c:720`, `:740`). `flags` is a bit mask of
+  picks one (`scripts/4_World/Entities/Firearms/Weapon_Base.c:748`, `:768`). `flags` is a bit mask of
   `WeaponWithAmmoFlags` (`:11-30`): `NONE` 0 (full magazine, nothing chambered), `CHAMBER` 1, `CHAMBER_RNG` 2
   (sequential chance per chamber), `CHAMBER_RNG_SPORADIC` 4 (independent chance per chamber), `QUANTITY_RNG` 8
   (random round count in the magazine), `AMMO_MAG_RNG` 16 and `AMMO_CHAMBER_RNG` 32 (random ammo type per round
@@ -174,8 +174,8 @@ build.
   `SAMF_DEFAULT = CHAMBER | MAX_CAPACITY_MAG`, `SAMF_RNG = CHAMBER_RNG | QUANTITY_RNG` (`:41`, `:43`).
 - Script queries on `Weapon` (`scripts/4_World/Entities/Core/Inherited/Weapon.c`):
   `GetInternalMagazineCartridgeCount(int muzzleIndex)` `:111`, `GetMagazine(int muzzleIndex)` `:240`. On
-  `Weapon_Base`: `IsJammed()` `:399`, `CanFire()` `:1262` (chamber loaded and not fired out, not jammed, not
-  lifted, not ruined), `OnFire(int muzzle_index)` `:1020`, `EEFired(int muzzleType, int mode, string ammoType)`
+  `Weapon_Base`: `IsJammed()` `:427`, `CanFire()` `:1290` (chamber loaded and not fired out, not jammed, not
+  lifted, not ruined), `OnFire(int muzzle_index)` `:1048`, `EEFired(int muzzleType, int mode, string ammoType)`
   `:341`.
 - Firearm action classes in `scripts/4_World/Classes/UserActionsComponent/Actions/Weapons/`:
   `FirearmActionAttachMagazine` (+`Quick`), `FirearmActionDetachMagazine`, `FirearmActionLoadBullet` (+`Quick`),

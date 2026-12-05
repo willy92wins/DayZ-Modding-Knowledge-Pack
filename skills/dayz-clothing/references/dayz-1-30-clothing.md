@@ -5,7 +5,7 @@ Companion to `SKILL.md` § DayZ 1.30. Worn-mesh killers, canonical frame, and
 
 Line numbers are from the files opened under `exp\` (and `stable-1.29\` where a
 1.29 contrast is stated). Digest L/E/F line numbers were **not** copied.
-Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
+Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
 
 ## NBC secondary slots
 
@@ -417,7 +417,7 @@ maps in `ActionWashHeadWettingClothesBase.GetWetnessMap`
 Constants (digest F marked these unverified; they are in this extract):
 
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\PlayerConstants.c:203
+// [EXACT] exp\scripts\scripts\3_Game\PlayerConstants.c:206
 	static const float THERMAL_BIAS_WASH_HEAD_DECREMENT = 0.175;
 	static const float THERMAL_BIAS_WASH_HEAD_TEMPORARY_RESISTANCE_TIME = 30.0;
 ```
