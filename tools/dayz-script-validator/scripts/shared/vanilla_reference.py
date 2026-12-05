@@ -9,15 +9,20 @@ collision we don't yet know about), never false positives.
 
 An optional generated index (`vanilla_index.json`, produced by
 `scripts/build_vanilla_index.py`, not committed) extends these tables when
-present. Missing, corrupt, or schema-mismatched index files fall back to the
-curated tables with identical behaviour. On a key present in both, the curated
-entry wins (it carries a human-verified fix message). The index holds the
-members and signatures of the tree it was built from, so an index of another
-tree than the one being read can report a false positive. A whole index of
-that tree kept beside the default one, as `vanilla_index.json.<name>`, is
-read instead (use_sibling_index); shared/vanilla_index_tree.py decides which
-file is of the tree and, when none is, warns (VANILLA-INDEX-TREE-MISMATCH)
-or reports a SKIP when the default index cannot be compared with the tree.
+present. Missing, corrupt or schema-mismatched index files, and files without
+the four tables the lookups read as objects, fall back to the curated tables
+with identical behaviour. On a key present in both, the curated entry wins
+(it carries a human-verified fix message). The index holds the members and
+signatures of the tree it was built from, so an index of another tree than
+the one being read can report a false positive. The default index comes
+first: shared/vanilla_index_tree.py reads it when its file count and bytes
+are those of the tree being read, so a default index of another tree with
+the same two numbers is read even when the index of the tree is beside it
+(the README states that limit). Otherwise a whole index of that tree kept
+beside the default one, as `vanilla_index.json.<name>`, is read instead
+(use_sibling_index); when none is, vanilla_index_tree.py warns
+(VANILLA-INDEX-TREE-MISMATCH), or reports a SKIP when the default index
+cannot be compared with the tree.
 """
 
 from __future__ import annotations
@@ -108,8 +113,28 @@ def _index_path():
     return default_index_path()
 
 
+# The tables the lookups below read; build_vanilla_index.py writes each as an
+# object. A file without one of them holds no index.
+_INDEX_TABLE_KEYS = (
+    "base_members",
+    "override_params",
+    "global_class_names",
+    "platform_gated_methods",
+)
+
+
+def _has_tables(index):
+    return all(isinstance(index.get(key), dict) for key in _INDEX_TABLE_KEYS)
+
+
 def _read_index(path):
-    """The index document in a file, or None when the file does not hold one."""
+    """The index document in a file, or None when the file does not hold one.
+
+    It holds one when it is an object of this schema_version with the four
+    tables the lookups read, each an object, as build_vanilla_index.py
+    writes it. The default index, a pinned one and a file beside the default
+    one are all read through here.
+    """
     try:
         raw = path.read_text(encoding="utf-8")
         data = json.loads(raw)
@@ -130,6 +155,8 @@ def _read_index(path):
         or isinstance(version, bool)
         or version != INDEX_SCHEMA_VERSION
     ):
+        return None
+    if not _has_tables(data):
         return None
     return data
 
@@ -152,31 +179,17 @@ def loaded_index_path():
     return _index_path()
 
 
-# The tables the lookups below read; build_vanilla_index.py writes each as an
-# object. A file beside the default index without one of them is not whole.
-_INDEX_TABLE_KEYS = (
-    "base_members",
-    "override_params",
-    "global_class_names",
-    "platform_gated_methods",
-)
-
-
-def _has_tables(index):
-    return all(isinstance(index.get(key), dict) for key in _INDEX_TABLE_KEYS)
-
-
 def use_sibling_index(built_from_tree):
     """Read an index kept beside the default one instead of the one in use.
 
     The files are `vanilla_index.json.<name>` in the default index's folder,
-    taken in name order. The first that holds a whole index (an object of
-    this schema_version with the four tables the lookups read) for which
-    built_from_tree(tree) is true becomes the index in use, where tree is
-    what that index records of the tree it was built from (the dict
-    loaded_index_tree returns). Returns its path, or None when there is no
-    such file: the index in use then stays. A path set with
-    set_index_path_for_tests is never replaced.
+    with a name that is not empty, taken in name order. The first that holds
+    a whole index (_read_index: an object of this schema_version with the
+    four tables the lookups read) for which built_from_tree(tree) is true
+    becomes the index in use, where tree is what that index records of the
+    tree it was built from (the dict loaded_index_tree returns). Returns its
+    path, or None when there is no such file: the index in use then stays. A
+    path set with set_index_path_for_tests is never replaced.
     """
     global _index_path_sibling, _index_loaded, _index_data
     if _index_disabled or _index_path_override is not None:
@@ -187,8 +200,11 @@ def use_sibling_index(built_from_tree):
     except OSError:
         return None
     for path in siblings:
+        if path.name == INDEX_FILENAME + ".":
+            # Nothing after the dot is no name; only POSIX keeps that file.
+            continue
         data = _read_index(path)
-        if data is None or not _has_tables(data):
+        if data is None:
             continue
         if built_from_tree(_tree_of(data)):
             _index_path_sibling = path

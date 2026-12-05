@@ -7108,6 +7108,60 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
                 self.assertNotIn(beside.resolve(), shared_reads)
                 self.assertEqual({self.default.resolve()}, set(shared_reads))
 
+    def test_a_default_index_without_its_four_tables_is_no_index(self):
+        # A default index whose four tables are not the objects the
+        # generator writes is no index, as one that is not JSON. Before,
+        # only a file beside it was checked: with "base_members": null,
+        # base_member_set raised AttributeError and stopped the run.
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        for table in (
+            "base_members",
+            "override_params",
+            "global_class_names",
+            "platform_gated_methods",
+        ):
+            cases = {
+                "no " + table: {
+                    key: value for key, value in document.items()
+                    if key != table
+                },
+                table + " null": dict(document, **{table: None}),
+                table + " a list": dict(document, **{table: []}),
+            }
+            for name, changed in cases.items():
+                with self.subTest(name):
+                    self._put(json.dumps(changed))
+
+                    code, result = self._run(self.experimental, self.addon)
+
+                    self.assertEqual(0, code)
+                    self.assertEqual("PASS", result["status"])
+                    self.assertEqual([], self._redeclared(result))
+                    self.assertNotIn("vanilla_index", result["info"])
+                    self.assertEqual([], self._index_warnings(result))
+                    self.assertEqual([], self._index_skips(result))
+                    self.assertIsNone(vanilla_reference.loaded_index_path())
+
+    def test_a_file_beside_with_an_empty_name_is_not_read(self):
+        # Review of PR #212: POSIX keeps a file named "vanilla_index.json.",
+        # with nothing after the dot, and in name order it came before a
+        # whole index of the tree. Windows drops the final dot of a name, so
+        # the listing and the reads are faked here, with both files whole
+        # indexes of the tree.
+        document = build_vanilla_index.build_index_document(self.experimental)
+        empty = self.default.with_name(self.default.name + ".")
+        exact = self._beside("exact")
+        with mock.patch.object(
+            pathlib.Path, "glob", return_value=iter([exact, empty])
+        ), mock.patch.object(
+            vanilla_reference, "_read_index", return_value=document
+        ):
+            chosen = vanilla_reference.use_sibling_index(lambda tree: True)
+
+        self.assertEqual(exact, chosen)
+
     def test_the_default_index_comes_first_then_the_names_in_order(self):
         self._index(self.experimental)
         self._index(self.experimental, self._beside("a"))
@@ -7120,8 +7174,18 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
 
         self._index(self.stable)
         self._index(self.experimental, self._beside("b"))
+        # The folder lists "b" before "a", so that the name order is the
+        # loader's and not the file system's (review of PR #212).
+        real_glob = pathlib.Path.glob
 
-        _code, result = self._run(self.experimental)
+        def glob_backwards(path_self, pattern, *args, **kwargs):
+            found = real_glob(path_self, pattern, *args, **kwargs)
+            if pattern != vanilla_reference.INDEX_FILENAME + ".*":
+                return found
+            return iter(sorted(found, reverse=True))
+
+        with mock.patch.object(pathlib.Path, "glob", new=glob_backwards):
+            _code, result = self._run(self.experimental)
 
         self.assertEqual(
             str(self._beside("a")), result["info"]["vanilla_index"]["index"]
