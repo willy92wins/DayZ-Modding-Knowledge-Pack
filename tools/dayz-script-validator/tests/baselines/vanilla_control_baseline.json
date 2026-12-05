@@ -42,29 +42,29 @@
     }
   ],
   "measured": {
-    "date": "2026-11-10",
-    "elapsed_seconds": 340.71,
-    "roots": "P:\\scripts on the owner's PC (DayZ 1.30.164289 stable); three runs gave the same findings and the same digest: the --update run, the check after it and the --json check",
+    "date": "2026-12-05",
+    "elapsed_seconds": 212.337,
+    "roots": "P:\\scripts on the owner's PC (DayZ 1.30.164423 stable); three runs gave the same findings and the same digest: the --update run, the check after it and the --json check",
     "runs": 3
   },
   "schema": 1,
   "totals": {
     "errors": 8,
-    "warnings": 431
+    "warnings": 434
   },
   "tree": {
-    "dayz_build": "1.30.0.164289",
-    "dayz_build_note": "Build of the measured tree: DayZ 1.30.164289 stable (DayZDiag_x64.exe file version 1.30.164.289, product version 1.30.164289.70), tree digest fd826b4016910c5ca99046158d6e07aea79b4e52722b5ad20b36ffed8e527a1e. sources/source-map.json declares the build the pack is anchored on, which can be older. Identity of the control tree is the digest; set this deliberately when re-baselining after a patch.",
-    "digest": "fd826b4016910c5ca99046158d6e07aea79b4e52722b5ad20b36ffed8e527a1e",
+    "dayz_build": "1.30.0.164423",
+    "dayz_build_note": "Build of the measured tree: DayZ 1.30.164423 stable (DayZDiag_x64.exe file version 1.30.164.423, product version 1.30.164423.89), tree digest e99f99a9c431fb8a8ed62ce4cb48d2690d3b953678009d0d3adb6c589504542b. sources/source-map.json declares the build the pack is anchored on, which can be older. Identity of the control tree is the digest; set this deliberately when re-baselining after a patch.",
+    "digest": "e99f99a9c431fb8a8ed62ce4cb48d2690d3b953678009d0d3adb6c589504542b",
     "digest_scope": "sha256 over (posix relpath, sha256 of contents) of every file the validator discovers under the vanilla root, in walk order. Not comparable to the vanilla_index digest, which covers .c only.",
-    "file_count": 3057,
-    "total_bytes": 14032879
+    "file_count": 3060,
+    "total_bytes": 14082526
   },
   "warning_counts": {
     "ES-CTX-READ-UNCHECKED": 82,
     "ES-CTX-READ-UNSUPPORTED-PATTERN": 23,
     "ES-EMPTY-IFDEF": 7,
-    "ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN": 260,
+    "ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN": 263,
     "ES-GETTYPE-EXACT-MATCH": 36,
     "ES-SYNCVAR-CLASS-UNKNOWN": 1,
     "ES-SYNCVAR-UNSUPPORTED-PATTERN": 22

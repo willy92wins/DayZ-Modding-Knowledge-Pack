@@ -3669,10 +3669,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-05: an Unreleased Changed entry for the vanilla control re-baselined on DayZ 1.30.164423 stable (DayZDiag_x64.exe 1.30.164.423, product version 1.30.164423.89). Its figures are those of the inputs of the same revision for the baseline and the validator's README: the control failed before the update on the digest and on ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260; 8 errors and 431 against 434 warnings; the 349 warnings of unchanged files identical, the 82 of changed files only moving; the three new #else lines at constructionbase.c:1034, actionmanagerclient.c:587 and cctliquid.c:70; the rule on every #else outside a comment, 259 and 262, and on the #ifdef at ingamehudheatbuffer.c:166 in both trees; 96 files changed and 3 new; digest e99f99a9 over 3060 files; the --update run, the check after it and the --json check took 214, 235 and 234 s by the wall clock. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c296b718d9bd2c2f7803c27a359a045da35aa1c03f52bb26d1106426c7b3f953",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-update-vanilla-164423@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3cae15a52fc333104c7c0b68b1f3b7f3ca4cd29a54177807294e653840e9a698",
+      "output_hash": "c296b718d9bd2c2f7803c27a359a045da35aa1c03f52bb26d1106426c7b3f953",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -30740,10 +30750,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-05: 'Vanilla control' gains the measurement of that day: the baseline moves to DayZ 1.30.164423 stable, whose tree is the 1.30.164393 one byte for byte; what the dumps of both trees showed; where the 1.30.164289 tree is kept and how to run the control on it with the baseline of that build (tests/baselines/vanilla_control_baseline.json as of 7ea95cc); and a full run reads three to six minutes, 212 s when the baseline was measured on 2026-12-05, in place of about six minutes, 340 s on 2026-11-10. Measured on the owner's PC on 2026-12-05 with the validator of main at ef427d676427f42419ff1f25f8f5f172897a31e3 (Python 3.14.3, no vanilla_index.json in the worktree). P:\\scripts holds DayZ 1.30.164423 stable since that day: the stable install's DayZDiag_x64.exe reads file version 1.30.164.423, product version 1.30.164423.89, and script_validator.py --game-root on that install reports 3059 .c files in dta\\scripts.pbo (sha256 ea75a8ffb69304f2ee15c0dd60094a93e033a516a08a26d1eaf4c7ea25d91c60, PBO header version 128347), none that differs from the tree, none missing, none extra. The tree has 3060 files, 14082526 bytes, digest e99f99a9c431fb8a8ed62ce4cb48d2690d3b953678009d0d3adb6c589504542b, the same as P:\\scripts_164393_20261118 (1.30.164393 Experimental, 0 files differ); the 1.30.164289 tree is kept as P:\\scripts_164289_20261205 (3057 files, digest fd826b4016910c5ca99046158d6e07aea79b4e52722b5ad20b36ffed8e527a1e, the old baseline's). By sha256 of every file the validator discovers, 96 files differ and 164423 adds 3 (4_world/classes/basebuilding/detectionboxdata.c and, under 4_world/classes/useractionscomponent/targetconditionscomponents, cctliquidframeprobe.c and cctliquidsyntheticcursor.c). vanilla_control.py with no argument before the update: exit 1, 'FAIL - warning count above baseline ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260' and the digest line. Full dumps of both trees through vanilla_control.collect_run with the same validator: 8 errors and 431 warnings on 1.30.164289 (the baseline's counts; compare() of that run against the baseline of main: PASS) and 8 errors and 434 warnings on 1.30.164423. The 8 errors are the same rule, file and line; the 349 warnings in files that do not change are identical line by line; of the 82 findings in changed files, 81 map through a difflib line alignment of each file's two versions onto a finding of the same rule (19 on the same line) and one, an #else of 4_world/classes/constructionbase.c, onto an #else of that file; the only findings left over are three ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN, each on a new #else line: 4_world/classes/constructionbase.c:1034 (#ifdef DIAG_DEVELOPER, a new test against excluder boxes; the file's #else lines go from 1001 and 1641 to 1034, 1066 and 1707), 4_world/classes/useractionscomponent/actionmanagerclient.c:587 (#ifndef NO_GUI in the new IsAnyMenuOpen) and 4_world/classes/useractionscomponent/targetconditionscomponents/cctliquid.c:70 (#ifdef DIAG_DEVELOPER around CanInternal in Can); each block holds a statement in both branches. The rule reports an #else as a pattern it does not analyse: of its 260 warnings on 1.30.164289 and 263 on 1.30.164423, 259 and 262 are on #else lines, every #else of the tree's .c files but one inside a block comment (5_mission/gui/inventorynew/areas/rightarea.c:216), and the other is on an #ifdef with a tab inside its macro name (5_mission/gui/ingamehudheatbuffer.c:166), in both trees; neither tree has #if or #elif. vanilla_control.py --update on P:\\scripts: exit 0, wrote 8 errors and 434 warnings over 3060 files, digest e99f99a9, and reported only 'warning count above baseline ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260' and the digest line; tree.dayz_build, tree.dayz_build_note and measured were then set by hand, because --update keeps them (measured.elapsed_seconds 212.337 is the tool's own timer). The check after it with no argument and a --json check: exit 0, 'PASS - findings match the baseline', digest_mismatch false. Wall clock of the --update run, the check and the --json check: 214, 235 and 234 s, the last two side by side with the next run. vanilla_control.py --vanilla-root P:\\scripts_164289_20261205 --baseline <tests/baselines/vanilla_control_baseline.json as of 7ea95cc, copied outside the repo>: exit 0, PASS, 235 s. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "743fd36aca2b331ba9485df1d3716ef4abd3897e6efbb3f0718792c4cd83cd45",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "kp-update-vanilla-164423@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7a94efbbf70b81011b028ac0602b91dff2a4b20f9b78e32d87bd555df94ea61c",
+      "output_hash": "743fd36aca2b331ba9485df1d3716ef4abd3897e6efbb3f0718792c4cd83cd45",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -32138,10 +32158,20 @@
           "source_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
           "source_revision": "kp-update-vanilla-control-162@2026-11-10",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-05: vanilla control re-baselined on DayZ 1.30.164423 stable. Measured on the owner's PC on 2026-12-05 with the validator of main at ef427d676427f42419ff1f25f8f5f172897a31e3 (Python 3.14.3, no vanilla_index.json in the worktree). P:\\scripts holds DayZ 1.30.164423 stable since that day: the stable install's DayZDiag_x64.exe reads file version 1.30.164.423, product version 1.30.164423.89, and script_validator.py --game-root on that install reports 3059 .c files in dta\\scripts.pbo (sha256 ea75a8ffb69304f2ee15c0dd60094a93e033a516a08a26d1eaf4c7ea25d91c60, PBO header version 128347), none that differs from the tree, none missing, none extra. The tree has 3060 files, 14082526 bytes, digest e99f99a9c431fb8a8ed62ce4cb48d2690d3b953678009d0d3adb6c589504542b, the same as P:\\scripts_164393_20261118 (1.30.164393 Experimental, 0 files differ); the 1.30.164289 tree is kept as P:\\scripts_164289_20261205 (3057 files, digest fd826b4016910c5ca99046158d6e07aea79b4e52722b5ad20b36ffed8e527a1e, the old baseline's). By sha256 of every file the validator discovers, 96 files differ and 164423 adds 3 (4_world/classes/basebuilding/detectionboxdata.c and, under 4_world/classes/useractionscomponent/targetconditionscomponents, cctliquidframeprobe.c and cctliquidsyntheticcursor.c). vanilla_control.py with no argument before the update: exit 1, 'FAIL - warning count above baseline ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260' and the digest line. Full dumps of both trees through vanilla_control.collect_run with the same validator: 8 errors and 431 warnings on 1.30.164289 (the baseline's counts; compare() of that run against the baseline of main: PASS) and 8 errors and 434 warnings on 1.30.164423. The 8 errors are the same rule, file and line; the 349 warnings in files that do not change are identical line by line; of the 82 findings in changed files, 81 map through a difflib line alignment of each file's two versions onto a finding of the same rule (19 on the same line) and one, an #else of 4_world/classes/constructionbase.c, onto an #else of that file; the only findings left over are three ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN, each on a new #else line: 4_world/classes/constructionbase.c:1034 (#ifdef DIAG_DEVELOPER, a new test against excluder boxes; the file's #else lines go from 1001 and 1641 to 1034, 1066 and 1707), 4_world/classes/useractionscomponent/actionmanagerclient.c:587 (#ifndef NO_GUI in the new IsAnyMenuOpen) and 4_world/classes/useractionscomponent/targetconditionscomponents/cctliquid.c:70 (#ifdef DIAG_DEVELOPER around CanInternal in Can); each block holds a statement in both branches. The rule reports an #else as a pattern it does not analyse: of its 260 warnings on 1.30.164289 and 263 on 1.30.164423, 259 and 262 are on #else lines, every #else of the tree's .c files but one inside a block comment (5_mission/gui/inventorynew/areas/rightarea.c:216), and the other is on an #ifdef with a tab inside its macro name (5_mission/gui/ingamehudheatbuffer.c:166), in both trees; neither tree has #if or #elif. vanilla_control.py --update on P:\\scripts: exit 0, wrote 8 errors and 434 warnings over 3060 files, digest e99f99a9, and reported only 'warning count above baseline ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260' and the digest line; tree.dayz_build, tree.dayz_build_note and measured were then set by hand, because --update keeps them (measured.elapsed_seconds 212.337 is the tool's own timer). The check after it with no argument and a --json check: exit 0, 'PASS - findings match the baseline', digest_mismatch false. Wall clock of the --update run, the check and the --json check: 214, 235 and 234 s, the last two side by side with the next run. vanilla_control.py --vanilla-root P:\\scripts_164289_20261205 --baseline <tests/baselines/vanilla_control_baseline.json as of 7ea95cc, copied outside the repo>: exit 0, PASS, 235 s. The baseline's 8 entries and their notes are unchanged; of the warning counts only ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN moves, 260 to 263. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f8de739f70fdcf41a489f2f1f6ea0e30d2193add6aac86ab00ee008e54543205",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
+          "source_revision": "kp-update-vanilla-164423@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3bcf90da8264ab17e1eced38b5fc6f9f771dee390e48da8bdfe93075edc5c3d5",
+      "output_hash": "f8de739f70fdcf41a489f2f1f6ea0e30d2193add6aac86ab00ee008e54543205",
       "output_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
