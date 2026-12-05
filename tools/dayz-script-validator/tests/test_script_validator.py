@@ -5948,9 +5948,9 @@ class TestVanillaIndexTree(unittest.TestCase):
         ]
 
     def _tree_counts(self):
-        files = [
-            path for path in self.tree.rglob("*.c") if path.is_file()
-        ]
+        # .c in any capitals, as collect_c_files counts on POSIX and Windows.
+        files = [path for path in self.tree.rglob("*") if path.is_file()]
+        files = [path for path in files if path.name.lower().endswith(".c")]
         return len(files), sum(path.stat().st_size for path in files)
 
     def test_the_index_of_the_tree_matches(self):

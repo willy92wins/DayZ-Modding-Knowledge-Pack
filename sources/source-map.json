@@ -3769,10 +3769,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05: Fixed entry for the two TestVanillaIndexTree tests that failed on POSIX because their helper counted with rglob('*.c'); CI leaves tools/<tool>/tests to the publish gate (.github/workflows/ci.yml:43-48). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9227d2584a3da221e589c550de7614c30ca67edf60fe57a6cf24c003127b7064",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "kp-fix-tree-counts-any-case@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "56f94c922106b8be9129ca5b7b33954a9b591515df15d0f6784457a1b1e1d585",
+      "output_hash": "9227d2584a3da221e589c550de7614c30ca67edf60fe57a6cf24c003127b7064",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -37180,10 +37190,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-fix 2026-12-05: TestVanillaIndexTree._tree_counts counted the tree with rglob('*.c'), which on POSIX leaves out the fixture's FX_UPPER.C, while collect_c_files counts .c in any capitals on POSIX and Windows; it now counts as collect_c_files does, in the same five lines, so no cited line moves. WSL Ubuntu, Python 3.10.12, unittest: 2 failures on 8733b97 (validator scripts and tests as on main 6e9a3cff), 424 OK with the fix; Windows, Python 3.14, pytest: 424 passed and 82 subtests. With collect_c_files made case-sensitive, the two tests fail on Windows and on Linux; with the old helper they passed that mutant on Linux. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e4c4eefb51c4ea46ba327c8ae32107fe89a8bc50b59163de8d981bd0df0cd50f",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "kp-fix-tree-counts-any-case@2026-12-05",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ce2427dbc6109557c293e9a35d5fd5b3e7b3157b9e26a08905574d16d202d684",
+      "output_hash": "e4c4eefb51c4ea46ba327c8ae32107fe89a8bc50b59163de8d981bd0df0cd50f",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

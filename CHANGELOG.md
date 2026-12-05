@@ -310,6 +310,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `dayz-script-validator`: two tests of `TestVanillaIndexTree` failed on POSIX. Their helper counted the tree's
+  files with `rglob("*.c")`, which there leaves out the fixture's `FX_UPPER.C`, while `collect_c_files` counts `.c`
+  in any capitals on POSIX and Windows. The helper now counts as `collect_c_files` does; the validator is unchanged.
+  CI leaves `tools/<tool>/tests` to the publish gate, so the failures showed only when the suite ran on POSIX.
+
 - `dayz-script-validator`: a default `vanilla_index.json` whose four tables are not the objects the generator writes
   is no index, as one that is not JSON: the run uses the curated tables and compares nothing. Only a file beside it
   was checked so, and with `"base_members": null` (or a list) `base_member_set` raised `AttributeError` and stopped
