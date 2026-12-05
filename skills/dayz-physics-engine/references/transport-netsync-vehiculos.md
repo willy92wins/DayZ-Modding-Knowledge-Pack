@@ -267,14 +267,14 @@ override void OnContact(string zoneName, vector localPos, IEntity other, Contact
 
 `OnContact` only runs on server (`g_Game.IsServer()`). Uses **momentum variation** (momentum delta = change in velocity × mass) as proxy for collision impulse. The `Contact data` struct has `data.Impulse` (transport.c:345; 1.29 carscript.c:1462).
 
-On 1.30.164289 the actual processing occurred in `CheckContactCache()` called from `EOnPostSimulate` (since 1.30.164423 no script calls it):
+On 1.30.164289 the actual processing occurred in `CheckContactCache()` called from `EOnPostSimulate` (since 1.30.164423 no script calls it). Since 1.30.164423 the engine processes contacts natively, and vanilla states one way that differs from the code below: the crew damage is applied natively before the tier hooks, whatever the tier (`transport.c:735`), where this code applies it only to a big hit:
 
 ```cpp
-// 1.30.164289 carscript.c:1279-1371 (since 1.30.164423 the engine does this natively; the script copy is the obsolete Transport.CheckContactCache, transport.c:748-849, fed by the CarScript overrides at carscript.c:1283-1322)
+// 1.30.164289 carscript.c:1279-1371 (since 1.30.164423 the script copy is the obsolete Transport.CheckContactCache, transport.c:748-849, fed by the CarScript overrides at carscript.c:1283-1322)
 void CheckContactCache()
 {
-    float dmg = Math.AbsInt(data[0].impulse * m_dmgContactCoef);  // m_dmgContactCoef = 0.058 (carscript.c:223)
-    float crewDmgBase = Math.AbsInt((data[0].impulse / dBodyGetMass(this)) * 1000 * m_dmgContactCoef);
+    float dmg = Math.AbsInt(data[0].m_Impulse * m_dmgContactCoef);  // m_dmgContactCoef = 0.058 (carscript.c:223)
+    float crewDmgBase = Math.AbsInt((data[0].m_Impulse / dBodyGetMass(this)) * 1000 * m_dmgContactCoef);
     
     if (dmg < GameConstants.CARS_CONTACT_DMG_MIN) continue;    // minimum threshold
     

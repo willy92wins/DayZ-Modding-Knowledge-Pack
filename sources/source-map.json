@@ -4409,10 +4409,20 @@
           "source_path": "compatibility-matrix.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05 second part, review round 1: passive decay runs in Transport only for a vehicle whose GetDecayMultiplier() is above 0 (transport.c:134; base 0.0 at :628-632); the cfggameplay defaults are boat 1, motorbike 1, car 0 (cfggameplaydatajson.c:414-416). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "89a1231571b99ca9467a5aa5e4d16164dff545e175a44b2bba4c2adfd6a9a1da",
+          "source_id": "pack-r21-authored",
+          "source_path": "compatibility-matrix.md",
+          "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "79e13fb690392d476aa21192b7f5b0fcf773b771d9b998b09c2db257e51af0d7",
+      "output_hash": "89a1231571b99ca9467a5aa5e4d16164dff545e175a44b2bba4c2adfd6a9a1da",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -11132,10 +11142,20 @@
           "source_path": "skills/dayz-basebuilding/references/config-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05 second part, review round 1: the rebuild config keys are named with their 1.30.164423 readers: custom_part_type ConstructionPartTypedHolder.c:35-36, StaticsSupportData ConstructionStatics.c:13 via ConstructionPartTyped.c:362-366, can_part_decay ConstructionPartTyped.c:253-255 (the field comment at :21 says can_decay, the code reads can_part_decay) and can_decay_general ConstructionPartTypedHolder.c:51-55, set after the part's own data. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fd7a448a365db6c519cc5806037411c929ceece1911bdfbe7c863fbc3b33b39f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/config-contract.md",
+          "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f742b370beb4c497c44ff35b0bab634357f6e717cc335e5e2e28d63fc8cfa491",
+      "output_hash": "fd7a448a365db6c519cc5806037411c929ceece1911bdfbe7c863fbc3b33b39f",
       "output_path": "skills/dayz-basebuilding/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -13322,10 +13342,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05 second part, review round 1: the 1.30.164423 action ray start is given with the aim that vanilla's comment states (actiontargets.c:248-249), not as a guarantee that objects behind the player are never picked. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6fb0a32cab2f0421b93f91d91c1675d3284c486cdbe8ed99ed513ccad5c42062",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f30ba5d79aab03612a60cffcb371f739a2a8c191208d71ac49b854eed9ab4e51",
+      "output_hash": "6fb0a32cab2f0421b93f91d91c1675d3284c486cdbe8ed99ed513ccad5c42062",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -17474,10 +17504,20 @@
           "source_path": "skills/dayz-physics-engine/references/transport-netsync-vehiculos.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05 second part, review round 1: the 1.30.164289 CheckContactCache excerpt reads data[0].m_Impulse as 1.30.164289 carscript.c:1291-1292 does, and the text no longer implies that the native path matches it: transport.c:735 says the crew damage is applied natively before the tier hooks whatever the tier, where 1.30.164289 applied it only to a big hit (carscript.c:1338-1358). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e49628dcf1d448b8bd7927666546040cd587d19304fc5686c3963aec3c2770bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/transport-netsync-vehiculos.md",
+          "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "262593ec8e4efaf418a2f5ddcf4919876e76db7992391a340d5fb35fcf74456e",
+      "output_hash": "e49628dcf1d448b8bd7927666546040cd587d19304fc5686c3963aec3c2770bb",
       "output_path": "skills/dayz-physics-engine/references/transport-netsync-vehiculos.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -21890,10 +21930,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Re-anchor 2026-12-05 second part, review round 1: the vehicle components are declared by CarScript (CarScript.c:187-189), not owned by Transport, and created at CarScript.c:228-232, 272-273 and 356; Transport only declares the horn getter (Transport.c:1082), overridden at CarScript.c:307. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f87879b43643d52795de9658ec28133e85060dea25165654c59574109f2eec23",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d05b00bba3f34edb950be38d7579ab8294999bd2f6250fdf1d5090afa007f3ca",
+      "output_hash": "f87879b43643d52795de9658ec28133e85060dea25165654c59574109f2eec23",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"

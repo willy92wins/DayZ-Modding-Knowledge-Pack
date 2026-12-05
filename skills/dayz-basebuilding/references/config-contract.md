@@ -125,6 +125,11 @@ Config field readers moved:
 `UpdateConstructionParts` on `ConstructionBase.c:584-616` no longer walks config children; it iterates
 `ConstructionDataTypeHolder.GetConstructionPartTypeDataArray()` (`ConstructionPartTypedHolder.c:115`, filled by `InitPartsTypeDataHolder` at `:10-63`).
 
-New optional config keys consumed by type data (rebuild-oriented, unused by vanilla Fence): `custom_part_type`,
-`StaticsSupportData`, `can_decay` / `can_decay_general` (`ConstructionPartTyped.c:36-72`). [DESIGN] A player
+New optional config keys consumed by type data (rebuild-oriented, unused by vanilla Fence), each with its reader:
+`custom_part_type` on the part (`InitPartsTypeDataHolder`, `ConstructionPartTypedHolder.c:35-36`),
+`StaticsSupportData` on the part (`ConstructionStatics.c:13`, from `InitStaticsSupportPartData`
+`ConstructionPartTyped.c:362-366`), `can_part_decay` on the part (`InitPartDecayData`
+`ConstructionPartTyped.c:253-255`; the field comment at `:21` calls it `can_decay`, but the code reads
+`can_part_decay`) and `can_decay_general` on the `Construction` class, read after each part's own data so it
+wins when present (`ConstructionPartTypedHolder.c:51-55`). [DESIGN] A player
 `BaseBuildingBase` can ignore those unless you are authoring a rebuildable `BuildingBase`.
