@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-texture-pipeline`: `references/weapon-texturing.md`, a census of vanilla `DZ\weapons`, SNAFU Weapons
+  (Workshop 2443122116, terms DPL-ND) and an A6 weapons pack, read offline on 2026-12-07. It covers map formats
+  and `SWIZ` tags, `_co` size by category, header (AVGC) medians and what AVGC means for swizzled maps (checked
+  on 18 decoded files), Stage4 to Stage7 practice (no vanilla firearm material uses a procedural Stage5),
+  damage macros, selection and colour-variant patterns, lenses and script-driven reticles, model facts, and a
+  `[DESIGN]` checklist for a new weapon pack. Both mods are cited by path and line; none of their files is
+  redistributed. `optics-reticles.md` gains the vanilla script path of the 3D dot (`itemoptics.c:374-448`),
+  which it had marked as unverified. `dayz-weapons` points to both pages. `dayz-pbo-reverse-engineering`
+  records that `ExtractPbo -F` filters by file name only and exits 0 when a folder filter matches nothing.
+  Thirteen claims, `offline_tested` or `source_verified`; nothing was tested in game.
 - `dayz-texture-pipeline`: two new references (`texture-intake-and-export.md`, `optics-reticles.md`) and new
   sections in `config-and-damage.md`, `rvmat-cookbook.md`, `map-conventions.md`, `validation-checklist.md` and
   `multi-rvmat-section-texturing.md`, taken from a second pass over the DayZ Model Tools 1.37.2 add-on. Each

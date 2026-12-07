@@ -56,6 +56,7 @@ and overlay the affected faces first.
    - damage/destruct: use `references/config-and-damage.md`;
    - glass, emissive, or penetration: use `references/rvmat-cookbook.md`;
    - Multi material masks: use `references/multi-rvmat-section-texturing.md`;
+   - weapon, attachment, magazine or optic: read `references/weapon-texturing.md` (what vanilla and two large weapon mods ship, and a checklist) before choosing sizes, constants and damage materials;
    - native PBR source (Substance/Quixel/AI-generated metallic-roughness sets), no damage overlay or terrain needed: use `references/matpbr-emat-pipeline.md`.
 4. Export textures using the map conventions in `references/map-conventions.md`.
 5. Validate with `references/validation-checklist.md` and, where useful, run:
@@ -81,6 +82,7 @@ Then replace every placeholder with verified real paths.
 - `references/validation-checklist.md`: review gates before packaging or handing off.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
 - `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented — read the Evidence section before treating any claim as settled.
+- `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
 
 ## Stop and ask
 
@@ -538,7 +540,8 @@ References:
 
 - `references/texture-intake-and-export.md` — finding and relinking the textures of an imported model, UV handling on
   P3D export, build and preview steps.
-- `references/optics-reticles.md` — 2D and 3D optics materials and reticle textures.
+- `references/optics-reticles.md` — 2D and 3D optics materials and reticle textures, and the vanilla script path
+  that draws a 3D dot through the `reddot` hidden selection.
 
 Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
 

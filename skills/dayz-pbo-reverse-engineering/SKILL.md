@@ -71,6 +71,7 @@ New-Item -ItemType Directory -Force -Path "$workdir\_state","$workdir\_meta" | O
 - [EXACT] `-R` — do not convert binarised param files. Required when the `-LB` listing shows `config.bin` AND a packaged `config.cpp` in the same folder: without `-R` the converter writes a `.cpp` from the `.bin`, collides with the packaged one, and extraction aborts at the first collision (exit 11, "already exists. Will not overwrite it."). (measured with ExtractPbo 2.35 / DePbo DLL 10.13, 2026-09-26)
 - [DESIGN] Keep the destination short and shallow: nested PBO folders under a long destination exceed MAX_PATH and abort with "cannot make folder" (exit 11).
 - [EXACT] `-P` also applies when printing the syntax: a bare `ExtractPbo.exe` run to see the usage waits for a key press and hangs the shell until killed by PID; `ExtractPbo -P` prints the syntax and exits.
+- [EXACT][CLAIM-PBO-EXTRACTPBO-F-NAME-FILTER] `-F=<filter>` matches file names only. `-F=LaserRed.c`, `-F=*.c` and `-F=Lase*.c` each extract the matching files, plus `$PBOPREFIX$.txt`. A filter that names a folder, such as `-F=Scripts/4_World/Support/Laser/LaserRed.c` with `/` or `\`, extracts nothing and still exits 0. Count the files written instead of trusting the exit code. To pull one file out of a large PBO, filter by its name and then pick the right path. (measured with ExtractPbo 2.35 / DePbo DLL 10.13, 2026-12-07)
 
 Mikero auto-creates subdirectory `<destination>\<pbo_basename>\` from PBO prefix.
 
