@@ -67,6 +67,16 @@ Follow the debug order: config load -> entity spawn -> action location -> animat
 - [ ] **DamageSystem** has GlobalHealth, GlobalArmor, and appropriate DamageZones.
 - [ ] In-game tests cover action position, motion, sounds, physical LODs, damage, spawn state, and RPT logs.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+**Audit a door building by counting three lists** (source_verified, whole PBO): the `DoorN` blocks in config, the `doorN_axis` / `doorN_action` points in Memory, and the skeleton in the p3d. Of the 37 building classes of one shipped PBO, exactly 22 declare doors, and the same 22 models carry a skeleton and their numbered door points; the other 15 have none of the three. Across all 37 the set of `DoorN` indices equals the set of `doorN_axis` and `doorN_action` indices — 0 discrepancies.
+
+Removing doors does not renumber the survivors, and that is the useful half: `seg14` declares only `Door3`/`Door4`/`Door5`, and its Memory has only `door3..5_axis` / `door3..5_action`, because doors 1 and 2 were deleted from the model. `seg3` starts at `Door2`, `seg4` keeps `Door1` and `Door4`, and `seg15`, `seg19` and `seg20` hold only `Door3`. Keep the original indices — a gap is harmless, a shift breaks every `component` / `axis` / `action` triple at once (Moon: moonrooms/config.cpp:596-642).
+
+## Scripted door actions without `CCTCursor`
+
+Not every door action goes through the cursor. Both halves of a scripted open/close pair can use `CCTNone` and validate by hand, with three explicit gates instead of one distance from the cursor hit: the hit component contains `door` — `target.GetObject().GetActionComponentName(target.GetComponentIndex()).Contains("door")`; the pivot exists — `MemoryPointExists("door1")`; and the player is within reach of that pivot — `vector.Distance(ModelToWorld(GetMemoryPointPos("door1")), player.GetPosition()) <= 2.8`. The state change happens in `OnExecuteServer` (`Open()` / `Close()`) and `OnEndServer` calls `SoundSynchRemoteReset()`, so the door sound can fire again on the next use; `GetText()` returns the `"#open"` / `"#close"` localisation keys rather than a hard-coded string. Worth it when the action is not a `class Doors` door — a gate, a hatch driven entirely by script, a door whose state lives in the mod (Moon: core/scripts/4_World/actions/ActionOpenSGH.c:1-72, core/scripts/4_World/actions/ActionCloseSGH.c:21-50).
+
 ## Common gotchas
 
 - A button can be the source without being animated or listed in the skeleton.

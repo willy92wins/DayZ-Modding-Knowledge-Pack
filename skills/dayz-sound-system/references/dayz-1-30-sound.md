@@ -2,6 +2,8 @@
 
 Citations re-opened under `exp\` (build 1.30.164014). Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Do not copy digest `[EXACT]` blocks; line numbers below are from the files opened here.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## Server / headless guards
 
 `Object.PlaySoundSet` is **still** `!g_Game.IsDedicatedServer()` in 1.30:
@@ -169,6 +171,26 @@ Same assignment on `BaseRadio.c:6`. `SetNextFrequency` already calls `SetSynchDi
 ```
 
 Macro `CUSTOM_PLAYER_MOVEMENT_SOUNDSETS` — `exp\dz\DZ\data\basicDefines.hpp:310-338` (digest H cited `:68-96`; those lines are wetness/energy `#define`s). Anim event IDs: walk 1,2,23,24,51,52; crouch 21,22,31…; run 3,4,17…; sprint 5,6,35…; scuff 7,8.
+
+## Footstep fallback when neither foot finds a surface (since 1.30)
+
+Since 1.30 vanilla `OnStepEvent` only builds a step when
+`g_Game.GetSurfaceInfoUnderObjectByBone(this, SurfaceAnimationBone.LeftBackLimb)` (or `RightBackLimb`)
+returns a surface; pre-1.30 it reused `m_LastSurfaceUnderHash`. A walkable model with no surface/roadway
+entry — a rock top — therefore goes silent. The Moon mod measured 145/145 ground steps sounding and
+75/86 rock-top steps returning NULL on both feet
+(Moon: moonmiscaudio/scripts/4_World/MoonStepFallback.c:5-11).
+
+Repair it in a `modded DayZPlayerImplement.OnStepEvent`, after `super`, client side:
+
+- if both bones still return NULL and `m_LastSurfaceUnderHash != 0`, rebuild the step vanilla no longer
+  builds: `GetMovementState(state)` → `GetDayZPlayerType().GetStepSoundLookupTable()` →
+  `GetSoundBuilder(eventId, state.m_iMovement, m_LastSurfaceUnderHash, GetBootsType())`;
+- then `BuildSoundObject()` → `AttenuateSoundIfNecessary(obj)` → `PlaySound(obj, builder)`;
+- behind `#ifndef SERVER` / `#ifndef NO_GUI` and `pUserInt < 100`, the footstep event ids
+  (Moon: moonmiscaudio/scripts/4_World/MoonStepFallback.c:13-50).
+
+Vanilla plays nothing in that case, so a rebuilt step is never doubled.
 
 ## Infected sound-event destructor
 

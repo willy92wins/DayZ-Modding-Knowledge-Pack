@@ -16,6 +16,8 @@ DayZ 1.30 (written on Experimental build 1.30.164014, re-checked on stable 1.30.
 
 All evidence is `source_verified` against extracted text. No behavior is declared `runtime_verified`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What the sections below take from it is `source_verified`; none of it is `runtime_verified`.
+
 ## Family selector
 
 | Case | Skill / reference | Files |
@@ -28,8 +30,10 @@ All evidence is `source_verified` against extracted text. No behavior is declare
 | Nasdara / Badlands / mouflon-dog-lizard | **This skill** (map stub) | [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md) |
 | `PlayerBase` + `ThermalBiasHandler` stream | `dayz-persistence` | `ThermalBiasHandler.c:67-78` |
 | `AIParams.sandstormToNoiseMultiplier` | `dayz-ai-patterns` | `exp\dz\DZ\data\aiconfigs\config.cpp:19-27` |
+| EVA oxygen, airlock, pressure zone, suit breach, helmet fog | **This skill** | [references/life-support-eva.md](references/life-support-eva.md) |
+| PPE requester registration and lifetime (missing or stuck screen effect) | **This skill** | [references/ppe-requester-lifecycle.md](references/ppe-requester-lifecycle.md) |
 
-Recommendation: a new environmental hazard inherits the vanilla pattern (`EffectArea` + synced trigger, or `Weather.GetSandstorm().Start` in `WorldData`). Do not reuse direct damage from `HeatComfortMdfr` for extreme heat: that path no longer exists in 1.30.
+Recommendation: a new environmental hazard inherits the vanilla pattern (`EffectArea` + synced trigger, or `Weather.GetSandstorm().Start` in `WorldData`). Do not reuse direct damage from `HeatComfortMdfr` for extreme heat: that path no longer exists in 1.30. When there is no vanilla pattern to inherit, the three shapes under [Recipes for a hazard with no vanilla pattern](#recipes-for-a-hazard-with-no-vanilla-pattern) cover most cases.
 
 ## Day-0 critical path for sandstorm + heat in a custom world
 
@@ -47,7 +51,7 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
 8. [DESIGN] **Shadow and sunstroke**: `CheckShadowPresence` every `ENVIRO_TICK_SHADOW_RC_CHECK` (30 s, not 5) (`constants.c:760`, `Environment.c:413-422, 672-727`). The +2/+6/+8 °C table is in `NasdaraData.Init`, not ChernarusPlus.
 9. [DESIGN] **Economy / CE**: register `OilPitArea` zones via `cfgeffectarea.json` like any `EffectArea`. Detail in [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md).
 
-## The ten invariants that break an environmental hazard
+## The eleven invariants that break an environmental hazard
 
 ### 1. Only `Car` (closed) cancels sandstorm; motorbike and boat do not
 - **Symptom**: motorbike rider keeps squinting and accumulating silicosis inside storm.
@@ -95,6 +99,47 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
 - **Causa**: marcado `[Obsolete]`; el nativo usa `AIParams` incluyendo `sandstormToNoiseMultiplier = 10.0` (`Weather.c:407-467`, `aiconfigs\config.cpp:19-27`).
 - **Remedio**: HUD/mods → `GetNoiseReductionByWeatherEx(object)`. Infectados → config `AIParams`. Skill hermana: `dayz-ai-patterns`.
 
+### 11. A pulsing hazard clamps a pool to a floor; it never subtracts
+- **Symptom**: an "atmospheric pressure" pulse knocks someone out, or kills the weakest player, and the event cannot be balanced: the same pulse is harmless at full health and lethal at 30.
+- **Cause**: subtracting shock from every player on every pulse compounds with whatever else is running, so the event's danger depends on the order of the day rather than on its intensity.
+- **Remedy**: compute a floor that follows intensity and clamp to it: while `floor < pb.GetHealth("", "Shock")`, set the pool to the floor, and do nothing otherwise. The mod runs 95 at idle and 27 at peak, where the unconsciousness threshold is 25 (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:25-27, :241-261). Keep the floor a few points above that threshold so the event can never be what puts a player under, skip players in the arrival area (`:253-254`), and let shock recover on its own afterwards.
+
+## Recipes for a hazard with no vanilla pattern
+
+The vanilla hazards above are `EffectArea` + trigger or a `WorldData` weather path. When the hazard has no vanilla
+counterpart, one of these three shapes covers most of it.
+
+### A timer and a synced bool: the out-of-bounds box
+
+No trigger and no volume: a gameplay category `Timer` on the player runs every 1.0 s, compares the X/Z position
+against four fixed limits (300..9700 on the mod's world, 1.5 damage per tick) and calls `SetSynchDirty()` **only**
+when the boolean flips; the damage is a flat `AddHealth("", "Health", ...)` on the health route while outside, not
+`ProcessDirectDamage` (Moon: core/scripts/4_World/entities/player/lifesupport.c:150-167, :213-224). The client does
+the visual half in `OnVariablesSynchronized`, starting and stopping a dedicated requester from the synced bool
+(Moon: core/scripts/4_World/entities/player/lifesupport.c:226-246). Copy it for any "forbidden area" that needs a
+warning and a slow bleed rather than an instant consequence.
+
+### A surface-gated action with environmental wear
+
+`player.GetSurfaceType()` returns the name of the `CfgSurfaces` entry under the player, so comparing that name to a
+custom surface turns a vanilla action into a terrain-specific one with no trigger and no target class: the mod
+re-aims the vanilla dig action at a regolith surface (Moon: core/scripts/4_World/actions/actiondigregolith.c:8-24).
+On completion it spawns the tool's yield at `GetCursorHitPos()`, falling back to 0.8 m in front of the player when
+the hit position is `vector.Zero`, places it on the surface, and charges the tool through
+`MiscGameplayFunctions.DealEvinronmentAdjustedDmg(tool, player, 4)` instead of a flat `AddHealth`, so clothing and
+environment buffs apply to the wear (Moon: core/scripts/4_World/actions/actiondigregolith.c:26-48).
+
+### Periodic weather damage, server-side
+
+A hazard that damages on a cadence ticks on a random timer, never per frame: schedule the first tick with
+`CallLater` at `RandomIntInclusive(15000, 25000)`, and let the tick re-schedule itself while the event is active
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:277-305). Per living, unsheltered player it takes 3.27 health,
+queues one heavy-pain symptom through `GetSymptomManager().QueueUpPrimarySymptom`, then walks
+`AttachmentCount()`/`GetAttachmentFromIndex(i)`, casts each to `Clothing` and takes 2.36 from it
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:321-343, :172-176). Server only, no RPC: the client just sees
+health and symptoms replicate. Queueing the symptom is the cheap way to add pain without touching the damage
+system, and the `IsAlive()` guard comes first — otherwise corpses in the players array keep taking ticks.
+
 ## How to verify
 
 1. **Offline linter**: `python <KNOWLEDGE_PACK>/tools/dayz-script-validator/scripts/script_validator.py <addon_root>`. Gate `len(errors) == 0`.
@@ -127,6 +172,8 @@ Paths relative to `E:\DayZ-Exp-Extract\1.30.164014\` (the `exp\` prefix). Since 
 - [references/thermal-heatstroke.md](references/thermal-heatstroke.md): `ThermalBiasHandler`, `HeatComfortMdfr`, 4 phases, WashHead, shadow, motorbike/boat.
 - [references/ppe-agents.md](references/ppe-agents.md): agents, modifiers, symptoms, PPE, cough.
 - [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md): `SurfaceInfo`, roofs, oil pit, Nasdara stub, animals.
+- [references/life-support-eva.md](references/life-support-eva.md): oxygen as item quantity, self-registering pressure zones, airlock interlock, suit whitelist and grace, breach from bleeding, temperature floor, helmet fog, hab-only actions.
+- [references/ppe-requester-lifecycle.md](references/ppe-requester-lifecycle.md): registering `PPESnowfall` and own requesters, join-in-progress start, stopping a requester that outlives the mission.
 - [references/sources.md](references/sources.md): inventory of reopened files and digest line errors.
 
 ## WHAT THIS DRAFT COULD NOT VERIFY

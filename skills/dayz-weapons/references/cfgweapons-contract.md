@@ -5,6 +5,10 @@ Authored 2026-07-07 (F4). `[VERIFIED in-game]` = a real in-game test in a projec
 muzzle / optics slots, fire modes, recoil, dispersion, and jam CONFIG. The MOTION of the mechanism
 (bolt/reload/fire/jam-unjam anims) is delegated → `dayz-animation-pipeline`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Sections
+marked `[source_verified]` come from that read; none of them was run in game, so none is
+`runtime_verified`.
+
 ## Inheritance chain — NOT a straight line `[VERIFIED-vanilla]`
 
 Script-side firearm hierarchy (`scripts\4_world\entities\firearms\`). **Cite-then-verify caught a spec
@@ -57,6 +61,46 @@ want for free; override only what differs.
 - **SR2M** `[VERIFIED in-game]`: config `A6_SR2M_Base : A6_PP19_Base` (`A6_SR2M\config.cpp:783`) — an SMG
   inheriting the A6 PP19 base, NOT an AK base. The base you pick is per-weapon; don't copy MK47's.
 
+## Patching a vanilla weapon in place `[source_verified]`
+
+A vanilla weapon is patched without cloning it: re-declare its own class name inside `CfgWeapons` with the
+one field you want different and nothing else. The class loot and existing items point at is the class you
+overwrite, so the change lands on every instance of that weapon, not only on what your mod spawns. The Moon
+mod patches a run of vanilla rifles this way — `class AK101: AK101_Base`, `AK74`, `AKM` each re-declared
+with four slots (`weaponButtstockAK`, `WeaponHandguardAK`, `weaponOpticsAK`, `weaponFlashlight`), `AKS74U`
+trimmed to `weaponButtstockAK`, `LeeEnfield` ending up with `attachments[] = {}` (Moon:
+moonweapons/config.cpp:91-110, :303-306).
+
+Three rules fall out of those blocks:
+
+- Parent is the vanilla `_Base` (`AK101_Base`, `AK74_Base`, `LeeEnfield_Base`), never a sibling clone:
+  the patch is meant to sit directly on the vanilla definition.
+- The array is **replaced, not merged**. Name every slot you want to keep; `{weaponButtstockAK}` is a
+  deliberate trim, `{}` removes them all. This is not the same operator as the additive
+  `magazines[] += {…}` form used in W-MAG2.
+- Only the fields you write change. Everything unnamed is still inherited from `_Base`.
+
+The mod carries no comment about reach. "Every instance, map loot included" follows from the patched
+name being the one the loot table and existing items reference; it was not exercised in game here.
+
+## Re-skinning a clone — `hiddenSelections` and its arrays `[source_verified]`
+
+A colour variant needs no model, no new fire mode and no new slots: subclass the vanilla weapon, set
+`scope = 2`, the two name strings and the arrays you care about, and inherit the rest. `Moon_SKS` sets
+`scope`, `displayName`, `descriptionShort`, `color` and two selection arrays and stops there (Moon:
+core/weapons/config.cpp:147-155).
+
+The arrays do **not** have to be the same length, and `""` is not an error: an empty string means "leave
+this entry of the base class alone". `Moon_SKS` re-skins a three-selection model with a three-entry
+`hiddenSelectionsTextures[]` whose second and third entries are empty strings, and the same shape in
+`hiddenSelectionsMaterials[]`, so only the first section gets the white PAA and its rvmat while the other
+two keep the vanilla material (Moon: core/weapons/config.cpp:153-154). The reverse also ships: an optic
+declares two selections and gives only one texture (Moon: core/weapons/config.cpp:56-63).
+
+So read a "count of `hiddenSelections[]` must equal count of `hiddenSelectionsTextures[]`" checklist rule
+as "when you mean to override every section". A deliberately shorter array padded with `""` is valid, is
+the cheapest way to ship a variant, and leaves the untouched sections on the parent's texture or rvmat.
+
 ## Config fields `[VERIFIED-vanilla]` — read off the des-rapificado A6 AK config
 
 Source `A6_MK47_dev\research\a6_ak_config\config.cpp` (unRap of `A6_Weapons\...\AK\config.bin`). Line
@@ -104,6 +148,31 @@ binarized). `[UNVERIFIED]` the vault note `dayz-weapon-config-crossproject.md` (
 a6-sr2m memory as the durable home of this lesson, was not located this session — read it before
 extending the cross-project config record.
 
+## Fire modes — per-mode sounds, suppressor sets, overheating `[source_verified]`
+
+`soundSetShot[]` is three entries: shot, tail, interior tail. A suppressor does not replace that array; it
+gets its own one, `soundSetShotExt[]`, which is an array of rows — one row of three names per suppressor,
+in the same three positions. The RD-704 repeats a single row and borrows another weapon's interior tail
+inside it, which is the evidence that the three names are independent choices (Moon:
+moonrd704/config.cpp:167-169; the identical pattern repeats in its `Burst` and `FullAuto` blocks, :181,
+:197). `envShootingDecrease` and `envShootingDecreaseExt[]` sit next to them — outdoor attenuation with
+the bare muzzle (`0.8`) and with each suppressor (`{0.05,0.05}`) — and change the loudness the rest of
+the server hears without touching either sound set.
+
+The particles and the heat model are declared once per weapon, under `class Particles`, not per mode:
+
+- `class OnFire` holds `SmokeCloud`, `MuzzleFlash` and two chamber-smoke entries. The chamber entries
+  aim their particle at the cartridge memory points through `overridePoint = "Nabojnicestart"` and
+  `overrideDirectionPoint = "Nabojniceend"`, and the flash sets `ignoreIfSuppressed = 1` (Moon:
+  moonrd704/config.cpp:206-231).
+- `class OnOverheating` sets `maxOverheatingValue = 30`, `shotsToStartOverheating = 10` and
+  `overheatingDecayInterval = 1`, then declares one `SmokingBarrel*` class per damage band: each picks
+  its particle with `overrideParticle` and restricts itself with `onlyWithinHealthLabel[]` — `{0,1}` for
+  the two healthy levels, `{2,4}` and `{3,4}` for the damaged ones (Moon: moonrd704/config.cpp:232-255).
+
+Both blocks hang off the weapon class, so a clone inherits whatever its base already had; write only the
+bands whose particle you want to change.
+
 ## The jam / unjam system — CONFIG side
 
 - Jam is a `Weapon_Base` state: `m_isJammed` (`weapon_base.c:50`), `m_ChanceToJam[]` per health level
@@ -120,6 +189,19 @@ extending the cross-project config record.
 hold, needs `LoopStart`/`LoopEnd`) is documented in `dayz-animation-pipeline` (a6-sr2m memory
 2026-07-02). Do not try to fix a jam-motion bug from config here.
 
+## Muzzles — adding them to an inherited weapon `[source_verified]`
+
+A muzzle is a class inside the weapon's class tree, so `class X: X` in your clone only compiles once `X`
+exists there — either in vanilla or in a re-declaration of yours. The vanilla `Magnum` declares one
+muzzle, so the mod first re-declares the weapon with empty stubs for every name it is about to fill:
+`class Magnum: Magnum_Base` holding bare `class Single; class SecondMuzzle;` … `class SixthMuzzle;` (Moon:
+moonweapons/config.cpp:307-315). With the names materialised, `class Moon_Magnum: Magnum` opens
+`class SecondMuzzle: SecondMuzzle` and puts a `class Single: Mode_Single` with its own `reloadTime`,
+`dispersion` and sound set inside each one (Moon: moonweapons/config.cpp:566-608).
+
+The stub block is what makes that possible and the mod says so nowhere — no comment. Treat "the stubs are
+required" as an inference and test it by deleting them and reading the config error.
+
 ## Attachments / optics slots
 
 - `attachments[]` declares the slots the weapon exposes (`weaponOptics`, `weaponMuzzleAK`,
@@ -131,6 +213,44 @@ hold, needs `LoopStart`/`LoopEnd`) is documented in `dayz-animation-pipeline` (a
 - `[UNVERIFIED]` the exact switchable rail flags (`hasRailFunctionality`,
   `CanAcceptLeft/RightFlashlight`) come from the SR2M product-spec changelog citing
   `A6_Switchable_Base.c:35-40` — re-read that file before writing an attachment section that quotes them.
+
+## Optics — two ways to toggle a selection, and the near plane `[source_verified]`
+
+An optic can declare `simpleHiddenSelections[]` and a `class AnimationSources` block, and the ACOG in the
+Moon mod does both with the same four names — `jaydeeadsscoped`, `jaydeeadsunscoped`, `hide`, `show` (Moon:
+MoonOptics/Attachments/Optics/acog/config.cpp:35). Its `AnimationSources` entries are all
+`source = "user"` with `animPeriod = 0.1`, `initPhase = 0` on `hide` and `1` on the other three (Moon:
+MoonOptics/Attachments/Optics/acog/config.cpp:89-115).
+
+Same names means the same geometry can be toggled two ways — `SetSimpleHiddenSelectionState(name, bool)`
+from script, or `SetAnimationPhase(name, phase)` — not that the two index spaces are interchangeable (see
+the `GetHiddenSelectionIndex` vs `simpleHiddenSelections` rule). The mod's script drives only the
+simple-selection call, so its `AnimationSources` block is dead weight; driving both on one selection at
+once is untested. Pick one mechanism per selection and note which.
+
+`OpticsInfo` also accepts `nearPlaneDistanceOverride`, set to `0.54` on the 6× ACOG (Moon:
+lensfix/config.cpp:256) — the only class in the mod that sets it. The same optic shows how far the
+per-optic tuning goes: its `OpticsInfoWeaponOverride` narrows the range to
+`distanceZoomMin/Max = 25/200` with `discreteDistance[] = {25,50,100,200}`, against 50/50 and `{200}` on
+the other ACOG config (Moon: lensfix/config.cpp:265-280, MoonOptics/Attachments/Optics/acog/config.cpp:76-88).
+The depth-of-field tuple goes from `{1,0.1,20,200,4,10}` to `{1,0.147,20,180,4,10}` between the two —
+read as enabled, focus distance, near blur, far blur, near start, far start, and small edits are visible
+immediately in game. The near plane is the field that exists to keep a high-zoom scope body out of the
+camera; it is set per optic here, and whether `0.54` is right for your mesh was not tested.
+
+## Mandatory parts — create them in `AssembleGun()` `[source_verified]`
+
+A weapon whose `attachments[]` lists parts that must always be there can assemble with those slots empty,
+and the symptom is a weapon that spawns without its fixed pieces. Override `AssembleGun()` and create what
+is missing **before** delegating: `Moon_Magnum` tests `FindAttachmentBySlotName(ATT_SLOT_EJECTOR)` and
+`ATT_SLOT_CYLINDER`, creates `Moon_Magnum_Ejector` / `Moon_Magnum_Cylinder` into the inventory, then calls
+`super.AssembleGun()` (Moon: moonweapons/scripts/4_World/MoonMagnum.c:1-11). Both SCAR clones do the same
+for the front sight, with the raw slot string `"Scarh_FrontSight"` because that slot has no `ATT_SLOT_*`
+constant, creating `Moon_Scarh_Front_Sight` (Moon: moonweapons/scripts/4_World/MoonSCAR.c:1-9).
+
+Order is the point: anything created after `super.AssembleGun()` is not part of the assembled state and
+is not treated as a fitted part. These two overrides are the whole weapon script the mod ships, which is
+also why they are the only evidence here — nothing states why the vanilla method leaves those slots empty.
 
 ## Cite-then-verify
 
@@ -188,3 +308,42 @@ build.
 - Magazine keys (`attachments/magazine/config.cpp:1845-1859`, `Mag_AKM_30Rnd`): `count = 30`,
   `ammo = "Bullet_762x39"` (the `CfgAmmo` projectile), `ammoItems[]` (the loose-round items it accepts),
   `tracersEvery = 0`.
+
+## `CfgMagazines` — weight, capacity and what the magazine takes `[source_verified]`
+
+- **Weight.** `weight` is the empty body; a loaded magazine weighs `weight` + `weightPerQuantityUnit ×
+  count`. The mod's 5.56 40-round box is `weight = 100` with `weightPerQuantityUnit = 4` and `count = 40`
+  (4 g a round, 260 g full; Moon: core/weapons/config.cpp:352-365), while its 8-round 12-gauge box is
+  `weight = 320` with `weightPerQuantityUnit = 40` (Moon: core/weapons/config.cpp:382-395) — that field,
+  absent from the key list above, is what makes a shell weigh ten times a rifle round.
+- **`ammo` vs `ammoItems[]`, on a shotgun.** The key list above already separates the `CfgAmmo` projectile
+  (`ammo`) from the loose rounds the magazine accepts (`ammoItems[]`). What a shotgun adds is the case
+  where the second list is the *only* distinction that matters: one `ammo`, `Bullet_12GaugePellets`, and
+  four entries standing for pellets, slug, rubber slug and beanbag (Moon: core/weapons/config.cpp:393-394).
+  Anything that picks a shell type by projectile alone sees all four as the same round.
+- **Capacity.** A new capacity is a subclass of the closest vanilla magazine of that calibre, with
+  `scope = 2` and its own skin fields; `count`, `ammo` and `ammoItems[]` come from the vanilla parent.
+  The mod's three .22 boxes sit on three different vanilla bases and redefine none of the counts (Moon:
+  core/weapons/config.cpp:492-518).
+- **The script class must exist, same name.** A `CfgMagazines` class with no script class of that name
+  falls back to a generic `ItemBase` and loses its magazine storage. The RD-704 declares an abstract
+  `moon_rd704_mag_base: Magazine_Base` (`scope = 0`) and a concrete `moon_rd704_mag` child
+  (`scope = 2`) with the skins (Moon: moonrd704/config.cpp:277-301), and ships exactly two empty script
+  classes with those names, the base extending `MagazineStorage` (Moon:
+  moonrd704/Scripts/4_World/Magazines.c:1-7). Cloned weapons do not need this — they inherit the script
+  class from `AKM_Base` and friends — while a brand-new magazine class does. The mod states no reason;
+  the failure mode is inference from the declared inheritance, not a test with the script classes removed.
+
+### Loose-round piles and one ammo box for every calibre
+
+Loose rounds are `CfgMagazines` classes named **exactly like the vanilla ones** — `Ammo_45ACP`,
+`Ammo_12gaPellets`, … — re-declared as `: Ammunition_Base` with one selection (`zbytek`) and one texture;
+some also repoint `model` at their own `.p3d` (Moon: moonweapons/config.cpp:1532-1619). Reusing the
+vanilla name makes this a **global** reskin: every loose-round pile on the map changes look, loot you did
+not place included. Clone a new name instead if you only want your own piles to change.
+
+The 21 `Moon_AmmoBox_*` classes take the opposite route: each inherits its matching vanilla box and
+repoints `model` at one shared file, `762_20RoundBox.p3d`, with `rotationFlags = 17` and the selections
+`zbytek` and `camoground` (Moon: moonweapons/config.cpp:833-851). One geometry serves 5.56, 5.45,
+7.62×39 and ×54, .308, 9×39, 12ga, 9×19, .45, .380, .357 and .22 — 21 classes, one model, 21 skins — so a
+new calibre costs a texture and a class, not an export.

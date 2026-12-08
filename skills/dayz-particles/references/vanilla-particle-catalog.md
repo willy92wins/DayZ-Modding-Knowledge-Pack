@@ -470,6 +470,21 @@ All .ptc files live under `graphics/particles/` unless a subfolder is shown.
 |---|---|
 | `STEP_SNOW` | step_snow |
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; what comes from it below
+is `source_verified`.
+
+`stepParticle` in `CfgSurfaces` is the key that binds a particle to a ground type, and this catalogue only carries the
+particles: the surface class names the `.ptc` file there (`stepParticle = "step_snow"`, the file name — not the
+`STEP_SNOW` constant), and a surface that omits the key steps with no particle at all. A mod's lunar rock, copied from
+a snow surface, declares it (Moon: data/surfaces/config.cpp:206) while the third ground of the same set,
+`moon_regolith`, declares none (Moon: data/surfaces/config.cpp:208-224). The pack's own list of `CfgSurfaces`
+parameters stops at `deflection` (`knowledge/vault-notes/dayz-wiki-systems-reference.md:71`).
+
+The trap is in the value, not the key: another class of that set points at `step_snow` too
+(Moon: data/surfaces/config.cpp:241), a leftover from the snowy map the classes were copied from, so walking on that
+ground throws snow. When auditing a copied terrain, grep every `stepParticle` and ask what each surface is actually
+made of.
+
 ## STEPS
 
 | Constant | .ptc filename |

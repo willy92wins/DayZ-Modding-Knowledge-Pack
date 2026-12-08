@@ -14,6 +14,8 @@ metallic-roughness PBR texture set (Substance Painter/Designer, Quixel, purchase
 asset packs) where you want to plug the maps in with minimal channel-repacking, instead of
 converting into SMDI (see `map-conventions.md` SMDI packing table for that other path).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## When to use this instead of Super/.rvmat
 
 | Use MatPBR when | Use Super (`rvmat-cookbook.md`) when |
@@ -143,6 +145,22 @@ MatPBR {
  EnvReflMap "{066623E928F029E6}...env_land_co.edds" cube
 }
 ```
+
+## Two silent `.emat` failures to check first (added 2026-12-08)
+
+[EXACT] Both come from a mod that ships three `.emat` water materials. Neither raises an error, and both present
+as "the water simply has no depth".
+
+- **Key glued to its literal.** `ReflectionColor"0.1 0.15 0.2 0.5` — no whitespace after the key, so the quote
+  never closes — is swallowed and the shader keeps its default reflection colour (Moon: data/utes_sea_nice.emat:17),
+  while the sibling file spells `ReflectionColor 0.1 0.25 0.2 0.5` and reads as intended (Moon:
+  data/utes_sea.emat:17). A valid line is `Key v v v v` or `Key "path"`; when a material misbehaves, diff it
+  against a working sibling before blaming the shader.
+- **A path that points outside the add-on.** `DeepMap` names
+  `samples/Anastara/data/utes_deepmap_co.edds`, a tree that exists neither in the mod nor in vanilla, while the
+  mod ships its own copy at `data/utes_deepmap_co.edds` — 900,157 bytes, 1024², 11 mips (Moon:
+  data/utes_sea_nice.emat:4). The depth map never loads, so shallow water gets no gradient and the surface reads
+  flat. Every path in an `.emat` has to resolve inside the packed add-on, and the engine does not say so.
 
 ## Known limitations (from source tutorial — treat as hard constraints, not tips)
 

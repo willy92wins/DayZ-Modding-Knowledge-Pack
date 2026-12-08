@@ -6,6 +6,10 @@ Use a sidecar for state that is not owned by one entity, must be inspected or
 repaired outside the game, or needs an explicit file-level recovery surface. The
 file owns its format header and mod version.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+Its sidecar practice is quoted below as `source_verified` — read in its scripts; nothing taken
+from it in this file is `runtime_verified`.
+
 DayZ exposes these relevant primitives:
 
 - `FileExist`, `OpenFile`, `ReadFile`, and `CloseFile`
@@ -38,6 +42,157 @@ deprecated and returns no success signal
    complete payload before applying state.
 4. Invalid JSON, a foreign schema, trailing data, or truncation preserves the
    original as evidence and applies no partial values.
+
+**Degrade, never blank.** A parse failure must not leave a half-built object in
+service. One shipped mod logs the `LoadFile` error and returns from the middle of
+its loader (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2612-2620),
+before the default seeding, the named-area load and the validation; the server then
+keeps the freshly constructed object — width 0, arrays null — and clients receive
+zero zones at zero size. Leaving the file untouched was right; continuing with an
+empty object was not. Degrade in memory instead: log once, apply the built-in
+defaults, keep the file as evidence, and say in the log — and for the session — that
+the server runs on defaults, so an admin can see why his edits stopped mattering.
+Refusing to serve the feature at all is the other honest option; silently serving
+nothing is not.
+
+**Validate row by row, once the file as a whole parses.** A well-formed file an
+administrator edits by hand fails differently from a broken one: rule 4 rejects the
+file for invalid JSON or a foreign schema, but after it parses, repair each entry
+instead of the batch. A shipped list loader drops rows whose box degenerates
+(`HalfLength`/`HalfWidth`/`HalfHeight <= 0`), migrates the old flat target fields
+into the list form, drops targets outside the map (`0 < x < 10240`), clamps a
+negative radius to 0, and drops a row left with no targets — logging the index and
+name of every drop so the admin can find it
+(Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:168-210). One bad row must not
+disable the other twenty. Built-in defaults are written only when the file is
+missing, never over an existing one, and a failed write is a logged error, not a
+crash (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:147-153,
+Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:218-228).
+
+## Payload shapes the JSON serializer does not round-trip
+
+`JsonFileLoader` writes what the DTO declares; a `map<string,int>` does not survive
+the round trip. Keep the map in memory and flatten it on save to an `array` of
+records (`{Id, Cycle}` pairs), rebuilding the map on load
+(Moon: moonsdc/scripts/4_World/MoonRoomsState.c:78-106,
+Moon: moonsdc/scripts/4_World/MoonRoomsState.c:60-74). Three policies from the
+same file are worth copying:
+
+- The corrupt/missing policy is written down, not implied: an absent or unreadable
+  file starts CLEAN — cycle 0, doors locked, no player records — and nobody is moved
+  out for lacking a record (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:46-58).
+  "Clean" is a decision; state which one the feature needs.
+- The file stays bounded on a long-lived server: records older than 20 resets are
+  pruned on write (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:31,
+  Moon: moonsdc/scripts/4_World/MoonRoomsState.c:147-151).
+- Saving is event-driven and gated by a dirty flag, so a server with nothing
+  happening writes nothing and a crash loses seconds
+  (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:155-159).
+
+## Admin-editable settings sidecar
+
+Ship the settings file with a README the mod itself writes on first run, in the same
+folder, documenting every key with its range and effect: the admin reads the manual
+where he edits, and the README survives updates of the JSON
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3099-3130). Write it
+only when it is missing, so an admin who annotated it keeps his annotations
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3099-3104).
+
+Startup order that works
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2600-2660):
+
+1. `MakeDirectory(settingsFolder)`, then write the README if it is missing.
+2. `LoadFile(path, obj, err)` into the live settings object; seed the built-in
+   defaults only when the file did not exist.
+3. `ValidateSettings()`, then merge the built-in rows (next section).
+4. Save back only if something was actually added or fixed — a missing key, a value
+   clamped, a newly appended row — and never otherwise; re-serialising an unchanged
+   config on boot is what destroys admin comments, ordering and indentation
+   (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2640-2651).
+
+Mind the asymmetry at the two ends: the mod reads with the `bool` + `errorMessage`
+form and writes with the deprecated `JsonSaveFile`, which returns no status
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2616,
+Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2649). Do not copy
+that: use `SaveFile(path, obj, err)` and check the `bool` in both directions.
+
+## Changing an admin-edited file without rewriting it
+
+Full re-serialisation destroys the admin's comments, ordering and indentation, so a
+key added by an update is inserted into the text, not parsed and dumped. The recipe
+read in the mod (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2504-2598):
+read every line with `FGets` into an array; record the line index and character
+offset of the root object's `{`; rewrite the file line by line, inserting the new
+`"key": value` line right after that brace, splitting that line when the brace
+carried content (`"key": {` becomes two lines) and copying every other line byte for
+byte. Append the trailing comma only when the file already had a key — a line
+containing `"` is this mod's test, set in the same pass. Verify by re-reading the
+file and looking for the key; on failure log a warning and let the normal serialiser
+rewrite it, formatting lost
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2597,
+Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2624-2630).
+
+The same "add, never rewrite" rule covers the built-in rows a mod ships into the file
+(map zones, spawn anchors, named locations). Match them by identity the admin cannot
+accidentally change — normalised map name plus X plus Z within a tolerance, ignoring
+display name and radius — and append only the rows that are missing
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2786-2834; the
+tolerance is 0.01 m at Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2825-2833).
+The file then heals itself on every boot: a renamed row or an enlarged radius
+survives, while a row moved more than a centimetre, or deleted, is re-seeded.
+Document the tolerance in the README, or the "it came back" report gets filed as a
+bug (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3299-3301).
+
+Cost trap: answering "is key K present?" by scanning the text re-opens and re-reads
+the whole file once per key. This mod does it for eight date keys plus four other
+checks on every boot, for what the loaded object already knows, and a substring match
+is a false positive when the key is quoted inside a string value
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2437-2457,
+Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2459-2501). Ask the
+DTO; reserve the text scan for deciding, once, whether the surgical insert is needed.
+
+## Identity for objects the engine creates on demand
+
+The server does not create map objects at world load; it creates them when a player
+comes near. The mod behind this line measured zero of its doors five seconds after
+start (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:12-15), so an object pointer
+cannot key persisted state: it does not exist until someone walks past, and it
+changes when the CE drops and recreates the object.
+
+Key the state by position instead: `"x:y:z"` with each component rounded to 0.1 m
+(`Math.Round(pos * 10)`) held in a `set<string>`
+(Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:23-29). Each instance then
+initialises itself when it appears — `CallLater(ServerInit, 100, false)` from the
+constructor, and in `ServerInit` the default action (lock) is skipped when its key is
+already in the set (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:56-68,
+Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:98-106). A door the CE deletes and
+recreates comes back as it was left, and a restart keeps it because the set lives in
+the sidecar. The cost is that position is the whole identity — two instances of the
+class within 0.1 m share an entry, and moving the object loses its state — so accept
+it, or prefix the key with the class. This is not licence for the entity registry of
+the skill's hard stop 9 (SP-456): an entity the mod creates and must bind back to its
+entry still needs an id, because its position is exactly what moves.
+
+## Diagnostic log sidecar
+
+A mod log is a sidecar too, and it fails in two ways: it grows without bound, and it
+loses lines exactly when the disk is the problem. The pattern read in the mod's
+logger (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementLog.c:46-140):
+append-only, one line per event, `MakeDirectory` on each folder level, the timestamp
+from `GetYearMonthDayUTC` / `GetHourMinuteSecondUTC` with `ToStringLen(2)`,
+`OpenFile(..., FileMode.APPEND)` and `CloseFile` per write, so a crash costs one line.
+
+Collapse repeats instead of flooding: escape `\r` and `\n` so an entry is always one
+line, keep the seen entries in a `map<string,int>`, write the first occurrence, and
+every 60 s write the count once per entry seen again —
+`" (repeated N additional times since the previous log flush)"`
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementLog.c:63-93).
+
+A failed `OpenFile` must not drop the line: set a flag, buffer the entry with its
+count, and on the next successful open write
+`[ERROR] Earlier attempts to open log file <path> failed. Affected diagnostics were buffered in memory.`
+before the buffered entries
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementLog.c:105-140).
 
 ## Recoverable save flow
 

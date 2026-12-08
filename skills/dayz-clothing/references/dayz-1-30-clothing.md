@@ -101,6 +101,8 @@ NBC slot. Gloves follow the same pattern; digest L omitted them.)
 
 `Slot_NBCPants` (`:3139-3144`) and `Slot_NBCBoots` (`:3145-3150`) follow the same four-field shape.
 
+**Re-declaring a vanilla `CfgSlots` entry patches it** when the class name is kept: `class Slot_Armband { name = "Armband"; displayName = "Suit"; ghostIcon = "set:my_slots image:suit"; };` makes the vanilla armband slot read "Suit" everywhere in the UI — inventory, tooltips, VPP — with no engine change. `name` must stay byte-identical to the vanilla slot string, or items stop fitting it. Custom slots use the same four fields (`Slot_MoonKitSuit` / `Boots` / `Gloves` / `O2` below it), and their `ghostIcon` may point at an imageset of your own, declared once in `CfgMods > defs > imageSets` as `files[] = {"MyMod/gui/my_slots.imageset"}` — not in `CfgSlots`, not at the config root. A clothing class can then accept two slots, so the same garment is worn *or* packed in a kit: `inventorySlot[] = {"Armband", "MoonKitSuit"}` (Moon: moongear/config.cpp:31-35, :53-85, :176-184).
+
 ## NBCBag on backpacks — not universal
 
 (until 1.29: `TaloonBag_ColorBase.attachments[] = {"Chemlight","WalkieTalkie","Backpack_1"}`
@@ -234,6 +236,19 @@ the parse onto the type:
 `varWetMax` is read at `ItemBaseType.c:71`. `temperaturePerQuantityWeight` at
 `:117-119`. `EnvironmentWetnessIncrements` Soaking/Drying maps at `:121-137`.
 
+### The helmet flags on the same block (source_verified)
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+`headSelectionsToHide[]` is one of four headgear flags that get copied from vanilla without anyone reading them, and only the first is about hiding:
+
+- `noNVStrap = 1` — the helmet cannot take an NVG mount, and the engine drops the mount UI instead of letting the player attach one.
+- `visibilityModifier` — the wearer's visibility multiplier (0.85–0.95 on the mod's helmets, 1.0 unmodified). How exactly it feeds AI detection is not measured in the Pack.
+- `varWetMax` — 0 means the item never soaks (a sealed suit), 0.249 lets a helmet get damp.
+- `heatIsolation` — 0.25 on a helmet against 0.79 on the full suit here, the number that decides how much cold the piece offsets.
+
+Keep `headSelectionsToHide[]` apart from `hiddenSelections[]`: the first names selections of the **character** that would clip through the item (`Clipping_Mich2001` above hides the vanilla head the helmet covers), the second names selections of the **item's own** model. A helmet that hides its whole model and nothing of the head leaves the head visible through the visor slot. (Moon: core/gear/helmet_default/config.cpp:25-46; suit values at core/gear/spacesuit_default/config.cpp:60-63)
+
 Instance accessors:
 
 ```c
@@ -294,6 +309,12 @@ Default soaking/drying increments (inherited unless a class overrides
 			};
 		};
 ```
+
+## `weight = -60000`: a `Clothing` accepts a negative weight and the engine never warns
+
+`Clothing` takes a negative `weight`, and neither the config load, the PBO build nor the RPT says a word. Every EVA suit of the mod declares `weight = -60000` — minus sixty kilograms — against a 1200 g helmet and a 1500 g backpack; it reads as a stray minus sign left on `60000`, and it shipped. A worn item's weight is part of the player's total load, so −60 kg cancels most of it: the "bug" is free stamina and free cargo. Preflight: grep every `weight =` for a leading minus and compare against the sibling pieces of the same outfit (helmet 1200, backpack 1500 here). (Moon: core/gear/spacesuit_default/config.cpp:51-63, moonsuits/spacesuit_pathfinder/config.cpp:48-57)
+
+The same suits carry a second oddity on the same lines: `inventorySlot[] = {"Armband"}` with a vanilla jacket model (`\DZ\characters\tops\pcu5jacket_ground.p3d`) — a full-body "suit" that is really worn in the armband layer. What that slot costs is in § Slots and damage.
 
 ## Shoe `itemSize` (width 3, with exceptions)
 
@@ -374,6 +395,8 @@ lives on `Waterskin_ColorBase.c`.
 		temperaturePerQuantityWeight = 4;
 ```
 
+**`liquidContainerType` is a bitmask written as arithmetic.** The vanilla string is the sum of every power of two minus a fixed set of bits — `1 + 2 + 4 + … + 4194304 - (1 + 2 + 4 + … + 256) - 32768`, with `varLiquidTypeInit = 512`. Read it as *every liquid the vanilla mask enumerates*, NOT as *everything except water*: the Waterskin that ships this exact string holds water in game, so the subtracted bits are vanilla's own exclusions, and the enum values behind them are not documented anywhere in the Pack. The mod's canteen copies the string verbatim rather than deriving it (Moon: core/items/mooncanteen/config.cpp:44-45). To restrict a container deliberately, subtract the bit of the liquid you want gone and probe it in game — do not infer the meaning from the arithmetic.
+
 Craft (`CraftWaterskin.c:26-44`): ingredient 0 `TannedLeather` with
 `m_IngredientAddQuantity[0] = -2`; ingredient 1 `LeatherSewingKit` with
 `m_IngredientAddQuantity[1] = -10`; result `Waterskin_Natural`.
@@ -391,6 +414,20 @@ class WaterPouch_Natural: Waterskin_Natural { scope = 1; };
 ```
 
 That alias is not in vanilla 1.30.
+
+## Quantity as a resource on a worn item
+
+The bottle/fuel quantity system does not care that the item is a backpack: `varQuantityInit = 1200; varQuantityMin = 0; varQuantityMax = 1200; varQuantityDestroyOnMin = 0; quantityBar = 1; randomQuantity = 4;` turns the EMSP pack into a tank with a UI bar. `quantityBar = 1` shows a bar instead of a count, `randomQuantity = 4` spawns it partially filled at random, and `varQuantityDestroyOnMin = 0` keeps the container when it empties. The 1200 matches the mod's O2 cartridge, and its refill action moves cartridge quantity into the pack's quantity, so the pack is the tank the cartridge refills (Moon: core/clothing/bag_emsp/config.cpp:42-47; core/scripts/4_World/entities/actions/o2refill.c:188-240).
+
+Pack context for the individual keys: `quantityBar` as a display flag at `dayz-enforce-script-reference/references/config-cpp.md`:133, and the `varQuantity*` block on the vanilla Waterskin above.
+
+## Hiding layers by script
+
+`PlayerBase.SetInvisibleRecursive(bool, this, array<int> slots)` hides every entity worn in those slots, which is how a full-body suit stops showing the body parts it covers. The rule the mod uses — hide only what the suit does not occupy: suit in `Body` → hide `{Legs}`; suit in `Legs` → hide `{Body}`; suit in any other slot (`Armband`, `Vest`) → hide `{Body, Legs}`; never the slot holding the suit itself. Build the three lists once in `static ref array<int>` and refresh from `EEItemAttached`, `EEItemDetached` and `override void HideClothing(ItemOptics optic, bool state)` (after `super`), so the concealment follows outfit and optics changes. `EEInit` queues the same refresh with `CallLater(…, 2000, false)` for attachments restored before the script ran, and `EEDelete` removes it from the queue before `super` (Moon: core2/scripts/4_World/MoonSuitConcealment.c:1-108).
+
+## Slots and damage: an item in `Armband` never takes a hit
+
+No vanilla body zone lists the `Armband` slot, so a hit never reaches an item worn there — that is the reasoning written in the mod's code, and the reason its suit damage has to be faked by hand. If a suit in that slot (or in a custom `CfgSlots` slot you invent for clothing) must wear, re-implement it in `PlayerBase.EEHitBy`: filter `DamageType.CLOSE_COMBAT | FIRE_ARM | EXPLOSION` and zones `Torso` / `LeftArm` / `RightArm` / `LeftLeg` / `RightLeg`, read `CfgAmmo <ammo> DamageApplied Health damage` and multiply by `Health armorDamage` as a per-ammo wear factor, apply `speedCoef` only for `FIRE_ARM`, then `suit.AddHealth("", "Health", -raw * wear)`. No armour: a post-hit health refund to the player was tried and dropped, and the code comment records why — it "killed players on zero-damage blocked hits". A suit in this slot protects nothing (Moon: moongear/scripts/4_World/moongear_suitbreach.c:225-261).
 
 ## CraftArmbandFlag
 

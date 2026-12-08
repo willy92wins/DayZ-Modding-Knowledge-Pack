@@ -117,6 +117,12 @@ class CfgModels
   applied, so a script can measure how far a part moved from its modelled pose.
 - Side discipline: drive state on the side that owns it (server for authoritative state) and let it replicate; for a purely cosmetic local toggle, client is fine. See `dayz-enforce-script-reference` for the IsDedicatedServer guards and the EEItemAttached/Detached lifecycle (used by hide-on-attach in `item-ik-and-hide.md`).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+### Continuous rotation: accumulate on `GetAnimationPhase` (source_verified)
+
+For a part that spins forever, do not keep your own angle and never set an absolute phase: read the engine's value back and add this tick's delta — `m_Phase = GetAnimationPhase("RingSpin") + (m_Rpm / 60.0) * TICK; SetAnimationPhase("RingSpin", m_Phase);`. Because the base is whatever the engine currently holds, changing the rpm mid-spin produces no visual jump; the mod drives it from a 0.05 s timer with a 1.2 rpm/s up-ramp, a 14 rpm/s down-ramp and a 42 rpm (252 °/s) cap. The source is the usual `class AnimationSources { class RingSpin { source = "user"; initPhase = 0; animPeriod = 1; }; };` (Moon: moonsdc/scripts/4_World/MoonPortalGate.c:60-70; animation source at moonsdc/config.cpp:58-66).
+
 [TBD-verify: exact method signatures against `object.c` in the user's script module or DayZ Explorer — the source page was too large to line-read. Confirm before shipping if the phase semantics matter.]
 
 ## Diagnostics for `user` sources: a read phase does not prove movement (SP-211, added 2026-08-31)

@@ -54,6 +54,28 @@ foreach ($pbo in $pbos) {
 
 **Cautionary tale**: In LM_Planes workshop, 42 of 43 PBOs turned out to be source-only distributions. Inventory pass saved weeks of misdirected work. **Always do this first.**
 
+### Binary tells, before you extract
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+Three facts from the bytes decide which tool reads the PBO, and none of them needs an
+extraction.
+
+- **`texHeaders.bin` is the texture index.** ASCII `0DHT`, then `u32 1`, then the entry
+  count, then the relative `.paa` paths. The magic is `0DHT`, not `0DDT`. The count equals
+  the `.paa` actually on disk (measured on the mod's own indexes: 190 in a 45 KB MoonOptics
+  file, 111 in moongear, 102 in core2, 101 in moonweapons, 6 in lensfix), so a mismatch is a
+  missing or orphan texture, and the index says which textures a foreign PBO expects
+  without debinarizing a model.
+- **ODOL versions split by family inside one mod.** The Vudu optic of MoonOptics is v55,
+  `ODOL7` (Moon: MoonOptics/Attachments/Optics/vudu/config.cpp:60); the weapon and
+  magazine parts of the same mod are v56 (`ODOL8`), and `RD704.p3d` with
+  `RD704_Mag.p3d` are v55 again. Pick the reader per file, not per mod: a v54 reader and
+  a v56-only reader each fail on half the tree.
+- **Sound samples carry no extension, as in vanilla** — `samples[]` names a path under
+  `sounds\` and the engine appends the format (Moon: moonweapons/config.cpp:2595-2598).
+  A grep that expects `.ogg` reports every sound shader in the PBO as broken.
+
 ## Step 2: Extraction setup
 
 ```powershell

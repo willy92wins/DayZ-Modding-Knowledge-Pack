@@ -11,6 +11,9 @@ archives — every load-bearing claim carries a path:line or URL. Local ground t
 vanilla scripts at `<dayz-projects>\scripts\`, vanilla GUI data at
 `...\DayZ Projects\gui\` (verify any cite by opening the file).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; those
+passages are `source_verified` (read from the mod), not re-measured here.
+
 ## TASK ROUTER — open the right reference for the task, then come back here
 
 | Your task | Read FIRST | Then |
@@ -18,6 +21,7 @@ vanilla scripts at `<dayz-projects>\scripts\`, vanilla GUI data at
 | Any new UI (menu/HUD/panel) — planning it | `references/plan-to-implementation.md` (§5 spec table, §1 why UI diverges) | §2 units, WORKFLOW below |
 | "It looks different in-game than designed / at other resolutions" | `plan-to-implementation.md §1` (root causes) | Rule 3 below |
 | New menu opened by key / menu IDs / pause-style menu | `references/vanilla-menus-map.md` (§2 registration recipe, §4 strategies) | §3 contract |
+| The map menu: open it from script, its `Update` trap, its labels | `vanilla-menus-map.md §9` | §5 map HUD, `lbgroups-patterns.md §25` |
 | Extending the HUD / hide-show HUD groups | `vanilla-menus-map.md §5` (HUD chain + IngameHudVisibility) | — |
 | Action info panels / construction cursor grids (1.30) | `references/hud-action-info-panels.md` | `vanilla-menus-map.md §5` |
 | Writing/debugging a `.layout` file | `references/layout-format.md` | Rules 1-4 below |
@@ -31,6 +35,7 @@ vanilla scripts at `<dayz-projects>\scripts\`, vanilla GUI data at
 | Incline/tilt a panel onto a world surface (widget rotation/transform) | `references/widget-api.md` | — |
 | Map/canvas/3D-markers/admin windows | `references/lbgroups-patterns.md`, `references/admin-ui-patterns.md` ⚠️ | — |
 | Recolor/retheme requests | THEME REALITY section below (scope it before estimating) | — |
+| A server settings document drives HUD values | § HUD SETTINGS FROM THE SERVER below | — |
 | Keybind to open the UI (`inputs.xml` schema, config.cpp `inputs=`) | **`dayz-enforce-script-reference` skill** (outside this skill's verified corpus) | vanilla-menus-map.md §4 for the OnUpdate polling pattern |
 
 ⚠️ = files with confabulated/unverified code: `advanced-patterns.md` (3 broken APIs — read its
@@ -133,7 +138,8 @@ Read the relevant file BEFORE writing code:
   WidgetAnimator's 5 verified traps (ms-vs-TimeSpan 1000× trap, swapped bounce easings...),
   Relay_Command dispatch reality, Observables full contract, DIAG `ScriptView.ReloadAll()` hot-reload.
 - **Vanilla menus & HUD source map (menu→file→layout table, menu-ID registration, UIScriptedMenu
-  contract, HUD chain + IngameHudVisibility flags, inventory architecture, focus model)** →
+  contract, HUD chain + IngameHudVisibility flags, inventory architecture, focus model, map menu
+  from script + its labels (§9), inspect/tooltip row reuse (§10))** →
   `references/vanilla-menus-map.md`
 - **.styles system — complete dissection (states, 9-slice item contracts, Colorable mechanism,
   custom-style recipe, ActionWidget 9-slice gradient in 1.30)** → `references/styles-format.md`
@@ -141,7 +147,7 @@ Read the relevant file BEFORE writing code:
 - **DayZ 1.30 layout variants (measured 2026-11-05 to 2026-11-25)** → `references/layout-variants-130.md` — a Workbench-generated variant at the vanilla path hides, recolours and adds vanilla widgets in place, matched by `Prefab` ID; hand-written name-keyed files only add. Authoring recipe, packing (`gui` prefix + `fsShadowing=1`), one screen only through a layout that inherits the vanilla one by its GUID (a CRC-64 of its path), at its root or in a child widget, shadows of an imageset or of the styles (they replace the whole file, and a full copy with your changes works; the variant Workbench makes of an imageset or of the styles from the editor is one of those full copies) and the open unknowns.
 - **Starting layouts (modal, HUD overlay, form row, scroll list)** → [`templates/README.md`](templates/README.md#the-four-construction-traps) — four copy-paste `.layout` files and the four construction traps they exist to stop. Offline gate is `tools/dayz-ui-lab` (`parse.py --check`); `ui_rect_lint.py` is not distributed with this pack.
 - **★ Hot iteration — edit a `.layout` on disk and reload it into the RUNNING client (measured 2026-08-19)** → `references/hot-iteration.md` — the addon prefix is served by the PBO and only the PBO, but `$profile:` is re-read on every load, so a design can be iterated in seconds instead of one repack-and-boot per change. Carries the guard that keeps `CreateWidgets` from killing the client, the fact that a second load STACKS instead of replacing, and the two silent failures (a missing texture paints flat WHITE and logs nothing; perfect rects say nothing about whether anything is drawn).
-- **Advanced UI patterns (toggles, anti-overlap, tabs, hover, drag)** → `references/advanced-patterns.md` — ⚠️ contains 3 confabulated APIs (see the CORRECTIONS banner at the top of that file before copying any code).
+- **Advanced UI patterns (toggles, anti-overlap, tabs, hover, drag)** → `references/advanced-patterns.md` — ⚠️ contains 3 confabulated APIs (see the CORRECTIONS banner at the top of that file before copying any code). Its §11-§14 (degree symbol, container header, HUD anchored to a vanilla widget, diegetic panels) come from the @Moon mod and are source-verified.
 - **Empirical layout corpus (widget/attribute frequency, HTML renderer, Dabs path fix)** → `references/layout-empirical-corpus.md`
 - **LFPG production knowledge base (80+ verified facts)** → `references/LFPG_UI_KnowledgeBase_v3.md`
 - **LBGroups production patterns (30 patterns from DayZ's top group mod)** → `references/lbgroups-patterns.md`
@@ -167,6 +173,8 @@ SI_SetTraderInvoker), Expansion_Register*RPC helpers, client-side attachment pre
 ### LBGroups Patterns — Key Topics (read `lbgroups-patterns.md`)
 Layout Manager registry, ConnectClassWidgetVariables auto-binding,
 MapWidget full API (ScreenToMap/MapToScreen/SetMapPos/SetScale/AddUserMark),
+custom map overlay layers (derived world→screen projection, SetSort instead of `priority`,
+zoom calibration and clamp, building footprints — §25),
 CanvasWidget drawing (DrawLine/Clear), 3D marker projection (GetScreenPos),
 compass strip positioning, text width measurement (hidden widget trick),
 chat ring buffer, dirty-check hash pattern, page/tab system, color picker
@@ -464,6 +472,23 @@ PPEffects.SetBlurMenu(0.5);   // blur behind menu
 PPEffects.SetBlurMenu(0);     // remove on close
 ```
 
+#### A requester of your own (combined postprocess)
+
+The same system takes your own effects, which is how you get grain + desaturation + blur together
+without touching the deprecated `PPEffects`. Subclass `PPERequester_GameplayBase`, set every effect
+in `OnStart`, and register the class in the constructor of `modded class PPERequesterRegistrations`
+with `PPERequesterBank.RegisterRequester(PPERequester_MyEffect)`
+(Moon: core/scripts/3_Game/PPERequester_MapBoundary.c:1-21). Each effect is one
+`SetTargetValueFloat(PostProcessEffectType.FilmGrain, PPEFilmGrain.PARAM_INTENSITY, false, 2.0, 0,
+PPOperators.SET)` — 4th argument the target value, 5th the transition in seconds (0 = instant), 6th
+the operator; the third bool stays `false` in all three calls of that requester (grain, gauss,
+saturation) (Moon: core/scripts/3_Game/PPERequester_MapBoundary.c:7-11).
+
+On the client, fetch it once — `PPERequester_MapBoundaryStatic.Cast(PPERequesterBank.GetRequester(PPERequester_MapBoundaryStatic))`
+— and drive `Start()`/`Stop()` from the synced bool in `OnVariablesSynchronized`, behind a
+`!GetGame().IsDedicatedServer()` guard (Moon: core/scripts/4_World/entities/player/lifesupport.c:232-244).
+Not per frame: the sync callback already fires only on change.
+
 ### UIManager Operations
 ```
 g_Game.GetUIManager().CloseAll();
@@ -607,6 +632,25 @@ surface worth knowing is the server-aware NotificationSystem.
 - Layout uses 0.0-1.0 floats. Script ARGB() uses 0-255 integers.
 - Dabs `LinearColor` class has 140+ named colors, HSV, Lerp, BlendModes.
 - `ButtonWidget.SetColor()` works directly (no LoadImageFile needed).
+
+---
+
+## HUD SETTINGS FROM THE SERVER — sanitise once, on the server
+
+When a settings document drives a HUD, clamp and whitelist it once server-side, before broadcasting
+it. This manager's `ValidateSettings()` clamps every value the HUD will consume — `TextWidth`
+200-5000, each typeout timing 1-5000 ms — and normalises the enums through a whitelist fallback:
+`TextAlignment` outside {left, center, right} → center, `VisibleType` outside {fade, typeout} → fade,
+`DateFormat` without YYYY+MM+DD → "YYYY-MM-DD"
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3313-3392).
+
+The trap is the client's copy of the same function. The client runs it after every settings message,
+and that copy starts by resetting seven display fields to hard-coded defaults — clock, clock seconds,
+temperature, date, Russian zone names, `VisibleType = "fade"`, typeout tick sound — before it
+validates (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:947-955). Those
+resets win over anything the server sent, silently: the admin changes the value, the HUD ignores it,
+and nothing logs. Keep the sanitiser server-side only, or strip the defaults from the client copy and
+leave it clamping invalid values.
 
 ---
 
@@ -1311,6 +1355,33 @@ This section supersedes the timer/hand-written-`.edds` example in
   detach that updater with `ProgressAsync.SetUserData(null)` only for the controlled diagnostic.
 - Never apply a tone compensation from an offline transfer-function model. Measure a known texture
   from an in-game screenshot first.
+
+### Full root replacement
+
+To replace the loading screen instead of decorating it: create your layout in
+`game.GetLoadingWorkspace()`, `Show(false)` + `Unlink()` the inherited `m_WidgetRoot`, assign yours,
+then resolve by name every widget the base touches — `ImageLogoMid`, `ImageLogoCorner`, `TextWidget`
+(the title), `StatusText`, `ImageBackground`, `ImageLoadingIcon`, `ModdedWarning`, `LoadingBar`,
+`ProgressText`, `notification_root` — because vanilla's `Show()` and its progress path use them
+without null checks (Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:88-129). Your layout must
+declare all of them, hidden where unused. Finish by re-hooking the async updater:
+`ProgressAsync.SetProgressData(m_ProgressLoading)` + `ProgressAsync.SetUserData(m_ImageBackground)`
+(Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:127-128), and give the root frame `priority 1000`
+(Moon: moonmisc/gui/layouts/moon_loading.layout:1-10) so nothing draws over it.
+
+### Shared helpers and child layouts on the login screens
+
+`LoginTimeBase` and `LoginQueueBase` both inherit `LoginScreenBase`, so shared code goes in
+`modded class LoginScreenBase` — here `MoonSetLoginBackground` and a null-safe `MoonHideWidget` — and
+each derived `override Widget Init()` calls it after `super.Init()`; without the helper the two
+overrides would repeat the same six `Show(false)` calls
+(Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:142-179).
+To add a widget to a vanilla screen without redefining it, keep `Widget root = super.Init()` and
+create your layout as its child:
+`TextWidget.Cast(g_Game.GetWorkspace().CreateWidgets(MOON_QUEUE_LAYOUT, root))`
+(Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:192) — a tiny layout declaring one centred text
+is enough. Fill it from the setter vanilla already calls, here `SetPosition(int)`
+(Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:200-209), instead of polling the queue state.
 
 ## SP-365 — Script-driven render-to-texture is dead in DayZ 1.29
 

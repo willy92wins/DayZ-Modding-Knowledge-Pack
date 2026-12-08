@@ -65,7 +65,7 @@ EffectDef {
 ConeAngle (yaw pitch roll deg), MaxNum, BirthRate, BirthRateRND, Offset (x y z)
 
 **Visual:** Material ("{GUID}path.emat"), SizeMultiplier, SizeRND,
-BillboardingType (Full), CenterY (-1=bottom, 0=center), StretchMultiplier
+BillboardingType (Full = face camera, None = keep the quad's own plane), CenterY (-1=bottom, 0=center), StretchMultiplier
 
 **Motion:** Velocity, VelocityRND, AirResistance, AirResistanceRND,
 GravityMultiply, GravityMultiplyRND, Wind (0-1), Spring, Restitution,
@@ -274,6 +274,38 @@ ScaleParticleParamFromOriginal for SIZE.
 
 **Cleanup contract**: EVERY device with looping particles MUST clean up in
 EEDelete + LFPG_OnWiresCut + destructor.
+
+---
+
+## SUPPRESSING VANILLA PARTICLE EFFECTS
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The two overrides below
+are `source_verified`; neither is `runtime_verified`.
+
+### Fireplace: invisible fire, all fuel phases shown, cooking off
+
+Overriding `RefreshFireParticlesAndSounds` and calling only the `SoundFire*` methods re-implements the whole
+`FireplaceFireState` switch (START_FIRE, SMALL/NORMAL/END_FIRE, EXTINGUISHING, EXTINGUISHED, REIGNITED, NO_FIRE)
+without ever creating a particle, so the fire is invisible and only the p3d fire animations remain — no model edit
+and no material swap (Moon: core/scripts/4_World/fireplacebuildings.c:5-55). `RefreshFireplaceVisuals()` calls
+`super` and then forces `SetAnimationPhase(..., 1)` on `ANIMATION_STICKS`, `ANIMATION_WOOD`,
+`ANIMATION_BURNT_WOOD`, `ANIMATION_KINDLING` and `ANIMATION_ASHES`, so every fuel level is visible at once, and it
+queues `RefreshFireplacePhysics` on `CALL_CATEGORY_GAMEPLAY` (Moon: core/scripts/4_World/fireplacebuildings.c:57-71).
+`DirectCookingSlotsInUse()` and `SmokingSlotsInUse()` returning `false` switch cooking and smoking off entirely
+(Moon: core/scripts/4_World/fireplacebuildings.c:73-74).
+
+### Weapons: kill the muzzle flash by intercepting `WeaponParticlesBase.OnActivate`
+
+`modded class WeaponParticlesBase` overrides `OnActivate(ItemBase weapon, int muzzle_index, string ammoType,
+ItemBase muzzle_owner, ItemBase suppressor, string config_to_search)` and returns **without calling `super`** when
+the particle instance's own `m_Name` contains `"MuzzleFlash"`: that instance never plays
+(Moon: core2/scripts/4_World/MoonNoMuzzleFlash.c:34-42). The substring test on the instance name is what makes the
+rule global — every weapon's flash dies, not one gun's. That fits a vacuum map; anywhere else it is a trap, and a
+per-weapon or per-ammo rule has to key on the ammo type or the config path instead.
+
+`OnActivate` runs on every shot, so cache the decision: the mod keeps a `map<string,bool>` filled on the first sight
+of each entry name and short-circuits the substring search after that
+(Moon: core2/scripts/4_World/MoonNoMuzzleFlash.c:8-31).
 
 ---
 

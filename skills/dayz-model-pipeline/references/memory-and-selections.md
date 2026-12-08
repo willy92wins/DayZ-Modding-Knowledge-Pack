@@ -1,5 +1,7 @@
 # Memory Points & Named Selections
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## Memory Points (Memory LOD)
 
 Memory points are **single vertices** in the Memory LOD. They are NOT faces or edges — just
@@ -113,14 +115,21 @@ For an animated part (e.g., a lever):
 | `zbytek` | "Remainder" — everything not in another selection |
 | `liquid_source` | (since 1.30) ViewGeometry component for well/pump liquid actions — `UAMisc.LIQUID_SOURCE_SELECTION` in `ActionConstants.c:180`. See `dayz-1-30-model-pipeline.md`. |
 
-### Doors & ladders — esquema REAL verificado vanilla (2026-07-06, 9 modelos debinarizados)
+### Doors & ladders — esquema REAL verificado vanilla (2026-07-06, 9 modelos debinarizados; + @Moon 2026-12-08)
 
 Verified by debinarizing garage_small / barn_wood1 / farm_cowsheda / 6 ladders (ODOL v54). Corrects/refines
 tables above (which use singular `door1`):
 
-- **Doors**: selection is **`doorsN` (PLURAL, with 's')** — 9 vanilla use `doors1`/`doors2`…, not
-  `door1`. In Memory LOD: `doorsN_axis` (rotation axis) + `doorsN_action` (action point). Twin
-  doors = **`doorstwinN` + `twinN_action`**. `doorsN` selection goes in ALL relevant LODs
+- **Doors**: la selección se llama `doorsN` en vanilla y `doorN` en muchos mods; la regla que importa es que
+  la grafía no cambie dentro del modelo, no el plural. Vanilla (9 modelos debinarizados) usa
+  `doors1`/`doors2`…, y de ahí salió la regla del plural; el PBO `moonrooms` publica 22 edificios con
+  `door1`/`door2`… en singular (Moon: moonrooms/config.cpp:27-41) — `source_verified`, sin prueba en juego,
+  frente a los 9 vanilla. Lo que el motor necesita es que `component` case con el nombre de la animación
+  compilada: en `seg1.p3d` conviven `Door1` como animación, `door1` como selección y
+  `door1_axis`/`door1_action` como puntos, y el `component = "door1"` del config casa con `Door1`, así que la
+  comparación no distingue mayúsculas (inferido del binario, sin prueba en juego). En Memory LOD:
+  `doorsN_axis` (rotation axis) + `doorsN_action` (action point), con la grafía que use el modelo. Twin
+  doors = **`doorstwinN` + `twinN_action`**. La selección va en TODAS las LOD relevantes
   (visual / geometry / memory / view_geometry / fire_geometry / hitpoints). Geometry LOD named
   properties: `class=house` + `map=building` + `damage=no`.
 - **Ladders** (TWO schemes, depending on loose prop vs integrated into building): (a) climbable **loose prop**
@@ -277,3 +286,16 @@ designing your own — placement relative to the visible mesh is what
 makes cables look attached-not-floating, and it varies by device.
 
 ---
+
+## Map data from the wrp: footprints and polylines
+
+Two pre-computed blobs taken from the `.wrp` at export time are enough to draw a map (the mod's own map, a
+PDA, a mission planner) with no terrain query, no object spawn and no extra PBO. Buildings are
+`"x z width length yaw"` records joined by `;`, one per object whose Geometry LOD declares `map=building` —
+2156 of them, written into script literals a few `Insert` calls at a time. Ways are `"kind;x z x z …"`
+records joined by `|`, `kind = road` or `path`, 387 polylines built from the `lb`/`pb`/`le`/`pe` memory
+points of each road piece (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:2; Moon:
+moongear/scripts/5_Mission/moongear_mapways_data.c:2). Both files state the record format and the count in
+their header comment, so the generator and the reader stay in sync. `source_verified` from the mod; the
+`map=building` property that selects the buildings is the Geometry-LOD one noted under "Doors & ladders"
+above — a piece that loses it disappears from the map, not from the world.

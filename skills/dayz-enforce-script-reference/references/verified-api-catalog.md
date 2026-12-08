@@ -4,6 +4,9 @@ Extracted from `dayz-enforce-script-reference/SKILL.md` on 2026-07-07 (F3 sectio
 
 Consultation catalog (not rules): reflection/introspection, verified global functions, and string/math/config-lookup API patterns.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What is taken from it
+here is `source_verified` (scripts and config read offline); nothing of it is `runtime_verified`.
+
 ---
 
 ## REFLECTION & INTROSPECTION (verified from LBmaster_Core production)
@@ -73,6 +76,21 @@ EnScript.GetClassVar(instance, "fieldName", 0, classVal);
 EnScript.SetClassVar(instance, "fieldName", 0, newValue);
 // Works with: int, float, string, bool, vector, Class
 ```
+
+### Optional dependency on another mod, by name
+
+To react to another mod without putting it in `requiredAddons[]` — and without a compile error when it is absent —
+read the other mod's field by reflection and branch on the out variable, never on the return value:
+
+```
+bool running = false;
+EnScript.GetClassVar(this, "m_MoonfallActive", 0, running);
+```
+
+The out variable keeps its default (`false`) when the field does not exist, so the call is safe with the mod
+unloaded (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:262-269). Moon calls it from `MissionServer` and
+postpones its own dust storm ten minutes (`CallLater(MoonDustStart, 600000, false)`) while the other mod's meteor
+storm runs. This is the soft-dependency idiom: one field name and one bool, no shared header and no addon entry.
 
 ### Dynamic Method Calls
 ```
@@ -330,6 +348,34 @@ catalog checked that way passed with its four real classes. Vanilla builds the p
 (`VANILLA/4_world/systems/inventory/attachmentsoutofreach.c:82`), and so should new code. Not tested: a class
 that does not exist, with the trailing space, so a false positive through that path is not ruled out.
 
+**Enumerating a config subtree at runtime.** `ConfigGetChildrenCount(path)` with
+`ConfigGetChildName(path, i, out name)` turns an unknown set of children into a loop, and
+`ConfigGetText(path + " name", out s)` / `ConfigGetFloatArray(path + " position", out TFloatArray)` read each
+child's fields. The mod builds the path as `"CfgWorlds " + GetGame().GetWorldName() + " Names"` and collects every
+named location of the current terrain, so a third-party map needs no per-map table in the mod; nodes without a name
+or with fewer than two floats are dropped before `[0]`/`[1]` are read
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2905-2942).
+
+**A custom config key as gameplay data.** A key that is not an engine property still works if something reads it:
+`moonSealsFace = 1;` is declared in the item's `CfgVehicles` class and read with
+`g_Game.ConfigGetInt("CfgVehicles " + helmet.GetType() + " moonSealsFace") == 1`
+(Moon: core/gear/helmet_default/config.cpp:26, core2/scripts/4_World/MoonHelmetFeeding.c:22-33). Because the read
+goes through the type name, a subclass inherits the flag by config inheritance and no per-class table is needed in
+script. Cache the answer in a `static ref map<string, bool>` keyed by type: the config read then happens once per
+class, not once per tick.
+
+### Reading your own config at runtime
+
+A root class outside `CfgVehicles` is an ordinary data file the packer ships and the script reads: the mod declares
+`class CfgMoonCrashSites` with scalars (`range`, `matchRadius`), two texture paths (`notFound`, `unlisted`) and a
+`class Sites` holding nine `SiteNN { x; z; texture; }` children
+(Moon: moonevents/config.cpp:67-130). The reader guards with `if (!g_Game.ConfigIsExisting(root)) return;`, reads the
+scalars with `ConfigGetFloat` / `ConfigGetText`, and walks the list with
+`int n = g_Game.ConfigGetChildrenCount(sites);` and `ConfigGetChildName(sites, i, name)`, building
+`"CfgMoonCrashSites Sites " + name + " texture"` per child (Moon: moonevents/scripts/4_World/MoonCrashLocator.c:144-167).
+Two details of the API: paths are space-separated strings assembled by hand, and the child name comes back through
+an out parameter, not as a return value.
+
 ### String Operations (Enforce limitations)
 ```
 // No printf — format manually
@@ -568,6 +614,19 @@ server: overcast 0.484, rain 0, fog 0, wind speed 10.
 `IsControlledPlayer()` is true only on the client that controls this character
 (`scripts/4_World/Entities/ManBase.c:8-13`).
 
+**Re-applying a vanilla status modifier: deactivate first.** `ActivateModifier` on an already-active modifier does
+not restart its timer, so one dose is not one full duration. Check and reset:
+`if (GetModifiersManager().IsModifierActive(eModifiers.MDF_ANTIBIOTICS)) DeactivateModifier(...);` then
+`ActivateModifier(...)` (Moon: moongear/scripts/4_World/moongear_injectors.c:190-198). The mod does the same for
+`MDF_IMMUNITYBOOST`, `MDF_PAINKILLERS` and `MDF_CHARCOAL` (`:214-216`, `:234-236`, `:254-256`): the effect itself
+stays vanilla, only the clock is reset.
+
+**Splint effect without a splint item.** `PlayerBase.ApplySplint()` exists and does the one-off leg-health boost;
+pair it with `SetBrokenLegs(eBrokenLegs.BROKEN_LEGS_SPLINT)`, or the leg stays `BROKEN_LEGS` and never regenerates
+(Moon: moongear/scripts/4_World/moongear_injectors.c:135-144). Guard it: only when
+`GetBrokenLegs() == eBrokenLegs.BROKEN_LEGS` and `GetItemOnSlot("Splint_Right")` is empty, and add
+`!player.IsInVehicle()` on the target variant (same file, :146-156). The state clears itself at 100 % leg health.
+
 ### Inventory (`scripts/3_Game/Systems/Inventory/`)
 
 - `GameInventory` (`Inventory.c:81`): `CanAddEntityInCargo(EntityAI e, bool flip)` `:155`,
@@ -624,6 +683,20 @@ server: overcast 0.484, rain 0, fog 0, wind speed 10.
   (`scripts/4_World/Entities/ItemBase.c:246`, `:255`). On the player, the current form is
   `SetActions(out TInputActionMap InputActionMap)` with `AddAction(MyAction, InputActionMap)`
   (`PlayerBase.c:1694`, `:1813`); the argument-less forms are kept only for backward compatibility (`:1743`, `:1834`).
+- The three points are not interchangeable: `ActionConstructor.RegisterActions` (an `actions.Insert(MyAction)` in
+  the override, after `super`) makes the action resolvable for every object; an item's `SetActions()` attaches it to
+  that item only; and `PlayerBase.SetActions(out TInputActionMap m)` with `AddAction(MyAction, m)` puts a world
+  action on the player's own action map (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:252-272, :352-360). A
+  world button gated to one face needs no geometry: `WorldToModel(player.GetPosition())[2] > 0` picks the +z side,
+  and `vector.Distance(target.GetCursorHitPos(), ModelToWorld(GetMemoryPointPos("button"))) <= 0.35` confines it to
+  the button itself under `CCTCursor` (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:187-204).
+- **Interpolating a quantity with the progress bar.** A continuous action that fills something stores the starting
+  quantity in `OnStartServer` and writes
+  `newQty = start + (max - start) * action_data.m_ActionComponent.GetProgress()` on every `OnUpdateServer`, clamped
+  to the max, with `OnFinishProgressServer` forcing the max. `ActionConditionContinue` aborts when the target
+  became full or the player walked away, so a cancel never leaves the item part-filled and never grants an instant
+  refill. With `CCTSelf` the action is on the held item rather than on the world, and a `HasTarget()` override
+  returning `false` is what says so (Moon: core/scripts/4_World/entities/actions/o2refill.c:63-66, :102-143).
 
 ### `MissionServer` hooks (`scripts/5_Mission/mission/missionServer.c`)
 

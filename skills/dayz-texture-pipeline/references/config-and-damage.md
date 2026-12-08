@@ -2,6 +2,8 @@
 
 Use this reference when connecting textures and materials to DayZ configs.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Texture-only hidden selection
 
 Use `hiddenSelectionsTextures[]` when only the color/albedo changes and material response remains the same.
@@ -58,6 +60,13 @@ hiddenSelectionsMaterials[]=
 ```
 
 The arrays must align with the model selections. Do not add a material path for a selection that does not exist.
+
+**When you replace only one material, keep the other slots as `""`.** [EXACT] An empty string holds the position
+without replacing the inherited material, so the array stays index-aligned with `hiddenSelections[]`. The mod's
+PSO family is the full case — five selections, `reddot` and `camo2` deliberately empty — and its subclass repeats
+the same array verbatim (Moon: lensfix/config.cpp:303, Moon: lensfix/config.cpp:685). The rule above is the other
+half: `""` is how you skip a slot that *does* exist; deleting the entry and shifting the rest is what breaks the
+alignment.
 
 ### Multi-material models: clear the inherited hidden selections (added 2026-11-30)
 
@@ -154,6 +163,17 @@ A single-material array may leave the other faces on the base material at every 
 Vanilla also shows two variants worth copying instead of inventing: a level can be an empty
 array (`{}` at `P:\DZ\vehicles\wheeled\config.cpp:940`), and the 0-health entry can be the
 literal string `"hidden"` to make the part vanish (`:960` to `:962`).
+
+**A re-skin can ship without authoring damage materials.** [EXACT] Each level picks its own path, so your material
+can sit in the healthy levels and the vanilla parent's `_damage` / `_destruct` in the low ones: the mod's AK-101
+re-skin keeps its own rvmat at 1 and 0.7 and switches to the parent's `ak101_damage.rvmat` at 0.5 and 0.3 and
+`ak101_destruct.rvmat` at 0 (Moon: moonweapons/config.cpp:331) — one authored material, and the weapon still reads
+damaged and then wrecked. The mix is chosen per weapon and not always the same way round: `Moon_VSS` keeps the
+vanilla healthy materials and supplies only its own damage material (Moon: moonweapons/config.cpp:351), and the
+Izh18 carries a custom level only at 0 health (Moon: moonweapons/config.cpp:497). The slot count and order still
+have to match the model at every level (see the rule above); only the choice of path per level is free. Look at
+the borrowed pair on your re-skin in game: the parent's damage maps are tuned for the parent's `_smdi` and tiling,
+and a re-skinned albedo can make them read as the wrong kind of wear.
 
 For weapons, the addon copies `hitpoints` from the vanilla parent chain of the same asset
 class — the M4A1 uses 200 (`P:\DZ\weapons\firearms\m4\config.cpp:234`), the hatchback hood

@@ -12,6 +12,8 @@ rest position lands exactly on printed zero (measured offline with gate, not
 broken down in game). LFQuad2 confirmed in game on 2026-09-07 00:15 (agent,
 build `77303210b92d63bd`); table "Confirmation status".
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## The part: `_shared_parts/gauge_needles/`
 
 `DayZ Projects\_shared_parts\gauge_needles\` — `needle_large` and `needle_small`,
@@ -1172,6 +1174,42 @@ animated at all (measured in game, DayZ 1.30.164014 Exp). A global verdict on a 
 accredits neither movement nor turn sign: ask to move the car and look at the needle before closing
 a gauge task. Needles and their `Indicator*` classes live in the VEHICLE model, never in a static
 proxy (SP-192).
+
+## Model-painted HUD: one texture per cell
+
+Not every readout is a needle and a dial. A cockpit display can be plain geometry plus a list of
+`hiddenSelections`, one cell per selection, with the script index equal to the position in that array. The LTV1
+declares 24 cells in this order: `hud_lab`, `hud_alt_0..3`, `hud_spd_0..2`, `hud_doors`, `hud_cabin`, `hud_fuel`,
+`hud_x_0..4`, `hud_y_0..4`, `hud_int_0..2`, all textured with a `hud_blank` default (Moon:
+moonltv1/config.cpp:326-328). Numbers are composed from per-digit textures (`dig_3`, `dig_3p` for the decimal
+point, `dig_minus`, `dig_plus`, `dig_blank`), so a value is written by looping over digit cells, not by rendering
+text (Moon: moonltv1/scripts/4_World/LTV1.c:1252-1313). `SetDisplayCell(idx, name)` is the whole write path:
+compare `m_DisplayTex[idx]`, and if it changed call `SetObjectTexture(idx, <hud path> + name + "_ca.paa")`
+(Moon: moonltv1/scripts/4_World/LTV1.c:1315-1321).
+
+Refresh policy is part of the contract, not an optimisation: 4 Hz, only while the camera is within 15 m, and only
+the cells whose value changed — the constants are `DISPLAY_RANGE 15.0`, `DISPLAY_TICK 0.25`, `HUD_CELLS 24`
+(Moon: moonltv1/scripts/4_World/LTV1.c:1135-1146, 1183-1188). But every 2 s **all 24 cells are re-applied**,
+because a texture assigned before the engine has streamed it in shows blank or as a blurred low mip and never
+upgrades on its own — which reads as a model bug, not a timing one (author's comment; Moon:
+moonltv1/scripts/4_World/LTV1.c:1189-1196). With the engine off or the hull destroyed, every cell is set to
+`hud_blank` instead of a value (Moon: moonltv1/scripts/4_World/LTV1.c:1206-1212).
+
+Authoring consequences: keep the selection order in config stable and fixed, add the textures in that same order,
+and budget the re-apply loop — 24 `SetObjectTexture` calls every 2 s per vehicle within 15 m, on top of the 4 Hz
+writes for changed cells.
+
+## Suppressing the vanilla speed/fuel panel
+
+`IngameHud.ShowVehicleInfo()` draws the native speed/fuel panel whenever the local player is driving. To make your
+model-painted display the only readout, `modded class IngameHud` and override `ShowVehicleInfo()`: if
+`player.GetDrivingVehicle()` casts to your vehicle class, call `HideVehicleInfo()` and return **without** `super`
+(Moon: moonltv1/scripts/5_Mission/LTV1Hud.c:44-57). Any other vehicle falls through to `super.ShowVehicleInfo()`.
+
+The other half of the pilot-seat contract is handing the vanilla car keys back: the same file calls
+`LTV1.SetCarInputs(true)` on `OnMissionFinish` and on every frame in which the local player is not the pilot
+(Moon: moonltv1/scripts/5_Mission/LTV1Hud.c:15-20, 39-41). Without both halves you get a double speedometer while
+seated and a car that cannot shift after leaving.
 
 ## Complete recipe for a new cluster, in order
 

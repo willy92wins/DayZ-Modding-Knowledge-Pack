@@ -7,6 +7,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Lessons from the @Moon map mod (33 PBOs, no license or terms file, read offline on 2026-12-08), across 28
+  skills, `_shared/` and `knowledge/` (102 files). The whole mod was reviewed file by file, every finding was
+  checked against the Pack (grep counts re-run by a gate), and 346 proposals were integrated in place: new
+  sections where a topic was missing, corrections to existing text where the mod showed it was incomplete,
+  and five contradictions rewritten with what each side rests on (one that only rests on a mod comment stays
+  a hypothesis to test in game). Fourteen new pages: six in `knowledge/` (CfgWorlds blocks, world lighting,
+  navmesh format, terrain `data/` folder, road parts, audio pack layout), `ppe-layers.md` and
+  `wrp-static-objects.md` in `dayz-enforce-script-reference`, `life-support-eva.md` and
+  `ppe-requester-lifecycle.md` in `dayz-environment-hazards`, and four sound references (CfgSound property
+  table, vanilla bank replacement, vanilla sound overrides, remote voice). Every added statement cites the mod
+  as `(Moon: <pbo>/<path>:<line>)` in the Pack's own words, quoting at most three lines of it; no file of the
+  mod is redistributed. All of it is `source_verified`; nothing was tested in game.
 - `dayz-texture-pipeline`: `references/weapon-texturing.md`, a census of vanilla `DZ\weapons`, SNAFU Weapons
   (Workshop 2443122116, terms DPL-ND) and an A6 weapons pack, read offline on 2026-12-07. It covers map formats
   and `SWIZ` tags, `_co` size by category, header (AVGC) medians and what AVGC means for swizzled maps (checked

@@ -4,6 +4,8 @@
 > thread on multi-rvmat (2026-06), community template `multimat_template.rvmat`,
 > [Mondkalb's MultiMaterial Tutorial](https://community.bistudio.com/wiki/Mondkalb%27s_MultiMaterial_Tutorial).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## When to use which per-section technique
 
 | Technique | Use when | Cost |
@@ -42,6 +44,18 @@ channels (4th material = black = none of the three).
 - Stage10 = `_as.paa` / `_ads.paa` ambient shadow.
 - Per-section SMDI can be procedural: `#(argb,8,8,3)color(0.5,G,B,1,DTSMDI)` where
   G = specular intensity, B = glossiness — tune per material type instead of sharing one.
+
+### The bare two-stage subset: same shader, no mask
+
+`Multi` also runs as a two-stage tiled detail shader with no mask at all. A moon-regolith material in
+@Moon declares only `Stage1` (`regolith_nopx.paa`, occupying a CO slot, not the normal) and `Stage2`
+(`regolith_ca.paa`), both `uvSource="tex"` with the same `aside`/`up` = 10 transform, plus
+`diffuse`/`forcedDiffuse` at `{0.02,0.02,0.02,1}` and `specularPower = 0`
+(Moon: core/terrain/regolith.rvmat:1-33). Neither stage declares `texGen`, so both fall in the default
+section: no mask, no per-section SMDI, one 10× tiling for both maps. It is an outlier — 3 of the extract's
+1339 rvmats use `Multi` at all (Moon: core/terrain/regolith.rvmat:1-33). The 14-stage RGB-mask layout above
+is what the name means and what DayZ-Samples ships; the shader also accepts the bare subset, but whether the
+result *reads* as a terrain surface is an in-game question — test before copying.
 
 ## Dual UV set (the part everyone misses)
 

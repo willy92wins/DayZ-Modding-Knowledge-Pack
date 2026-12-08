@@ -4,6 +4,9 @@
 
 DayZ offers several timing mechanisms, each with tradeoffs.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What is taken from it
+here is `source_verified` (scripts read offline); nothing of it is `runtime_verified`.
+
 ### CallLater (ScriptCallQueue)
 
 The most common timer. Runs a callback after a delay, optionally repeating.
@@ -28,6 +31,33 @@ GetGame().GetCallQueue(CALL_CATEGORY_GAMEPLAY).Remove(MyCallback);
 - `CALL_CATEGORY_GUI` — UI updates
 
 21b. **`CallLater` re-queued from within its own callback never fired again on client diag 1.29** (chain pattern: `fn` re-enqueues itself) — zero RPT errors, chain dies silently after the first step; the same `CallLater` fired from OUTSIDE the queue works normally. Remedy: `Timer(CALL_CATEGORY_GAMEPLAY).Run(s, this, "fn", null, true)` + `Stop()` on completion. Measured 2026-08-19 (SUB_BRZ_NavSpike s71 CallLater dies after S1 vs s74 Timer S1–S5 complete, client diag 1.29). Not reproduced on the retail DayZServer 1.30.164289 (2026-11-10): two chains that re-queue themselves from their own callback with `CallLater(fn, 500, false, …)`, one on `CALL_CATEGORY_SYSTEM` and one on `CALL_CATEGORY_GAMEPLAY`, both ran all six steps; the first queued step fired 14.3 s after `OnMissionStart` in both categories, the rest about 0.5 s apart. [EXACT][CLAIM-ENF-CALLLATER-REQUEUE-130]
+
+**One live case of the risky shape, and the shape that avoids the queue.** `land_sca_emitter.UpdateAmbientSound`
+re-queues itself from inside its own callback (`CallLater(UpdateAmbientSound, 5000, false)` on
+`CALL_CATEGORY_SYSTEM`) and cancels it in `StopAmbientSound()` and in the destructor — rule 21b on the "works on
+retail" side of the measurement (Moon: core2/scripts/4_World/Moon_WorldAmbientEmitter.c:26-51). The same mod carries
+the shape that cannot die with the queue: `MoonHelmetFog` is pumped from `MissionGameplay.OnUpdate(timeslice)` with
+an `s_CheckAccum` accumulator (0.25 s) and a second one for the breath pulse, needs no `Remove` and cannot lose a
+chain (Moon: core2/scripts/5_Mission/MoonHelmetFog.c:22-53). Prefer the accumulator when the chain must run for the
+whole session; keep `CallLater` when the work is rare and can be cancelled.
+
+**A server event is a chain of `CallLater`, not a state machine on tick.** The mod's dust storm is three queued
+calls with the durations kept as constants: a 3 min start delay, then `SDCBuildup` (480 s) -> `SDCHold` (150 s) ->
+`SDCDecline` (270 s) -> `SDCEnd`, 15 minutes in total, each phase announcing itself once and scheduling the next
+(Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:5-13, :175-210). The audio pulse inside the event re-schedules
+itself with `Lerp(28000, 5000, intensity) ms ± 2500 ms` and a 1500 ms floor, so it cannot degrade into a burst of
+calls (:212-239). Three queued calls per event and zero per-frame server work — but rule 21b applies here too: boot
+this shape on the target build before shipping it.
+
+**A repeating `CallLater` as a 1 Hz supervisor for a loop.** When whether a sound should be audible depends on state
+no event reports (which interior section the player is in), arm `CallLater(fn, 1000, true)` from
+`OnVariablesSynchronized` — the SyncVar that matters is the "is it burning" flag — and re-evaluate on every tick: if
+it should be heard and is not playing, null the wave handle and call the item's own
+`RefreshFireParticlesAndSounds(true)`; if it should not be heard, `StopSoundSet()`. Cancel with
+`GetCallQueue(CALL_CATEGORY_GAMEPLAY).Remove(fn)` both in the branch that stops and in `EEDelete`, and keep a
+one-bool guard so a second sync cannot arm the same chain twice
+(Moon: moonmiscaudio/scripts/4_World/MoonElectrolyzerSound.c:39-58, :71-91, :93-97). Cost: one tick per second per
+active audible entity, client side only.
 
 #### THE CALLLATER BUG — 4.5 Hour Precision Loss
 
@@ -81,6 +111,13 @@ class MyManager
 **Timer class uses more memory** than CallLater (creates internal objects).
 For a few timers this is fine. For 100+ devices each with their own Timer,
 use the centralized tick pattern instead.
+
+**Or skip the Timer entirely: `PlayerBase.OnScheduledTick(float deltaTime)` as a per-player clock.** The override
+runs every frame on the server, so accumulate `deltaTime` until 1.0 s, do the work, reset the accumulator. One
+float per player beats a `Timer` per player — no allocation and no queue — and the period stays real time because
+it is driven by `deltaTime`, not by frame count. Call `super.OnScheduledTick(deltaTime)` first and return unless
+`GetGame().IsServer()` (Moon: core/scripts/4_World/entities/player/lifesupport.c:419-454). The cost is one virtual
+call per player per frame; the win arrives at a few dozen players with a per-player periodic job.
 
 ### Centralized Tick Pattern (LFPowerGrid standard)
 

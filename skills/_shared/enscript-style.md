@@ -149,6 +149,12 @@ vector GetCustomPosition()
 
 **Specific use note 1:** If at all possible, avoid using `GetObjectsAtPosition` and `GetObjectsAtPosition3D` as much as possible. Static arrays on the class you're looking for, triggers, or the `GetScene` methods are all much better options available.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+**Objects that carry no script class (source_verified).** In a `GetObjectsAtPosition` loop, `obj.IsInherited(MyClass)` misses proxies and map objects whose `.p3d` is placed inside another object — a station or a terminal with no script class of its own. A shape-name test still finds them: `string shapeName = obj.GetShapeName(); shapeName.ToLower(); if (shapeName.Contains("oxygenstation")) …`. Test the class first and keep the shape-name test as the fallback, and put the whole query inside a single `ActionCondition` (evaluated for the action being offered, not on a timer) rather than a polling loop. Remember `ToLower()` mutates in place (above), so copy the shape name into a local before lowering it if you still need the original (Moon: core/scripts/4_World/entities/actions/o2refill.c:1-30, :68-80).
+
+**Cache what you search for; use the spatial query only as recovery (source_verified).** A `static ref array<MyType>` filled from `EEInit()` and from `AfterStoreLoad()` — the second is what survives persistence and reconnects — and emptied from `EEDelete()` lets a nearest-search walk the array backwards and `Remove(i)` dead entries on the way. Only when that walk finds nothing does it spend one `GetObjectsAtPosition`, and the hits of that query are inserted into the cache, so the next call is a plain loop. The expensive native call ends up off the hot path while entities loaded from storage are still found (Moon: core/scripts/4_World/fireplacebuildings.c:98-137, :158-208).
+
 **Specific use note 2:** If at all possible, avoid `g_Game.SurfaceIsPond()`, `SurfaceIsSea()` or `SurfaceRoadY` as much as possible. They're remarkably slow for their intended purpose.
 
 Recommend using `if (g_Game.GetWaterDepth(vectorpos) > 0)` for checking if vector is in water, and something similar to the following for surface y calculating.
@@ -1771,6 +1777,8 @@ override void OnShow()
 For magazines (`Magazine_Base` and subclasses including ammo piles), calling
 `ItemBase.SetQuantity(N)` does NOT populate the ammo count. The mag spawns
 with 0 rounds despite reporting "quantity = N".
+
+A new `CfgMagazines` class also needs a script class of the same name, or the item falls back to `ItemBase` and loses magazine storage — see `dayz-weapons/references/cfgweapons-contract.md` § `CfgMagazines`.
 
 ```c
 // DWIM helper for "set quantity on whatever this is"

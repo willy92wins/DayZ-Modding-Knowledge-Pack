@@ -4,6 +4,8 @@ Companion to the `since 1.30` note at the top of `SKILL.md`. Folder structure, s
 include-list, and ODOL non-determinism still hold. This file is the 1.30
 binarizer contract.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## Duplicate **members** abort binarize
 
 (until 1.29: pre-build check "Duplicate class names: Same class cannot be
@@ -57,6 +59,20 @@ Checks for such a PBO: the header shows both properties; the PBO contains only
 the files it means to shadow. A `.meta` beside each variant `.layout` is
 optional, and so is `config.cpp`: variants packed without them applied on
 1.30.164289 (2026-11-10, `layout-variants-130.md` §1 and §3).
+
+**Shadowing vanilla assets, not only layouts.** The same property carries a whole folder of
+vanilla textures. Moon repoints the base world's grass: a `Surfaces_Moon` addon inside its `data`
+PBO maps `CfgWorlds.CAWorld.Clutter` classes to `dz\plants_sakhal\clutter\...p3d` models that
+already exist in vanilla (Moon: data/surfaces/config.cpp:28-34), and a separate PBO whose
+`$PBOPREFIX$` is the exact vanilla path `DZ\plants_sakhal\clutter\data` ships only that folder's
+replacement payload — 12 `.paa` + 12 `.rvmat`, `config.cpp` of **0 bytes**, prefix written as a
+Mikero property block. Same prefix plus `fsShadowing=1` in the header and the engine serves those
+files for that path: new grass, no config edits, no duplicated models. Two caveats: the property
+lives in the PBO HEADER, not in the source tree, so an extracted PBO cannot show it — Moon's came
+from Mikero's packer, and for this PBO the header was not read, only inferred from the fact that
+the mod ships beside vanilla grass without a prefix collision — and a 0-byte `config.cpp` is only
+correct for a payload that declares no classes; do not copy that detail into a PBO that must
+declare something.
 
 [EXACT][CLAIM-PBO-FSSHADOWING-MAKEPBO-130] MakePbo writes the property too
 (Mikero MakePbo 2.16, 2026-11-10): a `$PBOPREFIX$.txt` holding the two lines

@@ -4,6 +4,8 @@ This atlas `SKILL.md` already carries a 2026-09-16 1.30 matrix (Motorbike siblin
 
 Migration of a 1.29 *car* mod also lives in `dayz-motorbikes/references/vehicle-1.30-refactor.md`. Two-wheel work stays in `dayz-motorbikes`. Aviation that inherits `CarScript` → `dayz-aviation/references/dayz-1-30-aviation.md` in the aviation skill.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## What 1.30 changes (cars / trucks / boats)
 
 | Topic | Until 1.29 | Since 1.30 | Cite |
@@ -83,6 +85,24 @@ Headgear torches still bind `UAToggleHeadlight` (`ToggleLightsActionInput` at `A
 [EXACT][CLAIM-VEH-FRONT-FLARE-STICKY-130] The 1.30 front profile switches its lens flare off for good once both bulbs have lit as one. `VehicleLightProfileFront.ApplyAggregatedValues()` writes `m_FlaresVisible = false` on the profile (1.30.164200 `vehiclelightprofilebase.c:49-54`); `VehicleLightBase.AggregateLight()` calls it and applies the flag, and `SegregateLight()` applies the stored flag without restoring it or calling `ApplySegregatedValues()` (`vehiclelightbase.c:26-53`). The profile is one object per vehicle, kept by its `VehicleLightData` when the light is created again (`vehiclelightscomponent.c:13-25,83-94`), so after the first two-bulb state a headlight left with one bulb shows no flare for the rest of the vehicle's life, also after switching the lights off and on. 1.29 set the flare on in every `CarLightBase.SegregateLight()` (1.29 `CarLightBase.c:38-46`). No vanilla 1.30 profile overrides either method, so the vanilla cars behave the same. The fix Arma2Quad v1.0.1 ships keeps a `ref` to its front profile and sets `m_FlaresVisible = true` in an `UpdateLightsClient` override, before `super`, when `m_HeadlightsState` is `LEFT` or `RIGHT`. Seen in game with it (stable 1.30.164200 DayZDiag, 2026-10-26): one bulb after two, twice, gave a front crop of the headlights with mean brightness 43.08 and 43.09 and no black pixel, against 14.99 with half the crop black for two bulbs; there was no control run without the fix.
 
 [EXACT][CLAIM-VEH-LIGHT-PROFILE-UNREAD-130] Some profile fields are never read on 1.30.164200, so a 1.29 light cannot carry them over through a profile. `m_DaylightVisible` and `m_CastShadow` are only assigned (`vehiclelightprofilebase.c:4-5,36,91-92`), and every `VehicleLightBase` is created with daylight visibility and shadows on (`vehiclelightbase.c:10-19`): a 1.29 rear light that switched both off now shows in daylight and casts shadows, as the vanilla rear lights do. A profile's `m_FadeInTime` is assigned by the vanilla profiles and read nowhere. `m_FadeOutTime` is read, but only by the brake and reverse setters (`vehiclelightbase.c:66,81`), with a default of 0.25 s where 1.29's `CarRearLightBase` hard-coded 0.1 s (1.29 `CarRearLightBase.c:41,52`); the combined brake and reverse state sets a 1 s fade-out on both builds (1.29 `CarScript.c:2349-2353`, 1.30.164200 `vehiclelightscomponent.c:183-185`). And in 1.29 the method `CarRearLight()` of `CarRearLightBase` (1.29 `CarRearLightBase.c:9`) is not that class's constructor, so the defaults it sets never applied: port the values the 1.29 subclass set itself.
+
+**A profile of your own, and the cheap way out of the sticky flare.** The @Moon rover ships two profiles: a front
+one with `m_SegregatedBrightness 5 / radius 65 / angle 90` and `m_AggregatedBrightness 10 / radius 80 / angle 100`,
+both colour `(1.0, 0.8, 0.8)` (Moon: moonrover/scripts/4_World/entities/lightbase/moonbuggyFrontLight.c:1-19), and
+a brake-and-reverse rear one that puts the brake in `m_SegregatedBrake*`, the reverse light in `m_Segregated*` and
+the combined state in `m_Aggregated*`, with `m_FadeInTime` / `m_FadeOutTime` of 0.1 (Moon:
+moonrover/scripts/4_World/entities/lightbase/moonbuggyRearLight.c:1-24). Declaring the two bulb states
+independently is the point of a profile: the rear light can be bright orange as a brake, near-white and dim as a
+reverse light, and a third colour with both on.
+
+Where the Pack's fix above restores the flare, the rover re-forces `m_FlaresVisible = false` after `super` in
+**both** `ApplySegregatedValues()` and `ApplyAggregatedValues()` (Moon:
+moonrover/scripts/4_World/entities/lightbase/moonbuggyRearLight.c:31-43). The flare then never appears in any state
+— cheaper than the `UpdateLightsClient` restore, with a different cost: the lens flare is lost for good, where the
+documented fix keeps it for the one-bulb state. Note also the constructor's `m_DaylightVisible = false` /
+`m_CastShadow = false` (Moon: moonrover/scripts/4_World/entities/lightbase/moonbuggyRearLight.c:26-28): those are
+the unread fields of the paragraph above, so the mod believes it disabled daylight visibility and shadows and did
+not.
 
 ## 2. Electricity: `NeedElectricitySourceDevice` (not `IsVital*Battery`)
 

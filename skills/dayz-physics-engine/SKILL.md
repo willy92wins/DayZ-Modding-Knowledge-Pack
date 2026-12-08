@@ -11,6 +11,9 @@ the decompiled vanilla v1.24 scripts and re-checked on 1.30.164200 (2026-10-28),
 line numbers as ±3 — minor drift between builds). When something common-sounding is missing here,
 check section "What does NOT exist" before assuming it exists.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+drawn from it here is source-read, never runtime-verified.
+
 ## How to use this skill
 
 The body covers the 90% working set. Three bundled references hold the full deep-dives — load them
@@ -87,6 +90,7 @@ only when the task needs that depth:
     - **Vehicles on that platform.** Asleep (`dBodyActive` `INACTIVE`) + `SetPosition` + `Transport.Synchronize()`: the server carries them but the client receives nothing until they wake — do not use. Awake only (`ALWAYS_ACTIVE`): a sedan rides well, but a `CarScript` helicopter with its own flight model bounces up to 24 cm and slides 31 cm. Awake with `SetVelocity` = platform velocity + 4 × position error, every frame: the sedan (with and without wheels) and the helicopter ride within 4.6 cm on the server and 11.5 cm on the client, and stop exactly when released.
     - **The frame hook.** `EOnFrame` never reaches a `House` instance, even with `SetEventMask(EntityEvent.FRAME)` (measured `fe=0`); the `GetGame().GetUpdateQueue(CALL_CATEGORY_GAMEPLAY)` invoker runs every frame on server and client (`3_game/dayzgame.c:3082`).
     - **A script can walk a client-controlled player only with the overrides on both sides, every move.** In 1.29 multiplayer with reconciliation, `OverrideMovementSpeed`/`OverrideMovementAngle` (`3_game/human.c:234-237` in 1.29, `:253` and `:256` in 1.30) moved the player 0.24-0.40 m in 1.5 s when set on the client only, and 0.00 m when also set once on the server by RPC. What walks it (DayZDiag 1.29, one client on localhost, spike run 0db321a8; dayz-mcp `player_move`, #191, merged 2026-10-01): the owner sets both overrides `ENABLED` on every command tick and sends a `ScriptInputUserData` request; the server applies the same two overrides `ENABLED` in every `ConsumeMove` after `super` and in its `CommandHandler`, then `DISABLED` at the end. Owner and server walked 0.76 m per 0.5 s (about 1.52 m/s) and stopped at the same position. Script fields added to `PlayerBaseMove` never reached the server. Reference implementation: dayz-mcp `addon/scripts/4_World/MCP_PlayerMove.c`.
+    - **Blocking movement without leaving state: re-apply `ONE_FRAME` every command tick.** The override expires at the end of the frame, so from a per-tick hook re-applying it is equivalent to `ENABLED` for as long as you keep going, and the first tick that stops releases the player: nothing to `DISABLED`, nothing to keep in sync. In `ModCommandHandlerBefore` — the hook that runs once per command tick — the mod zeroes ground speed with `GetInputController().OverrideMovementSpeed(HumanInputControllerOverrideType.ONE_FRAME, 0)` on every tick while the player hangs in the air, and during a 0.55 s landing hold it re-applies `OverrideRaise(ONE_FRAME, false)` plus the speed override each tick. It is only valid from a per-tick hook: a one-shot call lasts one frame, and a sustained *pose* still needs `ENABLED` (see `dayz-mcp-verify`). It zeroes the owner's input only, so a remote player's server-derived movement is unaffected. (Moon: moongrav/scripts/4_World/MoonAirAim.c:201, :177, :217-225)
     - **A Roadway face of another model across the travel stops the ride down** (SecretRock elevator, measured in game, DayZDiag 1.29.163709, 2026-10-02/03) [EXACT][CLAIM-PHYS-ROADWAY-ACROSS-TRAVEL]: an elevator cabin of this kind (a `HouseNoDestruct` moved with `SetPosition` on the update queue) carried a player up through its stops but not down: going down, it left them standing at the stop's floor height, 18.59 or 12.78 m, and went on without them. `player_trace` read the building's interior model as the floor, no linked entity and no fall. That model's collision slabs had the shaft cut out, but its Roadway LOD did not: the project counted 26 Roadway triangles at 12.78 and 16 at 18.59 inside the shaft's footprint, the faces the rising cabin had carried the player through. With the shaft cut out of that Roadway too (per the project, the build changed only that model, and in it only those Roadway polygons), the player rode down 2 → 1 → 0, and on a later build a 2 → 0 ride stayed linked to the cabin in all 1,033 samples, none falling. So a character stands on a Roadway face where no Geometry is, and no `RaycastRV` probe can target it: `ObjIntersect` offers Fire, View, Geom, IFire and None, not Roadway (`3_game/constants.c:31-38`). Before shipping a lift, cabin or sliding piece, check offline that no Roadway face of any other model lies in the volume its collision sweeps (the piece's own Roadway moves with it: the cabin has one, and the project's gate leaves the cabin out). The project's gate swept the cabin's Geometry, shrunk 1 cm, from stop 0 to stop 2: it failed the old models on 25 faces and passed the fixed ones with 0. Not measured: a `RayCastBullet` with `PhxInteractionLayers.ROADWAY` against a model's Roadway LOD; one cabin in one building.
 
 ## API quick map (verified signatures)
@@ -254,6 +258,14 @@ item.SetDynamicPhysicsLifeTime(3600);        // renew for long rolling [validate
 ```
 Model requirements: Geometry LOD (collision), View Geometry (cursor — truth #2), FireGeometry (bullets).
 
+Where to renew it, in three lines: `modded class HandActionThrow`, override `Action(HandEventBase e)`,
+`super.Action(e)` first, then — only where the thrower is not `INSTANCETYPE_REMOTE`, i.e. the server +
+owner pair of truth #6 — cast `e.GetSrcEntity()` to `InventoryItem` and call
+`SetDynamicPhysicsLifeTime(120)` on it. No `OnUpdate` polling and no renewal loop. The number is a gravity
+decision: a vertical throw at v m/s stays aloft `2v/g` seconds, so at 1.62 m/s² the 15 s default of truth
+#7 freezes a hard throw in mid-air on the way down, while 120 s lets it land. The lifetime is a ceiling,
+not a duration — the body still goes to sleep when it settles. (Moon: moonmisc/scripts/3_Game/MoonThrowPhysics.c:12-22)
+
 **C. Contact damage to players (vehicle-parity, from the stone side)**
 ```c
 void MyItem() { SetEventMask(EntityEvent.CONTACT); }
@@ -288,6 +300,16 @@ exists (`3_game/enums/estaminamodifiers.c:13`).
 `dBodyActive(ent, ActiveState.ACTIVE); dBodyDynamic(ent, true);` then apply the impulse — impulses
 on sleeping bodies are lost.
 
+**F. Jump impulse — and what `Jump_Height` actually is**
+`Jump_Height` is a **take-off velocity in m/s, not metres**: 2.6 is vanilla's `StartCommand_Fall` impulse
+(truth #11), so under a 1.62 m/s² world the same 2.6 gives an apex of 2.09 m instead of 0.345 m. Raise the
+apex by lowering gravity, not by raising the key, and compute the apex as `v*v / (2*g)` (0 when `g >= 0`)
+whenever something needs the height. To change the impulse without touching the animation graph, `modded
+class DayZPlayerImplementJumpClimb` and override `private void Jump()` — keep the `private` modifier or it
+is not an override. Reproduce vanilla's sequence with the new velocity: apply the world gravity, raise the
+in-progress flag, `SetFallYDiff(PhysicsGetPositionWS()[1])`, `OnJumpStart()`, `StartCommand_Fall(v)`,
+`StopHandEvent()`. (Moon: moongrav/scripts/4_World/DayZPlayerImplement.c:3-18)
+
 ## Debugging physics
 
 - Visual overlay works in retail builds: `Shape.CreateSphere(0x88FF0000, ShapeFlags.TRANSP|ShapeFlags.NOZBUFFER, pos, r)`
@@ -312,6 +334,17 @@ on sleeping bodies are lost.
 | `EOnSimulate` on CarScript | car physics is 100% native; script only calls Set* controls |
 | vanilla script call to `CreateDynamicPhysics` | declared but never called from script — no vanilla usage pattern |
 | `Synchronize()` on EntityAI/ItemBase | Transport-only (`transport.c:186-187`) |
+
+**Writing world gravity without leaving the world broken** (the safe idiom for the `dSetGravity(world, g)`
+row above). Capture first with `dGetGravity(ent)` and keep the vector; write `dSetGravity(ent,
+Vector(0, -1.62, 0))`; then call `dGetGravity(ent)` **again** and log it, because what the engine accepted
+is the only value that matters. `dSetGravity` edits the world, so the entity parameter is only a handle to
+resolve it — any `IEntity` does; the mod hands it the player, from `EEInit` and from its jump override
+(`moongrav/scripts/4_World/PlayerBase.c:37`). A `static bool` guards the write so a second call is a no-op
+instead of a second write, and `MissionGameplay.OnMissionFinish` replays the captured vector so the next
+mission does not inherit the modified world (`moongrav/scripts/5_Mission/MoonGravityMission.c:19-22`). The
+client applies the same value, because it arrives by NetSync and it has to predict with it.
+(Moon: moongrav/scripts/4_World/MoonGravityConfig.c:165-180, :194-208)
 
 ## Sleep/active enum
 

@@ -10,6 +10,10 @@
 > before stating it as fact. `dayzexplorer.zeroy.com` / `diff.yadz.app` / fandom = "plausible,
 > unverified" — label as such.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The
+paragraphs marked `source_verified` in §4 come from that mod's config, not from the wiki, and are
+the only part of this note checked against a real terrain.
+
 ## ⚠️ ERRATA permanente (CORRECTED / DOWNGRADED) — no reintroducir
 
 - **`CfgStamina` is NOT a vanilla class.** Verified 2026-07-06: NOTHING in user skills/vault/repo
@@ -73,10 +77,33 @@
   `character` (→`CfgSurfaceCharacters`, terrain only), `footDamage`, `audibility`, `isDigable`,
   `isFertile`, `impact`, `deflection`. Roadway flattens clutter except `DZ\data\data\surfaces\clutter.rvmat`.
   URL: `/wiki/DayZ:Surfaces`. (`isDigable`/`isFertile` already in `dayz-physics-engine`.)
+- **CfgSurfaces, the fields the list above leaves out** [source_verified]: besides those, an
+  entry carries `rough`, `dust`, `vpSurface` (the physics surface: `"Asphalt"`, `"Gravel"`) and
+  `stepParticle` (`"step_snow"`), and `files` is a PREFIX match — `files = "moon_rock*"` binds the
+  surface to every terrain material whose name starts that way, which is how the entries named in
+  `CfgWorlds > UsedTerrainMaterials` resolve. Moon gives rock and dirt identical values (friction
+  0.98, restitution 0.55, `vpSurface = "Asphalt"`, `soundEnviron = "concrete_ext"`, footDamage
+  0.117, `isDigable = 0`) and keeps regolith apart (friction 0.9, `vpSurface = "Gravel"`,
+  `character = "Empty"` = no clutter, footDamage 0.05, `isDigable = 1` = diggable, no
+  `stepParticle`) (Moon: data/surfaces/config.cpp:186-242, world/config.cpp:186-190). Two surfaces
+  with identical numbers and different names keep the material list readable, at the price of a
+  tuning change that has to be made twice.
 - **Grass-clutter**: single-sided model res LODs; wind via rvmat `plantWind[]={speed,stiffness,
   smoothness,light}` (stiffness 0 = static). Config `class Clutter` in `CfgWorlds` (model/scaleMin/
   scaleMax/noSatColor) + `clutterGrid`/`clutterDist`. NOT previewable in Buldozer with grass shader.
   URLs: `/wiki/DayZ:Grass-clutter_modelling` + `_configuration`.
+  - **To change the size of a rock there is no new `.p3d`** [source_verified]: declare a second
+    class on the same model with another scale. The mod keeps the inherited `Stones` /
+    `Stones_small` pair and adds `Moon_Stones_Larger` (`c_Stones.p3d`, 0.55–0.7) and
+    `Moon_Stones_small_Smaller` (`c_Stones_small.p3d`, 0.35–0.5) (Moon:
+    data/surfaces/config.cpp:147-160).
+  - Declaring the whole `class Clutter` on `CAWorld` rather than on the map class makes the set a
+    base default for every world (Moon: data/surfaces/config.cpp:23-27).
+  - Declared is not used: `CfgSurfaceCharacters.TheMoon_rock` requests 5 of the 21 classes
+    (`probability[] = {0.122,0.122,0.122,0.067,0.067}`, sum 0.5) and `moon_regolith` carries
+    `character = "Empty"`, so 16 of the 21 are requested by no surface character set in this
+    config — harmless at runtime, but prune before shipping (Moon:
+    data/surfaces/config.cpp:178-185,218).
 - **Projection Layer** (directional snow/moss, Sakhal): Supershader/Multishader params
   `multiTopProjectionLayer`, `degAngleTopProjectionStart/End`, `multiTopProjectionBlend`,
   `multiTopProjectionLayerNormal`; alpha of a `_CA` masks. URL: `/wiki/DayZ:Projection_Layer`.

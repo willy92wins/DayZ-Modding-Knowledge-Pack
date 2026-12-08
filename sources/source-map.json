@@ -1280,6 +1280,13 @@
       "notes": "An A6 weapons test pack installed as a local mod folder (@A6_TestPack): 13 PBOs, no meta.cpp, no license or terms file in the copy read. The revision is the sha256 of the sorted lines '<pbo file name in lower case> <sha256>' of its addons folder, joined by newlines, read 2026-12-07. Reference only: dayz-texture-pipeline references/weapon-texturing.md describes it in first-party words and cites it by PBO prefix, path and line; no file of it is redistributed.",
       "revision": "sha256:46199082d44e3d6def3431ea75a6b4324dead6bfb007aaf049137b112b531ab9",
       "source_id": "a6-weapons-testpack"
+    },
+    {
+      "kind": "archive",
+      "license": "No license/redistribution grant observed",
+      "notes": "The @Moon DayZ map mod, received as a zip (@Moon/addons): 33 PBOs, no meta.cpp, no license or terms file, empty Keys folder in the copy read. The revision is the sha256 of the sorted lines '<pbo file name in lower case> <sha256>' of its addons folder, joined by newlines, read 2026-12-08. Reference only: the skills and knowledge pages that cite it describe it in first-party words and cite it as (Moon: <pbo>/<path>:<line>), quoting at most three lines; no file of it is redistributed.",
+      "revision": "sha256:17c2a21a26f1824acda1f8c03c5eafb2df81472ae3da61b76ea3517061192312",
+      "source_id": "moon-map-mod"
     }
   ],
   "artifacts": [
@@ -3804,10 +3811,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): Unreleased Added entry for the @Moon map mod integration (346 findings, 14 new pages, 102 files). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e7d701f6a2dfb52f993d763d74eb844e88a1e8d92222f58209ddd033e00dc936",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "929657a24091d8cfec1aa518573a1b56daac5a746e88720233142e1d108393a4",
+      "output_hash": "e7d701f6a2dfb52f993d763d74eb844e88a1e8d92222f58209ddd033e00dc936",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5232,10 +5249,20 @@
           "source_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 7 findings from the @Moon map mod (source moon-map-mod; S01-C08, S06-C37, S08-C20, S12-C03, S12-C04, S12-C06, S12-C13) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f636d33d322fa01e86a769e487cb838b1945899b820eeab6039ffcda611a2481",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "eed3344fddbc2ac1dd40d177184dbd528e127d0fa21adda86655b8cd24dac4b1",
+      "output_hash": "f636d33d322fa01e86a769e487cb838b1945899b820eeab6039ffcda611a2481",
       "output_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5866,10 +5893,20 @@
           "source_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
           "source_revision": "kp-update-py3d-component-naming@2026-10-02",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C07) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1926bc8b4acd73489124d4b9567ffbce0c81fee0e927946dbd8c092be565fcb1",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "975178827717129ee85c88d16ed6e8f30142dc35caa11dc0d983d6f06e7210d5",
+      "output_hash": "1926bc8b4acd73489124d4b9567ffbce0c81fee0e927946dbd8c092be565fcb1",
       "output_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6114,10 +6151,20 @@
           "source_path": "knowledge/vault-notes/dayz-wiki-systems-reference.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S08-C21, S13-C24) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "18c5e16033ddd4a16dfc493672c9e182838be02aa20c9709e2a4c7845e884d47",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-wiki-systems-reference.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e85dea4ea2b5d0d5a790fd500e6dbbea846aa03fb54912712e963d5b7ec13e5c",
+      "output_hash": "18c5e16033ddd4a16dfc493672c9e182838be02aa20c9709e2a4c7845e884d47",
       "output_path": "knowledge/vault-notes/dayz-wiki-systems-reference.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6218,10 +6265,20 @@
           "source_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
           "source_revision": "kp-update-96e0@2026-10-18",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C21) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "825eb17646922ea2f564022915490d41f57f1af66f81b74cd24c5c2475e4e8d1",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1830798a132a1fa107c69ac1bbe04b31878df104863b0d9a7b0b0b0a4aaf2cbb",
+      "output_hash": "825eb17646922ea2f564022915490d41f57f1af66f81b74cd24c5c2475e4e8d1",
       "output_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -7557,10 +7614,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C05) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "23f9e4db26b39e99ecefeed62d2e1e5071f62577e1b4dc3f1c92cb59457ff00b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b6390e47a97f51999fdabcc824edf6cbb537c8e6b2b41f1f7adfb3277f9d8c0a",
+      "output_hash": "23f9e4db26b39e99ecefeed62d2e1e5071f62577e1b4dc3f1c92cb59457ff00b",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -7669,10 +7736,20 @@
           "source_path": "skills/_shared/enscript-style.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S04-C16, S04-C18) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); plus a CfgMagazines note: a new magazine class needs a script class of the same name; the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "60fb0eac277a8061d3dd9d9b52e438f9f218d6bd6af38e7f5a18124f6a9ebe8f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/enscript-style.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "76e48a09dac233035cba6384d5703d4ad539c3885242d17d33afef57ecd50f53",
+      "output_hash": "60fb0eac277a8061d3dd9d9b52e438f9f218d6bd6af38e7f5a18124f6a9ebe8f",
       "output_path": "skills/_shared/enscript-style.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -8973,10 +9050,20 @@
           "source_path": "dayz-3d-viewer/references/states-animations-leds.md",
           "source_revision": "filesystem@2026-08-16",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C38) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "11aef4a02bd0697e18fa89b14181ad9ba85ddb10573103befa8c0bcd4ca17299",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-3d-viewer/references/states-animations-leds.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8e326051b3feaea95e150be65612c23706deb7321fa969f83cbc8a407d6e0a3f",
+      "output_hash": "11aef4a02bd0697e18fa89b14181ad9ba85ddb10573103befa8c0bcd4ca17299",
       "output_path": "skills/dayz-3d-viewer/references/states-animations-leds.md",
       "routing_artifact_id": "skill/dayz-3d-viewer",
       "verification_level": "cross_checked"
@@ -9089,10 +9176,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): a pointer from Pathfinding to knowledge/dayz-navmesh-format.md, applied from an integration lane's pending links; the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a479bf223a2b785dd766d71d1cfb54159f47af569a703aece8db9d7f25a02695",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6e0c552f2c1ee86a958e38ea8474acdf0c0b3c7062bb7f62186dccfc3051cf6f",
+      "output_hash": "a479bf223a2b785dd766d71d1cfb54159f47af569a703aece8db9d7f25a02695",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -9395,10 +9492,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C19) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3fa41654442e86e0d792d312d9ff48c20aad3294e2e43ec91c04c06290e30074",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a048783b721f006f0ceb6eca6e6544db83b919d70c100c37cd4206cb4e7e7d6b",
+      "output_hash": "3fa41654442e86e0d792d312d9ff48c20aad3294e2e43ec91c04c06290e30074",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9517,10 +9624,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S05-C28, S10-C20, S10-C39) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "92a4f41dc905c60a2781e1c1ab85acc0664e839ea05a6c84e41a03ac765c875c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8703682b117988169a8862db2b11702a326b8bee5474dd876aab33b12e46fa73",
+      "output_hash": "92a4f41dc905c60a2781e1c1ab85acc0664e839ea05a6c84e41a03ac765c875c",
       "output_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9641,10 +9758,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C14) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8f32dbb3311b31cc65046cf667dc31e06e35175ee1b2d0bc5caffb78a986a719",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "012cb7b58066855182937ef2b799c3edba08a915933c5e4bdf35d70542a0f0e5",
+      "output_hash": "8f32dbb3311b31cc65046cf667dc31e06e35175ee1b2d0bc5caffb78a986a719",
       "output_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -10711,10 +10838,20 @@
           "source_path": "skills/dayz-aviation/references/aerodynamics-and-flight-physics.md",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S08-C15, S08-C16) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "baf16ea65c51efa09bb5319bd8c2f52b1b8c351516ec6ffaba1f929b81fba27c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/references/aerodynamics-and-flight-physics.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bfd4f73709f110dd831f7d36cca7c75d0c0f8680224cc55184fba8226d4bb54b",
+      "output_hash": "baf16ea65c51efa09bb5319bd8c2f52b1b8c351516ec6ffaba1f929b81fba27c",
       "output_path": "skills/dayz-aviation/references/aerodynamics-and-flight-physics.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -10941,10 +11078,20 @@
           "source_path": "skills/dayz-aviation/references/inputs-and-bindings.md",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C32) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "51453b6f3cd02bbc8392a25a569c34cb3332ccaf319c80ce4edbca404a206c42",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/references/inputs-and-bindings.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6c4328100c77d2245c584ff2e30df8a5654a85a97e82d64bb5964121495a9034",
+      "output_hash": "51453b6f3cd02bbc8392a25a569c34cb3332ccaf319c80ce4edbca404a206c42",
       "output_path": "skills/dayz-aviation/references/inputs-and-bindings.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -11135,10 +11282,20 @@
           "source_path": "skills/dayz-basebuilding/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 7 findings from the @Moon map mod (source moon-map-mod; S09-C01, S09-C02, S09-C03, S09-C04, S09-C12, S09-C21, S12-C14) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "66fc8c11035300c5330fcc6c2404f5383ef5c90a1479b4afb2a961022dc7c8c2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "49c06c488b6310c6900a25397ea043f1a94105874e39e4c41e7a2070ce69153c",
+      "output_hash": "66fc8c11035300c5330fcc6c2404f5383ef5c90a1479b4afb2a961022dc7c8c2",
       "output_path": "skills/dayz-basebuilding/SKILL.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -11207,10 +11364,20 @@
           "source_path": "skills/dayz-basebuilding/references/config-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S09-C09, S09-C10, S09-C11, S09-C13) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "39f2fac1304aabee32909c79c1e78094b52bdd4202edd5b29834f96ef786e2ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/config-contract.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "fd7a448a365db6c519cc5806037411c929ceece1911bdfbe7c863fbc3b33b39f",
+      "output_hash": "39f2fac1304aabee32909c79c1e78094b52bdd4202edd5b29834f96ef786e2ed",
       "output_path": "skills/dayz-basebuilding/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -11279,10 +11446,20 @@
           "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S04-C09, S09-C05, S09-C06) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1bc59679451ae4c14ab5430124fc0ad17e81ef3627a6825769f9f822691e6159",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "73f996576d87315b1ac1bee89c4bc4fade8c59ae0f3743a8aa387d7d0fd91cee",
+      "output_hash": "1bc59679451ae4c14ab5430124fc0ad17e81ef3627a6825769f9f822691e6159",
       "output_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -11625,10 +11802,20 @@
           "source_path": "skills/dayz-characters/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C09) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cc6517dd97e5c81114df3c8349f4f20c34a632fad332ea93fbfa626798bfd355",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-characters/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c72fb088990d1df4a6207edc7b83be9a192c52b390ce55edffecb5d9b5d914af",
+      "output_hash": "cc6517dd97e5c81114df3c8349f4f20c34a632fad332ea93fbfa626798bfd355",
       "output_path": "skills/dayz-characters/SKILL.md",
       "routing_artifact_id": "skill/dayz-characters",
       "verification_level": "cross_checked"
@@ -12043,10 +12230,20 @@
           "source_path": "skills/dayz-clothing/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C37) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e1fe52944148a931ace11035c230a3c333c0c0a0b311db301b4a3268a28fbc78",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5baffb1fac0fecc3488b561331978d1cccf527dd7d90927cf5c30b9881f432e5",
+      "output_hash": "e1fe52944148a931ace11035c230a3c333c0c0a0b311db301b4a3268a28fbc78",
       "output_path": "skills/dayz-clothing/SKILL.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "runtime_verified"
@@ -12529,10 +12726,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S04-C21, S09-C22) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fb4d1b29fc2b643ad77ecbf0eaf924a1fb8351272660de52b1bbf4387e620f6b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "62db93710b38c777683bc30d907893a7176fc583358c2a3bf13af94d04845e9e",
+      "output_hash": "fb4d1b29fc2b643ad77ecbf0eaf924a1fb8351272660de52b1bbf4387e620f6b",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -12601,10 +12808,20 @@
           "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S09-C18, S09-C23, S09-C26, S13-C08) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6ebed2c5f42dba63934b4d4fe77b0eb451d16c14c2cf665ef2701202fe3d9861",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "705e56e42b1d4edf1a705b409de70cbd7102c8ce6b08bb885a1da48d83800e6d",
+      "output_hash": "6ebed2c5f42dba63934b4d4fe77b0eb451d16c14c2cf665ef2701202fe3d9861",
       "output_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -13925,10 +14142,20 @@
           "source_path": "skills/dayz-mod-workflow/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S12-C07) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); plus a note under the hiddenSelections checklist line pointing at dayz-weapons cfgweapons-contract.md (short arrays are valid); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3785be6365f6bd030604bc0b0b894b4961495e4bb9f921bc3cf06547844ba1d9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1032c0b6154390d5f4d72e6479393ec131c3724f52bf848f1a349c15cf999f66",
+      "output_hash": "3785be6365f6bd030604bc0b0b894b4961495e4bb9f921bc3cf06547844ba1d9",
       "output_path": "skills/dayz-mod-workflow/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -14393,10 +14620,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S09-C30, S09-C32, S09-C33, S09-C34) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cdc4a8279fe0220ca993859b03342de45ab5671c3f74ea3865dd424b73ac19c4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e85eec36d98c7ad582061f0e2156a098a1ce265e8cfc2807ef716912ace08256",
+      "output_hash": "cdc4a8279fe0220ca993859b03342de45ab5671c3f74ea3865dd424b73ac19c4",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -14573,10 +14810,20 @@
           "source_path": "skills/dayz-model-pipeline/references/config-and-packing.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S09-C08, S09-C25, S09-C27) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fd6050d03c2a8b6866ef2a8320d66fc7ac143dc18601aca5906634135766e527",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/config-and-packing.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "59e11ab56e9e502bd92c027821dbb618b1feac98caf58597f92df893bb5da113",
+      "output_hash": "fd6050d03c2a8b6866ef2a8320d66fc7ac143dc18601aca5906634135766e527",
       "output_path": "skills/dayz-model-pipeline/references/config-and-packing.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -14749,10 +14996,20 @@
           "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S09-C16, S09-C24) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a103ed9f6e1bb25d00bae1cf838687e612e73e641f40fd0a77cc0fe0d8550946",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1d528da216cd8970f22354e4cb2ba870c02f3ac6b11c9319bdbd0ca8c13b76f5",
+      "output_hash": "a103ed9f6e1bb25d00bae1cf838687e612e73e641f40fd0a77cc0fe0d8550946",
       "output_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -14771,10 +15028,20 @@
           "source_path": "dayz-model-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S09-C31) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4c57baa388b3fd86d847aef322117f733945835f6b2b767566649c21c3d875ea",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "91fe3d79853c954871670cfa32a6f5af24a0ddee4044bb7f043633fe28ed98d8",
+      "output_hash": "4c57baa388b3fd86d847aef322117f733945835f6b2b767566649c21c3d875ea",
       "output_path": "skills/dayz-model-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -15401,10 +15668,20 @@
           "source_path": "skills/dayz-p3d-audit/SKILL.md",
           "source_revision": "dayzmake-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S09-C15, S09-C17, S12-C11, S12-C12) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "863b4b485a90259628584a3619040ac14c445b808df625a488dee41c781b8953",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cd688ffb70488ef0d540a66f9fa1754d7e0386485ed47b902ef67b56e223ad49",
+      "output_hash": "863b4b485a90259628584a3619040ac14c445b808df625a488dee41c781b8953",
       "output_path": "skills/dayz-p3d-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -16061,10 +16338,20 @@
           "source_path": "skills/dayz-particles/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S09-C07, S10-C10) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7e5957e98987e22511e90b26565448113bd0e0a16121ca6b4f8fe46679da06a5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cf8d233ad9911303471297c94fede5e3ba7a1d7dc5a172d493fe0128a5084a23",
+      "output_hash": "7e5957e98987e22511e90b26565448113bd0e0a16121ca6b4f8fe46679da06a5",
       "output_path": "skills/dayz-particles/SKILL.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16115,10 +16402,20 @@
           "source_path": "dayz-particles/references/emat-format-reference.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S11-C11, S11-C12) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "058cf83f9f469be68aa469a9c1a4d34119866afe30742ca257ec1013dac69b88",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/emat-format-reference.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "23910b0c7030940ce36d55da916ac89d6c51bf2d90470a3963ed388cec8cb655",
+      "output_hash": "058cf83f9f469be68aa469a9c1a4d34119866afe30742ca257ec1013dac69b88",
       "output_path": "skills/dayz-particles/references/emat-format-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16159,10 +16456,20 @@
           "source_path": "dayz-particles/references/ptc-format-reference.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S08-C23, S08-C24, S11-C15) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8bd137dabadc62ed05b66082622e408d1f94926296249a74bb3ab495fc8ccbd0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/ptc-format-reference.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ba88478df2b8c632573b4275624c66b9ec5beafadb223c15173899c76b074bab",
+      "output_hash": "8bd137dabadc62ed05b66082622e408d1f94926296249a74bb3ab495fc8ccbd0",
       "output_path": "skills/dayz-particles/references/ptc-format-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16181,10 +16488,20 @@
           "source_path": "dayz-particles/references/script-api-reference.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S08-C02, S11-C01) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bdc1fbcf5e6a500152f9ef7d37a95ddaa58b45f04eb1f55d482c4cb35900d09f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/script-api-reference.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "457de1c8ef45518d6e6a39e7c3228069207931b8d861147584e0f5bf521e54e4",
+      "output_hash": "bdc1fbcf5e6a500152f9ef7d37a95ddaa58b45f04eb1f55d482c4cb35900d09f",
       "output_path": "skills/dayz-particles/references/script-api-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16235,10 +16552,20 @@
           "source_path": "dayz-particles/references/vanilla-particle-catalog.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S11-C07) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6a3bb6d357f5dc4a731b1d75c1eff367ca19af8899e08b8ee5485905c9b2bf3e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "41d7ed492c0c52161b598444cd82a163d43a8283f96da95de243220277973ef5",
+      "output_hash": "6a3bb6d357f5dc4a731b1d75c1eff367ca19af8899e08b8ee5485905c9b2bf3e",
       "output_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16681,10 +17008,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 9 findings from the @Moon map mod (source moon-map-mod; S02-C14, S12-C08, S12-C15, S12-C22, S13-C06, S13-C11, S13-C16, S13-C26, S13-C27) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "77e964c8f7086b90029d359a465c20dad2722f9da1e995e0a8ec554eeea71b6f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a41ea85c62a3e1fcc6619d0b45ac6350b8f02e72067690b2be331d5cae6d4d08",
+      "output_hash": "77e964c8f7086b90029d359a465c20dad2722f9da1e995e0a8ec554eeea71b6f",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -16951,10 +17288,20 @@
           "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S09-C19) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7580a17981881cdc32276628f23e20195a6965bdc9e4a28b039b2a1f42dabdb1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "006bcf8302fb6a0158368e3fb41a8f12545939e3bfb5fb101d9770baf21b3fc5",
+      "output_hash": "7580a17981881cdc32276628f23e20195a6965bdc9e4a28b039b2a1f42dabdb1",
       "output_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-reverse-engineering",
       "verification_level": "cross_checked"
@@ -17063,10 +17410,20 @@
           "source_path": "skills/dayz-persistence/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S05-C12, S06-C13, S06-C27, S06-C32) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "253936c2eb97a18a41d4ce7c4cfc71de6674cfa3a2a6b076fcdd920d7ea05b32",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "41fbe0a841dc84a53f2ae480dba2e41d35c7fb0e560412b93d0703e1e808b581",
+      "output_hash": "253936c2eb97a18a41d4ce7c4cfc71de6674cfa3a2a6b076fcdd920d7ea05b32",
       "output_path": "skills/dayz-persistence/SKILL.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -17139,10 +17496,20 @@
           "source_path": "skills/dayz-persistence/references/sidecar-files.md",
           "source_revision": "r21-phase03-approved@2026-07-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 8 findings from the @Moon map mod (source moon-map-mod; S06-C01, S06-C02, S06-C03, S06-C04, S06-C11, S06-C28, S06-C29, S06-C30) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b02aeb2227b1a3fdec8151ce2f06a9d2e7b6abf34f1d2fe4610d64a2c9b945ee",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/sidecar-files.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cffaed9713812383b6b62044c4bc27346ce5e20f6c13e6a4a968c996379cc668",
+      "output_hash": "b02aeb2227b1a3fdec8151ce2f06a9d2e7b6abf34f1d2fe4610d64a2c9b945ee",
       "output_path": "skills/dayz-persistence/references/sidecar-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -17403,10 +17770,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S07-C01, S07-C21, S07-C22, S08-C01) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2c1393521bf1a0d1929f579f33f5833af28087ba7c3fd4788ee395cf6cbaa454",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cb7b6b1259a2df5aef32d88259ea6440bf6542f726dfc3a366c9b12876b023a5",
+      "output_hash": "2c1393521bf1a0d1929f579f33f5833af28087ba7c3fd4788ee395cf6cbaa454",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -17465,10 +17842,20 @@
           "source_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S04-C08, S04-C26) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d8806776692e8d75b5b6e061e794fec184bcbe0b38a337badeb0084b6b9c4f83",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3373194c94eeeb51095bb188aebb95d7934ee2d47a1cf9df98c961405932f001",
+      "output_hash": "d8806776692e8d75b5b6e061e794fec184bcbe0b38a337badeb0084b6b9c4f83",
       "output_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -17517,10 +17904,20 @@
           "source_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S08-C14, S08-C17, S08-C18) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5692da1fd8a790f6cb310dd57cedd1dad41052865b09f6a99e95ad810d0ab2ff",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0ab7fd6f29d427457da9d37fc3d604d94a879d2c3a8dcc63c573e15c1b9a2bda",
+      "output_hash": "5692da1fd8a790f6cb310dd57cedd1dad41052865b09f6a99e95ad810d0ab2ff",
       "output_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -17835,10 +18232,20 @@
           "source_path": "skills/dayz-proxy-align/SKILL.md",
           "source_revision": "dayzmake-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S09-C28) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "af588a6f03282e8fde29a8306d87a17d3d035c2f73b3740d55cdbbd9a8f7c793",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "73b9d10e019a8f0d1b6b3049b0673dae32517e083a3353585ea70f4df5600ae5",
+      "output_hash": "af588a6f03282e8fde29a8306d87a17d3d035c2f73b3740d55cdbbd9a8f7c793",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -18661,10 +19068,20 @@
           "source_path": "skills/dayz-sound-system/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 10 findings from the @Moon map mod (source moon-map-mod; S01-C03, S01-C05, S01-C06, S01-C18, S01-C19, S02-C01, S02-C08, S02-C19, S03-C21, S03-C25) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "63d8ae9818e231baf041374ced3380dc72d8ba7115890321ea71f78f574dcf20",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "04c6271d4fb91f184c159ea6c286b4dd41c01f50b6207d4319440dc766c9deae",
+      "output_hash": "63d8ae9818e231baf041374ced3380dc72d8ba7115890321ea71f78f574dcf20",
       "output_path": "skills/dayz-sound-system/SKILL.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -18703,10 +19120,20 @@
           "source_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 28 findings from the @Moon map mod (source moon-map-mod; S01-C10, S01-C12, S01-C15, S02-C02, S02-C03, S02-C04, S02-C05, S02-C06, S02-C07, S02-C09, S02-C10, S02-C11, ...) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f99060e75fe0385bb7a68d68cb8c524031950f1de1c954ff82f0283bdd147bed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2b40e593ca06bb75c6fc8f45748be8a4dd83407550bf6401802b1b3829ca64be",
+      "output_hash": "f99060e75fe0385bb7a68d68cb8c524031950f1de1c954ff82f0283bdd147bed",
       "output_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -19547,10 +19974,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S07-C16, S11-C14, S10-C16) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "adf3c5c54e57bce0fa0fb3a61a11709699c57dcae93e01cfd5a34c190d032a93",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "40fc9969376284fe6623f77a28f6af92733d7ff65760837ff0511042fc046611",
+      "output_hash": "adf3c5c54e57bce0fa0fb3a61a11709699c57dcae93e01cfd5a34c190d032a93",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19579,10 +20016,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S11-C03, S11-C02) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "301cd6e823f3cc2a676bc56a90f564dfd9dcbea267ee739daac9edfde9898738",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b42ad11d4e0ba63730ea268578199e2feaca74fb962e6c1874a7489c9d977d1c",
+      "output_hash": "301cd6e823f3cc2a676bc56a90f564dfd9dcbea267ee739daac9edfde9898738",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19691,10 +20138,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S11-C09, S11-C13, S11-C08, S11-C10) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5068c04deab387615c8be897905b75dd2451ae08371cef63ba6e734bacdc367d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "acc214aad5f453b455ad70330c377b16a1331cd3a0f746c7c2eb13c6f625b48b",
+      "output_hash": "5068c04deab387615c8be897905b75dd2451ae08371cef63ba6e734bacdc367d",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19713,10 +20170,20 @@
           "source_path": "dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C28) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "149fb85def22f606277eb041124a66f9d4f04cf33b40bc46f7c6b19617b6d075",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "87a956eaa9c3c5eb73dad2349bfdf209f92fb00ca037c62b3b56dc9f4c6c2e00",
+      "output_hash": "149fb85def22f606277eb041124a66f9d4f04cf33b40bc46f7c6b19617b6d075",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19787,10 +20254,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S11-C16) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1d1be46c9e25c224560f851d4284be0bf61ad010e32d357486f1f2ff8ee9e9dd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c8de94fd97cc317ed188c7fcefe074488e8619449f3d068e6afa409bb9f60242",
+      "output_hash": "1d1be46c9e25c224560f851d4284be0bf61ad010e32d357486f1f2ff8ee9e9dd",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -20033,10 +20510,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S11-C05, S11-C04, S11-C06) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1416031a6fcfa16a6bab9d7c25be6eb1cc697d707227e1798e6ede5d7a64e086",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "69ac9420ca3d0646ccf4ef6e88e0eb5267f578672280b4ce7de56a0e14b249bf",
+      "output_hash": "1416031a6fcfa16a6bab9d7c25be6eb1cc697d707227e1798e6ede5d7a64e086",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -20685,10 +21172,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S04-C06, S06-C07, S06-C08, S06-C12) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e374af70c04ba7e6918bb3868d2cf479972bdbb3b07ced02605b2a38cf79ba2f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e291e2d7065c15b44b134f4ff6b4f1bb861b8f53bd5271adf37db35abc2cf0e4",
+      "output_hash": "e374af70c04ba7e6918bb3868d2cf479972bdbb3b07ced02605b2a38cf79ba2f",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -20843,10 +21340,20 @@
           "source_path": "skills/dayz-ui-development/references/advanced-patterns.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S06-C10, S06-C14, S06-C25, S06-C31) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4227022af4172265e807f5db8fa509a0e20772534b104cc6b2189a41ddc30171",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/advanced-patterns.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cb078ac94a491fd575ec216beb1b96d385ef2603507a73dd768042211fbf2bf8",
+      "output_hash": "4227022af4172265e807f5db8fa509a0e20772534b104cc6b2189a41ddc30171",
       "output_path": "skills/dayz-ui-development/references/advanced-patterns.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21025,10 +21532,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
           "source_revision": "kp-update-inbc-ui-units-fonts@2026-10-03",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S06-C19, S06-C06) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d9f0149633313e2a4c6a7c523ea1f629118996cf4bd87def1eb16e2ece55c2c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9c266505e2d643a2ab61aaf92af608d6e64c082d69b96ce26aa20bbf851800ac",
+      "output_hash": "d9f0149633313e2a4c6a7c523ea1f629118996cf4bd87def1eb16e2ece55c2c3",
       "output_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21077,10 +21594,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-format.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S06-C05) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f199fe98e52079899bb43745cb9710aefabd2ad370c5eddb491a9038fb1a4901",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-format.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c1c1d8be61c9d4d8c992919f2fc258a572c27bdfea7057b00cda5d7605b6aadb",
+      "output_hash": "f199fe98e52079899bb43745cb9710aefabd2ad370c5eddb491a9038fb1a4901",
       "output_path": "skills/dayz-ui-development/references/layout-format.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21099,10 +21626,20 @@
           "source_path": "dayz-ui-development/references/lbgroups-patterns.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 5 findings from the @Moon map mod (source moon-map-mod; S06-C09, S06-C20, S06-C18, S06-C21, S06-C22) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4a68b96019076b95d0d903064906a49d5faffee2adbe074a1e5657eb531b2e84",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/lbgroups-patterns.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8d16dcac79f50ac5127658210e75b69dd0ee283635a05d529b85ac3b7ca11379",
+      "output_hash": "4a68b96019076b95d0d903064906a49d5faffee2adbe074a1e5657eb531b2e84",
       "output_path": "skills/dayz-ui-development/references/lbgroups-patterns.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21235,10 +21772,20 @@
           "source_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 5 findings from the @Moon map mod (source moon-map-mod; S06-C15, S06-C16, S06-C17, S06-C23, S06-C26) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2689f98f13f1d1775f8c0a8ebb162504502480fc0799a09ab8bf7ef2837c7550",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0d70d93b855d304aa5c5c8394a4fa3ab6def7530d7dc9ae118cff72d0338ea9d",
+      "output_hash": "2689f98f13f1d1775f8c0a8ebb162504502480fc0799a09ab8bf7ef2837c7550",
       "output_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -22415,10 +22962,20 @@
           "source_path": "skills/dayz-vehicles/references/emissive-leds-and-dynamic-lights.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C21) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "278d813f1243c07777b0aeb6bdc6a795e6970a388858268447e42966f00f395b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/emissive-leds-and-dynamic-lights.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e5bbcaea115495b5c6083c076543d5adb7fbda74b80c1111474df0cdb812d1db",
+      "output_hash": "278d813f1243c07777b0aeb6bdc6a795e6970a388858268447e42966f00f395b",
       "output_path": "skills/dayz-vehicles/references/emissive-leds-and-dynamic-lights.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -22551,10 +23108,20 @@
           "source_path": "skills/dayz-vehicles/references/gauge-needles.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S06-C33, S06-C36) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "55df2420bd4821311ecb446ade81fec23b4984abee74b3d716f8dcd314e01a0d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gauge-needles.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4eafb45840cdc500c2927e9ad7cb303b78b95d75e15d1078f548d98a83a11e08",
+      "output_hash": "55df2420bd4821311ecb446ade81fec23b4984abee74b3d716f8dcd314e01a0d",
       "output_path": "skills/dayz-vehicles/references/gauge-needles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -23029,10 +23596,20 @@
           "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S09-C20) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "78aab2271d6cf6f689a18588a3035eaf1b740f6bd534b953344c8294dfc59068",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f19ef4e1c0690bc7b4582eda2f9c504e3c75531643fac5f93300f684b522d36e",
+      "output_hash": "78aab2271d6cf6f689a18588a3035eaf1b740f6bd534b953344c8294dfc59068",
       "output_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -23275,10 +23852,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 7 findings from the @Moon map mod (source moon-map-mod; S03-C17, S03-C18, S06-C35, S10-C29, S10-C30, S10-C34, S10-C35) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7c9549ca85b9d8be55e71fda310385dfb63162707cb28ee12ced78553a417139",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5764d0184cf3d06cd17a160fded4892d1e661ea08b23198064b6b89c3296b7a7",
+      "output_hash": "7c9549ca85b9d8be55e71fda310385dfb63162707cb28ee12ced78553a417139",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -23817,10 +24404,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S01-C14, S02-C13, S10-C13) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a3d32b1c65c71e64362073260a36b544beab953550ad3be332db36c663e73566",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7770a23679e9212cbf2da6bff919f99f67753c1791d059af99b74de679ab57d3",
+      "output_hash": "a3d32b1c65c71e64362073260a36b544beab953550ad3be332db36c663e73566",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -23921,10 +24518,20 @@
           "source_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 10 findings from the @Moon map mod (source moon-map-mod; S10-C01, S10-C02, S10-C15, S10-C18, S10-C22, S10-C23, S10-C24, S10-C26, S10-C27, S10-C28) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d486ea5413d5cea774d864bcc71e83593428ca4dfb6bdbf681b7e497b9afe876",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ab55d33a814caa7497ac0cdcf9e6a098ebafb3156285564627b36593d2828a33",
+      "output_hash": "d486ea5413d5cea774d864bcc71e83593428ca4dfb6bdbf681b7e497b9afe876",
       "output_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -24337,10 +24944,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 10 findings from the @Moon map mod (source moon-map-mod; S04-C10, S04-C13, S13-C10, S12-C09, S10-C36, S05-C13, S05-C07, S10-C07, S05-C08, S05-C26) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2c4e6004397bf90eb61cac551e2e98519911364f3abee7d1881e3c88fca3fe6d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e99db1eb1d2a2d0d7e16b322eeffb853025aebfb20d803a4b69c6d8dbffd1294",
+      "output_hash": "2c4e6004397bf90eb61cac551e2e98519911364f3abee7d1881e3c88fca3fe6d",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24379,10 +24996,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
           "source_revision": "dayz-dev-integration-review-fixes@2026-11-14",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S03-C23, S05-C27) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a119a414d4ba28ab68757d68f65c86c06f7b6c8a2c4f6f6bc102dd0eebe379f9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "487c28750f662b89df68d26e00249d09288c9a02b6141ce9c3e1f187e1abd7c9",
+      "output_hash": "a119a414d4ba28ab68757d68f65c86c06f7b6c8a2c4f6f6bc102dd0eebe379f9",
       "output_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24463,10 +25090,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S01-C09) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8599de0a3928280d8cd644f9b04c443031974f2d574516b626b042fa666a17ae",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "76fdfa045da381adea954520f20e2e55c052bdfb60017be64e2c1870d4880a36",
+      "output_hash": "8599de0a3928280d8cd644f9b04c443031974f2d574516b626b042fa666a17ae",
       "output_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24587,10 +25224,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 10 findings from the @Moon map mod (source moon-map-mod; S05-C02, S05-C19, S04-C03, S04-C27, S05-C10, S04-C01, S05-C15, S05-C16, S05-C20, S05-C25) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "125033b09e4bc4ef8a785f03c4726678b39ed863cb8c56a4454ec346c6e58c73",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0d58bd1a4c6dc7fd1c5892daedb3b3078265fdf4764dc1e04cafe4890c9f4643",
+      "output_hash": "125033b09e4bc4ef8a785f03c4726678b39ed863cb8c56a4454ec346c6e58c73",
       "output_path": "skills/dayz-enforce-script-reference/references/networking.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24689,10 +25336,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 11 findings from the @Moon map mod (source moon-map-mod; S05-C01, S04-C14, S04-C04, S04-C19, S12-C17, S12-C18, S12-C20, S12-C21, S12-C27, S12-C16, S13-C02) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "70a55a789f7c5ea4b2721ddbc46152da84a3f5192e4b80f4aa175800ea8358ca",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "20ed4a9ee9701a5d290f7cc4cc8e235014a97825d22106d831c55b07667fc137",
+      "output_hash": "70a55a789f7c5ea4b2721ddbc46152da84a3f5192e4b80f4aa175800ea8358ca",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24721,10 +25378,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S04-C25, S12-C28) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "74440c3c75bdd6bc985ac58ea61e6ecd191debf962ec8b1cfb65a3b0204f0b18",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c58885ca99840ddbbb0ee93dc9a22c8971dd013c4ab31f4c6f1942fa5699449e",
+      "output_hash": "74440c3c75bdd6bc985ac58ea61e6ecd191debf962ec8b1cfb65a3b0204f0b18",
       "output_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24743,10 +25410,20 @@
           "source_path": "enforce-script-reference/references/server-performance.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S12-C01) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8e2a229cfa7e4ba026aa2476bbd57bc4585f2774228b0fde8f98c468348e04f9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/server-performance.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "99fbfd6bf8fba1d41f22c80c22df380d87c1efc8f68b2180d364997875ffe6bd",
+      "output_hash": "8e2a229cfa7e4ba026aa2476bbd57bc4585f2774228b0fde8f98c468348e04f9",
       "output_path": "skills/dayz-enforce-script-reference/references/server-performance.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24785,10 +25462,20 @@
           "source_path": "enforce-script-reference/references/timers-performance.md",
           "source_revision": "claude/project-thread-l0hlko@2026-11-10",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S01-C13, S04-C07, S04-C24, S12-C29) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "57b9e0b45d78b10296d340992b020a90326d9c4edbf50276a88cf734009e7bb1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a54fa76b736d5e354c242a8bdec5c1de8f74d1398e7749222aadb8a5e202d18c",
+      "output_hash": "57b9e0b45d78b10296d340992b020a90326d9c4edbf50276a88cf734009e7bb1",
       "output_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24857,10 +25544,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 9 findings from the @Moon map mod (source moon-map-mod; S04-C11, S04-C12, S04-C17, S04-C23, S05-C03, S05-C06, S05-C09, S05-C11, S05-C23) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "12afa2911266af87aba74abdc502467431ee415443e9f613defe6300a8120876",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d619bebb2ae86470acb6f8851bec2a6c65f47030d106b947e4c061cb1abf78d7",
+      "output_hash": "12afa2911266af87aba74abdc502467431ee415443e9f613defe6300a8120876",
       "output_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -24959,10 +25656,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 8 findings from the @Moon map mod (source moon-map-mod; S04-C05, S04-C15, S04-C22, S05-C04, S05-C05, S05-C17, S05-C18, S13-C09) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2b4acbbd5b046c3fafba01de99ed4f4e45b7aa9a9ed0f5d8a23618a54e59ba3f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "59cb03d049065bcbdbf72292fe92422d4b3011ba3a5e895696a7ce9c33fa7af9",
+      "output_hash": "2b4acbbd5b046c3fafba01de99ed4f4e45b7aa9a9ed0f5d8a23618a54e59ba3f",
       "output_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25001,10 +25708,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S05-C22) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "aeff6a2dc38cbd438b76d448a7241efb30e8f2064b1ab22349991f503090b714",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "59c4eacd39d41e48bcb83cacd5430bc9f6290ce22c2e02a36c9122828f3570f7",
+      "output_hash": "aeff6a2dc38cbd438b76d448a7241efb30e8f2064b1ab22349991f503090b714",
       "output_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25211,10 +25928,20 @@
           "source_path": "skills/dayz-rigorous-data-audit/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S12-C19) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e1b1c881a2b6dbefe16d1b06a347003923d995dc5a01049abe02c994dc1a75ba",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-rigorous-data-audit/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f0a0f60f71394b23f55fd89e98787899d2b8d66c3fe8bedf629ecb3008e6b4b4",
+      "output_hash": "e1b1c881a2b6dbefe16d1b06a347003923d995dc5a01049abe02c994dc1a75ba",
       "output_path": "skills/dayz-rigorous-data-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-rigorous-data-audit",
       "verification_level": "cross_checked"
@@ -28362,10 +29089,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 142 existing claim ranges moved with their markers in the files edited by the @Moon integration; no new claim. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cc3975db7cabf7a3f3826ee4df3a54f766ecd2298244cff166bb5fe481f1d5ef",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "383919a708a7b67f74232e4be3d9b337b8ce4767ceb09f17a91bf4d1a0730f5d",
+      "output_hash": "cc3975db7cabf7a3f3826ee4df3a54f766ecd2298244cff166bb5fe481f1d5ef",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -44004,10 +44741,20 @@
           "source_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 7 findings from the @Moon map mod (source moon-map-mod; S10-C03, S10-C04, S10-C05, S10-C08, S10-C11, S10-C12, S12-C10) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "657c0c6880e430b0514ecfd45b07e1a95806b110b2a5d20d84c1bf88738f0f1c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e5a9173669d8635c8a5a22251115d321ed838f7975509e53a72dcc068d3da96e",
+      "output_hash": "657c0c6880e430b0514ecfd45b07e1a95806b110b2a5d20d84c1bf88738f0f1c",
       "output_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "historical"
@@ -44110,10 +44857,20 @@
           "source_path": "skills/dayz-environment-hazards/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S04-C20, S07-C05, S08-C04, S12-C30) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9315b21603190392a89146f2625fcbef6de6e2b05677b9a35a2bbaab25dc0b7e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "11c6885491ba41cb1a96c5986a3692c343ac4c8018d4df93c32db0ec4989b83a",
+      "output_hash": "9315b21603190392a89146f2625fcbef6de6e2b05677b9a35a2bbaab25dc0b7e",
       "output_path": "skills/dayz-environment-hazards/SKILL.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -44184,10 +44941,20 @@
           "source_path": "skills/dayz-environment-hazards/references/ppe-agents.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S07-C13, S08-C11) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "457420da3e69d50ab9e47085dd8bfe39b3bcd2a218064fe5747a289946a6205f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/ppe-agents.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "18226b7abe92c4f55bcbcee8b19d34c3c89cad5269c8dc1ad115d866e4c19048",
+      "output_hash": "457420da3e69d50ab9e47085dd8bfe39b3bcd2a218064fe5747a289946a6205f",
       "output_path": "skills/dayz-environment-hazards/references/ppe-agents.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -44226,10 +44993,20 @@
           "source_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 6 findings from the @Moon map mod (source moon-map-mod; S06-C34, S07-C17, S08-C06, S08-C07, S08-C08, S08-C09) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "049d77bb22d6c2891a18252871065ffcf9d3e988e6725b8942ccf9af55029b9f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "53628383c262611d66ba470aaf87daf920375119ecc3056cab76f7b869785156",
+      "output_hash": "049d77bb22d6c2891a18252871065ffcf9d3e988e6725b8942ccf9af55029b9f",
       "output_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -44310,13 +45087,67 @@
           "source_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S07-C02, S08-C03) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "78e34d4311a54a2cc57eb916df5c5186a4097c8d3cd90d850c86cf58b777d263",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "878be7646b011e3d314660cd01e29c1e8a0db3223d60a7edabe22905c5566815",
+      "output_hash": "78e34d4311a54a2cc57eb916df5c5186a4097c8d3cd90d850c86cf58b777d263",
       "output_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
+    },
+    {
+      "artifact_id": "file/skills/dayz-environment-hazards/references/life-support-eva.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 8 findings from the @Moon map mod (source moon-map-mod; S07-C03, S07-C04, S07-C07, S07-C08, S07-C09, S07-C11, S07-C12, S07-C14) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "73db9efebc41fd5a5bd511a711eeb0dbfc5b1e88abb241de523a3aeaf79ecef5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/life-support-eva.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "73db9efebc41fd5a5bd511a711eeb0dbfc5b1e88abb241de523a3aeaf79ecef5",
+      "output_path": "skills/dayz-environment-hazards/references/life-support-eva.md",
+      "routing_artifact_id": "skill/dayz-environment-hazards",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-environment-hazards/references/ppe-requester-lifecycle.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 2 findings from the @Moon map mod (source moon-map-mod; S08-C05, S08-C10) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "56f4a0319e3b3ce9c4a62e331a9f05aa6b04a106068634d32060be09125eb765",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/ppe-requester-lifecycle.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "56f4a0319e3b3ce9c4a62e331a9f05aa6b04a106068634d32060be09125eb765",
+      "output_path": "skills/dayz-environment-hazards/references/ppe-requester-lifecycle.md",
+      "routing_artifact_id": "skill/dayz-environment-hazards",
+      "verification_level": "source_verified"
     },
     {
       "artifact_id": "file/skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
@@ -44814,10 +45645,20 @@
           "source_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C06) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fe067d137a52eaaec49a26815f4c9b0dc2f5a6cc90fc2864d0e4a12b692be818",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f17f1975d2a1bd9e5073aa02f4fa72d375fd22269cf0ff0a4f01fadb82fe5802",
+      "output_hash": "fe067d137a52eaaec49a26815f4c9b0dc2f5a6cc90fc2864d0e4a12b692be818",
       "output_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -45202,10 +46043,20 @@
           "source_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
           "source_revision": "gap-66306aa-ingame-r3@2026-11-10",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C25) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "af54c61f5306a44533330a4278d17826e88ca86be466e3561e2b1a88065b9d11",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "98a333c6db31a93d23cc6052f9dab2449d241f483b89d6346882473db84565bb",
+      "output_hash": "af54c61f5306a44533330a4278d17826e88ca86be466e3561e2b1a88065b9d11",
       "output_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "historical"
@@ -45306,10 +46157,20 @@
           "source_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 5 findings from the @Moon map mod (source moon-map-mod; S07-C19, S07-C20, S07-C23, S07-C24, S07-C25) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "194856aba1f0e97709e585c9edd70deb97e7eb8e75ccf5386a374f08fde6b7d7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9aebd64a8a60ee8e19aa2adbe8d9e5f61dd1d564236c2c569d6fb2c0a8c976ef",
+      "output_hash": "194856aba1f0e97709e585c9edd70deb97e7eb8e75ccf5386a374f08fde6b7d7",
       "output_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "historical"
@@ -45338,13 +46199,111 @@
           "source_path": "skills/dayz-sound-system/references/dayz-1-30-sound.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S01-C01) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6c2efdd7a02bff1b4745c7af14288a5cc8ab7b3ff8c3508bd2041ad13af32276",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/dayz-1-30-sound.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7af4899eb2c8f5d6b32129ca9eb0e2a346777e33f28f51c15039a8596f2fc3b7",
+      "output_hash": "6c2efdd7a02bff1b4745c7af14288a5cc8ab7b3ff8c3508bd2041ad13af32276",
       "output_path": "skills/dayz-sound-system/references/dayz-1-30-sound.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "historical"
+    },
+    {
+      "artifact_id": "file/skills/dayz-sound-system/references/cfgsound-property-table.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 5 findings from the @Moon map mod (source moon-map-mod; S03-C01, S03-C02, S03-C03, S03-C04, S03-C05) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7259d6cf6c409b094122a4f2d59741a4e643a1995162a2d800a59552ea010d7c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/cfgsound-property-table.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7259d6cf6c409b094122a4f2d59741a4e643a1995162a2d800a59552ea010d7c",
+      "output_path": "skills/dayz-sound-system/references/cfgsound-property-table.md",
+      "routing_artifact_id": "skill/dayz-sound-system",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-sound-system/references/sustitucion-de-bancos-vanilla.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S01-C02, S01-C04, S01-C16, S01-C17) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b2dc9c6e3a06a666a6aa65f5fdc9bcd992eb45d1058143edc61b8ba6c9ee65a1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/sustitucion-de-bancos-vanilla.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "b2dc9c6e3a06a666a6aa65f5fdc9bcd992eb45d1058143edc61b8ba6c9ee65a1",
+      "output_path": "skills/dayz-sound-system/references/sustitucion-de-bancos-vanilla.md",
+      "routing_artifact_id": "skill/dayz-sound-system",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-sound-system/references/vanilla-sound-overrides.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S03-C07, S03-C08, S03-C09, S03-C10) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9216ff1097feed608b52aa3d95ea675cd071e6a1aeea3b967b8a438f67241241",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/vanilla-sound-overrides.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "9216ff1097feed608b52aa3d95ea675cd071e6a1aeea3b967b8a438f67241241",
+      "output_path": "skills/dayz-sound-system/references/vanilla-sound-overrides.md",
+      "routing_artifact_id": "skill/dayz-sound-system",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-sound-system/references/voz-remota.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S01-C07) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "116c10b24c65c8f80de5e63afffc23949ed5fd155d4efcf2d78f99c352e0e8d5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/voz-remota.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "116c10b24c65c8f80de5e63afffc23949ed5fd155d4efcf2d78f99c352e0e8d5",
+      "output_path": "skills/dayz-sound-system/references/voz-remota.md",
+      "routing_artifact_id": "skill/dayz-sound-system",
+      "verification_level": "source_verified"
     },
     {
       "artifact_id": "file/skills/dayz-test-ingame/references/dayz-1-30-test-ingame.md",
@@ -45554,10 +46513,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S10-C33) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "55e4fd6a27f034a7612b2636e05f4823a4c9fb8dfa456233b5e354001a915423",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1c466729736b6bd591f0ead9ba0027049ba331905771071d296255b85a5ce2f4",
+      "output_hash": "55e4fd6a27f034a7612b2636e05f4823a4c9fb8dfa456233b5e354001a915423",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -45722,13 +46691,67 @@
           "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S05-C24) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "69261ba633df1ca31a4a2aa89da610c43bd97ed0181cbfd34149ae9ba05e4368",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "be113fd835dfaf9357453779e1ed5b4b3a994356ba0509d1d2441aa66f74799f",
+      "output_hash": "69261ba633df1ca31a4a2aa89da610c43bd97ed0181cbfd34149ae9ba05e4368",
       "output_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "historical"
+    },
+    {
+      "artifact_id": "file/skills/dayz-enforce-script-reference/references/ppe-layers.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S05-C21) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "998dc3c7d280d5397c7fed568d898204c404730befb3ee32d8844a4f7f3e2938",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/ppe-layers.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "998dc3c7d280d5397c7fed568d898204c404730befb3ee32d8844a4f7f3e2938",
+      "output_path": "skills/dayz-enforce-script-reference/references/ppe-layers.md",
+      "routing_artifact_id": "skill/dayz-enforce-script-reference",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-enforce-script-reference/references/wrp-static-objects.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S12-C23, S12-C24, S12-C25, S12-C26) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "da9f6f162b40dda54c6a256ad9fc5328d94541c402c0c141928533afa74c6f21",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/wrp-static-objects.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "da9f6f162b40dda54c6a256ad9fc5328d94541c402c0c141928533afa74c6f21",
+      "output_path": "skills/dayz-enforce-script-reference/references/wrp-static-objects.md",
+      "routing_artifact_id": "skill/dayz-enforce-script-reference",
+      "verification_level": "source_verified"
     },
     {
       "artifact_id": "file/promotions/receipts/53bcac92a5e929a8aa4e2dff.json",
@@ -46348,10 +47371,20 @@
           "source_path": "skills/dayz-underground/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S07-C15, S08-C12, S08-C13) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); plus a pointer to knowledge/dayz-world-lighting.md; the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "edc296813d7c205ff09772b985fcdfe487be1944f7095e3fe4267ea40bb8198a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-underground/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1c061c2184d60b1e4ebd9c69e6f2955a4ddea9b59b2156b72e3ec8d9a1000ead",
+      "output_hash": "edc296813d7c205ff09772b985fcdfe487be1944f7095e3fe4267ea40bb8198a",
       "output_path": "skills/dayz-underground/SKILL.md",
       "routing_artifact_id": "skill/dayz-underground",
       "verification_level": "source_verified"
@@ -46804,10 +47837,20 @@
           "source_path": "skills/dayz-systematic-debugging/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S12-C02) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bd5b778e970d5632ec9e35bc1f100fd741eda7f6f77c0895728ffcc56857be5f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-systematic-debugging/SKILL.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8d0b105538e483898799d4c6d4877fb6582645fc8ea375fac29ea5637662b4a0",
+      "output_hash": "bd5b778e970d5632ec9e35bc1f100fd741eda7f6f77c0895728ffcc56857be5f",
       "output_path": "skills/dayz-systematic-debugging/SKILL.md",
       "routing_artifact_id": "skill/dayz-systematic-debugging",
       "verification_level": "cross_checked"
@@ -50092,10 +51135,20 @@
           "source_path": "knowledge/mission-lifecycle.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 6 findings from the @Moon map mod (source moon-map-mod; S01-C11, S08-C19, S13-C03, S13-C12, S13-C13, S13-C14) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d13c72e8f6aee50e3712800a76404ac3e1e52a6f2abc1bdfb08eb02fa54743a2",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/mission-lifecycle.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9d40009b0b2e8850cb24750a0a4933858c7b66e8bcccc22bdf6aa46d09cdaeb3",
+      "output_hash": "d13c72e8f6aee50e3712800a76404ac3e1e52a6f2abc1bdfb08eb02fa54743a2",
       "output_path": "knowledge/mission-lifecycle.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -50366,10 +51419,20 @@
           "source_path": "knowledge/scripted-entity-triggers.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C01) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0dee603c67dede9162e59ede4b7caf2c765d210290b41e9fb384306b79bc17e0",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/scripted-entity-triggers.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0faa4d092918a6eda946535cf6af9c64483937d13fcaa1ce9f55f83723a7626c",
+      "output_hash": "0dee603c67dede9162e59ede4b7caf2c765d210290b41e9fb384306b79bc17e0",
       "output_path": "knowledge/scripted-entity-triggers.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -50698,10 +51761,20 @@
           "source_path": "AI/20_Knowledge/dayz-script-network-limits-probe.md",
           "source_revision": "filesystem@2026-11-12",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S04-C02) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d83326cbcaf8d960b766e808308df5f8c4fbf2bcc84583520b19341a8f95fea9",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/script-network-limits.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c1aa658835e5df3722819d0dc4cf9067e348dded2aa21d0416416a74fd4d54a1",
+      "output_hash": "d83326cbcaf8d960b766e808308df5f8c4fbf2bcc84583520b19341a8f95fea9",
       "output_path": "knowledge/script-network-limits.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "runtime_verified"
@@ -52054,10 +53127,20 @@
           "source_path": "skills/dayz-persistence/references/central-economy-files.md",
           "source_revision": "pack188-followups@2026-11-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S06-C38) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>); the ranges of the claims below the inserted text moved with their markers. Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7b5c584c7663c51727b77d13b34bf263dd24be6b2a0e4b70fe5eab194c9c0027",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/central-economy-files.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "66f88236507da4065e168de022d5e5aa58e5779e5ec92c60211d5f02a240e9ce",
+      "output_hash": "7b5c584c7663c51727b77d13b34bf263dd24be6b2a0e4b70fe5eab194c9c0027",
       "output_path": "skills/dayz-persistence/references/central-economy-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "source_verified"
@@ -53103,6 +54186,138 @@
       "output_path": "knowledge/dzworldeditor-v0.5.0.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "unverified"
+    },
+    {
+      "artifact_id": "file/knowledge/dayz-audio-pack-layout.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S03-C24) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "308043eb7cc2c99841de0be05ed8a1158266ad626a4d534a8d8d62366a3ce2dc",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-audio-pack-layout.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "308043eb7cc2c99841de0be05ed8a1158266ad626a4d534a8d8d62366a3ce2dc",
+      "output_path": "knowledge/dayz-audio-pack-layout.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/knowledge/dayz-cfgworlds-reference.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 4 findings from the @Moon map mod (source moon-map-mod; S13-C15, S13-C17, S13-C18, S13-C19) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1780e221121077cf676623e51806231c924e5f678516e38793dbfb520de06f87",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-cfgworlds-reference.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1780e221121077cf676623e51806231c924e5f678516e38793dbfb520de06f87",
+      "output_path": "knowledge/dayz-cfgworlds-reference.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/knowledge/dayz-navmesh-format.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C20) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "98c3c3b3b865073198fe25f425e70c4873dc1de8f77e17592d1da2a2096f831b",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-navmesh-format.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "98c3c3b3b865073198fe25f425e70c4873dc1de8f77e17592d1da2a2096f831b",
+      "output_path": "knowledge/dayz-navmesh-format.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/knowledge/dayz-terrain-data-folder.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S13-C23) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6686171cc5eb7f9052e10ce709c12d80577d06c5b1ae57421c450ad5eb52653d",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-terrain-data-folder.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6686171cc5eb7f9052e10ce709c12d80577d06c5b1ae57421c450ad5eb52653d",
+      "output_path": "knowledge/dayz-terrain-data-folder.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/knowledge/dayz-world-lighting.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 3 findings from the @Moon map mod (source moon-map-mod; S07-C06, S07-C10, S07-C18) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "115eb374992c18ee05b7cabd23104864c69a9d70c392766fecf6bae882ebd434",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-world-lighting.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "115eb374992c18ee05b7cabd23104864c69a9d70c392766fecf6bae882ebd434",
+      "output_path": "knowledge/dayz-world-lighting.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/knowledge/terrain-road-parts.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-08 (moon-review): 1 findings from the @Moon map mod (source moon-map-mod; S08-C22) integrated in first-party words and cited as (Moon: <pbo>/<path>:<line>). Every finding was checked against the Pack by a grep gate before integration; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b46d236556163182cbc90482a9e01e04035437edae27261befbd6c31c44d652c",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/terrain-road-parts.md",
+          "source_revision": "moon-review@2026-12-08",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "b46d236556163182cbc90482a9e01e04035437edae27261befbd6c31c44d652c",
+      "output_path": "knowledge/terrain-road-parts.md",
+      "routing_artifact_id": "knowledge",
+      "verification_level": "source_verified"
     },
     {
       "artifact_id": "file/tools/dayz-auto-remesh/tests/test_reap_tree.py",

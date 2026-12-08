@@ -25,6 +25,8 @@
 > - Landrover wiki (tutorial): `https://github.com/Tyson89/Landrover/wiki` (+ `/config.cpp`, `/Object-Builder`, `/SimulationModule`)
 > - Bohemia DayZ vehicle config: `https://community.bistudio.com/wiki/DayZ:Vehicle_Configuration`
 > - QuadBike physics cheatsheet (vault): `AI/10_Projects/DayZ_Vehicle_Skill/skill-draft/references/carscript-cheatsheet.md`
+>
+> `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 
 ## 1. The three files and what each OWNS (and where mass lives)
 
@@ -41,6 +43,17 @@ inherit those from `CarScript` and take mass/CoM from the Geometry LOD. See `veh
 Addendum 2026-05-30 for assigning that mass. `sprungMass` is an **Arma-3** concept ("The sum of sprungMass
 values for all Wheels must be equal to the vehicle's weight", `Arma_3_Cars_Config_Guidelines`); it does not
 appear in either DayZ config — `[TBD-verify]` whether DayZ CarScript honors it at all.
+
+**`model.cfg` is one valid shape, not a requirement.** None of the @Moon mod's PBOs ships a `model.cfg`, yet its
+hover vehicle declares `AnimationSources` (`door_l` and `door_r` sharing a 1.6 s `animPeriod`, plus `screens_off`
+with `animPeriod = 0.01` and `initPhase = 1`) and the script reads and writes those same names with
+`GetAnimationPhase` / `SetAnimationPhase` (Moon: moonltv1/config.cpp:538-553; moonltv1/scripts/4_World/LTV1.c:630-641, 696-703).
+The `.p3d` carries the bone and axis selections those phases move. So the two tables above (and §11–§12) describe
+the **Landrover/QuadBike** shape; a DayZ vehicle can also keep the animation definition inside the model and
+declare only `AnimationSources` in config. Two caveats, both source_verified rather than runtime_verified: the
+script's own comment still calls `screens_off` a "model.cfg hide animation" although the mod ships no such file
+(Moon: moonltv1/scripts/4_World/LTV1.c:630), and whether the doors and screens animate without it is an inference
+from the files present — test it in game before dropping `model.cfg` from your own vehicle.
 
 ## 2. The car class skeleton
 
@@ -155,15 +168,26 @@ The QuadBike has the identical typo. Harmless: rear wheels don't steer. Use `tur
 ### Suspension tuning — calibrate to mass (don't copy blindly)
 Formula (starting points, then adjust) `[Landrover SimulationModule wiki]`: `compression = stiffness/10`,
 `damping = compression*3`; stiffness sized so it "needs to overcome the Kilogram that is going down by the
-force of gravity." Two real reference points for a 4-wheeler:
+force of gravity." Three real reference points for a 4-wheeler:
 
-| | Landrover (AWD) `[Landrover ✓]` | QuadBike (FWD) `[QuadBike]` |
-|---|---|---|
-| Front stiffness / compression / damping | 40000 / 2100 / 5400 | 41000 / 2100 / 7200 |
-| Front travelMaxUp / travelMaxDown | 0.10 / 0.06 | 0.293 / 0.051 |
-| Rear stiffness / comp / damp | 40000 / 2100 / 5400 | 40000 / 2000 / 7000 |
-| Rear travelMaxUp / travelMaxDown | 0.10 / 0.06 | 0.414 / 0.012 |
-| drive / front diff | DRIVE_AWD / OPEN 4.0 | DRIVE_FWD / LOCKED 4.1 |
+| | Landrover (AWD) `[Landrover ✓]` | QuadBike (FWD) `[QuadBike]` | Moon rover (AWD) `[Moon]` |
+|---|---|---|---|
+| Front stiffness / compression / damping | 40000 / 2100 / 5400 | 41000 / 2100 / 7200 | 14100 / 1320 / 4560 |
+| Front travelMaxUp / travelMaxDown | 0.10 / 0.06 | 0.293 / 0.051 | 0.22 / 0.0475 |
+| Rear stiffness / comp / damp | 40000 / 2100 / 5400 | 40000 / 2000 / 7000 | 13800 / 1320 / 4560 |
+| Rear travelMaxUp / travelMaxDown | 0.10 / 0.06 | 0.414 / 0.012 | 0.305 / 0.1105 |
+| drive / front diff | DRIVE_AWD / OPEN 4.0 | DRIVE_FWD / LOCKED 4.1 | DRIVE_AWD / OPEN 4.1 |
+
+The third column is the @Moon rover, a 1.3 t light 4×4 (`weight = 1300000`, `fuelCapacity = 35`,
+`fuelConsumption = 12`) whose numbers are worth reading as **ratios**, not as a preset to copy: steering
+`maxSteeringAngle = 38` with `{km/h, deg/s}` curves, `Throttle { reactionTime 1; defaultThrust 0.89; turboCoef 3.5 }`,
+`Brake { minPressure 0.15; reactionTime 0.35; driverless 0.15 }`, and
+`Aerodynamics { frontalArea 2.15; dragCoefficient 0.15; downforceCoefficient 0.8; downforceOffset[] {0,0.4,-2.2} }`
+(Moon: moonrover/config.cpp:140-142, 173-204). Brakes are 2100 front / 1680 rear plus 5913 handbrake, wheels
+`radius 0.425, width 0.418, tyreGrip 2.5, tyreOffroadResistance 2.5, tyreRollResistance 0.015` (Moon:
+moonrover/config.cpp:235-313). What transfers is the shape: springs and brakes at roughly 0.6× a road car's, a
+high `downforceCoefficient` for a light body, and a low `driverless` pressure so it creeps when empty. Nothing
+there overrides the trap below — a lighter body still needs its own k.
 
 Trap (documented): mass too LOW + stiffness copied from a heavier vehicle → catapult. Suspension is
 **not** the spawn-bounce trigger — but neither is the monolithic Geometry (the 2026-05-30 hypothesis,
@@ -172,6 +196,23 @@ spawn-bounce causes: chassis Geometry overlapping the wheel volume, spawn placem
 tag on a non-Geometry LOD (FireGeo) baking CoM=(0,0,0).
 
 Measured generalization for any vehicle inheriting suspension from a different mass [DESIGN] (LL-512, measured in game on a 157 kg motorbike inheriting `Motorbike_02`'s springs, DayZ 1.30.164014 Exp): the wheel hangs from the modeled axle, the spring is zero at full extension, and F = k (u + travelMaxDown) with u linear in the damper phase (phase 0 = -travelMaxDown, 1 = +travelMaxUp). Measure each wheel's rest phase in game: the sum of spring forces / 9.81 must equal the configured mass — a shortfall means another collision box is resting on the ground. To seat the body on the axle set travelMaxDown = F / k per wheel keeping the up+down total (so the model.cfg damper zero stays valid); if that asks for too much extension, raise k = F / down and scale damping with √(k·m). Leave compression travel for load transfer (m·h / wheelbase). Full recipe with the measured numbers: `dayz-motorbikes` SKILL.md, "Measured lessons from LFDucati" (LL-512).
+
+### Piloting the car from script: keep the native drivetrain neutral
+
+A vehicle moved by forces keeps a live `CarScript` drivetrain, and the two fight unless the script holds the native
+one neutral every frame on the machine that owns it: `SetThrottle(0); SetBrake(1); SetHandbrake(1);` plus
+`if (GetGear() != GetNeutralGear()) ShiftTo(GetNeutralGear());` (Moon:
+moonltv1/scripts/4_World/LTV1.c:1087-1092). The LTV1 runs that at the end of `OnInput`, after sending its own
+packed control word, and only while the local player is the driver. `SetBrakesActivateWithoutDriver(true)` in the
+constructor keeps the hull planted when nobody is seated (Moon: moonltv1/scripts/4_World/LTV1.c:90).
+
+The vanilla car bindings are disabled **once**, not per frame, through a static guard:
+`GetUApi().GetInputByName(name).ForceDisable(true)` for `UACarShiftGearUp`, `UACarShiftGearDown`,
+`UAVehicleTurbo` and `UACarHandbrake`, with a static bool so repeated calls are no-ops (Moon:
+moonltv1/scripts/4_World/LTV1.c:960-971). `ForceDisable` is global to the key, so it must be undone the moment the
+player is not the pilot: the HUD module calls `SetCarInputs(true)` on `OnMissionFinish` and on every frame the
+player is not driving an LTV1 (Moon: moonltv1/scripts/5_Mission/LTV1Hud.c:15-20, 39-41). Skip that half and the
+player cannot shift or handbrake in any other car until the session ends.
 
 ## 4. Crew (driver / co-driver / cargo)
 
@@ -427,6 +468,27 @@ petrol car must `override IsVitalGlowPlug()→false` (`civiliansedan.c:370`) or 
 GlowPlug it has no slot for (the bug that bit SUB_BRZ). `ObstacleGenerator { class Shapes { class Cylindric {...} } }` (in the Landrover) carves
 the road-block volume; optional.
 
+### Alternative fuel through inventory slots
+
+A consumable can be the real fuel store while the fluid stays a display: item class + slots + a burn loop. The
+pattern subclasses a vanilla stackable item (`Firewood`), appends the new slot to its `inventorySlot[]` and
+registers one slot per piece-holder, so `varStackMax` and the whole stack logic come for free (Moon:
+moonltv1/config.cpp:201-226, 252-258); the four slots then go into the vehicle's `attachments[]` (Moon:
+moonltv1/config.cpp:325). Four holders × 3 pieces, one piece = 150 s, 1800 s full (Moon:
+moonltv1/scripts/4_World/LTV1.c:120-160).
+
+The burn is a server-side float: subtract `dt * (0.4 + thrust)`, or `dt * 0.2` while landed, and when it drops
+below zero take one unit from the first holder with quantity ≥ 1 and add 150 s; with nothing left, zero it and
+`EngineStop()` (Moon: moonltv1/scripts/4_World/LTV1.c:164-187). Show it by lying about the fluid:
+`want = capacity * clamp(FuelSeconds() / 1800, 0, 1)`, then `Fill`/`Leak` the difference once per second on the
+server — the stock gauge, `GetFluidFraction` and every fuel action keep working unchanged (Moon:
+moonltv1/scripts/4_World/LTV1.c:189-199).
+
+**Persistence trap.** The piece being burned is a plain float field, not saved with the entity, so a restart loses
+up to one piece (150 s) and the gauge leaks that difference on its next comparison; the mod accepts this and says
+so in its own comment (Moon: moonltv1/scripts/4_World/LTV1.c:124-125, 131). Persist the counter in
+`OnStoreSave`/`OnStoreLoad`, or accept the loss — but write down which.
+
 ## 8. Wheels & doors as ITEMS + slot/proxy wiring
 
 A car's wheels and doors are **separate item entities** attached into slots. Three pieces wire each one:
@@ -486,6 +548,27 @@ Doors are items too (`Landrover_Driver_Door`/`CoDriver_Door`/`Hood`/`Trunk`), ea
 `Window`+`Doors` zones. The door **opening animation** lives in model.cfg (§12) + `AnimationSources` (§10),
 not on the item.
 
+### e) A `CarScript` with no wheels: fake `CarWheel` items as landing pads
+
+`CarScript` does not simulate without wheel attachments, so a hover vehicle still ships four of them. The LTV1
+declares a `CarWheel` subclass that reuses a vanilla wheel proxy model, gives it `weight = 20000` and
+`hitpoints = 100000`, a neutral `tyreType = 0`, the full 1.30 tyre field set, and — like any 1.30 wheel — a
+`_Ruined` twin (Moon: moonltv1/config.cpp:259-291). `tyreType` there is filler, not the tyre identifier that
+`dayz-motorbikes/references/vehicle-1.30-refactor.md:52` documents for real tyres; these pads never touch the
+ground.
+
+They are fitted on spawn, not by config: `EEInit` schedules `FitPads`, which calls
+`CreateAttachmentEx("LTV1_Pad", slotId)` for the four custom slots when empty (Moon:
+moonltv1/scripts/4_World/LTV1.c:110-118, 228-237). Three overrides keep them invisible and unremovable:
+`CanReleaseAttachment` returns false for the pad class, `CanDisplayAttachmentSlot` returns false for any slot whose
+name begins `LTV1Pad`, and `CanDisplayAttachmentCategory("Pads")` returns false (Moon:
+moonltv1/scripts/4_World/LTV1.c:239-254, 273-279).
+
+In the `SimulationModule` the wheels exist and do nothing: `animTurn`, `animRotation` and `animDamper` are empty
+strings, the axle's `maxSteeringAngle` is 0, `travelMaxUp/Down` are 0.1/0.05 and brake torques are 8000 (Moon:
+moonltv1/config.cpp:373-503). The drivetrain is held neutral and throttle/brake forced every tick by script — see
+§3, "Piloting the car from script".
+
 ## 9. Sounds — borrow a vanilla engine's SoundSets
 
 The simplest correct pattern: reference an existing vanilla vehicle's SoundSets by name (do NOT redefine
@@ -504,6 +587,40 @@ A from-scratch car only needs custom `CfgSoundShaders`/`CfgSoundSets` if you wan
 otherwise borrow `offroad_*` (truck/SUV) or `Hatchback_02_*`/`Sedan_02_*` (car). `[QuadBike]` borrows
 `Hatchback_02_*` start/horn + defines only its own RPM SoundShaders. The `class Sounds` block lives on the
 **scope=2 variant** in the QuadBike (on the base in the Landrover) — both work.
+
+### Where the start ramp goes: `HandleEngineSound`
+
+The start/stop audio runs through `HandleEngineSound(CarEngineSoundState state)`, not through the
+`m_EngineStart*`-style config fields. The Moon rover's override says in its own comment that vanilla hardcodes the
+offroad starter crank and the failed-start sets inside that hook, and substitutes its own one-second ramp and
+1.5-second ramp-down SoundSets (Moon: moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:186-208). The shape
+of the override, client-side only:
+
+- first `SetCarEngineSoundState(state)` and then `m_CarEngineLastSoundState = state`, so the native state machine
+  keeps its own record;
+- on `START_OK`, `GetCallQueue(CALL_CATEGORY_GAMEPLAY).CallLater(SetEngineStarted, 1000, false, true)` and play the
+  ramp-up SoundSet as a one-shot effect parented to the vehicle at `GetEnginePos()`;
+- on `STOP_OK` / `STOP_NO_FUEL`, play the ramp-down SoundSet;
+- wrap playback in `#ifndef SERVER` / `#ifndef NO_GUI`, and choose `WaveKind.WAVEEFFECT` when the local player's
+  camera is inside the vehicle, `WAVEEFFECTEX` otherwise (Moon:
+  moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:210-227).
+
+The vanilla half of that comment is the author's, not checked here against a vanilla tree: confirm the hook and
+the state enum in your build before designing around them.
+
+### `OnSound`: substituting the RPM channel
+
+`CarScript.OnSound(CarSoundCtrl ctrl, float oldValue)` can feed the audio system something other than engine rpm.
+The LTV1 returns `900 + 1700 * thrust` for `CarSoundCtrl.RPM` and `0` for `CarSoundCtrl.SPEED`, so its fission
+drone follows the throttle and ground speed is muted (Moon: moonltv1/scripts/4_World/LTV1.c:935-956). On the owning
+machine it reads `m_Thrust`; on other clients it smooths the synced `m_ThrustSync` (a 0–10 int registered with
+`RegisterNetSyncVariableInt`) toward `m_ThrustSync * 0.1` by at most half the elapsed time per frame, which hides
+the 0.5 s sync cadence.
+
+The Pack's only other precedent scales the same `RPM` channel instead of replacing it
+(`dayz-aviation/references/helicopters.md:809-810`: rotor speed instead of wheel rpm). Either way, the value you
+return is what the engine-sound blends read, so tune the substitution and the `Sounds` block together — a ramp
+that sounds right at idle can sit outside the recorded rpm band at full throttle.
 
 ## 10. config.cpp — AnimationSources (the `user`-driven sources)
 

@@ -2,6 +2,8 @@
 
 Use this reference when creating or auditing texture maps for DayZ `.rvmat` materials.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Core suffixes
 
 | Suffix | Role | Typical stage | Notes |
@@ -13,6 +15,17 @@ Use this reference when creating or auditing texture maps for DayZ `.rvmat` mate
 | `_mc.paa` | Macro texture/tint/damage overlay | Stage3 | Damage/destruct overlays commonly live here. |
 | `_as.paa` | Ambient shadow | Stage4 | Can be a map or procedural color depending on asset. |
 | `_smdi.paa` | Specular/gloss data | Stage5 | R usually white, G specular, B gloss/specular power. |
+
+**`_nopx` is the normal-map suffix of a terrain-layer material, and it ships as a pair.** [EXACT] A ground
+material is two `.paa`: `<name>_nopx.paa` on the normal slot and `<name>_ca.paa` on the colour slot, referenced
+from the layer rvmat rather than from a Super material — `Stage3` `moon_dirt_nopx.paa`, `Stage4`
+`moon_dirt_ca.paa` in a cell file (Moon: data/layers/P_000-000_L02.rvmat:81). The standalone surface material
+repeats the pair on Stage1/Stage2, both tiled 10× (`aside[] = {10,0,0}`), under `PixelShaderID =
+"NormalMapDiffuse"` / `VertexShaderID = "VSTerrain"`, with `specular[]={0.5,0.5,0.5,1}` and `specularPower=1`
+(Moon: data/surfaces/data/moon_dirt.rvmat:11). `_nopx` is not in the table above and nothing else in the Pack
+defines it: by contrast with `_nohq` it reads as a normal without parallax, but the name is the only evidence.
+What is safe to copy is the pairing — one export per ground material, normal → `_nopx`, colour with alpha →
+`_ca`, both as `.paa`.
 
 ### Choosing `_ca` and forcing opaque alpha (added 2026-11-30)
 
@@ -169,6 +182,22 @@ Vanilla vehicle `_nohq` (`hatchback_02_rust_body_nohq.paa`, `sedan_02_rust_body_
 | After `ImageToPAA.exe` with a `_nohq` filename | RGB `(X,Y,Z)` (deswizzled) |
 
 Measure amplitude `mean(sqrt((R-128)^2+(G-128)^2))` and relief (percent of pixels with amplitude >25) on the **ImageToPAA-decoded PNG**. Derive packing from the current file and a vanilla `_nohq`, not from the suffix.
+
+### PAA chunk tags are stored word-reversed, and `TAGGSWIZ` marks the data maps
+
+[EXACT] A `.paa` is a chunk stream — 4 bytes of tag, a uint32 length, then the payload — and the tag sits on disk
+back to front in fours, as `GGAT` followed by the reversed name: `GGAT`+`CGVA` is `TAGGAVGC`, `GGAT`+`CXAM` is
+`TAGGMAXC`, `GGAT`+`ZIWS` is `TAGGSWIZ`, `GGAT`+`SFFO` is `TAGGOFFS` (Moon: data/utes_global_nohq.paa:1). A grep
+for `TAGG` in a `.paa` finds nothing, which is how a chunk that is there gets reported as absent; the payload
+begins at tag+8, after the length.
+
+Of the 2,240 `.paa` here, `TAGGSWIZ` appears in exactly 310, always on a data map, and its payload is fixed per
+kind: `_nohq` 143 × `05 04 02 03`, `_smdi` 104 × `08 08 02 03`, `_as` 57 × `08 08 02 08` and `_nopx` 4 ×
+`05 00 02 03`, against none of the `_co`, `_lco`, `_ca` or `_bc` maps. So its presence separates data maps from
+colour maps, and its payload says which swizzle a map actually carries — read it before assuming a `_smdi` holds
+the `_nohq` `05 04 02 03`. The two-byte magic in front of the first chunk splits the same set in two: `05 FF` on
+the maps that carry data in alpha (all 143 `_nohq`, all 4 `_nopx`, 130 of the 131 `_ca`), `01 FF` on the rest,
+`_co` and `_lco` included.
 
 ### Height-from-luminance (only if you have no baked normal)
 
@@ -402,12 +431,39 @@ the close-up of the sawtooth was not looked at again in game (that run's frame w
 - Keeping whole DXT blocks next to a foreign island is this pipeline's tradeoff, not a general rule: it also restores the recalibrated island's texels in shared blocks, and DXT1 shares one palette per 4x4 block anyway. Check the border
   of both islands and tell restored values apart from compression artifacts. The measured step was inside one island, between the mirror paint and the logo left without a class.
 
+## Terrain satmap tiles (`data/layers`)
+
+[EXACT] A shipped map's terrain does not have to use the vanilla grid. This mod ships 734 layer rvmats over 484
+cells of 512 m — `data/layers/P_XXX-YYY_<layers>.rvmat`, X and Y from 000 to 021, so 22 × 22 cells and about
+11.3 km a side. The cell size is written into the UV transform of the first two stages, `aside[]={0.001953125,0,0}`
+and `up[]={0,0,0.001953125}`, i.e. 1/512 (Moon: data/layers/P_000-000_L02.rvmat:22). Read 1/`aside[0]` on an
+unfamiliar terrain instead of assuming the 480 m of the vanilla map's 32 × 32 grid.
+
+Layout of one cell file: Stage0 the satellite `s_XXX_YYY_lco`, Stage1 the macro `m_XXX_YYY_lco` — both written as
+`.png` paths, see §Export and path rules — Stage2 empty, and from Stage3 the ground materials as `_nopx` (normal)
+/ `_ca` (colour) pairs, one pair per slot.
+
+Do not read the layer count from `PixelShaderID`. [EXACT] These 734 files split `Terrain1` 418, `Terrain3` 145,
+`Terrain2` 136, `Terrain6` 19, `Terrain7` 16, while the pairs each one declares are one for every `Terrain1` and
+`Terrain2` file, two for every `Terrain3` and `Terrain6` file, three for every `Terrain7` file (Moon:
+data/layers/P_000-000_L02.rvmat:72). The shader name is a variant tag, not a material count; 155 of the 156 files
+whose name carries an `N` token are `Terrain2`/`Terrain6`, so the name is the better hint, and counting the
+`_nopx` references gives the count.
+
 ## Export and path rules
 
 - Final config/rvmat references should point to `.paa`, not `.png`, `.tga`, `.jpg`, or `.dds`.
 - Use packed game paths such as `dz\...` or `myaddon\...`, not local absolute filesystem paths.
 - Keep source files (`.png`, `.xcf`, `.psd`, `.blend`, `.sbsar`) outside final game paths or under a clear source/art folder excluded from PBO if needed.
 - When a tool auto-converts by suffix, still verify the resulting `.paa` visually and in-game. Treat community claims about automatic TexView suffix behavior as helpful but not canonical until tested locally.
+
+**A `.png` path inside a shipped `.rvmat` is not proof of a broken reference.** [EXACT] All 1,468 texture references
+in this mod that name a `.png` — for example `texture="moon\data\layers\s_000_000_lco.png"` (Moon:
+data/layers/P_000-000_L02.rvmat:9) — point at a name the add-on does not ship: there are 0 `.png` files in its
+tree. Each of the 968 distinct names has a `.paa` with the same stem beside it, upper case in the file
+(`S_000_000_lco.paa`) against the lower case of the rvmat. The rule above governs what you author; the audit
+consequence is the other half: in a downloaded add-on, a `.png` reference whose `.paa` twin exists is not a missing
+asset, and one without a twin is.
 
 ### Resolution: power of two, the 2048 cap, and derived-map size (added 2026-11-30)
 

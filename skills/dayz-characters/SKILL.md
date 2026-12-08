@@ -270,6 +270,12 @@ two crashes the client/server (Enfusion limit). A character that ships *new* ani
 every other anim mod on the server. A pure reskin that **inherits** the vanilla `enfanimsys` does NOT hit
 this wall. Warn the user whenever a plan ships custom character anims. (`dayz-animation-pipeline` anchor 3.)
 
+## EQUIPMENT GATES — a config key as a gameplay flag
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+(source_verified) A worn item can block an action by overriding the player method that asks, with no new class: `override bool CanEatAndDrink()` returns `super.CanEatAndDrink() && !HasSealedHelmet()`. The "sealed" bit is a config key of the mod's own — `moonSealsFace = 1` on the helmet — read with `g_Game.ConfigGetInt("CfgVehicles " + type + " moonSealsFace") == 1` and memoised in a `static ref map<string, bool>` keyed by the helmet's type. The config is then touched once per helmet class rather than once per query, and because the cache is static every remote instance shares it. Two separate gains worth reusing: an arbitrary key in `CfgVehicles` is a free flag store (no engine change, no extra script class), and per-type memoising keeps an arbitrary config read out of the per-frame path (Moon: core2/scripts/4_World/MoonHelmetFeeding.c:1-35; key declared at core/gear/helmet_default/config.cpp:26).
+
 ## CHARACTER LODs
 
 - **Visual**: the rendered mesh (with the hole/detail).

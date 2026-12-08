@@ -320,6 +320,14 @@ tick anyway (a moving position you sample each frame), a direct read is simpler 
 an invoker every tick — the bus adds fan-out overhead without saving a scan. Choose the bus
 when `event_rate << tick_rate`; keep the poll when `event_rate ≈ tick_rate`.
 
+## (h) Zero-tick service — work in the constructor, answer on RPC
+
+A server feature that only hands data to clients — a zone table, HUD settings, spawn points — needs two entry points and no tick at all: build and validate the table once in the manager's constructor, and answer a client request in one RPC handler. The mod's area service is exactly that: its `MissionServer.OnUpdate` override is `super` plus a log flush and nothing else, and the only work path is the RPC handler for the settings request, which calls the send-to-client function. Per-player cost is paid at mission start and at login, never per frame.
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+The corollary is where the polling goes: the "am I inside?" test belongs on the client, which is where the mod polls it — every 0.50 s (`AA_LOCATION_CHECK_INTERVAL_SECONDS`), not every frame. Auditing a suspected hot server tick starts by reading `OnUpdate`: a loop over players or entities there is the tax, everything else is noise (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3655-3672, :3852-3856; moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:300).
+
 ## Server-side script memory (World kB) — measured levers and non-levers (SP-173, added 2026-08-05)
 
 LFPowerGrid server-footprint campaign (jul–ago 2026), re-verified 2026-08-05. The operational question: which lever actually lowers static script memory (World kB) on a dedicated server.

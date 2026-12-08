@@ -1,6 +1,7 @@
 # 02 — DayZ sound system (Enfusion/Enforce Script)
 > Deep-dive verificado contra vanilla v1.24 scripts + prior art real. 2026-06-06.
 > Line numbers re-checked on 1.30.164200 (2026-10-28), 1.30.164289 (2026-11-09) and 1.30.164423 (2026-12-05); a cite labelled 1.29 is the 1.29 line.
+> `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything cited from it here is `source_verified` — config or script text read offline — never `runtime_verified`.
 
 ---
 
@@ -43,10 +44,10 @@ Defines a sound "shader": which audio file(s), volume, range, and attenuation cu
 
 | Property | Type | Description |
 |---|---|---|
-| `samples[]` | array of `{path, weight}` pairs | List of samples with randomization weight |
-| `volume` | float | Base volume (0–1 or more) |
-| `range` | float | Maximum distance in meters where audible |
-| `rangeCurve[]` | array of `{distance, factor}` pairs | Distance attenuation curve |
+| `samples[]` | array of `{path, weight}` pairs | List of samples; the second number is a **relative** weight, not a share of 1 |
+| `volume` | float | Linear gain, **not a percentage**: `0.56234133` is −5 dB, i.e. `10^(dB/20)` |
+| `range` | float | Maximum distance in meters where audible — inherited with the base, declare only from scratch |
+| `rangeCurve[]` | array of `{distance, factor}` pairs | Distance attenuation curve — ditto |
 | `rangeCurve` | string | Predefined curve name (e.g. `"closeShotCurve"`) |
 
 **Real example** (shader without inheritance, with inline curve):
@@ -77,6 +78,27 @@ class IMP_F2000_closeShot_SoundShader: base_closeShot_SoundShader
 };
 ```
 [IMPWMODPart2\Weapons\Automatic\F2000\Sounds\config.cpp:22-26]
+
+**Inherited shader: two fields are enough.** A shader that inherits a vanilla base needs only `samples[]` and `volume`; range, attenuation curve, frequency and 3D processing come from the base. In one weapon pack, 1,542 shaders declare 716 `volume` and **zero** `range`, `rangeCurve` or `frequency`; 1,521 of them derive from `reloadWeapon_SoundShader` or its `reloadWeaponINT_SoundShader` twin and the other 21 from a crossbow, closure, character or rifle base (Moon: core2/audio/overrides/weapons/config.cpp:30-38). Declare `range`/`rangeCurve` only when the class has no base, as in the IMPWMOD example above. The side effect is a distance budget you get for free: new foley plays exactly as far as vanilla, nothing leaks further.
+
+**Two layers per event: dry plus interior tail.** Weapon handling is built as pairs, and both names go in `soundShaders[]`:
+
+- `MyMod_<Gun>_<event>_SoundShader : reloadWeapon_SoundShader` → `<gun>\handling\<event>.ogg`
+- `MyMod_<Gun>_<event>_TailInterior_SoundShader : reloadWeaponINT_SoundShader` → `<gun>\handling\tail\<event>_tail_Interior.ogg`
+
+The `INT` base is the interior-processing one (vanilla pairs its handling shaders the same way), so the tail shader normally declares nothing but `samples[]` — 692 tail shaders in that pack, 15 with a `volume` (Moon: core2/audio/overrides/weapons/config.cpp:35-38). Choosing between dry and tail is the engine's job; the pack never picks from script. The tree repeats the idea for the rest of the foley — `meleehits\<family>_weapon_hits\`, `hits\bullet\`, `hits\arrow\`, `hits\melee\<family>\` — 2,300 ogg in that one pack.
+
+**`volume` is linear gain: `10^(dB/20)`.** Not a percentage. Every value the pack writes is one of thirteen, each the dB round-trip rounded to 7 decimals:
+
+| dB | −6 | −5 | −4 | −3 | −2.5 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gain | .5012 | .5623 | .6310 | .7079 | .7499 | .7943 | .8913 | 1.0 | 1.1220 | 1.2589 | 1.4125 | 1.5849 | 1.7783 |
+
+`0.7943282` (−2 dB) is 450 of those 716 lines; values above 1 are normal (+5 dB = ×1.78), and 35 lines sit at +2 dB. The same encoding drives `CfgSounds` (a bunker door at `1.4125376` = +3 dB) and pickup shaders (`0.63095737` = −4 dB) (Moon: core2/audio/overrides/weapons/config.cpp:33). Decide the level in dB and convert once: the `0.56234133` in the example above is −5 dB.
+
+**One file per count is a statistical illusion.** `samples[]` draws at random on every play, so a block of N files is the only script-free way to vary a sound "by how much of something happened": the SKS clip reload lists `clip_shell_1..11`, one recording per number of cartridges, and the tube-mag reloads list five (Moon: core2/audio/overrides/weapons/config.cpp:5652-5656). The engine does not know the count, so the match is statistical. Most shaders stay at one sample (1,493 of 1,542); 22 use three, 15 use four. Do not document it as "one click per bullet".
+
+**The weight is relative, and a silent sample can be a candidate.** Only the ratio between weights matters, which gives a volume-free way to thin a layer: seven real samples at weight 1 plus the same muted ogg at weight 60 and again at 1 → the layer is heard 7/68 ≈ 10 % of the steps (Moon: core2/audio/overrides/infected_movement/config.cpp:4701). One wet layer in the same pack goes the other way, eleven samples at `0.01` against a single `0.9`, so the real one plays 0.9/1.01 ≈ 89 % (Moon: core2/audio/overrides/infected/config.cpp:161). The muted file is a real ogg shipped in the pack (`footstep\shoes\shared\empty.ogg`), not a broken path.
 
 ### CfgSoundSets
 
@@ -118,6 +140,67 @@ class CfgSoundSets
 };
 ```
 [UNVERIFIED — pattern deduced from prior art; one shader suffices for simple effects]
+
+**`volumeFactor` is the set-level mixer.** It multiplies the whole set after the shader gains — the "this weapon is too loud" knob, as opposed to `volume` inside a shader, which is "this sample is too loud". 43 sets in one pack use it and only two values appear: `0.7` (38 sets, the whole M14 and SV98 handling blocks) and `0.5` (5, Vikhr). Those are also the sets that list a single shader instead of the usual dry+tail pair, so `volumeFactor` does part of the work the missing layer would do (Moon: core2/audio/overrides/weapons/config.cpp:8614-8618).
+
+**Impact sets are a cross product.** Throwables and items use one family of shaders per item (`Impact_Item_<item>_SoundShader`: backpack, bones, clock, default, grenade, gun, pills, Water) and one per surface (`Impact_Surface_<surface>_SoundShader`: ground, glass, metal, wood, foliage, ice, snow, textile, plastic, organic, water splash). A set then names `Impact_<item>_<surface>_SoundSet` and lists two shaders — item layer plus surface layer — so 8 + 11 shaders cover 127 sets, nine of which add a third debris-style shader (Moon: core2/audio/overrides/impact/config.cpp:157-161). Adding an item or a surface is one shader plus a generator over the grid, not 127 hand-written sets.
+
+### Ammo impacts (CfgAmmo)
+
+`CfgAmmo` carries the impact audio of every projectile, and it keeps **two** parallel systems that the engine reads:
+
+- legacy per-material arrays — `soundGroundSoft1[] = {"path", 0.6, 1, 50}`: path, **gain**, pitch, max distance in metres;
+- ASI arrays — `hitGroundSoft[] = {"soundGroundSoft1", 0.125, ...}`: the legacy **array names**, with weights that add up to 1 (8 × 0.125) (Moon: core2/audio/overrides/ammo/config.cpp:172-190).
+
+Write both, or half the hits go silent depending on which path the engine takes. The pack writes the same eight ground samples twice, once as `soundDefault1..8[]` and `soundGroundSoft1..8[]`, then once as `hitDefault[]` and `hitGroundSoft[]` (Moon: core2/audio/overrides/ammo/config.cpp:52-67). Distances seen in that file: ground 50 m, metal 80 m, ground-hard and glass 60–70 m, foliage and body 20 m. Melee uses the same shape with six body variants (`0.166×5 + 0.17`), and its `hitDefault[]` points at the **concrete** samples, so any surface without a material mapping sounds like concrete (Moon: core2/audio/overrides/ammo/config.cpp:924-934).
+
+**`SoundSetsGroundHits`: surface material → SoundSet.** Inside `CfgAmmo`, this class maps the surface material name to the set played when a casing or projectile lands: `default[]` as fallback plus 79 materials — `asphalt_ext`, `asphalt_int`, `cp_broadleaf_dense1`, `gravel_small_ext`, `fresh_water_ext`, `metal_thin_mesh_ext`, `wood_planks_int` — of which 12 are Sakhal (`sakhal_snow`, `sakhal_ice_sea`, `sakhal_volcanic_red`, `sakhal_hotwater`…). `_ext`/`_int` pairs are the outdoor/indoor variants. The same 79 keys appear in `Bullet_Base` (39 mm shell sets) and `Shotgun_Base` (12ga sets) with only the set names changed, so it is a per-base table: override it once per base and every calibre inherits it (Moon: core2/audio/overrides/ammo/config.cpp:192-274).
+
+**The impact gain is not capped at 1.** `Bolt_Base` (arrows and bolts) carries its ground samples at gain **10** and its metal samples at **7**, where bullets use 0.6, while its snow/ice hits stay at 1: the author picked the two materials that should stand out, not the projectile (Moon: core2/audio/overrides/ammo/config.cpp:635-658). Values above 1 are legal in the config; whether the mixer clamps them has not been measured — the pack relies on them being loud.
+
+**Silencing a field without deleting it.** Three idioms from one base class, each leaving the rest of the class working:
+
+- `soundFly[] = {"", 9.999997e-09, 1};` — empty path plus a 1e-8 gain (how a float zero gets written) kills the bullet whizz;
+- `supersonicCrackNear[] = {};` and `supersonicCrackFar[] = {};` — an empty array plays nothing but keeps the key defined (Moon: core2/audio/overrides/ammo/config.cpp:275-276);
+- the crack moves to sets instead: `soundSetSuperSonic[]` naming `SuperSonicCrack_SoundSet` + `SuperSonicCrackTail_SoundSet` (Moon: core2/audio/overrides/ammo/config.cpp:35,191).
+
+Empty or zeroed silences that path while the set-based path still resolves. Whether the engine clamps the 1e-8 gain to 0 is untested; the mod depends on it.
+
+**Melee `_Heavy`: same samples, hotter mix, `hitAnimation = 1`.** `MeleeKnife_Heavy` inherits `MeleeKnife` and keeps its material samples; only the numbers move — `soundConcrete1[]` 0.5 → 1.0, foliage and water 0.5 → 1.0, plastic 0.35 → −3 dB (0.70794576), and the body hit swaps the file to `..._body_heavy_1` at −5 dB (0.56234133) while damage goes 15 health / 17 shock → 20 / 25 (Moon: core2/audio/overrides/ammo/config.cpp:15560). Separately from audio, `hitAnimation = 1` — set on 78 classes of that file, 0 on three — is what makes a hit play the full-body animation. Reusing the material samples is the cheap half; the heavier body file is the half that reads as "heavy".
+
+### CfgSounds (legacy)
+
+`CfgSounds` is the older, separate table: no shaders, no sets, one four-field tuple per class, and the class **name** is what a building config calls from `soundOpen`/`soundClose`:
+
+```cpp
+class CfgSounds
+{
+    class default;
+    class doorAirlockClose: default   // {path, volume (linear gain), pitch, distance in m}
+    { sound[] = {"MyMod\...\airlock_door_close", 1.4125376, 1, 50}; };
+};
+```
+
+That is the only way to replace the door sounds of a vanilla building. One pack declares 245 `door*` classes (Open and Close families, `_1.._N` variants); pitch is 1 in all of them, the radius is 30 m in 217, 50 m in the 18 bunker/airlock doors, 40 m in 6 and 20 m in 4, and the gain ranges from `0.22387211` (−13 dB) to `3.5481339` (+11 dB) — the same dB encoding as the shaders (Moon: core2/audio/overrides/doors/config.cpp:23-27). The class name, not the path, is the contract: a mod that renames `doorAirlockClose` gets a silent door and no error.
+
+### Voice: `CfgSoundTables > CfgVoiceSoundTables`
+
+Voice is a third structure, not `CfgSoundSets`: one lookup table per **event**, one subclass per **headgear state**. A pack that overrides character voice declares 44 tables (`cough`, `pain`, `Drowning`, `eating_boxfood`, `exhaustedBreath`, `meleeAttack`…) × 5 categories `None / Metalhelmet / Gasmask / Motohelmet / Gag` — 220 blocks, each with `category = "..."` and a one-element `soundSets[]` (Moon: core2/audio/overrides/voice/config.cpp:3673-3700).
+
+The sets follow `<event>_<voice>_<state>_SoundVoice_Char_SoundShader` for voices `male_1 male_2 female_1 female_2 uni` × states *none / gasmask / greathelmet / motohelmet* (plus `male_2_gag`), recorded under `remotevoice\Characters\voice\<voice>_<state>\`. 546 shaders mirror vanilla names one for one and 220 sets group them, which is why the override is invisible unless you diff the names (Moon: core2/audio/overrides/voice/config.cpp:636-640).
+
+### Search keys: the names the engine builds
+
+Naming is the lookup key. The engine assembles a name from the action, the surface and the character type, then searches the config; one wrong token and the override never fires and nothing is logged. Reconstructed from a pack that overrides hundreds of them:
+
+- player steps: `<action>_<surface>_Char_SoundSet`, action ∈ `walkErc walkRasErc runErc runRasErc sprintErc landFootErc landFeetErc scuffErc walkCro runCro jumpErc walkProne runProne step_ladder…`
+- infected steps: same scheme with suffix `_Zmb_Soundset` (lowercase s), plus a footwear layer `_bare / _boots / _sneakers`;
+- shoe-only layer: `<action>_shoes_Char_SoundSet`;
+- falls: `bodyfall_<type>_<surface>_Char_SoundSet`, type ∈ *none* hand hand_light roll rollHard slide;
+- clothing: `Cloth_<Back|Body>_<action>_<material>_Soundset`;
+- impacts: `Impact_<item>_<surface>_SoundSet`.
+
+(Moon: core2/audio/overrides/Characters/movement/footstep/config.cpp:1135; Moon: core2/audio/overrides/impact/config.cpp:157)
 
 ### CfgSoundCurves / CfgSound3DProcessingTypes
 
@@ -252,7 +335,7 @@ static bool DestroySound(EffectSound sound_effect);   // legacy alias
 ```
 [scripts\3_game\effectmanager.c:169-256]
 
-**WARNING:** All `Play*` methods register Effect in SEffectManager (retains `ref`). If `DestroyEffect` or `SetAutodestroy(true)` is not called, a memory leak occurs. [scripts\3_game\effectmanager.c:41-44]
+**WARNING:** All `Play*` methods register Effect in SEffectManager (retains `ref`). If `DestroyEffect` or `SetAutodestroy(true)` is not called, a memory leak occurs. [scripts\3_game\effectmanager.c:41-44] The worse case is not forgetting the destroy but re-creating a loop you already own — see *Long loops* below.
 
 ### EffectSound (scripts/3_game/effects/effectsound.c)
 
@@ -326,6 +409,24 @@ This method exists and differs from SEffectManager — used internally for vehic
 ### Script category volume control
 
 `AbstractSoundScene` exposes setters for global volume by category (Sound, Music, Radio, SpeechEx, VOIP). **There is NO per-sound-instance API beyond `SetVolumeRelative` on AbstractWave or `SetSoundVolume` on EffectSound.** [scripts\3_game\sound.c:64-75]
+
+### Long loops: create once, mix by volume, never stop/start
+
+Anything that lasts longer than a few seconds (storm, engine bed, ambient) must be created once and then mixed, because `SoundPlay()` builds a new wave on every call and forgets the previous one. A stop/start pair whose stop is still inside a fade-out leaves the old wave playing forever at a volume no handle controls any more — that is the bug this pattern documents, a loop still heard after the event ended (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:5-7).
+
+The shape: `SEffectManager.CreateSound(set, pos, 0, 0, true)` → `SetAutodestroy(false)` → `SetSoundVolume(0)` → `SoundPlay()`; from then on a per-frame `SetSoundVolume()` toward the target, the step being `timeslice / fade_seconds`. Two loops (outside, inside) cross-fade against each other, so the player never hears a restart, and teardown is a single path: volumes to zero, `SetSoundFadeOut(0)`, `SoundStop()`, `DestroyEffect()` (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:505-577). Re-apply the volume every frame if a fade-in is configured, or the engine's own fade-in overrides yours.
+
+### Script one-shots: the camera decides the `WaveKind`
+
+A one-shot that belongs to an entity (ramp-up, mechanism, hit) is an `EffectSound` built by hand rather than `PlaySoundOnObject` when the 3D processing has to depend on where the listener is: one set, two `WaveKind`s — `WAVEEFFECT` when the camera is inside the vehicle (non-positional, no distance filtering) and `WAVEEFFECTEX` from outside. Build the object, `SetSoundSet`, `SetAutodestroy(true)`, then `SetParent(this)`, `SetPosition(ModelToWorld(local))` **and** `SetLocalPosition(local)` so it follows the entity, `EffectRegister()`, `SoundPlay()` (Moon: moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:210-228). `SetAutodestroy(true)` is what keeps a repeated one-shot from leaking.
+
+### Event audio: tiered pulse plus a pad that defends itself
+
+A timed event needs two very different sounds with two different lifetimes.
+
+**Pulse.** The server owns cadence and intensity, the client owns the audio. Resolve tier and volume once from intensity — `tier` is far/mid/near at the 0.33 and 0.66 thresholds, `volume = lerp(0.35, 1.0, intensity)` — send both as one RPC pair, and on the client `SEffectManager.PlaySoundOnObject(setFor(tier), player, 0, 0, false)` → `SetParent(player)` → `SetSoundAutodestroy(true)` → `SetSoundVolume(volume)` (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:213-239; Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:408-420). Different sets per tier, not one set at three volumes: the near recording is a different take. The reschedule adds jitter so the pulses never lock into a metronome.
+
+**Pad.** A 13-minute bed has to survive respawn, disconnect and an event that ends early. Give it a fixed tick (1 s) that re-checks every level instead of reacting to one transition — still active, player alive, same character, not in the teleport area, age under the cap, wave actually started within 30 s, wave finished on its own, fade-out overran — and a single `Stop(why)` that only starts a fade with `SetSoundAutodestroy(true)` so `SEffectManager` finishes the job, plus a hard destroy on mission finish (Moon: moonsdc/scripts/5_Mission/MoonDustPadClient.c:50-162). The pad also holds ambient music down while it plays and releases it on every exit path; that mutual exclusion is the only reliable way to keep two long beds from fighting.
 
 ---
 
@@ -413,6 +514,17 @@ StopSoundSet(m_RollSound);
 
 **For LF_RollingStone:** rolling sound can be triggered on client upon detecting object motion (speed > threshold), as `OnVariablesSynchronized` already receives synchronized position. No server needed for audio.
 
+### The audio arrives before the damage that goes with it
+
+When one event both plays a sound and hurts somebody, the two travel by different roads: the sound is an immediate RPC, the health change is a replicated property that lands on the next sync tick. The client therefore hears the hit before the shock or recoil reaction that is supposed to explain it, and on a bad tick they read as two unrelated events.
+
+Two ways out:
+
+- **Hold the audio back.** Resolve the pair (tier, volume) once, send the damage immediately and schedule the audio with `CallLater(offset_ms)`: a positive offset lets the shock land on the same frame as the sound, `0` means same server frame, audio first (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:29-32). Resolve the pair *before* the split, or the two halves describe different moments (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:212-239).
+- **Let the damage carry the sound** when the damage is already computed client-side; then there is nothing to synchronise.
+
+The mod keeps that offset as a per-effect constant (0 s), i.e. it accepts the audio-first order instead of hiding it. Pick the value per effect by ear; there is no globally correct one.
+
 ---
 
 ## 6. Player sounds
@@ -442,6 +554,26 @@ Handled in `DayZPlayerImplement.OnStepEvent`:
 - Builds `SoundObjectBuilder` with environment variables
 - Calls `g_Game.GetSoundScene().Play3D(so, sob)` directly
 - **Executes only on client** (`#ifndef SERVER`) [scripts\4_world\entities\dayzplayerimplement.c:3331-3346+]
+
+#### The other half: `CfgSoundTables.CfgStepSoundTables`
+
+`OnStepEvent` asks the engine for a set; the table it asks is config. `CfgStepSoundTables` holds one lookup table per action *and* per footwear layer — `walkErc_Char_LookupTable`, `runErc_…`, `landFeetErc_…`, `jumpErc_Bare_Zmb_LookupTable`, `walkErc_Boots_Zmb_LookupTable` — and each entry is `surface = "<material name>"` plus `soundSets[]`. A mod adds a surface by declaring the table again with only its new entries: the class merges with the vanilla one, so nothing has to be copied (Moon: data/surfaces/config.cpp:244-265). That also means a surface is never added in one place — three surfaces cost 65 tables × 3 = 195 entries in that pack (Moon: data/surfaces/config.cpp:788-793). This is the half that explains "I painted the ground and the footsteps are still vanilla".
+
+#### Surface coverage: players and infected are separate trees
+
+Adding a surface for players is half the job: steps are looked up per character type (`_Char_SoundSet` vs `_Zmb_Soundset`) in different tables, so the infected need their own entries, sets and shaders. In one pack 937 `Moon_*_Zmb_SoundShader` classes are declared and **226 are never referenced** by any `soundShaders[]` in the whole mod: the entire `en_deforested` surface (21 shaders — walk, run, sprint, land, scuff × bare/boots/sneakers), the 21 `_add_` extra layers, and single stragglers such as `Moon_landFeetErc_cloth_Zmb_SoundShader` (Moon: core2/audio/overrides/infected_movement/config.cpp:1407). No `walkErc_en_deforested_bare_Zmb_Soundset` exists, so on that ground the player gets the new foley and the infected keep the vanilla step.
+
+Before shipping, diff the declared shader names against every name listed in a `soundShaders[]`, case-insensitive, across all configs of the mod. An unreferenced shader is silent, costs a file and logs nothing.
+
+#### Silencing or replacing one animation sound event
+
+Vanilla animation events reach script through `OnStepEvent` (players) and `ProcessSoundEvent` (item, vehicle, carrier), both carrying a type, a string and an integer id. The integer is the handle: filter it and return without calling `super` and that one event is mute while everything else keeps working — no config, no shader, no other sound touched. A mid-air aiming mod drops the landing ids (its own constant plus two vanilla ones) for as long as a fall release lasts (Moon: moongrav/scripts/4_World/MoonAirAim.c:143-152).
+
+The same hook substitutes instead of silencing: an id range that belongs to a borrowed animation (the seat sounds of another vehicle) is looked up in a script-side table and played as a different set, and `super` is skipped only when the table answered — `"none"` swallows the event, no entry lets vanilla have it (Moon: moonltv1/scripts/4_World/LTV1.c:1651-1675). Two details worth copying: the filter is on the id *range*, and the replacement plays through `PlaySoundOnObject` behind a `!g_Game.IsDedicatedServer()` guard.
+
+#### Remote voice: one set family, headgear picks the variant
+
+Muffling a remote player by what they wear needs no set per voice type. Two item config properties drive it — `soundVoiceType` (the category name) and `soundVoicePriority` — read once per type and cached; the mask and headgear slots are compared by priority, the higher one wins, empty falls back to `none` (Moon: core2/scripts/4_World/MoonRemoteVoice.c:253-300). The chosen category selects a set from a per-event table keyed by category, with `none` as fallback, and the set plays through a hand-built `SoundObjectBuilder` with two extra variables — `male` and `female`, the player's voice type in one and 0 in the other — so one set carries every voice and the shader picks by variable (Moon: core2/scripts/4_World/MoonRemoteVoice.c:336-371). `SoundParams` are cached per set name and reused, and the whole path is guarded by "not the controlled player": local voice stays vanilla's.
 
 ### Archivos relevantes
 - `scripts/4_world/entities/manbase/dayzplayer/dayzplayercfgsounds.c` — [UNVERIFIED exact existence, path deduced from vanilla structure]
@@ -482,6 +614,12 @@ enum EDynamicMusicPlayerCategory
 **For mods:** a dynamic location can be registered (e.g. event zone) with `RegisterDynamicLocation`, playing `LOCATION_DYNAMIC` tracks when player enters. Track is a normal SoundSet with `WaveKind.WAVEMUSIC`.
 
 (since 1.30: `RegisterDynamicLocation` remains in `DynamicMusicPlayer.c:289`. Each world instantiates its `DynamicMusicPlayerRegistry*` — Nasdara in `missionBase.c:130-132`. Static rectangular zones: `RegisterTrackLocationStaticMultiRectangle` (`DynamicMusicPlayerRegistry.c:224`, calls in `DynamicMusicPlayerRegistryNasdara.c:39-67`). 15 DAY/DUSK/DAWN/NIGHT time tracks, not hourly (`:71-93`). `DynamicMusicPlayerTimeOfDay.Translate` maps MORNING/NOON/AFTERNOON→DAY and EVENING→NIGHT (`DynamicMusicPlayer.c:1053-1070`).)
+
+**Own TIME tracks: replace the registry.** Static trigger boxes are one way in; the other is replacing the playlist from inside. `override protected void RegisterTracksTime()` reassigns `m_TracksTime` to a fresh array and calls `RegisterTrackTime("<set>")` once per track, each one a normal SoundSet (Moon: moonmisc/scripts/3_Game/MoonMusicRegistry.c:5-21). Pacing does not change — one track every 6-10 minutes, per the mod's own note about the vanilla TIME category — because only the list is replaced, not the category rules. Install it in a `modded MissionBase.InitialiseWorldData()` **after** `super`: read the world name with `g_Game.GetWorldName(name)`, lowercase it, and if it matches your world assign `m_DynamicMusicPlayerRegistry = new MyRegistry()`, leaving vanilla's in place otherwise (Moon: moonmisc/scripts/5_Mission/MoonMusicHook.c:4-13). This is the hook that gets music playing "any time of day" without placing a single location box. The mod's own comment claims vanilla has no case for its world name and silently falls back to the Chernarus playlist: that is the author's reading of the engine, not something verified here.
+
+**Measured ambient-music levels.** The twelve TIME sets sit between `volumeFactor = 0.0309` and `0.0389` — 3-4 % of a shader that itself is `volume = 1`, `range = 1` — with `frequencyFactor 1`, `loop 0`, `spatial 0`, `doppler 0` and `sound3DProcessingType = "none"` (Moon: moonmisc/config.cpp:203-246). The loading theme is the exception: `volumeFactor = 1` on the set, `volume = 0.34` on the shader (Moon: moonmisc/config.cpp:118-122). Quiet shader plus tiny set factor is what keeps music under the ambience without fighting the music slider. Reusable detail: the `nightside` theme and the loading jingle are the **same** `.ogg`, stored in `sounds\` rather than `sounds\music\`, so eleven files cover twelve sets (Moon: moonmisc/config.cpp:89-91).
+
+**One gate for all ambient music: `OnNextTrackSelected`.** `PlayTrack` is private, but every category reaches it through one virtual: `override protected void OnNextTrackSelected(track, waitTime)` — return without `super` and no track starts, in any category, for as long as the flag is set (Moon: moonsdc/scripts/3_Game/MoonSDCMusic.c:35-43). To stop what is already playing, build a `DynamicMusicPlayerCategoryPlaybackData` with the current category and `m_FadeOut = true` and call `SetCategory()`: that resets the pending queue and ramps the current track out over the category's own fade-out duration, with no track handling of your own (Moon: moonsdc/scripts/3_Game/MoonSDCMusic.c:47-56). It is the clean way for a scripted event to take the music bed and hand it back.
 
 ---
 
@@ -636,6 +774,18 @@ g_Game.GetNoiseSystem().AddNoise(this, np, 2.0);  // multiplicador x2
 
 (since 1.30: do not multiply that `2.0` by a script-calculated weather reduction; the engine already attenuates natively at the coordinate.)
 
+### E. Looping 2D sound that no entity owns (menu theme, ambience)
+
+No parent, no position: a static class holds the `AbstractWave` and the missions pump it. `Start()` checks the static handle first (so it is idempotent), then `new SoundParams(set)` → `IsValid()` → `SoundObjectBuilder` → `BuildSoundObject()` → `SetKind(WaveKind.WAVEMUSIC)` → `g_Game.GetSoundScene().Play2D(so, sob)` → `Loop(false)` → `Play()`; `Stop()` drops the handle (Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:12-34). The 4 s fade is not an engine feature: a state variable starts at 1.0 and `Update(timeslice)` subtracts `timeslice / 4.0` per frame, applies `SetVolumeRelative(fade)` and stops the wave at 0 (Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:41-60). The `Update` must be pumped from **every** mission the wave can outlive — the login queue widget's `Update`, `MissionMainMenu.OnUpdate`, `MissionGameplay.OnUpdate` — because the wave survives the screen change that created it (Moon: moonmisc/scripts/5_Mission/MoonLogoutMusic.c:1-31).
+
+For an ambience bed instead: `MissionGameplay.OnInit` queues `CallLater(StartAmbient, 1000)` (the sound scene does not exist at frame 0) and `StartAmbient` repeats the same path with `WaveKind.WAVEEFFECT` and `Loop(true)`, keeping the wave in a mission member (Moon: core2/scripts/5_Mission/mission/missiongameplay.c:5-34).
+
+### F. Three path checks nothing else does for you
+
+1. **Every `samples[]` path resolves.** 64 of 2,648 paths in one movement config point at files that are not there — the `walkerc_`/`runerc_` layers under `shoes\shared`, `shoes\boots` and `shoes\sneakers` (`shoes\shared` holds nothing but `empty.ogg`) plus `cp_grass_tall\bare\scufferc_` — so those layers are mute (Moon: core2/audio/overrides/Characters/movement/footstep/config.cpp:1102). A silent layer looks exactly like a mixing decision.
+2. **Vanilla audio is referenced, not copied.** Sounds the author did not record keep the `dz\` prefix (`dz\sounds\weapons\hits\bullet\Snow_01`), 348 references in one ammo config, while his own files live under his own root (Moon: core2/audio/overrides/ammo/config.cpp:36).
+3. **The path belongs to the right thing.** The crossbow's distant-tail shader points at `firearms\CZ75\CZ75_tail_interior` and inherits a silenced-pistol base — a copy-paste that passes every existence check and still sounds wrong (Moon: core2/audio/overrides/weapons/config.cpp:1367-1370).
+
 ---
 
 ## 12. DayZ 1.30 — radios, vegetation, destructor
@@ -674,3 +824,9 @@ Detalle `[EXACT]` en `references/dayz-1-30-sound.md`.
 | `scripts\4_world\entities\itembase\transmitterbase.c` | SOUND_BUNKER_STATIC_NOISE |
 | `scripts\3_game\systems\dynamicmusicplayer\dynamicmusicplayerregistrynasdara.c` | Nasdara music registry |
 | `references/dayz-1-30-sound.md` | `[EXACT]` 1.30 blocks |
+| `Moon:` core2/audio/overrides/*/config.cpp | @Moon mod: weapons, ammo, ammo impacts, doors, voice, impact and footstep audio overrides — counted and cited by line throughout §2, §6 and §11 |
+| `Moon:` moonmisc/config.cpp | @Moon mod: TIME music sets, measured `volumeFactor` 0.0309–0.0389 |
+| `Moon:` core2/scripts/4_World/MoonRemoteVoice.c | @Moon mod: voice category resolved from mask/headgear priority, `male`/`female` shader variables |
+| `Moon:` moonsdc/scripts/3_Game/MoonSDCMusic.c | @Moon mod: single `OnNextTrackSelected` gate for all ambient music |
+| `Moon:` moonfall/scripts/5_Mission/MoonfallTrigger.c | @Moon mod: create-once loops mixed by volume, and the stop/start leak that motivated it |
+| `Moon:` data/surfaces/config.cpp | @Moon mod: `CfgStepSoundTables` surface → set entries, 65 tables |

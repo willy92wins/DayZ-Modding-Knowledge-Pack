@@ -203,6 +203,65 @@ each killer (root cause, detection snippet, fix, caveats) →
     a spurious `#Mass#` on a non-Geometry LOD (see "Vehicle satellite checks"), NOT the
     monolith — keep multi-component as best-practice, diagnose mass first.
 
+## Release checks on a whole mod's asset set (added 2026-12-08)
+
+The killers above are per-model. A built mod also fails as a SET, in ways no single
+`.p3d` check reports. `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08),
+cited by PBO path and line.
+
+### Count the signature, not only the version
+
+Of 486 `.p3d` in that mod, 473 are ODOL v56 and 11 v55, and two ship as raw MLOD
+anyway: `core2/structures/wall_cables/crater_proxies.p3d` (17.1 MB) and
+`mooncrash/lifepod/lifepod_crashed4.p3d` (28 MB), neither named by any config, both in
+folders whose neighbours the configs declare as ordinary statics
+(Moon: core2/config.cpp:257-261). A release set should have none.
+
+Read bytes 0-3 of every model (`MLOD` / `ODOL`) and byte 4 (`7` = v55, `8` = v56)
+before anything else: a reader pinned to one version dies on the other family with
+`subsection not found`, and a surviving MLOD ships geometry the next editor cannot
+open in the same toolchain.
+
+### One shared texture bank, and textures that leave the PBO
+
+A folder named after one structure can be the texture bank for a whole PBO:
+`core2/structures/largewalls/` holds the 20 `.paa` that its models share. The expensive
+variant is a texture that leaves the PBO from *inside a model*: `airlock_cycle.p3d`
+(Moon: core2/config.cpp:68-71) references textures under `moon\core\structures\hab1\`,
+which live in another PBO, while core2's `requiredAddons` names only vanilla addons
+(Moon: core2/config.cpp:17). The config-level form of that dependency, with its detection
+over `hiddenSelectionsTextures[]` and `CfgWorlds`, is in `dayz-pbo-build` §4; the baked-in
+form is invisible to a grep of the configs. `texHeaders.bin` indexes it: the count matched
+the `.paa` on disk in every PBO measured, so a path in that list whose first segment is
+not the PBO's own prefix is a dependency no `requiredAddons` line covers (format and
+per-PBO counts in `dayz-pbo-reverse-engineering`, Step 1 → "Binary tells").
+
+### Item assets: the memory-point set, `zbytek`, and the damage rvmats
+
+16 ODOL v56 models in one `data/` folder carry the same memory-point set — `invview`,
+`boundingbox_min/max`, `ce_center`, `ce_radius`, `throwingimpulseposition`, plus a
+`component01` — with one exception (`epoxy_putty.p3d` is short one of them), and 14 of
+the 16 also carry the selection `zbytek`, which is what
+`hiddenSelections[] = {"zbytek"}` retextures in config (Moon: moongear/config.cpp:1461);
+the three without it (an electronic case, a walkie-talkie, an epoxy putty) make such a
+`hiddenSelections[]` entry a silent no-op (PART 2). Textures ship as `_co`/`_nohq`/`_smdi`/
+`_as` sets plus one `.rvmat` per material, and the five `healthLevels[]` of a PDA item
+collapse into three rvmats of the same material — the base one and its `_damage` and
+`_destruct` variants (Moon: moongear/config.cpp:1483). That is the inventory to check
+when auditing someone else's `data/` folder; an author starting a model needs only the
+`zbytek` rule.
+
+### Orphan and duplicate models
+
+A leading backslash in `model` is legal (addon root, PART 2) and costs nothing. The
+expensive neighbour of that mistake is a second copy of the asset that nothing
+references: one PBO ships `core/melee/pinchbar.p3d` (50 KB) next to
+`core/melee/pinchbar/pinchbar.p3d` (68 KB), and the config uses the nested one
+(Moon: core/melee/config.cpp:28) — the flat file is dead weight that invites the next
+edit to the wrong model, and no gate reports it. Cheap check on top of `--scan-dir`:
+list every `*.p3d` under the addon, grep each basename across every config of every
+PBO, flag the zero-hit files. It also catches a model you meant to wire and never did.
+
 ## PART 2: Config.cpp Validation
 
 ### Baked-in P:\ Drive Paths (CRITICAL)
@@ -219,7 +278,16 @@ hiddenSelectionsTextures[] = {"DZ\gear\consumables\data\rag_co.paa"};
 ```
 
 **Where to check**: `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`,
-and any texture/material path in config.cpp.
+`model = ...`, and any texture/material path in config.cpp.
+
+**`model` leaks the drive too, and the symptom is worse.** A `model` line with an
+absolute path still spawns the object — with no mesh and no error, so the class
+exists, the entity is in the world, and the player sees nothing. One map mod
+ships three statics with the drive letter in `model` (`laptop_open`, `radiostack`,
+`radiophone`) while every other class in the same PBO uses the mod-relative form
+(Moon: core/props/config.cpp:27-37). Grep `model\s*=\s*"P:` over every config in
+the tree. The visible symptom is "invisible object", not "pink texture" (that one
+belongs to the texture arrays above).
 
 **Exception**: Paths starting with `P:\` are valid ONLY during development on a
 workbench with P: drive mounted. They must be stripped for distribution/PBO packing.

@@ -7,6 +7,9 @@
 
 ---
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+drawn from it here is source-read, never runtime-verified.
+
 ## 1. Resumen ejecutivo
 
 - The DayZ rigid body API lives in **global functions `dBody*`/`dGeom*`/`dJoint*`** declared in `1_core/proto/enphysics.c` (Bullet-style; ODE-type names). They operate on `IEntity` directly: the body is "attached" to the entity.
@@ -74,6 +77,38 @@ proto native vector dBodyGetCenterOfMass(notnull IEntity body);                 
 - `enum ActiveState { INACTIVE, ACTIVE, ALWAYS_ACTIVE }` — `1_core/physics/activestate.c:9-17`. ⚠️RELEVANT: `ALWAYS_ACTIVE` prevents the rock from falling asleep halfway down a slope.
 - `enum SimulationState { NONE, COLLISION, SIMULATION }` — `1_core/physics/simulationstate.c:12-20` (via `Physics.ChangeSimulationState`, `physics.c:51`).
 
+### 2.3.1 Sleeping and waking a body
+
+A vehicle that is parked, empty and switched off does not need to simulate. The mod's `Settle(dt)` runs on
+the server only and requires the engine off, no crew, `|v| < 0.2 m/s`, `|ω| < 0.2 rad/s` and `IsLanded()`;
+it accumulates rest time and at 3 s zeroes linear and angular velocity and calls
+`dBodyActive(this, ActiveState.INACTIVE)` (Moon: moonltv1/scripts/4_World/LTV1.c:1502-1529). The wake-up
+side is what usually gets shipped broken, because it has to live in **three** places: `OnEngineStart`
+(`:615-621`), the arrival of pilot input on the server, inside `OnRPC` (`:1117-1118`), and the client's
+`OnInput` when the packet stops being neutral (`:1076-1077`). Waking only on `OnEngineStart` leaves the
+craft dead to a pilot who is already seated: the first input packet arrives while the body sleeps and is
+dropped, and nothing looks wrong in the log.
+
+### 2.3.2 Gravity per body, emulated with a constant force
+
+There is no per-body gravity vector (§5). To make one body heavier (or lighter) than the world, apply a
+constant force every physics step instead of touching `dSetGravity`. The mod's numbers: world gravity
+1.62, earth 9.8, scale 0.52, so the extra downward acceleration added on top of the world's 1.62 is
+`(9.8 - 1.62) * 0.52 = 4.25 m/s²` — a net 5.87, 60 % of earth — applied as `-mass * accel` on Y:
+
+```c
+float accel = (MB_GRAVITY_EARTH - MB_GRAVITY_WORLD) * MB_DOWNFORCE_SCALE;
+dBodyApplyForce(this, Vector(0, -dBodyGetMass(this) * accel, 0));
+```
+
+(Moon: moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:245-259; constants at :13-17)
+
+- `MB_DOWNFORCE_SCALE` is the trim knob: 0 leaves world gravity, 1 reaches earth gravity.
+- Guard the call with `IsServerOrOwner()`, `dBodyIsDynamic`, `dBodyIsActive` and `mass > 0` (`:247-255`).
+  Without them the force is applied twice on the client (owner + local echo) or to a sleeping body, where
+  it is discarded.
+- If another addon owns world gravity, bind the constant to its value (`abs(Gravity)`), never to 9.8.
+
 ### 2.4 Impulsos, fuerzas, velocidades, transform
 
 ```c
@@ -97,6 +132,25 @@ proto native dBlock dBodyCollisionBlock(notnull IEntity ent1, notnull IEntity en
 proto native void   dBodyRemoveBlock(notnull IEntity worldEntity, dBlock block);      // enphysics.c:117
 ```
 In `Physics` wrapper only: `ClearForces()`, `GetTotalForce()`, `GetTotalTorque()`, `SetResponseIndex(int)` (`physics.c:106-115`), `IsKinematic()` (`physics.c:63`), `GetGeomSurfaces(index, out array<SurfaceProperties>)` (`physics.c:160`).
+
+### 2.4.1 Angular acceleration to torque, without building a 3x3 matrix
+
+`enphysics.c` above exposes the tensor **setter** (`dBodySetInertiaTensorV`, `:119`) and no getter, but the
+mod reads the local inertia with `dBodyGetLocalInertia(this)` and falls back to `Vector(mass*2, mass*6,
+mass*5)` when any axis reads ≤ 0 [that getter is not in the verified list of §2.3 — check it against your
+build]. With the local inertia `I` and the transform's columns `m[0..2]`, a world angular acceleration
+`alpha` becomes a world torque by projecting on the columns, scaling by `I`, and summing the scaled columns
+back:
+
+```c
+float ax = vector.Dot(alpha, m[0]) * I[0];   // idem m[1]*I[1], m[2]*I[2]
+return m[0]*ax + m[1]*ay + m[2]*az;          // m = the body's transform
+```
+
+That is `T = R · I_local · Rᵀ · α`; apply it with `dBodyApplyTorque(this, ...)` and `alpha` in world space.
+Doing it in the wrong space (feeding a world `alpha` straight into a local tensor) is why a PD controller
+can look tuned and still roll the vehicle the wrong way. The `mass*(2,6,5)` fallback is a rough box: a
+safety net, not a design value. (Moon: moonltv1/scripts/4_World/LTV1.c:1463-1473)
 
 ### 2.5 Geometries and joints
 
@@ -324,7 +378,7 @@ if (IsDamageDestroyed() && car.GetSpeedometerAbsolute() > 3) {
 | Typical confabulation | Reality |
 |---|---|
 | `dBodySetFriction` / `SetFriction` / `SetRestitution` / `SetBounciness` / `SetElasticity` / `SetBounce` | 0 matches. Friction/restitution = geometry physics material (string `MaterialName`) / surface; no runtime setter per body. |
-| Vector gravity per body (`dBodySetGravity`, `SetGravityDir`, `GravityFactor`) | 0 matches. Only `dBodyEnableGravity(ent, bool)` (on/off) and `dSetGravity(world, g)` global. |
+| Vector gravity per body (`dBodySetGravity`, `SetGravityDir`, `GravityFactor`) | 0 matches. Only `dBodyEnableGravity(ent, bool)` (on/off) and `dSetGravity(world, g)` global. §2.3.2 emulates it with a per-step force. |
 | `dBodySetVelocity` / `dBodyGetVelocity` | Do not exist; use globals `SetVelocity/GetVelocity` (`enphysics.c:104,111`) and `dBodySet/GetAngularVelocity`. |
 | `dBodyApplyAngularImpulse` | Does not exist; it is `dBodyApplyTorqueImpulse` (`enphysics.c:125`). |
 | `AddForce` (Unity style) | 0 matches; it is `dBodyApplyForce*`. |

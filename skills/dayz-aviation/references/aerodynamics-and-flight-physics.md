@@ -196,6 +196,20 @@ protected void ApplyIdleDamping()
 
 When no driver, multiply angular velocity by 0.92 per tick. Prevents planes spinning forever in mid-air when pilot bails out.
 
+## Hover and fly-by-wire controllers (force-based)
+
+Everything above is fixed-wing: lift from angle of attack, drag from lift, stall from bank. A hovering vehicle needs the opposite construction — the script names a target *velocity*, derives the force from the error, and lets the attitude follow the force. Two pieces of that controller are worth copying as a pattern.
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+### Gravity cancellation read from the world (source_verified)
+
+A force-based hover controller needs no gravity constant: read it from the body — `vector gravity = dGetGravity(this); float g = -gravity[1];` — and add it back to the vertical force every tick, `dBodyApplyForce(this, (ah + Vector(0, av + g, 0)) * mass);`. The `+ g` term is exactly the weight, so `av` ends up as pure differential vertical acceleration, clamped to ±`ACCEL_VERT` (5 in the mod). If a gravity addon or another map changes `g`, the loop needs no edit. It is the same result as the counter-gravity term used for kinematic `SetVelocity` flight (`dayz-aviation/SKILL.md` §Kinematic CarScript flight), in force space instead of velocity space — and it is the only option when the body is driven by forces, since `dBodyEnableGravity(false)` is a no-op on `CarScript`. A descent limiter worth copying: `vy = Math.Max(vy, -(0.6 + alt * 0.9))`, so the sink rate shrinks by itself as the ground comes up (Moon: moonltv1/scripts/4_World/LTV1.c:1389-1440).
+
+### Velocity-command fly-by-wire (source_verified)
+
+Inputs map to a target velocity, never to attitude angles. The mod builds `target = hf*(m_InFwd*vmax) + hr*(m_InSide*STRAFE_MAX)` from the horizontal forward and right axes, with `SPEED_CRUISE` 20 m/s (boost 45) and `STRAFE_MAX` 10; the error becomes acceleration, `a = (target - vel) * VEL_GAIN` (1.2); the horizontal part is clipped to `ACCEL` (8, 16 with boost) and scaled by the available thrust, `acc *= clamp(0.3 + m_Thrust*1.2, 0, 1)`; the vertical part is clamped to ±`ACCEL_VERT` (5). Pitch and roll are not commanded at all — the desired up vector is tilted by the horizontal acceleration, `desUp = normalize(Vector(ah.x*TILT_PER_ACCEL, 1, ah.z*TILT_PER_ACCEL))` with `TILT_PER_ACCEL` 0.012, and a PD (`Cross(up, desUp) * LEVEL_KP` (12) `- tiltRate * LEVEL_KD` (7), capped at `ANG_ACCEL_MAX` 6) chases it. Yaw is a P loop on the rate, `(m_InYaw*YAW_RATE - yawRate) * YAW_GAIN` with 0.7 and 3.0. The thrust spools instead of jumping (0.35/s up, 0.25/s down) and the horizontal authority follows the spool — that is what makes it feel like a machine rather than a floating camera (Moon: moonltv1/scripts/4_World/LTV1.c:1426-1483).
+
 ## Buoyancy for Seaplanes
 
 ```cpp

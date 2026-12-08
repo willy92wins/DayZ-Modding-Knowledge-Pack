@@ -5,6 +5,8 @@ statement and when to read this are in the `## LESSONS ARCHIVE` index of SKILL.m
 Nothing in this file is superseded: they are active lessons, ordered by topic
 instead of by date.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ---
 
 ## REGEN-FROM-glTF BODY + PROXY-SPLIT / GET-IN RADIAL + LOD LADDER -> `references/vehicle-structural-parity.md`
@@ -167,6 +169,34 @@ several models. Note the vanilla cars deliberately do NOT call super; they list 
 Within the same source config tree, `+=` can retain parent slots. When parent class comes from another already compiled PBO, that list is not a safe contractual basis: materialize in the child class the COMPLETE list of vital and own slots. This corrects the previous rule with the case verified in `AI/20_Knowledge/dayz-mod-implementation-checklists.md:234-240` (E28).
 
 The gate does not look for a `+=` token: it inspects the effective list after compile/config-dump and verifies battery, ignition, radiator, wheels, and each declared door/part. A door change cannot silently remove a vital slot. Also maintain the independent check that each declared part appears in the `OnDebugSpawn` path; they are distinct contracts.
+
+### A car door's collision does not follow its animation: enforce the doorway in script
+
+The @Moon LTV1 states it in a comment: collision in a car's model does not follow door animations, so its doors are
+enforced by script, the way the AN2 does for its own (Moon: moonltv1/scripts/4_World/LTV1.c:387-392). A door
+animated by `AnimationSources` + `model.cfg` gives you a visual panel and no barrier; the barrier has to be a box
+test against memory points. The bounds are `door_l_min/max` and `door_r_min/max`, with `door_l_out` / `door_r_out`
+marking where to put someone back, and a fixed ramp wedge in the geometry outside each doorway leads up to the
+cabin floor (same comment).
+
+Three layers, each cheap on its own:
+
+1. **Push the player out, per frame.** The player's `CommandHandler` re-scans nearby craft once per second and
+   calls `craft.DoorStop(this)`; for each door with `GetAnimationPhase(door) < 0.5`, a player whose model-space
+   position is inside the min/max box is moved 5 cm out on the side it came from (`hi[0] + 0.05` or
+   `lo[0] - 0.05`, chosen from the box midpoint on X) and written back with `SetPosition` when already parented to
+   the vehicle, `ModelToWorld` otherwise (Moon: moonltv1/scripts/4_World/LTV1.c:394-443, 1677-1696).
+2. **Refuse the vault.** `CanClimb(climbType, climbRes)` asks the base first, then a static `ClimbAllowed`, which
+   rejects a climb whose stand or climb-over stand point lands inside the cabin while both doors are shut (Moon:
+   moonltv1/scripts/4_World/LTV1.c:550-569, 1698-1707).
+3. **Keep infected out, server-side.** Every 0.25 s, and only while a player is within 20 m, a zombie inside a shut
+   doorway — or inside the cabin with both doors shut — is teleported to that door's `_out` memory point (Moon:
+   moonltv1/scripts/4_World/LTV1.c:473-518).
+
+Limits of the shape: the doorway box is axis-aligned in model space from two memory points, so a raked or curved
+opening needs a deliberately generous box, and a fast player can cross it between two frames. The push is 5 cm —
+enough to keep feet off the threshold, not to stop a physics shove from another vehicle. Source-verified as a
+pattern; this lane did not measure it in game.
 
 ## In-vehicle actions need TWO registrations, and a proxied part is your placement oracle (SP-123, added 2026-07-28)
 

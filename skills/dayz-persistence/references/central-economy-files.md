@@ -9,6 +9,9 @@ file's own comment or a vanilla script says so; the rest is structure and stock 
 Server-side settings outside the CE (`serverDZ.cfg`, `cfggameplay.json`, `cfgeffectarea.json`,
 `messages.xml`) are in `dayz-test-ingame/references/server-and-mission-config.md`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. One section
+below quotes its `config.cpp`, as `source_verified`; nothing in this file is `runtime_verified`.
+
 ## `db/economy.xml`: which CE categories load, save and respawn
 
 One empty element per category, each with `init`, `load`, `respawn` and `save` flags (0/1). Stock values
@@ -38,6 +41,22 @@ Stock roots: `DefaultWeapon`, `DefaultMagazine`, `Inventory_Base`, `HouseNoDestr
 `log_storageinfo`, `log_hivewarning`, `log_missionfilewarning`, `save_events_startup` and `save_types_startup`
 (`:20-39`). A custom map whose copy of this file lacks `MotorbikeScript` and `HouseDestructible` is error E21 of
 `dayz-mod-workflow`.
+
+## Loot anchors: one invisible `HouseNoDestruct` box per category
+
+The CE places loot relative to building and object anchors, so a map that wants loot where no building
+stands can give it one anchor per loot category instead of a real building: `scope = 2` `HouseNoDestruct`
+children with a box-sized `.p3d` and no textures, named after the category
+(Moon: moonloots/config.cpp:10-52). The @Moon map mod ships six — `land_moonloot_containers`, `_weapons`,
+`_clothes`, `_tools`, `_food` and `_pinchbar`, listed in its `CfgPatches.units[]`
+(Moon: moonloots/config.cpp:14), which is what lets the map place them as `.wrp` objects; each is then
+the point where that category's loot spawns. `HouseNoDestruct` is a stock root class of
+`cfgeconomycore.xml` (above), which is why the boxes need no CE entry of their own.
+
+How the CE uses one of these as an anchor is inferred from the naming and the placement, not from a config
+key or a vanilla script — the classes, their `scope` and their models are all that `config.cpp` carries
+(Moon: moonloots/config.cpp:10-52). Verify with a CE run — loot of each category landing at its box —
+before copying it, and say so in the mod's README if you ship the pattern.
 
 ## `db/types.xml`
 

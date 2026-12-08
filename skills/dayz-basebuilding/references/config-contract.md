@@ -23,6 +23,29 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 - `createProxyPhysicsOnInit="false";` + `createdProxiesOnInit[]={"Deployed"};` — the `Deployed` proxy is
   the base collision, toggled by animation (see §5 of the SKILL and `entity-lifecycle.md`).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+### Re-parent onto a vanilla class to inherit its behaviour
+
+**Then replace only the model.** `land_moon_watertank: Land_Misc_Well_Pump_Blue` adds nothing but `scope = 1`,
+`displayName` and its own `model`, and gets the well pump's drink action and water state for free (Moon:
+core/config.cpp:296-302). The same file re-declares the vanilla `DuctTape` class under the same name to rename it and
+swap its texture through `hiddenSelections[]` / `hiddenSelectionsTextures[]` (Moon: core/config.cpp:283-289) — note
+the two tricks differ in reach: a new classname is a new type, while re-opening `DuctTape` patches every vanilla spawn
+of it. Before copying either, check that the inherited interactions do not depend on a selection or memory point your
+model lacks; the pump's drink action looks for its own, and a missing one is a silent no-op, not an error.
+
+### A `scope = 0` class is the config-level abstract class
+
+**Declare the flags once in the parent and let every child add `scope = 2` plus its `model`.** `plantbed_base` and
+`oxygentrigger_base` carry `weight`, `itemSize[]`, `physLayer = "none"`, `carveNavmesh = 0`, `disableInventory = 1`
+and `hiddenSelections[] = {}` and are themselves never spawned; `land_plantbed` and the two `land_oxygentrigger*`
+children add only `scope = 2`, a display name and a model (Moon: core/config.cpp:383-399; Moon:
+core/structures/oxygentriggers/config.cpp:21-31). `carveNavmesh = 0` is the one that earns its keep: it stops the
+navmesh being cut around a structure with holes in it, or one that sits indoors where the bake has already been done.
+`weight` and `itemSize[]` are inert on a class that is never instantiated — keep them only if the template you copy
+already does.
+
 ## 2. Attachment / material slots on the entity class
 
 | Field | Meaning | Reader |
@@ -30,6 +53,13 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 | `attachments[]` | every material and attachment slot the entity accepts | `GetAttachmentSlots()` reads `CfgVehicles <type> attachments` — `basebuildingbase.c:850-857`; declared `config.cpp:2683` |
 | `hybridAttachments[]` | attachments whose health mirrors a damage zone of the same name | `CheckForHybridAttachments` `basebuildingbase.c:1137-1147`; read in ctor `:53-57`; declared `config.cpp:2077` |
 | `mountables[]` | attachments that get proxy physics toggled (barbed wire) | read in ctor `basebuildingbase.c:58-62`; `UpdateAttachmentPhysics` early-returns if a slot is NOT in `mountables` `:788-789`; declared `config.cpp:2078` |
+
+One rendering-only field sits beside those slots: **an attached item renders at the model origin unless the item
+declares `InventorySlotsOffsets`.** Inside it, one class per slot name gives `position[]` and `orientation[]` for the
+attached object in model space — a canteen hanging off a cooking slot declares `DirectCookingA`, `DirectCookingB` and
+`DirectCookingC`, one per slot its base already names (Moon: core/items/mooncanteen/config.cpp:118-135). A missing
+offset is not an error and logs nothing: the attachment loads at the pivot, which reads in game as "the attachment is
+broken" rather than as a misplaced model.
 
 ## 3. The `Construction{}` block field-by-field
 
@@ -78,6 +108,18 @@ Groups attachment slots into inventory categories (Base / Attachments / Material
 `GetAttachmentSlotFromSelection` / `GetAttachmentsFromSelection` (1.29 `constructionactiondata.c:250-336`) to
 resolve which slot an attach action targets, and by `DropNonUsableMaterialsServer` via `platform_support`
 (1.29 `construction.c:788-908`).
+
+### Emptying an inherited tab instead of deleting it
+
+**To strip a tab you inherited, re-declare it empty: `name = ""`, `attachmentSlots[] = {}`, `icon = ""`.**
+`FireplaceIndoor: FireplaceBase` keeps the vanilla model and re-declares `Smoking` and `CookingEquipment` that way,
+while renaming `Fuel` to "Chamber" and `Kindling` to "Cradle Frame" so the two surviving tabs describe an electrolyzer
+instead of a cooking fire (Moon: core/structures/test_fireplace/config.cpp:40-70). The slots those tabs point at are
+re-declared in `CfgSlots` next to the class: `Slot_Bark` gets `stackMax = 1` and both get
+`ghostIcon = "set:dayz_inventory image:missing"`, which is what a slot with no artwork should carry
+(Moon: core/structures/test_fireplace/config.cpp:74-86). One more literal from that class: `overrideDrawArea = "8.0"`
+is a quoted string there, not a float (Moon: core/structures/test_fireplace/config.cpp:33). That emptying the tab is
+what hides it is inferred from the shipped class and the absence of a cooking UI — it was not measured in game.
 
 ## 5. Tool contract
 

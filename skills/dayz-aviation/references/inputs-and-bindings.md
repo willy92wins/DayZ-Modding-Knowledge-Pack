@@ -79,3 +79,11 @@ class CfgVehicles {
 ```
 
 Family of variants share `LM_Planes\LM_Tigermoth\*.p3d` directory but each has its own model file. Reduces config duplication while allowing visual + behavior differences.
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+### Preflight: the XML named in `CfgMods.inputs` must exist in the built PBO (source_verified)
+
+The declaration above is only half the job, and a missing file fails silently. The mod declares `inputs = "Moon/moonltv1/data/ltv1_inputs.xml"` while no `.xml` ships anywhere in its PBOs — zero across the whole mod: the nine names it would register (`UALTV1Forward`, `UALTV1Back`, `UALTV1StrafeLeft`/`Right`, `UALTV1YawLeft`/`Right`, `UALTV1Up`/`Down`, `UALTV1Boost`) are registered nowhere, `GetInputByName()` returns null for every one of them, and nothing is written to the log. The code absorbs it: a helper that takes the input by name and a raw `KeyCode`, and falls back to `KeyState(raw)` when the name resolves to nothing and no menu is open, with W/S/E/Q/D/A/SPACE/C/LSHIFT hard-coded behind it. Result — the vehicle is playable and no key can be rebound (Moon: moonltv1/config.cpp:29; moonltv1/scripts/4_World/LTV1.c:974-992, :1058-1063).
+
+Preflight before packing: every path in `CfgMods.inputs` must exist inside the built PBO, and every name passed to `GetInputByName` must be registered in that XML (or in `CfgDefaultKeyBindings`). It is the only cheap gate — the engine reports neither the missing file nor the dead binding.

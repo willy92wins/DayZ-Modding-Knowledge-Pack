@@ -29,6 +29,10 @@
 > `OnShow`; that lifecycle hook is on `UIScriptedMenu`/`ExpansionScriptViewMenu`). Re-base on the
 > vanilla `ScriptedWidgetEventHandler`+`UIScriptedMenu` API before copying.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The
+patterns in §11-§14 come from reading that mod (source_verified), described rather than copied; the
+code in §1-§9 is untouched by that.
+
 ## Overview
 
 This reference documents critical patterns for building complex interactive UI elements in DayZ's Enfusion engine. It addresses the most common failures: overlapping widgets, unclickable elements, visual glitches, and animation issues.
@@ -914,6 +918,61 @@ class AmountInputController extends ScriptView
 | Window dragging stutters | Drag offset calculation wrong | Recalculate offset at each move: `currentPos - mouseX` |
 | Tab switching doesn't hide old content | `Show(false)` not called on previous tab | Explicitly hide all non-active tabs in `SelectTab()` |
 | Status message fades wrong | Fade duration not matched to auto-hide delay | Ensure fade-out duration (500ms) << auto-hide timeout (3000ms) |
+
+---
+
+## 11. Typographic tricks
+
+### Degree symbol without the glyph
+
+The SDF HUD fonts have no `°`. Draw it as a second widget carrying a lowercase `"o"` on the same
+font: `"exact text size"` ≈ 0.12 × the text size, `"text valign" top`, a vertical offset of
+0.20 × the font size, a 0.06 × horizontal overlap and 4 px of padding, then position it from measured
+sizes (`GetTextSize()` after an `Update()`), never from arithmetic on the string
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:2134-2138,
+moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:313-316,
+moonmisc/gui/layouts/moon_area_announcement.layout:584-601). Because it is the same widget family as
+the text it decorates, align/visibility/shadow code can treat the pair uniformly — that manager keeps
+one degree widget per alignment and shadow variant, and toggles them with the text it belongs to.
+
+## 12. Container header without a new UI class
+
+`modded class CargoContainer` + `override void UpdateHeaderText()` renames the panel of your entity
+and keeps every vanilla behaviour: call `super` and return for anything that is not yours
+(Moon: core/scripts/5_Mission/MoonHopperHeader.c:5-11). The case that breaks is an attachment: vanilla
+paints a separate label widget there, so write `m_FalseHeaderTextWidget.SetText(name)` and resize the
+header yourself from the measured label height — `Update()` the label, read `GetScreenSize()`, then
+give the header's `grid_container_header` child `SetSize(1, y + InventoryMenu.GetHeightMultiplied(10))`
+(Moon: core/scripts/5_Mission/MoonHopperHeader.c:18-27). Otherwise it is the normal path:
+`Container.Cast(GetParent()).GetHeader().SetName(name)`
+(Moon: core/scripts/5_Mission/MoonHopperHeader.c:33-34). The whole feature is 36 lines and no new UI
+class, which is the point: the inventory, its tooltip and its drag behaviour stay vanilla.
+
+## 13. HUD anchored to a live vanilla widget
+
+Do not hard-code a position against a HUD element you do not own: read the anchor at runtime and
+derive everything from its width. This HUD reads `m_Stamina.GetScreenPos/GetScreenSize` on a 0.25 s
+timer, sets `k = bw / 147.0` (the bar width in the author's mock-up), puts the icon at
+`bx + bw + 18*k`, the text 5 px after the icon, font `round(14*k)` clamped to ≥ 8, line height
+`fs*2`, and stacks extra rows `row * icon * 1.4` px up
+(Moon: moongear/scripts/5_Mission/moongear_leakhud.c:84-113). Convert screen coordinates to your own
+root by subtracting `root.GetScreenPos()` once, then everything is local. Recompute on the timer, not
+per frame, and skip the whole block when the anchor is not visible — the same guard that keeps the
+row from being placed against a hidden HUD.
+
+## 14. Diegetic panels
+
+### Panel texture chosen from world state
+
+A terminal board picks its texture from the nearest event, with two radii encoding three states: no
+wreck within 1500 m → "not found"; a wreck but no site within 75 m → "unlisted"; otherwise the
+matched site's texture (Moon: moonevents/scripts/4_World/MoonCrashLocator.c:176-207). Run it from a
+2 s timer in `MissionGameplay.OnUpdate`, not per frame, and drop every object farther than 300 m from
+the camera BEFORE computing anything, or nine panels do that work on every tick
+(Moon: moonevents/scripts/4_World/MoonCrashLocator.c:209-227,
+moonevents/scripts/5_Mission/MoonCrashLocatorMission.c:5-12). Write with `EntityAI.SetObjectTexture(0, tex)`
+on a `House`-based entity: no shader, no render-to-texture — and the render-to-texture route is dead
+in 1.29 anyway (SKILL.md, SP-365).
 
 ---
 

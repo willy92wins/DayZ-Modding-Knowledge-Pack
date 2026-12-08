@@ -1,5 +1,7 @@
 # ThermalBias, heat stroke, shadow, and cooling
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The paragraphs that cite it are `source_verified`; none of them is `runtime_verified`.
+
 ## ThermalBiasHandler
 
 Server instance in `PlayerBase` (`exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:339, 426`). Stat `EPlayerStats_current.THERMAL_BIAS`. `Add` does nothing while `m_TemporaryResistanceTime > 0` (`ThermalBiasHandler.c:21-47`). Handler persistence:
@@ -103,11 +105,41 @@ Timer: `GameConstants.ENVIRO_TICK_SHADOW_RC_CHECK = 30` (`constants.c:760`). **N
 
 `CheckShadowPresence` (`:665-720`): interior/roof/`Car` → true. Otherwise, capsule 50 m × radius 0.05 toward `-g_Game.GetWorld().GetSunOrMoonDirection()`, layers ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY, `DayZPhysics.CapsuleOverlapBullet`.
 
+### Which mask for "am I covered?" (it is not the shadow mask)
+
+The same `DayZPhysics.RayCastBullet(from, to, mask, ...)` answers different questions depending on the mask, and
+its `bool` return means "something was hit" — that is, "covered":
+
+- **Sun on the clothes**: the 50 m capsule towards the sun above, with `ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY`.
+  The terrain belongs there because the ray points at the sun and the check is about light, not about roofs.
+- **Something overhead** (rain, meteorites, ash): a 30 m ray straight up with `ITEM_LARGE|BUILDING|VEHICLE`
+  (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:307-319). Leave `TERRAIN|ROADWAY` out: the mod's upward ray
+  excludes them on purpose, so that open ground never counts as cover.
+- `ITEM_LARGE` is not only buildings. Any object carrying that layer overhead — a shed, a vehicle, a large crate —
+  covers the player.
+
+Cadence matters as much as the mask: the mod re-checks the roof every 0.5 s per player (`ROOF_CHECK_SECONDS`) and
+reuses the answer for its particle muting, sampling the emitters around the player at the same rate
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:164-165, :461-489). A 30 m ray per frame per player is wasted
+CPU.
+
 If `!IsInShadow()`, temperature += `GetSunEffectOnTemperature(m_DayTime) * SunProtectionCoef()` (`Environment.c:875-879`; `HeadGearProtectionAgainstSun()` on 1.30.164289). `GetSunEffectOnTemperature` scales by overcast (`WorldData.c:355-360`).
 
 Tabla solar **Nasdara** (`Nasdara.c:67-73`): DAWN 2, MORNING 6, NOON 8, AFTERNOON 4, EVENING 2, DUSK 0, NIGHT 0. ChernarusPlus `Init` no escribe el mapa (`ChernarusPlus.c:31-80`).
 
 `SunProtectionCoef` (`Environment.c:2044-2060`; on 1.30.164289 `HeadGearProtectionAgainstSun`): sums the heat isolation of the clothing in the slots of `m_SunProtectionSlots` (vanilla: `HEADGEAR` only, `:256-259`); if that is above 0, isolation * `HC_EXPOSED_HEAD_TO_SUN` + 0.4, otherwise exposed. On 1.30.164289 the loop returned exposed at the first clothing attachment that was not headgear (1.30.164289 `Environment.c:2037-2065`), so headgear counted only when no other clothing was worn; 1.30.164423 reads the listed slots only.
+
+### World base temperature without a player
+
+`GetGame().GetMission().GetWorldData().GetBaseEnvTemperatureExact(month, day, hour, minute)` gives the world's
+reference temperature for a date and time, with the date from
+`GetGame().GetWorld().GetDate(year, month, day, hour, minute)`; a HUD rounds it to whole degrees
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3215-3231). That is the value to use when
+there is no living body to ask `Environment.GetTemperature()` — a HUD, a zone warning, map balance.
+
+The same HUD avoids asking the world for the clock: anchor hour and minute once, add the accumulated timeslice,
+wrap at 86400 s and format the result by token replacement (`YYYY`/`MM`/`DD`) over a date format string read from
+config (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3125-3140, :2546, :3157-3185).
 
 ## Motorbike and boat (wind)
 

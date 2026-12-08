@@ -45,7 +45,8 @@ EffectDef {
 | `Material` | string | — | GUID+path to .emat: `"{GUID}path.emat"` |
 | `SizeMultiplier` | float | 1 | Base scale of particle billboard |
 | `SizeRND` | float | 0 | Random size variance |
-| `BillboardingType` | string | (engine default) | `Full` = always face camera |
+| `BillboardingType` | string | (engine default) | An enum: `Full` = always face camera, `None` = keep the quad's own orientation (lies flat on the ground) |
+| `LocalTransform` | int | (undocumented) | Seen only as `LocalTransform 0`; reads as "do not inherit the parent matrix" — unconfirmed, see below |
 | `CenterX` | float | 0 | Horizontal pivot offset |
 | `CenterY` | float | 0 | Vertical pivot (-1=bottom, 0=center, 1=top) |
 | `ScaleX` | float | 1 | Non-uniform X scale |
@@ -54,6 +55,19 @@ EffectDef {
 | `StreakFullUV` | int | 0 | Stretch UV along streak (0/1) |
 | `Sort` | string/int | 0 | Render order: `0`, `translucent`, `overlay` |
 | `LOD` | int | 0 | Level of detail threshold |
+
+**`BillboardingType` is an enumeration, not a boolean.** `Full`, the only value documented in vanilla files, turns
+every quad to face the camera. `None` keeps the quad in its own plane, which is the only way to leave a large flat
+sheet where you put it — a ground decal, an aurora, a distant glow: every emitter of a vein field runs
+`BillboardingType None` (Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:12).
+**`LocalTransform`** is outside the vanilla set: it appears on 5 of the 8 `.ptc` of that mod, always as
+`LocalTransform 0`, on emitters whose particles should stay in world space — the airlock vent burst
+(Moon: core/graphics/particles/moon_airlock_vent.ptc:10), the dust storm's sand emitter
+(Moon: moondust/graphics/particles/moondust_storm.ptc:13), explosion flash and frags
+(Moon: moongear/graphics/particles/moon_explosion_frag.ptc:11) and an RCS jet
+(Moon: moonltv1/data/particles/ltv1_rcs_jet.ptc:13). The name and that use read as "0 = do not inherit the parent's
+matrix", but no file states the semantics and the engine does not document the key: treat it as a hypothesis and
+confirm it in game before relying on it.
 
 ### Motion
 
@@ -263,6 +277,43 @@ Emitter roles:
 
 Key insight: complex effects are built by layering simple emitters.
 Each emitter handles one visual aspect independently.
+
+## PATTERNS (source_verified, from @Moon)
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The two compositions
+below are `source_verified` (read in the `.ptc` files); neither is `runtime_verified`.
+
+### Pattern: a particle as an animated world decal
+
+A `.ptc` can be the ground itself instead of an effect on an object. One mod's vein field is nine emitters, one per
+vein, each `MaxNum 1`, `BirthRate 1`, with an absolute world `Offset` (`1478 590 -1761`, `1919 675 -1473`, …), a
+fixed `Angles` tilt (`0 -7 -4`, `105 0 4`), `BillboardingType None`, `SizeMultiplier` 1066–1378, `AnimFPS` 0.73–1.455,
+`LifeTime` 11.0–22.0 s with `EffectTime` equal to it, `Repeat 1`, and per-emitter `Alpha`, `SizeMast` and `ColorMast`
+curves on staggered `EffectTime` values so the veins pulse one after another
+(Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:3-245).
+
+- `BillboardingType None` is the key: the quad keeps a fixed orientation, so it lies flat on the terrain instead of
+  turning to face the camera.
+- The texture is a 4×4 sprite sheet (`TileU 4` / `TileV 4` in the `.emat`, see `emat-format-reference.md`), and a
+  `Velocity` of ±1.5–3.9 with `AnimFPS` under 1.5 walks the atlas as a slow flipbook on the ground.
+- A `SizeMultiplier` of 1000+ is how one particle covers metres of ground; the price is an obvious quad seen from
+  the air, and `MaxNum 1` per emitter means one quad at a time, so the whole look has to come from the curves rather
+  than from density.
+
+### Pattern: a storm volume in one emitter
+
+One emitter can carry a whole sandstorm instead of a field of emitters: `ShapeType Box`, `ShapeSize 800 800 9000`,
+`ConeAngle 360 0 20`, `MaxNum 200`, `BirthRate 20`, `SizeMultiplier 800` / `SizeRND 400`, `Velocity 25`,
+`AirResistance 0.2`, `GravityMultiply 0.1`, `Wind 1`, `LifeTime 5`, `EffectTime 60`, `Repeat 1`, `MinFPS 30`
+(Moon: moondust/graphics/particles/moondust_storm.ptc:2-51).
+
+- The 9000 m box is the trick: the emission volume is far taller than any draw distance, so the vertical extent never
+  limits the effect and one emitter covers a whole area instead of many placed instances.
+- `Wind 1` makes the particles drift with the weather wind; `GravityMultiply 0.1` makes them hang instead of falling,
+  and `AirResistance 0.2` bleeds off the initial `Velocity 25` over the 5 s life.
+- `Alpha` ramps from 0 to 1 within the first 0.11 of the lifetime, holds near 1 until 0.79 and falls to 0 at the end;
+  `AlphaMast` and `BRateMast` let script soften or kill the effect by curve instead of calling `Stop()`.
+- `MinFPS 30` sits at EffectDef level, not per emitter: it is a quality floor for the whole effect.
 
 ## DayZ 1.30: runtime overrides (not .ptc keys)
 

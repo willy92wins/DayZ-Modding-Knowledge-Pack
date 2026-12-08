@@ -5,6 +5,9 @@
 > against 3 maps (Chernarus2035, Onforin x2). Original format spec:
 > `Claude/Projects/GPS/WRP_V29_FORMAT.md`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; the
+`Models[]` inventory numbers below are measured on its `.wrp`.
+
 ## Where everything lives
 
 - **Pipeline (scripts):** `Claude/Projects/GPS/extractor/` — persistent project repo.
@@ -47,6 +50,17 @@ cp <worldname>_roads_final.json  RoadGraph_Core/data/<worldname>_roads.json
 - Header: `OPRW` + int32 version (28/29) + sub-magic `0FNE` ("ENF0").
 - `Models[]`: table of all `.p3d` files of the map (asciiz). First `.p3d` of the file;
   the count is the int32 4 bytes before.
+- **`Models[]` as an asset inventory** [source_verified]: the same table answers "which PBOs
+  must I install to see this map", in one pass and without any tooling beyond reading a count
+  and its strings. Measured on the mod's `moon.wrp` (73,931,392 bytes, `OPRW` v32, count at
+  byte 3,900,340): **262** entries — 83 under `moon\core`, 71 `moon\moonprops`, 36
+  `moon\core2`, 32 `moon\moonrooms`, 10 each `moon\mooncrash`, `moon\moonmud` and
+  `moon\mooncomplex`, 5 `moon\moonloots`, 2 `moon\moonsdc`, 1 each `moon\moonlight` and
+  `moon\moonpartments`, plus exactly one vanilla
+  `dz\structures\industrial\cementworks\proxy\rubble_glass.p3d`. Vegetation never appears in
+  this table — the clutter pass is `CfgWorlds.Clutter`, not placed objects — so a map whose
+  trees look right can still be missing models here (Moon: world/moon.wrp, declaration at
+  world/config.cpp:45).
 - **Roadnet section**: cell grid; each cell = int32 nLinks + N RoadLinks.
   RoadLink = ConnectionCount + Positions[] + ConnectionTypes[] + ObjectID +
   extra_v29(4B) + asciiz P3dPath + Matrix4P(48B). The extractor locates it by

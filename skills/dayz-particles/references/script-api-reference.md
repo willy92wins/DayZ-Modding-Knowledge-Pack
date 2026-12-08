@@ -44,6 +44,18 @@ static Particle Create(int particle_id, Object parent_obj, vector local_pos, vec
 static Particle Create(int particle_id, vector global_pos, vector global_ori);
 ```
 
+**A long-lived particle bound to the local player must survive death and respawn.** `PlayOnObject` binds the effect
+to the object you pass, not to "the player": after a death the effect stays on the corpse and the respawned body
+starts with none. Keep the particle *and* a pointer to its owner, and rebuild when `GetGame().GetPlayer()` returns a
+different object — if the cached owner still equals the current player, return; otherwise destroy the old particle
+and call `PlayOnObject` again on the new one (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:423-453). The stop
+path in that mod mutes birth first, `SetParameter(-1, EmitorParam.BIRTH_RATE, 0)`, and only then calls `Stop()`
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:414); if you call `Stop()` alone, check in game whether particles
+already alive keep playing before promising an instant off switch.
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything taken from it
+in this file is `source_verified`; none of it is `runtime_verified`.
+
 ## Particle — Instance Methods
 
 ```
@@ -87,6 +99,22 @@ void SetWiggle(float random_angle, float random_interval);
 void StopWiggle();
 bool IsWiggling();
 ```
+
+**One emitter per zone, muted per zone.** `SetParameter(idx, EmitorParam.BIRTH_RATE, 0 | rate)` above addresses a
+single emitter of a live particle (`-1` = all), so one effect can be silenced region by region instead of entirely.
+The pattern: build the effect as several emitters spread over the player, then mute each one on its own test. A mod's
+meteor shower is `Particle.PlayOnObject(...)` on the local player with a `.ptc` of five Box emitters in a cross over
+the head — `Offset 0 30 0`, `0 30 ±30`, `±30 30 0`, `ShapeSize 30 2 30`, `BirthRate 44`, `GravityMultiply 12`
+(Moon: moonfall/graphics/particles/moonfall_sprinkle.ptc:3-12); the script mirrors them with `EMITTER_COUNT = 5` and
+`SPREAD = 30` plus a `GetOffsetX/GetOffsetZ(idx)` pair that reproduces those offsets exactly
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:162-190). Every 0.5 s it raycasts 30 m up from each offset and
+sets `BIRTH_RATE` to `0` (covered) or `44` (open)
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:482-502): the dust stops only above the part of the player that
+is under a roof, with no second particle and no re-creation.
+
+- Emitter index is declaration order in the `.ptc`; a mismatch silently mutes the wrong zone.
+- The same call mutes everything with `-1` before `Stop()`, so the fade-out stops emitting new particles
+  (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:414).
 
 ---
 

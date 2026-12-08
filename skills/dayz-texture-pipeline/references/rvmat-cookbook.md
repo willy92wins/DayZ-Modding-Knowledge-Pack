@@ -2,6 +2,8 @@
 
 Use this reference for `.rvmat` authoring patterns. Always clone the nearest working vanilla `.rvmat` first when possible.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Decision table
 
 | Goal | Prefer | Avoid |
@@ -66,6 +68,16 @@ Where the rows came from, checked against the vanilla copies:
 - METAL's `specularPower=100` matches `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:6`, but its Stage6 fresnel is
   `fresnel(3.31,4.4)` (`:71`); the table's `fresnel(1.82,0.71)` appears instead on the damage variant,
   `P:\DZ\weapons\firearms\m4\data\m4_body_damage.rvmat:71`.
+
+**Measured over a whole shipped set: `specularPower` is 0 on most materials, and the thousands are optical.**
+[EXACT] Census of the 1,339 `.rvmat` files of one large map mod: 927 set `specularPower` to 0, 76 to 1, then
+clusters at 120 (72 files), 60 (56) and 80 (27). The top end is glass or reticle — 1,000 on a no-reflect lens,
+2,000 on optic front glass, 2,500 on a vehicle window — and 5,350 with `specular[]` around 4.4 on the iron of a
+destroyed weapon (Moon: moonweapons/izh18/moon_Izh18_destruct.rvmat:6). `emmisive` goes above 1 in 46 files, up
+to `{10,10,10,1}` on a reticle glow (Moon: MoonOptics/Attachments/Optics/VortexAMG_UH1/Data/ReticleGlow.rvmat:4).
+Read against the table above: 0 is the ordinary value for a painted surface, so a preset row's 100-2,500 is a
+choice for what has to read as polished metal or glass, not a median; and the set's shader split (`Super` 329,
+`Normal` 264, `Terrain1/2/3/6/7` 734) is the reminder that a census of a whole mod is mostly terrain.
 
 Classifying a material as metal, paint, plastic, rubber, wood, leather, cloth, stone or glass is a heuristic, not a
 measurement. The tool's order is: an explicit per-material override (`dayz_surface`) when it names a known class;

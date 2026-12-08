@@ -3,6 +3,8 @@
 Source: LBmaster_Groups (one of DayZ's most advanced mods: groups, chat, map markers,
 compass, GPS minimap, player list, admin menu, color/position managers).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ---
 
 ## 1. LAYOUT MANAGER — Centralized Layout Registry
@@ -91,6 +93,9 @@ void Update() {
 ```
 
 **MapWidget raster ignores inherited parent transform (measured in-game 2026-08-22).** Rotating an ancestor of a `MapWidget` does **not** rotate the drawn map. Measured on the tree `rootFrame > panelMap > mapWidget > iconPane > headingArrow`: applying `SetRotation` on `rootFrame` deforms `headingArrow` — a descendant of the `mapWidget`, two levels below — as expected, while the raster that `mapWidget` itself paints, in the middle of that same chain, stays axis-aligned. The transform propagates through the tree; the map raster renderer discards it. Confirmed by two independent observers (scanline measurement and looking at the screen). Consequence: a heading-up navigation HUD **cannot** be made by rotating a `MapWidget`. Compose the map with `ImageWidget` (e.g. a tile mosaic) and rotate those, which do honour the transform. `MapWidget` is for north-up with translation — `SetMapPos` works and the map follows the vehicle — not for heading.
+
+**Script-created children of a `MapWidget` never draw, and relative sizing is ignored inside it** —
+both measured in game by another mod, and both change how you build an overlay: §25.
 
 ---
 
@@ -307,6 +312,23 @@ int CalcHash(bool includePosition) {
     return hash;
 }
 ```
+
+### Static text, animated alpha
+
+A fade should change one thing per frame: alpha. The @Moon announcement manager does the opposite —
+its fade path re-sets every string and re-applies every text style on each update, six variant
+widgets per line for text that never changes
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1959-1992), called from the
+per-frame update (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:2559-2645).
+Write text and style once when the announcement is shown; per frame touch only `SetAlpha`.
+
+For a HUD, the same rule with a coarser budget: accumulate `timeslice` and do the work at 1 Hz
+(Moon: core2/scripts/5_Mission/MoonOxygenHud.c:204-218), and guard every widget write with its own
+last-value cache — colour, icon level, trend and slot visibility each keep their previous value, and
+the expensive classification (is this backpack a tank?) re-runs only when the entity in the slot
+changes (Moon: core2/scripts/5_Mission/MoonOxygenHud.c:238-249,
+core2/scripts/5_Mission/MoonOxygenHud.c:304-325). A frame in which nothing changed must issue zero
+widget calls.
 
 ---
 
@@ -800,7 +822,7 @@ void OnSizeChange() {
 
 ---
 
-## 25. MapWidget.MapToScreen — World to Map Pixel
+## 25. MapWidget — world→pixel projection, overlay layers and zoom
 
 Convert world coordinates to pixel position within the map widget:
 
@@ -814,6 +836,57 @@ vector local = screenPos - Vector(wx, wy, 0);
 ```
 
 Used by FOW drawer to position fog rectangles on the map.
+
+### World→screen projection, derived not assumed
+
+The map projection is linear, so two probes plus the origin are enough — no scale constant to guess:
+`o = MapToScreen(0,0,0)`, `ppmX = (MapToScreen(1000,0,0) - o) / 1000`,
+`ppmZ = (MapToScreen(0,0,1000) - o) / 1000`. `ppmZ` comes out NEGATIVE because north is up, and then
+`screen = o + world * (ppmX, ppmZ)` places any point you hold in metres
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:461-466). Everything you draw — road polylines,
+place names, rectangles, rotated building boxes — is arithmetic in screen pixels from there, and
+culling is `bx1 < 0 || by1 < 0 || bx0 > sw || by0 > sh` against `GetScreenSize()`
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:416-422). Re-probe after every scale change: the two
+engine calls are cheap, a cached constant is wrong the moment the player zooms.
+
+### Your layers cannot be children of the MapWidget
+
+Script-created children of a `MapWidget` never draw — no error, no log line, they simply do not
+appear. Measured in game three times by the same author; in the test that settled it a dim panel, the
+building panels and a road canvas were all invisible (Moon: moongear/scripts/5_Mission/moongear_pda.c:163-171).
+Create your layers as children of `mapWidget.GetParent()` — vanilla's full-screen back panel, which
+shares the screen coordinates `MapToScreen` returns — and lift them with an explicit `SetSort`
+(`priority` alone did not: `layout-empirical-corpus.md`, `priority N`).
+
+Relative sizing is ignored inside the map widget as well: a panel declaring `size 1 1` stayed
+invisible, while the same panel sized to `GetScreenSize()` in pixels drew correctly
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:192-198). Re-apply that pixel size every frame, and
+again when the resolution changes.
+
+### Calibrating and clamping map zoom
+
+`GetScale()` is not proportional to screen pixels per metre, so do not compute one from the other:
+iterate. This map opens with three passes of `SetScale(GetScale() * ppm / want)` followed by
+`SetMapPos(centre)`, where `ppm` is measured with two `MapToScreen` probes and `want` is the target
+px/m scaled by `sh / 1080`, so the opening view covers the same ground at any resolution
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:132-152).
+
+For a zoom-out limit, do not rescale in place. The wheel zooms around the cursor, so clamping by
+rescaling around the engine's new position drags the map diagonally. Remember the last valid
+`(scale, mapPos)` pair and restore BOTH when px/m falls under the minimum — 0.55 px/m at 1080p,
+× `sh / 1080` so the extent stays resolution-independent
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:500-533).
+
+### Redrawing buildings over the map
+
+The engine paints `map=building` objects in a fixed colour, and this mod's author found no map config
+key to change it (his check: the 1.30 exe's map keys), so any overlay that dims the map dims them too
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:223-232). To get them lighter, draw your own
+footprints above the overlay from a pool of reused panels — 700 here, hidden below 0.35 screen px/m
+so a zoomed-out map is not flooded, each at least 2 px, centred on the footprint's `(x, z)`, rotated
+with `SetRotation(0, 0, yaw)` and culled by radius `max(w, length)`
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:445-498). The panels are created on demand up to the
+cap and the surplus is `Show(false)`d, never unlinked.
 
 ---
 

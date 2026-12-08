@@ -11,6 +11,8 @@ This file complements (does not replace) `layout-format.md`, `widget-api.md`,
 - The static HTML renderer for previewing layouts outside DayZ → see §4.
 - Second-sweep calibrations (819 files, 2026-08-19) → see §6.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ---
 
 ## 1. Widget class frequency (from 459 `.layout` files in P:\)
@@ -128,7 +130,7 @@ SKILL.md Rule 3. The counts are unchanged.)*
 |---|---|---|
 | `style "<name>"` | Reference to a widget style defined in `widgetStyles.xml`. Common values: `Bold`, `DayZNormal`, `DayZInventoryButtonAll`, `Default`, `Empty`, `Colorable`, `Editor`. | Verified empirically. Engine-side semantics inferred. |
 | `mode 0\|1\|2` | Image blend mode. 0=normal, 1=additive(?), 2=multiply(?). | Inferred from typical engine patterns. Not engine-verified. |
-| `priority N` | Z-order hint within parent. Higher = on top. | Inferred. `SetSort` API does similar but additively. |
+| `priority N` | Z-order hint within parent. Higher = on top. | Inferred, and it did NOT lift script layers over a `MapWidget` in the author's in-game tests (corrections below the table). `SetSort` is the script-side control, and an absolute set rather than an additive one. |
 | `image0` ... `image7` | Image slot 0–7 (engine supports 8 textures per widget via `LoadImageFile(int num, ...)`). `image0` is default; switched with `SetImage(int)`. | Engine API confirms 8 slots. |
 | `inheritalpha 1` | If 1, widget's alpha is multiplied with parent's. | Common in HUDs; verified empirically. |
 | `scaled 1` | Resolution scaling enabled (uses `Widget.SetResolutionScale`). | Inferred. |
@@ -136,6 +138,27 @@ SKILL.md Rule 3. The counts are unchanged.)*
 | `keepsafezone 1` | Respect TV-safe margins (console builds). | Inferred from naming. |
 | `text_proportion 0.5` | Text size as fraction of widget height (0–1). Verified in engine API as `SetTextProportion(float)`. | [ENGINE-API verified] |
 | `nocache 1` | Skip texture cache. Useful for procedural images. | Inferred from naming. |
+
+**Two rows above, checked in game on a map overlay (2026-12-08, the @Moon map mod).** Neither claim
+was re-measured here; the qualifiers below are what the author's tests showed in practice.
+
+- **`priority N` did not lift script layers above a rasterising `MapWidget`.** In the author's
+  in-game tests, layers declared with `priority 60/55/50` stayed BEHIND the map, and the fix was
+  `SetSort(1001..1010)` in script immediately after creating each layer
+  (Moon: moongear/scripts/5_Mission/moongear_pda.c:154-161). The hint holds inside an ordinary parent
+  — that is what the corpus measured, and it keeps its Inferred mark — but treat a widget that
+  rasterises as needing explicit sorts, and verify it in game before building on `priority`. When you
+  lift a vanilla panel the same way, save its original `GetSort()` first and restore it on close
+  (Moon: moongear/scripts/5_Mission/moongear_pda.c:200-205).
+- **`scaled 1` is not what makes a 1080-unit layout scale, and a script-side rescaler is the wrong
+  third path.** With all four exact flags set the engine already draws `declared × height/1080` px
+  (SKILL.md Rule 3), so a 1920x90 title band is 1280x60 at 720p on its own
+  (Moon: moonmisc/gui/layouts/moon_area_announcement.layout:14-28). That mod's layouts declare no
+  `scaled` attribute anywhere, and what they do still carry is the abandoned plan: a
+  `GetRenderScaleFromFontSize()` (clamp 0.25-8.0) that nothing calls
+  (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1376-1391). Decide once —
+  exact-flag pixel layout, or proportional with halign/valign refs and `text_proportion` — and do not
+  add a script scaler to an exact-flag layout: the engine already scaled it and the script doubles it.
 
 ---
 

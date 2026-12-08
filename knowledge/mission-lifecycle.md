@@ -8,6 +8,10 @@ last, and which guards decide whether the body runs at all. It covers only what 
 scripts show; the native calls that create the mission and invoke these entry points are
 not in the script tree (see Limits).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+From "Audio at mission end" to "Terrain intro cutscene" the evidence is that mod's scripts
+(`source_verified`), not the vanilla tree; the rest of the file stays build-`119356` vanilla.
+
 The class spine, root first, is `Mission` → `MissionBaseWorld` → `MissionBase` →
 `MissionServer` / `MissionGameplay` (`scripts/3_game/gameplay.c:685`;
 `scripts/4_world/classes/missionbaseworld.c:1`;
@@ -109,6 +113,20 @@ calls `super` and then `CreateZones()`. And the client zone creation a modder se
 developer single-player session is not the multiplayer path: on a real client those zones
 arrive from the server, whose `CreateZones()` is not guarded.
 
+## Audio at mission end: `AbortMission`
+
+`MissionGameplay.AbortMission()` is the last client hook before the gameplay mission is torn
+down and `MissionMainMenu.OnMissionStart()` runs. The pair is enough to keep one wave alive
+across the screen change: in `AbortMission` the mod forces the dynamic music category to
+`EDynamicMusicPlayerCategory.NONE`, then `Stop()` and `Start()` its own loading wave — the
+restart plays it from zero and covers the disconnect — and only then calls
+`super.AbortMission()`; `MissionMainMenu.OnMissionStart` calls `super` first and starts the
+fade of that same static wave (Moon: moonmisc/scripts/5_Mission/MoonLogoutMusic.c:3-24). The
+reverse direction is guarded by state, not by a second hook: the wave is stopped when the
+login queue closes, and the ambient menu category is re-armed only if
+`DayZGame.Cast(g_Game).GetGameState() == DayZGameState.MAIN_MENU`
+(Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:195-234).
+
 ## RPC routing
 
 `DayZGame.OnRPC` (`scripts/3_game/dayzgame.c:3142`) calls `super.OnRPC(sender, target,
@@ -137,6 +155,69 @@ the per-entity pair is `EntityAI.OnStoreSave` at `scripts/3_game/entities/entity
 A mod that goes looking for a registration call is looking for something the build does
 not have: persistence is the override pair above, called by the engine per entity, and
 nothing registers an entity for it in script.
+
+The same saved state carries deferred work. A reset that must not interrupt anybody is
+marked due when its trigger fires (a dust storm ends), the flag is stored with the state, and
+a coarse 5 s server tick performs it on the first pass where no storm is running, no teleport
+gate is mid-cycle and no living player — `IsAlive()`, so unconscious players count — is inside
+the arrival area; while waiting it logs only when that count changes, not every tick. Doors
+relock after the event instead of at its start, a restart does not forget a pending reset, and
+a restart is not a reset: unlocked doors and the cycle are saved too
+(Moon: moonsdc/scripts/5_Mission/MoonRoomsReset.c:1-19,61-82).
+
+## Terrain-owned economy scene (`ceFiles`)
+
+A terrain can carry its own Central Economy and mission, and then the map boots with no
+external mission folder. `ceFiles = "Moon\ce"` in the world class points at a PBO whose root
+carries a `CfgPatches` (here `smpl_worlds_utes_ce`, `requiredAddons[] = {}`) and an `init.c`
+with `Hive ce = CreateHive(); if (ce) ce.InitOffline();` plus a
+`Mission CreateCustomMission(string path)` that returns `new CustomMission()`
+(Moon: world/config.cpp:47, ce/config.cpp:10-16, ce/init.c:5-8,272-275). The CE files and the
+mission class travel inside the world PBO.
+
+The same `init.c` resets the date AFTER the economy init: it reads
+`GetGame().GetWorld().GetDate(year, month, day, hour, minute)` and, unless the date is already
+inside [20 Sep, 20 Oct], calls `SetDate(year, 9, 20, hour, minute)`. Hour and minute survive,
+day and month do not — which is why the world's `startDate = "11/10/2011"` is a nominal value
+only (Moon: ce/init.c:17-39, world/config.cpp:179).
+
+## What a custom mission can override
+
+Three things worth taking out of a hand-written `CustomMission: MissionServer`. First, dump the
+craft tree to text from the mission constructor: cast the plugin
+`PluginRecipesManager recipeManager; if (PluginRecipesManager.CastTo(recipeManager,
+GetPlugin(PluginRecipesManager)))` and call `GenerateHumanReadableRecipeList()`, which writes
+`RecipeDump.txt` into the server profile without starting a client (Moon: ce/init.c:64-71).
+
+Second, a starting kit that lives INSIDE the clothes and is bound to the quickbar: take the
+`Body` attachment, wear it with `SetHealth01("", "", Math.RandomFloat(0.45, 0.65))`, create
+`BandageDressing` in that attachment's inventory and then bind it with
+`player.SetQuickBarEntityShortcut(itemEnt, 2)`; a chemlight picked by `Math.RandomInt(0, 4)`
+goes the same way to slot 1 (Moon: ce/init.c:93-125). The `SetQuickBarEntityShortcut` call is
+what binds the item: anything created afterwards with `player.GetInventory().CreateInInventory`
+gets no shortcut at all. `CreateCharacter` in the same class is the full classic override —
+`CreatePlayer(identity, name, pos, 0, "NONE")`, `Class.CastTo`, `SelectPlayer` — with no
+`super` call (Moon: ce/init.c:82-91).
+
+Third, **random weather events through the mission's `m_EventManager`.** `Mission` already carries an
+event manager that schedules event classes by itself. After `super.OnInit()` in
+`CustomMission.OnInit` the mod calls `m_EventManager.Run(600, 1200, 1)` — minimum seconds,
+maximum seconds between events, maximum concurrent — and one
+`RegisterEvent(<class>, <probability>)` per event class, including `0.0` for the classes it
+wants registered but never fired (Moon: ce/init.c:47-62). It is a mission-level alternative to
+the `cfgweather.xml` cycles: the event classes own their transition, not the weather system.
+
+## Terrain intro cutscene
+
+The intro camera of a terrain is a miniature mission inside the world's data PBO, in three
+pieces: `cutscenes[] = {"Moon_terrainintro1"}` in the world class; a
+`class CfgMissions { class Cutscenes { class <name> { directory = "<pbo>\data\scenes\intro.X";
+}; }; };` block pointing at the folder; and inside that folder a five-line `init.c` that
+creates and selects an actor — `CreatePlayer(NULL, "SurvivorM_Elias", "250 0 250", 0, "NONE")`
+with the position as a space-separated string, then `SelectPlayer`. The shot itself is a
+`CfgCharacterScenes` entry with `target[]`, `position[]`, `fov`,
+`date[] = {2011,10,11,20,22}`, `overcast = 0`, `rain = 0`, `fog = 0`
+(Moon: world/config.cpp:46,721-746, data/scenes/intro.Moon/init.c:1-6).
 
 ## What this changes
 

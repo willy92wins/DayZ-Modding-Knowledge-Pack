@@ -96,6 +96,18 @@ Not measured: a block with nothing at all inside, a retail build, DayZ 1.29. `da
 
 The compiler can stop after the first family and expose the next one only after a rebuild. Fix and re-run every required game compile view until all layers are clean.
 
+### Generated tables: chunk the literals, join, then split
+
+[source_verified] A generator that emits thousands of records must not build one expression — that is family 4
+above, reached at machine speed. Emit a class with a `static void Fill(array<string> dst)` whose body is N
+`dst.Insert("...")` calls of a fixed width, and let the consumer concatenate every chunk and only then split. The
+mod's PDA map data does exactly that: 19 chunks of 3000 characters in one file (the last one 2236, 56 236
+characters in total), joined into a single string and split twice — first on `;` into records, then on ` ` into
+fields (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:1-6,
+moongear/scripts/5_Mission/moongear_pda.c:239-246). Join **before** splitting: the 3000-character cut lands
+mid-number, so a chunk is not a record and only the concatenation is. 3000 is the author's measured-safe width for
+one statement, not a documented maximum.
+
 ---
 
 ## Runtime Crashes (Segfaults)
@@ -231,6 +243,33 @@ modded class PlayerBase
     - **`modded class MissionServer` — `OnGameplayDataHandlerLoad` has a vanilla implementation.** It sets `m_RespawnMode`, the debug monitor, and calls `InitialiseWorldData()` (`5_mission\mission\missionserver.c:161-167`). A `modded` override that omits `super` silently breaks world data. The same applies to `OnClientPrepareEvent`, which decides `useDB` from `GetHive()` (`missionserver.c:469-483`): without `super`, character loading breaks.
     - **CE-safe spawn timing is `GlobalsInit()`, not `OnGameplayDataHandlerLoad`.** The vanilla spawn and the comment *«CE being initialized before spawning them»* live inside `GlobalsInit()` (`3_game\dayzgame.c:1160`, opens with `if (GetCEApi())`, spawn at `:1173-1174`), queued separately at `:1096`. The Mission hook runs much earlier: `MissionServer.OnInit` calls `CfgGameplayHandler.LoadData()` at `missionserver.c:88` (`OnInit` from `:85`, carriers at `:91`). Citing `dayzgame.c:1173-1174` to justify a spawn in `OnGameplayDataHandlerLoad` is a misattributed citation. The derived rule is not "always spawn late" — vanilla spawns Underground carriers in `OnInit` (`missionserver.c:91`) because they do not touch the CE. Spawn where vanilla spawns the family you are creating: items / `ItemBase` with CE lifetime go through the ObjectSpawner route.
 
+### One class declared in several files: each member survives once
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+[source_verified] Declaring `modded class ActionDigWorms` in three files of the same `4_World` module compiles
+(rule 2 above), but two of the three define `GetText()` and two define `ActionCondition()`, and the bodies
+disagree: one `ActionCondition` calls `super` and then adds a surface gate, the other replaces vanilla's without
+`super`, so the tool/terrain gate vanilla applies is gone. Which body ends up in the class is not visible from any
+single file, so treat a member defined twice across files as a defect: one definition per member, and anything
+else in a method of your own name (Moon: core/scripts/4_World/actions/action_dig.c:1-15,
+core/scripts/4_World/actions/actiondigworms.c:1-7, core/scripts/4_World/actions/actiondigregolith.c:1-24).
+
+### Lifetime of a manager owned by `MissionServer` / `MissionGameplay`
+
+[source_verified] Hold the manager in a `ref` member, build it in the mission constructor, and release it in **both**
+the destructor and `OnMissionFinish()`, through one cleanup that nulls the pointer after `delete` so the second
+call is a no-op (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3821-3856,
+moonmisc/scripts/5_Mission/MoonAreas/MissionGameplay.c:1-43). The manager itself subscribes to
+`DayZGame.Event_OnRPC` in its constructor and removes the same handler in its destructor, which keeps Insert and
+Remove symmetric: no delegate is left pointing at a freed object, and a mission that is torn down and rebuilt does
+not end up with two handlers (same PBO, moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:10-29,
+moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:456-464).
+
+One thing in that code should not be copied blind: its `void MissionServer()` never calls `super`. Vanilla's
+mission constructors read as empty in 1.30, so the omission happens to be harmless — that is a hypothesis from
+reading vanilla, not a measured result; confirm it before relying on it.
+
 ### A variable named like a type (`map`) fails the whole module (SP-317)
 
 Declaring a variable whose name is already a type name does not compile:
@@ -258,6 +297,82 @@ would never have compiled even if packed.
 string cfgCheck = "CfgPatches ExpansionHardline";
 bool hasHardline = GetGame().ConfigIsExisting(cfgCheck);
 ```
+
+### Switching a vanilla subsystem off with an empty override
+
+[source_verified] Four one-liners from the mod, each an override whose body does nothing or returns a constant,
+which is the cheapest way to disable a subsystem without touching config or unregistering anything:
+
+- an empty `SetDecayEffects(int effect = -1)` on `PlayerBase`: the fly/stink effect is never built, while decay
+  itself is engine-side and keeps running (Moon: core/scripts/4_World/corpse_noflies.c:1-4);
+- an empty `OnMovedInsideCargo(EntityAI container)` on a `GPSReceiver` subclass: the device keeps whatever on/off
+  state it had when it is put back into a container (Moon: core/scripts/4_World/entities/itembase/moongps.c:1-6);
+- `DrowningMdfr.ActivateCondition` returning `false` and `DeactivateCondition` returning `true`: the drowning
+  modifier never starts, water or not (Moon: core/scripts/4_World/entities/player/moondrowning.c:1-12);
+- `CanSpawnBreathVaporEffect()` returning `false` together with an empty `SpawnBreathVaporEffect()`
+  (Moon: core/scripts/4_World/entities/player/lifesupport.c:3-10).
+
+All four are global: they apply to every player or object on any server that loads the mod. That is acceptable only
+in a total conversion that also ships its own world; in a mod added to Chernarus the same four overrides remove
+flies, drowning or breath vapour for everyone.
+
+### Deleting a vanilla action without touching config
+
+[source_verified] `modded class ActionWetClothingInHandsWater` with an `ActionCondition(player, target, item)` that
+returns `false` removes the action as effectively as unregistering it, with nothing to keep in sync and no config
+edit; three such classes cover the whole 1.30 wet-clothing set (Moon: moongear/scripts/4_World/moongear_habonly.c:273-297). The Pack documents what those actions require
+(`dayz-clothing/references/dayz-1-30-clothing.md:425-427`); this is the switch that turns them off on a map with no
+liquid sources at all. The parameter list has to match vanilla's byte for byte — same names, same types — or the
+compiler stops with "does not override" (rule 24 in `SKILL.md`).
+
+### Inheriting a vanilla item for its recipe, then pruning the rest
+
+[source_verified] A class can inherit a vanilla item only for the crafting system: `moon_fieldautoclave extends
+DisinfectantAlcohol` gets the `DisinfectItem` recipe and its cost (10 % of quantity per use, ten charges) for free,
+and its own `SetActions()` calls `super` and then removes what else the tincture offers — `ActionDisinfectTarget`,
+`ActionDisinfectSelf`, `ActionFillGeneratorTank`, `ActionWashHandsItemContinuous` (Moon: moongear/scripts/4_World/moongear_fieldautoclave.c:5-16). The other half is on the recipes that *consume* the
+alcohol: `modded` overrides of `PurifyWater`, `ChelateWater`, `FuelChainsaw` and `ExtinguishTorch` return false from
+`CanDo` when `ingredients[1]` is the autoclave, and otherwise delegate to `super` (same file, :23-62). Two layers,
+because an item owns its actions but not the recipes other items offer.
+
+### Extending another mod's action with a fallback branch
+
+[source_verified] Ask `super` first and add your case only when it refuses. `ActionRefillOxygen` is modded so that a
+failed `super.ActionCondition` still accepts the refill when the item is an `o2_cart` with quantity, no oxygen
+station is within 2 m, and the pack in the back slot is one of the mod's own bag types below its maximum
+(Moon: moongear/scripts/4_World/moongear_lifesupport.c:14-30). `OnExecuteServer` then moves
+`min(needed, canister quantity)` itself, and calls `super.OnExecuteServer` for every setup it did not claim
+(same file, :32-53). This is how a new item joins a system owned by vanilla or another mod without copying its
+class or asking for a change.
+
+### Adding a type to another mod's protected list
+
+[source_verified] When the owner exposes the list through a protected virtual it calls, override that virtual, call
+`super`, and guard each insert with `Find(...) == -1` so a second addon adding the same string cannot duplicate it
+(Moon: moongear/scripts/5_Mission/moongear_hud.c:1-13). No access to the other mod's data and no config: you
+extend the list at the point the owner already consults. The requirement is that the method really is a hook — a
+virtual the owner calls — not merely a protected method; check the declaration and a call site first
+(`dayzmake api chain` / `dayzmake api src`).
+
+### Scaling a light's brightness: override both setters, then re-implement `FadeIn`
+
+[source_verified] Scaling `SetBrightnessTo(v)` and `FadeBrightnessTo(v, t)` covers every path, because the light's
+own constructors, its battery dimming and `SetIntensity` all end in one of the two (Moon: moonsdc/scripts/4_World/MoonFlashlights.c:1-28, applied to `FlashlightLight`, `HeadtorchLight` and
+`UniversallightLight` at 30 % brightness). The trap is `FadeIn`: it feeds the *current* `m_Brightness` back into
+`FadeBrightnessTo`, which the override has already scaled, so the value is scaled twice and the torch dips; the mod
+re-implements it as `super.SetBrightnessTo(0)` followed by `super.FadeBrightnessTo(saved, t)` (:22-27). When you
+scale inside a setter, audit every other method of the class that calls that setter internally.
+
+### One item, two repairs: bleeding and a structural hole in one action
+
+[source_verified] `ActionSealSuitBreach.ActionCondition` accepts when the player is bleeding **or** the worn suit
+reports a puncture, and refuses the other case on purpose: a leak that comes from a badly damaged suit cannot be
+taped (Moon: moongear/scripts/4_World/moongear_suitbreach.c:191-200). `OnFinishProgressServer` then removes the
+strongest bleeding source with `RemoveMostSignificantBleedingSourceEx(tape)`, calls `RepairSuitBreach()`, and sets a
+`used` flag when either of them did something; only then does it spend the tape, with `AddQuantity(-1, true)` or
+`Delete()` (same file, :202-224). The flag is what lets one tape close both conditions behind a single progress bar,
+and it also means a hit that repaired nothing costs nothing: repair everything the action can satisfy, then charge
+once.
 
 ---
 
@@ -476,6 +591,12 @@ against vanilla DayZ source where applicable. Each entry notes verification stat
       return Vector(x, g_Game.SurfaceY(x, z), z);
   }
   ```
+
+  **Uniform points inside a disc.** Draw the angle and the radius separately — `a = Math.RandomFloat(0, Math.PI2)`
+  and `r = Math.Sqrt(Math.RandomFloat01()) * radius` — then `x = cx + Math.Cos(a) * r`, `z = cz + Math.Sin(a) * r`,
+  and resolve the height at the sampled XZ with `g_Game.SurfaceY(x, z)` as above. Drawing the radius without the
+  square root puts half the points in the inner quarter of the disc: a visible blob at the centre. Taking Y from the
+  source data instead of the terrain leaves the point floating or buried on a slope (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:245-254).
 
 ### Type system — `GetType()` vs `ClassName()` (verified `object.c:467`)
 

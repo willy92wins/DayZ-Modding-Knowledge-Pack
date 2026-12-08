@@ -192,6 +192,8 @@ Filters encode behavioral preferences, not just include/exclude flags. A cost of
 
 Full detail: `references/eai-pathfinding-groups.md` — PC-16.
 
+The .nm binary a 1.30 terrain ships (TESM v9 / VAND v12): `knowledge/dayz-navmesh-format.md`.
+
 ---
 
 ## Group & Formation

@@ -51,6 +51,14 @@ Source: `SurvivorAnims/animgraph/player_main/{combat,locomotion,player_main}.agr
 | `CMD_Reload_Clip` | clip reload |
 | `CMD_Modifier_Additive` | **state modifier** for sickness/cough/sneeze (`locomotion.agr:3935-3962`). **NOT for reload** — see the refutation below |
 
+### Driving a graph branch from script: an unused additive-modifier id (source_verified)
+
+An `AnimSrcNodeBlendT` can be switched by a script boolean with no `.agr` edit: the node tests `TriggerOn "GetCommandI(CMD_Modifier_Additive) == 77"` and `TriggerOff "GetCommandI(CMD_Modifier_Additive) == -1"`, and the script side raises that value with `DayZPlayerImplement.StartModifier(77)` on an id vanilla does not use. `GetCommandI` reads it like any other command — 77 while the modifier is on, -1 once it expires — so the whole "script changes the animation branch" channel is one integer and one trigger pair on a node type that already exists.
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+The modifier is time-limited: the mod re-issues `StartModifier` every 0.1 s (`MOONAIR_SIGNAL_INTERVAL`) for as long as the state must hold, and repeats it a few times on cancel, so treat it as a pulse you keep alive, not as a latch. The expiry period itself is not measured here; the mod only works around it (Moon: moongrav/anims/master.agf:85-97, moongrav/scripts/4_World/MoonAirAim.c:1, :106-128).
+
 ### New Player Commands in DayZ 1.30 [EXACT]
 
 In DayZ 1.30 (`exp\scripts\scripts\3_Game\dayzplayer.c:766-767, 889-899`), 11 new Full-Body action commands (`CMD_ACTIONFB_*`) and new modifier action commands (`CMD_ACTIONMOD_*`) are registered in `DayZPlayerConstants`:
@@ -70,6 +78,20 @@ In DayZ 1.30 (`exp\scripts\scripts\3_Game\dayzplayer.c:766-767, 889-899`), 11 ne
 | `CMD_ACTIONFB_WASHFACEWELL` | `264` | Full-body: wash face at well (erc) (`dayzplayer.c:897`) |
 | `CMD_ACTIONFB_WETCLOTH` | `265` | Full-body: wet cloth in pond (cro) (`dayzplayer.c:898`) |
 | `CMD_ACTIONFB_WETCLOTHWELL` | `266` | Full-body: wet cloth at well (erc) (`dayzplayer.c:899`) |
+
+## Player command state machine — swapping `COMMANDID_FALL` for `COMMANDID_MOVE` (source_verified)
+
+Aiming while airborne does not need a physics change: the fall command can be released and a move command started while the body keeps falling. In `ModCommandHandlerBefore`, when the current command is `COMMANDID_FALL`, not finished, and the player wants to aim: call `GetCommand_Fall().Land(HumanCommandFall.LANDTYPE_NONE)` to release the graph, mark the state pending, and 1–3 frames later (once `pCurrentCommandID != COMMANDID_FALL`) call `StartCommand_Move()`. The physics keeps falling and the command reads Move, so the graph serves the move branch with whatever pose the mod layers on top.
+
+The rest of the state exists to keep the engine consistent with that lie:
+
+- `GetInputController().OverrideMovementSpeed(HumanInputControllerOverrideType.ONE_FRAME, 0)` every tick, so the moving command does not actually walk the player; `ForceStance(STANCEIDX_RAISEDERECT)` for the aim stance.
+- `override bool IsAlreadyInFallingCommand(int)` returns true while pending or aiming, so the engine does not re-enter the fall branch.
+- `override bool IsLanded(int)` returns false until `!PhysicsIsFalling(false)` and 0.25 s of airtime, then plays the landing clip and returns true.
+- `CanJump()` and `CanClimb()` return false in that state.
+- The aim flag is a synced bool: `RegisterNetSyncVariableBool` plus `SetSynchDirty()` on the server, so remote instances animate the same.
+
+(Moon: moongrav/scripts/4_World/MoonAirAim.c:177-260, :272-298, :382-396)
 
 ## Variables — `#Var` declarations [VERIFIED-vanilla]
 
@@ -132,6 +154,8 @@ For a new creature, **copy the formula from the vanilla animal closest in propor
       AnimSrcNodeProcTrBoneItem "{6930A8DF8B237969}" {
        Bone "lflegcollarbone"
 ```
+
+The same node type is also a **fixed pose offset**, and that is a second use the terrain-alignment examples do not show (source_verified). `Expression "1.0"` makes it always on; `Child "LocomotionQ"` puts it in the locomotion branch; the `Bones` block carries constant rotations — about 30 `AnimSrcNodeProcTrBoneItem` entries over the leg chain (`LeftUpLeg`, `LeftUpLegRoll`, `LeftHipExtra`, `LeftKneeExtra`, `LeftLeg`, `LeftLegRoll`, `LeftFoot`, `LeftToeBase` and the right-side mirrors), all `Space Local` / `Op Rotate`, with `Amount` between roughly ±0.01 and ±0.5 rad. The blend with normal locomotion comes from being a child of `LocomotionQ`, not from the expression — a constant expression does not cross-fade anything. The node ids are hand-written ASCII: `{4D4F4F4E41495200}` spells `MOONAIR` plus an index, so they do not have to be generated hashes and you can type your own as long as they stay unique in the file (Moon: moongrav/anims/master.agf:112-245).
 
 ## ASI — `$animsetinstance` structure [VERIFIED-vanilla]
 

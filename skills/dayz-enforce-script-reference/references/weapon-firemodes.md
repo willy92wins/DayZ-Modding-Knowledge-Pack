@@ -4,6 +4,9 @@ Extracted from `dayz-enforce-script-reference/SKILL.md` on 2026-07-07 (F3 sectio
 
 Config-side fire-mode inheritance for DayZ weapons: when to inherit vs override `class SemiAuto`/`FullAuto`, and the `Mode_*` root-scope forward-declaration trap (SP-031). Cross-ref: SP-038 troubleshooting row in `dayz-pbo-build`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What is taken from it
+here is `source_verified` (config read offline); nothing of it is `runtime_verified`.
+
 ---
 
 ## (added 2026-06-26) Fire modes on DERIVED weapons: inherit, do not redeclare over a base that already defines them
@@ -11,6 +14,9 @@ Config-side fire-mode inheritance for DayZ weapons: when to inherit vs override 
 On a weapon inheriting from ANOTHER weapon that ALREADY defines its modes (`class SemiAuto`/`class FullAuto`), DO NOT redeclare the mode subclasses with an explicit parent (`class FullAuto: Mode_FullAuto`): that re-derives from the abstract base `Mode_*` and the engine may be left with 1 valid mode. In-game symptom: the weapon only fires semi, the mode key (default X) does not cycle, and the mode name does not appear in the HUD. Instead:
 - Inherit the modes without touching them (do not declare `modes[]` or the subclasses), or
 - Override WITHOUT parent: `class FullAuto { soundSetShot[]=...; reloadTime=...; }` → MODIFIES the inherited one (preserves its autofire), only changes what you specify.
+  (the suppressed variant, `soundSetShotExt[]`, and its row layout: `dayz-weapons/references/cfgweapons-contract.md` § Fire modes)
+- Third form, and the only way to reach *inside* a nested subclass: **`class X: X`**. Reopening a subclass with itself as parent modifies the inherited class in place, exactly like the override without parent: each of the Moon revolver's six cylinder muzzles carries a `class Single: Mode_Single` with its own `reloadTime = 0.08`, `dispersion = 0.0045`, `magazineSlot = "magazine"` and a shared Desert Eagle shot set (Moon: moonweapons/config.cpp:579-628). The weapon itself sets `magazines[] = {}` — the cylinder is an attachment, not a magazine — and keeps a weapon-level `class Single: Single` that only swaps the sound set (Moon: moonweapons/config.cpp:566-577). It does not reset the mode classes; it changes three fields of each.
+  The trap from the paragraph above still applies to this form: `: Mode_*` on a weapon that already defines its modes re-derives from the abstract base. `class X: X` names a subclass that exists, which is what makes it safe.
 
 Redeclaring WITH `: Mode_*` is only correct when inheriting from `Rifle_Base` (which does not predefine the modes), as the AKs of the A6 pack do (a6_ak_config.cpp:354-390).
 

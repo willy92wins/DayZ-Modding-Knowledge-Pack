@@ -2,6 +2,9 @@
 
 Verified from 8 vanilla particle material files. Plain text format.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What this file takes from
+it is `source_verified`; none of it is `runtime_verified`.
+
 ---
 
 ## TWO SHADER TYPES
@@ -18,6 +21,23 @@ No BlendMode property available.
 
 (until 1.29: these two shaders cover particle `.emat` files.) (since 1.30: weather also ships **postprocess** `.emat` that are not particle materials. Sandstorm uses shader `SnowEffect` at `exp\graphics\graphics\Materials\postprocess\sandstorm.emat:1` with `ParticlesColor 0.69 0.49 0.29 1` (`:29`). Nasdara rain uses shader `RainEffect` (`rainnasdara.emat:1`). Do not reference those files from a `.ptc` `Material` line.)
 
+### `MatOceanOld` — a water material that is not a particle material
+
+A third shader appears in the same `data/` folder of a map mod: `MatOceanOld`, a whole water material for a sea, not
+a sprite (Moon: data/utes_sea.emat:1). Its 28 keys are the complete list to start a water retune from — `Color 0.04
+0.1 0.12 0` (alpha 0), `ZWrite 0`, `DeepMap` with `DeepMapCoord 0 0 5120 5120` (depth sampled over a 5,120 m
+window), `WaterExtinction 15`, `DepthScattering 0.8`, `NormalMap` / `NormalPower 0.25` / `NormalMapping 0.01`,
+`SunPower 1024`, `SunInfluence 5`, `SunNormalMul 0.65`, `RefractScale 0.5`, `ChromAberation 0.1`,
+`EnvironmentMap`, `ReflectionColor 0.1 0.25 0.2 0.5`, `Fresnel 0.05`, `FresnelRange 0.44`, `CausticMap` /
+`Caustic 0.05`, `WetFloor 0.25`, `FoamMap` / `FoamTerrainBlend 0.5` / `FoamMapping 0.5` / `FoamMove 0.05` /
+`FoamPower 0.64`, `FoamColor 0.2667 0.2667 0.251 1` (Moon: data/utes_sea.emat:1-28).
+
+The "nice" and "storm" variants are the same block with 4-6 numbers changed (`SunPower` 256 / 512, `Caustic` 0.5 /
+0.15, `WaterExtinction` 5) and the storm one adds `GreyModifier 0.8` (Moon: data/utes_sea_storm.emat:6-23). Every
+texture those files reference is vanilla (`dayzwater1_no.edds`, `envOcean_co.edds`, `caustic.edds`, `foam.edds`); the
+mod owns only the deep map (Moon: data/utes_sea.emat:4). Keep these files out of a `.ptc` `Material` line: the shader
+is neither `Particle` nor `ParticleSprite`.
+
 ---
 
 ## COMPLETE PROPERTY TABLE
@@ -28,7 +48,7 @@ No BlendMode property available.
 | `Color` | Both | RGBA float | Base tint color (0-1 per channel) |
 | `Diffuse` | Both | RGBA float | Diffuse lighting response |
 | `Ambient` | Both | RGBA float | Ambient lighting response |
-| `Emissive` | Both | RGBA float | Self-illumination / glow intensity |
+| `Emissive` | Both | RGBA float | Self-illumination / glow intensity; above 1 the colour goes past white |
 | `BlendMode` | Particle only | string/int | Blending: `Additive_AlphaModulate`, `2`, or omit |
 | `Sort` | Both | string/int | Render sorting: `translucent`, `overlay`, `0` |
 | `Softness` | Both | float | Soft-particle edge blending (0=hard, 2=very soft) |
@@ -36,6 +56,17 @@ No BlendMode property available.
 | `TileV` | Particle only | int | Sprite sheet rows |
 | `CameraBlendFar` | Particle only | float | Distance fade threshold |
 | `BidirLightScale` | Particle only | float | Bidirectional light scaling (0=disable) |
+
+**The minimal working particle material is five keys, and `Emissive` above 1 is the brightness dial.** One mod ships
+a `Particle` block with only `AlbedoMap`, `Emissive 1.4 1.4 1.4 0`, `BlendMode Additive_AlphaModulate`, `TileU 4` and
+`TileV 4` — no `Color`, `Ambient`, `Diffuse`, `Softness` or `Sort` at all
+(Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:1-7). Every vanilla example in this file stops at
+`Emissive 1 1 1 0`, which reads as "full white"; at 1.4 the colour multiplies past white, and that is the knob for
+how hard a glow particle blooms (expect the bloom to grow with it — verify in game). Omitted keys fall back to
+engine defaults, so a five-key `.emat` is a legitimate way to try a sprite before adding tint or softness.
+
+`TileU` / `TileV` = 4 is the frame layout, not a repetition: the `.ptc` that plays that material runs `AnimFPS 1.455`
+(Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:15), which walks the 4×4 atlas as a slow animation.
 
 ---
 
