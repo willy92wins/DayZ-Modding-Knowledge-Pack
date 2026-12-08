@@ -1265,6 +1265,21 @@
       "notes": "DayZ Model Tools 1.37.2, a third-party Blender add-on (dayz_model_tools.zip, sha256 ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db). Read and cited by path:line for the dayz-model-tools-harvest references, which quote short excerpts of it: emitted text templates, reconstructed config examples, constants and Python fragments of up to three lines (attributed in THIRD_PARTY_NOTICES.md). No module is redistributed. Its bundled resources (weapon/vehicle/optics/grip template JSON and three P3D files) derive from Bohemia assets: described by schema with a few example values, not reproduced.",
       "revision": "1.37.2",
       "source_id": "dayz-model-tools"
+    },
+    {
+      "kind": "archive",
+      "license": "DPL-ND (Readme_Terms/Mod_Terms_Of _Use_DPL_ND.pdf); study and citation only, never release payload",
+      "notes": "SNAFU Weapons, Steam Workshop item 2443122116 (meta.cpp publishedid 2443122116, name \"SNAFU Weapons\", timestamp 5250732346696609873), 11 PBOs. The revision is the sha256 of the sorted lines '<pbo file name in lower case> <sha256>' of its Addons folder, joined by newlines, read 2026-12-07. Reference only: dayz-texture-pipeline references/weapon-texturing.md describes it in first-party words and cites it by PBO prefix, path and line; no file of it is redistributed.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2443122116",
+      "revision": "sha256:bdbb31ceed985d557700724283a5b2109eae8ac33018ff77e220a26be553fbd0",
+      "source_id": "snafu-weapons-workshop-2443122116"
+    },
+    {
+      "kind": "archive",
+      "license": "No license/redistribution grant observed",
+      "notes": "An A6 weapons test pack installed as a local mod folder (@A6_TestPack): 13 PBOs, no meta.cpp, no license or terms file in the copy read. The revision is the sha256 of the sorted lines '<pbo file name in lower case> <sha256>' of its addons folder, joined by newlines, read 2026-12-07. Reference only: dayz-texture-pipeline references/weapon-texturing.md describes it in first-party words and cites it by PBO prefix, path and line; no file of it is redistributed.",
+      "revision": "sha256:46199082d44e3d6def3431ea75a6b4324dead6bfb007aaf049137b112b531ab9",
+      "source_id": "a6-weapons-testpack"
     }
   ],
   "artifacts": [
@@ -3779,10 +3794,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "kp-fix-tree-counts-any-case@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-07: Unreleased Added entry for references/weapon-texturing.md, the optics-reticles script path, the dayz-weapons pointer and the ExtractPbo -F note. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "929657a24091d8cfec1aa518573a1b56daac5a746e88720233142e1d108393a4",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9227d2584a3da221e589c550de7614c30ca67edf60fe57a6cf24c003127b7064",
+      "output_hash": "929657a24091d8cfec1aa518573a1b56daac5a746e88720233142e1d108393a4",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -16916,10 +16941,20 @@
           "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-07: ExtractPbo -F filters by file name only and a folder filter extracts nothing with exit 0 (CLAIM-PBO-EXTRACTPBO-F-NAME-FILTER, measured on SNAFU_Scripts.pbo with ExtractPbo 2.35 / DLL 10.13). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "006bcf8302fb6a0158368e3fb41a8f12545939e3bfb5fb101d9770baf21b3fc5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3d5b4146f6d99d33a1f6cdd5b64d499c56730480e917a9ab971f348cbdb3b48a",
+      "output_hash": "006bcf8302fb6a0158368e3fb41a8f12545939e3bfb5fb101d9770baf21b3fc5",
       "output_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-reverse-engineering",
       "verification_level": "cross_checked"
@@ -19502,10 +19537,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-07 (skill/texture-weapons-snafu-a6): a workflow line and a loading-guide line point at references/weapon-texturing.md, and the optics-reticles pointer names the vanilla script path of the 3D dot; the ranges of the claims below the inserted lines moved with their markers. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "40fc9969376284fe6623f77a28f6af92733d7ff65760837ff0511042fc046611",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "81cfdd57ed413c3916124bcafbd7aa02b1d3f6e7d5662b85c21fb80895241bb2",
+      "output_hash": "40fc9969376284fe6623f77a28f6af92733d7ff65760837ff0511042fc046611",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -19978,13 +20023,45 @@
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-07: section 'Script side of the 3D dot' read in P:/scripts itemoptics.c:268-448 and dayzplayercameraironsights.c:348 (CLAIM-TEX-OPTIC-REDDOT-SCRIPT); the sentence that called the reddot path unverified now points there. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "69ac9420ca3d0646ccf4ef6e88e0eb5267f578672280b4ce7de56a0e14b249bf",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e8ce7417b84affbb9380579201bb6a3d94423f929056243e87e6e8aa916358ab",
+      "output_hash": "69ac9420ca3d0646ccf4ef6e88e0eb5267f578672280b4ce7de56a0e14b249bf",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/weapon-texturing.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "kp-update 2026-12-07: census of vanilla DZ/weapons (P: drive), SNAFU Weapons (source snafu-weapons-workshop-2443122116) and an A6 test pack (source a6-weapons-testpack) read offline: PAA headers inside the PBOs, every rvmat and config.cpp parsed as text, p3d strings, and 18 swizzled maps decoded with ImageToPAA. Third-party files are cited by PBO prefix, path and line in first-party words; none is copied. Eleven claims CLAIM-TEX-WPN-*. Nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "961caedd8aa19e14ea5161ab5150512cc7e483437e36e8ed18402ea47bbeefd2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "961caedd8aa19e14ea5161ab5150512cc7e483437e36e8ed18402ea47bbeefd2",
+      "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-texture-pipeline/references/texture-intake-and-export.md",
@@ -23730,10 +23807,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-07: the delegation map's texture row points at dayz-texture-pipeline references/weapon-texturing.md and optics-reticles.md. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7770a23679e9212cbf2da6bff919f99f67753c1791d059af99b74de679ab57d3",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7f5e49a85663ba472f6320172c139fc8d539c94bf12cac17ff07f0f0ffe9f15",
+      "output_hash": "7770a23679e9212cbf2da6bff919f99f67753c1791d059af99b74de679ab57d3",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -28265,10 +28352,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-07: thirteen claims for the weapon texture census (CLAIM-TEX-WPN-*), the 3D dot script path (CLAIM-TEX-OPTIC-REDDOT-SCRIPT) and ExtractPbo -F (CLAIM-PBO-EXTRACTPBO-F-NAME-FILTER); the ranges of the existing claims in the edited files moved with their markers. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "383919a708a7b67f74232e4be3d9b337b8ce4767ceb09f17a91bf4d1a0730f5d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-weapons-snafu-a6@2026-12-07",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0bc3384db8614fb3eabfce0059e427c1e08f907b1c727a1899224f6ed8bd3078",
+      "output_hash": "383919a708a7b67f74232e4be3d9b337b8ce4767ceb09f17a91bf4d1a0730f5d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

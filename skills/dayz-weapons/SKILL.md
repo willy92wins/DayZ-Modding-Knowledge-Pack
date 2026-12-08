@@ -151,7 +151,7 @@ or another packed peer. On 1.30.164200 their own models are in `weapons_nasdara.
 | The weapon-states `.anm` (bolt slide, bullet eject), fire/reload/chamber **action anims**, unjam loop | `dayz-animation-pipeline` → `weapon-anim-*`, `weapon-in-hands.md` |
 | The memory-point catalog table + the grip viewer `weapon_grip_viewer.py` | `dayz-animation-pipeline` → `weapon-in-hands.md` (referenced, not copied) |
 | Geometry assembly / LODs / procedural textures | `dayz-model-pipeline` |
-| Texture / rvmat zones | `dayz-texture-pipeline` |
+| Texture / rvmat zones | `dayz-texture-pipeline` → `weapon-texturing.md` (what vanilla and two large weapon mods ship), `optics-reticles.md` |
 | `.p3d` collision / action / path audit | `dayz-p3d-audit` |
 | Enforce Script (`modded class`, config-script side) rules | `dayz-enforce-script-reference` |
 | PBO packaging / binarize | `dayz-pbo-build` |
