@@ -149,6 +149,8 @@ vector GetCustomPosition()
 
 **Specific use note 1:** If at all possible, avoid using `GetObjectsAtPosition` and `GetObjectsAtPosition3D` as much as possible. Static arrays on the class you're looking for, triggers, or the `GetScene` methods are all much better options available.
 
+**Cache what you search for; use the spatial query only as recovery (source_verified).** A `static ref array<MyType>` filled from `EEInit()` and from `AfterStoreLoad()` — the second is what survives persistence and reconnects — and emptied from `EEDelete()` lets a nearest-search walk the array backwards and `Remove(i)` dead entries on the way. Only when that walk finds nothing does it spend one `GetObjectsAtPosition`, and the hits of that query are inserted into the cache, so the next call is a plain loop. The expensive native call ends up off the hot path while entities loaded from storage are still found (Moon: core/scripts/4_World/fireplacebuildings.c:98-137, :158-208).
+
 **Specific use note 2:** If at all possible, avoid `g_Game.SurfaceIsPond()`, `SurfaceIsSea()` or `SurfaceRoadY` as much as possible. They're remarkably slow for their intended purpose.
 
 Recommend using `if (g_Game.GetWaterDepth(vectorpos) > 0)` for checking if vector is in water, and something similar to the following for surface y calculating.
@@ -1771,6 +1773,8 @@ override void OnShow()
 For magazines (`Magazine_Base` and subclasses including ammo piles), calling
 `ItemBase.SetQuantity(N)` does NOT populate the ammo count. The mag spawns
 with 0 rounds despite reporting "quantity = N".
+
+A new `CfgMagazines` class ships with a script class of the same name: the @Moon mod declares `moon_rd704_mag_base` and `moon_rd704_mag` in config and two empty script classes with those names, the base extending `MagazineStorage` (Moon: moonrd704/Scripts/4_World/Magazines.c:1-7). What a magazine with no such class falls back to is inference from the declared inheritance, not a test — see `dayz-weapons/references/cfgweapons-contract.md` § `CfgMagazines`.
 
 ```c
 // DWIM helper for "set quantity on whatever this is"

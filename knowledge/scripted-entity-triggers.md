@@ -10,6 +10,10 @@ For placed underground areas see `skills/dayz-underground`; for area hazards
 built on synced triggers see `skills/dayz-environment-hazards`. This note is
 the API underneath both, not a replacement for either.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; the
+last paragraph of "Collision and trigger shapes" is that mod's script (`source_verified`), not
+vanilla and not measured in game.
+
 ## The class
 
 [EXACT][CLAIM-SCRIPTED-ENTITY-CLASS] `ScriptedEntityType : EntityAIType` is declared at `scripts/3_game/entities/scriptedentity.c:8` and `ScriptedEntity : EntityAI` at `scripts/3_game/entities/scriptedentity.c:12`. A scripted entity is therefore an `EntityAI`: it has inventory, networking and persistence machinery whether a given use wants them or not. It is not a bare engine trigger volume, and spawning one means spawning a full entity.
@@ -31,6 +35,23 @@ the API underneath both, not a replacement for either.
 [EXACT][CLAIM-SCRIPTED-ENTITY-TWOWAY] `SetCollisionCylinderTwoWay` is the one setter with script-side validation: the wrapper at `scripts/3_game/entities/scriptedentity.c:84-99` rejects `radius <= 0` and `negativeHeight > positiveHeight` with `ErrorEx` and returns early, and only then calls the private `proto native` `SetCollisionCylinderTwoWayNative` declared at `scriptedentity.c:71`. The other setters go straight to native code, so the scripts show no equivalent guard for them; any validation they have lives in the engine and is not visible here.
 
 [EXACT][CLAIM-SCRIPTED-ENTITY-INVENTORY] `ScriptedEntity` overrides `IsInventoryVisible()` to return `false` (`scripts/3_game/entities/scriptedentity.c:107-110`): a scripted entity does not present an inventory in the UI by default, even though it inherits the `EntityAI` inventory machinery.
+
+### Rotated volumes: a child trigger on an oriented carrier, or a probe in script
+
+`TriggerShape` offers `BOX`, `SPHERE` and `CYLINDER`. Vanilla gets an oriented box another way: the
+underground areas spawn an oriented carrier object and attach a box trigger to it as a child with its
+extents (`3_game/undergroundarealoader.c:156-163`, `4_world/entities/scriptedentities/triggers/undergroundtrigger.c:55-64`,
+`:94-96`). The mod does neither: it keeps its plume exits as plain data and probes them in script, which avoids
+one entity per volume. Keep the volume as a centre plus three unit axes (`aside`, `up`,
+`dir`) and three half extents, and test three scalar projections: `along = (p-c)·dir`,
+`side = (p-c)·aside`, `upn = (p-c)·up`; the point is inside when `|along| <= halfLength`,
+`|side| <= halfWidth` and `|upn| <= halfHeight`. No matrix and no `IsPointInTrigger`
+(Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:230-243). With many boxes, pre-reject on
+horizontal distance before the projections — `dx*dx + dz*dz > (halfLength + halfWidth +
+halfHeight)^2` — and sample the body at several heights above the feet (0.3 / 0.9 / 1.5 m)
+instead of only `GetPosition()`: a beam that reaches chest height is missed by a feet-only test
+(Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:139,288-317). The same box can then carry a
+payload: in the mod, entering one starts a teleport with a black-screen transition.
 
 ## Who hears about entry and exit: the entering object
 
@@ -58,6 +79,7 @@ the API underneath both, not a replacement for either.
 - `OnEnterTrigger`/`OnLeaveTrigger` fire on the entering object; `TriggerEvents` hooks fire on the trigger. Overriding the former on a trigger class does nothing through this path.
 - The `PlayerBase` trigger overrides are `DIAG_DEVELOPER`-only debug counters, absent in retail.
 - Server and client hooks are separate methods selected per call by `g_Game.IsServer()`; implementing only the server hook leaves client peers silent, and vice versa.
+- A rotated volume has no engine shape: none of the three `TriggerShape` values takes an orientation, so an angled box is a script-side test, with the body sampled above the feet.
 
 ## Limits
 

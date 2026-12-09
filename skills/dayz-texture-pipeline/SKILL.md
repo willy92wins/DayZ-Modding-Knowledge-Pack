@@ -7,6 +7,8 @@ description: Use when working with DayZ textures, .paa files, .rvmat materials, 
 
 Use this skill to design, edit, validate, and package DayZ texture/material work. It covers visual texture maps, `.paa` conversion, `.rvmat` authoring, config material wiring, damage materials, emissive/glass variants, penetration materials, and advanced Multi shader masks.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Non-negotiable rules
 
 1. Verify every DayZ path, config property, and material pattern against the current mod or unpacked vanilla data before writing a final answer or diff.
@@ -38,6 +40,7 @@ Use this skill to design, edit, validate, and package DayZ texture/material work
    - **What worked**: a `.paa` from DayZ Tools `ImageToPAA.exe`, referenced from script. First try. ~1 MB vs ~14 MB. 2048×1024 accepted; 1536×1024 rejected as not power-of-two.
    - **Decoder is for INSPECTING a foreign `.edds`, not for writing one.** Six production files decoded with `max_diff=0` on mip 0 vs their source PNG. Runtime layout: 128-byte DDS header (loading-screen backgrounds were BGRA8 uncompressed: `pf.flags 0x41`, R=`0x00FF0000`, A=`0xFF000000`; mips = floor(log2(max(w,h)))+1); from offset 128, 8 bytes per mip = `tag`(4) + uint32 size, tag `'COPY'` (raw) or `'LZ4 '`, smallest mip first, then payloads in the same order. DayZ Tools has no CLI writer; production files come from Workbench PNG import (the `.meta` records it).
    - **LZ4 slices are linked blocks.** A `'LZ4 '` payload is `uint32` uncompressed mip size, then 65536-byte slices each prefixed by compressed size with `OR 0x80000000` on the last. Slice 0 decompresses alone; later slices fail with "corrupt input or insufficient space" unless the previous slice is passed as dictionary (`lz4.block.decompress(data, uncompressed_size=n, dict=prev)`). That error reads as a size bug and is not.
+   - **A Workbench-exported `.edds` carries an `ENF1` tag, and its 32 bpp does not describe the payload.** [EXACT] All eight `.edds` of the mod are `DDS ` + the standard 124-byte header, and `reserved1[1]` at offset `0x24` holds `ENF1`, where a plain DDS writer leaves zeros; the pixel format says `dwRGBBitCount 32`, `pf.flags 0x41` on two files and `0x40` on the six particle maps, no FourCC — yet from offset 128 the mips are `COPY`/`LZ4 ` blocks, and the files run 0.35-1.95 MB where uncompressed RGBA32 would be 22 MB for a 2048² 12-mip map (`moon_vein_3.edds` is 1.95 MB) (Moon: data/utes_deepmap_co.edds:1). Two consequences: do not size-check a `.edds` as `w*h*4` — a good file will look corrupt — and `ENF1` is a reliable "exported by Enfusion tooling" marker when auditing a downloaded mod. The rule above still holds: ship `.paa` for UI. What the mods show is the split — `.paa` nearly everywhere, `.edds` only for the water depth map, six particle textures and one UI atlas read from an imageset (Moon: moongear/gui/moon_slots.imageset:7).
 
 ### Material and atlas preflight (added 2026-08-31)
 
@@ -75,7 +78,7 @@ Then replace every placeholder with verified real paths.
 
 ## Reference loading guide
 
-- `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, the DXT block staircase of a per-material change, export notes.
+- `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, the DXT block staircase of a per-material change, terrain satmap tiles (`data/layers`) and the `_nopx` layer suffix, export notes.
 - `references/rvmat-cookbook.md`: Super, flat, emissive, glass, penetration, and common stage patterns.
 - `references/config-and-damage.md`: `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `healthLevels[]`, vehicle light material swaps.
 - `references/multi-rvmat-section-texturing.md`: enriched Multi shader reference with RGB+black mask mapping and UV requirements.
@@ -220,6 +223,20 @@ zero hits does NOT rule out this writer, because it is not in the scripts.
 **Consequence**: crossing a health threshold **wipes out any material override** on the
 following frame. There is no hook to intercept it.
 
+**The flip side: a fade built from material steps works where no health level exists.** [EXACT] On a
+`HouseNoDestruct` nothing repaints the object, so `SetObjectMaterial` in a tick loop is a usable writer, and the
+mod fades an emissive plume with it: 21 rvmats per selection, `_00`..`_20`, all the same material except for
+the emission level, with `_00` at 0 — and `hiddenSelectionsMaterials[]` pointing at the `_00` set, so a freshly
+created object is **invisible by construction** and costs nothing until the first step (Moon: moonsdc/config.cpp:68-75).
+The tick ramps a 0..1 level, applies smoothstep (`eased = l*l*(3-2*l)`), takes `step = Math.Round(eased * 20)` and
+calls `SetObjectMaterial(index, "..._<NN>.rvmat")` per part only when the step changed (Moon:
+moonsdc/scripts/4_World/MoonPortalPlume.c:92-172). Two details carry the trick: the counter starts at `m_Step = -1`,
+not 0 — with 0 the first tick computes step 0, sees no change and writes nothing, leaving the object on whatever
+the config default is instead of asserting it — and the index comes from `GetHiddenSelectionIndex`, the
+`hiddenSelections` space, which is the one `SetObjectMaterial` indexes (see the two-index-space table below). Use
+this route for statics, vehicles without damage levels and props; on clothing the native writer above erases it
+on the next health step.
+
 **Wetness, on the other hand, does NOT repaint clothing.** Having crossed the four `EWetnessLevel`
 thresholds (`P:/scripts/3_game/constants.c:933-936`), override remains intact. In vanilla sole material
 swap by wetness is in `GardenBase` (`P:/scripts/4_world/entities/gardenbase.c:605,610`) and is
@@ -352,6 +369,24 @@ Same pattern in `bodyparts/head.c:20`, and guard alone appears twice in
 `actionviewbinoculars.c:35` and `:56`. Practical rule: **`GetHiddenSelectionIndex` for texture and
 material; `ConfigGetTextArray("simpleHiddenSelections", …)` + `Find()` for simple visibility.**
 Never the first feeding the second.
+
+**The `-1` guard is also what makes a typo silent.** [EXACT] A weapon of the mod resolves two names,
+`Find("sight_up")` and `Find("sight_down")`, and calls `SetSimpleHiddenSelectionState` only when the index is
+not −1 (Moon: moonrd704/Scripts/4_World/Weapons/RD704.c:41-62). Its config declares
+`simpleHiddenSelections[] = {"hide_barrel"}` and its model carries neither name (Moon: moonrd704/config.cpp:156),
+so both indices are always −1: the iron sights never hide when an optic is mounted, and nothing is logged.
+Checklist — every name passed to `Find()` must exist in the config array **and** in the `.p3d`; the guard that
+protects the missing-array case swallows the misspelt one too, so during development print the name and the
+index it resolved to.
+
+**Where an optic toggles its own body: `EEInit`, `OnOpticEnter`, `OnOpticExit`.** [EXACT] The mod resolves four
+names of an optic — `jaydeeadsunscoped`, `jaydeeadsscoped`, `show`, `hide` — the same way, returns untouched if
+any index is −1, and then flips two pairs at once: unscoped off / scoped on / `show` on / `hide` off when
+entering ADS, the reverse on exit (Moon: MoonOptics/scripts/4_World/MoonOptics/Entities/Firearms/Optics.c:1-18).
+The calls sit in the `ItemOptics` callbacks, each after `super`: `EEInit` → unscoped, `OnOpticEnter` → scoped,
+`OnOpticExit` → unscoped (Moon: MoonOptics/scripts/4_World/MoonOptics/Entities/Firearms/Optics.c:46-65). This is
+the hook set a 3D optic needs to swap its own mesh body between the sighted and the hip view; the lookup itself
+is the one written above, and the two-index-space warning still applies to it.
 
 **And for body clothing route dies in config, not in call.** Census of
 `simpleHiddenSelections` under `DZ\characters`, one `config.cpp` per category: heads 3, headgear 2,

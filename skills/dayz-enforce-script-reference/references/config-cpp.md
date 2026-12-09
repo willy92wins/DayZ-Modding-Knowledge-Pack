@@ -4,6 +4,9 @@
 
 Every DayZ mod needs a `config.cpp` defining its classes and dependencies.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What is taken from it
+here is `source_verified` (config read offline); nothing of it is `runtime_verified`.
+
 ```
 class CfgPatches
 {
@@ -121,12 +124,12 @@ class CfgVehicles
 ### Important config.cpp Rules
 
 1. **`scope`** — Creation by script works with `scope = 1`: [EXACT][CLAIM-SCOPE1-SCRIPT-CREATE] vanilla gives `LargeTentClutterCutter` `scope = 1` (`data/gear_camping/DZ/gear/camping/config.cpp:914-916`) and creates it from script with `CreateObjectEx` (`4_world/entities/itembase/tentbase/largetent.c:140`). Exposure in public lists/tools that filter by scope 2 needs `scope = 2`. `scope = 0` hides them.
-2. **`units[]`** — List ALL your classes here. Missing = not loaded.
+2. **`units[]`** — The addon's own vehicles/objects, listed for tooling and public class lists. It is **not** the load gate: classes defined under `CfgVehicles` / `CfgNonAIVehicles` load whether or not they are named here. Evidence: the published Moon mod declares 41 classes in `moonrooms` (43 class lines, two of them forward declarations) with `units[] = {}` (Moon: moonrooms/config.cpp:10-19). Whether a listed name that matches nothing is harmless is a separate, open question: `moonprops` lists `Land_Moon_Cable`, which no config in the mod defines, while the real object is `Static_mooncable` under `CfgNonAIVehicles` (Moon: moonprops/config.cpp:14, :294) — the objects still load, but the mod says nothing about what the engine or a binarizer reports for the orphan entry, so do not read it as proof that a dead name costs nothing. Keep the list tidy, but do not treat it as required for loading and do not trust it as an inventory of what the addon defines.
 3. **`requiredAddons[]`** — Must include addons your classes inherit from.
 4. **Forward declare parent classes** — `class Inventory_Base;` before using as parent.
 5. **Semicolons after closing braces** — Every `};` needs the semicolon.
 6. **No trailing comma in arrays** — Last element must NOT have comma.
-7. **Case sensitivity** — Class names are case-sensitive in config lookups.
+7. **Case sensitivity** — Class names are case-sensitive in config lookups, and match vanilla's casing in new code either way: that is what the tools compare. One piece of counter-evidence to test before relying on the rule — a shipped sound mod defines `Moon_bodyfall_asphalt_ext_Zmb_SoundShader` (Moon: core2/audio/overrides/infected_movement/config.cpp:959) and 75 of its sound sets reference their bodyfall shader as `Moon_Bodyfall_...`, the same string one capital letter apart (first at Moon: core2/audio/overrides/infected_movement/config.cpp:4714-4716). Either the sound-config lookup ignores case, or those 75 sets are silently shader-less; the mod does not prove which. Test it with one set whose case is deliberately wrong (log plus ears) before trusting either outcome, and keep the rule for class paths until then.
 
 8. **`ItemBaseType` keys (1.30)** — script reads these from the item's `CfgVehicles` class at type construction (`ItemBaseType.c:55-138`): `headSelectionsToHide`, `hideSelectionsByinventorySlot`, `varWetMax` / `varWetInit` / `varWetMin`, `quickBarBonus`, `itemModelLength`, `itemAttachOffset`, `temperaturePerQuantityWeight`, `EnvironmentWetnessIncrements` (Soaking `parentWithLiquid`/`wetParent`, Drying `player`/`ground`/`playerHeatSource`/`groundHeatSource`), `compatibleLocks`, `lockType`. Instance fields that 1.29 mods stored on the item may now be type-cached — put the values in config, not only on the script instance.
 8a. **More item flags read by script (1.30.164289).** `canBeSplit` (stack can be split and combined;

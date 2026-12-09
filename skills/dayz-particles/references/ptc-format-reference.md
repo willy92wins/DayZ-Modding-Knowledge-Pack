@@ -45,7 +45,8 @@ EffectDef {
 | `Material` | string | — | GUID+path to .emat: `"{GUID}path.emat"` |
 | `SizeMultiplier` | float | 1 | Base scale of particle billboard |
 | `SizeRND` | float | 0 | Random size variance |
-| `BillboardingType` | string | (engine default) | `Full` = always face camera |
+| `BillboardingType` | string | (engine default) | An enum: `Full` = always face camera, `None` = keep the quad's own orientation (lies flat on the ground) |
+| `LocalTransform` | int | (undocumented) | Seen only as `LocalTransform 0`; reads as "do not inherit the parent matrix" — unconfirmed, see below |
 | `CenterX` | float | 0 | Horizontal pivot offset |
 | `CenterY` | float | 0 | Vertical pivot (-1=bottom, 0=center, 1=top) |
 | `ScaleX` | float | 1 | Non-uniform X scale |
@@ -54,6 +55,19 @@ EffectDef {
 | `StreakFullUV` | int | 0 | Stretch UV along streak (0/1) |
 | `Sort` | string/int | 0 | Render order: `0`, `translucent`, `overlay` |
 | `LOD` | int | 0 | Level of detail threshold |
+
+**`BillboardingType` is an enumeration, not a boolean.** `Full`, the only value documented in vanilla files, turns
+every quad to face the camera. `None` keeps the quad in its own plane, which is the only way to leave a large flat
+sheet where you put it — a ground decal, an aurora, a distant glow: every emitter of a vein field runs
+`BillboardingType None` (Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:12).
+**`LocalTransform`** is outside the vanilla set: it appears on 5 of the 8 `.ptc` of that mod, always as
+`LocalTransform 0`, on emitters whose particles should stay in world space — the airlock vent burst
+(Moon: core/graphics/particles/moon_airlock_vent.ptc:10), the dust storm's sand emitter
+(Moon: moondust/graphics/particles/moondust_storm.ptc:13), explosion flash and frags
+(Moon: moongear/graphics/particles/moon_explosion_frag.ptc:11) and an RCS jet
+(Moon: moonltv1/data/particles/ltv1_rcs_jet.ptc:13). The name and that use read as "0 = do not inherit the parent's
+matrix", but no file states the semantics and the engine does not document the key: treat it as a hypothesis and
+confirm it in game before relying on it.
 
 ### Motion
 

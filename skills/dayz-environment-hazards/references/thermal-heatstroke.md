@@ -103,6 +103,25 @@ Timer: `GameConstants.ENVIRO_TICK_SHADOW_RC_CHECK = 30` (`constants.c:760`). **N
 
 `CheckShadowPresence` (`:665-720`): interior/roof/`Car` → true. Otherwise, capsule 50 m × radius 0.05 toward `-g_Game.GetWorld().GetSunOrMoonDirection()`, layers ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY, `DayZPhysics.CapsuleOverlapBullet`.
 
+### Which mask for "am I covered?" (it is not the shadow mask)
+
+The same `DayZPhysics.RayCastBullet(from, to, mask, ...)` answers different questions depending on the mask, and
+its `bool` return means "something was hit" — that is, "covered":
+
+- **Sun on the clothes**: the 50 m capsule towards the sun above, with `ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY`.
+  The terrain belongs there because the ray points at the sun and the check is about light, not about roofs.
+- **Something overhead** (rain, meteorites, ash): a 30 m ray straight up with `ITEM_LARGE|BUILDING|VEHICLE`
+  (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:307-319). The mod leaves `TERRAIN|ROADWAY` out, so in that
+  mod open ground is not cover; that is one mod's choice, not a general rule — without `TERRAIN` the ray stops
+  only on objects that carry one of the layers in the mask.
+- `ITEM_LARGE` is not only buildings. Any object carrying that layer overhead — a shed, a vehicle, a large crate —
+  covers the player.
+
+Cadence matters as much as the mask: the mod's client re-runs the upward ray every 0.5 s (`ROOF_CHECK_SECONDS`),
+once from the local player for the damage check and once from each of its five dust emitters around that player,
+muting the emitters that are covered (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:164-165, :461-489). A
+30 m ray per frame per player is wasted CPU.
+
 If `!IsInShadow()`, temperature += `GetSunEffectOnTemperature(m_DayTime) * SunProtectionCoef()` (`Environment.c:875-879`; `HeadGearProtectionAgainstSun()` on 1.30.164289). `GetSunEffectOnTemperature` scales by overcast (`WorldData.c:355-360`).
 
 Tabla solar **Nasdara** (`Nasdara.c:67-73`): DAWN 2, MORNING 6, NOON 8, AFTERNOON 4, EVENING 2, DUSK 0, NIGHT 0. ChernarusPlus `Init` no escribe el mapa (`ChernarusPlus.c:31-80`).

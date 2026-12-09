@@ -2,6 +2,9 @@
 
 Extracted from real-world Enforce Script implementations and audits. These patterns address common issues in UI state management, view binding, animation, memory, and event handling that cause crashes, leaks, or visual bugs in production.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What is taken from it
+here is `source_verified` (scripts read offline); nothing of it is `runtime_verified`.
+
 ---
 
 ## UI State Management
@@ -696,3 +699,26 @@ Apply these patterns consistently across your UI controllers and views for stabl
 `class DoOnce` (`exp\scripts\scripts\3_Game\DoOnce.c:1`) is a process-wide "run this reflected method once per key". `DoOnce.Run(string key, Class target, string fnName, Param params = null)` (`:12`) sets the key then `g_Game.GameScript.CallFunctionParams`. Use it for one-shot init, not as a per-frame debounce (that is still the mission `OnUpdate` accumulator in SKILL.md timer rule 23). `HasRun` / `Clear` at `:30` / `:37`.
 
 Action HUD (not Dabs): vanilla can **show** an action whose `CanBeStarted()` is false (info panels, `ActionPartInfo.c:18-21`). The client manager will not `ActionStart` it (`ActionManagerClient.c:333-334`). Do not treat "visible on the cursor" as "F will run". Gate client-only presentation on `DayZPlayer.IsFirstRenderFrame()` (`dayzplayer.c:1186-1189`) when the sim ticks more than once per render frame.
+
+## Action components
+
+### A quantity-transfer component with an inverting progress bar
+
+`CAContinuousQuantityNutrientTransfer : CAContinuousQuantityRepeat` is the shape to copy when an action consumes a
+quantity and pays out a stat per unit consumed:
+
+- duration from the item, computed once: `quantity / m_QuantityUsedPerSecond` in `Setup`, behind a
+  `m_MoonClockStarted` flag because `Setup` can run twice for the same action;
+- elapsed time accumulated in `Execute` from `action_data.m_Player.GetDeltaT()`;
+- `GetProgress()` returns `1.0 - elapsed / duration`, so the bar counts **down** as the pack empties, and falls back
+  to `super.GetProgress()` when the duration is unknown;
+- `CalcAndSetQuantity` (server only) subtracts the spent quantity and applies
+  `share = m_SpentQuantity / m_QuantityMax` to `GetStatEnergy().Add()` and `GetStatWater().Add()` of the target, or
+  of the player when there is no target;
+- the per-unit totals are config on the item (`moonEnergy` / `moonWater`, read with `ConfigGetFloat`), so one
+  component serves every pack and a new pack needs no new script
+  (Moon: core2/scripts/4_World/MoonNutrientFeed.c:1-102).
+
+Two details that are easy to get wrong: `Execute` must keep calling `super.Execute(...)` — the base class owns the
+spending — and the flag in `Setup` is there because a second `Setup` would otherwise restart the clock mid-action
+(same file, :40-60).

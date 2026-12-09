@@ -243,6 +243,17 @@ resolution-independent UI: e.g. `day_z_hud.layout` roots use `halign center_ref`
 background the same way. Misunderstood anchors are a classic source of "looks
 right in the mockup, lands elsewhere in-game".
 
+**Runtime-configurable alignment: one widget per value.** `"text halign"` is a layout-time
+attribute with no script setter, so an alignment the admin can change in a config file needs one
+widget per value — same text, same position, same size — plus a visibility switch. With a shadow
+that doubles to six per line, {left,center,right} × {normal,shadow}; the announcement layout declares
+exactly that for each line, and the switch is a single pass of `Show()` over the six
+(Moon: moonmisc/gui/layouts/moon_area_announcement.layout:20-121,
+moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1812-1862). Keep only the selected
+set visible and re-run the switch when the setting arrives; that manager runs it from the per-frame
+fade update, which is a `Show()` per widget and cheap, but re-running it on the setting alone is
+cheaper still.
+
 **Offset sign of `halign right_ref` / `valign bottom_ref` (B5) — CLOSED
 2026-08-19, read back from the engine.** The offset is **subtracted**: it is a
 distance measured inward from the reference edge, not a displacement added to

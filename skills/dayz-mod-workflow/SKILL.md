@@ -173,6 +173,12 @@ Mod **script/config load order** is driven by `requiredAddons[]` in each PBO’s
 
 Source: CLAIM-STARDZ-REQUIREDADDONS-ORDER — https://github.com/StarDZ-Team/DayZ-Modding-Wiki/blob/main/en/02-mod-structure/01-five-layers.md
 
+### `requiredAddons` must name the addon that DEFINES the class you override
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+To `modded class` — or redefine — a class you inherit from, name the addon that defines it, not the umbrella that merely pulls it in. The mod's IJ-70 audio override declares `requiredAddons[] = {"DZ_Data", "DZ_Sounds_Effects", "DZ_Pistols", "DZ_Pistols_pmm"}`: `DZ_Pistols_pmm` is the addon of that pistol, and every other weapon override repeats the shape with its own owner (`DZ_Pistols_Glock`, `DZ_Pistols_FNX45`, `DZ_Weapons_Firearms_M16A2`, `DZ_Weapons_Shotguns_MP133`…), while the one override of a class the mod itself owns points at its own patch, `Moon_Weapons` (Moon: core/audio/overrides/ij70/config.cpp:17; core/audio/overrides/mini14/config.cpp:17, patch declared at core/weapons/config.cpp:12). Listing only `DZ_Data` / `DZ_Scripts` compiles, and then leaves the parent undefined whenever the defining PBO is not loaded before yours — which reads in game as an intermittent "the base class does not exist" that no inspection of your own config explains. Find the owner of the class in the vanilla config, then confirm your list names it.
+
 
 ### Professional mod scaffold patterns (StarDZ — historical; patterns only)
 
@@ -193,6 +199,7 @@ Source: https://github.com/StarDZ-Team/DayZ-Modding-Wiki/blob/main/en/08-tutoria
   - DabsFramework: `"DF_Scripts"` or `"DF_GUI"` (NOT `"DabsFramework"`). Expansion: `"DayZExpansion_Core"` for Core; a module's scripts patch is `"DayZExpansion_<Module>_Scripts"` (e.g. `_Market_Scripts`, `_AI_Scripts`, `_Quests_Scripts`, `_Vehicles_Scripts`, `_BaseBuilding_Scripts`), not `"DayZExpansion_<Module>"` (`salutesh/DayZ-Expansion-Scripts@14fd692`: `DayZExpansion/Core/Stub/config.cpp:3`, `DayZExpansion/Market/Scripts/config.cpp:3`)
   - Vanilla: `"DZ_Data"`, `"DZ_Scripts"`
 - [ ] `hiddenSelections[]` count matches `hiddenSelectionsTextures[]` count
+  (`""` as an entry keeps the base class's texture/rvmat — short arrays are valid, see `dayz-weapons/references/cfgweapons-contract.md` § Re-skinning a clone.)
 - [ ] `scope = 2` for exposure in public lists/tools that filter by scope 2, `1` protected (script can still create it, e.g. vanilla `LargeTentClutterCutter`), `0` abstract
 - [ ] Inheritance: verify parent exists or is in requiredAddons
 - [ ] `inventorySlot` = string for single, `inventorySlot[]` = array for multiple

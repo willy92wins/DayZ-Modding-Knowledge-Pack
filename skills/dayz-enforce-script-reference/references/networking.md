@@ -46,6 +46,17 @@ class LF_MyDevice extends ItemBase
 - `RegisterNetSyncVariableInt(string varName, int min, int max)` — compressed int
 - [EXACT][CLAIM-NETSYNC-FLOAT-DIGITS] `RegisterNetSyncVariableFloat(string varName, float min = 0, float max = 0, int precision = 1)` — compressed float. `precision` is the number of digits kept after the decimal point, not a bit count; `min == max` turns quantization off (`scripts/3_Game/Entities/EntityAI.c:2853-2861`, DayZ 1.30.164289; the last parameter is digits after the decimal point at `3_game/entities/entityai.c:2859,2861` in 164200). Vanilla passes `2` for the effect-area radius and heights (`scripts/4_World/Classes/ContaminatedArea/EffectArea.c:99-101`) and `5` for an animation phase in 0..1 (`scripts/4_World/Entities/Building/Underground/Entrance/Land_Underground_Entrance.c:76`).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+**When the class is vanilla, the registration hook is `InitItemVariables`.** A `modded class` of an existing item
+class has no constructor of its own, so `override void InitItemVariables()`, calling `super` and then
+`RegisterNetSyncVariableInt("m_MyCounter", 0, 99)`, is the working place for a per-instance SyncVar on `Clothing` or
+`ItemBase`; it runs before `EEInit` (Moon: moongear/scripts/4_World/moongear_suitbreach.c:14-18). Everything else
+stays as above: clamp on write, `SetSynchDirty()` only when `GetGame().IsServer()`, and after `OnStoreLoad` write a
+default when the read fails and call `SetSynchDirty()` so a restored item shows the right state (same file, :25-30
+and :57-64). Reading such a counter on the client is safe — it is synced, and `GetHealthLevel()` is engine-synced —
+so a query that mixes both needs no server round-trip.
+
 ### Writing SyncVars — Server Only
 
 ```
@@ -215,6 +226,16 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
 6. **Rate-limit client RPCs** — anti-spam cooldown on server side
 7. **Resolve targets by NetworkID**, not by DeviceId or reference caching
 
+**What rule 6 is worth, in packets.** The mod answers every settings request with the whole document: 13 settings
+messages, a start marker, one message per custom zone and an end marker — so the cost of one client request is
+`13 + 1 + zones + 1` RPCs, a few hundred on a large map (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3655-3672, :3797-3816). The client re-requests every 2 s until
+its 14 groups have arrived, up to 10 times, so the normal path already repeats; nothing in the handler dedupes by
+identity and nothing records that it already answered. Because the multiplier is the size of the document, gate a
+push that big with (a) a per-identity cooldown, and (b) only answering a reader that asked. Do not add a
+"sent this session" flag that refuses every later request: a client whose list arrived incomplete (its count
+check on END failed, see `knowledge/script-network-limits.md`) must be able to ask again once the cooldown
+has passed.
+
 ### Where an RPC lands, and what the server must check (DayZ 1.30.164289)
 
 - `ScriptRPC.Send(Object target, int rpc_type, bool guaranteed, PlayerIdentity recipient = NULL)`: sent from a
@@ -231,6 +252,26 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
   `g_Game.IsKindOf(name, "Inventory_Base")` or a narrower parent (`scripts/3_Game/Global/Game.c:1437`, which
   walks `CfgVehicles` then `CfgAmmo` parents); check the distance between the player and the target; and
   apply a per-player cooldown (rule 6).
+
+### Direction and authority at the single egress point
+
+[source_verified] `Send(message, payload, recipient)` decides legality from the message type before it builds the
+packet: the request verb is accepted only on a pure client (`IsClient()` and not `IsServer()`) and only with no
+recipient, every other verb requires `IsServer()` and a non-null recipient, and all traffic leaves through one
+`GetGame().RPC(null, id, packet, true, recipient)` (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementRPC.c:27-53). The client receiver mirrors it: it returns
+unless it is multiplayer, client-only and `sender == null`, so a packet that arrives carrying a player identity is
+dropped and only server-originated pushes are accepted (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:553-558). That `sender == null` means "sent by the
+server" is inferred from usage, not read from engine source: test it before building an anti-spoof gate on it.
+
+### Server moves, client covers — in this order
+
+[source_verified] A teleport is four steps and the ordering is the whole trick. (1) Server: send the cue,
+`g_Game.RPCSingleParam(pb, RPC_TELEPORT, new Param1<bool>(true), true, pb.GetIdentity())`. (2) Client, on that RPC:
+`ScreenFadeIn(0, "", FadeColors.BLACK, FadeColors.BLACK)`, plus a sound parented to the player. (3) Server:
+`CallLater(Move, 300, false, pb, target)`, where `Move` is what finally calls `SetPosition` — the delay buys the black
+screen. (4) Client, 4000 ms later: `ScreenFadeOut(1.5)`, skipped when the player is dead or unconscious, because
+those own the black screen while they last (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:139-152,
+:171-197). UI fades are client-only: a fade called on the server does nothing.
 
 ### NetworkID Pattern
 
@@ -310,6 +351,14 @@ string dispatch (typo = silent no-op — no compile check on the verb name), the
 if two mods pick the same number (pick a random high one), and there's no side/authority gating baked in —
 the handler must check `GetGame().IsServer()` / validate the sender itself (a `*_Server` verb must not
 trust client-supplied entities). Fail-closed on unknown/invalid payloads (`G6`).
+
+**Same one-id bus, but the payload carries its own protocol tag.** `AA_AreaAnnouncementRPC` uses one literal id
+(`1094799952` = 0x41415250, ASCII `AARP`) and a mandatory first parameter, `Param2<string, int>`, holding
+`"AreaAnnouncements.Settings/1"` and a message enum; `ReadMessage` refuses before touching the stream when `target`
+is set or `rpcType` is not the id, then drops the packet when the protocol string differs or the message int falls
+outside the enum, so a client running another build of the mod fails closed instead of leaving the
+`ParamsReadContext` mid-stream (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementRPC.c:22-75). Cost:
+a 17-value enum and one string per packet, instead of self-naming verbs.
 
 - **`Event_OnRPC` fires for ALL `rpc_type` on BOTH processes** (`3_game\dayzgame.c:991`; `Invoke` at `:3145` is before the `if (target)` at `:3149` and **outside** the `#ifndef SERVER` / `#ifndef NO_GUI` that guard the vanilla `switch` at `:3158-3159`). `Serializer.Read` **consumes the context even when the type does not match** — there is no rewind (`1_core\proto\serializer.c:56-64`). A subscriber that calls `ctx.Read` before checking its own `rpc_type` eats another handler's payload; the downstream handler (`CfgGameplayHandler.OnRPC`, `UndergroundAreaLoader.OnRPC`) then gets `false` and the symptom ("cfggameplay never arrives", stamina/lighting glitches) points away from the mod. [MEASURED IN-GAME 2026-08-17: `Read` with `Param1<int>` over a `Param1<T>` payload returned true (value 3); the subsequent correct-type `Read` returned false.] The correct pattern is vanilla's: filter **`rpc_type` AND side** before any read (`syncevents.c:13`). Vanilla can read unfiltered inside `UndergroundAreaLoader.OnRPC` only because it is called from the `case` that already filtered (`dayzgame.c:3147-3151`); a mod in `Event_OnRPC` has no such `case`.
 - **Do NOT derive mod RPC IDs from `ERPCs.RPC_END`.** The enum contains **96 lines conditioned on `#ifdef DIAG_DEVELOPER`** (`3_game\enums\erpcs.c:110-205`) **before** `RPC_END` (`:225`), so its numeric value **differs between diag and retail builds**. A derived ID mismatches in a client-diag / server-retail pair and fails **silently**: the RPC is sent, nobody handles it, no error. Use fixed high literals (`const int` with hex is vanilla idiom: `1_core\constants.c:35`, `:63-72`). Supporting fact: the `switch` in `DayZGame.OnRPC` has **no `default:`**, so an unknown `rpc_type` produces no engine error.

@@ -36,6 +36,8 @@ source under `P:\scripts\` (= `<dayz-projects>\scripts\`) and
 `Construction` / `Rebuilding` in `4_World`, plus `ConstructionPartTypeData` on `EntityType`. Full map in
 `references/dayz-1-30-construction-rebuilding.md`.)
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## THE MODEL — kit → deploy → build → upgrade → dismantle
 
 The four-class quartet and who owns what:
@@ -146,6 +148,18 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
 - **Every `part_name` MUST be both an AnimationSource in config AND a selection in the `.p3d`.** Show/hide is
   `SetAnimationPhase(part_name, 0/1)` (`constructionpart.c:584-593`, phase 0 = visible); the base uses the
   `"Deployed"` proxy instead. A missing selection/memory point → the part builds but has no visual or no collision.
+- **A fixed set of interchangeable slots is a selection each plus ONE `user` AnimationSource — not a clip each.**
+  `attachments[]` and `hiddenSelections[]` both list `SeedBase_1..12`; `AnimationSources` then declares one
+  `slotVisible` source with `source = "user"; animPeriod = 0.01; initPhase = 0`, a `slotHidden: slotVisible`
+  variant with `initPhase = 1`, and an empty child per slot name inheriting `slotVisible`, so all twelve are
+  addressed by name and carry no geometry of their own (Moon: core/structures/cultivation_module/config.cpp:42-91).
+  Script only sets the phase of a named selection — the mod hides all twelve with `HideSelection("SeedBase_n")`
+  (Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:340-354) — so adding a slot costs one config
+  class and one texture swap, no bone and no animation clip. The same class carries the placement keys worth
+  copying verbatim: `useEntityHierarchy = "true"`, `slopeTolerance = 0.3`, `alignHologramToTerain = 1` (one "r" in
+  the engine's key — copy the literal) and `yawPitchRollLimit[] = {10,10,10}`, with `GlobalArmor` at `damage = 0`
+  for every projectile/melee/grenade class when the piece must be indestructible (Moon:
+  core/structures/cultivation_module/config.cpp:48-53, :92-120).
 - **Action-type ints** (`_constants.c:6-8`): `AT_BUILD_PART=193`, `AT_DISMANTLE_PART=195`, `AT_DESTROY_PART=209`.
   Passed into `BuildPartServer`/`DismantlePartServer`/`DestroyPartServer` and synced so clients play the right SFX.
   (since 1.30: pass them into `BuildPartServerEx` / `DismantlePartServerEx`. Tool masks now include
@@ -163,6 +177,15 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
   item. Any design promising a uniform configurable range ("1..100 of each material") is broken before it is
   written. Origin: caught by an independent plan review after the item-class reading had already been written
   into a spec — the item's ceiling exists, it just is not the one that governs.
+
+- **A one-off part can hang off a vanilla slot instead of getting its own `CfgSlots` class.** The cradle is a
+  `Bark_Oak` child that lives in the fire's bark slot: `inventorySlot[] = {"Bark"}` with
+  `varQuantityInit/Min/Max = 1`, `stackedUnit = ""` and `canBeSplit = 0` (Moon: core/items/electro/config.cpp:77-92);
+  the lattice is a `WoodenStick` child with `inventorySlot[] = {}` (it accepts no slot of its own), `varStackMax = 1`
+  and `varQuantityDestroyOnMin = 1` (Moon: core/items/electro/config.cpp:23-39). "One piece only" is quantity 1 plus
+  no stacked unit, not a flag; nothing here is splitable, so the rules above reduce to the quantity being the cap.
+  The cost of borrowing a vanilla slot is that the part also fits every other object that declares `Bark`, and it
+  inherits that slot's icon and ghost — declare `CfgSlots` only when the part needs its own slot identity.
 
 - **The same fallback sets a crop's harvest yield: raising its `varStackMax` changes the vanilla yield** (DayZ 1.30.164014 Exp) [EXACT][CLAIM-HARVEST-YIELD-STACKMAX-130]: `PlantBase.Harvest` creates each crop pile with `SetQuantity(GetQuantityMax())` (`4_World/Entities/GardenBase/PlantBase.c:575-576`), and for a splitable item `GetQuantityMax` resolves to `varStackMax` when the slot declares no stack max (`4_World/Entities/ItemBase.c:3439-3472`). `SetQuantity` clamps to `[min, max]` (`4_World/Entities/ItemBase.c:3356`), so a scripted yield above the stack size was silently clipped until the mod replaced the harvest quantity.
 

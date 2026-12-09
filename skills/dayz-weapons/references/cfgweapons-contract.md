@@ -57,6 +57,46 @@ want for free; override only what differs.
 - **SR2M** `[VERIFIED in-game]`: config `A6_SR2M_Base : A6_PP19_Base` (`A6_SR2M\config.cpp:783`) — an SMG
   inheriting the A6 PP19 base, NOT an AK base. The base you pick is per-weapon; don't copy MK47's.
 
+## Patching a vanilla weapon in place `[source_verified]`
+
+A vanilla weapon is patched without cloning it: re-declare its own class name inside `CfgWeapons` with the
+one field you want different and nothing else. The class loot and existing items point at is the class you
+overwrite, so the change lands on every instance of that weapon, not only on what your mod spawns. The Moon
+mod patches a run of vanilla rifles this way — `class AK101: AK101_Base`, `AK74`, `AKM` each re-declared
+with four slots (`weaponButtstockAK`, `WeaponHandguardAK`, `weaponOpticsAK`, `weaponFlashlight`), `AKS74U`
+trimmed to `weaponButtstockAK`, `LeeEnfield` ending up with `attachments[] = {}` (Moon:
+moonweapons/config.cpp:91-110, :303-306).
+
+Three rules fall out of those blocks:
+
+- Parent is the vanilla `_Base` (`AK101_Base`, `AK74_Base`, `LeeEnfield_Base`), never a sibling clone:
+  the patch is meant to sit directly on the vanilla definition.
+- The array is **replaced, not merged**. Name every slot you want to keep; `{weaponButtstockAK}` is a
+  deliberate trim, `{}` removes them all. This is not the same operator as the additive
+  `magazines[] += {…}` form used in W-MAG2.
+- Only the fields you write change. Everything unnamed is still inherited from `_Base`.
+
+The mod carries no comment about reach. "Every instance, map loot included" follows from the patched
+name being the one the loot table and existing items reference; it was not exercised in game here.
+
+## Re-skinning a clone — `hiddenSelections` and its arrays `[source_verified]`
+
+A colour variant needs no model, no new fire mode and no new slots: subclass the vanilla weapon, set
+`scope = 2`, the two name strings and the arrays you care about, and inherit the rest. `Moon_SKS` sets
+`scope`, `displayName`, `descriptionShort`, `color` and two selection arrays and stops there (Moon:
+core/weapons/config.cpp:147-155).
+
+The arrays do **not** have to be the same length, and `""` is not an error: an empty string means "leave
+this entry of the base class alone". `Moon_SKS` re-skins a three-selection model with a three-entry
+`hiddenSelectionsTextures[]` whose second and third entries are empty strings, and the same shape in
+`hiddenSelectionsMaterials[]`, so only the first section gets the white PAA and its rvmat while the other
+two keep the vanilla material (Moon: core/weapons/config.cpp:153-154). The reverse also ships: an optic
+declares two selections and gives only one texture (Moon: core/weapons/config.cpp:56-63).
+
+So read a "count of `hiddenSelections[]` must equal count of `hiddenSelectionsTextures[]`" checklist rule
+as "when you mean to override every section". A deliberately shorter array padded with `""` is valid, is
+the cheapest way to ship a variant, and leaves the untouched sections on the parent's texture or rvmat.
+
 ## Config fields `[VERIFIED-vanilla]` — read off the des-rapificado A6 AK config
 
 Source `A6_MK47_dev\research\a6_ak_config\config.cpp` (unRap of `A6_Weapons\...\AK\config.bin`). Line
@@ -131,6 +171,53 @@ hold, needs `LoopStart`/`LoopEnd`) is documented in `dayz-animation-pipeline` (a
 - `[UNVERIFIED]` the exact switchable rail flags (`hasRailFunctionality`,
   `CanAcceptLeft/RightFlashlight`) come from the SR2M product-spec changelog citing
   `A6_Switchable_Base.c:35-40` — re-read that file before writing an attachment section that quotes them.
+
+## Optics — two ways to toggle a selection, and the near plane `[source_verified]`
+
+An optic can declare `simpleHiddenSelections[]` and a `class AnimationSources` block, and the ACOG in the
+Moon mod does both with the same four names — `jaydeeadsscoped`, `jaydeeadsunscoped`, `hide`, `show` (Moon:
+MoonOptics/Attachments/Optics/acog/config.cpp:35). Its `AnimationSources` entries are all
+`source = "user"` with `animPeriod = 0.1`, `initPhase = 0` on `hide` and `1` on the other three (Moon:
+MoonOptics/Attachments/Optics/acog/config.cpp:89-115).
+
+Same names means the same geometry can be toggled two ways — the simple selection from script, or
+`SetAnimationPhase(name, phase)` — not that the two index spaces are interchangeable (see the
+`GetHiddenSelectionIndex` vs `simpleHiddenSelections` rule). The simple-selection call takes an **index,
+not a name**: `SetSimpleHiddenSelectionState(int index, bool state)`
+(`VANILLA/3_game/entities/entityai.c:2877`), and the mod resolves it by reading `simpleHiddenSelections[]`
+and calling `Find` on each name, returning early when any of them gives `-1` (Moon:
+MoonOptics/scripts/4_World/MoonOptics/Entities/Firearms/Optics.c:1-17). Its script drives only that call,
+so its `AnimationSources` block is unused by script; driving both on one selection at once is untested.
+Pick one mechanism per selection and note which.
+
+`OpticsInfo` also accepts `nearPlaneDistanceOverride`, set to `0.54` on the 6× ACOG (Moon:
+lensfix/config.cpp:256) — the only class in the mod that sets it. The same optic shows how far the
+per-optic tuning goes: its `OpticsInfoWeaponOverride` narrows the range to
+`distanceZoomMin/Max = 25/200` with `discreteDistance[] = {25,50,100,200}`, against 50/50 and `{200}` on
+the other ACOG config (Moon: lensfix/config.cpp:265-280, MoonOptics/Attachments/Optics/acog/config.cpp:76-88).
+The depth-of-field tuple goes from `{1,0.1,20,200,4,10}` to `{1,0.147,20,180,4,10}` between the two —
+read as enabled, focus distance, near blur, far blur, near start, far start; that reading is this file's
+gloss on a six-value tuple, not something the config states. The near plane is the field that exists to
+keep a high-zoom scope body out of the camera; it is set per optic here, and whether `0.54` is right for
+your mesh was not tested.
+
+## Mandatory parts — create your own before delegating `[source_verified]`
+
+`Moon_Magnum` re-skins the vanilla revolver, and it wants its own ejector and cylinder rather than the
+vanilla ones the base would fit. It overrides `AssembleGun()`, tests `FindAttachmentBySlotName(ATT_SLOT_EJECTOR)`
+and `ATT_SLOT_CYLINDER`, creates `Moon_Magnum_Ejector` / `Moon_Magnum_Cylinder` into the inventory, and only
+then calls `super.AssembleGun()` (Moon: moonweapons/scripts/4_World/MoonMagnum.c:1-11). The order is the
+point there: vanilla `Magnum.AssembleGun()` delegates and then runs `SetGunParts()`, which creates
+`Magnum_Ejector` and `Magnum_Cylinder` whenever those slots are still empty
+(`VANILLA/4_world/entities/firearms/pistol/magnum.c:175-196`), so a clone that created its parts after
+`super` would find the vanilla ones already fitted.
+
+Both SCAR clones do the same for the front sight, with the raw slot string `"Scarh_FrontSight"` — vanilla
+defines no `ATT_SLOT_*` constant for it, only `ATT_SLOT_CYLINDER` and `ATT_SLOT_EJECTOR` — creating
+`Moon_Scarh_Front_Sight` (Moon: moonweapons/scripts/4_World/MoonSCAR.c:1-9). There the base does not fill
+that slot: vanilla `SCARH_Base.AssembleGun()` only re-initialises the folding sight
+(`VANILLA/4_world/entities/firearms/automaticrifle/scarh.c:79-84`), so the order is the mod's habit, not a
+requirement. These two overrides are the whole weapon script the mod ships.
 
 ## Cite-then-verify
 

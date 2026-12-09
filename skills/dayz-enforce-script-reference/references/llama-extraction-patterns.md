@@ -4,6 +4,9 @@ Extracted from `dayz-enforce-script-reference/SKILL.md` on 2026-07-07 (F3 sectio
 
 Enforce/DayZ patterns extracted from LM_Planes (workshop 3730564764). Pass 1 (CfgMods, custom inputs, CfgSoundSets parameters reference, buildings, performance) + Pass 2 (custom RPC enums, server-authoritative input, broadcast, cleanup hooks, vanilla helpers, vehicle anim instance, parent/child mod architecture). See `dayz-aviation` for aviation-specific applications.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What is taken from it
+here is `source_verified` (config and scripts read offline); nothing of it is `runtime_verified`.
+
 ---
 
 <!-- [merged 2026-06-05 from <claude-home>\skills user copy during plugin-canonical migration] -->
@@ -142,6 +145,22 @@ class baseEngine_EXT_SoundSet
     soundObjectsLimit     = 2;        // global concurrency cap (weapons)
 };
 ```
+
+Observed values for these fields, plus frequencyFactor, delay/startDelay and playTrigger, are tabulated in `../dayz-sound-system/references/cfgsound-property-table.md`.
+
+**`spatial = 0` is not "no distance", it is "not positional" — the shader's `range` is not its audible radius.**
+The mod declares a set with `volumeFactor = 1`, `loop = 0`, `spatial = 0` over a shader with `range = 5`, and
+plays it from a `PlaySound` call positioned at the player for an area announcement — a cue meant to be heard
+wherever the player is (Moon: moonmisc/config.cpp:124-129, :260-267; the call at
+moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3002). Treat `spatial = 0` as non-positional and
+`range` as meaningless for that set; that is what the mod's config implies, not a measured attenuation curve. Use
+`spatial = 1` for the distance-limited 3D cue and `spatial = 0` only for something that must be heard wherever the
+player is.
+
+**Twin sets for the two uses.** Keep the head sound and the world emitter as two sets over two shaders instead of
+trying to make one do both: `Moon_Ambient_SoundSet` (`spatial = 0`, `loop = 1`, shader `range = 20`) and
+`Moon_WorldAmbient_SoundSet` (`volumeCurve = "objectInner7VolumeCurve"`, shader `range = 350`, the 3D emitter)
+(Moon: core2/config.cpp:303-334). Which one plays is a decision in script, so no set has to be a compromise.
 
 ### Buildings: class Doors pattern
 

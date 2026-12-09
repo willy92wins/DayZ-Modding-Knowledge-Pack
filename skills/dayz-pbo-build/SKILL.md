@@ -87,7 +87,10 @@ This check is critical—most DayZ mod failures start here.
   - Example: `hiddenSelections[] = {"skin1", "skin2", "metal"}` (3 items) → `hiddenSelectionsTextures[]` has 3 entries and `hiddenSelectionsMaterials[]` has 3 entries
 - **AnimationSources reference check:**
   - Any AnimationSource defined here must be referenced in model.cfg (if model.cfg exists)
-- **Duplicate class names:** Same class cannot be defined twice
+- **Duplicate class names:** a class name defined twice raises no error, and for the members both write, the later definition wins — that silence is what makes a deliberate override work (`class baseShells_SoundSet { volumeFactor = 0; }` leaves the rest of the vanilla set standing, the pattern under "One tweak, one PBO" below) and what hides an accident. Two shapes, both found in one mod:
+  - **Two files defining the whole class.** 358 `*_SoundSet` names exist in both `core2`'s weapon sound overrides and `moonweapons` (`AK_charge_open_SoundSet` among them), with 493 names exclusive to the first file and 307 to the second, and each file points the shared names at its own shader prefix (`Moon_*` vs `MoonWpn_*`). For the members both bodies write (here `soundShaders[]`), whichever file loads last decides what plays; a member only one body writes survives, so the effective class can mix both. Which file wins here was not measured. Nothing in the log says so (Moon: core2/audio/overrides/weapons/config.cpp:6950, moonweapons/config.cpp:6545).
+  - **Two `config.cpp` of one addon.** `infected/` and `infected_movement/` both define `runErc_asphalt_ext_bare_Zmb_Soundset`, with different shader lists — one names the plain step shader, the other a `Moon_*` clone — so what a player hears depends on config order.
+  - Pre-build check: extract every `class` name per addon, diff the sets, and decide which file owns each name. An override you meant shows up in that diff exactly like an accident, so read the two bodies before calling it a collision (Moon: moonweapons/config.cpp:6545, core2/audio/overrides/infected/config.cpp:492-495, core2/audio/overrides/infected_movement/config.cpp:5413-5416).
 - **Duplicate members (since 1.30 [CHANGELOG]):** Same member cannot be defined twice inside one class body — binarizer **stops** (`work\changelog-1.30-exp-modding.md:19`). Not the same as `class Foo;` forward + `class Foo: Bar {}` definition. See `references/common-validation-failures.md` and `references/dayz-1-30-pbo-build.md`.
 - **No syntax helpers:** Reject obvious Python/macro syntax in .cpp (these get missed at compile time)
 
@@ -98,7 +101,7 @@ This check is critical—most DayZ mod failures start here.
 [PASS] CfgPatches structure valid (1 patch: MyMod_Item01)
 [WARN] Class inheritance: parent "CustomBase_Broken" not recognized (may not exist)
 [PASS] hiddenSelections arrays aligned (3 selections, 3 textures, 3 materials)
-[FAIL] Duplicate class name "Item_Torch" defined at lines 28 and 105
+[WARN] Class "Item_Torch" defined at lines 28 and 105: read both bodies (override or collision?)
 [FAIL] Duplicate member "scope" defined twice in class "MyItem" (1.30 binarizer stop)
 ```
 
@@ -424,10 +427,12 @@ Use these prompts to trigger specific validation paths:
 The `$PBOPREFIX$` file is critical for DayZ's mod loading system.
 
 **File location:** Addon root (same folder as config.cpp)
-**File contents:** Single line, e.g.:
+**File contents:** With AddonBuilder, a single line, e.g.:
 ```
 mymod\myaddon
 ```
+
+The one-line form is AddonBuilder's requirement, not the engine's. A `$PBOPREFIX$.txt` written by Mikero's packer (MakePbo/DePbo 10.13) is a property block instead: a dated `properties via Mikero's dos tools` comment, `product=dayz ugc;`, `prefix=moon\moonsdc;`, a commented-out `PboType=` line and a closing `//</properties>` (Moon: moonsdc/$PBOPREFIX$.txt:1-5). Such a PBO loads and resolves its paths exactly like an AddonBuilder one — the `prefix=` line is what counts, and the PBO's own config declares its files under it (Moon: moonsdc/config.cpp:57). When auditing a PBO read `prefix=` from either form and do not reject one for not being a single line; when packing with AddonBuilder, write the single line.
 
 **Rules:**
 - Use backslashes `\` (not forward slashes)
@@ -452,6 +457,10 @@ DayZ_Addons\
 With `$PBOPREFIX$` containing: `mymod\myaddon`
 
 When packed, this becomes `mymod\myaddon.pbo` in the mod directory.
+
+**One tweak, one PBO — the unit an admin can delete.** `audio/no_shells/` and `audio/no_teeth_chatter/` each own a `config.cpp` with its own `CfgPatches` (`MoonAudio_NoShells`, `MoonAudio_NoTeethChatter`), `requiredAddons[]` of just `DZ_Sounds_Effects` and empty `units[]`/`weapons[]`; each one only sets `volumeFactor = 0` on a vanilla sound set, re-declaring the class with that one member (Moon: core2/audio/no_shells/config.cpp:10-19, core2/audio/no_teeth_chatter/config.cpp:10-19). Nothing else in the mod names either patch, so a package shaped like that is the unit an admin can drop: removing it should restore the vanilla sound and touch nothing else — worth checking in game, because the extract keeps both folders under `core2` and does not show whether they ship as a PBO of their own. Criterion worth applying on purpose: no `units[]`/`weapons[]` plus one vanilla dependency is a package the user can drop without a support ticket — which is also why such a tweak deserves its own prefix instead of a folder inside the main PBO.
+
+- Terrain road pieces are `StaticObj_Roads_Part*` classes with `scope = 1`; the `StaticObj_Roads_Part*` prefix is a naming convention observed in this mod, not a documented requirement of the road tools: `knowledge/terrain-road-parts.md` (Moon: moonmud/config.cpp:38-42).
 
 ---
 
@@ -810,6 +819,25 @@ PBO as well, the anchor is stale — there is no regression. Only an anchor pres
 deployed PBO but missing from your new build is a true regression.
 
 
+### `texHeaders.bin` is a readable texture list — count it against your tree
+
+AddonBuilder writes `texHeaders.bin` beside `$PBOPREFIX$.txt`, and the extras check above
+exempts it as generated metadata. It is also a list you can read: magic `0DHT`, then a uint32
+version (`1`), then the record count, then that many NUL-terminated texture paths relative to
+the PBO prefix, each followed by the DDS header it caches. Moon's copies measure 111 records in
+22,827 B for the `moongear` PBO and 981 in 155,307 B for `data` (Moon: moongear/config.cpp:1,
+data/config.cpp:10-18). Treat it as the PBO's own texture inventory: diff it against the source
+tree to find a `.paa` that a config references and the build never binarized — the pink surface
+with no RPT line — and never edit it, AddonBuilder regenerates it.
+
+**One-line post-pack assert.** The header count is exactly the number of `.paa` the PBO holds:
+Moon's `data` PBO carries 981 records and exactly 981 `.paa` (968 under `layers/`, 6 at the
+root, 7 under `surfaces/data`), while its 737 `.rvmat` and its one `.edds` do not appear in that
+count at all (Moon: data/config.cpp:10-18). Count `.paa` in the source tree, compare with the
+second uint32, and a mismatch says the PBO lost or gained textures — cheap enough to wire into
+any content gate, and it names the orphan PBO whose textures were dropped without a build error.
+
+
 ### AddonBuilder non-determinism: byte identity is valid within a build, invalid between builds (SP-194)
 
 Measured 2026-08-07 (SUB_BRZ s48, LFPowerGrid F4-S3): with the same source MLOD and the same
@@ -883,7 +911,20 @@ what none of them state is the failure mode, which is silence rather than an err
 
 Match the **case** of the folder too, on disk and in `config.cpp`. Working mods ship
 `4_World`/`5_Mission` capitalized; a lowercase tree packs lowercase paths into the PBO while
-`config.cpp` asks for the capitalized ones, and Windows will not tell you.
+`config.cpp` asks for the capitalized ones, and Windows will not tell you. Moon does the
+opposite and still loads — `dir = "Moon\moonweapons"` with
+`files[] = {"moon/moonweapons/scripts/4_World"}` in the same block (Moon: moonweapons/config.cpp:33) —
+so the rule is not "match the engine", which does not care on Windows, but "pick the case on
+disk and repeat it verbatim in the other place".
+
+`files[]` is a **list**, and that is how a second folder joins a module: Moon's optics PBO puts
+`Moon/MoonOptics/scripts/4_World` and `Moon/MoonOptics/TRQ_OpticSounds/scripts/4_World` in one
+`worldScriptModule.files[]`, and the second folder ships its own `CfgPatches`
+(`MoonOptics_Sounds`, sound sets and shaders) with no `CfgMods` of its own, so its scripts load
+only through the parent module (Moon: MoonOptics/scripts/config.cpp:36). In the weapon addon the
+`requiredAddons[]` list is cheap and self-documenting: Moon's weapon PBO names 60 addons — 59 vanilla, so
+every inherited weapon class resolves, plus a `Moon_Core2_WeaponHandling` patch of the mod's own — the tell
+that the PBO has a hard dependency you must ship beside it (Moon: moonweapons/config.cpp:17).
 
 ```powershell
 # Declared modules vs. what is actually on disk

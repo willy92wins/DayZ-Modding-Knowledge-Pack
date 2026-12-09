@@ -102,6 +102,17 @@ Plus the existing structural check:
 This list goes into step 2's agent prompts as known-context so agents do not
 waste cycles re-finding.
 
+**Asset-name containment (config ↔ model), also Step 1.** Pair every class's `model`
+basename with its own class name and flag the mismatches. A swapped pair passes every
+other check in this skill, because `healthLevels[]` follow the model the class really
+loads, not the one its name promises. [EXACT] In one mod `moon_bonestabilizer` declares
+the detox injector's model and `moon_detoxinjector` declares the bone-polymer one
+(Moon: moongear/config.cpp:807-834): nothing errors, both items work, only the wrong
+mesh loads — a player ends up with two identical injectors and the log says nothing.
+The rvmats naming the loaded model's own material are what hides the swap from a
+texture/rvmat consistency pass. A containment check of about twenty lines over the
+class table catches this whole copy-paste family before players see it.
+
 ### Step 2 — Cover the relevant audit angles
 
 > **Assignment** — the orchestrator chooses reviewer family, effort and lane count

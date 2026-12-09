@@ -23,6 +23,21 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 - `createProxyPhysicsOnInit="false";` + `createdProxiesOnInit[]={"Deployed"};` — the `Deployed` proxy is
   the base collision, toggled by animation (see §5 of the SKILL and `entity-lifecycle.md`).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+### A `scope = 0` class is the config-level abstract class
+
+**Declare the flags once in the parent and let every child add `scope = 2` plus its `model`.** `plantbed_base` and
+`oxygentrigger_base` carry `weight`, `itemSize[]`, `physLayer = "none"`, `carveNavmesh = 0`, `disableInventory = 1`
+and `hiddenSelections[] = {}` and are themselves never spawned; `land_plantbed` and the two `land_oxygentrigger*`
+children add only `scope = 2`, a display name and a model (Moon: core/config.cpp:383-399; Moon:
+core/structures/oxygentriggers/config.cpp:21-31). `carveNavmesh = 0` is the one that earns its keep: no script reads
+the key — it is engine-side — and its reading is "do not cut the navmesh around this model", which is what a structure
+with holes in it, or one placed where the bake is already done, wants; check the bake in game, because the scripts show
+nothing of it.
+`weight` and `itemSize[]` are inert on a class that is never instantiated — keep them only if the template you copy
+already does.
+
 ## 2. Attachment / material slots on the entity class
 
 | Field | Meaning | Reader |
@@ -30,6 +45,14 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 | `attachments[]` | every material and attachment slot the entity accepts | `GetAttachmentSlots()` reads `CfgVehicles <type> attachments` — `basebuildingbase.c:850-857`; declared `config.cpp:2683` |
 | `hybridAttachments[]` | attachments whose health mirrors a damage zone of the same name | `CheckForHybridAttachments` `basebuildingbase.c:1137-1147`; read in ctor `:53-57`; declared `config.cpp:2077` |
 | `mountables[]` | attachments that get proxy physics toggled (barbed wire) | read in ctor `basebuildingbase.c:58-62`; `UpdateAttachmentPhysics` early-returns if a slot is NOT in `mountables` `:788-789`; declared `config.cpp:2078` |
+
+One rendering-only field sits beside those slots: **`InventorySlotsOffsets` places an attached item in model space.**
+Inside it, one class per slot name gives `position[]` and `orientation[]` for the attached object — the vanilla
+cooking slots are `DirectCookingA/B/C` (`config.cpp:706-723`), and a canteen that hangs off them declares all three,
+one per slot its base already names (Moon: core/items/mooncanteen/config.cpp:118-135). No vanilla class in these
+scripts uses the field, so where an attachment renders without it is not stated anywhere: the working assumption is
+"at the item's pivot", which reads in game as "the attachment is broken" rather than as a misplaced model — measure it
+before you promise a pose.
 
 ## 3. The `Construction{}` block field-by-field
 
@@ -78,6 +101,18 @@ Groups attachment slots into inventory categories (Base / Attachments / Material
 `GetAttachmentSlotFromSelection` / `GetAttachmentsFromSelection` (1.29 `constructionactiondata.c:250-336`) to
 resolve which slot an attach action targets, and by `DropNonUsableMaterialsServer` via `platform_support`
 (1.29 `construction.c:788-908`).
+
+### Emptying an inherited tab instead of deleting it
+
+**To strip a tab you inherited, re-declare it empty: `name = ""`, `attachmentSlots[] = {}`, `icon = ""`.**
+`FireplaceIndoor: FireplaceBase` keeps the vanilla model and re-declares `Smoking` and `CookingEquipment` that way,
+while renaming `Fuel` to "Chamber" and `Kindling` to "Cradle Frame" so the two surviving tabs describe an electrolyzer
+instead of a cooking fire (Moon: core/structures/test_fireplace/config.cpp:40-70). The slots those tabs point at are
+re-declared in `CfgSlots` next to the class: `Slot_Bark` gets `stackMax = 1` and both get
+`ghostIcon = "set:dayz_inventory image:missing"`, which is what a slot with no artwork should carry
+(Moon: core/structures/test_fireplace/config.cpp:74-86). One more literal from that class: `overrideDrawArea = "8.0"`
+is a quoted string there, not a float (Moon: core/structures/test_fireplace/config.cpp:33). That emptying the tab is
+what hides it is inferred from the shipped class and the absence of a cooking UI — it was not measured in game.
 
 ## 5. Tool contract
 

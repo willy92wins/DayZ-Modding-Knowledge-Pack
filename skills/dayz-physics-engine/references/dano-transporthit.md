@@ -470,6 +470,17 @@ ref BleedingSourcesManagerRemote m_BleedingManagerRemote;
 
 **Bleeding sources** have `eBleedingSourceType` type (NORMAL / CONTAMINATED) and are mapped to bones/positions of player skeleton.
 
+**`DamageApplied type` selects the damage pipeline.** Four values coexist in this mod's ammo config and each
+correlates with a family of classes: `"Melee"` (97 classes), `"Infected"` (21 — e.g. `MeleeInfected`, with
+`bleedThreshold = 0.16`, `Health damage = 6.5`, `armorDamage = 0.55`), `"Projectile"` (3) and
+`"MeleeFinisher"` (1 — `FinisherHit`, `finisherType = 1`, `Health damage = 1000`). `FinisherHit` also carries
+`class NoiseHit { strength = 0; type = "sound"; }`: the plain reading is that a zero-strength noise is never
+heard by the AI, which is a reading of the class, not documented engine behaviour. Pick the
+value from the pipeline the hit must enter — melee, infected, projectile or the finisher — by copying it
+from the closest vanilla class instead of inventing one. That `type` is the selector is inference from the
+name and the correlation across those 122 `DamageApplied` blocks, not engine documentation: the engine side
+is not script-visible. (Moon: core2/audio/overrides/ammo/config.cpp:809-832, :4265-4275)
+
 ---
 
 ## Shock and Unconsciousness

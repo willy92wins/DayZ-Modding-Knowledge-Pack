@@ -99,7 +99,9 @@ NBC slot. Gloves follow the same pattern; digest L omitted them.)
 	};
 ```
 
-`Slot_NBCPants` (`:3139-3144`) and `Slot_NBCBoots` (`:3145-3150`) follow the same four-field shape.
+`Slot_NBCPants` (`:3139-3144`) and `Slot_NBCBoots` (`:3145-3150`) follow the same three-field shape.
+
+**Re-declaring a vanilla `CfgSlots` entry patches it** when the class name is kept: `class Slot_Armband { name = "Armband"; displayName = "Suit"; ghostIcon = "set:my_slots image:suit"; };` makes the vanilla armband slot read "Suit" everywhere in the UI — inventory, tooltips, VPP — with no engine change. `name` must stay byte-identical to the vanilla slot string, or items stop fitting it. Custom slots use the same three fields (`Slot_MoonKitSuit` / `Boots` / `Gloves` / `O2` below it), and their `ghostIcon` may point at an imageset of your own, declared once in `CfgMods > defs > imageSets` as `files[] = {"MyMod/gui/my_slots.imageset"}` — not in `CfgSlots`, not at the config root. A clothing class can then accept two slots, so the same garment is worn *or* packed in a kit: `inventorySlot[] = {"Armband", "MoonKitSuit"}` (Moon: moongear/config.cpp:31-35, :53-85, :176-184).
 
 ## NBCBag on backpacks — not universal
 

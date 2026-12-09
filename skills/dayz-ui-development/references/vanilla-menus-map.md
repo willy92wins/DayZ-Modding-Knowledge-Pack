@@ -212,3 +212,61 @@ From `3_game/tools/uiscriptedmenu.c`:
   dragging via `SetFlags(WidgetFlags.DRAGGABLE)` (vanilla wrapper `ItemManager.SetWidgetDraggable`,
   `itemmanager.c:693-702`); mid-drag globals `GetDragWidget()/GetWidgetUnderCursor()/
   CancelWidgetDragging()` (`enwidgets.c:184-186`).
+
+## 9. Map menu (MENU_MAP) — opening it from script, its Update trap, and its labels
+
+Measured in game by the @Moon map mod's author while building a handheld map device; the mechanism
+is vanilla's own, mirrored from `HandleMapToggleByKeyboardShortcut` and `MapMenu.CloseMapMenu`.
+
+### Opening the vanilla 2D map from script
+
+Vanilla opens the map on the key itself only when `GetMapIgnoreMapOwnership()` is ON and
+`GetUse3DMap()` is OFF (Moon: moongear/scripts/5_Mission/moongear_pda.c:37-40); `use3DMap` only
+changes how a paper map unfolds in the hands, not what the fullscreen menu shows. To open it
+yourself, poll in `MissionGameplay.OnUpdate`: `GetUApi().GetInputByID(UAMapToggle).LocalPress()`,
+skip while any menu is open and for ~300 ms after closing, require a live, conscious, unrestrained
+player holding your item, then `um.CloseAll()`, `um.EnterScriptedMenu(MENU_MAP, null)`,
+`AddActiveInputExcludes({"map"})` and `AddActiveInputRestriction(EInputRestrictors.MAP)`
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:41-59). Undo both in `CloseMapMenu`, or the next
+open inherits a dead exclude (Moon: moongear/scripts/5_Mission/moongear_pda.c:561-571). This is the
+pattern for any object that opens the map — PDA, GPS, compass — and it needs no
+`cfggameplay.json` change on the server.
+
+### Trap: `m_IsOpenning` is cleared by vanilla's own `Update`
+
+If your `MapMenu` override polls the map key to close it, capture the flag into a local on the FIRST
+line, before `super.Update(timeslice)`: vanilla clears `m_IsOpenning` inside its update, so reading
+it afterwards makes the very keypress that opened the map close it again
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:535-552). Same shape wherever a base `Update`
+consumes the state you want to inspect — read first, then call super.
+
+### Place names: hide the engine's, draw your own
+
+Engine labels are painted by the `MapWidget` itself, so any overlay above the map darkens them and
+they cannot be restyled. Hide them in the world config — `CfgLocationTypes` class `Village` with
+`color[] = {0.29,0.6,1,0}` (alpha 0); all 26 `Names` entries on this map are type `Village`, so that
+one class silences them all (Moon: world/config.cpp:210-216) — and redraw from the world's
+`CfgWorlds <world> Names`: walk
+`ConfigGetChildrenCount` / `ConfigGetChildName`, read `name` through `ConfigGetText` and `position`
+through `ConfigGetFloatArray`, then place one text widget per name with its left edge at the
+projected position and vertically centred on it
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:337-370, world/config.cpp:795-800). The `position`
+is treated as the label's anchor, not its top-left corner: the mod puts the left edge there and
+centres vertically, and its comment says the engine had placed the same names that way and that the
+world config's positions were moved off buildings and roads so the two renderings agree — the author's
+observation, not re-measured here.
+
+Scope: the `CfgLocationTypes` edit needs the world's own `config.cpp`, so it works on your terrain
+(the mod ships its own). On a map you do not own, there is no key to hide the engine's labels — plan
+for the overlay to keep them readable instead.
+
+## 10. Inspect menu & tooltip — borrow a row you do not own
+
+`InspectMenuNew.UpdateItemInfoCleanness(root_widget, item)` is `static`, and a static override cannot
+call `super`, so reimplement vanilla's body (`m_Cleanness == 1` → `#inv_inspect_cleaned`) and test
+your own state first: `WidgetTrySetText(root_widget, "ItemCleannessWidget", "SLOW LEAK",
+Colors.WHITEGRAY)` and return (Moon: moongear/scripts/5_Mission/moongear_leaklabel.c:5-22). Because it
+is the same row the tooltip already paints, the label shows in both the tooltip and the inspect panel
+with no layout work at all; the `else` branch that writes an empty string is what keeps it off items
+that do not qualify (Moon: moongear/scripts/5_Mission/moongear_leaklabel.c:18-22). One `modded class`
+of 19 lines did that job, where a second panel would have needed its own layout and positioning.

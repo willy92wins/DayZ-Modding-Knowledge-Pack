@@ -74,6 +74,39 @@ proto native vector dBodyGetCenterOfMass(notnull IEntity body);                 
 - `enum ActiveState { INACTIVE, ACTIVE, ALWAYS_ACTIVE }` — `1_core/physics/activestate.c:9-17`. ⚠️RELEVANT: `ALWAYS_ACTIVE` prevents the rock from falling asleep halfway down a slope.
 - `enum SimulationState { NONE, COLLISION, SIMULATION }` — `1_core/physics/simulationstate.c:12-20` (via `Physics.ChangeSimulationState`, `physics.c:51`).
 
+### 2.3.1 Sleeping and waking a body
+
+A vehicle that is parked, empty and switched off does not need to simulate. The mod's `Settle(dt)` runs on
+the server only and requires the engine off, no crew, `|v| < 0.2 m/s`, `|ω| < 0.2 rad/s` and `IsLanded()`;
+it accumulates rest time and at 3 s zeroes linear and angular velocity and calls
+`dBodyActive(this, ActiveState.INACTIVE)` (Moon: moonltv1/scripts/4_World/LTV1.c:1502-1529). The wake-up
+side is what this mod spreads over **three** places, at `OnEngineStart`
+(`:615-621`), the arrival of pilot input on the server, inside `OnRPC` (`:1117-1118`), and the client's
+`OnInput` when the packet stops being neutral (`:1076-1077`). Its own reason for the three is that waking
+only on `OnEngineStart` would look dead to a pilot who is already seated, since the first input packet would
+arrive while the body sleeps; that is a reading of the code, not a failure the author reports having
+measured.
+
+### 2.3.2 Gravity per body, emulated with a constant force
+
+There is no per-body gravity vector (§5). To make one body heavier (or lighter) than the world, apply a
+constant force every physics step instead of touching `dSetGravity`. The mod's numbers: world gravity
+1.62, earth 9.8, scale 0.52, so the extra downward acceleration added on top of the world's 1.62 is
+`(9.8 - 1.62) * 0.52 = 4.25 m/s²` — a net 5.87, 60 % of earth — applied as `-mass * accel` on Y:
+
+```c
+float accel = (MB_GRAVITY_EARTH - MB_GRAVITY_WORLD) * MB_DOWNFORCE_SCALE;
+dBodyApplyForce(this, Vector(0, -dBodyGetMass(this) * accel, 0));
+```
+
+(Moon: moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:245-259; constants at :13-17)
+
+- `MB_DOWNFORCE_SCALE` is the trim knob: 0 leaves world gravity, 1 reaches earth gravity.
+- Guard the call with `IsServerOrOwner()`, `dBodyIsDynamic`, `dBodyIsActive` and `mass > 0` (`:247-255`).
+  Without them the force can be applied more than once by the machines that own and locally echo the body,
+  or to a sleeping body, where it is discarded.
+- If another addon owns world gravity, bind the constant to its value (`abs(Gravity)`), never to 9.8.
+
 ### 2.4 Impulsos, fuerzas, velocidades, transform
 
 ```c
@@ -324,7 +357,7 @@ if (IsDamageDestroyed() && car.GetSpeedometerAbsolute() > 3) {
 | Typical confabulation | Reality |
 |---|---|
 | `dBodySetFriction` / `SetFriction` / `SetRestitution` / `SetBounciness` / `SetElasticity` / `SetBounce` | 0 matches. Friction/restitution = geometry physics material (string `MaterialName`) / surface; no runtime setter per body. |
-| Vector gravity per body (`dBodySetGravity`, `SetGravityDir`, `GravityFactor`) | 0 matches. Only `dBodyEnableGravity(ent, bool)` (on/off) and `dSetGravity(world, g)` global. |
+| Vector gravity per body (`dBodySetGravity`, `SetGravityDir`, `GravityFactor`) | 0 matches. Only `dBodyEnableGravity(ent, bool)` (on/off) and `dSetGravity(world, g)` global. §2.3.2 emulates it with a per-step force. |
 | `dBodySetVelocity` / `dBodyGetVelocity` | Do not exist; use globals `SetVelocity/GetVelocity` (`enphysics.c:104,111`) and `dBodySet/GetAngularVelocity`. |
 | `dBodyApplyAngularImpulse` | Does not exist; it is `dBodyApplyTorqueImpulse` (`enphysics.c:125`). |
 | `AddForce` (Unity style) | 0 matches; it is `dBodyApplyForce*`. |

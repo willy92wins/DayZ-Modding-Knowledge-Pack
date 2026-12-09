@@ -96,6 +96,18 @@ Not measured: a block with nothing at all inside, a retail build, DayZ 1.29. `da
 
 The compiler can stop after the first family and expose the next one only after a rebuild. Fix and re-run every required game compile view until all layers are clean.
 
+### Generated tables: chunk the literals, join, then split
+
+[source_verified] A generator that emits thousands of records must not build one expression — that is family 4
+above, reached at machine speed. Emit a class with a `static void Fill(array<string> dst)` whose body is N
+`dst.Insert("...")` calls of a fixed width, and let the consumer concatenate every chunk and only then split. The
+mod's PDA map data does exactly that: 19 chunks of 3000 characters in one file (the last one 2236, 56 236
+characters in total), joined into a single string and split twice — first on `;` into records, then on ` ` into
+fields (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:1-6,
+moongear/scripts/5_Mission/moongear_pda.c:239-246). Join **before** splitting: the 3000-character cut lands
+mid-number, so a chunk is not a record and only the concatenation is. 3000 is the width this generator uses — the
+author's working limit, not a documented maximum, and nothing here shows where the compiler's limit actually is.
+
 ---
 
 ## Runtime Crashes (Segfaults)
@@ -476,6 +488,12 @@ against vanilla DayZ source where applicable. Each entry notes verification stat
       return Vector(x, g_Game.SurfaceY(x, z), z);
   }
   ```
+
+  **Uniform points inside a disc.** Draw the angle and the radius separately — `a = Math.RandomFloat(0, Math.PI2)`
+  and `r = Math.Sqrt(Math.RandomFloat01()) * radius` — then `x = cx + Math.Cos(a) * r`, `z = cz + Math.Sin(a) * r`,
+  and resolve the height at the sampled XZ with `g_Game.SurfaceY(x, z)` as above. Drawing the radius without the
+  square root puts half the points in the inner quarter of the disc: a visible blob at the centre. Taking Y from the
+  source data instead of the terrain leaves the point floating or buried on a slope (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:245-254).
 
 ### Type system — `GetType()` vs `ClassName()` (verified `object.c:467`)
 

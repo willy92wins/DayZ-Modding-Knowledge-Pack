@@ -123,6 +123,10 @@ SetObjectTexture(0, "path\\to\\alt_co.paa");         // index 0 = camo
 For LEDs, the convention is: `led_off.rvmat`, `led_green.rvmat`, `led_red.rvmat`.
 The viewer should detect these by filename pattern or accept them as explicit input.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+**A variant with no `.rvmat` at all: a generated solid colour (source_verified).** Some props paint the LED selection with an ARGB string instead of a material — `#(argb,8,8,3)color(1,0,0,1,co)` for red, `…color(0,1,0,1,co)` for green, `…color(0,0,0,1,co)` for off — and change the string per state: `SetObjectTexture(GetHiddenSelectionIndex("led_red"), red);`. `GetHiddenSelectionIndex` is the correct getter because `SetObjectTexture` indexes `hiddenSelections[]`; against `simpleHiddenSelections[]` it would read the wrong array. Zero `.rvmat` files, one colour per state, and the viewer can represent it as a flat base colour with no texture. A surface that has to *glow* still needs a material: an emissive `*.rvmat` in `hiddenSelectionsMaterials[]` with a texture in `hiddenSelectionsTextures[]` gives the lit screen look that a flat colour cannot (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:45-50, :139-148; selections declared at moonrooms/config.cpp:849-850; moonprops/config.cpp:25-28).
+
 ### Step 4: Memory LOD → Axes
 
 Animation axes are defined by 2 points in the Memory LOD sharing a named selection:

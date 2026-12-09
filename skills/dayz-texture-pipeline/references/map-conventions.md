@@ -2,6 +2,8 @@
 
 Use this reference when creating or auditing texture maps for DayZ `.rvmat` materials.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Core suffixes
 
 | Suffix | Role | Typical stage | Notes |
@@ -13,6 +15,17 @@ Use this reference when creating or auditing texture maps for DayZ `.rvmat` mate
 | `_mc.paa` | Macro texture/tint/damage overlay | Stage3 | Damage/destruct overlays commonly live here. |
 | `_as.paa` | Ambient shadow | Stage4 | Can be a map or procedural color depending on asset. |
 | `_smdi.paa` | Specular/gloss data | Stage5 | R usually white, G specular, B gloss/specular power. |
+
+**`_nopx` is the normal-map suffix of a terrain-layer material, and it ships as a pair.** [EXACT] A ground
+material is two `.paa`: `<name>_nopx.paa` on the normal slot and `<name>_ca.paa` on the colour slot, referenced
+from the layer rvmat rather than from a Super material — `Stage3` `moon_dirt_nopx.paa`, `Stage4`
+`moon_dirt_ca.paa` in a cell file (Moon: data/layers/P_000-000_L02.rvmat:81). The standalone surface material
+repeats the pair on Stage1/Stage2, both tiled 10× (`aside[] = {10,0,0}`), under `PixelShaderID =
+"NormalMapDiffuse"` / `VertexShaderID = "VSTerrain"`, with `specular[]={0.5,0.5,0.5,1}` and `specularPower=1`
+(Moon: data/surfaces/data/moon_dirt.rvmat:11). `_nopx` is not in the table above and nothing else in the Pack
+defines it: by contrast with `_nohq` it reads as a normal without parallax, but the name is the only evidence.
+What is safe to copy is the pairing — one export per ground material, normal → `_nopx`, colour with alpha →
+`_ca`, both as `.paa`.
 
 ### Choosing `_ca` and forcing opaque alpha (added 2026-11-30)
 
@@ -408,6 +421,14 @@ the close-up of the sawtooth was not looked at again in game (that run's frame w
 - Use packed game paths such as `dz\...` or `myaddon\...`, not local absolute filesystem paths.
 - Keep source files (`.png`, `.xcf`, `.psd`, `.blend`, `.sbsar`) outside final game paths or under a clear source/art folder excluded from PBO if needed.
 - When a tool auto-converts by suffix, still verify the resulting `.paa` visually and in-game. Treat community claims about automatic TexView suffix behavior as helpful but not canonical until tested locally.
+
+**A `.png` path inside a shipped `.rvmat` is not proof of a broken reference.** [EXACT] All 1,468 texture references
+in this mod that name a `.png` — for example `texture="moon\data\layers\s_000_000_lco.png"` (Moon:
+data/layers/P_000-000_L02.rvmat:9) — point at a name the add-on does not ship: there are 0 `.png` files in its
+tree. Each of the 968 distinct names has a `.paa` with the same stem beside it, upper case in the file
+(`S_000_000_lco.paa`) against the lower case of the rvmat. The rule above governs what you author; the audit
+consequence is the other half: in a downloaded add-on, a `.png` reference whose `.paa` twin exists is not a missing
+asset, and one without a twin is.
 
 ### Resolution: power of two, the 2048 cap, and derived-map size (added 2026-11-30)
 

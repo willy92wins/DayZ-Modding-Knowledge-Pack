@@ -222,6 +222,21 @@ Ammo names unchanged: `FallDamageHealth` / `FallDamageShock` (`:20-21`), applied
 and then silently restore the old (weaker) curve. Replace the body with `CurveExp` or do not
 override the constants.
 
+[DESIGN] **Re-scaling the damage without touching the curve: mutate `m_Height` around `super`.** Save
+`pData.m_Height`, set it to 0 while the fall is no higher than the jump apex of the current gravity and to
+`HEALTH_HEIGHT_LOW + (height - apex) * scale` above it, call `super.HandleFallDamage(pData)` and restore
+the original height afterwards so nothing downstream sees a mutated struct. Adding `HEALTH_HEIGHT_LOW` is
+what makes the scaled part start exactly at vanilla's health threshold, and because that constant is 2 on
+1.30 and 5 on 1.29 the mod inherits the threshold of the build it compiles against instead of hard-coding
+one. (Moon: moongrav/scripts/4_World/MoonGravityFallDamage.c:13-22)
+
+[DESIGN] **A fall is recognised by its ammo, not by the physics.** `EEOnDamageCalculated(...)` receives the
+CfgAmmo name of the hit, so comparing `ammo` against
+`DayZPlayerImplementFallDamage.FALL_DAMAGE_AMMO_HEALTH` — the script constant that holds
+`FallDamageHealth`, the name in the block above — is enough to tell a fall from any other damage, on the
+server, with no velocity or height bookkeeping. The mod uses it to cap fall health damage at 90 only when
+its `No_Fall_Death` option is on. (Moon: moongrav/scripts/4_World/PlayerBase.c:58-77)
+
 ## 5. Action cursor (View Geometry) + liquid surfaces
 
 Truth #2 is still true. Line drift only:

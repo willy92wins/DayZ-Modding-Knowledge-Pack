@@ -67,6 +67,8 @@ Follow the debug order: config load -> entity spawn -> action location -> animat
 - [ ] **DamageSystem** has GlobalHealth, GlobalArmor, and appropriate DamageZones.
 - [ ] In-game tests cover action position, motion, sounds, physical LODs, damage, spawn state, and RPT logs.
 
+Removing doors does not renumber the survivors, and that is the useful half: `seg14` declares only `Door3`/`Door4`/`Door5`, and its Memory has only `door3..5_axis` / `door3..5_action` — no `door1` / `door2` in either place, as if the first two doors had been deleted from the model. `seg3` starts at `Door2`, `seg4` keeps `Door1` and `Door4`, and `seg15`, `seg19` and `seg20` hold only `Door3`. Keep the original indices — a gap is harmless, a shift breaks every `component` / `axis` / `action` triple at once (Moon: moonrooms/config.cpp:596-642).
+
 ## Common gotchas
 
 - A button can be the source without being animated or listed in the skeleton.

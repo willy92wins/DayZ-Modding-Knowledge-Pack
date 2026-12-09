@@ -79,3 +79,9 @@ class CfgVehicles {
 ```
 
 Family of variants share `LM_Planes\LM_Tigermoth\*.p3d` directory but each has its own model file. Reduces config duplication while allowing visual + behavior differences.
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+### Preflight: check that the XML named in `CfgMods.inputs` exists in the built PBO (source_verified)
+
+Preflight before packing: every path in `CfgMods.inputs` must exist inside the built PBO, and every name passed to `GetInputByName` must be registered in that XML (or in `CfgDefaultKeyBindings`). Nothing in the mod reports either failure — its own debug print shows `bound=no` only for `UALTV1Up`, the one input it checks (Moon: moonltv1/scripts/4_World/LTV1.c:1068-1073), so the check has to happen before packing.

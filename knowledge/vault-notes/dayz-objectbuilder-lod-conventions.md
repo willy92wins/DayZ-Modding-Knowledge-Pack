@@ -12,6 +12,9 @@
 > `ladder_top_proxy.p3d`, `residential/offices/proxy/ladderlong.p3d`; buildings
 > `industrial/garages/garage_small.p3d`, `industrial/farms/barn_wood1.p3d`, `farm_cowsheda.p3d`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; the
+"Classless objects" section is that mod's author describing a symptom, not a measurement.
+
 ## LOD resolution table [EXACT]
 
 Authoritative source: `py3d` fork `LOD_RESOLUTIONS` (`__init__.py:68-76`, `classify_lod_resolution()`)
@@ -63,6 +66,25 @@ Config: `class Doors` in config ↔ `source` in model.cfg; building inherits `Ho
 config class `land_<modelname>` auto-links model↔config; `class=house` in Geometry. The wiki
 adds `bounding="selection"` (opened volume so raycast/ballistics follow the open door)
 and the standard "almost all DayZ doors are 120×220 cm" [WIKI — not measured here].
+
+## Classless objects: a `.p3d` placed in the terrain with no config class
+
+The `land_<modelname>` auto-link above only fires when a `CfgVehicles` class of that name
+exists. A model placed in the terrain without one is what the mod's author calls a **classless
+object**: it renders and has a world position, but it gets no script class — the author reports
+`GetType()` coming back empty and no `AnimationSources`, so `SetAnimationPhase` has nothing to
+drive and the part stays still. That is the symptom to recognise when a prop stamped in Terrain
+Builder refuses to animate or rotate while the same model spawned from script works.
+
+Fix: declare the class — `HouseNoDestruct`, `scope = 2`, `model`, and a `class AnimationSources`
+whose entry uses `source = "user"` with an `animPeriod` — and spawn it with `CreateObjectEx`,
+reading the placement off Terrain Builder once; or accept that the placed copy has no behaviour.
+The mod deletes the TB object after reading its transform and spawns the class from script for
+exactly this reason (Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:1-5).
+
+Evidence: the author's own header comment over the spawner, plus the shape of the code; there is
+no RPT or in-game test behind it here. Treat "no `AnimationSources` at all" as the hypothesis to
+verify the first time a placed prop will not animate.
 
 ## Escaleras [EXACT] — DOS esquemas coexisten (verificado: 6 ladder-props + 3 edificios multi-piso)
 

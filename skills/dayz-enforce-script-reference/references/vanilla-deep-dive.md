@@ -11,6 +11,8 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
 > Source-verified vs vanilla v1.24 + real mods (digests in
 > `LF_RollingStone_dev/research/deep-dive-2026-06-06/`). Line refs +-3, re-checked on 1.30.164200 (2026-10-28), 1.30.164289 (2026-11-09) and 1.30.164423 (2026-12-05).
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything below taken from it is `source_verified` (its scripts and config read offline); nothing of it is `runtime_verified`.
+
 ### Recipes / crafting (PluginRecipesManager)
 - `MAX_NUMBER_OF_INGREDIENTS = 2` (`recipebase.c:1`) — recipes are physically limited to 2
   ingredients; `MAXIMUM_RESULTS = 10`.
@@ -33,6 +35,27 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
 - `OnSwitchOn/Off` fires on BOTH sides; `OnWorkStart/OnWork/OnWorkStop` server/SP only — real
   synchronization goes through `SetSynchDirty`.
 - `compatiblePlugTypes` absent in config => the socket accepts all plugs.
+- Energy per use, from a battery in a slot: the mod hard-codes `ENERGY_PER_USE = 5.0`, accepts a battery as
+  charged when `GetCompEM().GetEnergy() >= ENERGY_PER_USE - 0.01` (a 0.01 slack on the `>=`), spends it with
+  `ConsumeEnergy(ENERGY_PER_USE)` and forces `SetEnergy(0)` when that call returns false
+  (Moon: core/scripts/4_World/moon_foodprocessor.c:31-86). What it produces is chosen by which capsules sit in
+  the `"ProcessorWater"` / `"ProcessorNutrient"` attachment slots — one output per capsule, a combined pack when
+  both are present (same file, :47-58).
+- Lifecycle of that switch: on in `OnStartServer`, off in `OnFinishProgressServer` **and** again in
+  `OnEndServer`. A cancelled action only reaches `OnEndServer`, so stopping in one place alone leaves the
+  energy manager running (Moon: core/scripts/4_World/action_processration.c:41-73).
+- `class EnergyManager` in config covers three shapes: the processor above, whose manager the script switches by
+  hand (`hasIcon = 1; autoSwitchOff = 1; energyUsagePerSecond = 0; plugType = 1; attachmentAction = 1;` — it drains
+  nothing on its own), a heat pack that is config only (`energyAtSpawn = 1200; energyUsagePerSecond = 1;
+  updateInterval = 40;` — the manager charges `usage * elapsed`, so 1 unit per second, and `OnWork` lands every
+  40 s), and the same pack also declaring `varEnergyInit = 2000`, `varEnergyMin = 0`, `varEnergyMax = 5000` and
+  `temperaturePerQuantityWeight = 6`: no 1.30 script reads those `varEnergy*` keys (the type reads
+  `varTemperatureInit/Min/Max`, `3_game/entities/entityaitype.c:23-25`), while `temperaturePerQuantityWeight`
+  feeds `GetTemperaturePerQuantityWeight()` (`4_world/entities/itembase.c:4694-4697`). With no
+  `energyStorageMax` the spawn value also becomes the storage maximum, so the pack spawns full at 1200 of 1200;
+  the `varEnergyMax = 5000` above changes nothing (`3_game/tools/component/componentenergymanager.c:187-189`,
+  `:228-234`). To give an item a larger capacity, set `energyStorageMax` inside `class EnergyManager`
+  (Moon: core/food/config.cpp:70-77, core/items/heatpack/config.cpp:29-40).
 
 ### Action system (additions)
 - `AddAction(typename)` in `SetActions()` registers a **global singleton per input type** — there are no
@@ -41,6 +64,32 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   `CCTObject` measures from target's `GetPosition()`. If an action does not appear and the model lacks
   ViewGeo, check the LOD first (skill `dayz-physics-engine`, truth #2).
 - (through 1.29: CCT distance from hit-pos / `GetPosition()`, often via Head bone). (since 1.30: `CCTCursor` and `CCTCursorInherited` also measure `MiscGameplayFunctions.GetPlayerHeadPosition` — stance height, not Head bone — `CCTCursor.c:35-36`, `CCTCursorInherited.c:28-32`, `MiscGameplayFunctions.c:778`. New `CCTLiquid` (ctor `CCTLiquid.c:45`) replaces vanilla use of `CCTWaterSurfaceEx` in fill/drink/wash. `Can()` of a custom CCT does not change signature.)
+- **Borrow a vanilla action's animation instead of authoring one.** A custom item used on the player can copy an
+  existing action verbatim: subclass `ActionContinuousBase`, return `new CAContinuousTime(UATimeSpent.SALINE)`
+  from the callback class, set `m_CommandUID = DayZPlayerConstants.CMD_ACTIONFB_SALINEBLOODBAG`
+  (`...SALINEBLOODBAGTARGET` for the target version), `m_FullBody = true`,
+  `STANCEMASK_ERECT|STANCEMASK_CROUCH`, `CCINonRuined` + `CCTSelf` (or `CCTMan(UAMaxDistances.DEFAULT)`), and in
+  `OnFinishProgressServer` call `action_data.m_MainItem.OnApply(player)` and then `Delete()` — the item's own
+  effect runs and the item is used up, which is exactly what the vanilla inject actions do
+  (Moon: moongear/scripts/4_World/moongear_injectors.c:10-50). Swap it in with
+  `RemoveAction(ActionInjectMorphineSelf)` + `AddAction(ActionMoonInjectSelf)` in the item's `SetActions()`
+  (same file, :86-113). What it copies is the saline bag's action, not the injector's: command, timing, stances
+  and condition components all match `ActionGiveSalineSelf` / `ActionGiveSalineTarget`
+  (`4_world/classes/useractionscomponent/actions/continuous/medical/actiongivesalineself.c:1-26`), and only the
+  finish step differs — vanilla's saline action transfers modifiers, this one calls the item's own `OnApply`.
+  The mod's comment gives the reason: the vanilla injection animates a stab in the thigh, which would puncture a
+  suit, so no injector animation is authored and the saline bag's is reused
+  (Moon: moongear/scripts/4_World/moongear_injectors.c:5-8).
+
+### Narrowing a vanilla item to one target type
+- Subclass the vanilla item and override only its gate: `CanIgniteItem(EntityAI ignite_target)` returns `false`
+  unless `ignite_target.IsKindOf("FireplaceIndoor")`, and otherwise delegates to `super.CanIgniteItem(...)`, so
+  the fuel and quantity logic of `PetrolLighter` is kept and the subclass invents nothing
+  (Moon: moongear/scripts/4_World/moongear_initiator.c:4-12).
+- A prop that is not held like its parent needs its own hand pose:
+  `pType.AddItemInHandsProfileIK("my_class", ".../player_main_1h_flashlight.asi", cfg, ".../flashlight.anm")`
+  from `RegisterOneHanded`, with a `DayzPlayerItemBehaviorCfg` built by `SetToolsOneHanded()`
+  (Moon: moongear/scripts/4_World/moongear_initiator.c:14-24).
 
 ### Damage pipeline (quick facts)
 - `ProcessDirectDamage(damageType, source, componentName, ammoName, modelPos, damageCoef, flags)`
@@ -69,3 +118,32 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
 - Custom modifiers: `ModifiersManager` `Init()` hardcodes the list -> pattern
   `modded class ModifiersManager`. `CfgAgents` DOES NOT exist: agents are script classes registered
   in `PluginTransmissionAgents`.
+
+### Trigger boxes without a trigger entity
+- Poll model space and remember where each player was last time: every 200 ms, store
+  `rel = gate.WorldToModel(player.GetPosition())` in a `map<string, vector>` keyed `"<playerId>:<gateIndex>"`, and
+  test the box in that frame — depth `rel[2]` inside `[0, 12]`, `|rel[0]| <= 2.1`, `rel[1]` inside
+  `[-3.5, 1.0]` (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:42-64). The volume fires only when the
+  current position is inside and the stored one was not, so standing still in the beam does not retrigger.
+- Two more guards worth copying: reject a step that came from the back side (`last[2] * FRONT_SIGN < 0`), and hold
+  a per-player pending flag from the moment the move is queued until it lands, so one player cannot be moved twice
+  while the RPC travels. Unconscious, dead, identity-less and vehicle-mounted players are skipped in the same pass
+  (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:75-137).
+- Model space follows the prop's rotation and needs no config and no collision geometry. What it is centred on is
+  a property of the p3d: the mod's note says its gate has no `autocenter=0`, so model space sits on the object's
+  bounds and the platform lands about 2 m below the origin — which is why the box reaches `ZONE_FLOOR = -3.5`
+  (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:1-5, :17-22). That is the mod's own measurement of one
+  model, not an engine rule: measure the origin/floor offset before hard-coding the vertical bounds.
+
+### Overrides by state delta (snapshot before `super`, compare after)
+- The real state change is only known after the vanilla call: read the value, call `super`, compare, and fire the
+  effect on a difference — not on the input that asked for it. The mod does it for weapon zeroing
+  (`zeroingBefore` from `optic.GetStepZeroing()` when in optics, otherwise
+  `weapon.GetStepZeroing(weapon.GetCurrentMuzzle())`, `super.HandleWeapons(...)`, then `zeroingAfter`, with the
+  sound only when the two differ) (Moon: MoonOptics/TRQ_OpticSounds/scripts/4_World/Entities/dayzplayerimplement.c:10-32).
+- Same shape for zoom in `HandleOptic`, plus a stay-in-optics guard: capture `wasInOptics = m_CameraOptics` before
+  `super`, and return unless `wasInOptics && m_CameraOptics`, which keeps iron-sights <-> optic transitions silent
+  (Moon: MoonOptics/TRQ_OpticSounds/scripts/4_World/Entities/dayzplayerimplement.c:65-90). `m_CameraOptics` is read
+  straight from the `modded class`, so a subclass can see it.
+- Both handlers return early on `g_Game.IsDedicatedServer()`: the sounds are client-only, and the snapshot then
+  costs nothing on the server.

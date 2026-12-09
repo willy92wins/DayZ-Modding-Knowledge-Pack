@@ -462,6 +462,7 @@ LL-079 (LOD bisection isolated the bug), LL-080 (the durable lesson), check adde
 ## Llama Mod Extraction Patterns (rvmat)
 
 Patterns extracted from LM_Planes mod (workshop 3730564764, Llama+Itspete-Here). Aviation-applied but generally reusable.
+The block headed "@Moon rvmat patterns" at the end of the section comes from a second mod and says so where it starts.
 
 ### Toggle rvmat pattern (lights on/off without duplicating material)
 
@@ -593,6 +594,57 @@ This produces a glowing material WITHOUT needing PointLight engine objects — p
 For LED screens that need both visible-from-far glow + dynamic light, use this trick + a `PointLightBase` script-controlled to match.
 
 <!-- llama-mod-extraction: findings f_055, f_056, f_057, f_059, f_082 | pbo: LM_Planes | pass: 1 | date: 2026-05-23 | source: workshop 3730564764 LM_Tigermoth/data + LM_Catalina/data + LM_Patty_Wagon/data + LM_Z37_Bumblebee/data + LM_Plane_Assets/LM_Hangar1/data -->
+
+### @Moon rvmat patterns: stubs, emissive ramps, layered portals, re-skins
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+below is `source_verified` — files read, nothing exercised in game.
+
+**A `.rvmat` with no `class Stage` is not an error: the mod ships 265 of them.** 265 of the extract's
+1339 rvmats declare no `class Stage` at all: only the parameter block (`ambient`, `diffuse`,
+`forcedDiffuse`, `emmisive`, `specular`, `specularPower`) and a shader header — `Normal`/`Basic` in 259 of
+them, `Super` or `Grass` in the other six (Moon: core/data/procedural_co.rvmat:1-8). With no stage to name a
+texture, the albedo can only come from the model's face material — inferred, since nothing in the file can
+set it. 198 of those 265 are exactly the 8-line parameter block a texture import leaves behind, and 108 have
+a `.paa` of the same name in the same folder
+(Moon: core/structures/hab1/t_mainmodule01_enterance01_bc.rvmat:1-8). Their names give away a foreign source
+— `T_` prefixes and `_BC` (BaseColor) suffixes such as `T_MainModule01_Enterance01_BC.paa`, or `_basecolor`,
+sharing a tree with DayZ `_co`/`_nohq`/`_smdi` pairs. Do not rename a `.paa` to match its rvmat by reflex: a
+face can reference a texture and a stageless material by unrelated paths (`moon_smallrock_clutter.p3d` uses
+`c_rocks.rvmat`, which has no stages, next to `c_rocks_co.paa`), and renaming breaks every model that already
+points at the old path. Audit which texture each face is assigned in the model; if you do rename, update those
+references with it. What a stageless material shows in game was not tested.
+
+**Animate a pulse by baking the ramp into N materials and swapping them by index.** 63 rvmats of one folder
+are identical except `emmisive[]`: `portal_plume_core_00..20` runs 0 → 3.0 in 0.15 steps, `..._glow_00..20`
+0 → 2.2 in 0.11, `..._inner_00..20` 0 → 1.6 in 0.08
+(Moon: moonsdc/objects/data/fade/portal_plume_core_00.rvmat:1-14). All keep `ambient`/`diffuse` at
+`{0,0,0,1}`, `specularPower = 1` and `renderFlags[] = {"NoZWrite","NoReceiveShadow","AddBlend"}`
+(Moon: moonsdc/objects/data/fade/portal_plume_core_20.rvmat:1-14). Script then walks the index with
+`SetObjectMaterial`: geometry never changes and no shader parameter is animated. The on/off toggle above is
+the same trick at N=2 (`dayz-vehicles` `references/emissive-leds-and-dynamic-lights.md`: one rvmat per
+state); this is a 21-step ramp where nothing but `emmisive[]` moves.
+
+**A portal is a stack of five layers and no special shader.** `portal_core` is one opaque black `CO` layer
+with no render flags at all; `portal_layer1` is a procedural `CA` layer at alpha 0.7 (the alpha lives in the
+`ambient`/`diffuse` alpha channel); `portal_layer2`/`3` carry `portal_stars_a_ca.paa` /
+`portal_stars_b_ca.paa` with `emmisive[] = {1.4,1.4,1.4,1}`; `portal_layer4` is another procedural `CA` at
+alpha 0.3. The four layers are `Normal`/`Basic` with `specularPower = 1` and `renderFlags[] = {"NoZWrite"}` —
+`NoZWrite` only, no `AddBlend`, so the additive look has to come from the alpha textures, while the
+`AddBlend` flags live in the plume materials above (Moon: moonsdc/graphics/portal/portal_core.rvmat:1-13;
+Moon: moonsdc/graphics/portal/portal_layer2.rvmat:1-14). `Normal`/`Basic` is non-canonical for a normal
+surface (`dayz-vehicles` `references/emissive-leds-and-dynamic-lights.md` reads "engine accepts it … do not
+use"), which is why it fits here: no 7-stage material is being replaced. The five materials are all the
+files show — the geometry behind them was not measured — and the thing animates by layering.
+
+**Re-skin a vanilla object: omit `Stage0`, keep the vanilla normal, change only the stages that carry the
+new look.** 297 of the extract's 329 `Super` rvmats start at `Stage1` or later — the albedo is the model's
+face material, not a stage (Moon: moongear/data/moon_cleaningkit.rvmat:1-90). The worked example there:
+Stage1 = vanilla `cleaning_kit_nohq.paa`, Stage2 = procedural DT, Stage3 = MC
+black, Stage4 = procedural AS, Stage5 = its own `_smdi`, Stage6 = `#(ai,32,128,1)fresnel(1.68,1.02)`,
+Stage7 = `env_land_co.paa`, with `specular[] = {0.441,0.441,0.441,1}` and `specularPower = 70` — so a whole
+item can share vanilla's normal map. Against vanilla `cleaning_kit_wood.rvmat`, the only stage texture that
+changes is Stage5's `_smdi`; the new look comes from that map and the material parameters.
 
 ## In-hands frame gate + build discriminator for runtime-posed assets (added 2026-06-12)
 

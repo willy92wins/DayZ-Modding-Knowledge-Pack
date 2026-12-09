@@ -59,6 +59,19 @@ PPE channel (digest I cited `:377`; the real case is `:414`):
 
 `SilicosisAgent` (`SilicosisAgent.c:5-15`): `m_MaxCount = 1000`, `m_TransferabilityIn = 3.5`, `m_DieOffSpeed = 0.9`. `EyesIrritationAgent` (`EyesIrritation.c:5-15`): max 100, transfer 1.0, die-off 0.30. Ambos `GetDieOffSpeedEx` → 0 si inconsciente (`:18-23`).
 
+### Draining an agent from a modifier that already ticks
+
+An effect that "cures" intoxication needs no modifier of its own: `modded class CharcoalMdfr` overrides `OnTick`,
+calls `super` and, behind a flag on `PlayerBase`, adds a negative amount to the agent pool — a negative `AddAgent`
+subtracts (Moon: moongear/scripts/4_World/moongear_injectors.c:267-281, :122). The flag is set only when the mod
+starts the charcoal effect itself and cleared in `OnDeactivate`, so the drain window is exactly that effect.
+
+Two properties worth knowing. It burns the vanilla agent down instead of resetting it, so the rest of the disease
+system keeps working. And the flag lives on `PlayerBase` without being persisted, so after a reconnect only the
+vanilla part of the effect continues; the mod notes this on the flag itself
+(Moon: moongear/scripts/4_World/moongear_injectors.c:261-265). That is the accepted trade of the design, not a bug
+to repair.
+
 ## SilicosisMdfr (`MDF_PARTICLES_BREATH`)
 
 Activa con count > 0 (`Silicosis.c:36-38`). Tick 5 s (`:33`).
@@ -81,6 +94,32 @@ Activates with count > 0 (`IrritatedEyes.c:19-21`). Sync `MODIFIER_SYNC_PARTICLE
 `SandstormExposureMdfrBase.OnActivate` encola `SYMPTOM_SQUINT` (`SandstormExposure.c:32-34`). `SquintSymptom.OnUpdateClient` resta protection `DEF_DUST_PARTICLE_EYES` en EYEWEAR|MASK (`SquintState.c:25-39`).
 
 Cough: `HandleCoughing` checks `DEF_DUST_PARTICLE_BREATH` in EYEWEAR|MASK (not NVG) (`SandstormExposure.c:124-158`). Interval 25→3 s. Digest I said "mask cancels cough" — correct if `protectionLevel` covers intensity (`coughIntensity = Clamp(intensity - protection, 0, 1)`).
+
+## Making the vanilla storm inert: seven overrides
+
+If the players are suited and the storm should be visual only, every entry point can be neutralised with a
+`modded class` rather than by editing the vanilla:
+
+- `SandstormExposureDynamicMdfr`: `ActivateCondition` returns false, `DeactivateCondition` returns true, `OnTick`
+  empty — that kills silicosis, eye irritation and cough in one place
+  (Moon: moondust/scripts/4_World/MoonDustNoEffects.c:5-20).
+- `SquintSymptom.OnUpdateClient` empty, in case anything else queues the symptom
+  (Moon: moondust/scripts/4_World/MoonDustNoEffects.c:23-28).
+- `Environment.CollectAndSetEnvironmentData`: `super`, then `m_Wind = 0.0` — the wind feeds wind chill and wetness
+  (Moon: moondust/scripts/4_World/MoonDustNoEffects.c:32-39).
+- `FireplaceBase.IsWindy()` returns false, so fires neither go out nor refuse to light
+  (Moon: moondust/scripts/4_World/MoonDustNoEffects.c:42-48).
+- `MiscGameplayFunctions.GetCombinedSnowfallWindValue()` returns only the snowfall, which also removes a division
+  by a wind limit that is 0 when the map has no wind
+  (Moon: moondust/scripts/4_World/MoonDustNoEffects.c:52-58).
+- `ConstructionBase.GetCurrentDecayCoef()` returns the default coefficient, against vanilla's ×1.5 during a storm
+  (Moon: moondust/scripts/4_World/MoonDustNoEffects.c:61-66).
+- `WorldData.WindEffectTemperatureValue(...)` returns 0.0, removing the wind-chill term from world temperature
+  (Moon: moondust/scripts/3_Game/MoonDustPPE.c:127-132).
+
+The activation rule and the squint behaviour above are still how vanilla works; these overrides are what disconnect
+them. Note that the sixth one is a global change: base-building decay stays at the default for every weather, not
+only during a storm.
 
 ## Test zone
 

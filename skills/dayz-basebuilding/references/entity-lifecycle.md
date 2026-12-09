@@ -6,6 +6,8 @@ The exact call chain from crafting a kit to a base surviving a server restart, h
 `P:\scripts\` = `<dayz-projects>\scripts\`. Server-authoritative: every
 mutating hop runs through a `*Server` method gated by `g_Game.IsServer()`; the client only previews.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## 1. Deploy (hologram)
 
 1. `RecipeBase` (`craftfencekit.c:1`) consumes materials → a `KitBase: ItemBase` (`kitbase.c:1`;
@@ -20,6 +22,45 @@ mutating hop runs through a `*Server` method gated by `g_Game.IsServer()`; the c
    `ECE_PLACE_ON_SURFACE`, sets pos/orient, `HideAllSelections()`.
 5. The kit self-deletes on `OnEndServer` if it was placed (`actiondeployobject.c:230-234`).
 
+### A kit that deploys a different classname overrides six `Hologram` hops
+
+`ProjectionBasedOnParent()` (the classname the ghost is built from) and `GetProjectionName(item)` are the two that
+decide what the ghost *is*; @Moon's kit ships four more, because every other hop still answers for the kit
+(Moon: core/scripts/4_World/classes/Hologram.c:3-31).
+
+- `GetProjectionName(item)` → the kit's deployed classname, or the ghost keeps the kit's name wherever the projection
+  name is displayed (Moon: core/scripts/4_World/classes/Hologram.c:13-21).
+- `PlaceEntity(entity_for_placing)` → returns the entity as given for the kit, instead of letting the default swap it
+  for a fresh object of the projection's type (Moon: core/scripts/4_World/classes/Hologram.c:23-31).
+- `EvaluateCollision()` → `SetIsColliding(false)` while the parent `IsInherited(...)`, which lets the ghost overlap the
+  frame it is being placed into (Moon: core/scripts/4_World/classes/Hologram.c:33-42). This disables the collision
+  check on the server too: the deploy action re-runs it through the server's hologram,
+  `GetHologramServer().EvaluateCollision(...)` (`4_world/classes/useractionscomponent/actions/continuous/deployactions/actiondeploybase.c:93`),
+  which is the same overridden method. The mod's own guard is elsewhere: the kit only creates the object when
+  the position is inside the habitat's main section (Moon: core/scripts/4_World/entities/itembase/cultivation_moduleKit.c:39-44).
+  If placement must still respect collisions, add an independent server-side check like that one. This is the one hop keyed on `IsInherited`, not on a `Cast`, so it
+  covers any kit derived from the same class.
+- `GetDefaultOrientation()` → `super` plus the kit's `GetDeployOrientationOffset()` (`"180 0 0"` here), or the ghost
+  faces the wrong way and only the placed object is right (Moon: core/scripts/4_World/classes/Hologram.c:44-52).
+- `SetProjectionPosition(position)` → the incoming position plus `GetDeployPositionOffset()`, with a `SetOnGround(...)`
+  pass when `IsFloating()`, so the ghost follows the terrain instead of the cursor's height (Moon:
+  core/scripts/4_World/classes/Hologram.c:54-69).
+
+Both offsets are kit methods, so a second deployable reuses the same six overrides by returning different numbers —
+the offset belongs on the kit, not on the shared `Hologram`.
+
+### Validate the zone in the ghost and again on the server
+
+**The ghost's `CanBePlaced` is a preview; the server repeats the test.** The kit asks
+`land_hab_online_single.MoonHabAt(position, section)` and accepts only `MOON_SECTION_MAIN` (Moon:
+core/scripts/4_World/entities/itembase/cultivation_moduleKit.c:18-26). `OnPlacementComplete` is server-only, repeats
+the same test and returns without spawning when it fails; then it creates the deployed class at
+`pb.GetLocalProjectionPosition()`, applies the final `position`/`orientation` from the RPC, sets
+`SetIsDeploySound(true)` and `DeleteSafe()`s the kit (Moon:
+core/scripts/4_World/entities/itembase/cultivation_moduleKit.c:28-52). Between the hologram and the completion RPC the
+cursor can have moved, and a client that never ran the ghost can send any position at all: the ghost's check is a
+preview, the server's is the gate. Skipping the second test leaves the zone enforced by the client alone.
+
 ## 2. Construction init
 
 `BaseBuildingBase` owns one `ref Construction m_Construction` (1.29 `basebuildingbase.c:8`), created in
@@ -33,6 +74,23 @@ and calls `CreateConstructionComponent()` (`:3474`). `BaseBuildingBase` override
 `m_Construction = new Construction(this)` (`basebuildingbase.c:874-878`). `UpdateConstructionParts` is on
 `ConstructionBase.c:584-616` and fills parts from `ConstructionDataTypeHolder`, not by walking config on the
 instance. `GetConstruction()` is `Construction.Cast(m_Construction)` (`basebuildingbase.c:886-889`).)
+
+### A container whose inventory is part of its open state
+
+**`OpenableBehaviour` is the door, and the sync var goes on the member path.** `cultivation_module : GardenBase`
+builds `new OpenableBehaviour(false)` in its constructor and registers the flag as
+`RegisterNetSyncVariableBool("m_Openable.m_IsOpened")` — the member path, so the open state travels without a second
+bool on the class — plus a second bool for the sound latch (Moon:
+core/scripts/4_World/entities/itembase/cultivation_module.c:19-28). The cargo follows the door:
+`GetInventory().LockInventory(HIDE_INV_FROM_SCRIPT)` in `EEInit()` and in `Close()`, `UnlockInventory(...)` in `Open()`,
+and `CanReceiveItemIntoCargo()` / `CanReleaseCargo()` returning `IsOpen()` (Moon:
+core/scripts/4_World/entities/itembase/cultivation_module.c:30-40, :190-226, :310-318). The visual is one pair of
+`SetAnimationPhase("door1"|"door2", 0|1)` calls inside a single `UpdateVisualState()` invoked from `Open()`, `Close()`
+and `OnVariablesSynchronized()`, so the client that receives the sync runs the same code path as the server that sent
+it (Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:240-288). The flag is persisted in the entity's
+own stream after `super`, guarded by `version >= 110` on read, and re-applied through `OpenLoad()`/`CloseLoad()` rather
+than `Open()`/`Close()` — the load path skips `SoundSynchRemote()`, so a restart does not play the door (Moon:
+core/scripts/4_World/entities/itembase/cultivation_module.c:156-183).
 
 ## 3. Base part
 

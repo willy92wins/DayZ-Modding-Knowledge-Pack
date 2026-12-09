@@ -134,6 +134,12 @@ Primary URL: https://github.com/StarDZ-Team/DayZ-Modding-Wiki/blob/main/en/01-en
 40. **A custom liquid container derived from `Bottle_Base` inherits the whole vanilla liquid action set — decide every one** — [EXACT][CLAIM-ENF-BOTTLE-LIQUID-ACTIONS] `SetActions` adds 14 liquid actions in 1.29 (`bottle_base.c:354-372`) and 16 in 1.30.164014 Exp (`bottle_base.c:356-376`); each is a way in or out. The fill action takes gasoline from a pump (`m_AllowedLiquidMask = LIQUID_GROUP_DRINKWATER | LIQUID_GASOLINE`, `actionfillbottlebase.c:43-46`), and with your container as TARGET, drain and pour belong to the HELD item (`actiondrainliquid.c:33-42`, `actionpourliquid.c:33-42`): removing them in the container's own `SetActions` hides nothing — close them with a `modded` action's `ActionCondition` on `target.GetObject()`, or gate the liquid itself by overriding `GetLiquidContainerMask()`, the only input of `Liquid.CanFillContainer` (`liquid.c:248`). The vanilla continuous pour can stop short of full (960 of 1000 ml measured once in a local DayZDiag game): a rule that demands exact fullness needs tolerance or completion in `OnEndServer` (`actionbase.c:1409`).
 41. **`ActionEmptyBottleBase` overrides `OnStartAnimationLoop`/`OnEndAnimationLoop` without `super`** (`actionemptybottlebase.c:70-78`) — [EXACT][CLAIM-ENF-EMPTYBOTTLE-LOOP-OVERRIDE] in its subclasses the protected `OnStartAnimationLoopServer/Client` and `OnEndAnimationLoop*` variants of `ActionContinuousBase` (`actioncontinuousbase.c:272-286`, they set `m_WasActionStarted`) never run, with no error. Hook the public loop callbacks instead (called on both sides, `actioncontinuousbase.c:197-242`) and act only on the server; `OnEndServer` (`actionbase.c:1409`) also runs after an interrupt and is the safe reset point.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+43. **Client-side optimism is allowed only when the server re-checks.** [source_verified] A `static const bool CLIENT_IGNORE_POWER_FOR_ACTIONS = true` plus an `OwnerPowered()` that returns `true` early on the client keeps the action in the HUD even when the player cannot know whether the generator is burning; the real gate is the same call on the server, where `ApplySeed` returns without power and `ApplyWater` / `DoHarvest` call `KillPlant()` instead of doing the work (Moon: core/scripts/4_World/plantbed.c:29-30, :115-122, :250-299). Do not copy the early-out into an `ActionCondition` without the server-side re-check: rule 32 asks for the same check on both sides, and this is the deliberate, documented exception.
+
+44. **Hiding a vanilla action has three shapes, and only one keeps it out of the pool.** [source_verified] (a) an `ActionCondition` that returns `false` in a `modded class` — one line, no `super`; the action still exists in the global pool but never appears (Moon: core/scripts/4_World/actions/MoonActionBlocks.c:1-25, core/scripts/4_World/fireplacebuildings.c:229-235; the worked recipe, with the parameter-list caveat, is `references/pitfalls-advanced.md` → "Deleting a vanilla action without touching config"). (b) an `ActionCondition` that narrows the target and then delegates to `super`, which keeps vanilla's logic and only restricts it — `ActionCreateIndoorFireplace` on `land_squat_building_fireplace` only (Moon: core/scripts/4_World/actions/MoonActionBlocks.c:9-16); re-implementing the condition without `super`, as `ActionLightItemOnFire` does for `FireplaceIndoor`, means you now own everything vanilla checked (:237-253). (c) `actions.RemoveItem(ActionDrinkWellContinuous)` inside a `modded class ActionConstructor.RegisterActions` — the only form that keeps the action out of the global pool, so no item can offer it at all (Moon: core/scripts/4_World/customactions.c:16-17).
+
 ### Layout & UI Path Rules
 
 34. **Layout paths MUST match `$PBOPREFIX$`** — if prefix is `SimpleGroup`, paths must be `SimpleGroup/gui/layouts/...` not `LFPG_Territory/gui/...`; mismatch causes crash + ghost menu in UIManager
@@ -500,6 +506,16 @@ modded class MissionGameplay {
 the result (bool) down to 4_World. The 4_World class never references
 `IngameHud` directly.
 
+Two things a bridge of this shape should also carry. (1) An early exit, so the frame hook costs nothing while the
+feature is unused: return before any work when the state that drives it is empty (`s_ZoneCount == 0` and both
+fractions at zero), and put the expensive sampling behind an accumulator that runs it once per period, not every
+frame (Moon: moonlight/scripts/4_World/MoonDarkness.c:137-154; the mission half is a five-line `OnUpdate` that
+forwards `timeslice`, moonlight/scripts/5_Mission/MoonDarknessHook.c:1-8). (2) Clamp at load time every config value
+that ends in a native setter, to the range vanilla keeps that value in — the zone `level` is clamped to 0..1 because
+it becomes the `SetUserLightingLerp` argument, the lighting blend factor vanilla clamps to 0..1
+(`4_world/classes/undergroundhandlerclient.c:127`) — and drop an entry whose radius is zero or less instead of
+admitting it (Moon: moonlight/scripts/4_World/MoonDarkness.c:113-122).
+
 ### Anti-Patterns (DO NOT)
 
 - **DO NOT** reference `MissionGameplay` from 4_World — won't compile or will crash
@@ -634,6 +650,16 @@ Before delivering ANY Enforce Script code, verify:
 
 ## COMMON API PATTERNS
 
+### `inventorySlot[]` across addons: redeclare the whole list
+
+[source_verified] To teach an existing item a new slot from another addon, re-declare its class with its original
+parent and repeat the **whole** list: an array assignment replaces, it does not append, so the slot the item already
+had has to be there too. The repeated leading `"Firewood"` in `class rich_regolith: Firewood` is exactly that, added
+only because the original class (in another PBO) already declared it (Moon: moonltv1/config.cpp:254-258). When the
+original declared no `inventorySlot` at all, one entry is enough — and the item also needs a `CfgNonAIVehicles` proxy
+with the same `inventorySlot[]`, or it does not render when fitted (Moon: moonpacks/bag_emsp_advanced/config.cpp:29-45). Same rule as the T148506 string-versus-array bug in the TROUBLESHOOTING
+table, applied across addons instead of within one.
+
 ### Safe Entity Creation
 ```
 // Always check return from CreateObjectEx
@@ -654,6 +680,8 @@ Production spawn of AI creatures = `GetGame().CreateObjectEx(type, pos, ECE_PLAC
 ### Client-local preview entity (CLB) — ECE_LOCAL pattern (SP-181)
 
 The client CAN create local-only entities with `CreateObjectEx(cls, pos, ECE_LOCAL|ECE_CREATEPHYSICS|ECE_TRACE)` (`ECE_LOCAL`=1073741824, `centraleconomy.c:25`). Return is non-null, `HasNetworkID()==false`, invisible to the server (`GetObjectsAtPosition` authoritative = 0 hits in 144/144 scans), deletable with `ObjectDelete` without residue. Verified for ItemBase, containers, weapons (CfgWeapons), clothing, CarScript complete, and **SurvivorM_* (Man)**. Without `ECE_LOCAL` the client returns null (control reproduced). Post-spawn neutralization: `dBodyDestroy(obj)` + `EntityAI.Cast(obj).DisableSimulation(true)` + `SetAllowDamage(false)` — NOTE: `DisableSimulation` is declared in Entity (`entity.c:3`), NOT in Object; cast first or you get compile error `Undefined function Object.DisableSimulation`. [VERIFIED IN-GAME 2026-08-06, 12+ reps, 2 map locations, spike S1 LF-COM]
+
+**`ECE_LOCAL` is also what stops the server resetting your visuals.** A client-created object has no server-side copy, so nothing re-forwards the entity and stomps the material or texture writes the client made: the "client-only visual writes get stomped" failure in `references/networking.md` cannot happen to it (Moon: moonsdc/scripts/4_World/MoonPortalPlume.c:1-4). Use it for eye-candy that follows state the server already owns, and let the object's existence be the state: the plume is created in the client's `OnUpdate` while its gate is open, and when the gate closes it fades to zero and deletes itself through `CallLater(GetGame().ObjectDelete, 0, false, this)` (Moon: moonsdc/scripts/4_World/MoonPortalPlume.c:43 and :140-147). Nothing is synced, so there is nothing to repair.
 
 **TRAP — creatures:** `DayZAnimal`/infected DO create with `ECE_LOCAL`, but (a) the neutralization sequence above on a freshly created creature = native client crash (RPT stack in the caller), and (b) left un-neutralized, their local simulation crashes at ~1–2 s (fault, no script stack). Consistent with the `DZ_LightAI`/`Man` exclusion from the script-console preview (`scriptconsoleitemstab.c:692`) — the `Man` half of that exclusion does NOT apply (SurvivorM works).
 
@@ -830,7 +858,7 @@ Moved to `references/pitfalls-advanced.md` (appended section) — EnScript style
 | **SetObjectTexture has no effect** | hiddenSelections not declared in config, or selection name mismatch with P3D model | Verify `hiddenSelections[]` in config matches named selections in P3D exactly (case sensitive). Check with `GetHiddenSelectionsTextures()` → `TStringArray` (`hiddenselectionsdata.c:28`, override `entityai.c:2796`) — empty = no selections. ⚠️ **There is no `GetObjectTextures()`** (plural): 0 hits across 2805 vanilla `.c` files, measured 2026-08-22, and calling a method that does not exist fails the WHOLE script at compile — see the `SetObjectTextureGlobal` row below |
 | **SetObjectTexture wrong slot** | Using wrong index | Index = position in `hiddenSelections[]` array (0-based), NOT the selection name. Barrel has 1 selection at index 0 |
 | **Returned texture path differs from config** | Engine normalizes paths | The getter is per-index: `proto native owned string GetObjectTexture(int index);` (`entityai.c:2882`; material twin `GetObjectMaterial(int)` at `:2885`). Config reads `"\dz\gear\..."`, the engine returns `"dz\gear\..."` with no leading backslash, so save/restore off the getter, not off a hardcoded config path. ⚠️ **This normalization claim needs re-checking**: it was written against `GetObjectTextures()`, which does not exist, so it cannot have come from that call |
-| **Custom barrel/container missing functionality** | Script extends ItemBase instead of vanilla script class | Extend `Barrel_ColorBase` (not `ItemBase`) for barrels. Always extend the vanilla SCRIPT class that matches the config parent. Needs `requiredAddons` = addon of config parent (e.g. `DZ_Gear_Containers`) |
+| **Custom barrel/container missing functionality** | Script extends ItemBase instead of vanilla script class | Extend `Barrel_ColorBase` (not `ItemBase`) for barrels. Always extend the vanilla SCRIPT class that matches the config parent. Needs `requiredAddons` = addon of config parent (e.g. `DZ_Gear_Containers`). Deliberate exception: the two parents are chosen separately and may differ when only the assets are wanted — the mod's injectors are `class moon_antibioticinjector: Morphine` in config and `extends Inventory_Base` in script, so config supplies the morphine sounds, `itemSize[] = {1,2}`, `weight = 60`, `rotationFlags = 17` and `hitpoints = 50` while script supplies the behaviour; extending `Morphine` in script would have run the morphine effect (Moon: moongear/config.cpp:851-872, moongear/scripts/4_World/moongear_injectors.c:181). What breaks is expecting the script class to inherit anything from the config parent |
 | **Procedural texture ignored** | Feature may not exist in DayZ SA | Check RPT: "unknown procedural" = stripped. "class/extension not found" = parser exists. color() most likely to work. text(), r2t(), ui(), extension() = test first |
 | **SetObjectTextureGlobal may not compile** | Method may not exist in DayZ SA | Do NOT call `SetObjectTextureGlobal` without confirming it exists — if absent, entire script fails to compile. Use `SetObjectTexture` and verify sync in multiplayer instead |
 | **Diag server crash: `SCRIPT (E): "Method argument can't be strong reference"` → `Can't compile "World" script module!` (SP-047)** | DayZDiag STRICT compiler rejects `ref` on method params as FATAL; retail compiler tolerates it, so a mod only tested on retail can carry latent ref-on-param bugs that surface only under diag | Drop the OUTER `ref` on the param: `ref array<ref X> p` → `array<ref X> p` (the inner `<ref X>` is legal). [VERIFIED LFPowerGrid 2026-06-18, LFPG_DeviceInspector.c:1100] |
@@ -878,6 +906,19 @@ you have assumed (LL-477): a signature default is not caller's value; instrument
 result in a predicate, enumerate input classes and measure norm/sign/range with live probe
 before threshold (LL-482): without measured sign, signless invariant; type definition
 plus precedent is not verification.
+
+### Moving the 1PP view when the seat was moved
+
+[source_verified] Work inside `modded class DayZPlayerCamera1stPersonVehicle`: after `super.OnUpdate(pDt, pOutResult)`,
+bail out unless the player is in the driver seat and `hcv.IsGettingIn()`, `IsGettingOut()` and `IsSwitchSeat()` are
+all false; then read the head bone with `vector htm[4]; pb.GetBoneTransformMS(m_iBoneIndex, htm);` and add the offset
+projected on that bone's axes —
+`pOutResult.m_CameraTM[3] = m_OffsetLS + Vector(vector.Dot(d, htm[0]), vector.Dot(d, htm[1]), vector.Dot(d, htm[2]))`
+with `d = Vector(0, 0, 0.45)` (Moon: moonltv1/scripts/4_World/LTV1.c:1710-1737). Projecting the offset on the
+bone's axes, instead of adding a world-space vector to the transform, is what keeps the view correct while the player
+looks around. The constant is `LTV1.PILOT_VIEW_FORWARD` = 0.45 m (Moon: moonltv1/scripts/4_World/LTV1.c:42) and the
+file's comment puts the seat 0.9 m aft, a figure the code does not reproduce — how much of the 0.9 m the offset pays
+back is the author's claim, untested. No model edit and no camera memory point involved.
 
 ### Vital parts gate engine start — override IsVital* when cloning a reference vehicle (LL-026)
 A drivable `CarScript` decides which parts are required to run via `IsVital*()` methods, all

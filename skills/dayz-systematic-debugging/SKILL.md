@@ -85,6 +85,7 @@ This operation defaults to less, not more.
 - The smallest change is allowed only after a root cause is named. Smallest-change is not a license to patch a symptom.
 - Extra files, extra tests beyond the one reproduction, or extra logging in the shipped fix need a reason from the failure — not from a habit of completeness.
 - If a companion technique file is missing, do not create it. Use the method card in this file.
+- When a value loaded from a file is ignored, read the code that consumes it before adding logging: a normalizing pass that assigns a default at its top overwrites the loaded value and logs nothing (case below, "the setting is edited, the process restarts, nothing changes").
 
 ## Will not produce
 
@@ -334,6 +335,33 @@ If you catch yourself thinking:
 | **2. Pattern** | Find working examples, compare | Identify differences |
 | **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |
 | **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |
+
+## Case: the setting is edited, the process restarts, nothing changes
+
+Symptom: an admin edits the settings file, restarts, and gets the old behaviour — no
+error, no log line, no failed load. Before blaming the loader, the RPC or a cache,
+read the validator that runs between them. [source_verified] One mod's area service
+assigns defaults at the TOP of `ValidateSettings()` instead of reading the object it
+just loaded: `ShowClock`, `ShowClockSeconds`, `ShowTemperature`, `ShowDate`,
+`RussianZoneNames` and `TypeoutTickSound` go to false and `VisibleType` to `"fade"`
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3313-3321), and the call
+runs unconditionally right after the JSON load
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2637). The README the same
+mod writes still documents those keys as working
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3234-3241), the RPC still
+sends them (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3684-3692), and
+the client copy of the validator does the same
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:947-955). The
+whole pipeline is paid for and then thrown away at the last step.
+
+The rule this case earns: a validator may clamp, coerce and reject — it must not write
+a literal over a value it was given. (`dayz-ui-development`, "HUD SETTINGS FROM THE
+SERVER", describes the client copy of this reset; the server's own validator opens with
+the same seven assignments, *before* the clamp that section describes, which is why the
+admin's file loses the values on both sides.) And read the documentation and the
+validator together: that pair is where "documented feature, dead at runtime" lives. The
+evidence here is a code read, not a runtime test; the assignments and the call site are
+literal, which is why the shape is usable as a pattern before it is reproduced in game.
 
 ## When Process Reveals "No Root Cause"
 

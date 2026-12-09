@@ -2,6 +2,9 @@
 
 Verified from 8 vanilla particle material files. Plain text format.
 
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. What this file takes from
+it is `source_verified`; none of it is `runtime_verified`.
+
 ---
 
 ## TWO SHADER TYPES
@@ -18,6 +21,23 @@ No BlendMode property available.
 
 (until 1.29: these two shaders cover particle `.emat` files.) (since 1.30: weather also ships **postprocess** `.emat` that are not particle materials. Sandstorm uses shader `SnowEffect` at `exp\graphics\graphics\Materials\postprocess\sandstorm.emat:1` with `ParticlesColor 0.69 0.49 0.29 1` (`:29`). Nasdara rain uses shader `RainEffect` (`rainnasdara.emat:1`). Do not reference those files from a `.ptc` `Material` line.)
 
+### `MatOceanOld` — a water material that is not a particle material
+
+A third shader appears in the same `data/` folder of a map mod: `MatOceanOld`, a whole sea surface rather than a
+sprite (Moon: data/utes_sea.emat:1). It is a 27-key block with no particle in it: a base tint with alpha 0 and
+`ZWrite 0`, a `DeepMap` with a four-number `DeepMapCoord` rectangle, a depth look (`WaterExtinction`,
+`DepthScattering`), a wave normal map with a power and a scale key, a sun-and-reflection group (`SunPower`,
+`SunInfluence`, `ReflectionColor`, `Fresnel`, …) and a floor/foam group (`Caustic*`, `WetFloor`, `Foam*`) (Moon:
+data/utes_sea.emat:2-28). Read the file for the numbers: what transfers between seas is the key list, not the
+values.
+
+The `nice` and `storm` variants repeat that block with a handful of numbers changed — `SunPower` is 1024 in the base
+file, 256 in `nice` and 512 in `storm`, `Caustic` 0.05 / 0.5 / 0.15 — and the storm file also replaces `Color` and
+`ReflectionColor` and adds `GreyModifier 0.8` (Moon: data/utes_sea_storm.emat:2-23). Every texture those files
+reference is vanilla (`dayzwater1_no.edds`, `envOcean_co.edds`, `caustic.edds`, `foam.edds`); the only texture the
+mod ships is the `DeepMap`, though the path that key names is not under the mod's prefix (Moon: data/utes_sea.emat:4).
+Keep these files out of a `.ptc` `Material` line: the shader is neither `Particle` nor `ParticleSprite`.
+
 ---
 
 ## COMPLETE PROPERTY TABLE
@@ -28,7 +48,7 @@ No BlendMode property available.
 | `Color` | Both | RGBA float | Base tint color (0-1 per channel) |
 | `Diffuse` | Both | RGBA float | Diffuse lighting response |
 | `Ambient` | Both | RGBA float | Ambient lighting response |
-| `Emissive` | Both | RGBA float | Self-illumination / glow intensity |
+| `Emissive` | Both | RGBA float | Self-illumination / glow intensity; above 1 the colour goes past white |
 | `BlendMode` | Particle only | string/int | Blending: `Additive_AlphaModulate`, `2`, or omit |
 | `Sort` | Both | string/int | Render sorting: `translucent`, `overlay`, `0` |
 | `Softness` | Both | float | Soft-particle edge blending (0=hard, 2=very soft) |
@@ -36,6 +56,11 @@ No BlendMode property available.
 | `TileV` | Particle only | int | Sprite sheet rows |
 | `CameraBlendFar` | Particle only | float | Distance fade threshold |
 | `BidirLightScale` | Particle only | float | Bidirectional light scaling (0=disable) |
+
+`TileU` / `TileV` = 4 is the frame layout, not a repetition. In `moon_vein_1.emat`, `TileU 4` and `TileV 4` define a 4×4
+grid of animation frames (Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:5-6). The emitter in
+`moon_sdc_field.ptc` uses this material and plays the animation at `AnimFPS 1.455` (Moon:
+moonsdc/graphics/particles/moon_sdc_field.ptc:8,15).
 
 ---
 

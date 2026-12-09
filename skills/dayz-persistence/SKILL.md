@@ -47,6 +47,30 @@ remaining code re-emits its appended bytes.
 Read the complete contract in
 [references/vanilla-stream.md](references/vanilla-stream.md).
 
+### A re-entry guard around `super.OnStoreLoad`
+
+If you overload an engine method that has a side effect — `AddBleedingSource` creating a puncture for
+each new bleed — restoring a character replays it once per persisted bleed, so every load adds wounds.
+The guard is a member flag around the `super` call and the effect conditioned on it: set it before
+`super.OnStoreLoad`, clear it after, and skip the effect while it is set
+(Moon: moongear/scripts/4_World/moongear_suitbreach.c:169-187). It applies to any `OnStoreLoad`
+whose `super` reaches code you also hooked, and the flag belongs to the manager that owns the effect,
+not to the entity.
+
+### Watchdog: re-read the world, never trust a one-shot transition
+
+A scheduler that acts only on its own timers loses every transition a restart or a crash interrupted.
+The fix is a repeating re-check (30 s in the mod) that asks the engine for the real state and
+reconciles three independent cases: a storm is active that this scheduler did not start — the mod's
+comment attributes that to weather persistence across a restart — so stop it and schedule the wind
+restore; our own storm ran past duration +
+fade-out + 120 s, so force it down and restore now; no storm, but the wind is still open with no
+restore pending, so restore (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:374-416). It has to run
+even when the feature is disabled, because that is when it clears a state carried over from before the
+restart (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:239-240), and the stop path needs an
+idempotence guard — `if (m_MoonDustStopTime > 0) return;` — because the scheduled stop and the
+watchdog can arrive together (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:334-338).
+
 ## Contract 2: CF ModStorage
 
 Use CF ModStorage for data attached to another mod's entity or data that must
@@ -120,6 +144,27 @@ fixture is suspicious, not evidence.
 Use [references/migration-matrix.md](references/migration-matrix.md) as the
 normative table.
 
+### Versioned load without side effects
+
+`version` in `OnStoreLoad` is the game's own storage version, `GAME_STORAGE_VERSION`
+(`VANILLA/3_game/global/game.c:5`), passed in when the game starts (`:49-50`) — not a version of
+your payload. A gate on it therefore covers only a game build older than the constant you name:
+`if (version >= 110 && !ctx.Read(opened)) return false;` (Moon:
+core/scripts/4_World/entities/itembase/cultivation_module.c:162-171). A field added by a later
+release of the *mod* needs its own marker — a header field, a per-mod stream (CF ModStorage), or a
+field you write yourself — because the game version does not move with yours: an older save of the
+same build passes every such gate and the `ctx.Read` then fails, which costs the entity its script
+state even though `return false` keeps the entity (below). Apply restored state
+through twins of the gameplay methods that leave out the sound and feedback calls: `Open()` plays
+`SoundSynchRemote()`, `OpenLoad()` does everything else, and the load calls the second one — otherwise
+a server boot plays every persisted door at once
+(Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:190-226). And register in BOTH
+`EEInit` and `AfterStoreLoad`: the second hook is documented as running when the entity is loaded from
+storage, after all its children, so an instance restored from a save reaches `EEInit` before its
+stored state exists; the mod registers in both so the loaded instance lands in its list
+(Moon: core/scripts/4_World/fireplacebuildings.c:102-112). The hook's own comment says when it runs
+(`VANILLA/3_game/entities/entityai.c:1418`).
+
 ### Declarative existence is part of compatibility (LL-268)
 
 A persistence-compatibility audit is incomplete if it only compares
@@ -185,6 +230,34 @@ still spawns as loot. On a fresh storage (`Empty storage folder, reinitializing`
 economy placed 202 of the mod's objects (kits, items and generators) across the map in its first pass. The RPT's
 `Adding <class> at [x,z]` lines also record what a script creates: nine more lines were the test scene. Tags
 restrict where an entry spawns; they are not needed for it to spawn.
+
+### Objects spawned by script: pass `ECE_NOLIFETIME` (added 2026-12-08, source_verified in a shipped mod)
+
+The section above is about objects the CE places. An object a script creates through `CreateObjectEx` is
+also given a lifetime by the CE, and for a class with no `types.xml` entry that lifetime is the one the
+cleanup uses. A mod records the failure this way: gates spawned with `ECE_CREATEPHYSICS` alone were
+deleted seconds after they appeared, the mod's comment reading their lifetime as `CleanupLifetimeDefault`
+(45 s in its mission's `db/globals.xml`) and the deletion as the CE's cleanup with no player within
+`CleanupAvoidance` (100 m); restarts also stacked a fresh copy on the stored one
+(Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:44-48). The fix is in the spawn flags — this
+mod's recipe, not vanilla's:
+
+    ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_NOPERSISTENCY_WORLD
+
+(Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:48). Vanilla's own `ObjectSpawner` uses a
+different set and does hand objects to the CE: `ECE_SETUP | ECE_UPDATEPATHGRAPH | ECE_CREATEPHYSICS
+| ECE_NOLIFETIME | ECE_DYNAMIC_PERSISTENCY | ECE_OBJECT_SPAWNER`, and when its entry sets
+`enableCEPersistency` it clears both `ECE_DYNAMIC_PERSISTENCY` and `ECE_NOLIFETIME`
+(`VANILLA/3_game/objectspawner.c:48-54`). Copy the mod's triple only for an object the script
+recreates and owns.
+
+No lifetime, and never written to the world storage — right when the script recreates the object at
+every start (Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:48,
+Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:120-140). If an earlier build did persist them, delete
+what is already standing before spawning — `GetObjectsAtPosition(pos, 5.0, ...)` and `ObjectDelete` on
+each match of the class — or the restart piles another copy on top
+(Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:144-156). An object the script owns, and that must
+stay where the script put it whoever is nearby, has to opt out of both mechanisms.
 
 ### `OnStoreLoad` returning false keeps the entity (SP-460, added 2026-10-04, measured in game, DayZDiag 1.29.163709)
 
