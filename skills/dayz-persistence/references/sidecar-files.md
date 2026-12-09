@@ -168,7 +168,7 @@ recreates comes back as it was left, and a restart keeps it because the set live
 the sidecar. The cost is that position is the whole identity: two instances whose three
 rounded coordinates are equal share an entry (a class prefix does not separate two doors
 of the same class), two positions 2 mm apart can still round to different keys, and moving
-the object loses its state (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:23-28). Accept
+the object changes the entry it looks up on recreation only if the rounded coordinate triple changes (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:23-28). Accept
 that, or give each instance a key of its own when positions can coincide. This is not licence for the entity registry of
 the skill's hard stop 9 (SP-456): an entity the mod creates and must bind back to its
 entry still needs an id, because its position is exactly what moves.

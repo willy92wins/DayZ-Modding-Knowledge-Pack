@@ -57,8 +57,10 @@ Keep these files out of a `.ptc` `Material` line: the shader is neither `Particl
 | `CameraBlendFar` | Particle only | float | Distance fade threshold |
 | `BidirLightScale` | Particle only | float | Bidirectional light scaling (0=disable) |
 
-`TileU` / `TileV` = 4 is the frame layout, not a repetition: in the mod's `moon_vein_1.emat` (Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:5-6), and the `.ptc` that plays it runs `AnimFPS 1.455`
-(Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:15), which walks the 4×4 atlas as a slow animation.
+`TileU` / `TileV` = 4 is the frame layout, not a repetition. In `moon_vein_1.emat`, `TileU 4` and `TileV 4` define a 4×4
+grid of animation frames (Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:5-6). The emitter in
+`moon_sdc_field.ptc` uses this material and plays the animation at `AnimFPS 1.455` (Moon:
+moonsdc/graphics/particles/moon_sdc_field.ptc:8,15).
 
 ---
 

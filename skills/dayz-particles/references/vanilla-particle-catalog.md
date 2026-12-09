@@ -476,8 +476,9 @@ is `source_verified`.
 A surface class picks its footstep particle with `stepParticle`. In the mod, `moon_rock` and `moon_dirt` both
 point at `step_snow` (Moon: data/surfaces/config.cpp:206, data/surfaces/config.cpp:241), although `moon_dirt`'s
 sound environment is `concrete_ext` (Moon: data/surfaces/config.cpp:233). Whether that is a choice or a leftover
-from the class it was copied from, the code does not say. It is a visual effect, not a sound: the player plays
-the surface's step particle at the foot (`4_world/entities/dayzplayerimplement.c:3360-3365`). When auditing a copied
+from the class it was copied from, the code does not say. It is a visual effect, not a sound: on sprint steps with a positive step particle ID, the client
+plays the surface's visual step particle at the player's position
+(`4_world/entities/dayzplayerimplement.c:3277,3341,3360-3365`). When auditing a copied
 terrain, grep every `stepParticle` and ask what each surface is actually made of.
 
 ## STEPS

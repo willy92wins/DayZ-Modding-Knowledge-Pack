@@ -16952,10 +16952,20 @@
           "source_path": "skills/dayz-particles/references/emat-format-reference.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-sol-r5): the exact corrections the fifth cross-family check (gpt-6.2-sol) of PR #251 gave for its three NOT FIXED items, each re-read by Claude against the cited mod and vanilla lines; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b763e52ababe1cf560209b996d813e4e0f0f78f29a17320d3f66ad934d0dbed4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/emat-format-reference.md",
+          "source_revision": "moon-sol-r5@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "07f12c686135aa1146e1dccff6bf3881e905010f666dc0d531bc1faf2807f297",
+      "output_hash": "b763e52ababe1cf560209b996d813e4e0f0f78f29a17320d3f66ad934d0dbed4",
       "output_path": "skills/dayz-particles/references/emat-format-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -17172,10 +17182,20 @@
           "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-sol-r5): the exact corrections the fifth cross-family check (gpt-6.2-sol) of PR #251 gave for its three NOT FIXED items, each re-read by Claude against the cited mod and vanilla lines; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "25f725b2fc5bf6f58e2d3855a8e46235765f2d041f94986a0ac79b84e3e0d71a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
+          "source_revision": "moon-sol-r5@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "63eee321b9166abf3da8d6d1329a20bc1063e81804bbfe6a330544386eecfb69",
+      "output_hash": "25f725b2fc5bf6f58e2d3855a8e46235765f2d041f94986a0ac79b84e3e0d71a",
       "output_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -18226,10 +18246,20 @@
           "source_path": "skills/dayz-persistence/references/sidecar-files.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-sol-r5): the exact corrections the fifth cross-family check (gpt-6.2-sol) of PR #251 gave for its three NOT FIXED items, each re-read by Claude against the cited mod and vanilla lines; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fc09fc9d28702ab022dbd2b55359accbd15e75c6370666466759dc2d2bef38d0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/sidecar-files.md",
+          "source_revision": "moon-sol-r5@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e1b41b3f659eff0b1b77635c2421fd36312a57dc72bd40755f6e398eeacc6d61",
+      "output_hash": "fc09fc9d28702ab022dbd2b55359accbd15e75c6370666466759dc2d2bef38d0",
       "output_path": "skills/dayz-persistence/references/sidecar-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -30548,6 +30578,16 @@
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "moon-sol-r4@2026-12-09",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-sol-r5): 0 claim ranges moved with their markers in the files edited for the fifth check; no new claim. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1ab1867096a3379b8d666842ea08e1035bcaba2f3ce149cfc23a001711ed667f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "moon-sol-r5@2026-12-09",
           "verification_level": "offline_tested"
         }
       ],
