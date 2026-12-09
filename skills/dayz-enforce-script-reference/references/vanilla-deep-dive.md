@@ -78,8 +78,9 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   `temperaturePerQuantityWeight = 6`: no 1.30 script reads those `varEnergy*` keys (the type reads
   `varTemperatureInit/Min/Max`, `3_game/entities/entityaitype.c:23-25`), while `temperaturePerQuantityWeight`
   feeds `GetTemperaturePerQuantityWeight()` (`4_world/entities/itembase.c:4694-4697`). With no
-  `energyStorageMax` the spawn value also becomes the storage maximum, so do not read "shipped full" into it:
-  1200 of 5000 is what spawns (`3_game/tools/component/componentenergymanager.c:228-229`)
+  `energyStorageMax` the spawn value also becomes the storage maximum, so the pack spawns full at 1200 of 1200;
+  the `varEnergyMax = 5000` above changes nothing (`3_game/tools/component/componentenergymanager.c:187-189`,
+  `:228-234`). To give an item a larger capacity, set `energyStorageMax` inside `class EnergyManager`
   (Moon: core/food/config.cpp:70-77, core/items/heatpack/config.cpp:29-40).
 
 ### Action system (additions)

@@ -130,7 +130,7 @@ SKILL.md Rule 3. The counts are unchanged.)*
 |---|---|---|
 | `style "<name>"` | Reference to a widget style defined in `widgetStyles.xml`. Common values: `Bold`, `DayZNormal`, `DayZInventoryButtonAll`, `Default`, `Empty`, `Colorable`, `Editor`. | Verified empirically. Engine-side semantics inferred. |
 | `mode 0\|1\|2` | Image blend mode. 0=normal, 1=additive(?), 2=multiply(?). | Inferred from typical engine patterns. Not engine-verified. |
-| `priority N` | Z-order hint within parent. Higher = on top. | Inferred, and it did NOT lift script layers over a `MapWidget` in the author's in-game tests (corrections below the table). `SetSort` is the script-side control, and an absolute set rather than an additive one. |
+| `priority N` | Z-order hint within parent. Higher = on top. | Inferred. In one mod author's in-game overlay test it did NOT lift script layers over a `MapWidget`, and `SetSort` did (notes below the table). |
 | `image0` ... `image7` | Image slot 0–7 (engine supports 8 textures per widget via `LoadImageFile(int num, ...)`). `image0` is default; switched with `SetImage(int)`. | Engine API confirms 8 slots. |
 | `inheritalpha 1` | If 1, widget's alpha is multiplied with parent's. | Common in HUDs; verified empirically. |
 | `scaled 1` | Resolution scaling enabled (uses `Widget.SetResolutionScale`). | Inferred. |
@@ -146,9 +146,10 @@ claim was re-measured here; the qualifiers below are what the author's work show
 - **`priority N` did not lift script layers above a rasterising `MapWidget`.** In the author's
   in-game tests, layers declared with `priority 60/55/50` stayed BEHIND the map, and the fix was
   `SetSort(1001..1010)` in script immediately after creating each layer
-  (Moon: moongear/scripts/5_Mission/moongear_pda.c:154-161). The hint holds inside an ordinary parent
-  — that is what the corpus measured, and it keeps its Inferred mark — but treat a widget that
-  rasterises as needing explicit sorts, and verify it in game before building on `priority`. When you
+  (Moon: moongear/scripts/5_Mission/moongear_pda.c:154-161). That is one overlay trial; how
+  `priority` orders siblings inside an ordinary parent stays inferred, because the corpus counts where
+  `priority` is used and does not measure drawing order. Over a widget that rasterises, plan for
+  explicit sorts and verify in game before building on `priority`. When you
   lift a vanilla panel the same way, save its original `GetSort()` first and restore it on close — the
   mod saves the value and nothing ever reads it back, so treat the restore as advice
   (Moon: moongear/scripts/5_Mission/moongear_pda.c:200-205).

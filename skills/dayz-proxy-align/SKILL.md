@@ -281,8 +281,9 @@ The pure-geometry section above already says the path carries no `.p3d` (a doubl
   of one room shell, `mc_round_1.p3d`, carries `proxy:` strings `moon\core\structures\crate_large\crate_large.001`
   through `.012`, plus a second set of three `crate_larger` instances
   (shell class at Moon: mooncomplex/config.cpp:78-82): twelve instances of one crate model, each placed
-  by its own triangle. The base name is the model, the index is the instance — changing
-  `.001` to `.010` moves that instance, it does not change what is attached.
+  by its own triangle. The base name is the model, the index only tells instances apart: changing
+  `.001` to `.010` neither moves the instance nor changes what is attached. The position and
+  orientation come from the triangle (see the anchor rule above); to move a proxy, move its triangle.
 - **Root-relative and addon-root-relative forms appear in the same model.** The crates
   are written without a leading backslash; the room's own interior kit is written with one
   (`proxy:` + `\moon\mooncomplex\mc_round_1_proxy.001`), the addon-root form of the same

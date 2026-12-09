@@ -11606,10 +11606,20 @@
           "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d4ba139df21639a3cb8de098a438640d7063eb0effdb2531a2e5302ef5072081",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "92cd28bcc3745fe130429ed3297f0c1b11e8e03e58d8e6ea5631e2f204aae2c4",
+      "output_hash": "d4ba139df21639a3cb8de098a438640d7063eb0effdb2531a2e5302ef5072081",
       "output_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -13008,10 +13018,20 @@
           "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1a54875e8e18a4efa0d4cfcf4477ca5621fb4f4fe420ff9b6525a80e22d35eeb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b1e05597d00a418a805efbc6fb33fcdf2a42b31c24154956db4bcfa4e8b40706",
+      "output_hash": "1a54875e8e18a4efa0d4cfcf4477ca5621fb4f4fe420ff9b6525a80e22d35eeb",
       "output_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -14830,10 +14850,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d17f586645a37822e1369e506afdcba382c83a09bf7ad30fb92be1bbab8470d7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "56b9d9f543e8ecdba428fb685de9e7d5753c907f12ca1499264bb8b888e6df39",
+      "output_hash": "d17f586645a37822e1369e506afdcba382c83a09bf7ad30fb92be1bbab8470d7",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -15226,10 +15256,20 @@
           "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8ce752c6a830f20f4677cfb1e15b1a4811e035e3fcad71651362bccc67967fdd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "339ca36eb5222217c7ba4584745b9eb064698d4fcd55f457f7c3d0e7fca89dfa",
+      "output_hash": "8ce752c6a830f20f4677cfb1e15b1a4811e035e3fcad71651362bccc67967fdd",
       "output_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -16842,10 +16882,20 @@
           "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7404a3b4a6be857e6961301030dcdf74ad49a30db1eea2bc4a8cdf4f5e80bd08",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "48f1c697635c91f92ac0a4ec4b33661d189fc40b0f76c7ef064eeaf796d8aec7",
+      "output_hash": "7404a3b4a6be857e6961301030dcdf74ad49a30db1eea2bc4a8cdf4f5e80bd08",
       "output_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -17308,10 +17358,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "850544b1366ade8dbe6ecaa35aa53e888f20e3ec8a05e9caa0a95266190cc28b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "88d4fbc249ddffbfb277a0688ceb0ddd1af6c2c4a8637c6cdfbb6b1e2258b46c",
+      "output_hash": "850544b1366ade8dbe6ecaa35aa53e888f20e3ec8a05e9caa0a95266190cc28b",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -18602,10 +18662,20 @@
           "source_path": "skills/dayz-proxy-align/SKILL.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "42d137e8ea18f72df4edcc2c75c855e77db4d4fcb41225b5bbe8e10beac242d1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "47b12114bb8dfedbf5b53c66033ec7fc46937444aa89881a2fc9bfc6cf6daf3e",
+      "output_hash": "42d137e8ea18f72df4edcc2c75c855e77db4d4fcb41225b5bbe8e10beac242d1",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -21992,10 +22062,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4ce211e654d81adb7f8332a2f27a53988d99ab4788f353a9ad334b5ef7a14591",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c3a76dc551db599961d9e4e1752e8518ca0a80271135a3c82f767d0f6f8a875e",
+      "output_hash": "4ce211e654d81adb7f8332a2f27a53988d99ab4788f353a9ad334b5ef7a14591",
       "output_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -24382,10 +24462,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5db6bbbadd4980730cbe3f2b1111133cebb394e107b4d76193dd4a047280e4ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "80767748b9c1bd5e1ba03c6bcf129e2529b52c915ca6685d2d141ef4fd9fd5c6",
+      "output_hash": "5db6bbbadd4980730cbe3f2b1111133cebb394e107b4d76193dd4a047280e4ed",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -25814,10 +25904,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "784b5ba1510afbbe06f12f3afe3e1848e82de24b58a73307db1a3babf0b02976",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6c339fcc3a8c12913a19571d0148b2ae812da82261db6e7c23afb5a530153632",
+      "output_hash": "784b5ba1510afbbe06f12f3afe3e1848e82de24b58a73307db1a3babf0b02976",
       "output_path": "skills/dayz-enforce-script-reference/references/networking.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -26092,10 +26192,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c39599449e81a7f1d93313182f05cfffb178814488d390c85bdf594191b8719d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "264c650044dc8d0128fdf04a19a345b575c177449412946ef6fed9af168f2170",
+      "output_hash": "c39599449e81a7f1d93313182f05cfffb178814488d390c85bdf594191b8719d",
       "output_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -26184,10 +26294,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "52d63a302e65ae6bc0fbc724a618cafb0926f2c17c1c515515b590e3dc3158cc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "fd826861c138512a55970e4a1bd3ce01da5c12758708c5c7d787f9a0f26a14c5",
+      "output_hash": "52d63a302e65ae6bc0fbc724a618cafb0926f2c17c1c515515b590e3dc3158cc",
       "output_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -29759,10 +29879,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-sol-r2): 12 claim ranges moved with their markers in the files edited for the second review; no new claim. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "969ba6f0d2056fb8187b1c0e650299634553b456e8f8edfd4a939dd4b6953bdc",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9e76d30b7c0f072f316aafd554dcb604b7ca2b2277eed52edec569bc9d9e306b",
+      "output_hash": "969ba6f0d2056fb8187b1c0e650299634553b456e8f8edfd4a939dd4b6953bdc",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -52289,10 +52419,20 @@
           "source_path": "knowledge/scripted-entity-triggers.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "152c65173cbde5444e7134f71dae5d322a27bf8c73c650c67f28889ec1a28cf2",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/scripted-entity-triggers.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2d4edc0dfe688d6eee06726ca224335a93fafe5c68361adb4a6b00aeb73e9f3b",
+      "output_hash": "152c65173cbde5444e7134f71dae5d322a27bf8c73c650c67f28889ec1a28cf2",
       "output_path": "knowledge/scripted-entity-triggers.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -52641,10 +52781,20 @@
           "source_path": "knowledge/script-network-limits.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c370d148f241fd0a908e35ffbdbb1a65dd49ea5c696a4da8e0776b6e47ab9444",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/script-network-limits.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1fee87f510abb0828cee58897c08c84907e1bcc99496cb4964c7bececcc5fe5a",
+      "output_hash": "c370d148f241fd0a908e35ffbdbb1a65dd49ea5c696a4da8e0776b6e47ab9444",
       "output_path": "knowledge/script-network-limits.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "runtime_verified"
@@ -55251,10 +55401,20 @@
           "source_path": "knowledge/terrain-road-parts.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): fixes for the second cross-family review (gpt-6.2-sol) of PR #251, each checked by Claude against the cited mod line and the vanilla scripts; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9e258464b90bf19df790194c805d6020ff8719a82ccfef404514305d17186ef7",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/terrain-road-parts.md",
+          "source_revision": "moon-sol-r2@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "738fcc0262c49cf7f99f7b6ea565183dccf4cbbc5f647794b58a5600a1b0c5c6",
+      "output_hash": "9e258464b90bf19df790194c805d6020ff8719a82ccfef404514305d17186ef7",
       "output_path": "knowledge/terrain-road-parts.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"

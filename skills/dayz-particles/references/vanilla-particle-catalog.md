@@ -483,8 +483,8 @@ data/surfaces/config.cpp:208-224). The pack's own list of `CfgSurfaces` paramete
 (`knowledge/vault-notes/dayz-wiki-systems-reference.md:75-78`).
 
 The trap is in the value, not the key: `moon_dirt` of that set points at `step_snow` too
-(Moon: data/surfaces/config.cpp:241) although its own sound environment is `gravel_small_ext` (Moon:
-data/surfaces/config.cpp:216) — the value reads as a leftover from the surface the class was copied from, not as a
+(Moon: data/surfaces/config.cpp:241) although its own sound environment is `concrete_ext` (Moon:
+data/surfaces/config.cpp:233) — the value reads as a leftover from the surface the class was copied from, not as a
 choice about that ground, and it is audible: sprinting there plays the snow step particle. When auditing a copied
 terrain, grep every `stepParticle` and ask what each surface is actually made of.
 

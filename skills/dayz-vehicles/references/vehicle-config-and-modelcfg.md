@@ -186,7 +186,7 @@ The third column is the @Moon rover, a 1.3 t light 4×4 (`weight = 1300000`, `fu
 `Aerodynamics { frontalArea 2.15; dragCoefficient 0.15; downforceCoefficient 0.8; downforceOffset[] {0,0.4,-2.2} }`
 (Moon: moonrover/config.cpp:140-142, 173-204). Brakes are 2100 front / 1680 rear plus 5913 handbrake, wheels
 `radius 0.425, width 0.418, tyreGrip 2.5, tyreOffroadResistance 2.5, tyreRollResistance 0.015` (Moon:
-moonrover/config.cpp:235-313). What transfers is the shape, measured against the Landrover column: stiffness at
+moonrover/config.cpp:80-84; axles at :235-313). What transfers is the shape, measured against the Landrover column: stiffness at
 0.35× (14100 vs 40000), compression at 0.63× and damping at 0.84×, front brake torque at 0.6× (2100 vs 3500) with
 the rear 1680 almost equal to the Landrover's 1750, a `downforceCoefficient` of 0.8 on a light body, and
 `driverless = 0.15`, a little brake with nobody seated. Nothing there overrides the trap below — a lighter body

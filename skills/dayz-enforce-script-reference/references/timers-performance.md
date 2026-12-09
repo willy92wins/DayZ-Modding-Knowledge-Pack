@@ -122,9 +122,9 @@ already drives it: the server mission calls `OnTick()` on up to five players per
 last ticked, so accumulate it until 1.0 s, do the work, reset the accumulator: one float per player beats a `Timer`
 per player — no allocation and no queue — and the period stays real time because it is driven by `deltaTime`, not
 by frame count. Call `super.OnScheduledTick(deltaTime)` first and return unless `GetGame().IsServer()`
-(Moon: core/scripts/4_World/entities/player/lifesupport.c:419-454). The cost is five `OnTick` calls per frame
-however many players are online — each player is visited every `ceil(players / 5)` frames — so the win arrives at
-a few dozen players with a per-player periodic job.
+(Moon: core/scripts/4_World/entities/player/lifesupport.c:419-454). The cost is `min(players, 5)` `OnTick` calls per
+frame (`5_mission/mission/missionserver.c:799`) — each player is visited every `ceil(players / 5)` frames — so the
+win arrives at a few dozen players with a per-player periodic job.
 
 ### Centralized Tick Pattern (LFPowerGrid standard)
 

@@ -90,7 +90,7 @@ This check is critical—most DayZ mod failures start here.
 - **AnimationSources reference check:**
   - Any AnimationSource defined here must be referenced in model.cfg (if model.cfg exists)
 - **Duplicate class names:** a class name defined twice raises no error, and for the members both write, the later definition wins — that silence is what makes a deliberate override work (`class baseShells_SoundSet { volumeFactor = 0; }` leaves the rest of the vanilla set standing, the pattern under "One tweak, one PBO" below) and what hides an accident. Two shapes, both found in one mod:
-  - **Two files defining the whole class.** 358 `*_SoundSet` names exist in both `core2`'s weapon sound overrides and `moonweapons` (`AK_charge_open_SoundSet` among them), with 493 names exclusive to the first file and 307 to the second, and each file points the shared names at its own shader prefix (`Moon_*` vs `MoonWpn_*`) — so a player hears one file's handling audio, not a blend, and whichever file loads last decides which. Nothing in the log says so (Moon: core2/audio/overrides/weapons/config.cpp:6950, moonweapons/config.cpp:6545).
+  - **Two files defining the whole class.** 358 `*_SoundSet` names exist in both `core2`'s weapon sound overrides and `moonweapons` (`AK_charge_open_SoundSet` among them), with 493 names exclusive to the first file and 307 to the second, and each file points the shared names at its own shader prefix (`Moon_*` vs `MoonWpn_*`). For the members both bodies write (here `soundShaders[]`), whichever file loads last decides what plays; a member only one body writes survives, so the effective class can mix both. Which file wins here was not measured. Nothing in the log says so (Moon: core2/audio/overrides/weapons/config.cpp:6950, moonweapons/config.cpp:6545).
   - **Two `config.cpp` of one addon.** `infected/` and `infected_movement/` both define `runErc_asphalt_ext_bare_Zmb_Soundset`, with different shader lists — one names the plain step shader, the other a `Moon_*` clone — so what a player hears depends on config order.
   - Pre-build check: extract every `class` name per addon, diff the sets, and decide which file owns each name. An override you meant shows up in that diff exactly like an accident, so read the two bodies before calling it a collision (Moon: moonweapons/config.cpp:6545, core2/audio/overrides/infected/config.cpp:492-495, core2/audio/overrides/infected_movement/config.cpp:5413-5416).
 - **Duplicate members (since 1.30 [CHANGELOG]):** Same member cannot be defined twice inside one class body — binarizer **stops** (`work\changelog-1.30-exp-modding.md:19`). Not the same as `class Foo;` forward + `class Foo: Bar {}` definition. See `references/common-validation-failures.md` and `references/dayz-1-30-pbo-build.md`.
@@ -103,7 +103,7 @@ This check is critical—most DayZ mod failures start here.
 [PASS] CfgPatches structure valid (1 patch: MyMod_Item01)
 [WARN] Class inheritance: parent "CustomBase_Broken" not recognized (may not exist)
 [PASS] hiddenSelections arrays aligned (3 selections, 3 textures, 3 materials)
-[FAIL] Duplicate class name "Item_Torch" defined at lines 28 and 105
+[WARN] Class "Item_Torch" defined at lines 28 and 105: read both bodies (override or collision?)
 [FAIL] Duplicate member "scope" defined twice in class "MyItem" (1.30 binarizer stop)
 ```
 

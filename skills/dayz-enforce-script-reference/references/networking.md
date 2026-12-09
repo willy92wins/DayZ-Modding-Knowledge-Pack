@@ -242,8 +242,10 @@ messages, a start marker, one message per custom zone and an end marker — so t
 `13 + 1 + zones + 1` RPCs, a few hundred on a large map (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3655-3672, :3797-3816). The client re-requests every 2 s until
 its 14 groups have arrived, up to 10 times, so the normal path already repeats; nothing in the handler dedupes by
 identity and nothing records that it already answered. Because the multiplier is the size of the document, gate a
-push that big with (a) a per-identity cooldown, (b) a "sent this session" flag, and (c) only answering a reader that
-asked.
+push that big with (a) a per-identity cooldown, and (b) only answering a reader that asked. Do not add a
+"sent this session" flag that refuses every later request: a client whose list arrived incomplete (its count
+check on END failed, see `knowledge/script-network-limits.md`) must be able to ask again once the cooldown
+has passed.
 
 ### Where an RPC lands, and what the server must check (DayZ 1.30.164289)
 

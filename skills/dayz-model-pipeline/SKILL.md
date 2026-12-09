@@ -609,9 +609,11 @@ set it. 198 of those 265 are exactly the 8-line parameter block a texture import
 a `.paa` of the same name in the same folder
 (Moon: core/structures/hab1/t_mainmodule01_enterance01_bc.rvmat:1-8). Their names give away a foreign source
 — `T_` prefixes and `_BC` (BaseColor) suffixes such as `T_MainModule01_Enterance01_BC.paa`, or `_basecolor`,
-sharing a tree with DayZ `_co`/`_nohq`/`_smdi` pairs. Rename them rather than "fix" them: with no stage and
-no same-name `.paa` there is nothing left for the face to sample, and no line in the RPT would say so (the
-outcome is inferred, not seen in game).
+sharing a tree with DayZ `_co`/`_nohq`/`_smdi` pairs. Do not rename a `.paa` to match its rvmat by reflex: a
+face can reference a texture and a stageless material by unrelated paths (`moon_smallrock_clutter.p3d` uses
+`c_rocks.rvmat`, which has no stages, next to `c_rocks_co.paa`), and renaming breaks every model that already
+points at the old path. Audit which texture each face is assigned in the model; if you do rename, update those
+references with it. What a stageless material shows in game was not tested.
 
 **Animate a pulse by baking the ramp into N materials and swapping them by index.** 63 rvmats of one folder
 are identical except `emmisive[]`: `portal_plume_core_00..20` runs 0 → 3.0 in 0.15 steps, `..._glow_00..20`
@@ -641,7 +643,8 @@ face material, not a stage (Moon: moongear/data/moon_cleaningkit.rvmat:1-90). Th
 Stage1 = vanilla `cleaning_kit_nohq.paa`, Stage2 = procedural DT, Stage3 = MC
 black, Stage4 = procedural AS, Stage5 = its own `_smdi`, Stage6 = `#(ai,32,128,1)fresnel(1.68,1.02)`,
 Stage7 = `env_land_co.paa`, with `specular[] = {0.441,0.441,0.441,1}` and `specularPower = 70` — so a whole
-item can share vanilla's normal map, and only the two stages that differ define the new material.
+item can share vanilla's normal map. Against vanilla `cleaning_kit_wood.rvmat`, the only stage texture that
+changes is Stage5's `_smdi`; the new look comes from that map and the material parameters.
 
 ## In-hands frame gate + build discriminator for runtime-posed assets (added 2026-06-12)
 

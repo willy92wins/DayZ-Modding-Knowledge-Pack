@@ -36,11 +36,13 @@ vanilla and not measured in game.
 
 [EXACT][CLAIM-SCRIPTED-ENTITY-INVENTORY] `ScriptedEntity` overrides `IsInventoryVisible()` to return `false` (`scripts/3_game/entities/scriptedentity.c:107-110`): a scripted entity does not present an inventory in the UI by default, even though it inherits the `EntityAI` inventory machinery.
 
-### Rotated volumes: there is no engine shape, so probe it in script
+### Rotated volumes: a child trigger on an oriented carrier, or a probe in script
 
-`TriggerShape` offers only the axis-aligned `BOX`, `SPHERE` and `CYLINDER`, so a tilted beam or an
-angled gate cannot be a `ScriptedEntity` volume: the mod keeps its plume exits as plain data and
-probes them in script instead. Keep the volume as a centre plus three unit axes (`aside`, `up`,
+`TriggerShape` offers `BOX`, `SPHERE` and `CYLINDER`. Vanilla gets an oriented box another way: the
+underground areas spawn an oriented carrier object and attach a box trigger to it as a child with its
+extents (`3_game/undergroundarealoader.c:156-163`, `4_world/entities/scriptedentities/triggers/undergroundtrigger.c:55-64`,
+`:94-96`). The mod does neither: it keeps its plume exits as plain data and probes them in script, which avoids
+one entity per volume. Keep the volume as a centre plus three unit axes (`aside`, `up`,
 `dir`) and three half extents, and test three scalar projections: `along = (p-c)·dir`,
 `side = (p-c)·aside`, `upn = (p-c)·up`; the point is inside when `|along| <= halfLength`,
 `|side| <= halfWidth` and `|upn| <= halfHeight`. No matrix and no `IsPointInTrigger`

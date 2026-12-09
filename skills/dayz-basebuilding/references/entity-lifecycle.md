@@ -33,8 +33,12 @@ decide what the ghost *is*; @Moon's kit ships four more, because every other hop
 - `PlaceEntity(entity_for_placing)` → returns the entity as given for the kit, instead of letting the default swap it
   for a fresh object of the projection's type (Moon: core/scripts/4_World/classes/Hologram.c:23-31).
 - `EvaluateCollision()` → `SetIsColliding(false)` while the parent `IsInherited(...)`, which lets the ghost overlap the
-  frame it is being placed into; the real collision is checked again server-side at build time (Moon:
-  core/scripts/4_World/classes/Hologram.c:33-42). This is the one hop keyed on `IsInherited`, not on a `Cast`, so it
+  frame it is being placed into (Moon: core/scripts/4_World/classes/Hologram.c:33-42). This disables the collision
+  check on the server too: the deploy action re-runs it through the server's hologram,
+  `GetHologramServer().EvaluateCollision(...)` (`4_world/classes/useractionscomponent/actions/continuous/deployactions/actiondeploybase.c:93`),
+  which is the same overridden method. The mod's own guard is elsewhere: the kit only creates the object when
+  the position is inside the habitat's main section (Moon: core/scripts/4_World/entities/itembase/cultivation_moduleKit.c:39-44).
+  If placement must still respect collisions, add an independent server-side check like that one. This is the one hop keyed on `IsInherited`, not on a `Cast`, so it
   covers any kit derived from the same class.
 - `GetDefaultOrientation()` → `super` plus the kit's `GetDeployOrientationOffset()` (`"180 0 0"` here), or the ghost
   faces the wrong way and only the placed object is right (Moon: core/scripts/4_World/classes/Hologram.c:44-52).
