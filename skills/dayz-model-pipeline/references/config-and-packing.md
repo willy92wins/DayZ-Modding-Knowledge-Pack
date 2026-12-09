@@ -166,7 +166,7 @@ class CfgVehicles
 };
 ```
 
-## CfgNonAIVehicles — Proxy Attachments and World Statics
+## CfgNonAIVehicles — Proxy Attachment Definitions
 
 Required for items to render visually when attached to another object.
 Without this, the attachment is logically present but invisible on the 3D model.

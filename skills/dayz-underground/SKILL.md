@@ -191,8 +191,9 @@ proto native bool		SurfaceIsHole(float x, float z);
 
 ## Simulated underground: darkness by zone, no geometry (source_verified)
 
-1.30 darkens a place only through a trigger, and "underground" only through geometry.
-A map mod fakes both in open field with its own config and three per-player setters, no
+In 1.30 both the darkening and the `EUndergroundPresence` state come from an underground trigger
+(see "Presencia bajo tierra" above, `4_world/classes/undergroundhandlerclient.c:464-475`). A map mod fakes
+the darkness in open field with its own config and three per-player setters, no
 underground trigger anywhere. Every value below is a code read; none was tested in game.
 
 - **Config.** `CfgMoonDarkZones > zone_NN` holds `positionX`, `positionZ`, `radius`,

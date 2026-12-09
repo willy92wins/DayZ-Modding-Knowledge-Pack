@@ -109,7 +109,7 @@ The button is absent from its skeleton because it does not animate (**Door_w_But
 
 | Property | Contract in supplied examples | Verification |
 |---|---|---|
-| Doors subclass | In Simple and Button the subclass name equals the model.cfg **source** and the **component**; Expert's second entry, **Lever**, does not (see the note below the table). Which name the engine compares is not measured. | Simple **Doors_Buttons_Lesson/Door/config.cpp:18-21**; button **Doors_Buttons_Lesson/Door_w_Button/config.cpp:18-21**. |
+| Doors subclass | Copy the spellings of the example you start from: the subclass name and **component** do not always match (`Door1` with `door1` differs in case; Expert's **Lever** uses `door1_open`, see the note below the table). Which name the engine compares, and whether case matters, is not measured. | Simple **Doors_Buttons_Lesson/Door/config.cpp:18-21**; button **Doors_Buttons_Lesson/Door_w_Button/config.cpp:18-21**. |
 | **displayName** | Player-facing door/controller label. | Simple/button/expert main **:20**; expert secondary **:33**. |
 | **component** | Names the door's interaction selection; the engine resolves the door from the View Geometry component that was hit (`3_game/entities/building.c:27-28`). In every supplied example it equals the model.cfg **source** name. | Simple **:21**; button **:21**; expert **:21,34**. |
 | **soundPos** | Memory point where door sound originates. | Simple **:22**; button **:22**; expert main **:22**; real Expert Lever omits it. |

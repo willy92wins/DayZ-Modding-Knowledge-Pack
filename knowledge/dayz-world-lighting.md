@@ -18,7 +18,7 @@ restart (Moon: core/scripts/3_Game/WorldLighting.c:1-10). Vanilla calls `SetGlob
 gameplay config reaches the client (`OnGameplayDataHandlerSync` → `UpdateLighting`,
 `4_world/entities/manbase/playerbase.c:6047-6063`), not on a day/night phase change.
 Nothing else in the mod references that file, so this override is the only, and therefore strong,
-link to it — the pattern to copy is "one override, one file, reloaded on each phase".
+link to it — the pattern to copy is "one override, one file, reloaded whenever vanilla calls `SetGlobalLighting`".
 
 ## What one `LightingNew` table contains
 

@@ -460,7 +460,7 @@ When packed, this becomes `mymod\myaddon.pbo` in the mod directory.
 
 **One tweak, one PBO — the unit an admin can delete.** `audio/no_shells/` and `audio/no_teeth_chatter/` each own a `config.cpp` with its own `CfgPatches` (`MoonAudio_NoShells`, `MoonAudio_NoTeethChatter`), `requiredAddons[]` of just `DZ_Sounds_Effects` and empty `units[]`/`weapons[]`; each one only sets `volumeFactor = 0` on a vanilla sound set, re-declaring the class with that one member (Moon: core2/audio/no_shells/config.cpp:10-19, core2/audio/no_teeth_chatter/config.cpp:10-19). Nothing else in the mod names either patch, so a package shaped like that is the unit an admin can drop: removing it should restore the vanilla sound and touch nothing else — worth checking in game, because the extract keeps both folders under `core2` and does not show whether they ship as a PBO of their own. Criterion worth applying on purpose: no `units[]`/`weapons[]` plus one vanilla dependency is a package the user can drop without a support ticket — which is also why such a tweak deserves its own prefix instead of a folder inside the main PBO.
 
-- Terrain road pieces are `StaticObj_Roads_Part*` classes with `scope = 1`; the name is the contract the road builder matches on (inferred from the convention, not measured): `knowledge/terrain-road-parts.md` (Moon: moonmud/config.cpp:38-42).
+- Terrain road pieces are `StaticObj_Roads_Part*` classes with `scope = 1`; the `StaticObj_Roads_Part*` prefix is a naming convention observed in this mod, not a documented requirement of the road tools: `knowledge/terrain-road-parts.md` (Moon: moonmud/config.cpp:38-42).
 
 ---
 

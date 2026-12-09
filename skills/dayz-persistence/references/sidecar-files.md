@@ -165,9 +165,11 @@ constructor, and in `ServerInit` the default action (lock) is skipped when its k
 already in the set (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:56-68,
 Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:98-106). A door the CE deletes and
 recreates comes back as it was left, and a restart keeps it because the set lives in
-the sidecar. The cost is that position is the whole identity — two instances of the
-class within 0.1 m share an entry, and moving the object loses its state — so accept
-it, or prefix the key with the class. This is not licence for the entity registry of
+the sidecar. The cost is that position is the whole identity: two instances whose three
+rounded coordinates are equal share an entry (a class prefix does not separate two doors
+of the same class), two positions 2 mm apart can still round to different keys, and moving
+the object loses its state (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:23-28). Accept
+that, or give each instance a key of its own when positions can coincide. This is not licence for the entity registry of
 the skill's hard stop 9 (SP-456): an entity the mod creates and must bind back to its
 entry still needs an id, because its position is exactly what moves.
 

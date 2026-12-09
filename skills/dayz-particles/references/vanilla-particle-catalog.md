@@ -473,10 +473,11 @@ All .ptc files live under `graphics/particles/` unless a subfolder is shown.
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; what comes from it below
 is `source_verified`.
 
-The trap is in the value, not the key: `moon_dirt` of that set points at `step_snow` too
-(Moon: data/surfaces/config.cpp:241) although its own sound environment is `concrete_ext` (Moon:
-data/surfaces/config.cpp:233) — the value reads as a leftover from the surface the class was copied from, not as a
-choice about that ground, and it is audible: sprinting there plays the snow step particle. When auditing a copied
+A surface class picks its footstep particle with `stepParticle`. In the mod, `moon_rock` and `moon_dirt` both
+point at `step_snow` (Moon: data/surfaces/config.cpp:206, data/surfaces/config.cpp:241), although `moon_dirt`'s
+sound environment is `concrete_ext` (Moon: data/surfaces/config.cpp:233). Whether that is a choice or a leftover
+from the class it was copied from, the code does not say. It is a visual effect, not a sound: the player plays
+the surface's step particle at the foot (`4_world/entities/dayzplayerimplement.c:3360-3365`). When auditing a copied
 terrain, grep every `stepParticle` and ask what each surface is actually made of.
 
 ## STEPS

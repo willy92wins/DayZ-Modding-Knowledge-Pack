@@ -125,11 +125,12 @@ tables above (which use singular `door1`):
   frente a los 9 vanilla. Lo que sí está en el código: el motor saca el índice de puerta del componente
   de View Geometry que se ha tocado — «Gets the index of the door based on the view geometry component
   index» (`3_game/entities/building.c:27-28`) —, así que la selección de interacción tiene que existir en
-  View Geometry. En vanilla, en los tutoriales y en `moonrooms`, esa selección, el `source` del `model.cfg`,
-  la subclase de `class Doors` y su `component` llevan el mismo nombre (Moon: moonrooms/config.cpp:276-286,
-  `class Door1` con `component = "door1"`); mantenlos iguales. Cuál de esos nombres compara el motor para
-  ligar la entrada del config con la puerta, y si distingue mayúsculas, no está medido: no los separes
-  sin probarlo en juego. En Memory LOD:
+  View Geometry. Los nombres no coinciden siempre letra a letra: `moonrooms` declara
+  `class Door1` con `component = "door1"` (Moon: moonrooms/config.cpp:276-286), y el ejemplo Expert de los
+  tutoriales da a `Lever` el `component` `door1_open` (ver `dayz-doors/references/door-model-cfg-and-config.md`).
+  Cuál de esos nombres compara el motor para ligar la entrada del config con la puerta, y si distingue
+  mayúsculas, no está medido: copia las grafías de un ejemplo que funcione y pruébalo en juego antes de
+  cambiarlas. En Memory LOD:
   `doorsN_axis` (rotation axis) + `doorsN_action` (action point), con la grafía que use el modelo. Twin
   doors = **`doorstwinN` + `twinN_action`**. La selección va en TODAS las LOD relevantes
   (visual / geometry / memory / view_geometry / fire_geometry / hitpoints). Geometry LOD named
