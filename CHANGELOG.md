@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-texture-pipeline`: a section on animating a texture by swapping `_co` frames from script, measured
+  in game on an M4A1 reskin (2026-12-09): the swap, its cost, the motion amplitude that reads as motion, and
+  `emmisive[]` washing the whole `_co` out by day. `dayz-enforce-script-reference`, `references/networking.md`:
+  the shared clock that gives every client the same frame, one RPC request on the item itself, measured with
+  one client; two clients were not measured.
 - Lessons from the @Moon map mod (33 PBOs, no license or terms file, read offline on 2026-12-08), across 25
   skills, `_shared/` and `knowledge/` (78 files). The whole mod was reviewed file by file, every finding was
   checked against the Pack (grep counts re-run by a gate), and 346 proposals were integrated in place: new

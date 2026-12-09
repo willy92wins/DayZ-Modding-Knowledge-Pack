@@ -3841,10 +3841,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "LavaM4 test 2026-12-09: an Unreleased Added entry for the two sections above. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4b94e0e65a4001e5c78fa993adbeaaf205d8314499aa4e572a011275da8d4af0",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "lava-animated-texture@2026-12-09",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b3350b01bb41a6475260807b7028ffa3d04f82a4c017c69d449ba1cf8da00d98",
+      "output_hash": "4b94e0e65a4001e5c78fa993adbeaaf205d8314499aa4e572a011275da8d4af0",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -20874,10 +20884,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "LavaM4 test 2026-12-09: a section appended on animating a texture by swapping _co frames from script, measured in DayZDiag 1.30 stable with one client (capture pixel deltas, PBO size, emissive washout judged by the Pack owner); vanilla lines checked against P:\\scripts. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8aa09164cea31b3b4f6026748462aa25ba50367dab12be2b2e754b5ae8aa9ae6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "lava-animated-texture@2026-12-09",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "81b84d8364ccae4584a42d1d39533efe87f68a9e3e5d2906efb1eeaa1e7b52b3",
+      "output_hash": "8aa09164cea31b3b4f6026748462aa25ba50367dab12be2b2e754b5ae8aa9ae6",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -26514,10 +26534,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "LavaM4 test 2026-12-09: a subsection inserted before \"Receiving \u2014 OnRPC Override\" on a shared client clock from one RPC request on the item, measured with one client (offset_ms/rtt_ms log line); two clients not measured; vanilla lines checked against P:\\scripts. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "38256f0ef4bb1db8cfc55594c31e76e031600700cff782faa1f2fe19279fcb1e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
+          "source_revision": "lava-animated-texture@2026-12-09",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5eccfb79adac688325352d6814961a6f8d30e18646fe915c3321b8fab5bc6758",
+      "output_hash": "38256f0ef4bb1db8cfc55594c31e76e031600700cff782faa1f2fe19279fcb1e",
       "output_path": "skills/dayz-enforce-script-reference/references/networking.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"

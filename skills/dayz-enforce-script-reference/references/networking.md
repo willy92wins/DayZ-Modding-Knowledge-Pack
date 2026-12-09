@@ -172,6 +172,43 @@ Using only `identity=sender` without `target=player` does restrict the
 network delivery, but without a target the client-side handler chain
 usually doesn't fire.
 
+### Shared clock for a frame index: one request on the item itself (added 2026-12-09)
+
+`g_Game.GetTime()` "returns mission time in milliseconds" (`game.c:1534-1535`), so a client and the server
+read different values at the same instant. To make every client show the same frame of a client-side
+animation, each client asks the server once and keeps an offset. Excerpt of the code measured below:
+
+```c
+// client, first item only (static guard)
+s_ReqLocalMs = g_Game.GetTime();
+RPCSingleParam(MY_RPC_CLOCK, new Param1<int>(0), true);              // object.c:850
+
+override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)   // entityai.c:3507
+{
+    super.OnRPC(sender, rpc_type, ctx);
+    if (rpc_type != MY_RPC_CLOCK) return;
+    Param1<int> p = new Param1<int>(0);
+    if (!ctx.Read(p)) return;
+    if (g_Game.IsServer())                                             // game.c:1120
+    {
+        if (sender) RPCSingleParam(MY_RPC_CLOCK, new Param1<int>(g_Game.GetTime()), true, sender);
+        return;
+    }
+    int now = g_Game.GetTime();
+    int rtt = now - s_ReqLocalMs;
+    s_OffsetMs = p.param1 + rtt / 2 - now;   // frame = ((GetTime() + s_OffsetMs) / frameMs) % frames
+}
+```
+
+- [EXACT] Measured in DayZDiag 1.30 stable, one server and one client: the server's reply, targeted at the
+  item and filtered by `sender`, reached that item's `OnRPC` on the client, which printed `offset_ms=8893
+  rtt_ms=32`. This is the `m_Device` row of the table above: the receiver lives on the item, so the item is
+  the right target, and no `PlayerBase` handler is involved.
+- Offline (`!g_Game.IsMultiplayer()`, `game.c:1118`) the local clock already is the server's: skip the request.
+- Not measured: two clients showing the same frame. The design error is about half the difference between the
+  two legs of the round trip, plus up to one 33 ms tick of the client timer. Drift over a long session was not
+  measured either, and the code does not re-sync.
+
 ### Receiving — OnRPC Override
 
 ```
