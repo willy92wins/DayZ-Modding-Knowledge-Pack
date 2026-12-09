@@ -73,10 +73,6 @@ DayZ Tools is the only per-machine install needed. There's no per-clone API key.
 - Use `hiddenSelections` + `hiddenSelectionsTextures` for retextures — avoid duplicating models.
 - Inherit from vanilla classes — requires `P:\` vanilla data populated.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
-**A variant of a vanilla part with no new geometry** is a subclass that overrides nothing but the name strings and the selection arrays: `class My_Stock_Plastic: AK_PlasticBttstck { scope = 2; displayName = "..."; descriptionShort = "..."; hiddenSelections[] = {"camo"}; hiddenSelectionsTextures[] = {"MyMod\data\stock_plastic_co.paa"}; };`. Model, animations, proxies and fire geometry stay vanilla, so each variant costs exactly one `_co.paa`. The selection names must be the ones the vanilla `.p3d` actually carries, or the texture is silently ignored. Put the variants in their own `CfgPatches` class whose `requiredAddons[]` names the addons they inherit from (`DZ_Weapons_Supports`, `DZ_Weapons_Lights` in this case, one per parent family): a variant of a class from an addon you did not declare is simply not loaded. Where the mod's own three stocks and rail light live is worth knowing for a different reason: their config sits in a subfolder of the weapon PBO (`overflow/`) rather than at the PBO root, and whether the engine loads a config that is not the PBO's root config is not verified here — read it as a case found in the wild, not as a recipe to copy (Moon: moonrd704/overflow/config.cpp:12-59).
-
 ## Script conventions
 
 - Enforce Script (DayZ's C#-like language).

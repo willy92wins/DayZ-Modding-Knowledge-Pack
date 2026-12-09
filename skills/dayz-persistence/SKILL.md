@@ -5,9 +5,6 @@ description: Use when designing, implementing, debugging, or auditing DayZ persi
 
 # DayZ Persistence
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What
-this file cites from it is `source_verified` — read in its scripts; none of it is `runtime_verified`.
-
 ## Router: choose one contract first
 
 Answer all four questions before choosing a mechanism. Each matching rule adds a

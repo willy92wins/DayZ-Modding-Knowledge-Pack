@@ -80,4 +80,3 @@ second — farCloud 3, cloud 9, horizon 0 (static), all around `{0,1,0}`
 - Paper map textures on the same world class: `knowledge/DAYZ_TECHNICAL_NOTES.md`.
 - Lighting table per phase, and reloading it at runtime: `knowledge/dayz-world-lighting.md`.
 - The `.nm` binary itself: `knowledge/dayz-navmesh-format.md`.
-- Terrain `data/` folder convention: `knowledge/dayz-terrain-data-folder.md`.

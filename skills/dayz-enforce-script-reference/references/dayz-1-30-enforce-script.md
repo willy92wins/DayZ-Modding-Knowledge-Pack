@@ -404,10 +404,6 @@ Digest O cited `EnConvert.c:29-36` (`int.MAX`/`MIN`) and `EnScript.c:33-40` (`Cl
 
 **1.30.164200 stable removed `vector.Cross`.** The method below is in 1.30.164014 Exp and 1.30.164078 (`EnConvert.c:239-246`), and in no script file of 1.30.164200 (1.29 did not have it either). On 1.30.164200 a mod that calls `v.Cross(w)` has nothing to call: write the three lines of the body inline.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
-Confirmed in a shipped 1.30 mod (source_verified): its hovering vehicle needed a cross product for the levelling PD of its flight controller and wrote its own `static vector Cross(vector a, vector b)` helper with the three components spelled out, called as `Cross(a, b)`, instead of calling the removed method. In the same file `vector.Dot` still exists and is still called as `vector.Dot(a, b)`, so the removal is specific to `Cross` and not to the `vector.` static helpers as a group (Moon: moonltv1/scripts/4_World/LTV1.c:1123-1126 for the helper, :1451-1453 for its use and a `vector.Dot` call in the same function).
-
 ```c
 // [EXACT] exp\scripts\scripts\1_Core\proto\EnConvert.c:239 (1.30.164014 and 1.30.164078 only)
 	vector Cross(vector v)

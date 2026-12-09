@@ -46,25 +46,6 @@ This was read in the `P:\scripts` copy behind the pack's DayZ 1.30.164423 line n
 
 `opticview_default.rvmat` is self-contained: its stages are procedural inputs — Stage6 is a fresnel (`P:\DZ\weapons\attachments\optics\data\opticview_default.rvmat:82` to `:84`) — and it does not reference `lensglass_ca.paa`. The addon groups `opticview_default.rvmat` with `lensglass_ca.paa`; in the vanilla files read here they are separate (the `_ca` lens textures are used by the optic classes, e.g. `config.cpp:296`). `tritium_medium.rvmat` is the `opticSightMaterial` both for 3D PSO-family sights, in `OpticsInfo` (`config.cpp:2046`, `:2175`, `:2298`), and for 2D sights, in `OpticsModelInfo` (`config.cpp:1888`, `:2718`, `:2920`).
 
-**A reticle can be a procedural colour, with no texture at all.** [EXACT] `opticSightTexture` takes the same
-`#(...)` colour strings an rvmat uses — the four numbers are `r,g,b,a`, whatever the `argb` in the format string
-says (`4_world/entities/building/underground/entrance/land_underground_panel.c:23` writes red as
-`color(1,0,0,1.0,co)`) — and this mod's pistol red dot writes
-`opticSightTexture = "#(argb,8,8,3)color(1,0,0,0.75,ca)"`, a red disc at 0.75 alpha with no `_ca` paa behind it
-(Moon: MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:77). It is still painted into a hidden selection: the
-engine calls `SetObjectTexture(m_reddot_index, ...)`, resolves that index from the `reddot` entry of
-`hiddenSelections[]`, and returns before the write when there is none
-(`4_world/entities/core/inherited/itemoptics.c:426-437`). This class declares `hiddenSelections[] = {}` (Moon:
-MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:45), so as configured its dot never draws; the working
-shape in the same mod is `hiddenSelections[] = {"reddot"}` with `hiddenSelectionsTextures[] = {""}` on the Vortex
-(Moon: MoonOptics/Attachments/Optics/VortexAMG_UH1/config.cpp:43). Copy that pair and put the procedural string in
-it. The rest of the same `OpticsInfo` is a complete 1× block to start from: `modelOptics="-"`,
-`opticsZoomMin/Max/Init = 0.5236`, `PPMaskProperties[]={0.5,0.5,0.4,0.05}`, `PPLensProperties[]={1,0.15,0,0}`,
-`PPBlurProperties=0.2`, `discreteDistance[]={25,50}` (Moon: MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:58).
-Its magnified siblings in the same mod (4× ACOG, 1-8, 1-6, HAMR, 6×) swap the base constant and the zoom fraction
-for `0.3926/zoom` — that author's tuning, not vanilla values — and the dot still needs an energy manager to appear
-at all (see §Script side of the 3D dot).
-
 **`collimdot.rvmat` belongs on the model's glass only.** The addon author reports that applying it to an eyepiece tints the whole screen; that placement effect was not reproduced here. Use `nodiffuse_glowing.rvmat` for a red-dot/chevron/holo quad and `tritium_medium.rvmat` for the optional glow layer (the `opticview_p3d` glow quad), then verify the result in the scope. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 **Killing the lens glint: vanilla's no-reflect lens glass, re-pointed.** [EXACT] A Super glass normally carries

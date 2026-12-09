@@ -5,8 +5,6 @@ and optionally cast real light on the scene. DayZ runs a hybrid of Real
 Virtuality (legacy) and Enfusion (new), so this touches three places at
 once: the `.p3d` model, the `.rvmat` material + texture, and Enforce Script.
 
-`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
-
 ## 1. Prepare the model and config
 
 For the engine to allow material swaps at runtime, the LED mesh must be a
@@ -313,38 +311,6 @@ void TurnOffRealLight()
 
 Clean up on `EEDelete` / `OnStoreSave` so you don't leak lights when the
 object is removed.
-
-## 5. The scene-light setters, and flicker without a timer
-
-Step 4 gives the minimum — create, attach, radius, colour. The full set a scripted light exposes:
-
-| setter | argument | note |
-|---|---|---|
-| `SetRadiusTo(float)` | metres | |
-| `SetBrightnessTo(float)` | multiplier | keep the base value yourself if you re-roll it |
-| `SetDiffuseColor(r,g,b)` / `SetAmbientColor(r,g,b)` | 0–1 each | config usually carries 0–255 |
-| `SetVisibleDuringDaylight(bool)` | | without it the light exists but is not drawn by day |
-| `SetCastShadow(bool)` | | shadow-casting lights are the expensive ones |
-| `SetSpotLightAngle(float)` | degrees | `SpotLightBase` only |
-| `SetFadeOutTime(float)` | seconds | `0.05` in the constructor makes switch-off instant |
-
-Every setter in that table but `SetFadeOutTime` appears in the apply call of the @Moon mod's light subclasses — the
-spot one adds `SetSpotLightAngle` — and the fade time is set in their constructors (Moon:
-moonlight/scripts/4_World/MoonLightSources.c:11-27, 71-82). The light source itself has no direction setter —
-`SetDirection` / `SetOrientation` live on the object, not on `EntityLightSource` (3_game/entities/object.c:311-321) —
-and the mod aims its spots with the light entity's own transform and never calls either, so a spot pointing the
-wrong way is an attachment or transform problem, not a light setter you forgot.
-
-**Flicker with no timer.** Override `void OnFrameLightSource(IEntity other, float timeSlice)`, call `super`, then
-subtract `timeSlice` from a countdown; at zero, re-roll `Math.RandomFloatInclusive(holdMin, holdMax)` for the next
-hold and set the brightness to `base * Math.RandomFloatInclusive(levelMin, levelMax)` (Moon:
-moonlight/scripts/4_World/MoonLightSources.c:39-52). The light's own frame callback replaces a `CallLater` chain,
-so there is nothing to cancel when the object dies; the mod's defaults are a 0.25–1.0 level band held 0.05–0.45 s.
-
-The lights are ordinary `CfgVehicles`: `ScriptedLightBase.CreateLight(ClassName, "0 0 0")`, cast to the subclass,
-then one apply call with radius, brightness, colour as 0–255 divided by 255, and the daylight/shadow flags (Moon:
-moonlight/scripts/4_World/MoonLightSources.c:17-27; moonlight/scripts/4_World/MoonLightEntity.c:48-93). One
-subclass per shape (point, spot) keeps that setter list honest.
 
 ## Action checklist
 

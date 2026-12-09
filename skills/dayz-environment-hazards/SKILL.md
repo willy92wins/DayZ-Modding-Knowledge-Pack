@@ -16,8 +16,6 @@ DayZ 1.30 (written on Experimental build 1.30.164014, re-checked on stable 1.30.
 
 All evidence is `source_verified` against extracted text. No behavior is declared `runtime_verified`.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What the sections below take from it is `source_verified`; none of it is `runtime_verified`.
-
 ## Family selector
 
 | Case | Skill / reference | Files |
@@ -30,7 +28,6 @@ All evidence is `source_verified` against extracted text. No behavior is declare
 | Nasdara / Badlands / mouflon-dog-lizard | **This skill** (map stub) | [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md) |
 | `PlayerBase` + `ThermalBiasHandler` stream | `dayz-persistence` | `ThermalBiasHandler.c:67-78` |
 | `AIParams.sandstormToNoiseMultiplier` | `dayz-ai-patterns` | `exp\dz\DZ\data\aiconfigs\config.cpp:19-27` |
-| EVA oxygen, airlock, pressure zone, suit breach, helmet fog | **This skill** | [references/life-support-eva.md](references/life-support-eva.md) |
 | PPE requester registration and lifetime (missing or stuck screen effect) | **This skill** | [references/ppe-requester-lifecycle.md](references/ppe-requester-lifecycle.md) |
 
 Recommendation: a new environmental hazard inherits the vanilla pattern (`EffectArea` + synced trigger, or `Weather.GetSandstorm().Start` in `WorldData`). Do not reuse direct damage from `HeatComfortMdfr` for extreme heat: that path no longer exists in 1.30. When there is no vanilla pattern to inherit, the three shapes under [Recipes for a hazard with no vanilla pattern](#recipes-for-a-hazard-with-no-vanilla-pattern) cover most cases.
@@ -172,7 +169,6 @@ Paths relative to `E:\DayZ-Exp-Extract\1.30.164014\` (the `exp\` prefix). Since 
 - [references/thermal-heatstroke.md](references/thermal-heatstroke.md): `ThermalBiasHandler`, `HeatComfortMdfr`, 4 phases, WashHead, shadow, motorbike/boat.
 - [references/ppe-agents.md](references/ppe-agents.md): agents, modifiers, symptoms, PPE, cough.
 - [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md): `SurfaceInfo`, roofs, oil pit, Nasdara stub, animals.
-- [references/life-support-eva.md](references/life-support-eva.md): oxygen as item quantity, self-registering pressure zones, airlock interlock, suit whitelist and grace, breach from bleeding, temperature floor, helmet fog, hab-only actions.
 - [references/ppe-requester-lifecycle.md](references/ppe-requester-lifecycle.md): registering `PPESnowfall` and own requesters, join-in-progress start, stopping a requester that outlives the mission.
 - [references/sources.md](references/sources.md): inventory of reopened files and digest line errors.
 

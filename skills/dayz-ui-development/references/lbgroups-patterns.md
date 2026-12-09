@@ -3,8 +3,6 @@
 Source: LBmaster_Groups (one of DayZ's most advanced mods: groups, chat, map markers,
 compass, GPS minimap, player list, admin menu, color/position managers).
 
-`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
-
 ---
 
 ## 1. LAYOUT MANAGER — Centralized Layout Registry
@@ -313,24 +311,6 @@ int CalcHash(bool includePosition) {
     return hash;
 }
 ```
-
-### Static text, animated alpha
-
-A fade should change one thing per frame: alpha. The @Moon announcement manager does the opposite —
-its fade path re-sets every string and re-applies every text style on each update, six variant
-widgets per line, even for the strings that did not change since the last frame (the area name, the
-coordinates) (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1959-1992),
-called from the per-frame update
-(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:2559-2645).
-Write text and style once when the announcement is shown; per frame touch only `SetAlpha`.
-
-For a HUD, the same rule with a coarser budget: accumulate `timeslice` and do the work at 1 Hz
-(Moon: core2/scripts/5_Mission/MoonOxygenHud.c:204-218), and guard every widget write with its own
-last-value cache — colour, icon level, trend and slot visibility each keep their previous value, and
-the expensive classification (is this backpack a tank?) re-runs only when the entity in the slot
-changes (Moon: core2/scripts/5_Mission/MoonOxygenHud.c:238-249,
-core2/scripts/5_Mission/MoonOxygenHud.c:304-325). A frame in which nothing changed must issue zero
-widget calls.
 
 ---
 

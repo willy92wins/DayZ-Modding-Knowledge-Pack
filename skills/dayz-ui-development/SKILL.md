@@ -11,9 +11,6 @@ archives — every load-bearing claim carries a path:line or URL. Local ground t
 vanilla scripts at `<dayz-projects>\scripts\`, vanilla GUI data at
 `...\DayZ Projects\gui\` (verify any cite by opening the file).
 
-`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line; those
-passages are `source_verified` (read from the mod), not re-measured here.
-
 ## TASK ROUTER — open the right reference for the task, then come back here
 
 | Your task | Read FIRST | Then |

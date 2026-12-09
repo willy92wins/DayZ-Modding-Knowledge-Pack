@@ -25,20 +25,6 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 
-### Re-parent onto a vanilla class to inherit its behaviour
-
-**Then replace only the model.** `land_moon_watertank: Land_Misc_Well_Pump_Blue` adds nothing but `scope = 1`,
-`displayName` and its own `model`, and gets the well pump's drink action and water state for free (Moon:
-core/config.cpp:296-302). The same file re-declares the vanilla `DuctTape` class under the same name to rename it and
-swap its texture through `hiddenSelections[]` / `hiddenSelectionsTextures[]` (Moon: core/config.cpp:283-289) — note
-the two tricks differ in reach: a new classname is a new type, while re-opening `DuctTape` patches every vanilla spawn
-of it. The water tank's behaviour is script, but not selection-free: `Land_Misc_Well_Pump_Blue extends Well`, which
-supplies the drink and wash actions and the water type (`4_world/entities/building/well.c:8-31`), and those actions
-restrict themselves to the model's `liquid_source` selection whenever the model has one — no such selection means they
-accept any component, silently, which is not an error but also not a restriction
-(`4_world/classes/useractionscomponent/actions/continuous/actiondrinkwellcontinuous.c:53-57`). Before copying either
-trick, check what the inherited class asks of the model by name.
-
 ### A `scope = 0` class is the config-level abstract class
 
 **Declare the flags once in the parent and let every child add `scope = 2` plus its `model`.** `plantbed_base` and

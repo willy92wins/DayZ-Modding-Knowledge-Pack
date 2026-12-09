@@ -18,8 +18,6 @@
 - A leading **?** means the supplied files do not independently confirm the claim, or the sources conflict.
 - [worked-examples.md](worked-examples.md) describes the three examples in tables; neither page copies their code. This document describes the contract without silently normalizing those examples.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Facts attributed to it are `source_verified` — read from its files, not run in game.
-
 ## Name flow
 
 Normal mapping:
@@ -111,7 +109,7 @@ The button is absent from its skeleton because it does not animate (**Door_w_But
 
 | Property | Contract in supplied examples | Verification |
 |---|---|---|
-| Doors subclass | Same name as the model.cfg **source** and **component** in every supplied example; keep them equal. Which name the engine compares is not measured. | Simple **Doors_Buttons_Lesson/Door/config.cpp:18-21**; button **Doors_Buttons_Lesson/Door_w_Button/config.cpp:18-21**. |
+| Doors subclass | In Simple and Button the subclass name equals the model.cfg **source** and the **component**; Expert's second entry, **Lever**, does not (see the note below the table). Which name the engine compares is not measured. | Simple **Doors_Buttons_Lesson/Door/config.cpp:18-21**; button **Doors_Buttons_Lesson/Door_w_Button/config.cpp:18-21**. |
 | **displayName** | Player-facing door/controller label. | Simple/button/expert main **:20**; expert secondary **:33**. |
 | **component** | Names the door's interaction selection; the engine resolves the door from the View Geometry component that was hit (`3_game/entities/building.c:27-28`). In every supplied example it equals the model.cfg **source** name. | Simple **:21**; button **:21**; expert **:21,34**. |
 | **soundPos** | Memory point where door sound originates. | Simple **:22**; button **:22**; expert main **:22**; real Expert Lever omits it. |

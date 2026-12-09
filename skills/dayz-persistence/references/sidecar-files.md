@@ -6,10 +6,6 @@ Use a sidecar for state that is not owned by one entity, must be inspected or
 repaired outside the game, or needs an explicit file-level recovery surface. The
 file owns its format header and mod version.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-Its sidecar practice is quoted below as `source_verified` — read in its scripts; nothing taken
-from it in this file is `runtime_verified`.
-
 DayZ exposes these relevant primitives:
 
 - `FileExist`, `OpenFile`, `ReadFile`, and `CloseFile`
@@ -86,8 +82,11 @@ readable. Three policies from the same file are worth copying:
   pruned on every reset, before the save (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:31,
   Moon: moonsdc/scripts/4_World/MoonRoomsState.c:147-151).
 - Saving is event-driven and gated by a dirty flag, so a server with nothing
-  happening writes nothing and a crash loses seconds
-  (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:155-159).
+  happening writes nothing (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:155-159). Two limits:
+  `JsonFileLoader.SaveFile` opens the target itself for writing (`3_game/tools/jsonfileloader.c:42-63`),
+  so a crash during the write can damage the only copy; and the mod clears the flag even when the save
+  fails (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:103-105), so the change is not retried. Keep
+  the flag set when `SaveFile` returns false, and keep a previous copy to fall back to.
 
 ## Admin-editable settings sidecar
 

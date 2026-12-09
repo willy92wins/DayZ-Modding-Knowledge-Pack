@@ -23,34 +23,8 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   weapons/items with attachments. An override copies `ingredients[0]` and `[1]` to locals first
   and does not call `super.CanDo`: measured in game, the array read back after that call held the
   same item in both slots and the craft cancelled itself (`SKILL.md`, Override Rules, rule 42).
-- `m_ResultToInventory`: the array is indexed by RESULT, not by ingredient, and `SpawnItems` only reads
-  indices below `m_NumberOfResults`. `-1` creates the result in the inventory; the `>= 0` branch that would
-  swap it with an ingredient is commented out, so any other value falls through to the ground spawn
-  (`4_world/classes/recipes/recipebase.c:220-257`). `SetIsCacheable` does not exist. The mod's greenhouse
-  recipe writes `m_ResultToInventory[1] = 0` with a single `AddResult`, so that write is never read and index
-  0 keeps its default `0`: the kit lands on the ground, not in the inventory
-  (Moon: core/scripts/4_World/classes/recipes/Pack_Sample_Greenhouse.c:36-51). The working form is
-  `m_ResultToInventory[0] = -1` (Moon: core/scripts/4_World/classes/recipes/CraftElectroCradle.c:40).
-- Registering from the **derived** manager is equivalent to registering from the base: the mod reopens
-  `PluginRecipesManager` (the `PluginRecipesManagerBase` subclass the game instantiates, in a file named after
-  the base), calls `super.RegisterRecipies()` and then `RegisterRecipe(new MyRecipe)` per recipe
-  (Moon: core/scripts/4_World/classes/recipes/pluginrecipesmanagerbase.c:1-10). Either class registers; what
-  `PluginManager` instantiates is `PluginRecipesManager`, the subclass that inherits this method
-  (`4_world/plugins/pluginmanager.c:53`, `4_world/plugins/pluginbase/pluginrecipesmanager.c:12`).
-- **Disabling a vanilla recipe without touching config**: `modded class RecipeBase` overriding
-  `CheckRecipe(item1, item2, player)` and returning `false` before `super` removes the recipe while the config
-  tree stays intact. At that level the filter sees both ingredients and the result list (`m_ItemsToCreate`), so
-  one override can block by result name (prefix `armband_`, exact `splint`), by recipe classname
-  (`CraftRagRope`, `CraftFireplace`) and by ingredient kind. Order matters: an `if (cls == ...) return false;`
-  written *after* the result loop does not exempt a recipe that already tripped it
-  (Moon: core/scripts/4_World/classes/recipes/MoonRecipeBlocks.c:30-55).
-- **Changing what a vanilla recipe produces**: `modded class CraftSalineBagIV` overrides `SpawnItems(ingredients,
-  player, spawned_objects)`, tests `ingredients[1]` (slots are sorted before the call, so the position is
-  stable), and when the ingredient is its own item rewrites `m_ItemsToCreate[0]`, calls `super.SpawnItems(...)`
-  and puts the original string back. Restoring is not optional: `RegisterRecipe` stores one recipe object that
-  every later craft reuses (`4_world/plugins/pluginbase/pluginrecipesmanager.c:42`, `:344`), so a value left
-  rewritten applies to every later craft in the session
-  (Moon: moongear/scripts/4_World/moongear_recipes.c:1-18).
+- `m_ResultToInventory`: only `-1` (to inventory) works; the swap branch `>= 0` is commented out in
+  `SpawnItems`. `SetIsCacheable` does not exist.
 - (through 1.29: `TransferItemProperties` on a result with `m_ResultReplacesIngredient` could overwrite health from `m_ResultInheritsHealth`). (since 1.30: `TransferItemProperties(ingr, res, true, true, false, false)` is called — `transfer_health = false` — `RecipeBase.c:353`. Signature: `MiscGameplayFunctions.c:271`. New: `PluginRecipesManager.GetRecipeClassName(int recipe_id)` at `PluginRecipesManager.c:84`, not at `:54`.)
 
 ### ComponentEnergyManager (quick facts)

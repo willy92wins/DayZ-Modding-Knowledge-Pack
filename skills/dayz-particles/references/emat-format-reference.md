@@ -57,15 +57,6 @@ Keep these files out of a `.ptc` `Material` line: the shader is neither `Particl
 | `CameraBlendFar` | Particle only | float | Distance fade threshold |
 | `BidirLightScale` | Particle only | float | Bidirectional light scaling (0=disable) |
 
-**The minimal working particle material is five keys, and `Emissive` above 1 is the brightness dial.** One mod ships
-a `Particle` block with only `AlbedoMap`, `Emissive 1.4 1.4 1.4 0`, `BlendMode Additive_AlphaModulate`, `TileU 4` and
-`TileV 4` — no `Color`, `Ambient`, `Diffuse`, `Softness` or `Sort` at all
-(Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:1-7). The vanilla examples in this file that set `Emissive` use
-`1 1 1 0` (full white), except a splash at `0.0392` and a flare at `1 1 1 1`; at 1.4 the emissive colour multiplies
-past white, and that is the knob for how hard a glow particle blooms (expect the bloom to grow with it — verify in
-game). Omitted keys fall back to engine defaults, so a five-key `.emat` is a legitimate way to try a sprite before
-adding tint or softness.
-
 `TileU` / `TileV` = 4 is the frame layout, not a repetition: the `.ptc` that plays that material runs `AnimFPS 1.455`
 (Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:15), which walks the 4×4 atlas as a slow animation.
 

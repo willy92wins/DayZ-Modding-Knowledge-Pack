@@ -623,16 +623,6 @@ not restart its timer, so one dose is not one full duration. Check and reset:
 `MDF_IMMUNITYBOOST`, `MDF_PAINKILLERS` and `MDF_CHARCOAL` (`:214-216`, `:234-236`, `:254-256`): the effect itself
 stays vanilla, only the clock is reset.
 
-**Splint effect without a splint item.** `PlayerBase.ApplySplint()` exists and gives a one-off boost of 33 % of the
-missing health to both legs and feet, but its body only runs while the state is `BROKEN_LEGS`
-(`4_world/entities/manbase/playerbase.c:2427-2440`), so call it **before**
-`SetBrokenLegs(eBrokenLegs.BROKEN_LEGS_SPLINT)` (Moon: moongear/scripts/4_World/moongear_injectors.c:135-144). The
-splint state changes the injury animation and stops the shock a broken leg takes on movement
-(`4_world/entities/manbase/playerbase.c:4006-4026`, `:4089-4092`); it is not what makes the leg heal — broken and
-splinted legs regen at the same 0.18 per tick (`3_game/playerconstants.c:156`). Guard it: only when
-`GetBrokenLegs() == eBrokenLegs.BROKEN_LEGS` and `GetItemOnSlot("Splint_Right")` is empty, and add
-`!player.IsInVehicle()` on the target variant (same file, :146-156). The state clears itself at 100 % leg health
-(`4_world/classes/playermodifiers/modifiers/conditions/brokenlegs.c:50-52`).
 
 ### Inventory (`scripts/3_Game/Systems/Inventory/`)
 
@@ -690,21 +680,6 @@ splinted legs regen at the same 0.18 per tick (`3_game/playerconstants.c:156`). 
   (`scripts/4_World/Entities/ItemBase.c:246`, `:255`). On the player, the current form is
   `SetActions(out TInputActionMap InputActionMap)` with `AddAction(MyAction, InputActionMap)`
   (`PlayerBase.c:1694`, `:1813`); the argument-less forms are kept only for backward compatibility (`:1743`, `:1834`).
-- The three points are not interchangeable: `ActionConstructor.RegisterActions` (an `actions.Insert(MyAction)` in
-  the override, after `super`) makes the action resolvable for every object; an item's `SetActions()` attaches it to
-  that item only; and `PlayerBase.SetActions(out TInputActionMap m)` with `AddAction(MyAction, m)` puts a world
-  action on the player's own action map (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:252-272, :352-360). A
-  world button gated to one face needs no geometry: `WorldToModel(player.GetPosition())[2] > 0` picks the +z side,
-  and `vector.Distance(target.GetCursorHitPos(), ModelToWorld(GetMemoryPointPos("button"))) <= 0.35` confines it to
-  the button itself under `CCTCursor` (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:187-204).
-- **Interpolating a quantity with the progress bar.** A continuous action that fills something stores the starting
-  quantity in `OnStartServer` and writes
-  `newQty = start + (max - start) * action_data.m_ActionComponent.GetProgress()` on every `OnUpdateServer`, clamped
-  to the max, with `OnFinishProgressServer` forcing the max. `ActionConditionContinue` aborts when the container
-  became full or the player left the station, so an interrupt leaves it at whatever fraction it had reached — a
-  part-filled container, not a reset — and a restart begins from that value, so no cancel grants an instant refill.
-  With `CCTSelf` the action is on the held item rather than on the world, and a `HasTarget()` override
-  returning `false` is what says so (Moon: core/scripts/4_World/entities/actions/o2refill.c:63-66, :102-143).
 
 ### `MissionServer` hooks (`scripts/5_Mission/mission/missionServer.c`)
 

@@ -161,8 +161,6 @@ proto native bool		SurfaceIsHole(float x, float z);
 
 ## Presencia bajo tierra
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
 - `EUndergroundPresence`: `NONE`, `OUTER`, `TRANSITIONING`, `FULL`
   (`4_World\Classes\UndergroundHandlerClient.c:1-7`). Calculated by the client based on the
   trigger it is in (`:470-475`).

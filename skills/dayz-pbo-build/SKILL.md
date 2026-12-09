@@ -15,8 +15,6 @@ description: >
 Complete pre-build validation pipeline for DayZ mod addons. Catches configuration errors, missing assets, and structural problems BEFORE packing into PBOs—avoiding in-game crashes and deployment failures.
 (until 1.29: the folder structure, stringtable.csv, include-list, and "Duplicate class names" check below remain the 1.29 contract.) (since 1.30: binarizer also **stops** if a member is defined multiple times in one class; unpacked `-mod` is a diag iteration path, not a shipping substitute. Details: [dayz-1-30-pbo-build.md](references/dayz-1-30-pbo-build.md).)
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
 ## Overview
 
 This skill runs seven validation checks in sequence on a DayZ addon folder structure:
@@ -152,12 +150,6 @@ Scans all texture references and verifies files exist.
   - Every referenced `.paa` file MUST exist relative to addon root
   - Every referenced `.rvmat` file MUST exist
   - Paths are case-sensitive on Linux/server (always check capitalization)
-  - **A path under someone else's prefix is a dependency, and `requiredAddons[]` does not cover it** — that list is for classes, not for assets, so a missing or renamed PBO gives a silent bad render instead of a config error. Three shapes, all in one mod's files (`source_verified`, read offline from the extracted PBOs; not run in game):
-    - **`model`.** `Moon\core2\structures\...p3d` inside the `Moon\core` PBO resolves only while `core2.pbo` is mounted at `Moon\core2`, yet `Mooncore`'s `requiredAddons[]` never names `Mooncore2` — expect a blank object and nothing in either log, since no config error is possible here (Moon: core/config.cpp:17, core/config.cpp:241-251).
-    - **`hiddenSelectionsTextures[]`.** `Moon\moonevents\data\terminal\screen_notfound_co.paa` in a PBO whose `requiredAddons[]` is only `DZ_Data`,`DZ_Scripts`: with the other PBO absent the item keeps the texture embedded in its `.p3d` or renders blank, and no RPT line points at it (expected, not measured) (Moon: moonprops/config.cpp:17, moonprops/config.cpp:28).
-    - **`CfgWorlds` weather.** Stages 2-8 point `farCloud` at `SkyZ\worlds\...` (and `skyz\worlds\...` in lower case), stages 3-8 the `cloud` too, while the map's `requiredAddons[]` is `DZ_Data`,`Mooncore`,`MoonSDC`; without that mod the dome renders black or with the default texture and nothing in the log ties it to the weather block. Stages 7-8 also put a cloud `.paa` in the `horizon` slot — a copy/paste tell (Moon: world/config.cpp:14, world/config.cpp:491, world/config.cpp:596-599, world/config.cpp:617-620).
-    - **Detection:** run the path check per PBO and flag every reference whose first two segments are not that PBO's own prefix — `model`, `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `samples[]`, the stages of any `.rvmat` and anything under `CfgWorlds`. Then declare the owner in `requiredAddons[]` or ship a local copy of the asset.
-- **CfgWorlds blocks a world PBO must get right** — navmesh Links, centerPosition[], the eight Overcast stages and the sky domes: `knowledge/dayz-cfgworlds-reference.md`.
 - **File format checks:**
   - WARN if `.png` file referenced (should be `.paa` for DayZ)
   - WARN if `.dds` file referenced (use `.paa` instead)
@@ -447,7 +439,6 @@ The one-line form is AddonBuilder's requirement, not the engine's. A `$PBOPREFIX
 - No trailing backslash
 - No quotes or extra whitespace
 - Must be unique across all addons (namespace collision = invisible mod), unless the PBO sets the 1.30 header property `fsShadowing=1` to shadow vanilla files on purpose (`references/dayz-1-30-pbo-build.md`)
-- One casing per prefix, and the same casing in every reference to it. Moon's own PBOs mix them — `Moon\ce` and `moon\MoonOptics` beside `moon\data`, `moon\world`, `moon\navmesh` — while its configs reference whichever case the author typed in each line: `world/config.cpp` asks for `Moon\data\...` for a prefix written `moon\data` (Moon: ce/$PBOPREFIX$.txt:3, MoonOptics/$PBOPREFIX$.txt:3, world/config.cpp:192-197). Windows resolves it, which is why that mod ships and runs on servers; a Linux server and every tool that compares paths as strings will not. Treat the mixed case as luck, not as a rule.
 
 **Example folder structure:**
 ```

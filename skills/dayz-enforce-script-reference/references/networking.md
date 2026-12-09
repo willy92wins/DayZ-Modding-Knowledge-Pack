@@ -214,17 +214,6 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
 }
 ```
 
-### `ScriptRPC` lists and request/response
-
-[source_verified] `ScriptRPC` writes accept any serializable type, so a list of unknown length travels as its count
-followed by the elements — `rpc.Write(list.Count())`, then one `Write` per element — and the receiver reads the count
-and loops; no `ParamN` can hold an open-ended list (Moon: moonevents/scripts/4_World/MoonCrashLocator.c:26-40). Two ids make a pull pattern: the client asks once when its own
-player is controlled and multiplayer is on (`rpc.Send(this, ID_REQ, true, null)` from `OnPlayerLoaded`), and the server
-answers through the same `OnRPC` on the receiving player with `SendTo(this)` (same file, :248-267). A change to the
-list schedules `CallLater(MoonCrashSites.Broadcast, 1000, false)` (`:9-14`) — a one-second delay, not a coalesce:
-every addition queues its own call, so three additions in one frame still send three packets a second later.
-Filter the id before `ctx.Read`, as everywhere else.
-
 ### RPC Best Practices
 
 - **Validate sender identity by stable ID, never by `PlayerIdentity` instance (LL-259).** Derive `GetId()` on both sides and compare values; a reference comparison silently rejects a valid sender and survives any transport change. If two or more transports reach the same receiver and fail identically — measured: three distinct transports failed the same way while the RX probe showed the RPC always arrived, because two shared guards compared instances (`sender != GetIdentity()` on the receiver and `GetIdentity() == stored identity` in the player lookup) — audit the shared guards/lookup before changing transport.
@@ -436,44 +425,6 @@ Replicate scale explicitly, for example with `RegisterNetSyncVariableFloat` (`3_
 Measured replication does not establish late-join reconstruction or behavior for map-placed objects; both remain unverified. Animation state is also model-specific: `Barrel_ColorBase` drives its two caps from the phase (`4_world\entities\itembase\barrel_colorbase.c:148-154`), and phase `0.5` exposed both in the LFProbe measurement. `GetAnimationPhase` immediately after a write also returned the previous value in that probe. Verify the target model and the required observation timing.
 
 **Client-only visual writes get stomped (measured in game, DayZ 1.30.164014 Exp).** `SetObjectTexture` / `SetSimpleHiddenSelectionState` written only on the owning client are overwritten when the server re-forwards the object (measured once: on drop, the liquid returned to the config color while the display name stayed). The server must also write the visuals — but only when what is visible changes, keyed to the state that owns them — and the client re-applies them in `EEItemLocationChanged`. Vanilla precedent for server-written visuals: `SetObjectMaterial` in `ChemLight.CreateLight` carries the comment "must be server side!" (`4_world/entities/itembase/chemlight.c:68`, DayZ 1.30.164014 Exp). [EXACT]
-
-### Derive continuous effects on the client from a clock
-
-[source_verified] One RPC per phase change carries `(phase, durationMs, elapsedMs)`. The client rebuilds the local
-clock with `m_Start = GetGame().GetTime() - elapsed` and computes `t = (now - m_Start) / duration` clamped to 0..1 —
-`t` while the phase builds up, `1 - t` while it declines, a constant 1.0 while it holds — and drives its expensive
-state (particles, darkness, sounds) from `t` on a 0.25 s client tick (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:165-173, :316-320, :390-406). Two properties come free: a late joiner starts
-at the right point of the ramp because `elapsed` is absolute, and no frame timing is ever networked.
-
-### A client mirror that heals itself
-
-[source_verified] Three rules, all needed. (1) Every client-side phase carries its own expiry: the effective phase is
-IDLE once `now - start` exceeds the phase's length plus a 15 s grace, so a lost update cannot leave a ring spinning or
-a beam lit forever. (2) `ClientApply` returns early when the packet says nothing new — same phase, and a start within
-2 s of the one it already has — so the periodic resync costs nothing. (3) The server re-sends **all** entries, IDLE
-included, every 10 s and on both connect hooks; sending IDLE is what clears a stale visual (Moon: moonsdc/scripts/4_World/MoonDustGates.c:101-132, moonsdc/scripts/5_Mission/MoonDustGatesServer.c:8, :34-53, :126-135).
-The same shape applies to one-shot cues: the activation sound plays only when the phase is younger than 3 s, so a
-player who joins mid-window gets no cue for an event he never saw start.
-
-### Resend world state on both connect paths
-
-[source_verified] A global (not per-player) state — one `bool` member on the mission — is re-emitted to everyone on every
-change and to each player on join, from two hooks: `InvokeOnConnect(player, identity)` and
-`OnClientReconnectEvent(identity, player)`. The mod's own comment gives the reason: vanilla's reconnect path does not
-call `InvokeOnConnect`, so one hook alone leaves a reconnecting player on the default state (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:9, :221-229). Send it to the player entity with that player's identity
-and filter `rpc_type` before `ctx.Read` on the client (Moon: moonfall/scripts/4_World/MoonfallState.c:1-31). Not
-measured: that vanilla really skips `InvokeOnConnect` on reconnect is the author's claim — one in-game test settles it.
-
-### Pack continuous input into one int, then heartbeat it
-
-[source_verified] Quantize each axis to 0..20 (`Math.Round(Math.Clamp(v, -1, 1) * 10) + 10`) and pack base 32:
-`fwd + side*32 + yaw*1024 + climb*32768`, plus bit 20 for a button; the neutral packet is then a constant, so "no
-input" is one comparison (Moon: moonltv1/scripts/4_World/LTV1.c:1024-1065). The client sends from `OnInput` only
-when the packed value changes **or** every 0.5 s — the heartbeat is what lets the server notice a silent client (same
-file, :1078-1085). On the server: reject unless the driver's `GetIdentity().GetId()` equals the sender's, record the
-receive time, and in the physics step force the neutral packet once `GetTickTime() - m_InRecvT` exceeds 1.5 s in
-multiplayer, so a crashed or lagging client's vehicle stops instead of flying on its last order (same file,
-:1095-1119 and :1359-1364).
 
 ---
 

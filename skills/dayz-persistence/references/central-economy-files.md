@@ -9,9 +9,6 @@ file's own comment or a vanilla script says so; the rest is structure and stock 
 Server-side settings outside the CE (`serverDZ.cfg`, `cfggameplay.json`, `cfgeffectarea.json`,
 `messages.xml`) are in `dayz-test-ingame/references/server-and-mission-config.md`.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. One section
-below quotes its `config.cpp`, as `source_verified`; nothing in this file is `runtime_verified`.
-
 ## `db/economy.xml`: which CE categories load, save and respawn
 
 One empty element per category, each with `init`, `load`, `respawn` and `save` flags (0/1). Stock values

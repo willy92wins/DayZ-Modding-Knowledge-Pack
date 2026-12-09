@@ -11,9 +11,6 @@ the decompiled vanilla v1.24 scripts and re-checked on 1.30.164200 (2026-10-28),
 line numbers as ±3 — minor drift between builds). When something common-sounding is missing here,
 check section "What does NOT exist" before assuming it exists.
 
-`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. Everything
-drawn from it here is source-read, never runtime-verified.
-
 ## How to use this skill
 
 The body covers the 90% working set. Three bundled references hold the full deep-dives — load them

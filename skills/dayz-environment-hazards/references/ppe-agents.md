@@ -1,7 +1,5 @@
 # Dust agents, PPE, and symptoms
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The paragraphs that cite it are `source_verified`; none of them is `runtime_verified`.
-
 ## Enums
 
 ```c

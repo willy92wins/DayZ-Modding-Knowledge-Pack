@@ -4,8 +4,6 @@
 > thread on multi-rvmat (2026-06), community template `multimat_template.rvmat`,
 > [Mondkalb's MultiMaterial Tutorial](https://community.bistudio.com/wiki/Mondkalb%27s_MultiMaterial_Tutorial).
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
 ## When to use which per-section technique
 
 | Technique | Use when | Cost |

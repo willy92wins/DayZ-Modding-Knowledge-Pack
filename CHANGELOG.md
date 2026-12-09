@@ -7,21 +7,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Lessons from the @Moon map mod (33 PBOs, no license or terms file, read offline on 2026-12-08), across 28
-  skills, `_shared/` and `knowledge/` (102 files). The whole mod was reviewed file by file, every finding was
+- Lessons from the @Moon map mod (33 PBOs, no license or terms file, read offline on 2026-12-08), across 25
+  skills, `_shared/` and `knowledge/` (78 files). The whole mod was reviewed file by file, every finding was
   checked against the Pack (grep counts re-run by a gate), and 346 proposals were integrated in place: new
   sections where a topic was missing, corrections to existing text where the mod showed it was incomplete,
   and five contradictions rewritten with what each side rests on (one that only rests on a mod comment stays
-  a hypothesis to test in game). Fourteen new pages: six in `knowledge/` (CfgWorlds blocks, world lighting,
-  navmesh format, terrain `data/` folder, road parts, audio pack layout), `ppe-layers.md` and
-  `wrp-static-objects.md` in `dayz-enforce-script-reference`, `life-support-eva.md` and
-  `ppe-requester-lifecycle.md` in `dayz-environment-hazards`, and four sound references (CfgSound property
-  table, vanilla bank replacement, vanilla sound overrides, remote voice). Every added statement cites the mod
+  a hypothesis to test in game). Seven new pages: four in `knowledge/` (CfgWorlds blocks, world lighting,
+  navmesh format, road parts), `ppe-requester-lifecycle.md` in `dayz-environment-hazards`, and two sound
+  references (CfgSound property table, vanilla bank replacement). Every added statement cites the mod
   as `(Moon: <pbo>/<path>:<line>)` in the Pack's own words, quoting at most three lines of it; no file of the
   mod is redistributed. After a cross-family review found wrong statements in a sample, every one of the 354
   added blocks was re-read against its cited line and, for engine claims, the vanilla scripts: 144 kept as
-  written, 59 narrowed to what the mod shows, 149 corrected, 2 removed. All of it is `source_verified`;
-  nothing was tested in game.
+  written, 59 narrowed to what the mod shows, 149 corrected, 2 removed. A third review sample still found 7 of
+  50 statements wrong, 6 of them in corrected blocks, so the 114 corrected blocks no review had looked at were
+  taken out (seven pages with them); 238 blocks remain. All of it is `source_verified`; nothing was tested in
+  game.
 - `dayz-texture-pipeline`: `references/weapon-texturing.md`, a census of vanilla `DZ\weapons`, SNAFU Weapons
   (Workshop 2443122116, terms DPL-ND) and an A6 weapons pack, read offline on 2026-12-07. It covers map formats
   and `SWIZ` tags, `_co` size by category, header (AVGC) medians and what AVGC means for swizzled maps (checked

@@ -592,43 +592,6 @@ otherwise borrow `offroad_*` (truck/SUV) or `Hatchback_02_*`/`Sedan_02_*` (car).
 `Hatchback_02_*` start/horn + defines only its own RPM SoundShaders. The `class Sounds` block lives on the
 **scope=2 variant** in the QuadBike (on the base in the Landrover) — both work.
 
-### Where the start ramp goes: `HandleEngineSound`
-
-The start/stop audio is chosen inside `HandleEngineSound(CarEngineSoundState state)`. In vanilla that hook does read
-`m_EngineStartOK` / `m_EngineStop` on a successful start or stop, but the crank and the three failed-start cases are
-hardcoded `Offroad_02_Starting_SoundSet` and `offroad_engine_failed_start_*`
-(4_world/entities/vehicles/carscript.c:1471-1521), so a vehicle whose start note differs cannot cover the crank or the
-failed starts from config alone.
-The Moon rover's override says as much in its own comment, leaves those fields empty and substitutes its own
-one-second ramp and 1.5-second ramp-down SoundSets (Moon:
-moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:186-208). The shape of the override, client-side only:
-
-- first `SetCarEngineSoundState(state)` and then `m_CarEngineLastSoundState = state`, so the native state machine
-  keeps its own record;
-- on `START_OK`, `GetCallQueue(CALL_CATEGORY_GAMEPLAY).CallLater(SetEngineStarted, 1000, false, true)` and play the
-  ramp-up SoundSet as a one-shot effect parented to the vehicle at `GetEnginePos()`;
-- on `STOP_OK` / `STOP_NO_FUEL`, play the ramp-down SoundSet;
-- wrap playback in `#ifndef SERVER` / `#ifndef NO_GUI`, and choose `WaveKind.WAVEEFFECT` when the local player's
-  camera is inside the vehicle, `WAVEEFFECTEX` otherwise (Moon:
-  moonrover/scripts/4_World/entities/vehicles/moonbuggy.c:210-227).
-
-The hook and the state enum are vanilla's, checked above; whether the rover's ramp sets exist and sound right in your
-build is a separate question — test them before designing around the override.
-
-### `OnSound`: substituting the RPM channel
-
-`CarScript.OnSound(CarSoundCtrl ctrl, float oldValue)` can feed the audio system something other than engine rpm.
-The LTV1 returns `900 + 1700 * thrust` for `CarSoundCtrl.RPM` and `0` for `CarSoundCtrl.SPEED`, so its fission
-drone follows the throttle and ground speed is muted (Moon: moonltv1/scripts/4_World/LTV1.c:935-956). On the owning
-machine it reads `m_Thrust`; on other clients it smooths the synced `m_ThrustSync` (a 0–10 int registered with
-`RegisterNetSyncVariableInt`) toward `m_ThrustSync * 0.1` by at most half the elapsed time per frame, which hides
-the 0.5 s sync cadence.
-
-The Pack's only other precedent scales the same `RPM` channel instead of replacing it
-(`dayz-aviation/references/helicopters.md:809-810`: rotor speed instead of wheel rpm). Either way, the value you
-return is what the engine-sound blends read, so tune the substitution and the `Sounds` block together — a ramp
-that sounds right at idle can sit outside the recorded rpm band at full throttle.
-
 ## 10. config.cpp — AnimationSources (the `user`-driven sources)
 
 Dampers and doors are driven by script/simulation as `source="user"`; the engine-driven sources

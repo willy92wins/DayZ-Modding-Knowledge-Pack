@@ -7,9 +7,6 @@
 
 ---
 
-`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. Everything
-drawn from it here is source-read, never runtime-verified.
-
 ## 1. Resumen ejecutivo
 
 - The DayZ rigid body API lives in **global functions `dBody*`/`dGeom*`/`dJoint*`** declared in `1_core/proto/enphysics.c` (Bullet-style; ODE-type names). They operate on `IEntity` directly: the body is "attached" to the entity.
@@ -133,25 +130,6 @@ proto native dBlock dBodyCollisionBlock(notnull IEntity ent1, notnull IEntity en
 proto native void   dBodyRemoveBlock(notnull IEntity worldEntity, dBlock block);      // enphysics.c:117
 ```
 In `Physics` wrapper only: `ClearForces()`, `GetTotalForce()`, `GetTotalTorque()`, `SetResponseIndex(int)` (`physics.c:106-115`), `IsKinematic()` (`physics.c:63`), `GetGeomSurfaces(index, out array<SurfaceProperties>)` (`physics.c:160`).
-
-### 2.4.1 Angular acceleration to torque, without building a 3x3 matrix
-
-`enphysics.c` above exposes the tensor **setter** (`dBodySetInertiaTensorV`, `:119`) and, for the diagonal,
-a getter too (`dBodyGetLocalInertia`, `:129`); the mod reads the local inertia with that getter and falls
-back to `Vector(mass*2, mass*6, mass*5)` when any axis reads ≤ 0. With the local inertia `I` and the
-transform's columns `m[0..2]`, a world angular acceleration
-`alpha` becomes a world torque by projecting on the columns, scaling by `I`, and summing the scaled columns
-back:
-
-```c
-float ax = vector.Dot(alpha, m[0]) * I[0];   // idem m[1]*I[1], m[2]*I[2]
-return m[0]*ax + m[1]*ay + m[2]*az;          // m = the body's transform
-```
-
-That is `T = R · I_local · Rᵀ · α`; apply it with `dBodyApplyTorque(this, ...)` and `alpha` in world space.
-Doing it in the wrong space (feeding a world `alpha` straight into a local tensor) is why a PD controller
-can look tuned and still roll the vehicle the wrong way. The `mass*(2,6,5)` fallback is a rough box: a
-safety net, not a design value. (Moon: moonltv1/scripts/4_World/LTV1.c:1463-1473)
 
 ### 2.5 Geometries and joints
 

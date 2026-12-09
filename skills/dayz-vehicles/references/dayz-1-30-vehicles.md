@@ -86,16 +86,6 @@ Headgear torches still bind `UAToggleHeadlight` (`ToggleLightsActionInput` at `A
 
 [EXACT][CLAIM-VEH-LIGHT-PROFILE-UNREAD-130] Some profile fields are never read on 1.30.164200, so a 1.29 light cannot carry them over through a profile. `m_DaylightVisible` and `m_CastShadow` are only assigned (`vehiclelightprofilebase.c:4-5,36,91-92`), and every `VehicleLightBase` is created with daylight visibility and shadows on (`vehiclelightbase.c:10-19`): a 1.29 rear light that switched both off now shows in daylight and casts shadows, as the vanilla rear lights do. A profile's `m_FadeInTime` is assigned by the vanilla profiles and read nowhere. `m_FadeOutTime` is read, but only by the brake and reverse setters (`vehiclelightbase.c:66,81`), with a default of 0.25 s where 1.29's `CarRearLightBase` hard-coded 0.1 s (1.29 `CarRearLightBase.c:41,52`); the combined brake and reverse state sets a 1 s fade-out on both builds (1.29 `CarScript.c:2349-2353`, 1.30.164200 `vehiclelightscomponent.c:183-185`). And in 1.29 the method `CarRearLight()` of `CarRearLightBase` (1.29 `CarRearLightBase.c:9`) is not that class's constructor, so the defaults it sets never applied: port the values the 1.29 subclass set itself.
 
-**A profile of your own, and the cheap way out of the sticky flare.** The @Moon rover ships two profiles: a front
-one with `m_SegregatedBrightness 5 / radius 65 / angle 90` and `m_AggregatedBrightness 10 / radius 80 / angle 100`,
-both colour `(1.0, 0.8, 0.8)` (Moon: moonrover/scripts/4_World/entities/lightbase/moonbuggyFrontLight.c:1-19), and
-a brake-and-reverse rear one that puts the brake in `m_SegregatedBrake*`, the reverse light in `m_Segregated*` and
-the combined state in `m_Aggregated*`, with `m_FadeInTime` / `m_FadeOutTime` of 0.1 (Moon:
-moonrover/scripts/4_World/entities/lightbase/moonbuggyRearLight.c:1-24). Declaring the two bulb states
-independently is the point of a profile: this rear light is a bright orange brake (brightness 1, radius 6), a
-reverse state set to `m_SegregatedBrightness = 0` / radius 0, i.e. no beam, and a third colour at brightness 2.5
-with both on.
-
 Where the Pack's fix above restores the flare, the rover re-forces `m_FlaresVisible = false` after `super` in
 **both** `ApplySegregatedValues()` and `ApplyAggregatedValues()` (Moon:
 moonrover/scripts/4_World/entities/lightbase/moonbuggyRearLight.c:31-43). The flare then never appears in any state

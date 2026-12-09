@@ -1,7 +1,5 @@
 # Config.cpp & Addon Structure
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
 ## Addon Folder Structure
 
 ```
@@ -143,17 +141,6 @@ class land_my_building: HouseNoDestruct
 
 The `land_` prefix + model name (without .p3d) creates the automatic link.
 
-### Renaming a published class without orphaning anyone: an empty alias subclass
-
-`class Land_Moon_Terminal: Land_land_moon_terminal { scope = 2; };` gives the same object a second
-classname — sold, saved and placed under either — and both names are listed in `units[]` beside
-`Land_Moon_Cable` (Moon: moonprops/config.cpp:14-34). The `Land_land_` prefix in the parent is the scar of
-a generator that prefixed `Land_` to a model already named `land_*`; the pack's building generator checks
-for that first (`dayz-doors` `references/dayz-model-tools-harvest.md:74`), and four classes in that one PBO
-carry the doubled prefix. Grep your config for `Land_land_` before release: it works, because
-`land_` + `land_moon_terminal.p3d` is exactly the pair the naming rule above expects, but every later rename
-has to preserve the doubling.
-
 ## config.cpp for Inventory Items / Placeable Objects
 
 ```cpp
@@ -183,17 +170,6 @@ class CfgVehicles
 
 Required for items to render visually when attached to another object.
 Without this, the attachment is logically present but invisible on the 3D model.
-
-The container is not only for attachments: it is also where a PBO declares decorative world statics that are
-not inventory items. The @Moon core PBO puts 14 `Static_*: StaticObject` classes there — `scope = 2`, a
-`model` and nothing else — for rocks, catwalks, a fueltank, the crane and the pipe pieces
-(Moon: core/config.cpp:49-122); its crash-site PBO does the same with the 12 lifepod panels
-(Moon: mooncrash/config.cpp:20-82). The `scope = 1` pieces are not in this container: the same PBO's
-`CfgVehicles` is where `scope = 1` sits beside `scope = 2` — terrain masks, the water tank and the airlock
-stay loadable but out of the editor — and its `units[]` is empty, so nothing in that PBO is listed for
-spawning (Moon: core/config.cpp:14, core/config.cpp:296-330, core/config.cpp:597-604). The damaged lifepod
-shapes are separate classes (`_bent`, `_warped`), not damage states of one class; picking one is up to
-whoever places the object (Moon: mooncrash/config.cpp:43-82).
 
 This works together with the proxy system:
 1. Parent p3d has proxy face + selection in visual LODs (see `memory-and-selections.md`)
@@ -329,18 +305,6 @@ Can be controlled per-selection using hiddenSelections and hiddenSelectionsMater
 in config.cpp to swap materials at runtime (e.g., LED on vs LED off).
 
 ## Packing into PBO
-
-### What ends up in the PBO: `model.cfg` does not
-
-`model.cfg` is a build-time file. In the @Moon extract not one of the 33 PBOs holds a single `.cfg`; a PBO
-carries `$PBOPREFIX$.txt`, `config.bin` (or the `config.cpp` DeRap writes back), the `.p3d` files, `.paa`,
-`.rvmat` and `texHeaders.bin` — and the mod still ships swinging doors and working ladders, which fits
-binarize compiling `CfgSkeletons`/`CfgModels` into the ODOL. That last step is inference from the missing
-files, not from a build log; what the extract does show is the doors declared config-side
-(Moon: moonrooms/config.cpp:27-41). Consequence when debugging a binarized model: a door's swing direction,
-its `angle1` or a selection's name are no longer reachable from config — disassemble the `.p3d`, edit the
-model config and recompile. Dropping a `model.cfg` beside the packed model changes nothing, for the same
-reason.
 
 ### Before binarizing: measure each collision LOD (SP-458, added 2026-10-03)
 

@@ -12,9 +12,7 @@ events, DynamicMusicPlayer internals, or PlayerSoundManager handlers. 1.30 cites
 `references/dayz-1-30-sound.md`.
 
 Overriding vanilla audio and the config property tables observed in a real override pack:
-`references/vanilla-sound-overrides.md`, `references/sustitucion-de-bancos-vanilla.md`,
-`references/cfgsound-property-table.md`; muffling other players' voice events:
-`references/voz-remota.md`.
+`references/sustitucion-de-bancos-vanilla.md`, `references/cfgsound-property-table.md`.
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 
@@ -170,7 +168,6 @@ before a build.
 interior tail declares no `volume` and inherits the vanilla shader's
 (Moon: moonrd704/config.cpp:61-69). The second value of every `samples[]` pair is the randomisation
 weight, never a volume.
-- What a full replacement pack looks like on disk (13,489 ogg, footstep naming, empty.ogg): `knowledge/dayz-audio-pack-layout.md`.
 
 ## Script API core (`3_game/sound.c`, `3_game/effects/effectsound.c`)
 
@@ -192,16 +189,6 @@ weight, never a volume.
   WAVEATTALWAYS, WAVEUI... (:1-14) — controls mixer category (and thus user volume sliders).
 - Global category volumes only: `AbstractSoundScene.SetSoundVolume(vol, time)/SetMusicVolume/...`
   (:64-75) — there is no per-instance "master volume" beyond `SetVolumeRelative`.
-
-**Player audio: `soundAttType` vs `soundImpactType`.** Two independent axes on clothing, bags and
-helmets. `soundAttType` is the *attachment sound category*: `GetAttachmentSoundType()` returns it, and the
-engine uses it as a key — into `CfgSoundTables > CfgAttachmentSoundTables`, where each category names the
-clothing-rustle sets that gear emits on its own (`4_world/entities/dayzplayerimplement.c:2137-2154`), and
-into the boots/body switches (`"Sneakers"`, `"Boots"`, `"LeatherJacket"`, `:3132-3161`). A suit declares
-`"LeatherJacket"`, a backpack `"Outdoor"` (Moon: core/gear/spacesuit_default/config.cpp:66)
-(Moon: core/clothing/bag_emsp/config.cpp:41). `soundImpactType` names the *material* used for the item's
-impact sounds — a helmet declares `"plastic"` (Moon: core/gear/helmet_default/config.cpp:126). Editing one
-does nothing to the other.
 
 A custom attenuation is a `CfgSoundEffects > AttenuationsEffects > <name>` entry with up to two EQ
 stages plus an optional echo; vanilla ships `HouseAttenuation`, `CarAttenuation` and `FlashbangAttenuation`

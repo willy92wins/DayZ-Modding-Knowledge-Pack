@@ -47,12 +47,6 @@ This document details all user actions specific to motorbikes in DayZ 1.30, the 
 | `ActionRepairMotorbikePartWithBlowTorch` | `ActionRepairMotorbikePartWithBlowTorch.c:9` | `Blowtorch` | Parts / fairings (`MotorbikePart`) | Yes (`ActionConstructor.c:253`) |
 | `ActionRepairMotorbikePart` | `ActionRepairMotorbikePart.c:12` | Base | Parts / fairings | Yes (`ActionConstructor.c:252`) |
 
-### An action whose condition is a player-state predicate, charged only on success
-
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
-(source_verified) The tool does not decide whether the action appears; the player's state does. A repair-shaped action can be an `ActionContinuousBase` with `CAContinuousTime(UATimeSpent.BANDAGE)`, `CMD_ACTIONFB_PATCHING_DUCTTAPE`, `STANCEMASK_CROUCH`, `CCINonRuined` + `CCTSelf` and `HasTarget()` false, whose whole `ActionCondition` is `player.HasPressureLeak()` — the tool only has to be non-ruined, and the state is what offers the action. `OnFinishProgressServer` repeats the state change and charges the tool only once it succeeded: if the tool still has quantity it spends one unit, otherwise it deletes the tool — a repair that returns false costs nothing, which is what you want when the repair can fail quietly. Register it in both places vanilla looks: `AddAction()` inside the tool class's `SetActions()` and `actions.Insert(...)` in `modded class ActionConstructor.RegisterActions` (Moon: core2/scripts/4_World/MoonSuitRepair.c:40-113).
-
 ---
 
 ## 2. Vehicle HUD: `MotorBikeHud`

@@ -401,8 +401,6 @@ Pick the reference file matching your need:
 | Llama extraction patterns | `references/llama-extraction-patterns.md` | LM_Planes-derived Enforce/DayZ patterns (CfgMods, custom inputs, **CfgSoundSets parameters**, buildings, custom RPC enums, server-authoritative input, parent/child mod architecture) |
 | Vanilla deep-dive additions | `references/vanilla-deep-dive.md` | Source-verified v1.24 facts: recipes/crafting, ComponentEnergyManager, action system, damage pipeline, player internals/sync |
 | Weapon fire modes | `references/weapon-firemodes.md` | Fire-mode inheritance (single/burst/full-auto), `Mode_*` root-scope forward-decl trap (SP-031) |
-| Static wrp objects | `references/wrp-static-objects.md` | Map objects baked into the .wrp: no `DeferredInit` or frame events, model space centred on bounds without `autocenter=0`, classless placed objects, `ECE_NOLIFETIME` + reconcile pass |
-| PPE layers | `references/ppe-layers.md` | PPE values per parameter and per layer, operators (`LOWEST` above a vanilla layer), narrow overrides, the `Colors` pass caveat |
 | Server-side performance | `references/server-performance.md` | Budget-per-frame scheduler, FPS-adaptive interval + rolling average, staggered/modulo-gated scan, exponential backoff, `#ifdef SERVER` vs `IsServer`/`IsDedicatedServer`, ScriptInvoker bus vs polling |
 | DayZ 1.30 Enforce contract | `references/dayz-1-30-enforce-script.md` | `OnCEIterate`, inventory Validate/Execute* + `OnInventoryCheck`, obsolete `TakeEntityToCargo`/`TakeEntityAsAttachment`, hand FSM guards, `ItemBaseType` / `GUIInventoryAttachmentsProps`, `CanBeStarted` / `ActionObtainLiquidBase` / CCT liquid, `vector.Cross` (gone in 1.30.164200) / `array.Slice` / `DoOnce` / `GetThirdPersonViewMode` / `GetNoiseReductionByWeatherEx`, `GAME_STORAGE_VERSION = 144` |
 | UI / layout / Dabs / widgets | skill `dayz-ui-development` (canonical, HEAD-verified) | Full UI, layout and Dabs MVC work lives there; this skill keeps only hard rules 34-35 (layout-path crash, ScriptViewMenu guard) and CfgMods `inputs` |
@@ -544,16 +542,6 @@ Files that **should move to 5_Mission** when HUD features are added:
 
 **Rule of thumb**: If it renders on the HUD (always visible, not a menu popup)
 and needs to hide when the HUD hides → 5_Mission.
-
-### One hidden `CfgMods` per subfolder = a script layer with no extra entry in the mod list
-
-[source_verified] A big PBO can give one subdirectory its own module: a second `CfgMods` entry whose `dir` points at
-that subfolder, with `hideName = 1`, `hidePicture = 1`, `dependencies[] = {"World"}` and a single
-`worldScriptModule` whose `files[]` names that tree (Moon: core/gear/spacesuit_default/config.cpp:20-46). Because
-it is registered as a mod the engine compiles the folder, but it takes no named entry in the mod list and `files[]`
-names the subtree instead of the whole mod. The Pack already carries both hide flags for libraries
-(`references/llama-extraction-patterns.md:19-31`); this is the per-subdirectory use, which is what lets a PBO with
-thirty feature folders keep each feature's script layer separable without declaring the whole tree three times.
 
 ---
 
@@ -795,18 +783,6 @@ if (!item)
 // item created successfully
 ```
 
-### `ReplaceItemWithNewLambdaBase` does not carry quantity — set it after `super.CopyOldPropertiesToNew`
-
-[source_verified] Subclass it, keep the count in a member set by the constructor, and apply it after
-`super.CopyOldPropertiesToNew(old_item, new_item)`: step E in the base is an empty hook that derived classes are meant
-to fill in, so nothing — quantity included — is carried over (`3_game/systems/inventory/replaceitemwithnewlambdabase.c:193-196`),
-and the mod does the work here (Moon: moongear/scripts/4_World/moongear_seedcapsules.c:1-18). Fire it with
-`player.ServerReplaceItemInHandsWithNew(new MyLambda(pack, type, count))`; a `Class.CastTo` right after the copy is
-enough, then `SetQuantity(m_ItemCount)`. The mod derives the count from the pack's own config instead of a constant —
-`ConfigGetText("cfgVehicles " + type + " Horticulture ContainsSeedsType")` and
-`ConfigGetInt(... "Horticulture ContainsSeedsQuantity")`, scaled by `pack.GetHealth01("", "")` and floored at 1 (same
-file, :20-35).
-
 ### `EnumerateInventory` results: skip null entries before use (SP-525, added 2026-11-15)
 
 [EXACT][CLAIM-ENF-ENUMINV-SKIP-NULL] Check each entry of the array that `GetInventory().EnumerateInventory(...)` fills before you use it, as vanilla does: the five `InventoryTraversalType.LEVELORDER` calls in the 1.30.164.200 scripts each test the entry first (`4_world/static/miscgameplayfunctions.c:131` → `:136`, `:351` → `:356`, `:1224` → `:1241`; `4_world/entities/manbase/playerbase.c:7004` → `:7011`; `4_world/classes/useractionscomponent/actions/continuous/actionskinning.c:238` → `:241`). Never pass an unchecked entry to a `notnull` parameter, such as that of `HasInventoryJunctureItem(notnull EntityAI item)` (`3_game/global/game.c:757`).
@@ -828,20 +804,6 @@ file, :20-35).
 [EXACT][CLAIM-ENF-RESPAWN-LIVING-NOOP] Before calling `RespawnPlayer()` from script, on the client and before changing anything, refuse when the local `PlayerBase` exists, `IsAlive()`, `!IsUnconscious()` and `!IsRestrained()`; a null player is not refused, and to give a living player a new body, kill it first. In the 1.30.164.200 scripts, `RespawnPlayer()` is `proto native void RespawnPlayer();` at `3_game/global/game.c:1107`, reached as `GetGame().RespawnPlayer()`. On the server, `MissionServer.OnClientRespawnEvent(PlayerIdentity identity, PlayerBase player)` (`5_mission/mission/missionserver.c:611-624`) kills the character only if the player is unconscious or restrained (`player.IsUnconscious() || player.IsRestrained()`, `:615`; `player.SetHealth("", "", 0.0)`, `:621`) and leaves any other player alone, so the rule above is the complement of `missionserver.c:615`. Vanilla's menus follow the same split: the in-game menu shows Respawn only when the player is not alive (`playerAlive = player && player.GetPlayerState() == EPlayerStates.ALIVE`, `5_mission/gui/ingamemenu.c:321`; `m_RespawnButton.Show(!playerAlive)`, `:326`; a null player counts as not alive), and the respawn-while-unconscious button only when the player is alive and unconscious and cfggameplay's `disableRespawnInUnconsciousness` is off (`:325`), and when the respawn dialog is confirmed the request is dropped if `player && player.IsAlive() && !player.IsUnconscious()` (`:286-291`; the comment at `:287` speaks of players "still alive and not unconscious anymore"). Vanilla's recipe `InGameMenu.GameRespawn(bool random)` (`5_mission/gui/ingamemenu.c:345-363`) calls `RespawnPlayer()` (`:348`), then on the local player `SimulateDeath(true)` (`:353`) and the dead screen (`:354`), then `SetPlayerRespawning(true)` on the mission (`:359`); `SimulateDeath(true)` (`4_world/entities/dayzplayerimplement.c:844-881`) locks the controls (`:849`), shows the dead screen, which fades to black (`:868`), and mutes the sound scene (`:870-874`), and the only `SetPlayerRespawning(false)` in vanilla is inside `PlayerBase.OnPlayerLoaded()` (`4_world/entities/manbase/playerbase.c:2569`, at `:2595`) for the controlled player (`:2585`), so only a newly loaded controlled player clears the flag, and the mission's pause handling returns early while `IsPlayerRespawning()` (`5_mission/mission/missiongameplay.c:1314`). Signatures: `IsAlive()` on `Object` (`3_game/entities/object.c:517`); `IsUnconscious()` on `Man` (`3_game/entities/man.c:63`); `IsRestrained()` on `DayZPlayerImplement` (`4_world/entities/dayzplayerimplement.c:3935`); `PlayerBase` overrides both (`4_world/entities/manbase/playerbase.c:3925`, `:2219`). Cfggameplay's `disableRespawnInUnconsciousness` is read only by the two in-game menus (`5_mission/gui/ingamemenu.c:325`, `5_mission/gui/ingamemenuxbox.c:599`); `OnClientRespawnEvent` does not read it.
 
 [EXACT][CLAIM-ENF-RESPAWN-LIVING-RUNTIME-130] Measured with dayz-mcp on DayZDiag 1.30 (experimental instance, server respawn mode CUSTOM): in dayz-mcp PR #408, `player_respawn`, which copies `InGameMenu.GameRespawn`, answered `ok`/`requested` on a living, conscious player and nothing happened; after `player_kill` it worked. Copying vanilla's `GameRespawn` recipe without the check gives a false success and costs an in-game round. In dayz-mcp PR #416, in-game run `99d065fa` (2026-11-15), with the rule's check on the client before anything changes, the living, conscious player was refused (`player_alive_conscious`); its position and class did not change, the view was not black, the in-game menu opened and closed, and the player could move. After `player_kill`, once the death had reached the client, the respawn worked, and the new living body was refused again. The check reads the client's replicated state: right after a kill the client can still see the player alive and refuse; retry once the death has reached the client (#416, known limit). Not established: that the client stays locked (controls, dead screen, `IsPlayerRespawning()` left true) after a request the server ignores, read from the code (`5_mission/gui/ingamemenu.c:345-363`, `4_world/entities/dayzplayerimplement.c:844-881`, `4_world/entities/manbase/playerbase.c:2600`, `5_mission/mission/missiongameplay.c:1318`), not measured, and #408 recorded only that nothing happened; the unconscious and restrained paths were not exercised in game; what the engine itself does with a living, conscious player's request, where only the script side is readable; and how long the client takes to see the death after a kill.
-
-### Reusing a vanilla script class and switching parts of it off
-
-[source_verified] `nutrient_gel_pack_base extends BloodBagIV` keeps the IV's model, attachment logic and damage
-system, and turns off what it does not want instead of rewriting it: `IsBloodContainer()` returns `false`, and
-`SetActions()` calls `super`, removes `ActionGiveBloodTarget` and `ActionGiveBloodSelf`, then adds its own feed
-actions (Moon: core2/scripts/4_World/MoonNutrientFeed.c:209-225). Config does the rest of the pruning: a
-`scope = 0` base with `liquidContainerType = 0`, which does switch the IV's liquid handling off — the field becomes the
-container mask, and `Liquid.CanFillContainer` refuses a container whose mask is 0 (`4_world/static/liquid.c:250-254`) —
-while three variants override two custom members plus one `hiddenSelectionsTextures[]` entry over
-`hiddenSelections[] = {"zbytek"}`: a re-skin, no new model (Moon: core2/food/config.cpp:23-57). Vanilla's waterskin
-fills the same field with a long sum of liquid-type bits (`dayz-clothing/references/dayz-1-30-clothing.md:388`). Same
-rule as the TROUBLESHOOTING row on custom barrels: the config parent and the script parent are chosen separately, and
-the script side inherits nothing from the config parent.
 
 ### Config Lookup / String / Math operations
 

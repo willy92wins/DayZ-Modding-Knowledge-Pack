@@ -235,67 +235,6 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
   Origin: LFSecure, 2026-09-09, three in-game cycles and two Codex rounds
   (`LFSecure_dev/plans/2026-09-09-colocacion-fix-diag.md`); (1) shipped but not yet exercised in-game.
 
-## SCRIPT-DRIVEN STRUCTURES — volumes, air, power and deferred wiring
-
-Not every placed structure is a `Construction{}`. A hab, a greenhouse and a planter can be plain `BuildingBase` /
-`GardenBase` subclasses whose whole behaviour is script — no parts, no bitmask, no `Construction{}` block. The five
-patterns below are what makes that cheap, and none of them constrains the `id` space.
-
-- **A room volume can be four memory points and a component-wise compare — no trigger, no entity.**
-  `land_hab_online_single` (`BuildingBase`) reads `pz_main_min`/`pz_main_max`/`pz_airlock_min`/`pz_airlock_max` once,
-  behind a `MemoryPointExists()` test over all four that answers "none" instead of throwing when the model lacks them,
-  converts the world point with `WorldToModel()` and compares each axis against its min/max pair, returning
-  NONE / MAIN / AIRLOCK (Moon: core/scripts/4_World/hab_online_single.c:100-133). The public query is static: it walks
-  a registry of habs their constructors filled and their destructors prune, skips any hab whose origin is farther
-  than `MOON_HAB_RANGE_SQ = 900.0` (30 m) so the squared distance runs before any box test, and hands the section back
-  through an `out int` (Moon: core/scripts/4_World/hab_online_single.c:77-98). Nothing is spawned and no physics is
-  touched; the volume lives in the `.p3d` as memory points, so it resizes with the model instead of with a script
-  constant.
-- **Air in that volume is a synced bool plus the same section test — there is no engine primitive for a sealed room.**
-  The hab registers `m_MoonHabPressurized` and `m_MoonAirlockAir` with `RegisterNetSyncVariableBool` and answers "does
-  this section have air" from the section the boxes returned plus door state: the airlock returns its own bool, the
-  main room returns false only while an outer and an inner door are open at once, and both return false while
-  `m_MoonHabPressurized` is false (Moon: core/scripts/4_World/hab_online_single.c:135-147). Pressurisation itself is
-  derived, never declared: a 1 s server tick (Moon: core/scripts/4_World/hab_online_single.c:59-60) asks
-  `IsBurning()` of the electrolyzer it finds inside the main room's box (Moon:
-  core/scripts/4_World/hab_online_single.c:149-176, :186-214). Nothing in config marks a room as sealed — the building
-  classes carry only `scope`, `model` and `class Doors` (Moon: moonrooms/config.cpp:24-41) — so air, airlock charge and
-  the open-door exception are all state you sync, and state you have to save yourself if it must survive a restart.
-- **Wire two objects by proximity, and retry on a ladder instead of polling.** The greenhouse and the plant bed have
-  no link in config: each asks for the nearest `FireplaceIndoor` within 15 m (`OWNER_SEARCH_RADIUS = 15.0`) and
-  treats `IsIgnited()` as its power source (Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:14-17,
-  :110-114). The first attempt is deferred 1000 ms after `EEInit` (Moon:
-  core/scripts/4_World/entities/itembase/cultivation_module.c:36-39) — the world is not populated while init runs — and
-  every failure re-arms a single-shot callback: 1000 ms for the first 30 tries, 30000 ms after that
-  (`OWNER_RETRY_FAST_MS/SLOW_MS/FAST_MAX`) (Moon:
-  core/scripts/4_World/entities/itembase/cultivation_module.c:55-81). Re-arming needs no `Remove`, because each call
-  schedules once (`CallLater(..., false)`); the ladder does stop for good while the object still has a hierarchy
-  parent, which keeps a greenhouse sitting in a crate from binding to whatever fire is nearby, and the ground-move path
-  below is what restarts it (Moon:
-  core/scripts/4_World/entities/itembase/cultivation_module.c:66-68). The path that does need `Remove` is the move to
-  ground: it removes the pending callback, resets the counter and searches immediately, which turns "pick it up and
-  put it down by the fire" into one retry instead of a wait for the slow phase (Moon:
-  core/scripts/4_World/entities/itembase/cultivation_module.c:83-96).
-- **A power-gated crop is binary: it grows, or it is deleted slot by slot.** `PollPowerAndPlants` runs every 1000 ms
-  and asks only `!m_Owner.IsIgnited()`; when that is true it walks `GetGardenSlotsCount()` (hard-overridden to 12),
-  casts each `slot.GetPlant()` to `PlantBase`, calls `RemovePlantEx(GetPosition())` and refreshes the slots (Moon:
-  core/scripts/4_World/entities/itembase/cultivation_module.c:116-154, :335-338). There is no withering state between
-  the two outcomes and no per-plant timer: the crop is gone, not stunted. The repeating callback is removed in
-  `EEDelete` along with the two retry callbacks, so a deleted greenhouse leaves nothing queued (Moon:
-  core/scripts/4_World/entities/itembase/cultivation_module.c:365-375).
-- **A planter can be its own five-state machine instead of a vanilla `GardenBase`.** `land_plantbed : BuildingBase`
-  declares `enum SquatPlanterState { EMPTY, SEEDED, GROWING, READY, DEAD }`, syncs `m_State` with
-  `RegisterNetSyncVariableInt` and gates every action on a state plus `OwnerPowered()` (Moon:
-  core/scripts/4_World/plantbed.c:1-8, :44). Seed consumes one unit of a known seed pack and sets SEEDED; water of
-  `LIQUID_WATER` takes up to 50 units and sets `m_GrowTimeLeft = 60.0`; a 1 s `ServerTick` decrements it and flips to
-  READY; harvest creates the item **in hands** (`GetHumanInventory().CreateInHands`) and only drops it to the ground
-  when the hands are already full (Moon: core/scripts/4_World/plantbed.c:250-331, :354-377). The client's action
-  conditions ignore power on purpose (`CLIENT_IGNORE_POWER_FOR_ACTIONS`) so the radial does not blink with the fire;
-  the server re-checks and, for water and harvest, kills the plant instead of acting (Moon:
-  core/scripts/4_World/plantbed.c:115-122, :282-286, :309-313). Save writes `m_State/m_SeedType/m_ResultType/m_GrowTimeLeft` in
-  that order and load reads them with no version gate (Moon: core/scripts/4_World/plantbed.c:379-401) — add the gate
-  before you change the layout.
-
 ## PERSISTENCE — one synced bitmask is BOTH netsync AND save (data-critical)
 
 Part-built state is NOT stored per part; it is packed into three 31-bit ints `m_SyncParts01/02/03`
@@ -327,7 +266,6 @@ map buildings — see `references/persistence-audit.md` §8 and `references/dayz
 | **Dismantle is blocked** | the part `HasDependentPart` (something built depends on it) | `ConstructionBase.c:895-906` |
 | **"built but not shown until sync" in single-player** | `ConstructionPart.SetRequestBuiltState` skips the local set in SP and waits for sync | `constructionpart.c:615-622` |
 | **Placement / hologram won't confirm** | height check or collision fails on the hologram | `actiondeployobject.c:42-75`; `references/entity-lifecycle.md` |
-| **Greenhouse plants disappear, or a planter jumps to DEAD instead of growing** | the structure's power gate: `IsIgnited()` of the bound `FireplaceIndoor` — the greenhouse deletes the crop, the planter sets `DEAD` on water, harvest and in its tick | SCRIPT-DRIVEN STRUCTURES (greenhouse vs planter) |
 | **Perf hitch when building** | `UpdatePhysics()` is a "massive performance hit" per the code's own warning | `basebuildingbase.c:748` — avoid frequent calls |
 | **Override of `BuildPartServer` never runs (1.30)** | vanilla actions now call `BuildPartServerEx` | `actionbuildpart.c:170`; `ConstructionBase.c:2427-2433` |
 | **Compile error on `CreateCollisionTrigger` (1.30)** | methods still exist but are `[Obsolete("no replacement")]`; collision is `IsCollidingEx(CollisionCheckData)` | `ConstructionBase.c:1657,2481-2526` |

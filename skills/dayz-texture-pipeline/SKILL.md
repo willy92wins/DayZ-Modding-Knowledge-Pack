@@ -86,7 +86,6 @@ Then replace every placeholder with verified real paths.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
 - `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, two silent `.emat` failures (key glued to its literal, `DeepMap` pointing outside the add-on), and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented — read the Evidence section before treating any claim as settled.
 - `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
-- `knowledge/dayz-terrain-data-folder.md`: what a world's data/ PBO must contain and how its satellite/layer files are named.
 
 ## Stop and ask
 

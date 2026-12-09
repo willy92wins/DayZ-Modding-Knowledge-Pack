@@ -2,8 +2,6 @@
 
 Source 1.30 Exp `1.30.164014`. Citations reopened in `exp\`. Native controller is not inspected (exe).
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What comes from it below is `source_verified`; none of it is `runtime_verified`.
-
 ## How to obtain and trigger the phenomenon
 
 `SandstormController` has private constructors (`exp\scripts\scripts\3_Game\Sandstorm.c:12-13`). Alias: `typedef SandstormController Sandstorm` (`:135`). Engine instantiates scripted type:
@@ -159,62 +157,8 @@ class ITEM_SandstormData : ITEM_DataBase
 
 `CfgGameplayHandler.GetSandstormFrequency()` (`CfgGameplayHandler.c:543-546`) is copied to `WorldDataWeatherSettings.m_sandstormFrequency` in `SetupWeatherSettings` (`WorldData.c:427-442`).
 
-## Wind: capture once, open per storm, restore after
-
-A map whose `cfgweather.xml` pins the wind to 0–0 has to open it for the storm and close it afterwards, and the
-trap is capturing the limits at the wrong moment. Capture them **once, at mission start**, never per storm: the
-current maximum speed plus the min/max limits of the magnitude and direction phenomena
-(Moon: moondust/scripts/5_Mission/MoonDustStorm.c:231-235). Capturing inside a storm stores already-open values,
-and a restore that is lost then looks "normal" forever.
-
-- Open: maximum speed first, then the magnitude limits to `0..speed + 10`, then the direction limits to
-  `-Math.PI..Math.PI` (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:294-297).
-- Apply with the three-argument `Set(value, fadeIn, minDuration)`, whose last argument vanilla documents as a
-  minimal time in seconds the change will last (`Weather.c:43-49`). The mod parks the magnitude at 0 with
-  `minDuration` 32768 s — about nine hours, far past any storm
-  (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:346).
-- Restore 5 s after the fade-out ends, in this order: magnitude to 0, magnitude limits, direction limits,
-  maximum speed (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:353-372).
-
-The restore is scheduled once behind a "pending" flag, so both the scheduled stop and a watchdog can call stop
-without restoring twice and interleaving
-(Moon: moondust/scripts/5_Mission/MoonDustStorm.c:353-359). `GetWindMagnitude()` is not in the Pack's API
-catalogue: it returns a `WeatherPhenomenon`, the type that offers `SetLimits` and `Set`
-(`skills/dayz-enforce-script-reference/references/verified-api-catalog.md:588-596`).
-
 ## Nasdara: weather trigger
 
 In `CalculateWind` bad weather, `sandstormChance = Clamp(8 * m_sandstormFrequency, 0, 100)` (`Nasdara.c:561-575`). If sandstorm results: `m_IsSandstorm = true`, and in OVERCAST `StartSandstorm(phmnTime * WIND_MAGNITUDE_TIME_MULTIPLIER)` (`:318-322`). ChernarusPlus does not call `StartSandstorm`.
 
 [DESIGN] On a custom map without `NasdaraData.CalculateWind`, `sandstormFrequency` does nothing until someone calls `Start` (mission or custom WorldData).
-
-## A moving shelter: the van's cabin inside `IsInPressurizedZone`
-
-Everything above is intensity attenuation inside `ScriptedSandstormController`. "I am inside a sealed habitat" —
-`PlayerBase.IsInPressurizedZone()` — is a different question, and a vehicle can answer it, which is how a moving
-craft gets breathing, heating and hab-only actions for free. Keep a static registry of your vehicles: insert in the constructor,
-remove in the destructor (Moon: moonltv1/scripts/4_World/LTV1.c:84-99), and expose one static query that
-distance-culls on squared distances (9 m in the mod) before it asks the craft whether it shelters that player:
-doors sealed (both door animation phases below 0.01), engine running, not destroyed, and the player either a crew
-member or inside the cabin box (Moon: moonltv1/scripts/4_World/LTV1.c:343-385).
-
-Then a single override puts the vehicle into every vanilla shelter chain at once:
-
-```c
-override bool IsInPressurizedZone()
-{
-    if (super.IsInPressurizedZone()) return true;
-    return LTV1.ShelterAt(this);
-}
-```
-
-(Moon: moonltv1/scripts/4_World/LTV1.c:1643-1649). The client does not run the geometry test: the server
-recomputes the answer once a second and pushes it as a synced bool, dirtying the sync only on change
-(Moon: moonltv1/scripts/4_World/LTV1.c:82, :217-224), so on a client `IsPressurized()` returns the replicated value
-while the server computes it live (Moon: moonltv1/scripts/4_World/LTV1.c:353-359). With that in place the cabin
-inherits breathing, the temperature floor (see [life-support-eva.md](life-support-eva.md)) and hab-only actions
-without a line of new hazard logic.
-
-One caution: `IsInPressurizedZone()` is called every second per player and again from the temperature and mask
-checks, so keep the squared-distance cull ahead of the per-craft test rather than iterating the full registry
-blind.

@@ -138,12 +138,6 @@ model.cfg:
   class per p3d (class name == p3d filename) with
   `skeletonName="DayzTemporarySkeleton"` and its sections.
 
-## RESKIN WITHOUT A NEW MODEL
-
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
-(source_verified) Six "new" infected in the mod are vanilla bases with `scope = 2` and one texture, nothing else: `class Zombie_Astro_OffshoreWorker: ZmbM_OffshoreWorker_Base { scope = 2; hiddenSelectionsTextures[] = {"Moon\\moonzombies\\data\\zmb_astro_offshoreworker_co.paa"}; };` — no `hiddenSelections[]`, no `model`, no `ClothingTypes`. That is the whole recipe for a reskin, and it assumes the texture array is index-aligned with the selections the vanilla base already declares (a base with a different order would tint the wrong parts); re-declaring `hiddenSelections[]` on top means reproducing that list exactly, which is the usual way a reskin breaks. Their helmets go the other way — real geometry, one p3d per colour and the same file named for both sexes: `class ClothingTypes { male = "…zmb_helmet_mechanic.p3d"; female = "…zmb_helmet_mechanic.p3d"; };` — the colour lives in the model, not in `hiddenSelections`, and not in a per-sex model. The same p3d twice is legal; skip it only when the female mesh must actually differ (Moon: moonzombies/config.cpp:29-58, :59-85).
-
 ## BUILD (staged — see ArmorHneck_dev\tools\build.ps1 as template)
 
 1. Stage the mod to %TEMP% (binarize with -addon=P:\ dies on any broken

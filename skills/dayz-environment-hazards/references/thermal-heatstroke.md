@@ -1,7 +1,5 @@
 # ThermalBias, heat stroke, shadow, and cooling
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The paragraphs that cite it are `source_verified`; none of them is `runtime_verified`.
-
 ## ThermalBiasHandler
 
 Server instance in `PlayerBase` (`exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:339, 426`). Stat `EPlayerStats_current.THERMAL_BIAS`. `Add` does nothing while `m_TemporaryResistanceTime > 0` (`ThermalBiasHandler.c:21-47`). Handler persistence:
@@ -129,20 +127,6 @@ If `!IsInShadow()`, temperature += `GetSunEffectOnTemperature(m_DayTime) * SunPr
 Tabla solar **Nasdara** (`Nasdara.c:67-73`): DAWN 2, MORNING 6, NOON 8, AFTERNOON 4, EVENING 2, DUSK 0, NIGHT 0. ChernarusPlus `Init` no escribe el mapa (`ChernarusPlus.c:31-80`).
 
 `SunProtectionCoef` (`Environment.c:2044-2060`; on 1.30.164289 `HeadGearProtectionAgainstSun`): sums the heat isolation of the clothing in the slots of `m_SunProtectionSlots` (vanilla: `HEADGEAR` only, `:256-259`); if that is above 0, isolation * `HC_EXPOSED_HEAD_TO_SUN` + 0.4, otherwise exposed. On 1.30.164289 the loop returned exposed at the first clothing attachment that was not headgear (1.30.164289 `Environment.c:2037-2065`), so headgear counted only when no other clothing was worn; 1.30.164423 reads the listed slots only.
-
-### World base temperature without a player
-
-`GetGame().GetMission().GetWorldData().GetBaseEnvTemperatureExact(month, day, hour, minute)` gives the world's
-reference temperature for a date and time, with the date from
-`GetGame().GetWorld().GetDate(year, month, day, hour, minute)`; a HUD rounds it to whole degrees
-(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3215-3231). That is the value to use when
-there is no living body to ask `Environment.GetTemperature()` — a HUD, a zone warning, map balance.
-
-The same HUD avoids asking the world for the clock: it anchors hour and minute once, adds the accumulated
-timeslice and wraps at 86400 s before splitting hours, minutes and seconds
-(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3125-3140, :2546). Its date line is
-separate and does call the world: a format string from config with `YYYY`/`MM`/`DD` replaced by the values
-`GetWorld().GetDate(...)` returns that frame (`:3157-3185`).
 
 ## Motorbike and boat (wind)
 

@@ -66,4 +66,3 @@ The rule to take away: drive a shared screen effect from a periodic check of the
 player present or not), not from the transition events alone. An effect whose only stop condition is a callback
 will eventually be started with no matching callback.
 
-Layer numbers and operators: `dayz-enforce-script-reference/references/ppe-layers.md`.

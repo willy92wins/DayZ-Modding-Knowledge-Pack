@@ -261,8 +261,10 @@ references: one PBO ships `core/melee/pinchbar.p3d` (50 KB) next to
 `core/melee/pinchbar/pinchbar.p3d` (68 KB), and the config uses the nested one
 (Moon: core/melee/config.cpp:28) — the flat file is dead weight that invites the next
 edit to the wrong model, and no gate reports it. Cheap check on top of `--scan-dir`:
-list every `*.p3d` under the addon, grep each basename across every config of every
-PBO, flag the zero-hit files. It also catches a model you meant to wire and never did.
+list every `*.p3d` under the addon, search each one's full path (normalised: lower case,
+backslashes, no leading backslash) across every config of every PBO, and flag the zero-hit files. A
+basename grep misses this very case, because both files are `pinchbar.p3d`. Models placed only by the
+`.wrp` or used as proxies have no config reference, so check those before deleting anything. It also catches a model you meant to wire and never did.
 
 ## PART 2: Config.cpp Validation
 

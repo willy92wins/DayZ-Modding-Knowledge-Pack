@@ -13,8 +13,10 @@ the mod's scripts show it, and no in-game measurement is claimed.
 `WorldLighting` is the 3_Game class that picks the lighting table; override
 `SetGlobalLighting(int lightingID)`, call `super`, and then
 `GetGame().GetWorld().LoadNewLightingCfg("<pbo>\core\lighting\lighting_CustomNight.txt")`. The
-table is reloaded in full on every lighting-phase change, from a `.txt` inside the PBO, with no
-edit to the map's `CfgWorlds` and no mission restart (Moon: core/scripts/3_Game/WorldLighting.c:1-10).
+table is loaded from a `.txt` inside the PBO, with no edit to the map's `CfgWorlds` and no mission
+restart (Moon: core/scripts/3_Game/WorldLighting.c:1-10). Vanilla calls `SetGlobalLighting` when the
+gameplay config reaches the client (`OnGameplayDataHandlerSync` → `UpdateLighting`,
+`4_world/entities/manbase/playerbase.c:6047-6063`), not on a day/night phase change.
 Nothing else in the mod references that file, so this override is the only, and therefore strong,
 link to it — the pattern to copy is "one override, one file, reloaded on each phase".
 

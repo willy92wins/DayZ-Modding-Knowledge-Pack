@@ -5,8 +5,6 @@ Added 2026-07-04. Source: sweep of `scripts/5_mission` (209 files) + `3_game/too
 Paths relative to `<dayz-projects>\scripts\`. Use this file to find
 WHICH vanilla menu to copy from, and the contracts that make copied code behave.
 
-`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
-
 ## 1. Menu → class file → layout table
 
 | Menu | Class file | Layout loaded |
@@ -116,16 +114,6 @@ From `3_game/tools/uiscriptedmenu.c`:
   super, then add widgets inside the HudPanel subtree; (2) `modded class MissionGameplay` override
   `OnInit` → super, then `CreateWidgets(your.layout)` as a SIBLING root — the same pattern vanilla
   uses for HudDebug (`missiongameplay.c:175`).
-- **A slot of your own inside the notifier row**: the row has no layout you can copy, so measure it.
-  `pitch = Thirsty.GetPos(x) − Hungry.GetPos(x)` (43 px fallback when either widget is missing, or
-  when that difference is not positive) and
-  `edge` = the greatest X among the row's visible children, walking `GetChildren()`/`GetSibling()`
-  (Moon: core2/scripts/5_Mission/MoonOxygenHud.c:58-91). Then widen the row
-  (`SetSize(w + pitch, h)`), `RemoveChild` your slot from the temporary root it was created in,
-  `AddChild` it to the row, `SetPos(edge + pitch, anchorY)`, `Unlink()` the emptied root, and shift
-  the widgets to the right of the row (`BadgesSpacer`, `m_Badges`) by the same pitch so nothing
-  overlaps (Moon: core2/scripts/5_Mission/MoonOxygenHud.c:104-120). Do it once per HUD build — from
-  the `Init` override above — not per frame: the row's geometry is stable afterwards.
 - **Show/hide HUD groups = flag system, not ad-hoc Show()**: `IngameHudVisibility`
   (`gui/ingamehudvisibility.c`) maps an `EHudContextFlags` bitmask (HUD_DISABLE=1, HUD_HIDE=2,
   VEHICLE_DISABLE=4, DRIVER=8, VEHICLE=16, MENU_OPEN=32, NO_BADGE=64, QUICKBAR_DISABLE=128,

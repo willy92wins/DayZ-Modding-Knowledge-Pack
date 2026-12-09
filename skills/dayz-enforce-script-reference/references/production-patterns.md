@@ -456,15 +456,6 @@ class SorterView extends ScriptView
 3. Put cleanup code in destructor so it runs regardless of whether GC or explicit cleanup triggers it.
 4. Test: call Cleanup(), create new instance, confirm old instance is destroyed (add print to destructor).
 
-**Static client state must be reset on mission finish.** The same rule reaches state that never shows in the HUD.
-The mod's RPCs write phase and pulse into statics and `MissionGameplay.OnUpdate` consumes the dirty flags; statics
-outlive a `MissionGameplay` instance, so an unconsumed flag would fire at the start of the next session
-(Moon: moonsdc/scripts/4_World/MoonSDCState.c:20-33). `OnMissionFinish` therefore calls `MoonSDCState.Reset()`
-alongside the teardown — dust field, dust particles, pad, plumes, music — and puts the storm darkness back to 0
-(Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:542-552). Extend the HUD `Unlink()` rule to every `static`
-bool/int/float a client-side handoff sets, and to the singletons those point at: a dirty flag that survives the
-mission is an event with no sender, and it fires in the next session with nothing to explain it.
-
 ---
 
 ### Temporary Allocations in Update Loops

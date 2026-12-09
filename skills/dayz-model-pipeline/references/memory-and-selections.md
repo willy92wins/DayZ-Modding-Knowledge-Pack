@@ -1,7 +1,5 @@
 # Memory Points & Named Selections
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
-
 ## Memory Points (Memory LOD)
 
 Memory points are **single vertices** in the Memory LOD. They are NOT faces or edges — just

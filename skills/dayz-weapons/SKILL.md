@@ -26,9 +26,6 @@ and the import transform. This skill is the **entity** layer: the `.p3d` selecti
 contract, the bone-remap glue, the CfgWeapons config, and the model-path / winding / serve-binarized
 invariants that gate whether the build loads at all.
 
-(`Moon:` is the @Moon map mod, 33 PBOs read offline 2026-12-08 and cited by PBO path and line; every claim
-in this file carrying a `(Moon: …)` cite is `source_verified`, never `runtime_verified`.)
-
 **FRONTIER — this skill is NOT weapon animation.** Grip / hand pose / ADS line, and the MOTION of the
 bolt / trigger / reload / fire / jam-unjam (the `.anm` / `.asi` authoring) belong to
 **`dayz-animation-pipeline`** (`weapon-in-hands.md`, `weapon-anim-*`). This skill owns which selections
