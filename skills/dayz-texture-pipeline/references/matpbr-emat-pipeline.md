@@ -148,8 +148,9 @@ MatPBR {
 
 ## Two silent `.emat` failures to check first (added 2026-12-08)
 
-[EXACT] Both come from a mod that ships three `.emat` water materials. Neither raises an error, and both present
-as "the water simply has no depth".
+[EXACT] Both come from a mod that ships three `.emat` water materials. Neither raises an error and neither says
+anything in the log: the first shows as a reflection colour that is not the one written, the second as water that
+has lost its depth gradient.
 
 - **Key glued to its literal.** `ReflectionColor"0.1 0.15 0.2 0.5` — no whitespace after the key, so the quote
   never closes — is swallowed and the shader keeps its default reflection colour (Moon: data/utes_sea_nice.emat:17),
@@ -160,7 +161,8 @@ as "the water simply has no depth".
   `samples/Anastara/data/utes_deepmap_co.edds`, a tree that exists neither in the mod nor in vanilla, while the
   mod ships its own copy at `data/utes_deepmap_co.edds` — 900,157 bytes, 1024², 11 mips (Moon:
   data/utes_sea_nice.emat:4). The depth map never loads, so shallow water gets no gradient and the surface reads
-  flat. Every path in an `.emat` has to resolve inside the packed add-on, and the engine does not say so.
+  flat. Every plain path in an `.emat` — one that is not a `{GUID}`-prefixed engine asset — has to resolve inside
+  the packed add-on, and the engine does not say so.
 
 ## Known limitations (from source tutorial — treat as hard constraints, not tips)
 

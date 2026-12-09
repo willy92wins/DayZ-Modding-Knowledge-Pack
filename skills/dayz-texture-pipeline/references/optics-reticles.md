@@ -47,31 +47,40 @@ This was read in the `P:\scripts` copy behind the pack's DayZ 1.30.164423 line n
 `opticview_default.rvmat` is self-contained: its stages are procedural inputs — Stage6 is a fresnel (`P:\DZ\weapons\attachments\optics\data\opticview_default.rvmat:82` to `:84`) — and it does not reference `lensglass_ca.paa`. The addon groups `opticview_default.rvmat` with `lensglass_ca.paa`; in the vanilla files read here they are separate (the `_ca` lens textures are used by the optic classes, e.g. `config.cpp:296`). `tritium_medium.rvmat` is the `opticSightMaterial` both for 3D PSO-family sights, in `OpticsInfo` (`config.cpp:2046`, `:2175`, `:2298`), and for 2D sights, in `OpticsModelInfo` (`config.cpp:1888`, `:2718`, `:2920`).
 
 **A reticle can be a procedural colour, with no texture at all.** [EXACT] `opticSightTexture` takes the same
-`#(...)` colour strings an rvmat uses: this mod's pistol red dot writes
-`opticSightTexture = "#(argb,8,8,3)color(1,0,0,0.75,ca)"` — a red disc at 0.75 alpha drawn by the shader, with no
-`_ca` paa and no extra hidden selection for the dot (Moon: MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:77).
-That is the cheapest working collimator while the real reticle is authored. The rest of the same `OpticsInfo` is a
-complete 1× block to start from: `modelOptics="-"`, `opticsZoomMin/Max/Init = 0.5236`,
-`PPMaskProperties[]={0.5,0.5,0.4,0.05}`, `PPLensProperties[]={1,0.15,0,0}`, `PPBlurProperties=0.2`,
-`discreteDistance[]={25,50}` (Moon: MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:58). Its magnified
-siblings in the same mod (4× ACOG, 1-8, 1-6, HAMR, 6×) vary only those numbers and the zoom fraction — they are
-that author's tuning, not vanilla values, and the dot still needs an energy manager to appear at all (see
-§Script side of the 3D dot).
+`#(...)` colour strings an rvmat uses — the four numbers are `r,g,b,a`, whatever the `argb` in the format string
+says (`4_world/entities/building/underground/entrance/land_underground_panel.c:23` writes red as
+`color(1,0,0,1.0,co)`) — and this mod's pistol red dot writes
+`opticSightTexture = "#(argb,8,8,3)color(1,0,0,0.75,ca)"`, a red disc at 0.75 alpha with no `_ca` paa behind it
+(Moon: MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:77). It is still painted into a hidden selection: the
+engine calls `SetObjectTexture(m_reddot_index, ...)`, resolves that index from the `reddot` entry of
+`hiddenSelections[]`, and returns before the write when there is none
+(`4_world/entities/core/inherited/itemoptics.c:426-437`). This class declares `hiddenSelections[] = {}` (Moon:
+MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:45), so as configured its dot never draws; the working
+shape in the same mod is `hiddenSelections[] = {"reddot"}` with `hiddenSelectionsTextures[] = {""}` on the Vortex
+(Moon: MoonOptics/Attachments/Optics/VortexAMG_UH1/config.cpp:43). Copy that pair and put the procedural string in
+it. The rest of the same `OpticsInfo` is a complete 1× block to start from: `modelOptics="-"`,
+`opticsZoomMin/Max/Init = 0.5236`, `PPMaskProperties[]={0.5,0.5,0.4,0.05}`, `PPLensProperties[]={1,0.15,0,0}`,
+`PPBlurProperties=0.2`, `discreteDistance[]={25,50}` (Moon: MoonOptics/Attachments/Optics/HolosunHS507C/config.cpp:58).
+Its magnified siblings in the same mod (4× ACOG, 1-8, 1-6, HAMR, 6×) swap the base constant and the zoom fraction
+for `0.3926/zoom` — that author's tuning, not vanilla values — and the dot still needs an energy manager to appear
+at all (see §Script side of the 3D dot).
 
 **`collimdot.rvmat` belongs on the model's glass only.** The addon author reports that applying it to an eyepiece tints the whole screen; that placement effect was not reproduced here. Use `nodiffuse_glowing.rvmat` for a red-dot/chevron/holo quad and `tritium_medium.rvmat` for the optional glow layer (the `opticview_p3d` glow quad), then verify the result in the scope. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
-**Killing the lens glint: a glass material with no environment stage.** [EXACT] A Super glass normally carries
-Stage7 = an `env_*` map (`rvmat-cookbook.md` stage map), so the optic hands back the sky and shows everyone where
-the shooter is. The mod ships a glass with that stage replaced by a flat colour: `PixelShaderID="Super"`,
-`specular[]={0,0,0,1}`, `specularPower=1000`, Stage6 `fresnel(0.98,0.01)` and Stage7
-`#(argb,8,8,3)color(0,0,0,1,CO)` (Moon: lensfix/data/moon_lensglass_noreflect.rvmat:5) — a black stage where the
-env map used to be, and none of the nine rvmats beside it references an `env_` map at all. It is applied by
-writing that rvmat last in `hiddenSelectionsMaterials[]`, the slot of the glass selection `zbytek` (Moon:
-lensfix/config.cpp:45); the mod re-declares the ten vanilla optics it covers, because a material path cannot be
-swapped on a class it inherits. [INFERRED] That `specular` 0 plus a black Stage7 is what removes the glint is the
-author's mechanism, stated in his item descriptions and not measured here: put the optic beside a vanilla one at
-several hundred metres before shipping. Keep the rest of the glass constants from the family you copied —
-`specularPower` is 1,000 here, 2,500 on `niva_glass`.
+**Killing the lens glint: vanilla's no-reflect lens glass, re-pointed.** [EXACT] A Super glass normally carries
+Stage7 = an `env_*` map (`rvmat-cookbook.md` stage map) — vanilla's own optic glass, `lensglass_clearer.rvmat`,
+puts `env_co.paa` there — so the optic hands back the sky and shows everyone where the shooter is. DayZ already
+ships the counter-material: `dz\weapons\attachments\optics\data\lensglass_noreflect.rvmat` has `specular[]={0,0,0,1}`,
+`specularPower=1000`, Stage6 `fresnel(0.98,0.01)` and Stage7 `#(argb,8,8,3)color(0,0,0,1,CO)`, a black stage where
+the env map would be, and the file the mod ships, `lensfix/data/moon_lensglass_noreflect.rvmat`, is byte-identical
+to it — same hash — which is where those constants come from (Moon: lensfix/data/moon_lensglass_noreflect.rvmat:5);
+none of the nine rvmats in that folder, itself included, references an `env_` map at all. What the mod
+contributes is the wiring: that rvmat written last in `hiddenSelectionsMaterials[]`, the slot of the glass
+selection `zbytek` (Moon: lensfix/config.cpp:45), on ten vanilla optics re-declared whole rather than inherited,
+because one entry of an inherited array cannot be swapped in place. [INFERRED] That `specular` 0 plus a black Stage7 is what removes the
+glint is the arrangement the vanilla file makes, not measured here: put the optic beside a vanilla one at several
+hundred metres before shipping. Keep the rest of the glass constants from the family you copied — `specularPower`
+is 1,000 here, 2,500 on `niva_glass`.
 
 ## Zoom and FOV (added 2026-11-30)
 

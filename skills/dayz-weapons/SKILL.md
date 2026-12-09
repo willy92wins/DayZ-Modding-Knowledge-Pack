@@ -106,11 +106,13 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
     forward-declared, and the `Ext` array for the suppressor.** `[source_verified]` Moon. Re-declare the
     weapon base and put the arrays straight inside its mode classes — `class mini14_Base: M4A1_Base`
     holding `class SemiAuto { soundSetShot[] = {shot, tail, interior tail}; soundSetShotExt[] = {}; }` and
-    the same for `FullAuto` — and forward-declare the base you inherit (`class M4A1_Base: Rifle_Base{};`)
-    above them, or the parser stops (Moon: core/audio/overrides/mini14/config.cpp:88-105). A mode class
-    declared **without** a parent MODIFIES the inherited mode; one with `: Mode_SemiAuto` shadows it. Left
-    empty, `soundSetShotExt[]` means only the shooter's own shot changes: it is the row the other clients
-    play when a suppressor is fitted (see `cfgweapons-contract.md` § fire modes for the row layout).
+    the same for `FullAuto` — above a forward declaration of the base it inherits,
+    `class M4A1_Base: Rifle_Base{};` (Moon: core/audio/overrides/mini14/config.cpp:88-105). Whether the
+    forward declaration is needed, or the parser would resolve `M4A1_Base` anyway, was not tested; the
+    mod writes it. A mode class declared **without** a parent MODIFIES the inherited mode; one with
+    `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` means only the shooter's own shot
+    changes: it is the row the other clients play when a suppressor is fitted (see
+    `cfgweapons-contract.md` § fire modes for the row layout).
 
 **Memory-point sanity** (each was a real AI-mesh bug on MK47): `usti hlavne`/`konec hlavne` share Y and
 Z (level bore); `bolt_axis` parallel to bore; eject direction within ~25° of the reference; `eye` height
@@ -244,14 +246,14 @@ spelled out, next to the impact sound arrays it actually wanted (Moon: core2/aud
 Configs merge by name and the copy wins, so every later vanilla change to those gameplay fields is
 reverted silently — no error, no warning, and it survives a version bump with nothing in the file
 guarding it. Declare only the arrays you touch and let the merge keep the rest, the same way muting a
-`SoundSet` keeps its shaders. The copy can still be dated: its newest surface names (`sakhal_*`,
-`asphalt_destroyed_*`) are ones only a build new enough to ship the Sakhal map has (Moon:
-core2/audio/overrides/ammo/config.cpp:195-210).
+`SoundSet` keeps its shaders. The copy can still be dated: it carries rows for Sakhal surfaces
+(`sakhal_snow`, `sakhal_ice_sea`, `sakhal_volcanic_red`, …), which a build older than the Sakhal map would
+not have (Moon: core2/audio/overrides/ammo/config.cpp:195-206).
 
 **A vanilla explosion effect is silenced from script, not by editing its config.** `class moon_fraggrenade
 extends RGD5Grenade` sets its ammo type in the constructor and then overrides `CreateLight()` with an empty
-body and no `super` call, so there is no light and no flash; `modded class FlashbangEffect` does the same
-to `PlaySound()` (Moon: moongear/scripts/4_World/moongear_grenades.c:1-26). The new ammo inherits the
+body and no `super` call, so the grenade adds no light of its own; `modded class FlashbangEffect` does the
+same to `PlaySound()` (Moon: moongear/scripts/4_World/moongear_grenades.c:1-26). The new ammo inherits the
 vanilla one and changes a single field, `particle` (Moon: moongear/config.cpp:91-98). That is cheaper and
 more stable than rewriting the effect's config: nothing is removed, one virtual is muted. For the
 explosion itself, `CfgAmmo particle` is the channel — the 1.30 notes below say why the script-side call is

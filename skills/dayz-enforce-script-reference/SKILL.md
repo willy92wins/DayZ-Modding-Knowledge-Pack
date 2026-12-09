@@ -513,9 +513,10 @@ feature is unused: return before any work when the state that drives it is empty
 fractions at zero), and put the expensive sampling behind an accumulator that runs it once per period, not every
 frame (Moon: moonlight/scripts/4_World/MoonDarkness.c:137-154; the mission half is a five-line `OnUpdate` that
 forwards `timeslice`, moonlight/scripts/5_Mission/MoonDarknessHook.c:1-8). (2) Clamp at load time every config value
-that ends in a native setter, to the range that setter documents — the zone `level` is clamped to 0..1 because its
-value becomes the `SetUserLightingLerp` argument — and drop an entry whose radius is zero or less instead of
-admitting it (moonlight/scripts/4_World/MoonDarkness.c:113-122).
+that ends in a native setter, to the range vanilla keeps that value in — the zone `level` is clamped to 0..1 because
+it becomes the `SetUserLightingLerp` argument, the lighting blend factor vanilla clamps to 0..1
+(`4_world/classes/undergroundhandlerclient.c:127`) — and drop an entry whose radius is zero or less instead of
+admitting it (Moon: moonlight/scripts/4_World/MoonDarkness.c:113-122).
 
 ### Anti-Patterns (DO NOT)
 
@@ -549,9 +550,9 @@ and needs to hide when the HUD hides → 5_Mission.
 [source_verified] A big PBO can give one subdirectory its own module: a second `CfgMods` entry whose `dir` points at
 that subfolder, with `hideName = 1`, `hidePicture = 1`, `dependencies[] = {"World"}` and a single
 `worldScriptModule` whose `files[]` names that tree (Moon: core/gear/spacesuit_default/config.cpp:20-46). Because
-it is registered as a mod the engine compiles the folder, but it never appears in the mod list and `files[]` names the
-subtree instead of the whole mod. The Pack already carries both hide flags for libraries
-(`references/llama-extraction-patterns.md:16`); this is the per-subdirectory use, which is what lets a PBO with
+it is registered as a mod the engine compiles the folder, but it takes no named entry in the mod list and `files[]`
+names the subtree instead of the whole mod. The Pack already carries both hide flags for libraries
+(`references/llama-extraction-patterns.md:19-31`); this is the per-subdirectory use, which is what lets a PBO with
 thirty feature folders keep each feature's script layer separable without declaring the whole tree three times.
 
 ---
@@ -794,11 +795,12 @@ if (!item)
 // item created successfully
 ```
 
-### `ReplaceItemWithNewLambdaBase` does not carry quantity — add it in the ctor
+### `ReplaceItemWithNewLambdaBase` does not carry quantity — set it after `super.CopyOldPropertiesToNew`
 
 [source_verified] Subclass it, keep the count in a member set by the constructor, and apply it after
-`super.CopyOldPropertiesToNew(old_item, new_item)`: the base copies properties and health, not the number you wanted
-(Moon: moongear/scripts/4_World/moongear_seedcapsules.c:1-18). Fire it with
+`super.CopyOldPropertiesToNew(old_item, new_item)`: step E in the base is an empty hook that derived classes are meant
+to fill in, so nothing — quantity included — is carried over (`3_game/systems/inventory/replaceitemwithnewlambdabase.c:193-196`),
+and the mod does the work here (Moon: moongear/scripts/4_World/moongear_seedcapsules.c:1-18). Fire it with
 `player.ServerReplaceItemInHandsWithNew(new MyLambda(pack, type, count))`; a `Class.CastTo` right after the copy is
 enough, then `SetQuantity(m_ItemCount)`. The mod derives the count from the pack's own config instead of a constant —
 `ConfigGetText("cfgVehicles " + type + " Horticulture ContainsSeedsType")` and
@@ -832,13 +834,14 @@ file, :20-35).
 [source_verified] `nutrient_gel_pack_base extends BloodBagIV` keeps the IV's model, attachment logic and damage
 system, and turns off what it does not want instead of rewriting it: `IsBloodContainer()` returns `false`, and
 `SetActions()` calls `super`, removes `ActionGiveBloodTarget` and `ActionGiveBloodSelf`, then adds its own feed
-actions (Moon: core2/scripts/4_World/MoonNutrientFeed.c:209-225). Config does the rest of the pruning — a
-`scope = 0` base with `liquidContainerType = 0`, which presumably switches the IV's liquid handling off (the vanilla
-waterskin uses a 20-type bitmask in that field, `dayz-clothing/references/dayz-1-30-clothing.md:367`), and three
-variants that override two custom members plus one `hiddenSelectionsTextures[]` entry over
-`hiddenSelections[] = {"zbytek"}`: a re-skin, no new model (Moon: core2/food/config.cpp:23-57). Same rule as the
-TROUBLESHOOTING row on custom barrels: the config parent and the script parent are chosen separately, and the script
-side inherits nothing from the config parent.
+actions (Moon: core2/scripts/4_World/MoonNutrientFeed.c:209-225). Config does the rest of the pruning: a
+`scope = 0` base with `liquidContainerType = 0`, which does switch the IV's liquid handling off — the field becomes the
+container mask, and `Liquid.CanFillContainer` refuses a container whose mask is 0 (`4_world/static/liquid.c:250-254`) —
+while three variants override two custom members plus one `hiddenSelectionsTextures[]` entry over
+`hiddenSelections[] = {"zbytek"}`: a re-skin, no new model (Moon: core2/food/config.cpp:23-57). Vanilla's waterskin
+fills the same field with a long sum of liquid-type bits (`dayz-clothing/references/dayz-1-30-clothing.md:388`). Same
+rule as the TROUBLESHOOTING row on custom barrels: the config parent and the script parent are chosen separately, and
+the script side inherits nothing from the config parent.
 
 ### Config Lookup / String / Math operations
 
@@ -951,8 +954,9 @@ projected on that bone's axes —
 `pOutResult.m_CameraTM[3] = m_OffsetLS + Vector(vector.Dot(d, htm[0]), vector.Dot(d, htm[1]), vector.Dot(d, htm[2]))`
 with `d = Vector(0, 0, 0.45)` (Moon: moonltv1/scripts/4_World/LTV1.c:1710-1737). Projecting the offset on the
 bone's axes, instead of adding a world-space vector to the transform, is what keeps the view correct while the player
-looks around; the mod uses it to give the pilot back 0.9 m of view after the seat was moved aft to stop the canopy
-clipping. No model edit and no camera memory point involved.
+looks around. The constant is `LTV1.PILOT_VIEW_FORWARD` = 0.45 m (Moon: moonltv1/scripts/4_World/LTV1.c:42) and the
+file's comment puts the seat 0.9 m aft, a figure the code does not reproduce — how much of the 0.9 m the offset pays
+back is the author's claim, untested. No model edit and no camera memory point involved.
 
 ### Vital parts gate engine start — override IsVital* when cloning a reference vehicle (LL-026)
 A drivable `CarScript` decides which parts are required to run via `IsVital*()` methods, all

@@ -128,7 +128,8 @@ pressurized zone counts on both machines, then the server asks the electrolyzer'
 counts) and the client asks a looser pressurizable zone, so the action is offered wherever it plausibly works
 and the server makes the call (Moon: moongear/scripts/4_World/moongear_habonly.c:9-18).
 
-With that helper, 27 vanilla action classes return false in `ActionCondition` before their own logic runs
-(Moon: moongear/scripts/4_World/moongear_habonly.c:32-260). Item reskins that inherit the
-vanilla classes get the rule for free, which is the reason to hang it on the actions and not on the items
-(Moon: moongear/scripts/4_World/moongear_habonly.c:1-8).
+With that helper, 22 vanilla action classes return false in `ActionCondition` before their own logic runs, two
+more gate the same way but only for one item each (hab-only pills, the hydroponics bottle), and three
+wet-clothing actions are removed outright (Moon: moongear/scripts/4_World/moongear_habonly.c:32-297). Item
+reskins that inherit the vanilla classes get the rule for free, which is the reason to hang it on the actions and
+not on the items (Moon: moongear/scripts/4_World/moongear_habonly.c:1-8).

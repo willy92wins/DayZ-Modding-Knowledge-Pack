@@ -59,9 +59,11 @@ or set autodestroy, or you leak (`effectmanager.c:41-44`).
 
 ## Config: CfgSoundShaders + CfgSoundSets
 
-Files: `.ogg` (universal in mods) or `.wav`; referenced **without extension** by convention — a path that
-carries `.ogg` resolves too, see the `samples[]` row under "What does NOT exist" — relative to the mod
-root (real example: `samples[] = {{"IMPWMODPart2\Weapons\Automatic\Sounds\Rifle1Mid", 1}}`).
+Files: `.ogg` (universal in mods) or `.wav`; referenced **without extension** by convention, relative to
+the mod root (real example: `samples[] = {{"IMPWMODPart2\Weapons\Automatic\Sounds\Rifle1Mid", 1}}`). The
+@Moon pack writes both forms, extension-less under `core2` and with `.ogg` under `core/audio/overrides`;
+see the `samples[]` row under "What does NOT exist" — whether the `.ogg` form resolves was not tested in
+game.
 
 ```cpp
 // config.cpp — minimal working pair (pattern from real mod, IMPWMODPart2 ...\Sounds\config.cpp:27-36)
@@ -132,21 +134,22 @@ dist (Moon: core/audio/overrides/cz75/config.cpp:57-100). The set then carries `
 a ~30 % pitch drop of the whole bank, 95 sets of this pack's override folders do it — with `spatial = 1`,
 `doppler = 0`, `loop = 0` (Moon: core/audio/overrides/cz61/config.cpp:113-141). To make a suppressed shot
 "silent", drop layers instead of lowering volume: the pro AKSU set keeps only the mech shader, the
-home-made one close + mech (Moon: core/audio/overrides/kas74u/config.cpp:167-184).
+home-made one close + mech (Moon: core/audio/overrides/kas74u/config.cpp:167-196).
 
 **Inherit a vanilla shader, not only a set.** The forward-declaration trick works one level down: pick a
-vanilla *shader* whose behaviour matches (a looping fire for a long loop), inherit it and write only
-`samples[]` — `volume`, `range`, `loop` and the spatial processing come from the template, so nobody has
-to guess what a 20 s loop needs (Moon: moonmiscaudio/config.cpp:777-784). Inherit by behaviour: a looping
-fire for a loop, not a one-shot shot.
+vanilla *shader* whose recorded level and reach fit, inherit it and write only `samples[]`; the template's
+`volume` and `range` come along, so a new recording lands at the author's level without guessing. `loop`
+and the 3D-processing trio (`sound3DProcessingType`, `distanceFilter`, `volumeCurve`) are set properties,
+not shader ones: to keep those, inherit the vanilla *set* as well, which this mod does one level up
+(Moon: moonmiscaudio/config.cpp:777-784 for the two fire shaders, :1314-1321 for the matching sets).
 
 **Silencing a vanilla layer from config, without deleting anything.**
 
 - `soundShaders[] = {}` on a re-declared set: the name stays valid, so the weapon keeps referencing it and
   nothing errors, but it resolves to silence. Used on every `shell_12ga_*` / `shell_39mm_*` set (`_int`
   included), the grenade tails and the CZ61 tail/slapback sets
-  (Moon: moonmiscaudio/config.cpp:1150-1169) (Moon: core/audio/overrides/cz61/config.cpp:151-166).
-- `volumeFactor = 0` alone on the vanilla set — no shader list needed; 19 wind/insect/meadow/bird sets are
+  (Moon: moonmiscaudio/config.cpp:1150-1313) (Moon: core/audio/overrides/cz61/config.cpp:151-166).
+- `volumeFactor = 0` alone on the vanilla set — no shader list needed; 19 wind/insect/meadow/fly sets are
   muted this way (Moon: core/config.cpp:680-790).
 - `class CfgEnvSounds { soundSetEnvironment[] = {}; };` removes the per-terrain ambience list outright
   (Moon: core/config.cpp:791-794).
@@ -191,18 +194,24 @@ weight, never a volume.
   (:64-75) — there is no per-instance "master volume" beyond `SetVolumeRelative`.
 
 **Player audio: `soundAttType` vs `soundImpactType`.** Two independent axes on clothing, bags and
-helmets. `soundAttType` names the *attenuation* applied to everything the wearer hears — a suit declares
+helmets. `soundAttType` is the *attachment sound category*: `GetAttachmentSoundType()` returns it, and the
+engine uses it as a key — into `CfgSoundTables > CfgAttachmentSoundTables`, where each category names the
+clothing-rustle sets that gear emits on its own (`4_world/entities/dayzplayerimplement.c:2137-2154`), and
+into the boots/body switches (`"Sneakers"`, `"Boots"`, `"LeatherJacket"`, `:3132-3161`). A suit declares
 `"LeatherJacket"`, a backpack `"Outdoor"` (Moon: core/gear/spacesuit_default/config.cpp:66)
-(Moon: core/clothing/bag_emsp/config.cpp:41); `soundImpactType` names the *material* used for the item's
+(Moon: core/clothing/bag_emsp/config.cpp:41). `soundImpactType` names the *material* used for the item's
 impact sounds — a helmet declares `"plastic"` (Moon: core/gear/helmet_default/config.cpp:126). Editing one
 does nothing to the other.
 
-A custom attenuation is a `CfgSoundEffects > AttenuationsEffects > <name>` entry with one or two EQ
-stages plus an optional echo; the engine blends `Equalizer0`/`Equalizer1`. The Moon helmet attenuation
-boosts 120 Hz to 1.6, keeps 800 Hz at 0.22, drops 2 kHz to 0.12 and 6 kHz to 0.05, and adds a short echo
-— `center[] = {120,800,2000,6000}`, `bandwidth[] = {2,2,1.2,1}`, `gain[] = {1.6,0.22,0.12,0.05}`, echo
-wet/dry 0.15, feedback 0.12, delay 32 (Moon: core/config.cpp:632-658). Assign it by name in
-`soundAttType` on the helmet or suit.
+A custom attenuation is a `CfgSoundEffects > AttenuationsEffects > <name>` entry with up to two EQ
+stages plus an optional echo; vanilla ships `HouseAttenuation`, `CarAttenuation` and `FlashbangAttenuation`
+in exactly that shape (`Equalizer0`, `Equalizer1`, `Echo`). The Moon helmet attenuation boosts 120 Hz to 1.6,
+keeps 800 Hz at 0.22, drops 2 kHz to 0.12 and 6 kHz to 0.05, and adds a short echo —
+`center[] = {120,800,2000,6000}`, `bandwidth[] = {2,2,1.2,1}`, `gain[] = {1.6,0.22,0.12,0.05}`, echo
+wet/dry 0.15, feedback 0.12, delay 32 (Moon: core/config.cpp:632-658). It is switched on script-side, on the
+wearer's own client: `player.SetMasterAttenuation("<name>")` on wear and `SetMasterAttenuation("")` off, as
+vanilla does for the burlap sack (`4_world/entities/itembase/clothing/burlapsackcover.c:87`, `:55`) — not via
+`soundAttType`, which is a sound-table key. The Moon entry itself is defined and referenced nowhere.
 
 ## Server→client item sound (the official pattern)
 
@@ -276,7 +285,7 @@ daytime, shooting, coast, waterDepth, overcast, fog, snowfall, caveSmall, caveBi
 | `OnSoundEvent` override on ItemBase | Does not exist — use ItemSoundHandler or PlaySoundSet manually |
 | Several simultaneous synced sounds via StartItemSoundServer | Up to 1.29, one play + one stop per sync, one sync variable each (1.29 `itembase.c:4472-4475`, `:4493-4494`). Since 1.30 the sounds started in one frame go in one `RPC_ITEM_SOUND_PLAY` (`itembase.c:4440-4452`, `:4468-4482`); the handler comment (`itemsoundhandler.c:19-20`) still states the old limit |
 | Per-sound master volume API | Only `SetVolumeRelative(0..1)` per wave; shader `volume` is fixed config |
-| samples[] with file extension | Optional, not forbidden: the engine resolves `"Moon\core\audio\gasp_beep"` and `"Moon\moonsdc\sounds\sdc_pad.ogg"` alike (Moon: core/config.cpp:663) (Moon: moonsdc/config.cpp:91-96). Extension-less stays the convention; a silent sample is a wrong *name* or a missing file, not an extra extension |
+| samples[] with file extension | Both forms appear in one pack: `"Moon\core\audio\gasp_beep"` and `"Moon\moonsdc\sounds\sdc_pad.ogg"` (Moon: core/config.cpp:663) (Moon: moonsdc/config.cpp:91-96). Extension-less stays the convention; an extension is not a forbidden character in the path, but whether it resolves was not tested in game — a silent sample is usually a wrong *name* or a missing file |
 
 (desde 1.30: the `PlaySoundSet` row above is still true for `Object.PlaySoundSet`. Item/player
 **handlers** additionally skip headless via `IsHeadlessOrDedicatedServer()`. Do not write

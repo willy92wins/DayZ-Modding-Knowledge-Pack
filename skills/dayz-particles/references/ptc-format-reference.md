@@ -285,8 +285,8 @@ below are `source_verified` (read in the `.ptc` files); neither is `runtime_veri
 
 ### Pattern: a particle as an animated world decal
 
-A `.ptc` can be the ground itself instead of an effect on an object. One mod's vein field is nine emitters, one per
-vein, each `MaxNum 1`, `BirthRate 1`, with an absolute world `Offset` (`1478 590 -1761`, `1919 675 -1473`, …), a
+A `.ptc` can be the ground itself instead of an effect on an object. One mod's vein field is nine emitters, each
+`MaxNum 1`, `BirthRate 1`, with an absolute world `Offset` (`1478 590 -1761`, `1919 675 -1473`, …), a
 fixed `Angles` tilt (`0 -7 -4`, `105 0 4`), `BillboardingType None`, `SizeMultiplier` 1066–1378, `AnimFPS` 0.73–1.455,
 `LifeTime` 11.0–22.0 s with `EffectTime` equal to it, `Repeat 1`, and per-emitter `Alpha`, `SizeMast` and `ColorMast`
 curves on staggered `EffectTime` values so the veins pulse one after another
@@ -307,12 +307,14 @@ One emitter can carry a whole sandstorm instead of a field of emitters: `ShapeTy
 `AirResistance 0.2`, `GravityMultiply 0.1`, `Wind 1`, `LifeTime 5`, `EffectTime 60`, `Repeat 1`, `MinFPS 30`
 (Moon: moondust/graphics/particles/moondust_storm.ptc:2-51).
 
-- The 9000 m box is the trick: the emission volume is far taller than any draw distance, so the vertical extent never
-  limits the effect and one emitter covers a whole area instead of many placed instances.
+- The 9000 m box is the trick: the emission volume is taller than any view distance the game offers, so particles can
+  be born at every height you can see and one emitter covers a whole area instead of many placed instances.
 - `Wind 1` makes the particles drift with the weather wind; `GravityMultiply 0.1` makes them hang instead of falling,
   and `AirResistance 0.2` bleeds off the initial `Velocity 25` over the 5 s life.
-- `Alpha` ramps from 0 to 1 within the first 0.11 of the lifetime, holds near 1 until 0.79 and falls to 0 at the end;
-  `AlphaMast` and `BRateMast` let script soften or kill the effect by curve instead of calling `Stop()`.
+- `Alpha` ramps from 0 to 1 within the first 0.11 of the lifetime, holds near 1 until 0.79 and falls to 0 at the end.
+  `AlphaMast` and `BRateMast` are effect-level multipliers on those values (`AlphaMast` sits at 0.38, `BRateMast` at 1);
+  `EmitorParam` has no master-curve entry (`1_core/proto/envisual.c:113-195`), so script can retune the per-emitter
+  values but not these curves.
 - `MinFPS 30` sits at EffectDef level, not per emitter: it is a quality floor for the whole effect.
 
 ## DayZ 1.30: runtime overrides (not .ptc keys)

@@ -38,7 +38,18 @@ vanilla and not measured in game.
 
 ### Rotated volumes: there is no engine shape, so probe it in script
 
-`TriggerShape` offers only the axis-aligned `BOX`, `SPHERE` and `CYLINDER`, so a tilted beam or an angled gate cannot be a `ScriptedEntity` at all. Keep the volume as a centre plus three unit axes (`aside`, `up`, `dir`) and three half extents, and test three scalar projections: `along = (p-c)·dir`, `side = (p-c)·aside`, `upn = (p-c)·up`; the point is inside when `|along| <= halfLength`, `|side| <= halfWidth` and `|upn| <= halfHeight`. No matrix and no `IsPointInTrigger` (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:230-243). With many boxes, pre-reject on horizontal distance before the projections — `dx*dx + dz*dz > (halfLength + halfWidth + halfHeight)^2` — and sample the body at several heights above the feet (0.3 / 0.9 / 1.5 m) instead of only `GetPosition()`: a beam that reaches chest height is missed by a feet-only test (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:139,288-317). The same box can then carry a payload: in the mod, entering one starts a teleport with a black-screen transition.
+`TriggerShape` offers only the axis-aligned `BOX`, `SPHERE` and `CYLINDER`, so a tilted beam or an
+angled gate cannot be a `ScriptedEntity` volume: the mod keeps its plume exits as plain data and
+probes them in script instead. Keep the volume as a centre plus three unit axes (`aside`, `up`,
+`dir`) and three half extents, and test three scalar projections: `along = (p-c)·dir`,
+`side = (p-c)·aside`, `upn = (p-c)·up`; the point is inside when `|along| <= halfLength`,
+`|side| <= halfWidth` and `|upn| <= halfHeight`. No matrix and no `IsPointInTrigger`
+(Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:230-243). With many boxes, pre-reject on
+horizontal distance before the projections — `dx*dx + dz*dz > (halfLength + halfWidth +
+halfHeight)^2` — and sample the body at several heights above the feet (0.3 / 0.9 / 1.5 m)
+instead of only `GetPosition()`: a beam that reaches chest height is missed by a feet-only test
+(Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:139,288-317). The same box can then carry a
+payload: in the mod, entering one starts a teleport with a black-screen transition.
 
 ## Who hears about entry and exit: the entering object
 

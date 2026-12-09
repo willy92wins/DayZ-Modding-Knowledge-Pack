@@ -87,8 +87,10 @@ bool running = false;
 EnScript.GetClassVar(this, "m_MoonfallActive", 0, running);
 ```
 
-The out variable keeps its default (`false`) when the field does not exist, so the call is safe with the mod
-unloaded (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:262-269). Moon calls it from `MissionServer` and
+The mod relies on the out variable keeping its default (`false`) when the field does not exist, so the call is safe
+with the other mod unloaded — that is the author's note in the file, not something the API promises: the doc only
+says the call returns `true` on success (`1_core/proto/enscript.c:176`), so test it once in game before depending on
+it (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:262-269). Moon calls it from `MissionServer` and
 postpones its own dust storm ten minutes (`CallLater(MoonDustStart, 600000, false)`) while the other mod's meteor
 storm runs. This is the soft-dependency idiom: one field name and one bool, no shared header and no addon entry.
 
@@ -621,11 +623,16 @@ not restart its timer, so one dose is not one full duration. Check and reset:
 `MDF_IMMUNITYBOOST`, `MDF_PAINKILLERS` and `MDF_CHARCOAL` (`:214-216`, `:234-236`, `:254-256`): the effect itself
 stays vanilla, only the clock is reset.
 
-**Splint effect without a splint item.** `PlayerBase.ApplySplint()` exists and does the one-off leg-health boost;
-pair it with `SetBrokenLegs(eBrokenLegs.BROKEN_LEGS_SPLINT)`, or the leg stays `BROKEN_LEGS` and never regenerates
-(Moon: moongear/scripts/4_World/moongear_injectors.c:135-144). Guard it: only when
+**Splint effect without a splint item.** `PlayerBase.ApplySplint()` exists and gives a one-off boost of 33 % of the
+missing health to both legs and feet, but its body only runs while the state is `BROKEN_LEGS`
+(`4_world/entities/manbase/playerbase.c:2427-2440`), so call it **before**
+`SetBrokenLegs(eBrokenLegs.BROKEN_LEGS_SPLINT)` (Moon: moongear/scripts/4_World/moongear_injectors.c:135-144). The
+splint state changes the injury animation and stops the shock a broken leg takes on movement
+(`4_world/entities/manbase/playerbase.c:4006-4026`, `:4089-4092`); it is not what makes the leg heal — broken and
+splinted legs regen at the same 0.18 per tick (`3_game/playerconstants.c:156`). Guard it: only when
 `GetBrokenLegs() == eBrokenLegs.BROKEN_LEGS` and `GetItemOnSlot("Splint_Right")` is empty, and add
-`!player.IsInVehicle()` on the target variant (same file, :146-156). The state clears itself at 100 % leg health.
+`!player.IsInVehicle()` on the target variant (same file, :146-156). The state clears itself at 100 % leg health
+(`4_world/classes/playermodifiers/modifiers/conditions/brokenlegs.c:50-52`).
 
 ### Inventory (`scripts/3_Game/Systems/Inventory/`)
 
@@ -693,9 +700,10 @@ pair it with `SetBrokenLegs(eBrokenLegs.BROKEN_LEGS_SPLINT)`, or the leg stays `
 - **Interpolating a quantity with the progress bar.** A continuous action that fills something stores the starting
   quantity in `OnStartServer` and writes
   `newQty = start + (max - start) * action_data.m_ActionComponent.GetProgress()` on every `OnUpdateServer`, clamped
-  to the max, with `OnFinishProgressServer` forcing the max. `ActionConditionContinue` aborts when the target
-  became full or the player walked away, so a cancel never leaves the item part-filled and never grants an instant
-  refill. With `CCTSelf` the action is on the held item rather than on the world, and a `HasTarget()` override
+  to the max, with `OnFinishProgressServer` forcing the max. `ActionConditionContinue` aborts when the container
+  became full or the player left the station, so an interrupt leaves it at whatever fraction it had reached — a
+  part-filled container, not a reset — and a restart begins from that value, so no cancel grants an instant refill.
+  With `CCTSelf` the action is on the held item rather than on the world, and a `HasTarget()` override
   returning `false` is what says so (Moon: core/scripts/4_World/entities/actions/o2refill.c:63-66, :102-143).
 
 ### `MissionServer` hooks (`scripts/5_Mission/mission/missionServer.c`)

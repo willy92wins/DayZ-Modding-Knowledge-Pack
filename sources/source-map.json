@@ -3821,10 +3821,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): the @Moon entry records the statement-by-statement verification. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d64ebf2a32e35828b39f918f563c652e0c2e0a1b527b0e24930afd203cf19f54",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e7d701f6a2dfb52f993d763d74eb844e88a1e8d92222f58209ddd033e00dc936",
+      "output_hash": "d64ebf2a32e35828b39f918f563c652e0c2e0a1b527b0e24930afd203cf19f54",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5259,10 +5269,20 @@
           "source_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "715d70f2e95eddac5c6be830bb5b512564ee7373817385374e402b516d2e1662",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f636d33d322fa01e86a769e487cb838b1945899b820eeab6039ffcda611a2481",
+      "output_hash": "715d70f2e95eddac5c6be830bb5b512564ee7373817385374e402b516d2e1662",
       "output_path": "knowledge/DAYZ_TECHNICAL_NOTES.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5903,10 +5923,20 @@
           "source_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f404a627f35d55f3a9c84dbcafa12afba31f7bc3efad889e46fefcdd700297cc",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1926bc8b4acd73489124d4b9567ffbce0c81fee0e927946dbd8c092be565fcb1",
+      "output_hash": "f404a627f35d55f3a9c84dbcafa12afba31f7bc3efad889e46fefcdd700297cc",
       "output_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6275,10 +6305,20 @@
           "source_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "554603ed046155c5860543406a33f663a874743611510e6ed4464fcef01158d4",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "825eb17646922ea2f564022915490d41f57f1af66f81b74cd24c5c2475e4e8d1",
+      "output_hash": "554603ed046155c5860543406a33f663a874743611510e6ed4464fcef01158d4",
       "output_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -7624,10 +7664,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "48dd85f6105ace37ab411198c1a371de121250f95030c44eb7ffdde5fdea4437",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "23f9e4db26b39e99ecefeed62d2e1e5071f62577e1b4dc3f1c92cb59457ff00b",
+      "output_hash": "48dd85f6105ace37ab411198c1a371de121250f95030c44eb7ffdde5fdea4437",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -7746,10 +7796,20 @@
           "source_path": "skills/_shared/enscript-style.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "54c44d4773aaf0387418fccf4353e2abff1bbba8ecbc17030bfc664ac42c789f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/enscript-style.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "60fb0eac277a8061d3dd9d9b52e438f9f218d6bd6af38e7f5a18124f6a9ebe8f",
+      "output_hash": "54c44d4773aaf0387418fccf4353e2abff1bbba8ecbc17030bfc664ac42c789f",
       "output_path": "skills/_shared/enscript-style.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -9186,10 +9246,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d42a429fdff6ec75d2a2e28f77fe53dbe8918b6d92bf4b1e942cc29181ddf4d2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a479bf223a2b785dd766d71d1cfb54159f47af569a703aece8db9d7f25a02695",
+      "output_hash": "d42a429fdff6ec75d2a2e28f77fe53dbe8918b6d92bf4b1e942cc29181ddf4d2",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -9502,10 +9572,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b9f1be35552069b73a2dcaa185ae768c5ce5587699b44b97b0ffff5b041156b0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3fa41654442e86e0d792d312d9ff48c20aad3294e2e43ec91c04c06290e30074",
+      "output_hash": "b9f1be35552069b73a2dcaa185ae768c5ce5587699b44b97b0ffff5b041156b0",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9634,10 +9714,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6925c354f7908cc8910f7fc5f898b20523048c669b38b68eb0831b7be1e9667d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "92a4f41dc905c60a2781e1c1ab85acc0664e839ea05a6c84e41a03ac765c875c",
+      "output_hash": "6925c354f7908cc8910f7fc5f898b20523048c669b38b68eb0831b7be1e9667d",
       "output_path": "skills/dayz-animation-pipeline/references/anim-graph.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -9768,10 +9858,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "8a3588de8a52034866ee12c9b7fdcbd571afc5742bc12726a9ab22860506922d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8f32dbb3311b31cc65046cf667dc31e06e35175ee1b2d0bc5caffb78a986a719",
+      "output_hash": "8a3588de8a52034866ee12c9b7fdcbd571afc5742bc12726a9ab22860506922d",
       "output_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -10848,10 +10948,20 @@
           "source_path": "skills/dayz-aviation/references/aerodynamics-and-flight-physics.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "60eb547a437628b43fd18fe2bdae816113ef971d0c7263fa470e8fa0f0fe388c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/references/aerodynamics-and-flight-physics.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "baf16ea65c51efa09bb5319bd8c2f52b1b8c351516ec6ffaba1f929b81fba27c",
+      "output_hash": "60eb547a437628b43fd18fe2bdae816113ef971d0c7263fa470e8fa0f0fe388c",
       "output_path": "skills/dayz-aviation/references/aerodynamics-and-flight-physics.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -11088,10 +11198,20 @@
           "source_path": "skills/dayz-aviation/references/inputs-and-bindings.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "dbddfdc7d74043630cca917e4664e521a46c294a411d65f8bcf64f72a1c2bc5f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/references/inputs-and-bindings.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51453b6f3cd02bbc8392a25a569c34cb3332ccaf319c80ce4edbca404a206c42",
+      "output_hash": "dbddfdc7d74043630cca917e4664e521a46c294a411d65f8bcf64f72a1c2bc5f",
       "output_path": "skills/dayz-aviation/references/inputs-and-bindings.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -11292,10 +11412,20 @@
           "source_path": "skills/dayz-basebuilding/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9a2203ed25f9d7d486c8dbfd8099f98459cfae703a9df4b599da5936c134de6e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "66fc8c11035300c5330fcc6c2404f5383ef5c90a1479b4afb2a961022dc7c8c2",
+      "output_hash": "9a2203ed25f9d7d486c8dbfd8099f98459cfae703a9df4b599da5936c134de6e",
       "output_path": "skills/dayz-basebuilding/SKILL.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -11374,10 +11504,20 @@
           "source_path": "skills/dayz-basebuilding/references/config-contract.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ef3d67ed5e06dd4eb4dce664a84ca7f2bb9b14fcbbaf6866fb24e3b381fa519d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/config-contract.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "39f2fac1304aabee32909c79c1e78094b52bdd4202edd5b29834f96ef786e2ed",
+      "output_hash": "ef3d67ed5e06dd4eb4dce664a84ca7f2bb9b14fcbbaf6866fb24e3b381fa519d",
       "output_path": "skills/dayz-basebuilding/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -11456,10 +11596,20 @@
           "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "92cd28bcc3745fe130429ed3297f0c1b11e8e03e58d8e6ea5631e2f204aae2c4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1bc59679451ae4c14ab5430124fc0ad17e81ef3627a6825769f9f822691e6159",
+      "output_hash": "92cd28bcc3745fe130429ed3297f0c1b11e8e03e58d8e6ea5631e2f204aae2c4",
       "output_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -11812,10 +11962,20 @@
           "source_path": "skills/dayz-characters/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a3ec6800bfe26658745d79396a1025ee8f039f2f14cf1fe98a10e40ecffd48df",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-characters/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cc6517dd97e5c81114df3c8349f4f20c34a632fad332ea93fbfa626798bfd355",
+      "output_hash": "a3ec6800bfe26658745d79396a1025ee8f039f2f14cf1fe98a10e40ecffd48df",
       "output_path": "skills/dayz-characters/SKILL.md",
       "routing_artifact_id": "skill/dayz-characters",
       "verification_level": "cross_checked"
@@ -12240,10 +12400,20 @@
           "source_path": "skills/dayz-clothing/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9af35870819fbf1f40feba8f3013fa89ad6558e01bb5ff2efa4381e3c66c5ce4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e1fe52944148a931ace11035c230a3c333c0c0a0b311db301b4a3268a28fbc78",
+      "output_hash": "9af35870819fbf1f40feba8f3013fa89ad6558e01bb5ff2efa4381e3c66c5ce4",
       "output_path": "skills/dayz-clothing/SKILL.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "runtime_verified"
@@ -12736,10 +12906,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "53ba94c1362c7ff1859f993540d43e89d4a1f168630dbd818b50f7b7fc91447a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "fb4d1b29fc2b643ad77ecbf0eaf924a1fb8351272660de52b1bbf4387e620f6b",
+      "output_hash": "53ba94c1362c7ff1859f993540d43e89d4a1f168630dbd818b50f7b7fc91447a",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -12818,10 +12998,20 @@
           "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b1e05597d00a418a805efbc6fb33fcdf2a42b31c24154956db4bcfa4e8b40706",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6ebed2c5f42dba63934b4d4fe77b0eb451d16c14c2cf665ef2701202fe3d9861",
+      "output_hash": "b1e05597d00a418a805efbc6fb33fcdf2a42b31c24154956db4bcfa4e8b40706",
       "output_path": "skills/dayz-doors/references/door-model-cfg-and-config.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -14630,10 +14820,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "56b9d9f543e8ecdba428fb685de9e7d5753c907f12ca1499264bb8b888e6df39",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cdc4a8279fe0220ca993859b03342de45ab5671c3f74ea3865dd424b73ac19c4",
+      "output_hash": "56b9d9f543e8ecdba428fb685de9e7d5753c907f12ca1499264bb8b888e6df39",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -14820,10 +15020,20 @@
           "source_path": "skills/dayz-model-pipeline/references/config-and-packing.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 4, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b129df5044f8ef9584d741dc19069ee6bc69f6e5a661bd6a7b258fb40ea4072d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/config-and-packing.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "fd6050d03c2a8b6866ef2a8320d66fc7ac143dc18601aca5906634135766e527",
+      "output_hash": "b129df5044f8ef9584d741dc19069ee6bc69f6e5a661bd6a7b258fb40ea4072d",
       "output_path": "skills/dayz-model-pipeline/references/config-and-packing.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -15006,10 +15216,20 @@
           "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "339ca36eb5222217c7ba4584745b9eb064698d4fcd55f457f7c3d0e7fca89dfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a103ed9f6e1bb25d00bae1cf838687e612e73e641f40fd0a77cc0fe0d8550946",
+      "output_hash": "339ca36eb5222217c7ba4584745b9eb064698d4fcd55f457f7c3d0e7fca89dfa",
       "output_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -15678,10 +15898,20 @@
           "source_path": "skills/dayz-p3d-audit/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fdc1bd6ace0ff150a126a46395f5930594602a4239e84e2c6fb6db596e8e9583",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "863b4b485a90259628584a3619040ac14c445b808df625a488dee41c781b8953",
+      "output_hash": "fdc1bd6ace0ff150a126a46395f5930594602a4239e84e2c6fb6db596e8e9583",
       "output_path": "skills/dayz-p3d-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -16348,10 +16578,20 @@
           "source_path": "skills/dayz-particles/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c5918221e249d5846bf6ba84bb147a8312f2e78c5400c795fe35dcd4e7bf98ec",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7e5957e98987e22511e90b26565448113bd0e0a16121ca6b4f8fe46679da06a5",
+      "output_hash": "c5918221e249d5846bf6ba84bb147a8312f2e78c5400c795fe35dcd4e7bf98ec",
       "output_path": "skills/dayz-particles/SKILL.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16412,10 +16652,20 @@
           "source_path": "skills/dayz-particles/references/emat-format-reference.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "159a9b3ef9a007cfcdda73c5a71bc577fb168598e176151a2383af88c97e9ce9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/emat-format-reference.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "058cf83f9f469be68aa469a9c1a4d34119866afe30742ca257ec1013dac69b88",
+      "output_hash": "159a9b3ef9a007cfcdda73c5a71bc577fb168598e176151a2383af88c97e9ce9",
       "output_path": "skills/dayz-particles/references/emat-format-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16466,10 +16716,20 @@
           "source_path": "skills/dayz-particles/references/ptc-format-reference.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a072ece60370c678b03ee1bb6207bd5bdfcb47c5bbaa5bac637b0753a27bb636",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/ptc-format-reference.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8bd137dabadc62ed05b66082622e408d1f94926296249a74bb3ab495fc8ccbd0",
+      "output_hash": "a072ece60370c678b03ee1bb6207bd5bdfcb47c5bbaa5bac637b0753a27bb636",
       "output_path": "skills/dayz-particles/references/ptc-format-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16498,10 +16758,20 @@
           "source_path": "skills/dayz-particles/references/script-api-reference.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d5c802fc00c95bb9321fb443167cc7a83af163c454417950afcf51d762baadc5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/script-api-reference.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "bdc1fbcf5e6a500152f9ef7d37a95ddaa58b45f04eb1f55d482c4cb35900d09f",
+      "output_hash": "d5c802fc00c95bb9321fb443167cc7a83af163c454417950afcf51d762baadc5",
       "output_path": "skills/dayz-particles/references/script-api-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -16562,10 +16832,20 @@
           "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "48f1c697635c91f92ac0a4ec4b33661d189fc40b0f76c7ef064eeaf796d8aec7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6a3bb6d357f5dc4a731b1d75c1eff367ca19af8899e08b8ee5485905c9b2bf3e",
+      "output_hash": "48f1c697635c91f92ac0a4ec4b33661d189fc40b0f76c7ef064eeaf796d8aec7",
       "output_path": "skills/dayz-particles/references/vanilla-particle-catalog.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -17018,10 +17298,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 5, respaldada 4); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "88d4fbc249ddffbfb277a0688ceb0ddd1af6c2c4a8637c6cdfbb6b1e2258b46c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "77e964c8f7086b90029d359a465c20dad2722f9da1e995e0a8ec554eeea71b6f",
+      "output_hash": "88d4fbc249ddffbfb277a0688ceb0ddd1af6c2c4a8637c6cdfbb6b1e2258b46c",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -17298,10 +17588,20 @@
           "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0810184ff532e9201f291049dd121b6f16aeee0069e07e5a54048cd863847bfd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7580a17981881cdc32276628f23e20195a6965bdc9e4a28b039b2a1f42dabdb1",
+      "output_hash": "0810184ff532e9201f291049dd121b6f16aeee0069e07e5a54048cd863847bfd",
       "output_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-reverse-engineering",
       "verification_level": "cross_checked"
@@ -17420,10 +17720,20 @@
           "source_path": "skills/dayz-persistence/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "14b8ce40958ab52bb26ca499b97ce0fb3028d63b5ee94f65a9957921f4f7361b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "253936c2eb97a18a41d4ce7c4cfc71de6674cfa3a2a6b076fcdd920d7ea05b32",
+      "output_hash": "14b8ce40958ab52bb26ca499b97ce0fb3028d63b5ee94f65a9957921f4f7361b",
       "output_path": "skills/dayz-persistence/SKILL.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -17506,10 +17816,20 @@
           "source_path": "skills/dayz-persistence/references/sidecar-files.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "19bd591a81c5c44725be7011ffbc9ab812b0de590276e92bc386e187bd9fb124",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/sidecar-files.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b02aeb2227b1a3fdec8151ce2f06a9d2e7b6abf34f1d2fe4610d64a2c9b945ee",
+      "output_hash": "19bd591a81c5c44725be7011ffbc9ab812b0de590276e92bc386e187bd9fb124",
       "output_path": "skills/dayz-persistence/references/sidecar-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -17780,10 +18100,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 2, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "37ec18b025a2f5e97b5ddc35ea575934f54bf08facf68c44b5c85d6a3bc94802",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2c1393521bf1a0d1929f579f33f5833af28087ba7c3fd4788ee395cf6cbaa454",
+      "output_hash": "37ec18b025a2f5e97b5ddc35ea575934f54bf08facf68c44b5c85d6a3bc94802",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -17852,10 +18182,20 @@
           "source_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "dba35f0333eae507077d4dc2669b93a97834e49efc8c86d75a9daf173754aa7f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d8806776692e8d75b5b6e061e794fec184bcbe0b38a337badeb0084b6b9c4f83",
+      "output_hash": "dba35f0333eae507077d4dc2669b93a97834e49efc8c86d75a9daf173754aa7f",
       "output_path": "skills/dayz-physics-engine/references/dano-transporthit.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -17914,10 +18254,20 @@
           "source_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c80a1d30e9ced7654f95d394d80f09200edabb1fc373c5702056186add53edcb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5692da1fd8a790f6cb310dd57cedd1dad41052865b09f6a99e95ad810d0ab2ff",
+      "output_hash": "c80a1d30e9ced7654f95d394d80f09200edabb1fc373c5702056186add53edcb",
       "output_path": "skills/dayz-physics-engine/references/fisica-engine-deep-dive.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -18242,10 +18592,20 @@
           "source_path": "skills/dayz-proxy-align/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "47b12114bb8dfedbf5b53c66033ec7fc46937444aa89881a2fc9bfc6cf6daf3e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "af588a6f03282e8fde29a8306d87a17d3d035c2f73b3740d55cdbbd9a8f7c793",
+      "output_hash": "47b12114bb8dfedbf5b53c66033ec7fc46937444aa89881a2fc9bfc6cf6daf3e",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -19078,10 +19438,20 @@
           "source_path": "skills/dayz-sound-system/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 5, respaldada 10); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9dd4968b61e202004a2863116ff57a1650d5e219ee2007414a3d661b6494ca50",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "63d8ae9818e231baf041374ced3380dc72d8ba7115890321ea71f78f574dcf20",
+      "output_hash": "9dd4968b61e202004a2863116ff57a1650d5e219ee2007414a3d661b6494ca50",
       "output_path": "skills/dayz-sound-system/SKILL.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -19130,10 +19500,20 @@
           "source_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 4, corregida 6, respaldada 13); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "21e1b78b075d779902b7cf127ee7327bcbb069ff00aebe1524c6aeecab4d6825",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f99060e75fe0385bb7a68d68cb8c524031950f1de1c954ff82f0283bdd147bed",
+      "output_hash": "21e1b78b075d779902b7cf127ee7327bcbb069ff00aebe1524c6aeecab4d6825",
       "output_path": "skills/dayz-sound-system/references/sonido-deep-dive.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -20148,10 +20528,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c924f9a3d432bf68424f80ec1bf66459ff5d16e933f9ef12f6684059ba5664ba",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5068c04deab387615c8be897905b75dd2451ae08371cef63ba6e734bacdc367d",
+      "output_hash": "c924f9a3d432bf68424f80ec1bf66459ff5d16e933f9ef12f6684059ba5664ba",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -20180,10 +20570,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6997843141561ebcdc3df905b9cdfe96d3a1f246328d5d9bdce92bf2daf9466b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "149fb85def22f606277eb041124a66f9d4f04cf33b40bc46f7c6b19617b6d075",
+      "output_hash": "6997843141561ebcdc3df905b9cdfe96d3a1f246328d5d9bdce92bf2daf9466b",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -20264,10 +20664,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "25ae6d20724fa99f103e2f4d9f6181376a0927e49c4911ab12f6861d0406b328",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1d1be46c9e25c224560f851d4284be0bf61ad010e32d357486f1f2ff8ee9e9dd",
+      "output_hash": "25ae6d20724fa99f103e2f4d9f6181376a0927e49c4911ab12f6861d0406b328",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -20520,10 +20930,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0fb87ebd3e5c8330b1d178fcfc151745152f526fc6d96e6bb37984550c153069",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1416031a6fcfa16a6bab9d7c25be6eb1cc697d707227e1798e6ede5d7a64e086",
+      "output_hash": "0fb87ebd3e5c8330b1d178fcfc151745152f526fc6d96e6bb37984550c153069",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -21182,10 +21602,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 4, respaldada 5); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c227f45f1fc08e91af3cc3e7c7f65a46ab777842795233aa68ef2c6ac7bbee59",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e374af70c04ba7e6918bb3868d2cf479972bdbb3b07ced02605b2a38cf79ba2f",
+      "output_hash": "c227f45f1fc08e91af3cc3e7c7f65a46ab777842795233aa68ef2c6ac7bbee59",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21350,10 +21780,20 @@
           "source_path": "skills/dayz-ui-development/references/advanced-patterns.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "51ba3ecbabf46d0f1f1408dcae154a30fe1d8f12cdb1d0948fd888c5415fee6d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/advanced-patterns.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4227022af4172265e807f5db8fa509a0e20772534b104cc6b2189a41ddc30171",
+      "output_hash": "51ba3ecbabf46d0f1f1408dcae154a30fe1d8f12cdb1d0948fd888c5415fee6d",
       "output_path": "skills/dayz-ui-development/references/advanced-patterns.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21542,10 +21982,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 3, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c3a76dc551db599961d9e4e1752e8518ca0a80271135a3c82f767d0f6f8a875e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d9f0149633313e2a4c6a7c523ea1f629118996cf4bd87def1eb16e2ece55c2c3",
+      "output_hash": "c3a76dc551db599961d9e4e1752e8518ca0a80271135a3c82f767d0f6f8a875e",
       "output_path": "skills/dayz-ui-development/references/layout-empirical-corpus.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21604,10 +22054,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-format.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "86367d874ebdfeca93cf581689629d20408bedc25383c3fdd0737966f6832081",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-format.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f199fe98e52079899bb43745cb9710aefabd2ad370c5eddb491a9038fb1a4901",
+      "output_hash": "86367d874ebdfeca93cf581689629d20408bedc25383c3fdd0737966f6832081",
       "output_path": "skills/dayz-ui-development/references/layout-format.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21636,10 +22096,20 @@
           "source_path": "skills/dayz-ui-development/references/lbgroups-patterns.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 2, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "82d43b0d75274f5591b08394ca8e68326928252aef0793433f2ad934ac23b6be",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/lbgroups-patterns.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4a68b96019076b95d0d903064906a49d5faffee2adbe074a1e5657eb531b2e84",
+      "output_hash": "82d43b0d75274f5591b08394ca8e68326928252aef0793433f2ad934ac23b6be",
       "output_path": "skills/dayz-ui-development/references/lbgroups-patterns.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -21782,10 +22252,20 @@
           "source_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0ee6dd02e33d8c341daa409c3d03a7a06efdbed9d5c841d24c55b62cf12a585f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2689f98f13f1d1775f8c0a8ebb162504502480fc0799a09ab8bf7ef2837c7550",
+      "output_hash": "0ee6dd02e33d8c341daa409c3d03a7a06efdbed9d5c841d24c55b62cf12a585f",
       "output_path": "skills/dayz-ui-development/references/vanilla-menus-map.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -22972,10 +23452,20 @@
           "source_path": "skills/dayz-vehicles/references/emissive-leds-and-dynamic-lights.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "4e6f03f3975fe44412ac8113c9658c80034d2979e5cdc71f9d48706e85d5de47",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/emissive-leds-and-dynamic-lights.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "278d813f1243c07777b0aeb6bdc6a795e6970a388858268447e42966f00f395b",
+      "output_hash": "4e6f03f3975fe44412ac8113c9658c80034d2979e5cdc71f9d48706e85d5de47",
       "output_path": "skills/dayz-vehicles/references/emissive-leds-and-dynamic-lights.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -23118,10 +23608,20 @@
           "source_path": "skills/dayz-vehicles/references/gauge-needles.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "94684a1f7a4b00872488d688bc9052b0bcf1a7234ca5ab9682f0c41827c5a6f1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gauge-needles.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "55df2420bd4821311ecb446ade81fec23b4984abee74b3d716f8dcd314e01a0d",
+      "output_hash": "94684a1f7a4b00872488d688bc9052b0bcf1a7234ca5ab9682f0c41827c5a6f1",
       "output_path": "skills/dayz-vehicles/references/gauge-needles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -23606,10 +24106,20 @@
           "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c7f4c5f8124ee3b022583b4ff6b7549db538341434092deaf33a8d6484afdf48",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "78aab2271d6cf6f689a18588a3035eaf1b740f6bd534b953344c8294dfc59068",
+      "output_hash": "c7f4c5f8124ee3b022583b4ff6b7549db538341434092deaf33a8d6484afdf48",
       "output_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -23862,10 +24372,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 4, corregida 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "80767748b9c1bd5e1ba03c6bcf129e2529b52c915ca6685d2d141ef4fd9fd5c6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7c9549ca85b9d8be55e71fda310385dfb63162707cb28ee12ced78553a417139",
+      "output_hash": "80767748b9c1bd5e1ba03c6bcf129e2529b52c915ca6685d2d141ef4fd9fd5c6",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -24414,10 +24934,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9cc245c8c65c559ce509b7665191eded3c52813ea9a361fdce4a874d039ccc21",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a3d32b1c65c71e64362073260a36b544beab953550ad3be332db36c663e73566",
+      "output_hash": "9cc245c8c65c559ce509b7665191eded3c52813ea9a361fdce4a874d039ccc21",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -24528,10 +25058,20 @@
           "source_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 5, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9157b0079f97d48a50faf5f6cc1a282f2dfad7c49d7422e1f92c6716ff7083bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d486ea5413d5cea774d864bcc71e83593428ca4dfb6bdbf681b7e497b9afe876",
+      "output_hash": "9157b0079f97d48a50faf5f6cc1a282f2dfad7c49d7422e1f92c6716ff7083bd",
       "output_path": "skills/dayz-weapons/references/cfgweapons-contract.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -24954,10 +25494,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 3, respaldada 6); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e39c996b83a295b39677955f4c2cbb0be065523c8365b11a1892602baee9c9af",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2c4e6004397bf90eb61cac551e2e98519911364f3abee7d1881e3c88fca3fe6d",
+      "output_hash": "e39c996b83a295b39677955f4c2cbb0be065523c8365b11a1892602baee9c9af",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25006,10 +25556,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "73e5d67cbc82a35d11b89022a00a774576fc960174f33d079534ecc357e6d610",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a119a414d4ba28ab68757d68f65c86c06f7b6c8a2c4f6f6bc102dd0eebe379f9",
+      "output_hash": "73e5d67cbc82a35d11b89022a00a774576fc960174f33d079534ecc357e6d610",
       "output_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25100,10 +25660,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, respaldada 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3bc2e70bc36453419428facb30b7cf2ac32c6ae3b3b58c759277ed0e865e248d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8599de0a3928280d8cd644f9b04c443031974f2d574516b626b042fa666a17ae",
+      "output_hash": "3bc2e70bc36453419428facb30b7cf2ac32c6ae3b3b58c759277ed0e865e248d",
       "output_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25234,10 +25804,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 4); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6c339fcc3a8c12913a19571d0148b2ae812da82261db6e7c23afb5a530153632",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "125033b09e4bc4ef8a785f03c4726678b39ed863cb8c56a4454ec346c6e58c73",
+      "output_hash": "6c339fcc3a8c12913a19571d0148b2ae812da82261db6e7c23afb5a530153632",
       "output_path": "skills/dayz-enforce-script-reference/references/networking.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25346,10 +25926,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9800a1b535ec97808f4d3076e1b13366fc6879c53596c9e2f75d45778d585e3a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "70a55a789f7c5ea4b2721ddbc46152da84a3f5192e4b80f4aa175800ea8358ca",
+      "output_hash": "9800a1b535ec97808f4d3076e1b13366fc6879c53596c9e2f75d45778d585e3a",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25388,10 +25978,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f8132887bad0579db1ce823fbbc4ad822b5af3466b9d983a09398af1a86662d8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "74440c3c75bdd6bc985ac58ea61e6ecd191debf962ec8b1cfb65a3b0204f0b18",
+      "output_hash": "f8132887bad0579db1ce823fbbc4ad822b5af3466b9d983a09398af1a86662d8",
       "output_path": "skills/dayz-enforce-script-reference/references/production-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25420,10 +26020,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/server-performance.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d4abd21f334183214d93b3b44d361f6e1091813f74582299bfd125edb8fcfbdc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/server-performance.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "8e2a229cfa7e4ba026aa2476bbd57bc4585f2774228b0fde8f98c468348e04f9",
+      "output_hash": "d4abd21f334183214d93b3b44d361f6e1091813f74582299bfd125edb8fcfbdc",
       "output_path": "skills/dayz-enforce-script-reference/references/server-performance.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25472,10 +26082,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 3); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "264c650044dc8d0128fdf04a19a345b575c177449412946ef6fed9af168f2170",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "57b9e0b45d78b10296d340992b020a90326d9c4edbf50276a88cf734009e7bb1",
+      "output_hash": "264c650044dc8d0128fdf04a19a345b575c177449412946ef6fed9af168f2170",
       "output_path": "skills/dayz-enforce-script-reference/references/timers-performance.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25554,10 +26174,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fd826861c138512a55970e4a1bd3ce01da5c12758708c5c7d787f9a0f26a14c5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "12afa2911266af87aba74abdc502467431ee415443e9f613defe6300a8120876",
+      "output_hash": "fd826861c138512a55970e4a1bd3ce01da5c12758708c5c7d787f9a0f26a14c5",
       "output_path": "skills/dayz-enforce-script-reference/references/vanilla-deep-dive.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25666,10 +26296,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2, respaldada 5); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "147626734d23fc8d97652b62f52ae6006beb8f2bbfe88546524c2e2cfa6d1753",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2b4acbbd5b046c3fafba01de99ed4f4e45b7aa9a9ed0f5d8a23618a54e59ba3f",
+      "output_hash": "147626734d23fc8d97652b62f52ae6006beb8f2bbfe88546524c2e2cfa6d1753",
       "output_path": "skills/dayz-enforce-script-reference/references/verified-api-catalog.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -25718,10 +26358,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d6fe05350f3841fcedc2711863df186da21a97cc7441ac42461cea2243080af8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "aeff6a2dc38cbd438b76d448a7241efb30e8f2064b1ab22349991f503090b714",
+      "output_hash": "d6fe05350f3841fcedc2711863df186da21a97cc7441ac42461cea2243080af8",
       "output_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -29099,10 +29749,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): 58 claim ranges moved with their markers in the files edited by the verification pass; no new claim. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9e76d30b7c0f072f316aafd554dcb604b7ca2b2277eed52edec569bc9d9e306b",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "cc3975db7cabf7a3f3826ee4df3a54f766ecd2298244cff166bb5fe481f1d5ef",
+      "output_hash": "9e76d30b7c0f072f316aafd554dcb604b7ca2b2277eed52edec569bc9d9e306b",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -44751,10 +45411,20 @@
           "source_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 5); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d601552f7ad5f37007d5752884fecf3e263741d33e848d6cc09257c3e0cbbf35",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "657c0c6880e430b0514ecfd45b07e1a95806b110b2a5d20d84c1bf88738f0f1c",
+      "output_hash": "d601552f7ad5f37007d5752884fecf3e263741d33e848d6cc09257c3e0cbbf35",
       "output_path": "skills/dayz-clothing/references/dayz-1-30-clothing.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "historical"
@@ -44867,10 +45537,20 @@
           "source_path": "skills/dayz-environment-hazards/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1, respaldada 4); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e04f989f246a4bb051825340550e4a14c2ac480469767482f03b16d6f50d9519",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9315b21603190392a89146f2625fcbef6de6e2b05677b9a35a2bbaab25dc0b7e",
+      "output_hash": "e04f989f246a4bb051825340550e4a14c2ac480469767482f03b16d6f50d9519",
       "output_path": "skills/dayz-environment-hazards/SKILL.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -45003,10 +45683,20 @@
           "source_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 3, corregida 4, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a83768d97faadc9c706ca94d358cea202a769fcb203912e57c8ef7fd22039b4c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "049d77bb22d6c2891a18252871065ffcf9d3e988e6725b8942ccf9af55029b9f",
+      "output_hash": "a83768d97faadc9c706ca94d358cea202a769fcb203912e57c8ef7fd22039b4c",
       "output_path": "skills/dayz-environment-hazards/references/sandstorm-shelter.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -45097,10 +45787,20 @@
           "source_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "07abe2b78fbbfdd49eb63deb411c735b69673f27f9b7be2a68153199bc4a6856",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "78e34d4311a54a2cc57eb916df5c5186a4097c8d3cd90d850c86cf58b777d263",
+      "output_hash": "07abe2b78fbbfdd49eb63deb411c735b69673f27f9b7be2a68153199bc4a6856",
       "output_path": "skills/dayz-environment-hazards/references/thermal-heatstroke.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "historical"
@@ -45119,10 +45819,20 @@
           "source_path": "skills/dayz-environment-hazards/references/life-support-eva.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "afd565819dd3aafd6fe7a4b86d70f0e08095c697c567042b6e4fea7a3131ada4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/life-support-eva.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "73db9efebc41fd5a5bd511a711eeb0dbfc5b1e88abb241de523a3aeaf79ecef5",
+      "output_hash": "afd565819dd3aafd6fe7a4b86d70f0e08095c697c567042b6e4fea7a3131ada4",
       "output_path": "skills/dayz-environment-hazards/references/life-support-eva.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "source_verified"
@@ -45141,10 +45851,20 @@
           "source_path": "skills/dayz-environment-hazards/references/ppe-requester-lifecycle.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6a7d074d5e8a731dcddb26a6d4171c63f463283d00025085ee3bd9dcebb9e9c1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-environment-hazards/references/ppe-requester-lifecycle.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "56f4a0319e3b3ce9c4a62e331a9f05aa6b04a106068634d32060be09125eb765",
+      "output_hash": "6a7d074d5e8a731dcddb26a6d4171c63f463283d00025085ee3bd9dcebb9e9c1",
       "output_path": "skills/dayz-environment-hazards/references/ppe-requester-lifecycle.md",
       "routing_artifact_id": "skill/dayz-environment-hazards",
       "verification_level": "source_verified"
@@ -45655,10 +46375,20 @@
           "source_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6b7e4b9cd705e74e82f7ad2328668a48c87b50249c66f790b93410270e999c65",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "fe067d137a52eaaec49a26815f4c9b0dc2f5a6cc90fc2864d0e4a12b692be818",
+      "output_hash": "6b7e4b9cd705e74e82f7ad2328668a48c87b50249c66f790b93410270e999c65",
       "output_path": "skills/dayz-motorbikes/references/actions-hud-lights-sounds.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -46053,10 +46783,20 @@
           "source_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (retirada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "98a333c6db31a93d23cc6052f9dab2449d241f483b89d6346882473db84565bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "af54c61f5306a44533330a4278d17826e88ca86be466e3561e2b1a88065b9d11",
+      "output_hash": "98a333c6db31a93d23cc6052f9dab2449d241f483b89d6346882473db84565bb",
       "output_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "historical"
@@ -46167,10 +46907,20 @@
           "source_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 4, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "7d23fb4b39f2763ae76535987af950a1b35e61774280443f92a07dae158b94df",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "194856aba1f0e97709e585c9edd70deb97e7eb8e75ccf5386a374f08fde6b7d7",
+      "output_hash": "7d23fb4b39f2763ae76535987af950a1b35e61774280443f92a07dae158b94df",
       "output_path": "skills/dayz-physics-engine/references/dayz-1-30-ragdoll-and-fall.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "historical"
@@ -46231,10 +46981,20 @@
           "source_path": "skills/dayz-sound-system/references/cfgsound-property-table.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "46b00df9792aafeef01fcdfe1b75668872c210956db30f56e12b5c0d1c2da6f5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/cfgsound-property-table.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7259d6cf6c409b094122a4f2d59741a4e643a1995162a2d800a59552ea010d7c",
+      "output_hash": "46b00df9792aafeef01fcdfe1b75668872c210956db30f56e12b5c0d1c2da6f5",
       "output_path": "skills/dayz-sound-system/references/cfgsound-property-table.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "source_verified"
@@ -46253,10 +47013,20 @@
           "source_path": "skills/dayz-sound-system/references/sustitucion-de-bancos-vanilla.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e01c5c1d1da8558f92fad73817e638ba509b63a98a4d42f00fbb75187abbbf30",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/sustitucion-de-bancos-vanilla.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b2dc9c6e3a06a666a6aa65f5fdc9bcd992eb45d1058143edc61b8ba6c9ee65a1",
+      "output_hash": "e01c5c1d1da8558f92fad73817e638ba509b63a98a4d42f00fbb75187abbbf30",
       "output_path": "skills/dayz-sound-system/references/sustitucion-de-bancos-vanilla.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "source_verified"
@@ -46275,10 +47045,20 @@
           "source_path": "skills/dayz-sound-system/references/vanilla-sound-overrides.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "06e16759094ae76a8cf83ed60186bb79de9e2d1e7e1aeaaff04d06423876c940",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/vanilla-sound-overrides.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "9216ff1097feed608b52aa3d95ea675cd071e6a1aeea3b967b8a438f67241241",
+      "output_hash": "06e16759094ae76a8cf83ed60186bb79de9e2d1e7e1aeaaff04d06423876c940",
       "output_path": "skills/dayz-sound-system/references/vanilla-sound-overrides.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "source_verified"
@@ -46297,10 +47077,20 @@
           "source_path": "skills/dayz-sound-system/references/voz-remota.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ca9766911e1ce55887ac0cf6e45a716cfc27770006f2dc657ed2be5ef1ed6f4e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/references/voz-remota.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "116c10b24c65c8f80de5e63afffc23949ed5fd155d4efcf2d78f99c352e0e8d5",
+      "output_hash": "ca9766911e1ce55887ac0cf6e45a716cfc27770006f2dc657ed2be5ef1ed6f4e",
       "output_path": "skills/dayz-sound-system/references/voz-remota.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "source_verified"
@@ -46523,10 +47313,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "5ec2996112c1b1e2d9cf59c7aeee66507011f458dd40e6cf1ee52554ec808d49",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "55e4fd6a27f034a7612b2636e05f4823a4c9fb8dfa456233b5e354001a915423",
+      "output_hash": "5ec2996112c1b1e2d9cf59c7aeee66507011f458dd40e6cf1ee52554ec808d49",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -46701,10 +47501,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a757ed6a5d52751496dea258a059d7c9ae882908163aabd9c92cf97d98e7d3d9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "69261ba633df1ca31a4a2aa89da610c43bd97ed0181cbfd34149ae9ba05e4368",
+      "output_hash": "a757ed6a5d52751496dea258a059d7c9ae882908163aabd9c92cf97d98e7d3d9",
       "output_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "historical"
@@ -46723,10 +47533,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/ppe-layers.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "959caec1678994fdead6efaaf345933cb3d6aa06061fa3746ab9d6f2397f43d8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/ppe-layers.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "998dc3c7d280d5397c7fed568d898204c404730befb3ee32d8844a4f7f3e2938",
+      "output_hash": "959caec1678994fdead6efaaf345933cb3d6aa06061fa3746ab9d6f2397f43d8",
       "output_path": "skills/dayz-enforce-script-reference/references/ppe-layers.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "source_verified"
@@ -46745,10 +47565,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/wrp-static-objects.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d7d27592eff0b710851fb32978d7e44ba40603fa5f6c121fe79b2ae67a32b7ad",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/wrp-static-objects.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "da9f6f162b40dda54c6a256ad9fc5328d94541c402c0c141928533afa74c6f21",
+      "output_hash": "d7d27592eff0b710851fb32978d7e44ba40603fa5f6c121fe79b2ae67a32b7ad",
       "output_path": "skills/dayz-enforce-script-reference/references/wrp-static-objects.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "source_verified"
@@ -47381,10 +48211,20 @@
           "source_path": "skills/dayz-underground/SKILL.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 2, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a5498b18413f2cf3fcf439fc2399c59dd1c2342a5ba98eaa0cffd38126382cbf",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-underground/SKILL.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "edc296813d7c205ff09772b985fcdfe487be1944f7095e3fe4267ea40bb8198a",
+      "output_hash": "a5498b18413f2cf3fcf439fc2399c59dd1c2342a5ba98eaa0cffd38126382cbf",
       "output_path": "skills/dayz-underground/SKILL.md",
       "routing_artifact_id": "skill/dayz-underground",
       "verification_level": "source_verified"
@@ -51145,10 +51985,20 @@
           "source_path": "knowledge/mission-lifecycle.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 2, corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a436b2778588b882e8b9aa87ec5852f0a4f0a67511f7607658a2a8a2ca86fdf2",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/mission-lifecycle.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d13c72e8f6aee50e3712800a76404ac3e1e52a6f2abc1bdfb08eb02fa54743a2",
+      "output_hash": "a436b2778588b882e8b9aa87ec5852f0a4f0a67511f7607658a2a8a2ca86fdf2",
       "output_path": "knowledge/mission-lifecycle.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -51429,10 +52279,20 @@
           "source_path": "knowledge/scripted-entity-triggers.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, respaldada 2); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2d4edc0dfe688d6eee06726ca224335a93fafe5c68361adb4a6b00aeb73e9f3b",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/scripted-entity-triggers.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0dee603c67dede9162e59ede4b7caf2c765d210290b41e9fb384306b79bc17e0",
+      "output_hash": "2d4edc0dfe688d6eee06726ca224335a93fafe5c68361adb4a6b00aeb73e9f3b",
       "output_path": "knowledge/scripted-entity-triggers.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -51771,10 +52631,20 @@
           "source_path": "knowledge/script-network-limits.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1, respaldada 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "1fee87f510abb0828cee58897c08c84907e1bcc99496cb4964c7bececcc5fe5a",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/script-network-limits.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d83326cbcaf8d960b766e808308df5f8c4fbf2bcc84583520b19341a8f95fea9",
+      "output_hash": "1fee87f510abb0828cee58897c08c84907e1bcc99496cb4964c7bececcc5fe5a",
       "output_path": "knowledge/script-network-limits.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "runtime_verified"
@@ -53137,10 +54007,20 @@
           "source_path": "skills/dayz-persistence/references/central-economy-files.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (acotada 1, corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "806f3c0865d29549824fceccd0d9e3c700c2b342952e81b9defd002d42abc4e6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/central-economy-files.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "7b5c584c7663c51727b77d13b34bf263dd24be6b2a0e4b70fe5eab194c9c0027",
+      "output_hash": "806f3c0865d29549824fceccd0d9e3c700c2b342952e81b9defd002d42abc4e6",
       "output_path": "skills/dayz-persistence/references/central-economy-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "source_verified"
@@ -54201,10 +55081,20 @@
           "source_path": "knowledge/dayz-audio-pack-layout.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f7591cb12d3b9f153b650db545106fe05f477e9970f7c1e943da6550e8771052",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-audio-pack-layout.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "308043eb7cc2c99841de0be05ed8a1158266ad626a4d534a8d8d62366a3ce2dc",
+      "output_hash": "f7591cb12d3b9f153b650db545106fe05f477e9970f7c1e943da6550e8771052",
       "output_path": "knowledge/dayz-audio-pack-layout.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -54223,10 +55113,20 @@
           "source_path": "knowledge/dayz-cfgworlds-reference.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "79da71c5d1a789dfcf8b7f5940ee679a9b72722acf259a87002561202689ac9b",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-cfgworlds-reference.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1780e221121077cf676623e51806231c924e5f678516e38793dbfb520de06f87",
+      "output_hash": "79da71c5d1a789dfcf8b7f5940ee679a9b72722acf259a87002561202689ac9b",
       "output_path": "knowledge/dayz-cfgworlds-reference.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -54245,10 +55145,20 @@
           "source_path": "knowledge/dayz-navmesh-format.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3f435409284ed8b65dcc1e761360c050995a7074e14e7aa6db290e2748477a3b",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-navmesh-format.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "98c3c3b3b865073198fe25f425e70c4873dc1de8f77e17592d1da2a2096f831b",
+      "output_hash": "3f435409284ed8b65dcc1e761360c050995a7074e14e7aa6db290e2748477a3b",
       "output_path": "knowledge/dayz-navmesh-format.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -54267,10 +55177,20 @@
           "source_path": "knowledge/dayz-terrain-data-folder.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "567905a14d32613ab1014a7ef8567495489a3b7187f3ad2a2084a75a90d21e3c",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-terrain-data-folder.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6686171cc5eb7f9052e10ce709c12d80577d06c5b1ae57421c450ad5eb52653d",
+      "output_hash": "567905a14d32613ab1014a7ef8567495489a3b7187f3ad2a2084a75a90d21e3c",
       "output_path": "knowledge/dayz-terrain-data-folder.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -54289,10 +55209,20 @@
           "source_path": "knowledge/dayz-world-lighting.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "561b75bc1e06940d14aced3cf3b61a2e54c3abb755e639bf1437dd31e5becc51",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-world-lighting.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "115eb374992c18ee05b7cabd23104864c69a9d70c392766fecf6bae882ebd434",
+      "output_hash": "561b75bc1e06940d14aced3cf3b61a2e54c3abb755e639bf1437dd31e5becc51",
       "output_path": "knowledge/dayz-world-lighting.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"
@@ -54311,10 +55241,20 @@
           "source_path": "knowledge/terrain-road-parts.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-09 (moon-verify): verification of the @Moon integration: every added block re-read against the cited line of the mod and, for engine claims, the vanilla scripts (corregida 1); the cross-family reviewer findings of round 1 fixed; the ranges of the claims below the edited text moved with their markers. Each verdict carries a cite and a literal quote the gate re-found in the cited lines; nothing tested in game. Drafted by DeepSeek-V4.1-Flash (GX10 lanes), received and checked by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "738fcc0262c49cf7f99f7b6ea565183dccf4cbbc5f647794b58a5600a1b0c5c6",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/terrain-road-parts.md",
+          "source_revision": "moon-verify@2026-12-09",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b46d236556163182cbc90482a9e01e04035437edae27261befbd6c31c44d652c",
+      "output_hash": "738fcc0262c49cf7f99f7b6ea565183dccf4cbbc5f647794b58a5600a1b0c5c6",
       "output_path": "knowledge/terrain-road-parts.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "source_verified"

@@ -4,7 +4,7 @@ This atlas `SKILL.md` already carries a 2026-09-16 1.30 matrix (Motorbike siblin
 
 Migration of a 1.29 *car* mod also lives in `dayz-motorbikes/references/vehicle-1.30-refactor.md`. Two-wheel work stays in `dayz-motorbikes`. Aviation that inherits `CarScript` → `dayz-aviation/references/dayz-1-30-aviation.md` in the aviation skill.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ## What 1.30 changes (cars / trucks / boats)
 
@@ -92,8 +92,9 @@ both colour `(1.0, 0.8, 0.8)` (Moon: moonrover/scripts/4_World/entities/lightbas
 a brake-and-reverse rear one that puts the brake in `m_SegregatedBrake*`, the reverse light in `m_Segregated*` and
 the combined state in `m_Aggregated*`, with `m_FadeInTime` / `m_FadeOutTime` of 0.1 (Moon:
 moonrover/scripts/4_World/entities/lightbase/moonbuggyRearLight.c:1-24). Declaring the two bulb states
-independently is the point of a profile: the rear light can be bright orange as a brake, near-white and dim as a
-reverse light, and a third colour with both on.
+independently is the point of a profile: this rear light is a bright orange brake (brightness 1, radius 6), a
+reverse state set to `m_SegregatedBrightness = 0` / radius 0, i.e. no beam, and a third colour at brightness 2.5
+with both on.
 
 Where the Pack's fix above restores the flare, the rover re-forces `m_FlaresVisible = false` after `super` in
 **both** `ApplySegregatedValues()` and `ApplyAggregatedValues()` (Moon:

@@ -52,14 +52,14 @@ cp <worldname>_roads_final.json  RoadGraph_Core/data/<worldname>_roads.json
   the count is the int32 4 bytes before.
 - **`Models[]` as an asset inventory** [source_verified]: the same table answers "which PBOs
   must I install to see this map", in one pass and without any tooling beyond reading a count
-  and its strings. Measured on the mod's `moon.wrp` (73,931,392 bytes, `OPRW` v32, count at
-  byte 3,900,340): **262** entries — 83 under `moon\core`, 71 `moon\moonprops`, 36
-  `moon\core2`, 32 `moon\moonrooms`, 10 each `moon\mooncrash`, `moon\moonmud` and
-  `moon\mooncomplex`, 5 `moon\moonloots`, 2 `moon\moonsdc`, 1 each `moon\moonlight` and
+  and its strings. Measured on the mod's `moon.wrp` (73,931,392 bytes, `OPRW` v32, count `262`
+  at byte 3,900,336, first string at 3,900,340): **262** entries — 83 under `moon\core`, 71
+  `moon\moonprops`, 36 `moon\core2`, 32 `moon\moonrooms`, 10 each `moon\mooncrash`, `moon\moonmud`
+  and `moon\mooncomplex`, 5 `moon\moonloots`, 2 `moon\moonsdc`, 1 each `moon\moonlight` and
   `moon\moonpartments`, plus exactly one vanilla
-  `dz\structures\industrial\cementworks\proxy\rubble_glass.p3d`. Vegetation never appears in
-  this table — the clutter pass is `CfgWorlds.Clutter`, not placed objects — so a map whose
-  trees look right can still be missing models here (Moon: world/moon.wrp, declaration at
+  `dz\structures\industrial\cementworks\proxy\rubble_glass.p3d`. No vegetation appears in this
+  table — the clutter pass is `CfgWorlds.Clutter`, not placed objects — so a map whose trees look
+  right can still be missing models here (Moon: world/moon.wrp, declaration at
   world/config.cpp:45).
 - **Roadnet section**: cell grid; each cell = int32 nLinks + N RoadLinks.
   RoadLink = ConnectionCount + Positions[] + ConnectionTypes[] + ObjectID +

@@ -219,9 +219,10 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
 [source_verified] `ScriptRPC` writes accept any serializable type, so a list of unknown length travels as its count
 followed by the elements — `rpc.Write(list.Count())`, then one `Write` per element — and the receiver reads the count
 and loops; no `ParamN` can hold an open-ended list (Moon: moonevents/scripts/4_World/MoonCrashLocator.c:26-40). Two ids make a pull pattern: the client asks once when its own
-player is controlled and multiplayer is on (`rpc.Send(this, ID_REQ, true, null)` from `OnPlayerLoaded`), the server
-answers through the same `OnRPC` on the receiving player with `SendTo(this)`, and per-item broadcasts are debounced
-with `CallLater(Broadcast, 1000, false)` so three additions in one frame become one packet (same file, :248-267).
+player is controlled and multiplayer is on (`rpc.Send(this, ID_REQ, true, null)` from `OnPlayerLoaded`), and the server
+answers through the same `OnRPC` on the receiving player with `SendTo(this)` (same file, :248-267). A change to the
+list schedules `CallLater(MoonCrashSites.Broadcast, 1000, false)` (`:9-14`) — a one-second delay, not a coalesce:
+every addition queues its own call, so three additions in one frame still send three packets a second later.
 Filter the id before `ctx.Read`, as everywhere else.
 
 ### RPC Best Practices
@@ -454,7 +455,7 @@ player who joins mid-window gets no cue for an event he never saw start.
 
 ### Resend world state on both connect paths
 
-[source_verified] A global (not per-player) state — a `static bool` on the mission — is re-emitted to everyone on every
+[source_verified] A global (not per-player) state — one `bool` member on the mission — is re-emitted to everyone on every
 change and to each player on join, from two hooks: `InvokeOnConnect(player, identity)` and
 `OnClientReconnectEvent(identity, player)`. The mod's own comment gives the reason: vanilla's reconnect path does not
 call `InvokeOnConnect`, so one hook alone leaves a reconnecting player on the default state (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:9, :221-229). Send it to the player entity with that player's identity
@@ -465,7 +466,7 @@ measured: that vanilla really skips `InvokeOnConnect` on reconnect is the author
 
 [source_verified] Quantize each axis to 0..20 (`Math.Round(Math.Clamp(v, -1, 1) * 10) + 10`) and pack base 32:
 `fwd + side*32 + yaw*1024 + climb*32768`, plus bit 20 for a button; the neutral packet is then a constant, so "no
-input" is one comparison (Moon: moonltv1/scripts/4_World/LTV1.c:1024-1052). The client sends from `OnInput` only
+input" is one comparison (Moon: moonltv1/scripts/4_World/LTV1.c:1024-1065). The client sends from `OnInput` only
 when the packed value changes **or** every 0.5 s — the heartbeat is what lets the server notice a silent client (same
 file, :1078-1085). On the server: reject unless the driver's `GetIdentity().GetId()` equals the sender's, record the
 receive time, and in the physics step force the neutral packet once `GetTickTime() - m_InRecvT` exceeds 1.5 s in

@@ -230,11 +230,17 @@ modded class PlayerBase
 
 (Moon: moonlight/scripts/4_World/MoonDarkness.c:255-259)
 
-- With the handler null the engine never runs its own interior treatment, so a zone can
-  fake depth with lighting without the storm's `ApplyUndergroundModifier` firing on depth.
-- That handler is what feeds `EUndergroundPresence` (§Presencia bajo tierra), so any
-  vanilla or mod code asking "is this player underground?" reads null: test
-  `if (!handler) return;` before using presence.
+- With the handler null the trigger path never runs: `UndergroundTrigger` asks the player for the
+  handler and skips when it is null (`4_World\Entities\ScriptedEntities\Triggers\UndergroundTrigger.c:169-173`),
+  so `EUndergroundPresence` stays `NONE` and the trigger-driven interior treatment never starts. That is
+  how a zone can fake depth with lighting alone.
+- It does **not** remove the sandstorm's depth fade. `ApplyUndergroundModifier` calls
+  `ApplySurfaceDistanceModifier` on every player regardless of presence, and that one compares the
+  player's position with `g_Game.SurfaceY(...)` and scales the intensity by the depth below it
+  (`4_World\Systems\SandStorm\ScriptedSandstormController.c:180-211`). A null handler costs the
+  presence/shelter half, not the depth half.
+- Any code that calls `GetUndergroundHandler()` gets null (guard with `if (!handler) return;`); code that
+  reads `GetUndergroundPresence()` gets `NONE`, not null.
 - It is a client-wide switch over every `PlayerBase`, not a per-zone one: real caves stop
   being detected too.
 - The reusable API underneath (runtime LightingNew reload included): `knowledge/dayz-world-lighting.md`.

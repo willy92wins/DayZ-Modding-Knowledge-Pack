@@ -64,8 +64,9 @@ not to the entity.
 
 A scheduler that acts only on its own timers loses every transition a restart or a crash interrupted.
 The fix is a repeating re-check (30 s in the mod) that asks the engine for the real state and
-reconciles three independent cases: a storm is active that this scheduler did not start — weather
-survives restarts — so stop it and schedule the wind restore; our own storm ran past duration +
+reconciles three independent cases: a storm is active that this scheduler did not start — the mod's
+comment attributes that to weather persistence across a restart — so stop it and schedule the wind
+restore; our own storm ran past duration +
 fade-out + 120 s, so force it down and restore now; no storm, but the wind is still open with no
 restore pending, so restore (Moon: moondust/scripts/5_Mission/MoonDustStorm.c:374-416). It has to run
 even when the feature is disabled, because that is when it clears a state carried over from before the
@@ -148,16 +149,24 @@ normative table.
 
 ### Versioned load without side effects
 
-A new field goes in a version gate — `if (version >= N && !ctx.Read(v)) return false;` — so an older
-save simply does not read it, instead of failing on it
-(Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:162-171). Apply restored state
+`version` in `OnStoreLoad` is the game's own storage version, `GAME_STORAGE_VERSION`
+(`VANILLA/3_game/global/game.c:5`), passed in when the game starts (`:49-50`) — not a version of
+your payload. A gate on it therefore covers only a game build older than the constant you name:
+`if (version >= 110 && !ctx.Read(opened)) return false;` (Moon:
+core/scripts/4_World/entities/itembase/cultivation_module.c:162-171). A field added by a later
+release of the *mod* needs its own marker — a header field, a per-mod stream (CF ModStorage), or a
+field you write yourself — because the game version does not move with yours: an older save of the
+same build passes every such gate and the `ctx.Read` then fails, which costs the entity its script
+state even though `return false` keeps the entity (below). Apply restored state
 through twins of the gameplay methods that leave out the sound and feedback calls: `Open()` plays
 `SoundSynchRemote()`, `OpenLoad()` does everything else, and the load calls the second one — otherwise
 a server boot plays every persisted door at once
 (Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:190-226). And register in BOTH
-`EEInit` and `AfterStoreLoad`: a map entity exists before it has its final position and its state, so a
-registry filled only in `EEInit` misses the loaded ones
-(Moon: core/scripts/4_World/fireplacebuildings.c:102-112).
+`EEInit` and `AfterStoreLoad`: the second hook is documented as running when the entity is loaded from
+storage, after all its children, so an instance restored from a save reaches `EEInit` before its
+stored state exists; the mod registers in both so the loaded instance lands in its list
+(Moon: core/scripts/4_World/fireplacebuildings.c:102-112). The hook's own comment says when it runs
+(`VANILLA/3_game/entities/entityai.c:1418`).
 
 ### Declarative existence is part of compatibility (LL-268)
 
@@ -233,10 +242,17 @@ cleanup uses. A mod records the failure this way: gates spawned with `ECE_CREATE
 deleted seconds after they appeared, the mod's comment reading their lifetime as `CleanupLifetimeDefault`
 (45 s in its mission's `db/globals.xml`) and the deletion as the CE's cleanup with no player within
 `CleanupAvoidance` (100 m); restarts also stacked a fresh copy on the stored one
-(Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:44-48). The fix is in the spawn flags, as vanilla's
-own `ObjectSpawner` does it:
+(Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:44-48). The fix is in the spawn flags — this
+mod's recipe, not vanilla's:
 
     ECE_CREATEPHYSICS | ECE_NOLIFETIME | ECE_NOPERSISTENCY_WORLD
+
+(Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:48). Vanilla's own `ObjectSpawner` uses a
+different set and does hand objects to the CE: `ECE_SETUP | ECE_UPDATEPATHGRAPH | ECE_CREATEPHYSICS
+| ECE_NOLIFETIME | ECE_DYNAMIC_PERSISTENCY | ECE_OBJECT_SPAWNER`, and when its entry sets
+`enableCEPersistency` it clears both `ECE_DYNAMIC_PERSISTENCY` and `ECE_NOLIFETIME`
+(`VANILLA/3_game/objectspawner.c:48-54`). Copy the mod's triple only for an object the script
+recreates and owns.
 
 No lifetime, and never written to the world storage — right when the script recreates the object at
 every start (Moon: moonsdc/scripts/4_World/MoonPortalSpawner.c:48,

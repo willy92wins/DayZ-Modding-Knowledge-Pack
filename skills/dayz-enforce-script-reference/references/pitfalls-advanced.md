@@ -105,8 +105,8 @@ mod's PDA map data does exactly that: 19 chunks of 3000 characters in one file (
 characters in total), joined into a single string and split twice — first on `;` into records, then on ` ` into
 fields (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:1-6,
 moongear/scripts/5_Mission/moongear_pda.c:239-246). Join **before** splitting: the 3000-character cut lands
-mid-number, so a chunk is not a record and only the concatenation is. 3000 is the author's measured-safe width for
-one statement, not a documented maximum.
+mid-number, so a chunk is not a record and only the concatenation is. 3000 is the width this generator uses — the
+author's working limit, not a documented maximum, and nothing here shows where the compiler's limit actually is.
 
 ---
 
@@ -250,10 +250,15 @@ modded class PlayerBase
 [source_verified] Declaring `modded class ActionDigWorms` in three files of the same `4_World` module compiles
 (rule 2 above), but two of the three define `GetText()` and two define `ActionCondition()`, and the bodies
 disagree: one `ActionCondition` calls `super` and then adds a surface gate, the other replaces vanilla's without
-`super`, so the tool/terrain gate vanilla applies is gone. Which body ends up in the class is not visible from any
-single file, so treat a member defined twice across files as a defect: one definition per member, and anything
+`super`, so the fertile-surface gate vanilla applies is gone — vanilla's body is
+`IsTargetFertile(target) && IsPlayerOnGround(player)`
+(`4_world/classes/useractionscomponent/actions/continuous/actiondigworms.c:43-49`), and the mod's replacement
+checks the player's own surface for `moon_regolith` instead. Which body ends up in the class is not visible from
+any single file, so treat a member defined twice across files as a defect: one definition per member, and anything
 else in a method of your own name (Moon: core/scripts/4_World/actions/action_dig.c:1-15,
 core/scripts/4_World/actions/actiondigworms.c:1-7, core/scripts/4_World/actions/actiondigregolith.c:1-24).
+Rule 4 above also says only one `modded class` may exist across all files; this mod ships with three, so that rule
+reads as advice, not as something the compiler enforces.
 
 ### Lifetime of a manager owned by `MissionServer` / `MissionGameplay`
 
@@ -303,18 +308,24 @@ bool hasHardline = GetGame().ConfigIsExisting(cfgCheck);
 [source_verified] Four one-liners from the mod, each an override whose body does nothing or returns a constant,
 which is the cheapest way to disable a subsystem without touching config or unregistering anything:
 
-- an empty `SetDecayEffects(int effect = -1)` on `PlayerBase`: the fly/stink effect is never built, while decay
-  itself is engine-side and keeps running (Moon: core/scripts/4_World/corpse_noflies.c:1-4);
-- an empty `OnMovedInsideCargo(EntityAI container)` on a `GPSReceiver` subclass: the device keeps whatever on/off
-  state it had when it is put back into a container (Moon: core/scripts/4_World/entities/itembase/moongps.c:1-6);
+- an empty `SetDecayEffects(int effect = -1)` on `PlayerBase`: the fly/stink particle and its loop are never built,
+  while the decay clock itself keeps running — it is `CorpseData`, which the mission advances and pushes into
+  `m_CorpseState` (`4_world/classes/corpsedata.c:103`, `5_mission/mission/missionserver.c:840`)
+  (Moon: core/scripts/4_World/corpse_noflies.c:1-4);
+- an empty `OnMovedInsideCargo(EntityAI container)` on a `GPSReceiver` subclass: the auto-switch-off that
+  `ComponentEnergyManager.HandleMoveInsideCargo` does for items configured with `autoSwitchOffWhenInCargo` never
+  runs, so the device keeps whatever on/off state it had when it is put back into a container
+  (`3_game/tools/component/componentenergymanager.c:715-724`)
+  (Moon: core/scripts/4_World/entities/itembase/moongps.c:1-6);
 - `DrowningMdfr.ActivateCondition` returning `false` and `DeactivateCondition` returning `true`: the drowning
   modifier never starts, water or not (Moon: core/scripts/4_World/entities/player/moondrowning.c:1-12);
 - `CanSpawnBreathVaporEffect()` returning `false` together with an empty `SpawnBreathVaporEffect()`
   (Moon: core/scripts/4_World/entities/player/lifesupport.c:3-10).
 
-All four are global: they apply to every player or object on any server that loads the mod. That is acceptable only
-in a total conversion that also ships its own world; in a mod added to Chernarus the same four overrides remove
-flies, drowning or breath vapour for everyone.
+The first three are global — `modded` overrides of vanilla classes, so they reach every player on any server that
+loads the mod; the GPS one only reaches the mod's own item. That is acceptable only in a total conversion that also
+ships its own world; in a mod added to Chernarus the same overrides remove flies, drowning or breath vapour for
+everyone.
 
 ### Deleting a vanilla action without touching config
 
@@ -322,8 +333,8 @@ flies, drowning or breath vapour for everyone.
 returns `false` removes the action as effectively as unregistering it, with nothing to keep in sync and no config
 edit; three such classes cover the whole 1.30 wet-clothing set (Moon: moongear/scripts/4_World/moongear_habonly.c:273-297). The Pack documents what those actions require
 (`dayz-clothing/references/dayz-1-30-clothing.md:425-427`); this is the switch that turns them off on a map with no
-liquid sources at all. The parameter list has to match vanilla's byte for byte — same names, same types — or the
-compiler stops with "does not override" (rule 24 in `SKILL.md`).
+liquid sources at all. The parameter list has to match vanilla's — same names, same types (rule 24 in `SKILL.md`) —
+or the override does not take.
 
 ### Inheriting a vanilla item for its recipe, then pruning the rest
 
@@ -345,14 +356,16 @@ station is within 2 m, and the pack in the back slot is one of the mod's own bag
 (same file, :32-53). This is how a new item joins a system owned by vanilla or another mod without copying its
 class or asking for a change.
 
-### Adding a type to another mod's protected list
+### Adding a type to another PBO's protected list
 
 [source_verified] When the owner exposes the list through a protected virtual it calls, override that virtual, call
 `super`, and guard each insert with `Find(...) == -1` so a second addon adding the same string cannot duplicate it
-(Moon: moongear/scripts/5_Mission/moongear_hud.c:1-13). No access to the other mod's data and no config: you
-extend the list at the point the owner already consults. The requirement is that the method really is a hook — a
-virtual the owner calls — not merely a protected method; check the declaration and a call site first
-(`dayzmake api chain` / `dayzmake api src`).
+(Moon: moongear/scripts/5_Mission/moongear_hud.c:1-13). Here the owner is the mod's own `core2` PBO, which fills the
+list with `"bag_emsp"` and calls `MoonEnsureBagTypes()` from the HUD update
+(Moon: core2/scripts/5_Mission/MoonOxygenHud.c:41-47, :222); the same shape works for another author's mod. No
+access to the other side's data and no config: you extend the list at the point the owner already consults. The
+requirement is that the method really is a hook — a virtual the owner calls — not merely a protected method; check
+the declaration and a call site first (`dayzmake api chain` / `dayzmake api src`).
 
 ### Scaling a light's brightness: override both setters, then re-implement `FadeIn`
 
@@ -368,9 +381,10 @@ scale inside a setter, audit every other method of the class that calls that set
 [source_verified] `ActionSealSuitBreach.ActionCondition` accepts when the player is bleeding **or** the worn suit
 reports a puncture, and refuses the other case on purpose: a leak that comes from a badly damaged suit cannot be
 taped (Moon: moongear/scripts/4_World/moongear_suitbreach.c:191-200). `OnFinishProgressServer` then removes the
-strongest bleeding source with `RemoveMostSignificantBleedingSourceEx(tape)`, calls `RepairSuitBreach()`, and sets a
-`used` flag when either of them did something; only then does it spend the tape, with `AddQuantity(-1, true)` or
-`Delete()` (same file, :202-224). The flag is what lets one tape close both conditions behind a single progress bar,
+strongest bleeding source with `RemoveMostSignificantBleedingSourceEx(tape)` and calls `RepairSuitBreach()`, setting
+a `used` flag when the player was bleeding (that call returns nothing, so being bleeding counts as done) or when the
+repair returned `true`; only then does it spend the tape, with `AddQuantity(-1, true)` or `Delete()`
+(same file, :202-224). The flag is what lets one tape close both conditions behind a single progress bar,
 and it also means a hit that repaired nothing costs nothing: repair everything the action can satisfy, then charge
 once.
 

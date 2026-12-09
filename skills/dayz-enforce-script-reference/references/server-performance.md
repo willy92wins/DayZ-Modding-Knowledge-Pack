@@ -322,7 +322,7 @@ when `event_rate << tick_rate`; keep the poll when `event_rate ≈ tick_rate`.
 
 ## (h) Zero-tick service — work in the constructor, answer on RPC
 
-A server feature that only hands data to clients — a zone table, HUD settings, spawn points — needs two entry points and no tick at all: build and validate the table once in the manager's constructor, and answer a client request in one RPC handler. The mod's area service is exactly that: its `MissionServer.OnUpdate` override is `super` plus a log flush and nothing else, and the only work path is the RPC handler for the settings request, which calls the send-to-client function. Per-player cost is paid at mission start and at login, never per frame.
+A server feature that only hands data to clients — a zone table, HUD settings, spawn points — needs two entry points and no tick at all: build and validate the table once in the manager's constructor, and answer a client request in one RPC handler. The mod's area service is exactly that: its `MissionServer.OnUpdate` override is `super` plus a log flush and nothing else, and the only work path is the RPC handler for the settings request, which calls the send-to-client function. The table is built once at mission start; the per-player cost is paid at login, never per frame.
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 

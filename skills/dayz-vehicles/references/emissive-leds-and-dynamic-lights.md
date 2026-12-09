@@ -5,7 +5,7 @@ and optionally cast real light on the scene. DayZ runs a hybrid of Real
 Virtuality (legacy) and Enfusion (new), so this touches three places at
 once: the `.p3d` model, the `.rvmat` material + texture, and Enforce Script.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ## 1. Prepare the model and config
 
@@ -328,10 +328,12 @@ Step 4 gives the minimum — create, attach, radius, colour. The full set a scri
 | `SetSpotLightAngle(float)` | degrees | `SpotLightBase` only |
 | `SetFadeOutTime(float)` | seconds | `0.05` in the constructor makes switch-off instant |
 
-All of them appear in one "apply" call in the @Moon mod's two light subclasses (Moon:
-moonlight/scripts/4_World/MoonLightSources.c:17-27, 71-82). There is no direction setter among them: the mod aims
-its spots with the light entity's own transform and never sets a direction, so a spot pointing the wrong way is an
-attachment or transform problem, not a setter you forgot.
+Every setter in that table but `SetFadeOutTime` appears in the apply call of the @Moon mod's light subclasses — the
+spot one adds `SetSpotLightAngle` — and the fade time is set in their constructors (Moon:
+moonlight/scripts/4_World/MoonLightSources.c:11-27, 71-82). The light source itself has no direction setter —
+`SetDirection` / `SetOrientation` live on the object, not on `EntityLightSource` (3_game/entities/object.c:311-321) —
+and the mod aims its spots with the light entity's own transform and never calls either, so a spot pointing the
+wrong way is an attachment or transform problem, not a light setter you forgot.
 
 **Flicker with no timer.** Override `void OnFrameLightSource(IEntity other, float timeSlice)`, call `super`, then
 subtract `timeSlice` from a countdown; at zero, re-roll `Math.RandomFloatInclusive(holdMin, holdMax)` for the next

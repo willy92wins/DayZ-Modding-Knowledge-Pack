@@ -4,7 +4,7 @@
 > Source of truth: `<dayz-projects>\scripts\` (vanilla v1.24; line numbers re-checked on 1.30.164200, 2026-10-28, 1.30.164289, 2026-11-09, and 1.30.164423, 2026-12-05; a cite labelled 1.29 is the 1.29 line)  
 > Anti-confabulation: every cited API is verified with Grep/Read in the indicated files.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. Everything
 drawn from it here is source-read, never runtime-verified.
 
 ---
@@ -476,8 +476,9 @@ ref BleedingSourcesManagerRemote m_BleedingManagerRemote;
 **`DamageApplied type` selects the damage pipeline.** Four values coexist in this mod's ammo config and each
 correlates with a family of classes: `"Melee"` (97 classes), `"Infected"` (21 — e.g. `MeleeInfected`, with
 `bleedThreshold = 0.16`, `Health damage = 6.5`, `armorDamage = 0.55`), `"Projectile"` (3) and
-`"MeleeFinisher"` (1 — `FinisherHit`, `finisherType = 1`, `Health damage = 1000`). Adding
-`class NoiseHit { strength = 0; type = "sound"; }` to an ammo leaves the hit without AI noise. Pick the
+`"MeleeFinisher"` (1 — `FinisherHit`, `finisherType = 1`, `Health damage = 1000`). `FinisherHit` also carries
+`class NoiseHit { strength = 0; type = "sound"; }`: the plain reading is that a zero-strength noise is never
+heard by the AI, which is a reading of the class, not documented engine behaviour. Pick the
 value from the pipeline the hit must enter — melee, infected, projectile or the finisher — by copying it
 from the closest vanilla class instead of inventing one. That `type` is the selector is inference from the
 name and the correlation across those 122 `DamageApplied` blocks, not engine documentation: the engine side
@@ -510,11 +511,15 @@ class ShockHandler
 1000, true)` on `CALL_CATEGORY_SYSTEM` repeats once a second: it takes 3.0 off `Health` (the default rate,
 3.0/s, floored at 0) and 7.0 off `Shock` **only while `curShock > 26.0`**, never below 26. Leaving the state
 calls `StopDamageLoop()`, which removes the callback and sets `SetHealth("", "Shock", 100.0)` — from the 26
-floor straight back to healthy, so the player comes round at once. Shock sits at 100 when healthy and damage
-drains it (see `GiveShock` above), so a floor of 26 parks the player right at the unconsciousness threshold:
-Shock can no longer kill them and death can only arrive through `Health`. The 26 is not engine data — it is
-the mod's observed in-game unconsciousness threshold, a hypothesis to measure before copying. What is
-reusable is the shape: clamp at the threshold so the lethal path is Health alone, and reset Shock on exit.
+floor straight back above the conscious threshold, so the player comes round at once. The 26 is not a guess
+about the engine: vanilla declares `UNCONSCIOUS_THRESHOLD = 25.0`, "player goes unconscious when we get under
+this threshold" (`3_game/playerconstants.c:158`), and wakes nobody under `CONSCIOUS_THRESHOLD = 50`
+(`:159`), so 26 is that threshold plus one and this loop never pushes shock into the unconscious region.
+Shock is full at 100 when healthy and damage drains it (see `GiveShock` above), which is what makes the
+floor the point: this source can take a player to the edge without ever knocking them out, and death from
+it can only arrive through `Health`. Read the constant before copying: a build with a different
+`UNCONSCIOUS_THRESHOLD` moves the number, and the mod hard-codes 26 with no comment tying it to the vanilla
+value. What is reusable is the shape: clamp just above the unconsciousness threshold and reset Shock on exit.
 (Moon: core/scripts/4_World/entities/player/lifesupport.c:485-512, :159-160)
 
 ---

@@ -46,10 +46,11 @@ Three independent controls, one knob:
 All three are driven from a single 0..1 fraction: `exposure = zoneExposure * frac`,
 `level = zoneLevel * frac`, `acco = 1 - frac * (1 - zoneAcco)`; the fraction moves towards its
 target by `timeslice / fade` and each channel is written only when it moved more than 0.002,
-which is what keeps it cheap per frame. Total darkness at the map's arrival area is
-`(-3.3, 0.0, 0.3)` — exposure, level, accommodation — and clearing it is
-`SetStormFraction(0, 0, 0, 1.0)` (Moon: moonlight/scripts/4_World/MoonDarkness.c:205-250,
-moonsdc/scripts/4_World/MoonPortalTeleport.c:34-36, moonsdc/scripts/5_Mission/MoonSDCEvent.c:366-379).
+which is what keeps it cheap per frame (Moon: moonlight/scripts/4_World/MoonDarkness.c:205-250).
+Total darkness at the map's arrival area is `(-3.3, 0.0, 0.3)` — exposure, level, accommodation
+(Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:34-36) — pushed in as the storm fraction
+while the player is down there (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:366-379), and
+clearing it is `SetStormFraction(0, 0, 0, 1.0)` (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:550).
 
 Two consequences worth knowing before copying it: the requester is created lazily on the first
 accommodation change and must be `Start()`ed, and the same manager carries a storm fraction, so

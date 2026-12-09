@@ -7,7 +7,7 @@ Lane P04 overflow for `dayz-physics-engine`. SKILL.md keeps the 90% working set;
 Citations are under `exp/` unless marked `stable-1.29/`. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp/` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). `[EXACT]` blocks were copied from the
 opened file. `[UNVERIFIED]` = no script call-site or no in-game test.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. Everything
 drawn from it below is source-read, never runtime-verified.
 
 ## 1. `.ragdoll` / `RagdollDef`
@@ -128,8 +128,9 @@ to keep costing physics. Run a timer only while the current command ID is `COMMA
 `PhysicsIsRagdoll()` and its simulation is not already disabled; `PhysicsIsFalling(true)` — the call
 above, also true while the ragdoll moves faster than 1 m/s — resets the rest counter, and the body gets
 `DisableSimulation(true)` when the rest time passes its limit or the total ragdoll time passes a hard 60 s
-cap. Scale the rest limit with gravity, `3.0 * sqrt(9.81 / g)` clamped to 3-15 s (7.4 s at 1.62 m/s²): in
-low gravity a body needs longer to come to rest, and a fixed 3 s would freeze it halfway down its slow
+cap. Scale the rest limit with gravity, `3.0 * sqrt(9.8 / |g|)` with both gravities as magnitudes (the mod
+takes `Math.AbsFloat` of each), clamped to 3-15 s (7.4 s at 1.62 m/s²): in low gravity a body needs longer
+to come to rest, and a fixed 3 s would freeze it halfway down its slow
 fall. (Moon: moonrd/scripts/4_World/MoonRagdoll.c:40-57, :74-83)
 
 Non-command death branch (desde 1.30):
@@ -142,14 +143,17 @@ Non-command death branch (desde 1.30):
 			}
 ```
 
-[DESIGN] **A script `PhysicsSetRagdoll(true)` from the death flow needs its counterweight.** Vanilla's
-death callback asks `ShouldSimulationBeDisabled()` whether to switch the simulation off in that frame. A
-`modded class DayZPlayerCommandDeathCallback` that returns `false` while `m_pPlayer.PhysicsIsRagdoll()` —
-and `super` otherwise — is what keeps alive a ragdoll that was started from script: without it the death
-callback disables the simulation in the same frame and the body never visibly moves, with nothing in the
-log. The mod starts its ragdoll from its own `HandleDeath`, on the non-remote instance only, when the death
-begins and the player is not in a vehicle or swimming. This is a script path alongside the vanilla
-non-command branch above, not a replacement for it.
+[DESIGN] **A script `PhysicsSetRagdoll(true)` from the death flow needs its counterweight.** The death
+command ends by asking its callback `ShouldSimulationBeDisabled()` — `OnSimulationEnd` runs first, then the
+question (`3_game/human.c:620-623`) — and vanilla's answer is `m_pPlayer.m_WasInVehicle == false`
+(`4_world/entities/dayzplayerimplement.c:20-23`), so a corpse that died in the open has its simulation
+switched off when the death command ends. A `modded class DayZPlayerCommandDeathCallback` that returns
+`false` while `m_pPlayer.PhysicsIsRagdoll()` — and `super` otherwise — is what keeps a ragdoll started from
+script alive past that moment. That a script ragdoll would be frozen right there, and how the body looks
+when it happens, is read from the callback and its default value; it was not measured in game. The mod
+starts its ragdoll from its own `HandleDeath`, on the non-remote instance only, when the death begins and
+the player is not in a vehicle or swimming. This is a script path alongside the vanilla non-command branch
+above, not a replacement for it.
 (Moon: moonrd/scripts/4_World/MoonRagdoll.c:100-108, :26-35)
 
 Unconscious ragdoll query lives on the command, not only on `Human`:
@@ -260,13 +264,16 @@ server, with no velocity or height bookkeeping. The mod uses it to cap fall heal
 its `No_Fall_Death` option is on. (Moon: moongrav/scripts/4_World/PlayerBase.c:58-77)
 
 [DESIGN] **Capping damage from inside `EEOnDamageCalculated` has three leaks.** `DecreaseHealth("",
-"Health", cap)` plus `return false` cancels vanilla's application, but (a) writing health from inside the
-damage calculation re-enters the damage chain — the mod carries no log or test that closes the re-entry, so
-treat it as a hypothesis to measure in game; (b) the cap only touches `Health`, so the same fall can still
-kill through `Shock`, which the file above gates separately at `SHOCK_HEIGHT_LOW`-`SHOCK_HEIGHT_HIGH`;
-(c) damage is split per zone, so the global zone can read 0 while a zone holds the damage — that is why the
-mod takes `Math.Max(damageResult.GetDamage("", "Health"), damageResult.GetHighestDamage("Health"))` before
-deciding. Mutating `FallDamageData.m_Height` before `super` and letting vanilla apply is the cleaner route.
+"Health", cap)` plus `return false` applies the cap itself and stops vanilla from applying its own amount,
+but (a) writing health from inside the damage calculation re-enters the damage chain — the mod logs the cap
+value and nothing more, so treat the re-entry as a hypothesis to measure in game; (b) the cap only touches
+the `FallDamageHealth` ammo, while the same fall also sends `FallDamageShock`
+(`4_world/entities/dayzplayerimplementfalldamage.c:21`), which the cap never sees: the shock part lands in
+full and can still knock the player out, since vanilla goes unconscious under a Shock of 25
+(`3_game/playerconstants.c:158`); (c) damage is split per zone, so the global zone can read 0 while a zone
+holds the damage — that is why the mod takes `Math.Max(damageResult.GetDamage("", "Health"),
+damageResult.GetHighestDamage("Health"))` before deciding. Mutating `FallDamageData.m_Height` before `super`
+and letting vanilla apply is the cleaner route.
 (Moon: moongrav/scripts/4_World/PlayerBase.c:67-75)
 
 ## 5. Action cursor (View Geometry) + liquid surfaces

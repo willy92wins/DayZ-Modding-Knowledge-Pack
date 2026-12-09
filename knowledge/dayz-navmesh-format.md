@@ -19,10 +19,14 @@ in older readers turn a valid file into a "corrupt" one. Measured directly on th
 | 20 | (three zero words) | 0, 0, 0 |
 | 32 | tile width | 50.0 m |
 | 36 | tile depth | 50.0 m |
-| 40 | tile offset table | 41,616 × 4 bytes; the last entries point near the end of the file |
+| 40 | tile count, repeated | 41,616 |
+| 44 | unknown word | 1,048,576 — not interpreted here |
+| 48 | tile offset table | 41,616 × 4 bytes, running to byte 166,512 |
 
-The first tile header follows that table at byte 166,528 and is `VAND` with version 12. The
-mesh is declared in the world class as `navmeshName` (Moon: world/config.cpp:50); the versions
+The offsets are relative to 166,512: the first entry is 0 and the second 1,296, which lands the
+second tile record at 167,808. Each record opens with 16 bytes and then `VAND` (version 12), so
+the first `VAND` sits at 166,528 — not at the end of the table, 16 bytes earlier. The mesh is
+declared in the world class as `navmeshName` (Moon: world/config.cpp:50); the versions
 above are read from the binary, not from config.
 
 ## Why it matters

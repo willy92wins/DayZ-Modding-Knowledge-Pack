@@ -2,7 +2,7 @@
 
 Verified from 8 vanilla particle material files. Plain text format.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. What this file takes from
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. What this file takes from
 it is `source_verified`; none of it is `runtime_verified`.
 
 ---
@@ -23,20 +23,20 @@ No BlendMode property available.
 
 ### `MatOceanOld` — a water material that is not a particle material
 
-A third shader appears in the same `data/` folder of a map mod: `MatOceanOld`, a whole water material for a sea, not
-a sprite (Moon: data/utes_sea.emat:1). Its 28 keys are the complete list to start a water retune from — `Color 0.04
-0.1 0.12 0` (alpha 0), `ZWrite 0`, `DeepMap` with `DeepMapCoord 0 0 5120 5120` (depth sampled over a 5,120 m
-window), `WaterExtinction 15`, `DepthScattering 0.8`, `NormalMap` / `NormalPower 0.25` / `NormalMapping 0.01`,
-`SunPower 1024`, `SunInfluence 5`, `SunNormalMul 0.65`, `RefractScale 0.5`, `ChromAberation 0.1`,
-`EnvironmentMap`, `ReflectionColor 0.1 0.25 0.2 0.5`, `Fresnel 0.05`, `FresnelRange 0.44`, `CausticMap` /
-`Caustic 0.05`, `WetFloor 0.25`, `FoamMap` / `FoamTerrainBlend 0.5` / `FoamMapping 0.5` / `FoamMove 0.05` /
-`FoamPower 0.64`, `FoamColor 0.2667 0.2667 0.251 1` (Moon: data/utes_sea.emat:1-28).
+A third shader appears in the same `data/` folder of a map mod: `MatOceanOld`, a whole sea surface rather than a
+sprite (Moon: data/utes_sea.emat:1). It is a 27-key block with no particle in it: a base tint with alpha 0 and
+`ZWrite 0`, a `DeepMap` with a four-number `DeepMapCoord` rectangle, a depth look (`WaterExtinction`,
+`DepthScattering`), a wave normal map with a power and a scale key, a sun-and-reflection group (`SunPower`,
+`SunInfluence`, `ReflectionColor`, `Fresnel`, …) and a floor/foam group (`Caustic*`, `WetFloor`, `Foam*`) (Moon:
+data/utes_sea.emat:2-28). Read the file for the numbers: what transfers between seas is the key list, not the
+values.
 
-The "nice" and "storm" variants are the same block with 4-6 numbers changed (`SunPower` 256 / 512, `Caustic` 0.5 /
-0.15, `WaterExtinction` 5) and the storm one adds `GreyModifier 0.8` (Moon: data/utes_sea_storm.emat:6-23). Every
-texture those files reference is vanilla (`dayzwater1_no.edds`, `envOcean_co.edds`, `caustic.edds`, `foam.edds`); the
-mod owns only the deep map (Moon: data/utes_sea.emat:4). Keep these files out of a `.ptc` `Material` line: the shader
-is neither `Particle` nor `ParticleSprite`.
+The `nice` and `storm` variants repeat that block with a handful of numbers changed — `SunPower` is 1024 in the base
+file, 256 in `nice` and 512 in `storm`, `Caustic` 0.05 / 0.5 / 0.15 — and the storm file also replaces `Color` and
+`ReflectionColor` and adds `GreyModifier 0.8` (Moon: data/utes_sea_storm.emat:2-23). Every texture those files
+reference is vanilla (`dayzwater1_no.edds`, `envOcean_co.edds`, `caustic.edds`, `foam.edds`); the only texture the
+mod ships is the `DeepMap`, though the path that key names is not under the mod's prefix (Moon: data/utes_sea.emat:4).
+Keep these files out of a `.ptc` `Material` line: the shader is neither `Particle` nor `ParticleSprite`.
 
 ---
 
@@ -60,10 +60,11 @@ is neither `Particle` nor `ParticleSprite`.
 **The minimal working particle material is five keys, and `Emissive` above 1 is the brightness dial.** One mod ships
 a `Particle` block with only `AlbedoMap`, `Emissive 1.4 1.4 1.4 0`, `BlendMode Additive_AlphaModulate`, `TileU 4` and
 `TileV 4` — no `Color`, `Ambient`, `Diffuse`, `Softness` or `Sort` at all
-(Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:1-7). Every vanilla example in this file stops at
-`Emissive 1 1 1 0`, which reads as "full white"; at 1.4 the colour multiplies past white, and that is the knob for
-how hard a glow particle blooms (expect the bloom to grow with it — verify in game). Omitted keys fall back to
-engine defaults, so a five-key `.emat` is a legitimate way to try a sprite before adding tint or softness.
+(Moon: moonsdc/graphics/particles/data/moon_vein_1.emat:1-7). The vanilla examples in this file that set `Emissive` use
+`1 1 1 0` (full white), except a splash at `0.0392` and a flare at `1 1 1 1`; at 1.4 the emissive colour multiplies
+past white, and that is the knob for how hard a glow particle blooms (expect the bloom to grow with it — verify in
+game). Omitted keys fall back to engine defaults, so a five-key `.emat` is a legitimate way to try a sprite before
+adding tint or softness.
 
 `TileU` / `TileV` = 4 is the frame layout, not a repetition: the `.ptc` that plays that material runs `AnimFPS 1.455`
 (Moon: moonsdc/graphics/particles/moon_sdc_field.ptc:15), which walks the 4×4 atlas as a slow animation.

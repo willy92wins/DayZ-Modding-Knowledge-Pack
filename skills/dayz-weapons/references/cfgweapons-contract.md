@@ -151,22 +151,22 @@ extending the cross-project config record.
 ## Fire modes — per-mode sounds, suppressor sets, overheating `[source_verified]`
 
 `soundSetShot[]` is three entries: shot, tail, interior tail. A suppressor does not replace that array; it
-gets its own one, `soundSetShotExt[]`, which is an array of rows — one row of three names per suppressor,
-in the same three positions. The RD-704 repeats a single row and borrows another weapon's interior tail
-inside it, which is the evidence that the three names are independent choices (Moon:
-moonrd704/config.cpp:167-169; the identical pattern repeats in its `Burst` and `FullAuto` blocks, :181,
-:197). `envShootingDecrease` and `envShootingDecreaseExt[]` sit next to them — outdoor attenuation with
-the bare muzzle (`0.8`) and with each suppressor (`{0.05,0.05}`) — and change the loudness the rest of
-the server hears without touching either sound set.
+gets its own one, `soundSetShotExt[]`, an array of rows, one row per suppressor. The RD-704's row is
+`{"RD704_silencer_SoundSet","RD704_silencerInteriorTail_SoundSet","SKS_silencerInteriorHomeMadeTail_SoundSet"}`
+— two interior tails, the third borrowed from another weapon — and the same row is repeated in its
+`SemiAuto`, `Burst` and `FullAuto` blocks (Moon: moonrd704/config.cpp:167-169, :181, :197). That is the
+evidence that the three positions are filled independently, not as a fixed shot/tail/interior triple.
+`envShootingDecrease` and `envShootingDecreaseExt[]` sit next to them — the outdoors loudness factor
+with the bare muzzle (`0.8`) and with each suppressor (`{0.05,0.05}`) — independent of the sound sets.
 
 The particles and the heat model are declared once per weapon, under `class Particles`, not per mode:
 
-- `class OnFire` holds `SmokeCloud`, `MuzzleFlash` and two chamber-smoke entries. The chamber entries
-  aim their particle at the cartridge memory points through `overridePoint = "Nabojnicestart"` and
-  `overrideDirectionPoint = "Nabojniceend"`, and the flash sets `ignoreIfSuppressed = 1` (Moon:
-  moonrd704/config.cpp:206-231).
+- `class OnFire` holds `SmokeCloud`, `MuzzleFlash` and two chamber-smoke entries. The first chamber entry
+  aims its particle at the cartridge memory points through `overridePoint = "Nabojnicestart"` and
+  `overrideDirectionPoint = "Nabojniceend"`; the second sets only `overridePoint`, and the flash sets
+  `ignoreIfSuppressed = 1` (Moon: moonrd704/config.cpp:206-231).
 - `class OnOverheating` sets `maxOverheatingValue = 30`, `shotsToStartOverheating = 10` and
-  `overheatingDecayInterval = 1`, then declares one `SmokingBarrel*` class per damage band: each picks
+  `overheatingDecayInterval = 1`, then declares three `SmokingBarrel*` classes, one per band: each picks
   its particle with `overrideParticle` and restricts itself with `onlyWithinHealthLabel[]` — `{0,1}` for
   the two healthy levels, `{2,4}` and `{3,4}` for the damaged ones (Moon: moonrd704/config.cpp:232-255).
 
@@ -189,18 +189,22 @@ bands whose particle you want to change.
 hold, needs `LoopStart`/`LoopEnd`) is documented in `dayz-animation-pipeline` (a6-sr2m memory
 2026-07-02). Do not try to fix a jam-motion bug from config here.
 
-## Muzzles — adding them to an inherited weapon `[source_verified]`
+## Muzzles — re-opening an inherited muzzle class `[source_verified]`
 
-A muzzle is a class inside the weapon's class tree, so `class X: X` in your clone only compiles once `X`
-exists there — either in vanilla or in a re-declaration of yours. The vanilla `Magnum` declares one
-muzzle, so the mod first re-declares the weapon with empty stubs for every name it is about to fill:
-`class Magnum: Magnum_Base` holding bare `class Single; class SecondMuzzle;` … `class SixthMuzzle;` (Moon:
-moonweapons/config.cpp:307-315). With the names materialised, `class Moon_Magnum: Magnum` opens
-`class SecondMuzzle: SecondMuzzle` and puts a `class Single: Mode_Single` with its own `reloadTime`,
-`dispersion` and sound set inside each one (Moon: moonweapons/config.cpp:566-608).
+A muzzle is a class inside the weapon's class tree, so a clone can re-open one and change only what it
+needs: `class Moon_Magnum: Magnum` declares `class SecondMuzzle: SecondMuzzle` and inside it a
+`class Single: Mode_Single` with its own `reloadTime`, `dispersion` and sound set, and does the same for
+the third to the sixth muzzle (Moon: moonweapons/config.cpp:566-608). The name on the right of the colon
+is the inherited muzzle, which is why the left side can repeat it.
 
-The stub block is what makes that possible and the mod says so nowhere — no comment. Treat "the stubs are
-required" as an inference and test it by deleting them and reading the config error.
+The mod also re-declares the vanilla pistol with bare stubs: `class Magnum: Magnum_Base` holding
+`class Single; class SecondMuzzle;` … `class SixthMuzzle;` (Moon: moonweapons/config.cpp:307-315).
+Those stubs are not what makes the clone compile. The vanilla pistol already declares
+`SecondMuzzle: Muzzle_Base`, with `ThirdMuzzle` to `SixthMuzzle` as children of it, each carrying a
+`Single` mode, in the class `Magnum` inherits from (`pistols/magnum/config.cpp:93-157`, read in the
+extracted vanilla data). Read the stub block as inert, and the six-muzzle layout as inherited, not
+created here. Untested: whether the parser needs the forward declarations; there is no comment in the
+mod about them.
 
 ## Attachments / optics slots
 
@@ -222,11 +226,15 @@ MoonOptics/Attachments/Optics/acog/config.cpp:35). Its `AnimationSources` entrie
 `source = "user"` with `animPeriod = 0.1`, `initPhase = 0` on `hide` and `1` on the other three (Moon:
 MoonOptics/Attachments/Optics/acog/config.cpp:89-115).
 
-Same names means the same geometry can be toggled two ways — `SetSimpleHiddenSelectionState(name, bool)`
-from script, or `SetAnimationPhase(name, phase)` — not that the two index spaces are interchangeable (see
-the `GetHiddenSelectionIndex` vs `simpleHiddenSelections` rule). The mod's script drives only the
-simple-selection call, so its `AnimationSources` block is dead weight; driving both on one selection at
-once is untested. Pick one mechanism per selection and note which.
+Same names means the same geometry can be toggled two ways — the simple selection from script, or
+`SetAnimationPhase(name, phase)` — not that the two index spaces are interchangeable (see the
+`GetHiddenSelectionIndex` vs `simpleHiddenSelections` rule). The simple-selection call takes an **index,
+not a name**: `SetSimpleHiddenSelectionState(int index, bool state)`
+(`VANILLA/3_game/entities/entityai.c:2877`), and the mod resolves it by reading `simpleHiddenSelections[]`
+and calling `Find` on each name, returning early when any of them gives `-1` (Moon:
+MoonOptics/scripts/4_World/MoonOptics/Entities/Firearms/Optics.c:1-17). Its script drives only that call,
+so its `AnimationSources` block is unused by script; driving both on one selection at once is untested.
+Pick one mechanism per selection and note which.
 
 `OpticsInfo` also accepts `nearPlaneDistanceOverride`, set to `0.54` on the 6× ACOG (Moon:
 lensfix/config.cpp:256) — the only class in the mod that sets it. The same optic shows how far the
@@ -234,23 +242,28 @@ per-optic tuning goes: its `OpticsInfoWeaponOverride` narrows the range to
 `distanceZoomMin/Max = 25/200` with `discreteDistance[] = {25,50,100,200}`, against 50/50 and `{200}` on
 the other ACOG config (Moon: lensfix/config.cpp:265-280, MoonOptics/Attachments/Optics/acog/config.cpp:76-88).
 The depth-of-field tuple goes from `{1,0.1,20,200,4,10}` to `{1,0.147,20,180,4,10}` between the two —
-read as enabled, focus distance, near blur, far blur, near start, far start, and small edits are visible
-immediately in game. The near plane is the field that exists to keep a high-zoom scope body out of the
-camera; it is set per optic here, and whether `0.54` is right for your mesh was not tested.
+read as enabled, focus distance, near blur, far blur, near start, far start; that reading is this file's
+gloss on a six-value tuple, not something the config states. The near plane is the field that exists to
+keep a high-zoom scope body out of the camera; it is set per optic here, and whether `0.54` is right for
+your mesh was not tested.
 
-## Mandatory parts — create them in `AssembleGun()` `[source_verified]`
+## Mandatory parts — create your own before delegating `[source_verified]`
 
-A weapon whose `attachments[]` lists parts that must always be there can assemble with those slots empty,
-and the symptom is a weapon that spawns without its fixed pieces. Override `AssembleGun()` and create what
-is missing **before** delegating: `Moon_Magnum` tests `FindAttachmentBySlotName(ATT_SLOT_EJECTOR)` and
-`ATT_SLOT_CYLINDER`, creates `Moon_Magnum_Ejector` / `Moon_Magnum_Cylinder` into the inventory, then calls
-`super.AssembleGun()` (Moon: moonweapons/scripts/4_World/MoonMagnum.c:1-11). Both SCAR clones do the same
-for the front sight, with the raw slot string `"Scarh_FrontSight"` because that slot has no `ATT_SLOT_*`
-constant, creating `Moon_Scarh_Front_Sight` (Moon: moonweapons/scripts/4_World/MoonSCAR.c:1-9).
+`Moon_Magnum` re-skins the vanilla revolver, and it wants its own ejector and cylinder rather than the
+vanilla ones the base would fit. It overrides `AssembleGun()`, tests `FindAttachmentBySlotName(ATT_SLOT_EJECTOR)`
+and `ATT_SLOT_CYLINDER`, creates `Moon_Magnum_Ejector` / `Moon_Magnum_Cylinder` into the inventory, and only
+then calls `super.AssembleGun()` (Moon: moonweapons/scripts/4_World/MoonMagnum.c:1-11). The order is the
+point there: vanilla `Magnum.AssembleGun()` delegates and then runs `SetGunParts()`, which creates
+`Magnum_Ejector` and `Magnum_Cylinder` whenever those slots are still empty
+(`VANILLA/4_world/entities/firearms/pistol/magnum.c:175-196`), so a clone that created its parts after
+`super` would find the vanilla ones already fitted.
 
-Order is the point: anything created after `super.AssembleGun()` is not part of the assembled state and
-is not treated as a fitted part. These two overrides are the whole weapon script the mod ships, which is
-also why they are the only evidence here — nothing states why the vanilla method leaves those slots empty.
+Both SCAR clones do the same for the front sight, with the raw slot string `"Scarh_FrontSight"` — vanilla
+defines no `ATT_SLOT_*` constant for it, only `ATT_SLOT_CYLINDER` and `ATT_SLOT_EJECTOR` — creating
+`Moon_Scarh_Front_Sight` (Moon: moonweapons/scripts/4_World/MoonSCAR.c:1-9). There the base does not fill
+that slot: vanilla `SCARH_Base.AssembleGun()` only re-initialises the folding sight
+(`VANILLA/4_world/entities/firearms/automaticrifle/scarh.c:79-84`), so the order is the mod's habit, not a
+requirement. These two overrides are the whole weapon script the mod ships.
 
 ## Cite-then-verify
 
@@ -323,8 +336,8 @@ build.
   Anything that picks a shell type by projectile alone sees all four as the same round.
 - **Capacity.** A new capacity is a subclass of the closest vanilla magazine of that calibre, with
   `scope = 2` and its own skin fields; `count`, `ammo` and `ammoItems[]` come from the vanilla parent.
-  The mod's three .22 boxes sit on three different vanilla bases and redefine none of the counts (Moon:
-  core/weapons/config.cpp:492-518).
+  The mod's four .22 magazines — the MkII ten-round box and the Ruger 10, 15 and 30 — sit on four
+  different vanilla bases and redefine none of the counts (Moon: core/weapons/config.cpp:483-518).
 - **The script class must exist, same name.** A `CfgMagazines` class with no script class of that name
   falls back to a generic `ItemBase` and loses its magazine storage. The RD-704 declares an abstract
   `moon_rd704_mag_base: Magazine_Base` (`scope = 0`) and a concrete `moon_rd704_mag` child
@@ -337,13 +350,15 @@ build.
 ### Loose-round piles and one ammo box for every calibre
 
 Loose rounds are `CfgMagazines` classes named **exactly like the vanilla ones** — `Ammo_45ACP`,
-`Ammo_12gaPellets`, … — re-declared as `: Ammunition_Base` with one selection (`zbytek`) and one texture;
-some also repoint `model` at their own `.p3d` (Moon: moonweapons/config.cpp:1532-1619). Reusing the
+`Ammo_12gaPellets`, … — re-declared as `: Ammunition_Base` with one selection (`zbytek`) and one texture
+(one class adds a second), and some also repoint `model` at their own `.p3d`
+(Moon: moonweapons/config.cpp:1532-1619). Reusing the
 vanilla name makes this a **global** reskin: every loose-round pile on the map changes look, loot you did
 not place included. Clone a new name instead if you only want your own piles to change.
 
-The 21 `Moon_AmmoBox_*` classes take the opposite route: each inherits its matching vanilla box and
-repoints `model` at one shared file, `762_20RoundBox.p3d`, with `rotationFlags = 17` and the selections
-`zbytek` and `camoground` (Moon: moonweapons/config.cpp:833-851). One geometry serves 5.56, 5.45,
-7.62×39 and ×54, .308, 9×39, 12ga, 9×19, .45, .380, .357 and .22 — 21 classes, one model, 21 skins — so a
-new calibre costs a texture and a class, not an export.
+The 21 `Moon_AmmoBox_*` classes take the opposite route: each inherits its matching vanilla box, keeps
+`rotationFlags = 17` and the selections `zbytek` and `camoground`, and repoints `model` at one of **two**
+shared files — `762_20RoundBox.p3d` for the rifle and 12-gauge boxes, `556_20RoundBox.p3d` for 9×19, .45,
+.380, .357 and .22 (Moon: moonweapons/config.cpp:833-851, :1137-1216). Two geometries serve 5.56, 5.45,
+7.62×39 and ×54, .308, 9×39, 12ga, 9×19, .45, .380, .357 and .22 — 21 classes, 21 skins — so a new calibre
+costs a texture and a class, not an export.

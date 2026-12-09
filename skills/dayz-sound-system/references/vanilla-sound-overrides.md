@@ -1,6 +1,6 @@
 # Overriding vanilla sounds: dependencies, tails, wind and ambience
 
-What a sound-override addon has to declare before its classes can even see the vanilla ones, and the four
+What a sound-override addon has to declare before its classes can even see the vanilla ones, and the three
 override tricks that need no script: emptying a tail, muting wind in three layers, and emptying a world's
 ambient list. Replacing a set by its vanilla class name has its own page:
 `sustitucion-de-bancos-vanilla.md`.

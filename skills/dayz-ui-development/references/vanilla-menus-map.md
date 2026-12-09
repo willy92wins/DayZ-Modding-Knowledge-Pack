@@ -5,7 +5,7 @@ Added 2026-07-04. Source: sweep of `scripts/5_mission` (209 files) + `3_game/too
 Paths relative to `<dayz-projects>\scripts\`. Use this file to find
 WHICH vanilla menu to copy from, and the contracts that make copied code behave.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ## 1. Menu → class file → layout table
 
@@ -117,7 +117,8 @@ From `3_game/tools/uiscriptedmenu.c`:
   `OnInit` → super, then `CreateWidgets(your.layout)` as a SIBLING root — the same pattern vanilla
   uses for HudDebug (`missiongameplay.c:175`).
 - **A slot of your own inside the notifier row**: the row has no layout you can copy, so measure it.
-  `pitch = Thirsty.GetPos(x) − Hungry.GetPos(x)` (43 px fallback when either widget is missing) and
+  `pitch = Thirsty.GetPos(x) − Hungry.GetPos(x)` (43 px fallback when either widget is missing, or
+  when that difference is not positive) and
   `edge` = the greatest X among the row's visible children, walking `GetChildren()`/`GetSibling()`
   (Moon: core2/scripts/5_Mission/MoonOxygenHud.c:58-91). Then widen the row
   (`SetSize(w + pitch, h)`), `RemoveChild` your slot from the temporary root it was created in,
@@ -255,13 +256,17 @@ consumes the state you want to inspect — read first, then call super.
 
 Engine labels are painted by the `MapWidget` itself, so any overlay above the map darkens them and
 they cannot be restyled. Hide them in the world config — `CfgLocationTypes` class `Village` with
-`color[] = {0.29,0.6,1,0}` (alpha 0) — and redraw from `CfgWorlds <world> Names`: walk
+`color[] = {0.29,0.6,1,0}` (alpha 0); all 26 `Names` entries on this map are type `Village`, so that
+one class silences them all (Moon: world/config.cpp:210-216) — and redraw from the world's
+`CfgWorlds <world> Names`: walk
 `ConfigGetChildrenCount` / `ConfigGetChildName`, read `name` through `ConfigGetText` and `position`
 through `ConfigGetFloatArray`, then place one text widget per name with its left edge at the
 projected position and vertically centred on it
 (Moon: moongear/scripts/5_Mission/moongear_pda.c:337-370, world/config.cpp:795-800). The `position`
-is the label's anchor, not its top-left corner — that is how the engine had placed the same names,
-and the mod moved those positions off buildings and roads so the two renderings agree.
+is treated as the label's anchor, not its top-left corner: the mod puts the left edge there and
+centres vertically, and its comment says the engine had placed the same names that way and that the
+world config's positions were moved off buildings and roads so the two renderings agree — the author's
+observation, not re-measured here.
 
 Scope: the `CfgLocationTypes` edit needs the world's own `config.cpp`, so it works on your terrain
 (the mod ships its own). On a map you do not own, there is no key to hide the engine's labels — plan

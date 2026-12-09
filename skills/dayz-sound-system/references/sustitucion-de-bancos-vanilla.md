@@ -35,9 +35,10 @@ class CfgSoundSets
 Cada clase vanilla de la que se hereda o que se redeclara hay que forward-declararla (`class
 AR_Shot_Base_SoundSet;`), o el config no compila.
 
-**La forward declaration compra compilación, no prioridad.** El orden de fusión lo decide el grafo de
-`requiredAddons[]`: si otro addon redeclara el mismo set y cae después, el override se pierde sin ningún
-mensaje. Nombra en `requiredAddons[]` el addon dueño de los sets que sobrescribes
+**La forward declaration compra compilación, no prioridad.** Quién gana una fusión lo decide el orden de
+carga de los addons, que `requiredAddons[]` sólo condiciona: si otro addon redeclara el mismo set y carga
+después, el override se pierde sin ningún mensaje. No se midió aquí; la lectura prudente es nombrar en
+`requiredAddons[]` el addon dueño de los sets que sobrescribes
 (Moon: moonmiscaudio/config.cpp:10-19).
 
 **Dos fallos silenciosos después de una copia en bloque.** Un entry de `soundShaders[]` que perdió el
@@ -52,7 +53,7 @@ En vanilla los sets de disparo interior se escriben `*_Shot_iterior_SoundSet` (u
 `*_Shot_1st_iterior_SoundSet`, mientras `*_InteriorTail_SoundSet` del mismo fichero está bien escrito.
 Dieciséis configs de arma del pack reproducen la errata — entre ellas CZ61, CZ75, FNX45, Glock19, Ij70,
 AKSU, M16A2, MP5K, Mosin9130, Ruger1022, SKS, UMP45 —, por ejemplo `class CZ61_Shot_iterior_SoundSet`
-(Moon: core/audio/overrides/cz61/config.cpp:124) conviviendo con el `CZ61_InteriorTail_SoundSet` correcto
+(Moon: core/audio/overrides/cz61/config.cpp:142) conviviendo con el `CZ61_InteriorTail_SoundSet` correcto
 (Moon: core/audio/overrides/cz61/config.cpp:155). Redeclarar `..._interior_SoundSet` compila, no lanza
 nada y nunca se aplica: el arma se queda con el disparo interior vanilla. Toma todos los nombres de clase
 que vayas a sobrescribir de la salida de `CfgConvert -txt`, nunca de memoria.
@@ -64,8 +65,9 @@ cuyos samples no resuelven compila, carga, y el arma dispara en silencio
 (Moon: core/audio/overrides/mini14/config.cpp:22-57). Antes de publicar un banco, comprueba que cada ruta
 de `samples[]` existe en el PBO — `FileExist()` desde un build de debug, o un script que parsee el config
 y haga stat de cada ruta — y haz lo mismo con cada nombre listado en `soundShaders[]`: una errata ahí es
-igual de silenciosa. La extensión no es el problema: la ruta con `.ogg` y la ruta sin extensión resuelven
-las dos (ver la fila `samples[]` en `../SKILL.md`, "What does NOT exist").
+igual de silenciosa. La extensión no es el problema: el pack usa las dos formas, la ruta con `.ogg` y la ruta
+sin extensión, aunque no se midió en partida que la primera resuelva (ver la fila `samples[]` en
+`../SKILL.md`, "What does NOT exist").
 
 ## Nombres de fichero que sobreviven a un diff
 

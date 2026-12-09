@@ -65,7 +65,9 @@ EffectDef {
 ConeAngle (yaw pitch roll deg), MaxNum, BirthRate, BirthRateRND, Offset (x y z)
 
 **Visual:** Material ("{GUID}path.emat"), SizeMultiplier, SizeRND,
-BillboardingType (Full = face camera, None = keep the quad's own plane), CenterY (-1=bottom, 0=center), StretchMultiplier
+BillboardingType (Full = quad faces the camera, None = quad keeps its own plane; @Moon ships both — Moon:
+core/graphics/particles/moon_airlock_vent.ptc:22 and moonsdc/graphics/particles/moon_sdc_field.ptc:12),
+CenterY, StretchMultiplier
 
 **Motion:** Velocity, VelocityRND, AirResistance, AirResistanceRND,
 GravityMultiply, GravityMultiplyRND, Wind (0-1), Spring, Restitution,
@@ -291,17 +293,20 @@ and no material swap (Moon: core/scripts/4_World/fireplacebuildings.c:5-55). `Re
 `super` and then forces `SetAnimationPhase(..., 1)` on `ANIMATION_STICKS`, `ANIMATION_WOOD`,
 `ANIMATION_BURNT_WOOD`, `ANIMATION_KINDLING` and `ANIMATION_ASHES`, so every fuel level is visible at once, and it
 queues `RefreshFireplacePhysics` on `CALL_CATEGORY_GAMEPLAY` (Moon: core/scripts/4_World/fireplacebuildings.c:57-71).
-`DirectCookingSlotsInUse()` and `SmokingSlotsInUse()` returning `false` switch cooking and smoking off entirely
+`DirectCookingSlotsInUse()` and `SmokingSlotsInUse()` returning `false` short-circuit vanilla's cooking and smoking
+slot loops (`4_world/entities/itembase/fireplacebase.c:1907-1924`), so nothing attached there is cooked or smoked
 (Moon: core/scripts/4_World/fireplacebuildings.c:73-74).
 
 ### Weapons: kill the muzzle flash by intercepting `WeaponParticlesBase.OnActivate`
 
 `modded class WeaponParticlesBase` overrides `OnActivate(ItemBase weapon, int muzzle_index, string ammoType,
-ItemBase muzzle_owner, ItemBase suppressor, string config_to_search)` and returns **without calling `super`** when
-the particle instance's own `m_Name` contains `"MuzzleFlash"`: that instance never plays
-(Moon: core2/scripts/4_World/MoonNoMuzzleFlash.c:34-42). The substring test on the instance name is what makes the
-rule global — every weapon's flash dies, not one gun's. That fits a vacuum map; anywhere else it is a trap, and a
-per-weapon or per-ammo rule has to key on the ammo type or the config path instead.
+ItemBase muzzle_owner, ItemBase suppressor, string config_to_search)` — vanilla's signature
+(`4_world/entities/weaponparticles.c:165`) — and returns **without calling `super`** when the particle instance's own
+`m_Name` contains `"MuzzleFlash"`: that instance never plays (Moon: core2/scripts/4_World/MoonNoMuzzleFlash.c:34-42).
+`m_Name` is the config entry the instance was built from (`4_world/entities/weaponparticles.c:33-35`), so the
+substring test hits every entry with that name, whatever weapon carries it — in this mod's own rifle the entry is
+literally `class MuzzleFlash` (Moon: moonrd704/config.cpp:214). That fits a vacuum map; anywhere else it is a trap, and
+a per-weapon or per-ammo rule has to key on the ammo type or the config path instead.
 
 `OnActivate` runs on every shot, so cache the decision: the mod keeps a `map<string,bool>` filled on the first sight
 of each entry name and short-circuits the substring search after that

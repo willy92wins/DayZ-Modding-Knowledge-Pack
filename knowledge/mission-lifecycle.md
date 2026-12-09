@@ -10,7 +10,8 @@ not in the script tree (see Limits).
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 From "Audio at mission end" to "Terrain intro cutscene" the evidence is that mod's scripts
-(`source_verified`), not the vanilla tree; the rest of the file stays build-`119356` vanilla.
+(`source_verified`), plus the vanilla hooks they override where the mod lands on one; the rest of
+the file stays build-`119356` vanilla.
 
 The class spine, root first, is `Mission` → `MissionBaseWorld` → `MissionBase` →
 `MissionServer` / `MissionGameplay` (`scripts/3_game/gameplay.c:685`;
@@ -115,13 +116,12 @@ arrive from the server, whose `CreateZones()` is not guarded.
 
 ## Audio at mission end: `AbortMission`
 
-`MissionGameplay.AbortMission()` is the last client hook before the gameplay mission is torn
-down and `MissionMainMenu.OnMissionStart()` runs. The pair is enough to keep one wave alive
-across the screen change: in `AbortMission` the mod forces the dynamic music category to
-`EDynamicMusicPlayerCategory.NONE`, then `Stop()` and `Start()` its own loading wave — the
-restart plays it from zero and covers the disconnect — and only then calls
-`super.AbortMission()`; `MissionMainMenu.OnMissionStart` calls `super` first and starts the
-fade of that same static wave (Moon: moonmisc/scripts/5_Mission/MoonLogoutMusic.c:3-24). The
+`MissionGameplay.AbortMission()` is the hook the mod uses across the screen change into the main
+menu: it overrides an empty base method (`scripts/3_game/gameplay.c:775`), forces the dynamic music
+category to `EDynamicMusicPlayerCategory.NONE`, `Stop()`s and `Start()`s its own loading wave so it
+plays again from zero, and only then calls `super.AbortMission()`. `MissionMainMenu.OnMissionStart`
+calls `super` first and starts the fade of that same static wave
+(Moon: moonmisc/scripts/5_Mission/MoonLogoutMusic.c:3-24). The
 reverse direction is guarded by state, not by a second hook: the wave is stopped when the
 login queue closes, and the ambient menu category is re-armed only if
 `DayZGame.Cast(g_Game).GetGameState() == DayZGameState.MAIN_MENU`
@@ -172,8 +172,8 @@ external mission folder. `ceFiles = "Moon\ce"` in the world class points at a PB
 carries a `CfgPatches` (here `smpl_worlds_utes_ce`, `requiredAddons[] = {}`) and an `init.c`
 with `Hive ce = CreateHive(); if (ce) ce.InitOffline();` plus a
 `Mission CreateCustomMission(string path)` that returns `new CustomMission()`
-(Moon: world/config.cpp:47, ce/config.cpp:10-16, ce/init.c:5-8,272-275). The CE files and the
-mission class travel inside the world PBO.
+(Moon: world/config.cpp:47, ce/config.cpp:10-16, ce/init.c:5-8,272-275). The CE addon is a PBO of
+its own (`moon\ce`), separate from the world PBO; only the pointer to it lives in the world class.
 
 The same `init.c` resets the date AFTER the economy init: it reads
 `GetGame().GetWorld().GetDate(year, month, day, hour, minute)` and, unless the date is already
@@ -194,18 +194,22 @@ Second, a starting kit that lives INSIDE the clothes and is bound to the quickba
 `BandageDressing` in that attachment's inventory and then bind it with
 `player.SetQuickBarEntityShortcut(itemEnt, 2)`; a chemlight picked by `Math.RandomInt(0, 4)`
 goes the same way to slot 1 (Moon: ce/init.c:93-125). The `SetQuickBarEntityShortcut` call is
-what binds the item: anything created afterwards with `player.GetInventory().CreateInInventory`
-gets no shortcut at all. `CreateCharacter` in the same class is the full classic override —
+what binds the item: the map and the plum created afterwards with
+`player.GetInventory().CreateInInventory` get no bind call of their own
+(Moon: ce/init.c:115-117). `CreateCharacter` in the same class is the full classic override —
 `CreatePlayer(identity, name, pos, 0, "NONE")`, `Class.CastTo`, `SelectPlayer` — with no
 `super` call (Moon: ce/init.c:82-91).
 
-Third, **random weather events through the mission's `m_EventManager`.** `Mission` already carries an
-event manager that schedules event classes by itself. After `super.OnInit()` in
-`CustomMission.OnInit` the mod calls `m_EventManager.Run(600, 1200, 1)` — minimum seconds,
-maximum seconds between events, maximum concurrent — and one
-`RegisterEvent(<class>, <probability>)` per event class, including `0.0` for the classes it
-wants registered but never fired (Moon: ce/init.c:47-62). It is a mission-level alternative to
-the `cfgweather.xml` cycles: the event classes own their transition, not the weather system.
+Third, **weather events through an event manager the mission is expected to carry.** After
+`super.OnInit()` in `CustomMission.OnInit` the mod guards the whole block with
+`if ( m_EventManager )`, calls `m_EventManager.Run( 600, 1200, 1 )` and then one
+`RegisterEvent(<class>, <probability>)` per weather class, two of them with `0.0` — registered
+but never fired (Moon: ce/init.c:47-62). A comment in the block names the feature "Anastara
+Weather Events" and reads the three `Run` arguments as minimum seconds, maximum seconds between
+events and maximum simultaneous events; neither `m_EventManager` nor the `LXD*` classes appear
+anywhere else in this mod's scripts or in the vanilla `scripts/` tree, so the block only does
+anything with that addon installed — and with nothing declaring `m_EventManager`, it may not even
+compile without it. The argument meaning is the author's, not checked.
 
 ## Terrain intro cutscene
 

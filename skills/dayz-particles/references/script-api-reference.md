@@ -44,14 +44,17 @@ static Particle Create(int particle_id, Object parent_obj, vector local_pos, vec
 static Particle Create(int particle_id, vector global_pos, vector global_ori);
 ```
 
-**A long-lived particle bound to the local player must survive death and respawn.** `PlayOnObject` binds the effect
-to the object you pass, not to "the player": after a death the effect stays on the corpse and the respawned body
-starts with none. Keep the particle *and* a pointer to its owner, and rebuild when `GetGame().GetPlayer()` returns a
-different object — if the cached owner still equals the current player, return; otherwise destroy the old particle
-and call `PlayOnObject` again on the new one (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:423-453). The stop
-path in that mod mutes birth first, `SetParameter(-1, EmitorParam.BIRTH_RATE, 0)`, and only then calls `Stop()`
-(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:414); if you call `Stop()` alone, check in game whether particles
-already alive keep playing before promising an instant off switch.
+**A long-lived particle bound to the local player has to be rebuilt when the controlled character changes.**
+`PlayOnObject` binds the effect to the object you pass, not to "the player", so it does not follow a respawn. Keep the
+particle *and* a pointer to its owner, and rebuild when `GetGame().GetPlayer()` returns a different object — if the
+cached owner still equals the current player, return; otherwise destroy the old particle and call `PlayOnObject` again
+on the new one (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:423-453). The mod's own header says the earlier code
+left the effect on the corpse and the respawned player saw nothing (Moon:
+moonfall/scripts/5_Mission/MoonfallTrigger.c:7-8) — that is the author's account, not a measurement; confirm it in
+game. The stop path there mutes birth first, `SetParameter(-1, EmitorParam.BIRTH_RATE, 0)`, and only then calls
+`Stop()` (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:414): the default stop is a gradual fade that nulls the
+lifetime (`3_game/particles/particlemanager/particlesource.c:29-34`), so muting birth first is what stops new ones
+while the fade drains.
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything taken from it
 in this file is `source_verified`; none of it is `runtime_verified`.
@@ -112,9 +115,14 @@ sets `BIRTH_RATE` to `0` (covered) or `44` (open)
 (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:482-502): the dust stops only above the part of the player that
 is under a roof, with no second particle and no re-creation.
 
-- Emitter index is declaration order in the `.ptc`; a mismatch silently mutes the wrong zone.
-- The same call mutes everything with `-1` before `Stop()`, so the fade-out stops emitting new particles
-  (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:414).
+- Emitter index is a bare `int`; vanilla documents only that `-1` means every emitter
+  (`3_game/particles/particle.c:621-622`) and offers `GetParticleEmitors` to list the names
+  (`1_core/proto/envisual.c:216-217`). In this mod the script's index order matches the `.ptc` declaration order — its
+  offsets line up emitter by emitter (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:482-502) — so an index that
+  slips by one would mute a neighbouring zone without an error.
+- The same call mutes everything with `-1` before `Stop()`, and the default stop is a gradual fade, not an instant cut
+  (`3_game/particles/particlemanager/particlesource.c:29-34`; Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:414),
+  so muting birth first is what stops new particles while the fade runs.
 
 ---
 

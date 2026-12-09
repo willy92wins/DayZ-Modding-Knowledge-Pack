@@ -5,7 +5,7 @@ statement and when to read this are in the `## LESSONS ARCHIVE` index of SKILL.m
 Nothing in this file is superseded: they are active lessons, ordered by topic
 instead of by date.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ---
 

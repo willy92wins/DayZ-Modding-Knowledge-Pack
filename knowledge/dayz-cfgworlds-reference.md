@@ -28,17 +28,20 @@ carry `jumpLength`, `jumpHeight`, `minCenterHeight`, `jumpDropdownMin`/`jumpDrop
 Copy the vanilla blocks and change only the numbers — the shape of the link list is engine
 input, not authoring taste.
 
-## `centerPosition[]` is a literal — copied from another map, it decentres everything
+## `centerPosition[]` is a literal — copied from another map, it decentres the map view
 
 `centerPosition[]` in the world class is not derived from the `.wrp`. The mod's map is 10,240 m
 across, its navmesh covers 204 tiles of 50 m, and it has a settlement at
 `position[] = {1726,8972}` — yet `centerPosition[] = {2560,2560,300}`, the centre of the
 5,120 m Utes it was built from, and the author left the correct call commented out right above
 it (`GetCEApi().ExportProxyData("5120 0 5120", 10240)`) (Moon: world/config.cpp:180,215,
-ce/init.c:10-13). Everything the engine or the CE centres on that value — map widgets, CE
-proxy and prototype export, distance-from-centre logic — then lands at a quarter of the map,
-silently. When cloning a terrain: `centerPosition = {side/2, side/2, z}`, and grep the old side
-length out of the whole config.
+ce/init.c:10-13). Whatever reads the key then works a quarter of the map away, silently — the map
+UI is one: `5_mission/gui/mapmenu.c:92` reads `CfgWorlds <world> centerPosition` as the position
+to open on. The CE export is a separate path — `ExportProxyData(vector vCenter, float fRadius)`
+takes centre and radius as arguments (`3_game/ce/centraleconomy.c:244-251`), and the commented-out
+line above passes `"5120 0 5120"` and `10240` explicitly, so it inherits nothing from this value.
+When cloning a terrain: `centerPosition = {side/2, side/2, z}`, and grep the old side length out of
+the whole config.
 
 ## `Weather.Overcast`: eight stages, procedural sky, `through`
 

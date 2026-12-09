@@ -124,10 +124,12 @@ tables above (which use singular `door1`):
   la grafía no cambie dentro del modelo, no el plural. Vanilla (9 modelos debinarizados) usa
   `doors1`/`doors2`…, y de ahí salió la regla del plural; el PBO `moonrooms` publica 22 edificios con
   `door1`/`door2`… en singular (Moon: moonrooms/config.cpp:27-41) — `source_verified`, sin prueba en juego,
-  frente a los 9 vanilla. Lo que el motor necesita es que `component` case con el nombre de la animación
-  compilada: en `seg1.p3d` conviven `Door1` como animación, `door1` como selección y
-  `door1_axis`/`door1_action` como puntos, y el `component = "door1"` del config casa con `Door1`, así que la
-  comparación no distingue mayúsculas (inferido del binario, sin prueba en juego). En Memory LOD:
+  frente a los 9 vanilla. Lo que el motor liga es `component` con el modelo, no con el nombre de una clase de
+  animación: vanilla expone el índice de puerta a partir del componente de View Geometry — «Gets the index of
+  the door based on the view geometry component index» (`3_game/entities/building.c:27-28`) — y el
+  `component = "door1"` del config apunta al `source` del class de animación del `model.cfg` (`dayz-doors`
+  `references/door-model-cfg-and-config.md`, «Exact model.cfg interaction source»); si la comparación
+  distingue mayúsculas no está medido. En Memory LOD:
   `doorsN_axis` (rotation axis) + `doorsN_action` (action point), con la grafía que use el modelo. Twin
   doors = **`doorstwinN` + `twinN_action`**. La selección va en TODAS las LOD relevantes
   (visual / geometry / memory / view_geometry / fire_geometry / hitpoints). Geometry LOD named
@@ -293,8 +295,9 @@ Two pre-computed blobs taken from the `.wrp` at export time are enough to draw a
 PDA, a mission planner) with no terrain query, no object spawn and no extra PBO. Buildings are
 `"x z width length yaw"` records joined by `;`, one per object whose Geometry LOD declares `map=building` —
 2156 of them, written into script literals a few `Insert` calls at a time. Ways are `"kind;x z x z …"`
-records joined by `|`, `kind = road` or `path`, 387 polylines built from the `lb`/`pb`/`le`/`pe` memory
-points of each road piece (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:2; Moon:
+records joined by `|`, `kind = road` or `path`, 387 polylines whose vertices look like the
+`lb`/`pb`/`le`/`pe` memory points of the road pieces (inferred — the generator named in the header is not
+in the extract) (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:2; Moon:
 moongear/scripts/5_Mission/moongear_mapways_data.c:2). Both files state the record format and the count in
 their header comment, so the generator and the reader stay in sync. `source_verified` from the mod; the
 `map=building` property that selects the buildings is the Geometry-LOD one noted under "Doors & ladders"

@@ -9,7 +9,7 @@ CreateWidgets). Syntax: `WidgetClassName WidgetName { properties { children } }`
 crashes" claim here was refuted — vanilla omits them 99.6% of the time). What actually breaks
 loading: unbalanced braces and XML format. See SKILL.md Rule 1 for the full corrected semantics.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ---
 

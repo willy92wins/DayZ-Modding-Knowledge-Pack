@@ -277,10 +277,10 @@ the in-game spawn+render. Vehicle case + the three rules (path / frame P' / mode
 The pure-geometry section above already says the path carries no `.p3d` (a doubled
 `.p3d.p3d` is silently absent in game). Two more things live in the same string:
 
-- **The last component is a 3-digit instance index, not part of the file name.** One
-  room model writes `proxy:` followed by `moon\core\structures\crate_large\crate_large.001`
+- **The last component is a 3-digit instance index, not part of the file name.** The model
+  of one room shell, `mc_round_1.p3d`, carries `proxy:` strings `moon\core\structures\crate_large\crate_large.001`
   through `.012`, plus a second set of three `crate_larger` instances
-  (Moon: mooncomplex/config.cpp:78-117): twelve instances of one crate model, each placed
+  (shell class at Moon: mooncomplex/config.cpp:78-82): twelve instances of one crate model, each placed
   by its own triangle. The base name is the model, the index is the instance — changing
   `.001` to `.010` moves that instance, it does not change what is attached.
 - **Root-relative and addon-root-relative forms appear in the same model.** The crates

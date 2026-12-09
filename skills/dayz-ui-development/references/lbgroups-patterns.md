@@ -3,7 +3,7 @@
 Source: LBmaster_Groups (one of DayZ's most advanced mods: groups, chat, map markers,
 compass, GPS minimap, player list, admin menu, color/position managers).
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ---
 
@@ -94,8 +94,9 @@ void Update() {
 
 **MapWidget raster ignores inherited parent transform (measured in-game 2026-08-22).** Rotating an ancestor of a `MapWidget` does **not** rotate the drawn map. Measured on the tree `rootFrame > panelMap > mapWidget > iconPane > headingArrow`: applying `SetRotation` on `rootFrame` deforms `headingArrow` — a descendant of the `mapWidget`, two levels below — as expected, while the raster that `mapWidget` itself paints, in the middle of that same chain, stays axis-aligned. The transform propagates through the tree; the map raster renderer discards it. Confirmed by two independent observers (scanline measurement and looking at the screen). Consequence: a heading-up navigation HUD **cannot** be made by rotating a `MapWidget`. Compose the map with `ImageWidget` (e.g. a tile mosaic) and rotate those, which do honour the transform. `MapWidget` is for north-up with translation — `SetMapPos` works and the map follows the vehicle — not for heading.
 
-**Script-created children of a `MapWidget` never draw, and relative sizing is ignored inside it** —
-both measured in game by another mod, and both change how you build an overlay: §25.
+**Script-created children of a `MapWidget` never drew in the @Moon author's in-game tests, and relative
+sizing was ignored inside it** — two failures observed by one mod's author, not checked against
+vanilla, and both change how you build an overlay: §25.
 
 ---
 
@@ -317,9 +318,10 @@ int CalcHash(bool includePosition) {
 
 A fade should change one thing per frame: alpha. The @Moon announcement manager does the opposite —
 its fade path re-sets every string and re-applies every text style on each update, six variant
-widgets per line for text that never changes
-(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1959-1992), called from the
-per-frame update (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:2559-2645).
+widgets per line, even for the strings that did not change since the last frame (the area name, the
+coordinates) (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1959-1992),
+called from the per-frame update
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:2559-2645).
 Write text and style once when the announcement is shown; per frame touch only `SetAlpha`.
 
 For a HUD, the same rule with a coarser budget: accumulate `timeslice` and do the work at 1 Hz
@@ -846,17 +848,17 @@ The map projection is linear, so two probes plus the origin are enough — no sc
 (Moon: moongear/scripts/5_Mission/moongear_pda.c:461-466). Everything you draw — road polylines,
 place names, rectangles, rotated building boxes — is arithmetic in screen pixels from there, and
 culling is `bx1 < 0 || by1 < 0 || bx0 > sw || by0 > sh` against `GetScreenSize()`
-(Moon: moongear/scripts/5_Mission/moongear_pda.c:416-422). Re-probe after every scale change: the two
-engine calls are cheap, a cached constant is wrong the moment the player zooms.
+(Moon: moongear/scripts/5_Mission/moongear_pda.c:416-422). Re-probe after every scale change: those
+`MapToScreen` calls are cheap, a cached constant is wrong the moment the player zooms.
 
 ### Your layers cannot be children of the MapWidget
 
-Script-created children of a `MapWidget` never draw — no error, no log line, they simply do not
-appear. Measured in game three times by the same author; in the test that settled it a dim panel, the
-building panels and a road canvas were all invisible (Moon: moongear/scripts/5_Mission/moongear_pda.c:163-171).
-Create your layers as children of `mapWidget.GetParent()` — vanilla's full-screen back panel, which
-shares the screen coordinates `MapToScreen` returns — and lift them with an explicit `SetSort`
-(`priority` alone did not: `layout-empirical-corpus.md`, `priority N`).
+Script-created children of a `MapWidget` never drew — no error, no log line, they simply did not
+appear; in the in-game test that settled it for the @Moon author a dim panel, the building panels and
+a road canvas were all invisible (Moon: moongear/scripts/5_Mission/moongear_pda.c:163-171).
+Create your layers as children of the map widget's parent — vanilla's full-screen back panel,
+`BackPanelWidget`, which shares the screen coordinates `MapToScreen` returns — and lift them with an
+explicit `SetSort` (`priority` alone did not: `layout-empirical-corpus.md`, `priority N`).
 
 Relative sizing is ignored inside the map widget as well: a panel declaring `size 1 1` stayed
 invisible, while the same panel sized to `GetScreenSize()` in pixels drew correctly

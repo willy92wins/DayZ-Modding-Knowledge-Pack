@@ -22,17 +22,20 @@ mutating hop runs through a `*Server` method gated by `g_Game.IsServer()`; the c
    `ECE_PLACE_ON_SURFACE`, sets pos/orient, `HideAllSelections()`.
 5. The kit self-deletes on `OnEndServer` if it was placed (`actiondeployobject.c:230-234`).
 
-### A kit that deploys a different classname needs six `Hologram` overrides, not two
+### A kit that deploys a different classname overrides six `Hologram` hops
 
-`ProjectionBasedOnParent()` (the classname the ghost is built from) and `PlaceEntity(entity_for_placing)` (return the
-entity as given instead of the default placement copy) are the minimum; a kit pointing at another classname needs four
-more, because every other hop still answers for the kit (Moon: core/scripts/4_World/classes/Hologram.c:3-31).
+`ProjectionBasedOnParent()` (the classname the ghost is built from) and `GetProjectionName(item)` are the two that
+decide what the ghost *is*; @Moon's kit ships four more, because every other hop still answers for the kit
+(Moon: core/scripts/4_World/classes/Hologram.c:3-31).
 
 - `GetProjectionName(item)` → the kit's deployed classname, or the ghost keeps the kit's name wherever the projection
   name is displayed (Moon: core/scripts/4_World/classes/Hologram.c:13-21).
+- `PlaceEntity(entity_for_placing)` → returns the entity as given for the kit, instead of letting the default swap it
+  for a fresh object of the projection's type (Moon: core/scripts/4_World/classes/Hologram.c:23-31).
 - `EvaluateCollision()` → `SetIsColliding(false)` while the parent `IsInherited(...)`, which lets the ghost overlap the
   frame it is being placed into; the real collision is checked again server-side at build time (Moon:
-  core/scripts/4_World/classes/Hologram.c:33-42).
+  core/scripts/4_World/classes/Hologram.c:33-42). This is the one hop keyed on `IsInherited`, not on a `Cast`, so it
+  covers any kit derived from the same class.
 - `GetDefaultOrientation()` → `super` plus the kit's `GetDeployOrientationOffset()` (`"180 0 0"` here), or the ghost
   faces the wrong way and only the placed object is right (Moon: core/scripts/4_World/classes/Hologram.c:44-52).
 - `SetProjectionPosition(position)` → the incoming position plus `GetDeployPositionOffset()`, with a `SetOnGround(...)`
@@ -40,7 +43,7 @@ more, because every other hop still answers for the kit (Moon: core/scripts/4_Wo
   core/scripts/4_World/classes/Hologram.c:54-69).
 
 Both offsets are kit methods, so a second deployable reuses the same six overrides by returning different numbers —
-the offset belongs on the kit, never on the shared `Hologram`.
+the offset belongs on the kit, not on the shared `Hologram`.
 
 ### Validate the zone in the ghost and again on the server
 

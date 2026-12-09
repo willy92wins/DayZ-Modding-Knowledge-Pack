@@ -113,15 +113,16 @@ its `bool` return means "something was hit" — that is, "covered":
 - **Sun on the clothes**: the 50 m capsule towards the sun above, with `ITEM_LARGE|BUILDING|VEHICLE|TERRAIN|ROADWAY`.
   The terrain belongs there because the ray points at the sun and the check is about light, not about roofs.
 - **Something overhead** (rain, meteorites, ash): a 30 m ray straight up with `ITEM_LARGE|BUILDING|VEHICLE`
-  (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:307-319). Leave `TERRAIN|ROADWAY` out: the mod's upward ray
-  excludes them on purpose, so that open ground never counts as cover.
+  (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:307-319). The mod leaves `TERRAIN|ROADWAY` out, so in that
+  mod open ground is not cover; that is one mod's choice, not a general rule — without `TERRAIN` the ray stops
+  only on objects that carry one of the layers in the mask.
 - `ITEM_LARGE` is not only buildings. Any object carrying that layer overhead — a shed, a vehicle, a large crate —
   covers the player.
 
-Cadence matters as much as the mask: the mod re-checks the roof every 0.5 s per player (`ROOF_CHECK_SECONDS`) and
-reuses the answer for its particle muting, sampling the emitters around the player at the same rate
-(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:164-165, :461-489). A 30 m ray per frame per player is wasted
-CPU.
+Cadence matters as much as the mask: the mod's client re-runs the upward ray every 0.5 s (`ROOF_CHECK_SECONDS`),
+once from the local player for the damage check and once from each of its five dust emitters around that player,
+muting the emitters that are covered (Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:164-165, :461-489). A
+30 m ray per frame per player is wasted CPU.
 
 If `!IsInShadow()`, temperature += `GetSunEffectOnTemperature(m_DayTime) * SunProtectionCoef()` (`Environment.c:875-879`; `HeadGearProtectionAgainstSun()` on 1.30.164289). `GetSunEffectOnTemperature` scales by overcast (`WorldData.c:355-360`).
 
@@ -137,9 +138,11 @@ reference temperature for a date and time, with the date from
 (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3215-3231). That is the value to use when
 there is no living body to ask `Environment.GetTemperature()` — a HUD, a zone warning, map balance.
 
-The same HUD avoids asking the world for the clock: anchor hour and minute once, add the accumulated timeslice,
-wrap at 86400 s and format the result by token replacement (`YYYY`/`MM`/`DD`) over a date format string read from
-config (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3125-3140, :2546, :3157-3185).
+The same HUD avoids asking the world for the clock: it anchors hour and minute once, adds the accumulated
+timeslice and wraps at 86400 s before splitting hours, minutes and seconds
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3125-3140, :2546). Its date line is
+separate and does call the world: a format string from config with `YYYY`/`MM`/`DD` replaced by the values
+`GetWorld().GetDate(...)` returns that frame (`:3157-3185`).
 
 ## Motorbike and boat (wind)
 

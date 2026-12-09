@@ -89,10 +89,10 @@ This check is critical—most DayZ mod failures start here.
   - Example: `hiddenSelections[] = {"skin1", "skin2", "metal"}` (3 items) → `hiddenSelectionsTextures[]` has 3 entries and `hiddenSelectionsMaterials[]` has 3 entries
 - **AnimationSources reference check:**
   - Any AnimationSource defined here must be referenced in model.cfg (if model.cfg exists)
-- **Duplicate class names:** Same class cannot be defined twice — in one `config.cpp` **or across two PBOs**, and the second shape gives no error at all: the definition that loses is simply absent. Two forms, both found in one mod:
-  - **Two PBOs.** 358 `*_SoundSet` class names exist in both `core2`'s weapon sound overrides and `moonweapons` (`AK_charge_open_SoundSet` among them), with 493 names exclusive to the first file and 270 to the second; whichever PBO loads later wins and the other file's handling audio is dropped silently.
+- **Duplicate class names:** a class name defined twice raises no error, and for the members both write, the later definition wins — that silence is what makes a deliberate override work (`class baseShells_SoundSet { volumeFactor = 0; }` leaves the rest of the vanilla set standing, the pattern under "One tweak, one PBO" below) and what hides an accident. Two shapes, both found in one mod:
+  - **Two files defining the whole class.** 358 `*_SoundSet` names exist in both `core2`'s weapon sound overrides and `moonweapons` (`AK_charge_open_SoundSet` among them), with 493 names exclusive to the first file and 307 to the second, and each file points the shared names at its own shader prefix (`Moon_*` vs `MoonWpn_*`) — so a player hears one file's handling audio, not a blend, and whichever file loads last decides which. Nothing in the log says so (Moon: core2/audio/overrides/weapons/config.cpp:6950, moonweapons/config.cpp:6545).
   - **Two `config.cpp` of one addon.** `infected/` and `infected_movement/` both define `runErc_asphalt_ext_bare_Zmb_Soundset`, with different shader lists — one names the plain step shader, the other a `Moon_*` clone — so what a player hears depends on config order.
-  - Pre-build check: extract every `class` name per PBO, diff the sets, and decide which file owns each name (Moon: moonweapons/config.cpp:6545, core2/audio/overrides/infected/config.cpp:492-495, core2/audio/overrides/infected_movement/config.cpp:5413-5416).
+  - Pre-build check: extract every `class` name per addon, diff the sets, and decide which file owns each name. An override you meant shows up in that diff exactly like an accident, so read the two bodies before calling it a collision (Moon: moonweapons/config.cpp:6545, core2/audio/overrides/infected/config.cpp:492-495, core2/audio/overrides/infected_movement/config.cpp:5413-5416).
 - **Duplicate members (since 1.30 [CHANGELOG]):** Same member cannot be defined twice inside one class body — binarizer **stops** (`work\changelog-1.30-exp-modding.md:19`). Not the same as `class Foo;` forward + `class Foo: Bar {}` definition. See `references/common-validation-failures.md` and `references/dayz-1-30-pbo-build.md`.
 - **No syntax helpers:** Reject obvious Python/macro syntax in .cpp (these get missed at compile time)
 
@@ -152,10 +152,10 @@ Scans all texture references and verifies files exist.
   - Every referenced `.paa` file MUST exist relative to addon root
   - Every referenced `.rvmat` file MUST exist
   - Paths are case-sensitive on Linux/server (always check capitalization)
-  - **A path under someone else's prefix is a dependency, and `requiredAddons[]` does not cover it** — that list is for classes, not for assets, so a missing or renamed PBO gives a silent bad render instead of a config error. Three shapes, measured in one mod (evidence: `source_verified`, read offline from the extracted PBOs; not run in game):
-    - **`model`.** `Moon\core2\structures\...p3d` inside the `Moon\core` PBO resolves only while `core2.pbo` is mounted at `Moon\core2`, yet `Mooncore`'s `requiredAddons[]` never names `Mooncore2` — the object comes out with no mesh, and neither side logs anything (Moon: core/config.cpp:17, core/config.cpp:241-251).
-    - **`hiddenSelectionsTextures[]`.** `Moon\moonevents\data\terminal\screen_notfound_co.paa` in a PBO whose `requiredAddons[]` is only `DZ_Data`,`DZ_Scripts`: with the other PBO absent the item keeps the texture embedded in its `.p3d` or renders blank, no RPT line (Moon: moonprops/config.cpp:17, moonprops/config.cpp:28).
-    - **`CfgWorlds` weather.** Stages 2-8 point `farCloud`/`cloud` at `SkyZ\worlds\...` (and `skyz\worlds\...` in lower case) while the map's `requiredAddons[]` is `DZ_Data`,`Mooncore`,`MoonSDC`; without that mod the dome renders black or with the default texture and nothing in the log ties it to the weather block. Stages 7-8 also put a cloud `.paa` in the `horizon` slot — a copy/paste tell (Moon: world/config.cpp:14, world/config.cpp:491, world/config.cpp:596-599, world/config.cpp:617-620).
+  - **A path under someone else's prefix is a dependency, and `requiredAddons[]` does not cover it** — that list is for classes, not for assets, so a missing or renamed PBO gives a silent bad render instead of a config error. Three shapes, all in one mod's files (`source_verified`, read offline from the extracted PBOs; not run in game):
+    - **`model`.** `Moon\core2\structures\...p3d` inside the `Moon\core` PBO resolves only while `core2.pbo` is mounted at `Moon\core2`, yet `Mooncore`'s `requiredAddons[]` never names `Mooncore2` — expect a blank object and nothing in either log, since no config error is possible here (Moon: core/config.cpp:17, core/config.cpp:241-251).
+    - **`hiddenSelectionsTextures[]`.** `Moon\moonevents\data\terminal\screen_notfound_co.paa` in a PBO whose `requiredAddons[]` is only `DZ_Data`,`DZ_Scripts`: with the other PBO absent the item keeps the texture embedded in its `.p3d` or renders blank, and no RPT line points at it (expected, not measured) (Moon: moonprops/config.cpp:17, moonprops/config.cpp:28).
+    - **`CfgWorlds` weather.** Stages 2-8 point `farCloud` at `SkyZ\worlds\...` (and `skyz\worlds\...` in lower case), stages 3-8 the `cloud` too, while the map's `requiredAddons[]` is `DZ_Data`,`Mooncore`,`MoonSDC`; without that mod the dome renders black or with the default texture and nothing in the log ties it to the weather block. Stages 7-8 also put a cloud `.paa` in the `horizon` slot — a copy/paste tell (Moon: world/config.cpp:14, world/config.cpp:491, world/config.cpp:596-599, world/config.cpp:617-620).
     - **Detection:** run the path check per PBO and flag every reference whose first two segments are not that PBO's own prefix — `model`, `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `samples[]`, the stages of any `.rvmat` and anything under `CfgWorlds`. Then declare the owner in `requiredAddons[]` or ship a local copy of the asset.
 - **CfgWorlds blocks a world PBO must get right** — navmesh Links, centerPosition[], the eight Overcast stages and the sky domes: `knowledge/dayz-cfgworlds-reference.md`.
 - **File format checks:**
@@ -447,7 +447,7 @@ The one-line form is AddonBuilder's requirement, not the engine's. A `$PBOPREFIX
 - No trailing backslash
 - No quotes or extra whitespace
 - Must be unique across all addons (namespace collision = invisible mod), unless the PBO sets the 1.30 header property `fsShadowing=1` to shadow vanilla files on purpose (`references/dayz-1-30-pbo-build.md`)
-- One casing per prefix, and the same casing in every reference to it. Moon's own PBOs mix them — `prefix=moon\data`, `moon\world`, `moon\navmesh` beside `Moon\ce` and a `DZ\plants_sakhal\...` shadow PBO — while its configs reference whichever case the author typed in each line (Moon: data/$PBOPREFIX$.txt:3, world/config.cpp:192-197). Windows resolves it, which is why that mod ships and runs on servers; a Linux server and every tool that compares paths as strings will not. Treat the mixed case as luck, not as a rule.
+- One casing per prefix, and the same casing in every reference to it. Moon's own PBOs mix them — `Moon\ce` and `moon\MoonOptics` beside `moon\data`, `moon\world`, `moon\navmesh` — while its configs reference whichever case the author typed in each line: `world/config.cpp` asks for `Moon\data\...` for a prefix written `moon\data` (Moon: ce/$PBOPREFIX$.txt:3, MoonOptics/$PBOPREFIX$.txt:3, world/config.cpp:192-197). Windows resolves it, which is why that mod ships and runs on servers; a Linux server and every tool that compares paths as strings will not. Treat the mixed case as luck, not as a rule.
 
 **Example folder structure:**
 ```
@@ -467,9 +467,9 @@ With `$PBOPREFIX$` containing: `mymod\myaddon`
 
 When packed, this becomes `mymod\myaddon.pbo` in the mod directory.
 
-**One tweak, one PBO — the unit an admin can delete.** `audio/no_shells/` and `audio/no_teeth_chatter/` each own a `config.cpp` with its own `CfgPatches` (`MoonAudio_NoShells`, `MoonAudio_NoTeethChatter`), `requiredAddons[]` of just `DZ_Sounds_Effects` and empty `units[]`/`weapons[]`; each one only sets `volumeFactor = 0` on a vanilla sound set, from inside its own PBO (Moon: core2/audio/no_shells/config.cpp:10-19, core2/audio/no_teeth_chatter/config.cpp:10-19). Deleting `no_shells.pbo` from the server restores shell-casing noise and breaks nothing else. Criterion worth applying on purpose: no `units[]`/`weapons[]` plus one vanilla dependency is a package the user can drop without a support ticket — which is also why such a tweak is worth its own prefix instead of a folder inside the main PBO.
+**One tweak, one PBO — the unit an admin can delete.** `audio/no_shells/` and `audio/no_teeth_chatter/` each own a `config.cpp` with its own `CfgPatches` (`MoonAudio_NoShells`, `MoonAudio_NoTeethChatter`), `requiredAddons[]` of just `DZ_Sounds_Effects` and empty `units[]`/`weapons[]`; each one only sets `volumeFactor = 0` on a vanilla sound set, re-declaring the class with that one member (Moon: core2/audio/no_shells/config.cpp:10-19, core2/audio/no_teeth_chatter/config.cpp:10-19). Nothing else in the mod names either patch, so a package shaped like that is the unit an admin can drop: removing it should restore the vanilla sound and touch nothing else — worth checking in game, because the extract keeps both folders under `core2` and does not show whether they ship as a PBO of their own. Criterion worth applying on purpose: no `units[]`/`weapons[]` plus one vanilla dependency is a package the user can drop without a support ticket — which is also why such a tweak deserves its own prefix instead of a folder inside the main PBO.
 
-- Terrain road pieces are StaticObj_Roads_Part* classes matched by name, scope = 1: `knowledge/terrain-road-parts.md`.
+- Terrain road pieces are `StaticObj_Roads_Part*` classes with `scope = 1`; the name is the contract the road builder matches on (inferred from the convention, not measured): `knowledge/terrain-road-parts.md` (Moon: moonmud/config.cpp:38-42).
 
 ---
 
@@ -930,11 +930,10 @@ disk and repeat it verbatim in the other place".
 `Moon/MoonOptics/scripts/4_World` and `Moon/MoonOptics/TRQ_OpticSounds/scripts/4_World` in one
 `worldScriptModule.files[]`, and the second folder ships its own `CfgPatches`
 (`MoonOptics_Sounds`, sound sets and shaders) with no `CfgMods` of its own, so its scripts load
-only through the parent module (Moon: MoonOptics/scripts/config.cpp:36). On the same PBO the
-`requiredAddons[]` list is cheap and self-documenting: Moon's weapon addon names 60 vanilla
-addons so every inherited weapon class resolves, and one of them is a `Moon_Core2_WeaponHandling`
-PBO by the same author — the tell that the PBO has a hard dependency you must ship beside it
-(Moon: moonweapons/config.cpp:17).
+only through the parent module (Moon: MoonOptics/scripts/config.cpp:36). In the weapon addon the
+`requiredAddons[]` list is cheap and self-documenting: Moon's weapon PBO names 60 addons — 59 vanilla, so
+every inherited weapon class resolves, plus a `Moon_Core2_WeaponHandling` patch of the mod's own — the tell
+that the PBO has a hard dependency you must ship beside it (Moon: moonweapons/config.cpp:17).
 
 ```powershell
 # Declared modules vs. what is actually on disk

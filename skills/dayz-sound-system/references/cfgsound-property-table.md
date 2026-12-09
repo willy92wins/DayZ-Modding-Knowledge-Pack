@@ -10,6 +10,9 @@ game.
 
 ## Timing and concurrency
 
+What each row does in the `Effect` column is read from the property name and from how the pack's sets use
+it; none of those behaviours was measured in game.
+
 | Property | Set by | Effect |
 |---|---|---|
 | `delay` | set | seconds a sample waits after the trigger |
@@ -32,11 +35,11 @@ alongside `positionOffset[]` (Moon: moonrover/sounds/config.cpp:280-292).
 ## Factors and expressions
 
 `volumeFactor` and `frequencyFactor` live on the set and multiply everything its shaders produce. Both
-accept a quoted arithmetic expression, not only a number: the same weapon-movement shader serves
-walk, run and landing because the sets scale it — `volumefactor = 0.09` standing, `volumefactor = "0.09 * 0.5"`
-walking with `frequencyFactor = 0.8` (Moon: core2/audio/overrides/Characters/movement/weapons/config.cpp:178-200).
-That is the cheapest way to get one recording to cover a family of states without duplicating files or
-shaders.
+accept a quoted arithmetic expression, not only a number: the same weapon-movement shader serves walk, run
+and sprint because the sets scale it — `volumefactor = 0.09` standing, `volumefactor = "0.09 * 0.5"` walking
+with `frequencyFactor = 0.8` (Moon: core2/audio/overrides/Characters/movement/weapons/config.cpp:178-200);
+landing is the exception and has its own `Moon_WpnMove_Land_SoundShader`. That is the cheapest way to get one
+recording to cover a family of states without duplicating files or shaders.
 
 Two cautions. The pack mixes the spellings `volumeFactor` and `volumefactor` inside one file — write
 `volumeFactor` and do not copy the lower-case form. And a factor expression is a string; an unquoted
@@ -44,8 +47,8 @@ expression is a compile error, not a silent zero.
 
 ## 3D processing trios
 
-Three set properties always travel together, and they are literals you can type by hand — the pack's
-override files give the names, not just "inherit from vanilla":
+Three set properties travel together in this pack's sets, and they are literals you can type by hand — the
+pack's override files give the names, not just "inherit from vanilla":
 
 | Family | `sound3DProcessingType` | `distanceFilter` | `volumeCurve` |
 |---|---|---|---|

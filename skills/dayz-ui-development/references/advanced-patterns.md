@@ -29,7 +29,7 @@
 > `OnShow`; that lifecycle hook is on `UIScriptedMenu`/`ExpansionScriptViewMenu`). Re-base on the
 > vanilla `ScriptedWidgetEventHandler`+`UIScriptedMenu` API before copying.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. The
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. The
 patterns in §11-§14 come from reading that mod (source_verified), described rather than copied; the
 code in §1-§9 is untouched by that.
 
@@ -925,8 +925,9 @@ class AmountInputController extends ScriptView
 
 ### Degree symbol without the glyph
 
-The SDF HUD fonts have no `°`. Draw it as a second widget carrying a lowercase `"o"` on the same
-font: `"exact text size"` ≈ 0.12 × the text size, `"text valign" top`, a vertical offset of
+The SDF HUD fonts have no `°`. Draw it as a second widget carrying a lowercase `"o"` in the same font
+family — the layout pairs Metron Light for the temperature text with Metron Book for the degree —
+with `"exact text size"` ≈ 0.12 × the text size, `"text valign" top`, a vertical offset of
 0.20 × the font size, a 0.06 × horizontal overlap and 4 px of padding, then position it from measured
 sizes (`GetTextSize()` after an `Update()`), never from arithmetic on the string
 (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:2134-2138,
@@ -952,9 +953,9 @@ class, which is the point: the inventory, its tooltip and its drag behaviour sta
 
 Do not hard-code a position against a HUD element you do not own: read the anchor at runtime and
 derive everything from its width. This HUD reads `m_Stamina.GetScreenPos/GetScreenSize` on a 0.25 s
-timer, sets `k = bw / 147.0` (the bar width in the author's mock-up), puts the icon at
-`bx + bw + 18*k`, the text 5 px after the icon, font `round(14*k)` clamped to ≥ 8, line height
-`fs*2`, and stacks extra rows `row * icon * 1.4` px up
+timer, sets `k = bw / 147.0` (147 = the stamina bar width these offsets are calibrated to), puts the
+icon at `bx + bw + 18*k`, the text 5×k px after the icon, font `round(14*k)` clamped to ≥ 8, line
+height `fs*2`, and stacks extra rows `row * icon * 1.4` px up
 (Moon: moongear/scripts/5_Mission/moongear_leakhud.c:84-113). Convert screen coordinates to your own
 root by subtracting `root.GetScreenPos()` once, then everything is local. Recompute on the timer, not
 per frame, and skip the whole block when the anchor is not visible — the same guard that keeps the
@@ -968,8 +969,8 @@ A terminal board picks its texture from the nearest event, with two radii encodi
 wreck within 1500 m → "not found"; a wreck but no site within 75 m → "unlisted"; otherwise the
 matched site's texture (Moon: moonevents/scripts/4_World/MoonCrashLocator.c:176-207). Run it from a
 2 s timer in `MissionGameplay.OnUpdate`, not per frame, and drop every object farther than 300 m from
-the camera BEFORE computing anything, or nine panels do that work on every tick
-(Moon: moonevents/scripts/4_World/MoonCrashLocator.c:209-227,
+the camera BEFORE computing anything, or every terminal near the camera does the whole scan on every
+tick (Moon: moonevents/scripts/4_World/MoonCrashLocator.c:209-227,
 moonevents/scripts/5_Mission/MoonCrashLocatorMission.c:5-12). Write with `EntityAI.SetObjectTexture(0, tex)`
 on a `House`-based entity: no shader, no render-to-texture — and the render-to-texture route is dead
 in 1.29 anyway (SKILL.md, SP-365).

@@ -32,8 +32,12 @@ A concrete entity, e.g. `class Fence: BaseBuildingBase` (`config.cpp:2062-2079`)
 core/config.cpp:296-302). The same file re-declares the vanilla `DuctTape` class under the same name to rename it and
 swap its texture through `hiddenSelections[]` / `hiddenSelectionsTextures[]` (Moon: core/config.cpp:283-289) — note
 the two tricks differ in reach: a new classname is a new type, while re-opening `DuctTape` patches every vanilla spawn
-of it. Before copying either, check that the inherited interactions do not depend on a selection or memory point your
-model lacks; the pump's drink action looks for its own, and a missing one is a silent no-op, not an error.
+of it. The water tank's behaviour is script, but not selection-free: `Land_Misc_Well_Pump_Blue extends Well`, which
+supplies the drink and wash actions and the water type (`4_world/entities/building/well.c:8-31`), and those actions
+restrict themselves to the model's `liquid_source` selection whenever the model has one — no such selection means they
+accept any component, silently, which is not an error but also not a restriction
+(`4_world/classes/useractionscomponent/actions/continuous/actiondrinkwellcontinuous.c:53-57`). Before copying either
+trick, check what the inherited class asks of the model by name.
 
 ### A `scope = 0` class is the config-level abstract class
 
@@ -41,8 +45,10 @@ model lacks; the pump's drink action looks for its own, and a missing one is a s
 `oxygentrigger_base` carry `weight`, `itemSize[]`, `physLayer = "none"`, `carveNavmesh = 0`, `disableInventory = 1`
 and `hiddenSelections[] = {}` and are themselves never spawned; `land_plantbed` and the two `land_oxygentrigger*`
 children add only `scope = 2`, a display name and a model (Moon: core/config.cpp:383-399; Moon:
-core/structures/oxygentriggers/config.cpp:21-31). `carveNavmesh = 0` is the one that earns its keep: it stops the
-navmesh being cut around a structure with holes in it, or one that sits indoors where the bake has already been done.
+core/structures/oxygentriggers/config.cpp:21-31). `carveNavmesh = 0` is the one that earns its keep: no script reads
+the key — it is engine-side — and its reading is "do not cut the navmesh around this model", which is what a structure
+with holes in it, or one placed where the bake is already done, wants; check the bake in game, because the scripts show
+nothing of it.
 `weight` and `itemSize[]` are inert on a class that is never instantiated — keep them only if the template you copy
 already does.
 
@@ -54,12 +60,13 @@ already does.
 | `hybridAttachments[]` | attachments whose health mirrors a damage zone of the same name | `CheckForHybridAttachments` `basebuildingbase.c:1137-1147`; read in ctor `:53-57`; declared `config.cpp:2077` |
 | `mountables[]` | attachments that get proxy physics toggled (barbed wire) | read in ctor `basebuildingbase.c:58-62`; `UpdateAttachmentPhysics` early-returns if a slot is NOT in `mountables` `:788-789`; declared `config.cpp:2078` |
 
-One rendering-only field sits beside those slots: **an attached item renders at the model origin unless the item
-declares `InventorySlotsOffsets`.** Inside it, one class per slot name gives `position[]` and `orientation[]` for the
-attached object in model space — a canteen hanging off a cooking slot declares `DirectCookingA`, `DirectCookingB` and
-`DirectCookingC`, one per slot its base already names (Moon: core/items/mooncanteen/config.cpp:118-135). A missing
-offset is not an error and logs nothing: the attachment loads at the pivot, which reads in game as "the attachment is
-broken" rather than as a misplaced model.
+One rendering-only field sits beside those slots: **`InventorySlotsOffsets` places an attached item in model space.**
+Inside it, one class per slot name gives `position[]` and `orientation[]` for the attached object — the vanilla
+cooking slots are `DirectCookingA/B/C` (`config.cpp:706-723`), and a canteen that hangs off them declares all three,
+one per slot its base already names (Moon: core/items/mooncanteen/config.cpp:118-135). No vanilla class in these
+scripts uses the field, so where an attachment renders without it is not stated anywhere: the working assumption is
+"at the item's pivot", which reads in game as "the attachment is broken" rather than as a misplaced model — measure it
+before you promise a pose.
 
 ## 3. The `Construction{}` block field-by-field
 

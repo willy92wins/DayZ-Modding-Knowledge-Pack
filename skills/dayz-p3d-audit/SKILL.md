@@ -231,16 +231,18 @@ variant is a texture that leaves the PBO from *inside a model*: `airlock_cycle.p
 which live in another PBO, while core2's `requiredAddons` names only vanilla addons
 (Moon: core2/config.cpp:17). The config-level form of that dependency, with its detection
 over `hiddenSelectionsTextures[]` and `CfgWorlds`, is in `dayz-pbo-build` §4; the baked-in
-form is invisible to a grep of the configs. `texHeaders.bin` indexes it: the count matched
-the `.paa` on disk in every PBO measured, so a path in that list whose first segment is
-not the PBO's own prefix is a dependency no `requiredAddons` line covers (format and
-per-PBO counts in `dayz-pbo-reverse-engineering`, Step 1 → "Binary tells").
+form is invisible to a grep of the configs. `texHeaders.bin` lists the PBO's own textures:
+the count matched the `.paa` on disk in every PBO measured, so the baked-in dependency is
+found by the opposite check: a texture path read from a model's own strings that is neither
+in that list nor resolvable under the PBO root is a dependency to check against
+`requiredAddons` (the `airlock_cycle.p3d` refs above are such a case — core2 names only
+vanilla addons; format and per-PBO counts in `dayz-pbo-reverse-engineering`, Step 1 → "Binary tells").
 
 ### Item assets: the memory-point set, `zbytek`, and the damage rvmats
 
 16 ODOL v56 models in one `data/` folder carry the same memory-point set — `invview`,
 `boundingbox_min/max`, `ce_center`, `ce_radius`, `throwingimpulseposition`, plus a
-`component01` — with one exception (`epoxy_putty.p3d` is short one of them), and 14 of
+`component01` — with one exception (`epoxy_putty.p3d` is short one of them), and 13 of
 the 16 also carry the selection `zbytek`, which is what
 `hiddenSelections[] = {"zbytek"}` retextures in config (Moon: moongear/config.cpp:1461);
 the three without it (an electronic case, a walkie-talkie, an epoxy putty) make such a
@@ -281,8 +283,9 @@ hiddenSelectionsTextures[] = {"DZ\gear\consumables\data\rag_co.paa"};
 `model = ...`, and any texture/material path in config.cpp.
 
 **`model` leaks the drive too, and the symptom is worse.** A `model` line with an
-absolute path still spawns the object — with no mesh and no error, so the class
-exists, the entity is in the world, and the player sees nothing. One map mod
+absolute path cannot resolve on any other machine: no mesh is found, nothing in the
+config reports it, and the symptom is an object the player cannot see (inference from
+the unresolved path, not a runtime test here). One map mod
 ships three statics with the drive letter in `model` (`laptop_open`, `radiostack`,
 `radiophone`) while every other class in the same PBO uses the mod-relative form
 (Moon: core/props/config.cpp:27-37). Grep `model\s*=\s*"P:` over every config in

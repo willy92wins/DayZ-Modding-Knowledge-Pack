@@ -17,8 +17,10 @@ and no `CfgWorlds` (Moon: data/config.cpp:10-17). The payload:
   satellite pass. The world class points at the first three as `terrainNormalTexture`,
   `midDetailTexture` and `OutsideTerrain.satellite` (Moon: world/config.cpp:192-197).
 - One `utes_deepmap_co.edds` — 1024², 11 mips — the height/deep map used for water and shadows.
-- Three `.emat`: `utes_sea`, `utes_sea_nice`, `utes_sea_storm`, one per sea state.
-- `layers/` with 484 `M_*_lco.paa`, 484 `S_*_lco.paa` and 734 `P_*.rvmat` (58 MB): `M_` and
+- Three `.emat`: `utes_sea`, `utes_sea_nice`, `utes_sea_storm` — one per sea state by the names,
+  but nothing else in the mod points at them and the world class still uses the vanilla ocean
+  material for all three slots (Moon: world/config.cpp:207-209).
+- `layers/` with 484 `M_*_lco.paa`, 484 `S_*_lco.paa` and 734 `P_*.rvmat` (56 MB): `M_` and
   `S_` are the two satellite masks of each tile, `P_` the per-tile terrain materials — more of
   them than tiles, because a tile can carry more than one. The
   22×22 grid (20 tiles of 512 m plus one border tile per side) is the 10,240 m map.

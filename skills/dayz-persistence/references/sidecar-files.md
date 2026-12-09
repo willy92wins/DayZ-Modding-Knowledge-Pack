@@ -69,21 +69,21 @@ missing, never over an existing one, and a failed write is a logged error, not a
 crash (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:147-153,
 Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:218-228).
 
-## Payload shapes the JSON serializer does not round-trip
+## Payload shapes to flatten before saving
 
-`JsonFileLoader` writes what the DTO declares; a `map<string,int>` does not survive
-the round trip. Keep the map in memory and flatten it on save to an `array` of
-records (`{Id, Cycle}` pairs), rebuilding the map on load
+Keep the in-memory map out of the DTO: `MoonRoomsState` holds a `map<string,int>` while the server
+runs, writes an `array` of `{Id, Cycle}` records on save and rebuilds the map on load
 (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:78-106,
-Moon: moonsdc/scripts/4_World/MoonRoomsState.c:60-74). Three policies from the
-same file are worth copying:
+Moon: moonsdc/scripts/4_World/MoonRoomsState.c:60-74). Whether `JsonFileLoader` would round-trip a
+map on its own was not tested here; the flattening is one mod's choice, and it also keeps the file
+readable. Three policies from the same file are worth copying:
 
 - The corrupt/missing policy is written down, not implied: an absent or unreadable
   file starts CLEAN — cycle 0, doors locked, no player records — and nobody is moved
   out for lacking a record (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:46-58).
   "Clean" is a decision; state which one the feature needs.
 - The file stays bounded on a long-lived server: records older than 20 resets are
-  pruned on write (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:31,
+  pruned on every reset, before the save (Moon: moonsdc/scripts/4_World/MoonRoomsState.c:31,
   Moon: moonsdc/scripts/4_World/MoonRoomsState.c:147-151).
 - Saving is event-driven and gated by a dirty flag, so a server with nothing
   happening writes nothing and a crash loses seconds
@@ -102,8 +102,8 @@ Startup order that works
 (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2600-2660):
 
 1. `MakeDirectory(settingsFolder)`, then write the README if it is missing.
-2. `LoadFile(path, obj, err)` into the live settings object; seed the built-in
-   defaults only when the file did not exist.
+2. `LoadFile(path, obj, err)` into a fresh object, assigned to the live settings object only on
+   success; seed the built-in defaults only when the file did not exist.
 3. `ValidateSettings()`, then merge the built-in rows (next section).
 4. Save back only if something was actually added or fixed — a missing key, a value
    clamped, a newly appended row — and never otherwise; re-serialising an unchanged
@@ -153,10 +153,9 @@ DTO; reserve the text scan for deciding, once, whether the surgical insert is ne
 
 ## Identity for objects the engine creates on demand
 
-The server does not create map objects at world load; it creates them when a player
-comes near. The mod behind this line measured zero of its doors five seconds after
-start (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:12-15), so an object pointer
-cannot key persisted state: it does not exist until someone walks past, and it
+The server creates map objects when a player comes near, not at world load — the mod's own note records
+zero of its doors existing five seconds after start (Moon: moonsdc/scripts/4_World/MoonKeycardDoor.c:12-15)
+— so an object pointer cannot key persisted state: it does not exist until someone walks past, and it
 changes when the CE drops and recreates the object.
 
 Key the state by position instead: `"x:y:z"` with each component rounded to 0.1 m

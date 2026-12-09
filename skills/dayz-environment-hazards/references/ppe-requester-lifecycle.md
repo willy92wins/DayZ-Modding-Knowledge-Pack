@@ -1,19 +1,20 @@
 # PPE requesters: registration and lifetime
 
 How a screen effect reaches the client and, more importantly, how it stops. Two failure modes cost a screen
-that is either missing or permanently tinted: a requester class the manager never builds, and a requester that
+that is either missing or permanently tinted: an effect class the manager never builds, and a requester that
 survives the transition that should have stopped it. All of this is `source_verified` from the mod's scripts;
 no tick was measured in game.
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 
-## A requester the class map does not build
+## An effect class the map does not build
 
-The `PPEManager` builds its per-class map in `InitPPEManagerClassMap`, and a requester that is not in that map
-is never instantiated no matter who asks for it. The vanilla snow requester (`PPESnowfall`) is the useful
-example: the mod adds it to the map itself, after the base call
-(Moon: moonfall/scripts/3_Game/MoonfallPPE.c:1-9). Check your build's map for the class before copying, but the
-hook is the same for any requester you want available to the whole mission:
+The `PPEManager` builds its map of post-process material classes in `InitPPEManagerClassMap` (material ID →
+`PPEClassBase`), and a requester addresses its commands by material ID: a type with no class in that map is
+never applied, because the manager looks the class up there and has no fallback. The vanilla snowfall effect
+(`PPESnowfall : PPEClassBase`, `ppesnowfall.c:2`) is the useful example: the mod adds it to the map itself,
+after the base call (Moon: moonfall/scripts/3_Game/MoonfallPPE.c:1-9). Check your build's map for the effect
+class before copying, but the hook is the same for any effect you want available to the whole mission:
 
 ```c
 modded class PPEManager
@@ -21,7 +22,7 @@ modded class PPEManager
     override protected void InitPPEManagerClassMap()
     {
         super.InitPPEManagerClassMap();
-        RegisterPPEClass(new PPESnowfall());   // 3_Game: runs before any requester is asked for
+        RegisterPPEClass(new PPE_HabDust());   // the mod passes new PPESnowfall() on the same line
     }
 }
 ```

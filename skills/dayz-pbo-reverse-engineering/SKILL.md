@@ -65,14 +65,14 @@ extraction.
   count, then the relative `.paa` paths. The magic is `0DHT`, not `0DDT`. The count equals
   the `.paa` actually on disk (measured on the mod's own indexes: 190 in a 45 KB MoonOptics
   file, 111 in moongear, 102 in core2, 101 in moonweapons, 6 in lensfix), so a mismatch is a
-  missing or orphan texture, and the index says which textures a foreign PBO expects
+  missing or orphan texture, and the index says which textures a PBO ships
   without debinarizing a model.
-- **ODOL versions split by family inside one mod.** The Vudu optic of MoonOptics is v55,
-  `ODOL7` (Moon: MoonOptics/Attachments/Optics/vudu/config.cpp:60); the weapon and
-  magazine parts of the same mod are v56 (`ODOL8`), and `RD704.p3d` with
+- **ODOL versions split by family inside one mod.** The Vudu optic's view model, named at
+  (Moon: MoonOptics/Attachments/Optics/vudu/config.cpp:60), is v55, `ODOL7` read from its
+  header; most weapon and magazine models are v56 (`ODOL8`), and `RD704.p3d` with
   `RD704_Mag.p3d` are v55 again. Pick the reader per file, not per mod: a v54 reader and
   a v56-only reader each fail on half the tree.
-- **Sound samples carry no extension, as in vanilla** — `samples[]` names a path under
+- **Sound samples carry no extension** — `samples[]` names a path under
   `sounds\` and the engine appends the format (Moon: moonweapons/config.cpp:2595-2598).
   A grep that expects `.ogg` reports every sound shader in the PBO as broken.
 

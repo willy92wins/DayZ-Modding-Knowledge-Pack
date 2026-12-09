@@ -11,7 +11,7 @@ archives — every load-bearing claim carries a path:line or URL. Local ground t
 vanilla scripts at `<dayz-projects>\scripts\`, vanilla GUI data at
 `...\DayZ Projects\gui\` (verify any cite by opening the file).
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line; those
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line; those
 passages are `source_verified` (read from the mod), not re-measured here.
 
 ## TASK ROUTER — open the right reference for the task, then come back here
@@ -480,14 +480,17 @@ in `OnStart`, and register the class in the constructor of `modded class PPERequ
 with `PPERequesterBank.RegisterRequester(PPERequester_MyEffect)`
 (Moon: core/scripts/3_Game/PPERequester_MapBoundary.c:1-21). Each effect is one
 `SetTargetValueFloat(PostProcessEffectType.FilmGrain, PPEFilmGrain.PARAM_INTENSITY, false, 2.0, 0,
-PPOperators.SET)` — 4th argument the target value, 5th the transition in seconds (0 = instant), 6th
-the operator; the third bool stays `false` in all three calls of that requester (grain, gauss,
-saturation) (Moon: core/scripts/3_Game/PPERequester_MapBoundary.c:7-11).
+PPOperators.SET)` — the third argument is `relative` (`false` = the value is absolute), the 4th the
+target value, the 5th the `priority_layer` (an int layer, not a time; the mod passes 0), the 6th the
+operator — and that third bool stays `false` in all three calls of that requester (grain, gauss,
+saturation) (Moon: core/scripts/3_Game/PPERequester_MapBoundary.c:7-11); the signature is
+`SetTargetValueFloat(int mat_id, int param_idx, bool relative, float val, int priority_layer, int operator)`
+(3_game/ppemanager/requesters/pperequestplatformsbase.c:155).
 
 On the client, fetch it once — `PPERequester_MapBoundaryStatic.Cast(PPERequesterBank.GetRequester(PPERequester_MapBoundaryStatic))`
 — and drive `Start()`/`Stop()` from the synced bool in `OnVariablesSynchronized`, behind a
 `!GetGame().IsDedicatedServer()` guard (Moon: core/scripts/4_World/entities/player/lifesupport.c:232-244).
-Not per frame: the sync callback already fires only on change.
+Not per frame: the sync callback runs when the entity's synchronised variables arrive, not every tick.
 
 ### UIManager Operations
 ```
@@ -635,22 +638,26 @@ surface worth knowing is the server-aware NotificationSystem.
 
 ---
 
-## HUD SETTINGS FROM THE SERVER — sanitise once, on the server
+## HUD SETTINGS FROM THE SERVER — clamp the ranges, do not reset the switches
 
-When a settings document drives a HUD, clamp and whitelist it once server-side, before broadcasting
-it. This manager's `ValidateSettings()` clamps every value the HUD will consume — `TextWidth`
-200-5000, each typeout timing 1-5000 ms — and normalises the enums through a whitelist fallback:
-`TextAlignment` outside {left, center, right} → center, `VisibleType` outside {fade, typeout} → fade,
-`DateFormat` without YYYY+MM+DD → "YYYY-MM-DD"
-(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3313-3392).
+When a settings document drives a HUD, clamp and whitelist it — the ranges only. This manager's
+`ValidateSettings()` bounds `TextWidth` to 200-5000 and each typeout timing to 1-5000 ms, lowercases
+the enums and falls back through a whitelist: `TextAlignment` outside {left, center, right} → center,
+`VisibleType` outside {fade, typeout} → fade, `DateFormat` without YYYY+MM+DD → "YYYY-MM-DD"
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3313-3392,
+moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3616-3632).
 
-The trap is the client's copy of the same function. The client runs it after every settings message,
-and that copy starts by resetting seven display fields to hard-coded defaults — clock, clock seconds,
-temperature, date, Russian zone names, `VisibleType = "fade"`, typeout tick sound — before it
-validates (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:947-955). Those
-resets win over anything the server sent, silently: the admin changes the value, the HUD ignores it,
-and nothing logs. Keep the sanitiser server-side only, or strip the defaults from the client copy and
-leave it clamping invalid values.
+The trap is the head of that same function, and BOTH copies carry it: before any clamping it
+overwrites seven display settings with hard-coded defaults — `ShowClock`, `ShowClockSeconds`,
+`ShowTemperature`, `ShowDate`, `RussianZoneNames` and `TypeoutTickSound` to `false`, `VisibleType` to
+"fade" (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3315-3321). The server copy runs
+at settings load, before the settings are saved and broadcast
+(Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:2637), and the client copy runs after
+every settings message (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:947-955,
+called from `AA_ReceiveSettings` at :636). So those seven values never survive: the admin turns the
+clock on, the server forces it off at load, and nothing logs. Moving the sanitiser to the server alone
+does not fix it — apply the defaults only to fields absent from the loaded document, and let
+validation clamp the values that are present.
 
 ---
 
@@ -1360,11 +1367,12 @@ This section supersedes the timer/hand-written-`.edds` example in
 
 To replace the loading screen instead of decorating it: create your layout in
 `game.GetLoadingWorkspace()`, `Show(false)` + `Unlink()` the inherited `m_WidgetRoot`, assign yours,
-then resolve by name every widget the base touches — `ImageLogoMid`, `ImageLogoCorner`, `TextWidget`
-(the title), `StatusText`, `ImageBackground`, `ImageLoadingIcon`, `ModdedWarning`, `LoadingBar`,
-`ProgressText`, `notification_root` — because vanilla's `Show()` and its progress path use them
-without null checks (Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:88-129). Your layout must
-declare all of them, hidden where unused. Finish by re-hooking the async updater:
+then resolve by name every widget vanilla dereferences with no null check — `ImageLogoMid`,
+`ImageLogoCorner`, `TextWidget` (the title), `StatusText`, `ImageBackground`, `LoadingBar`,
+`ProgressText`, all through `Show()` (3_game/dayzgame.c:848-881) — plus the three the vanilla
+constructor uses and `Show()` does not, `ImageLoadingIcon`, `ModdedWarning`, `notification_root`, if
+your constructor keeps any of that code (Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:88-129).
+Your layout must declare all of them, hidden where unused. Finish by re-hooking the async updater:
 `ProgressAsync.SetProgressData(m_ProgressLoading)` + `ProgressAsync.SetUserData(m_ImageBackground)`
 (Moon: moonmisc/scripts/3_Game/MoonLoadingScreen.c:127-128), and give the root frame `priority 1000`
 (Moon: moonmisc/gui/layouts/moon_loading.layout:1-10) so nothing draws over it.

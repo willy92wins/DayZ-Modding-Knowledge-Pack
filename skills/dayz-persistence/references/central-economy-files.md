@@ -44,14 +44,14 @@ Stock roots: `DefaultWeapon`, `DefaultMagazine`, `Inventory_Base`, `HouseNoDestr
 
 ## Loot anchors: one invisible `HouseNoDestruct` box per category
 
-The CE places loot relative to building and object anchors, so a map that wants loot where no building
-stands can give it one anchor per loot category instead of a real building: `scope = 2` `HouseNoDestruct`
-children with a box-sized `.p3d` and no textures, named after the category
-(Moon: moonloots/config.cpp:10-52). The @Moon map mod ships six — `land_moonloot_containers`, `_weapons`,
-`_clothes`, `_tools`, `_food` and `_pinchbar`, listed in its `CfgPatches.units[]`
-(Moon: moonloots/config.cpp:14), which is what lets the map place them as `.wrp` objects; each is then
-the point where that category's loot spawns. `HouseNoDestruct` is a stock root class of
-`cfgeconomycore.xml` (above), which is why the boxes need no CE entry of their own.
+A map that wants loot where no building stands can give the CE one anchor per loot category instead of a
+real building: `scope = 2` `HouseNoDestruct` children with a box-sized `.p3d` and no textures, named after
+the category (Moon: moonloots/config.cpp:10-52; seen in one mod, not checked against vanilla's own anchor
+classes). The @Moon map mod ships six — `land_moonloot_containers`, `_weapons`, `_clothes`, `_tools`,
+`_food` and `_pinchbar`, listed in its `CfgPatches.units[]` (Moon: moonloots/config.cpp:14), so they are
+the addon's own classes and the map can place them as `.wrp` objects. The naming says each is the point
+where that category's loot spawns. `HouseNoDestruct` is a stock root class of `cfgeconomycore.xml`
+(above); being map objects and not CE-spawned loot, the boxes carry no `types.xml` entry of their own.
 
 How the CE uses one of these as an anchor is inferred from the naming and the placement, not from a config
 key or a vanilla script — the classes, their `scope` and their models are all that `config.cpp` carries

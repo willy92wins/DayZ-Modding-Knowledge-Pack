@@ -18,7 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `ppe-requester-lifecycle.md` in `dayz-environment-hazards`, and four sound references (CfgSound property
   table, vanilla bank replacement, vanilla sound overrides, remote voice). Every added statement cites the mod
   as `(Moon: <pbo>/<path>:<line>)` in the Pack's own words, quoting at most three lines of it; no file of the
-  mod is redistributed. All of it is `source_verified`; nothing was tested in game.
+  mod is redistributed. After a cross-family review found wrong statements in a sample, every one of the 354
+  added blocks was re-read against its cited line and, for engine claims, the vanilla scripts: 144 kept as
+  written, 59 narrowed to what the mod shows, 149 corrected, 2 removed. All of it is `source_verified`;
+  nothing was tested in game.
 - `dayz-texture-pipeline`: `references/weapon-texturing.md`, a census of vanilla `DZ\weapons`, SNAFU Weapons
   (Workshop 2443122116, terms DPL-ND) and an A6 weapons pack, read offline on 2026-12-07. It covers map formats
   and `SWIZ` tags, `_co` size by category, header (AVGC) medians and what AVGC means for swizzled maps (checked

@@ -102,7 +102,7 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
 ### 11. A pulsing hazard clamps a pool to a floor; it never subtracts
 - **Symptom**: an "atmospheric pressure" pulse knocks someone out, or kills the weakest player, and the event cannot be balanced: the same pulse is harmless at full health and lethal at 30.
 - **Cause**: subtracting shock from every player on every pulse compounds with whatever else is running, so the event's danger depends on the order of the day rather than on its intensity.
-- **Remedy**: compute a floor that follows intensity and clamp to it: while `floor < pb.GetHealth("", "Shock")`, set the pool to the floor, and do nothing otherwise. The mod runs 95 at idle and 27 at peak, where the unconsciousness threshold is 25 (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:25-27, :241-261). Keep the floor a few points above that threshold so the event can never be what puts a player under, skip players in the arrival area (`:253-254`), and let shock recover on its own afterwards.
+- **Remedy**: compute a floor that follows intensity and clamp to it: while `floor < pb.GetHealth("", "Shock")`, set the pool to the floor, and do nothing otherwise. The mod runs 95 at idle and 27 at peak, and its own comment puts the unconsciousness threshold at 25 (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:25-27, :241-261). Read that threshold as the mod author's figure, not a vanilla constant, and measure it on your build before leaning on it. Keep the floor a few points above the threshold so the event can never be what puts a player under, skip players in the arrival area (`:253-254`), and let shock recover on its own afterwards.
 
 ## Recipes for a hazard with no vanilla pattern
 

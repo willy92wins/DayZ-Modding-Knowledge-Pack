@@ -475,15 +475,18 @@ is `source_verified`.
 
 `stepParticle` in `CfgSurfaces` is the key that binds a particle to a ground type, and this catalogue only carries the
 particles: the surface class names the `.ptc` file there (`stepParticle = "step_snow"`, the file name — not the
-`STEP_SNOW` constant), and a surface that omits the key steps with no particle at all. A mod's lunar rock, copied from
-a snow surface, declares it (Moon: data/surfaces/config.cpp:206) while the third ground of the same set,
-`moon_regolith`, declares none (Moon: data/surfaces/config.cpp:208-224). The pack's own list of `CfgSurfaces`
-parameters stops at `deflection` (`knowledge/vault-notes/dayz-wiki-systems-reference.md:71`).
+`STEP_SNOW` constant). Vanilla plays it on the sprinting player's footstep: `GetStepParticleId`
+(`3_game/surfaceinfo.c:49`) is read at `4_world/entities/dayzplayerimplement.c:3360-3363`, inside the sprint branch and
+only when the id is `> 0`, so a surface that omits the key steps with no particle at all. A mod's lunar rock declares
+it (Moon: data/surfaces/config.cpp:206) while the second ground of the same set, `moon_regolith`, declares none (Moon:
+data/surfaces/config.cpp:208-224). The pack's own list of `CfgSurfaces` parameters stops at `deflection`
+(`knowledge/vault-notes/dayz-wiki-systems-reference.md:75-78`).
 
-The trap is in the value, not the key: another class of that set points at `step_snow` too
-(Moon: data/surfaces/config.cpp:241), a leftover from the snowy map the classes were copied from, so walking on that
-ground throws snow. When auditing a copied terrain, grep every `stepParticle` and ask what each surface is actually
-made of.
+The trap is in the value, not the key: `moon_dirt` of that set points at `step_snow` too
+(Moon: data/surfaces/config.cpp:241) although its own sound environment is `gravel_small_ext` (Moon:
+data/surfaces/config.cpp:216) — the value reads as a leftover from the surface the class was copied from, not as a
+choice about that ground, and it is audible: sprinting there plays the snow step particle. When auditing a copied
+terrain, grep every `stepParticle` and ask what each surface is actually made of.
 
 ## STEPS
 

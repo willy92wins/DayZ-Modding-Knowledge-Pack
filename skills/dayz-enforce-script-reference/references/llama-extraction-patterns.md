@@ -148,12 +148,14 @@ class baseEngine_EXT_SoundSet
 
 Observed values for these fields, plus frequencyFactor, delay/startDelay and playTrigger, are tabulated in `../dayz-sound-system/references/cfgsound-property-table.md`.
 
-**`spatial = 0` is not "no distance", it is "not positional" — and it cancels `range`.** A set declared
-`volumeFactor = 1`, `loop = 0`, `spatial = 0` over a shader with `range = 5` is audible at any distance and ignores
-where it is emitted: the mod plays it with `SEffectManager.PlaySound(setName, player.GetPosition())` for an area
-announcement (Moon: moonmisc/config.cpp:124-129, :260-267; the call at
-moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3002). Use `spatial = 1` for the distance-limited
-3D cue and `spatial = 0` only for something that must be heard wherever the player is.
+**`spatial = 0` is not "no distance", it is "not positional" — the shader's `range` is not its audible radius.**
+The mod declares a set with `volumeFactor = 1`, `loop = 0`, `spatial = 0` over a shader with `range = 5`, and
+plays it from a `PlaySound` call positioned at the player for an area announcement — a cue meant to be heard
+wherever the player is (Moon: moonmisc/config.cpp:124-129, :260-267; the call at
+moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:3002). Treat `spatial = 0` as non-positional and
+`range` as meaningless for that set; that is what the mod's config implies, not a measured attenuation curve. Use
+`spatial = 1` for the distance-limited 3D cue and `spatial = 0` only for something that must be heard wherever the
+player is.
 
 **Twin sets for the two uses.** Keep the head sound and the world emitter as two sets over two shaders instead of
 trying to make one do both: `Moon_Ambient_SoundSet` (`spatial = 0`, `loop = 1`, shader `range = 20`) and

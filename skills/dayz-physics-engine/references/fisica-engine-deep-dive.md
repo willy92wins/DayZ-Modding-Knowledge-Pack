@@ -7,7 +7,7 @@
 
 ---
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line. Everything
 drawn from it here is source-read, never runtime-verified.
 
 ## 1. Resumen ejecutivo
@@ -83,11 +83,12 @@ A vehicle that is parked, empty and switched off does not need to simulate. The 
 the server only and requires the engine off, no crew, `|v| < 0.2 m/s`, `|ω| < 0.2 rad/s` and `IsLanded()`;
 it accumulates rest time and at 3 s zeroes linear and angular velocity and calls
 `dBodyActive(this, ActiveState.INACTIVE)` (Moon: moonltv1/scripts/4_World/LTV1.c:1502-1529). The wake-up
-side is what usually gets shipped broken, because it has to live in **three** places: `OnEngineStart`
+side is what this mod spreads over **three** places, at `OnEngineStart`
 (`:615-621`), the arrival of pilot input on the server, inside `OnRPC` (`:1117-1118`), and the client's
-`OnInput` when the packet stops being neutral (`:1076-1077`). Waking only on `OnEngineStart` leaves the
-craft dead to a pilot who is already seated: the first input packet arrives while the body sleeps and is
-dropped, and nothing looks wrong in the log.
+`OnInput` when the packet stops being neutral (`:1076-1077`). Its own reason for the three is that waking
+only on `OnEngineStart` would look dead to a pilot who is already seated, since the first input packet would
+arrive while the body sleeps; that is a reading of the code, not a failure the author reports having
+measured.
 
 ### 2.3.2 Gravity per body, emulated with a constant force
 
@@ -105,8 +106,8 @@ dBodyApplyForce(this, Vector(0, -dBodyGetMass(this) * accel, 0));
 
 - `MB_DOWNFORCE_SCALE` is the trim knob: 0 leaves world gravity, 1 reaches earth gravity.
 - Guard the call with `IsServerOrOwner()`, `dBodyIsDynamic`, `dBodyIsActive` and `mass > 0` (`:247-255`).
-  Without them the force is applied twice on the client (owner + local echo) or to a sleeping body, where
-  it is discarded.
+  Without them the force can be applied more than once by the machines that own and locally echo the body,
+  or to a sleeping body, where it is discarded.
 - If another addon owns world gravity, bind the constant to its value (`abs(Gravity)`), never to 9.8.
 
 ### 2.4 Impulsos, fuerzas, velocidades, transform
@@ -135,10 +136,10 @@ In `Physics` wrapper only: `ClearForces()`, `GetTotalForce()`, `GetTotalTorque()
 
 ### 2.4.1 Angular acceleration to torque, without building a 3x3 matrix
 
-`enphysics.c` above exposes the tensor **setter** (`dBodySetInertiaTensorV`, `:119`) and no getter, but the
-mod reads the local inertia with `dBodyGetLocalInertia(this)` and falls back to `Vector(mass*2, mass*6,
-mass*5)` when any axis reads ≤ 0 [that getter is not in the verified list of §2.3 — check it against your
-build]. With the local inertia `I` and the transform's columns `m[0..2]`, a world angular acceleration
+`enphysics.c` above exposes the tensor **setter** (`dBodySetInertiaTensorV`, `:119`) and, for the diagonal,
+a getter too (`dBodyGetLocalInertia`, `:129`); the mod reads the local inertia with that getter and falls
+back to `Vector(mass*2, mass*6, mass*5)` when any axis reads ≤ 0. With the local inertia `I` and the
+transform's columns `m[0..2]`, a world angular acceleration
 `alpha` becomes a world torque by projecting on the columns, scaling by `I`, and summing the scaled columns
 back:
 

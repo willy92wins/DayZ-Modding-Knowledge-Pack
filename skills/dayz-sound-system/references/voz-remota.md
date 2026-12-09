@@ -15,7 +15,7 @@ Play()` puede sustituir el set antes de que suene:
 1. **Salida rápida.** Si el sistema está desactivado, el evento es un dummy, no hay `m_Player`, o
    `m_Player.IsControlledPlayer()` — es decir, es tu propia voz — se llama a `super.Play()` y no se toca
    nada (Moon: core2/scripts/4_World/MoonRemoteVoice.c:337-343).
-2. **Categoría del oyente.** Se resuelve desde la máscara y el casco de quien habla y se busca un set
+2. **Categoría de quien habla.** Se resuelve desde su máscara y su casco y se busca un set
    espejo por `m_SoundVoiceAnimEventClassID`; si no hay set, se vuelve a `super.Play()`.
 3. **Construcción a mano.** `SoundParams` → `SoundObjectBuilder` → `AddVariable("male", …)` /
    `AddVariable("female", …)` con `m_Player.GetVoiceType()` → `BuildSoundObject()` →

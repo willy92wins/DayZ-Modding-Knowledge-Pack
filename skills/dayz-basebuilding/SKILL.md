@@ -256,14 +256,16 @@ patterns below are what makes that cheap, and none of them constrains the `id` s
   this section have air" from the section the boxes returned plus door state: the airlock returns its own bool, the
   main room returns false only while an outer and an inner door are open at once, and both return false while
   `m_MoonHabPressurized` is false (Moon: core/scripts/4_World/hab_online_single.c:135-147). Pressurisation itself is
-  derived, never declared: a 1 s server tick takes `IsBurning()` of the nearest electrolyzer as the source (Moon:
-  core/scripts/4_World/hab_online_single.c:149-176). Nothing in config marks a room as sealed — the building classes
-  carry only `scope`, `model` and `class Doors` (Moon: moonrooms/config.cpp:24-41) — so air, airlock charge and the
-  open-door exception are all state you sync, and state you have to save yourself if it must survive a restart.
+  derived, never declared: a 1 s server tick (Moon: core/scripts/4_World/hab_online_single.c:59-60) asks
+  `IsBurning()` of the electrolyzer it finds inside the main room's box (Moon:
+  core/scripts/4_World/hab_online_single.c:149-176, :186-214). Nothing in config marks a room as sealed — the building
+  classes carry only `scope`, `model` and `class Doors` (Moon: moonrooms/config.cpp:24-41) — so air, airlock charge and
+  the open-door exception are all state you sync, and state you have to save yourself if it must survive a restart.
 - **Wire two objects by proximity, and retry on a ladder instead of polling.** The greenhouse and the plant bed have
   no link in config: each asks for the nearest `FireplaceIndoor` within 15 m (`OWNER_SEARCH_RADIUS = 15.0`) and
   treats `IsIgnited()` as its power source (Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:14-17,
-  :110-114). The first attempt is deferred 1000 ms after `EEInit` — the world is not populated while init runs — and
+  :110-114). The first attempt is deferred 1000 ms after `EEInit` (Moon:
+  core/scripts/4_World/entities/itembase/cultivation_module.c:36-39) — the world is not populated while init runs — and
   every failure re-arms a single-shot callback: 1000 ms for the first 30 tries, 30000 ms after that
   (`OWNER_RETRY_FAST_MS/SLOW_MS/FAST_MAX`) (Moon:
   core/scripts/4_World/entities/itembase/cultivation_module.c:55-81). Re-arming needs no `Remove`, because each call
@@ -290,7 +292,7 @@ patterns below are what makes that cheap, and none of them constrains the `id` s
   when the hands are already full (Moon: core/scripts/4_World/plantbed.c:250-331, :354-377). The client's action
   conditions ignore power on purpose (`CLIENT_IGNORE_POWER_FOR_ACTIONS`) so the radial does not blink with the fire;
   the server re-checks and, for water and harvest, kills the plant instead of acting (Moon:
-  core/scripts/4_World/plantbed.c:115-122, :274-286). Save writes `m_State/m_SeedType/m_ResultType/m_GrowTimeLeft` in
+  core/scripts/4_World/plantbed.c:115-122, :282-286, :309-313). Save writes `m_State/m_SeedType/m_ResultType/m_GrowTimeLeft` in
   that order and load reads them with no version gate (Moon: core/scripts/4_World/plantbed.c:379-401) — add the gate
   before you change the layout.
 
@@ -325,7 +327,7 @@ map buildings — see `references/persistence-audit.md` §8 and `references/dayz
 | **Dismantle is blocked** | the part `HasDependentPart` (something built depends on it) | `ConstructionBase.c:895-906` |
 | **"built but not shown until sync" in single-player** | `ConstructionPart.SetRequestBuiltState` skips the local set in SP and waits for sync | `constructionpart.c:615-622` |
 | **Placement / hologram won't confirm** | height check or collision fails on the hologram | `actiondeployobject.c:42-75`; `references/entity-lifecycle.md` |
-| **Greenhouse plants disappear, or a planter never leaves SEEDED** | the structure's power gate: `IsIgnited()` of the bound `FireplaceIndoor` — the greenhouse deletes the crop, the planter kills it | SCRIPT-DRIVEN STRUCTURES (greenhouse vs planter) |
+| **Greenhouse plants disappear, or a planter jumps to DEAD instead of growing** | the structure's power gate: `IsIgnited()` of the bound `FireplaceIndoor` — the greenhouse deletes the crop, the planter sets `DEAD` on water, harvest and in its tick | SCRIPT-DRIVEN STRUCTURES (greenhouse vs planter) |
 | **Perf hitch when building** | `UpdatePhysics()` is a "massive performance hit" per the code's own warning | `basebuildingbase.c:748` — avoid frequent calls |
 | **Override of `BuildPartServer` never runs (1.30)** | vanilla actions now call `BuildPartServerEx` | `actionbuildpart.c:170`; `ConstructionBase.c:2427-2433` |
 | **Compile error on `CreateCollisionTrigger` (1.30)** | methods still exist but are `[Obsolete("no replacement")]`; collision is `IsCollidingEx(CollisionCheckData)` | `ConstructionBase.c:1657,2481-2526` |

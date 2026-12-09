@@ -42,12 +42,15 @@ chain (Moon: core2/scripts/5_Mission/MoonHelmetFog.c:22-53). Prefer the accumula
 whole session; keep `CallLater` when the work is rare and can be cancelled.
 
 **A server event is a chain of `CallLater`, not a state machine on tick.** The mod's dust storm is three queued
-calls with the durations kept as constants: a 3 min start delay, then `SDCBuildup` (480 s) -> `SDCHold` (150 s) ->
-`SDCDecline` (270 s) -> `SDCEnd`, 15 minutes in total, each phase announcing itself once and scheduling the next
-(Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:5-13, :175-210). The audio pulse inside the event re-schedules
-itself with `Lerp(28000, 5000, intensity) ms ± 2500 ms` and a 1500 ms floor, so it cannot degrade into a burst of
-calls (:212-239). Three queued calls per event and zero per-frame server work — but rule 21b applies here too: boot
-this shape on the target build before shipping it.
+calls with the durations kept as constants: `SDCBuildup` (480 s) -> `SDCHold` (150 s) -> `SDCDecline` (270 s) ->
+`SDCEnd`, 15 minutes in total, each phase announcing itself once and scheduling the next
+(Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:11-13, :175-210). The first event is queued `TEST_DELAY_MS`
+after arming, 3 min — and that settings block is marked TEST BUILD, with `ENABLED = false` so the storm does not
+run at all in the build read, and `REPEAT = false` so it would fire once (:4-9, :98). The audio pulse inside the
+event re-schedules itself with `Lerp(28000, 5000, intensity) ms ± 2500 ms` and a 1500 ms floor, so it cannot
+degrade into a burst of calls (:212-239); that chain, not the phase skeleton, is where the calls are. Nothing here
+runs per frame on the server — the 200 ms `SDCPortalTick` is a separate repeating timer (:90) — and rule 21b
+applies to every one of these chains: boot this shape on the target build before shipping it.
 
 **A repeating `CallLater` as a 1 Hz supervisor for a loop.** When whether a sound should be audible depends on state
 no event reports (which interior section the player is in), arm `CallLater(fn, 1000, true)` from
@@ -112,12 +115,16 @@ class MyManager
 For a few timers this is fine. For 100+ devices each with their own Timer,
 use the centralized tick pattern instead.
 
-**Or skip the Timer entirely: `PlayerBase.OnScheduledTick(float deltaTime)` as a per-player clock.** The override
-runs every frame on the server, so accumulate `deltaTime` until 1.0 s, do the work, reset the accumulator. One
-float per player beats a `Timer` per player — no allocation and no queue — and the period stays real time because
-it is driven by `deltaTime`, not by frame count. Call `super.OnScheduledTick(deltaTime)` first and return unless
-`GetGame().IsServer()` (Moon: core/scripts/4_World/entities/player/lifesupport.c:419-454). The cost is one virtual
-call per player per frame; the win arrives at a few dozen players with a per-player periodic job.
+**Or skip the Timer entirely: `PlayerBase.OnScheduledTick(float deltaTime)` as a per-player clock.** Vanilla
+already drives it: the server mission calls `OnTick()` on up to five players per frame, round-robin
+(`5_mission/mission/missionserver.c:12`, `:795-812`), and the client ticks its own player every frame
+(`5_mission/mission/missiongameplay.c:225-231`). The `deltaTime` handed in is the real time since that player was
+last ticked, so accumulate it until 1.0 s, do the work, reset the accumulator: one float per player beats a `Timer`
+per player — no allocation and no queue — and the period stays real time because it is driven by `deltaTime`, not
+by frame count. Call `super.OnScheduledTick(deltaTime)` first and return unless `GetGame().IsServer()`
+(Moon: core/scripts/4_World/entities/player/lifesupport.c:419-454). The cost is five `OnTick` calls per frame
+however many players are online — each player is visited every `ceil(players / 5)` frames — so the win arrives at
+a few dozen players with a per-player periodic job.
 
 ### Centralized Tick Pattern (LFPowerGrid standard)
 

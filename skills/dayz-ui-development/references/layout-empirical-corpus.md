@@ -11,7 +11,7 @@ This file complements (does not replace) `layout-format.md`, `widget-api.md`,
 - The static HTML renderer for previewing layouts outside DayZ → see §4.
 - Second-sweep calibrations (819 files, 2026-08-19) → see §6.
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ---
 
@@ -139,8 +139,9 @@ SKILL.md Rule 3. The counts are unchanged.)*
 | `text_proportion 0.5` | Text size as fraction of widget height (0–1). Verified in engine API as `SetTextProportion(float)`. | [ENGINE-API verified] |
 | `nocache 1` | Skip texture cache. Useful for procedural images. | Inferred from naming. |
 
-**Two rows above, checked in game on a map overlay (2026-12-08, the @Moon map mod).** Neither claim
-was re-measured here; the qualifiers below are what the author's tests showed in practice.
+**The `priority N` and `scaled 1` rows above.** The first was tested in game on a map overlay by the
+@Moon map mod's author (2026-12-08); the second is read off that mod's layout and script. Neither
+claim was re-measured here; the qualifiers below are what the author's work showed in practice.
 
 - **`priority N` did not lift script layers above a rasterising `MapWidget`.** In the author's
   in-game tests, layers declared with `priority 60/55/50` stayed BEHIND the map, and the fix was
@@ -148,13 +149,14 @@ was re-measured here; the qualifiers below are what the author's tests showed in
   (Moon: moongear/scripts/5_Mission/moongear_pda.c:154-161). The hint holds inside an ordinary parent
   — that is what the corpus measured, and it keeps its Inferred mark — but treat a widget that
   rasterises as needing explicit sorts, and verify it in game before building on `priority`. When you
-  lift a vanilla panel the same way, save its original `GetSort()` first and restore it on close
+  lift a vanilla panel the same way, save its original `GetSort()` first and restore it on close — the
+  mod saves the value and nothing ever reads it back, so treat the restore as advice
   (Moon: moongear/scripts/5_Mission/moongear_pda.c:200-205).
 - **`scaled 1` is not what makes a 1080-unit layout scale, and a script-side rescaler is the wrong
   third path.** With all four exact flags set the engine already draws `declared × height/1080` px
   (SKILL.md Rule 3), so a 1920x90 title band is 1280x60 at 720p on its own
-  (Moon: moonmisc/gui/layouts/moon_area_announcement.layout:14-28). That mod's layouts declare no
-  `scaled` attribute anywhere, and what they do still carry is the abandoned plan: a
+  (Moon: moonmisc/gui/layouts/moon_area_announcement.layout:14-28). The announcement layout declares no
+  `scaled` attribute, and the manager still carries the abandoned plan: a
   `GetRenderScaleFromFontSize()` (clamp 0.25-8.0) that nothing calls
   (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:1376-1391). Decide once —
   exact-flag pixel layout, or proportional with halign/valign refs and `text_proportion` — and do not

@@ -70,11 +70,11 @@ and the standard "almost all DayZ doors are 120×220 cm" [WIKI — not measured 
 ## Classless objects: a `.p3d` placed in the terrain with no config class
 
 The `land_<modelname>` auto-link above only fires when a `CfgVehicles` class of that name
-exists. A model placed in the terrain without one is a **classless object**: it renders and has
-a world position, but it gets no script class — `GetType()` comes back empty and it exposes no
-`AnimationSources`, so `SetAnimationPhase` has nothing to drive and the part stays still. That
-is the symptom to recognise when a prop stamped in Terrain Builder refuses to animate or rotate
-while the same model spawned from script works.
+exists. A model placed in the terrain without one is what the mod's author calls a **classless
+object**: it renders and has a world position, but it gets no script class — the author reports
+`GetType()` coming back empty and no `AnimationSources`, so `SetAnimationPhase` has nothing to
+drive and the part stays still. That is the symptom to recognise when a prop stamped in Terrain
+Builder refuses to animate or rotate while the same model spawned from script works.
 
 Fix: declare the class — `HouseNoDestruct`, `scope = 2`, `model`, and a `class AnimationSources`
 whose entry uses `source = "user"` with an `animPeriod` — and spawn it with `CreateObjectEx`,

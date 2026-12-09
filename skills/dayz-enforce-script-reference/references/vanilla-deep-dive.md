@@ -23,17 +23,20 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   weapons/items with attachments. An override copies `ingredients[0]` and `[1]` to locals first
   and does not call `super.CanDo`: measured in game, the array read back after that call held the
   same item in both slots and the craft cancelled itself (`SKILL.md`, Override Rules, rule 42).
-- `m_ResultToInventory`: only `-1` (to inventory) works; the swap branch `>= 0` is commented out in
-  `SpawnItems`. `SetIsCacheable` does not exist. The array is indexed by RESULT, not by ingredient: a recipe
-  with a single `AddResult` that writes `m_ResultToInventory[1] = 0` addresses a result that does not exist,
-  which is a second reason the field does nothing on top of the commented-out branch
+- `m_ResultToInventory`: the array is indexed by RESULT, not by ingredient, and `SpawnItems` only reads
+  indices below `m_NumberOfResults`. `-1` creates the result in the inventory; the `>= 0` branch that would
+  swap it with an ingredient is commented out, so any other value falls through to the ground spawn
+  (`4_world/classes/recipes/recipebase.c:220-257`). `SetIsCacheable` does not exist. The mod's greenhouse
+  recipe writes `m_ResultToInventory[1] = 0` with a single `AddResult`, so that write is never read and index
+  0 keeps its default `0`: the kit lands on the ground, not in the inventory
   (Moon: core/scripts/4_World/classes/recipes/Pack_Sample_Greenhouse.c:36-51). The working form is
   `m_ResultToInventory[0] = -1` (Moon: core/scripts/4_World/classes/recipes/CraftElectroCradle.c:40).
 - Registering from the **derived** manager is equivalent to registering from the base: the mod reopens
   `PluginRecipesManager` (the `PluginRecipesManagerBase` subclass the game instantiates, in a file named after
   the base), calls `super.RegisterRecipies()` and then `RegisterRecipe(new MyRecipe)` per recipe
-  (Moon: core/scripts/4_World/classes/recipes/pluginrecipesmanagerbase.c:1-10). Either class registers; the
-  derived one is where the singleton actually lives.
+  (Moon: core/scripts/4_World/classes/recipes/pluginrecipesmanagerbase.c:1-10). Either class registers; what
+  `PluginManager` instantiates is `PluginRecipesManager`, the subclass that inherits this method
+  (`4_world/plugins/pluginmanager.c:53`, `4_world/plugins/pluginbase/pluginrecipesmanager.c:12`).
 - **Disabling a vanilla recipe without touching config**: `modded class RecipeBase` overriding
   `CheckRecipe(item1, item2, player)` and returning `false` before `super` removes the recipe while the config
   tree stays intact. At that level the filter sees both ingredients and the result list (`m_ItemsToCreate`), so
@@ -44,8 +47,9 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
 - **Changing what a vanilla recipe produces**: `modded class CraftSalineBagIV` overrides `SpawnItems(ingredients,
   player, spawned_objects)`, tests `ingredients[1]` (slots are sorted before the call, so the position is
   stable), and when the ingredient is its own item rewrites `m_ItemsToCreate[0]`, calls `super.SpawnItems(...)`
-  and puts the original string back. Restoring is not optional: `m_ItemsToCreate` belongs to the shared recipe
-  class, not to the instance, so a value left rewritten applies to every later craft in the session
+  and puts the original string back. Restoring is not optional: `RegisterRecipe` stores one recipe object that
+  every later craft reuses (`4_world/plugins/pluginbase/pluginrecipesmanager.c:42`, `:344`), so a value left
+  rewritten applies to every later craft in the session
   (Moon: moongear/scripts/4_World/moongear_recipes.c:1-18).
 - (through 1.29: `TransferItemProperties` on a result with `m_ResultReplacesIngredient` could overwrite health from `m_ResultInheritsHealth`). (since 1.30: `TransferItemProperties(ingr, res, true, true, false, false)` is called — `transfer_health = false` — `RecipeBase.c:353`. Signature: `MiscGameplayFunctions.c:271`. New: `PluginRecipesManager.GetRecipeClassName(int recipe_id)` at `PluginRecipesManager.c:84`, not at `:54`.)
 
@@ -58,7 +62,7 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   synchronization goes through `SetSynchDirty`.
 - `compatiblePlugTypes` absent in config => the socket accepts all plugs.
 - Energy per use, from a battery in a slot: the mod hard-codes `ENERGY_PER_USE = 5.0`, accepts a battery as
-  charged when `GetCompEM().GetEnergy() >= ENERGY_PER_USE - 0.01` (a float margin, not `>=`), spends it with
+  charged when `GetCompEM().GetEnergy() >= ENERGY_PER_USE - 0.01` (a 0.01 slack on the `>=`), spends it with
   `ConsumeEnergy(ENERGY_PER_USE)` and forces `SetEnergy(0)` when that call returns false
   (Moon: core/scripts/4_World/moon_foodprocessor.c:31-86). What it produces is chosen by which capsules sit in
   the `"ProcessorWater"` / `"ProcessorNutrient"` attachment slots — one output per capsule, a combined pack when
@@ -66,11 +70,16 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
 - Lifecycle of that switch: on in `OnStartServer`, off in `OnFinishProgressServer` **and** again in
   `OnEndServer`. A cancelled action only reaches `OnEndServer`, so stopping in one place alone leaves the
   energy manager running (Moon: core/scripts/4_World/action_processration.c:41-73).
-- `class EnergyManager` in config covers three shapes with no script at all: a device that drains an inserted
-  battery (`hasIcon = 1; autoSwitchOff = 1; energyUsagePerSecond = 0; plugType = 1; attachmentAction = 1;`), a
-  heat pack (`energyAtSpawn = 1200; energyUsagePerSecond = 1; updateInterval = 40;` — one unit per second,
-  polled every 40 s), and a shipped-full variant that sets `varEnergyInit = 2000`, `varEnergyMin = 0`,
-  `varEnergyMax = 5000` on the item together with `temperaturePerQuantityWeight = 6`
+- `class EnergyManager` in config covers three shapes: the processor above, whose manager the script switches by
+  hand (`hasIcon = 1; autoSwitchOff = 1; energyUsagePerSecond = 0; plugType = 1; attachmentAction = 1;` — it drains
+  nothing on its own), a heat pack that is config only (`energyAtSpawn = 1200; energyUsagePerSecond = 1;
+  updateInterval = 40;` — the manager charges `usage * elapsed`, so 1 unit per second, and `OnWork` lands every
+  40 s), and the same pack also declaring `varEnergyInit = 2000`, `varEnergyMin = 0`, `varEnergyMax = 5000` and
+  `temperaturePerQuantityWeight = 6`: no 1.30 script reads those `varEnergy*` keys (the type reads
+  `varTemperatureInit/Min/Max`, `3_game/entities/entityaitype.c:23-25`), while `temperaturePerQuantityWeight`
+  feeds `GetTemperaturePerQuantityWeight()` (`4_world/entities/itembase.c:4694-4697`). With no
+  `energyStorageMax` the spawn value also becomes the storage maximum, so do not read "shipped full" into it:
+  1200 of 5000 is what spawns (`3_game/tools/component/componentenergymanager.c:228-229`)
   (Moon: core/food/config.cpp:70-77, core/items/heatpack/config.cpp:29-40).
 
 ### Action system (additions)
@@ -89,8 +98,13 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   effect runs and the item is used up, which is exactly what the vanilla inject actions do
   (Moon: moongear/scripts/4_World/moongear_injectors.c:10-50). Swap it in with
   `RemoveAction(ActionInjectMorphineSelf)` + `AddAction(ActionMoonInjectSelf)` in the item's `SetActions()`
-  (same file, :86-113). The mod does it because the vanilla injection animates a stab in the thigh, which would
-  puncture a suit; the borrowed action is the saline bag's, and nothing is modelled or animated for it.
+  (same file, :86-113). What it copies is the saline bag's action, not the injector's: command, timing, stances
+  and condition components all match `ActionGiveSalineSelf` / `ActionGiveSalineTarget`
+  (`4_world/classes/useractionscomponent/actions/continuous/medical/actiongivesalineself.c:1-26`), and only the
+  finish step differs — vanilla's saline action transfers modifiers, this one calls the item's own `OnApply`.
+  The mod's comment gives the reason: the vanilla injection animates a stab in the thigh, which would puncture a
+  suit, so no injector animation is authored and the saline bag's is reused
+  (Moon: moongear/scripts/4_World/moongear_injectors.c:5-8).
 
 ### Narrowing a vanilla item to one target type
 - Subclass the vanilla item and override only its gate: `CanIgniteItem(EntityAI ignite_target)` returns `false`
@@ -140,10 +154,11 @@ Source-verified vs vanilla v1.24 + real mods: recipes/crafting (PluginRecipesMan
   a per-player pending flag from the moment the move is queued until it lands, so one player cannot be moved twice
   while the RPC travels. Unconscious, dead, identity-less and vehicle-mounted players are skipped in the same pass
   (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:75-137).
-- Model space is the win: the box follows the prop's rotation and needs no config and no collision geometry, but it
-  is centred on the object's bounds unless the model sets `autocenter=0`, so measure the origin/floor offset before
-  hard-coding the vertical bounds (`ZONE_FLOOR = -3.5` for a platform about 2 m below the origin,
-  Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:17-22).
+- Model space follows the prop's rotation and needs no config and no collision geometry. What it is centred on is
+  a property of the p3d: the mod's note says its gate has no `autocenter=0`, so model space sits on the object's
+  bounds and the platform lands about 2 m below the origin — which is why the box reaches `ZONE_FLOOR = -3.5`
+  (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:1-5, :17-22). That is the mod's own measurement of one
+  model, not an engine rule: measure the origin/floor offset before hard-coding the vertical bounds.
 
 ### Overrides by state delta (snapshot before `super`, compare after)
 - The real state change is only known after the vanilla call: read the value, call `super`, compare, and fire the

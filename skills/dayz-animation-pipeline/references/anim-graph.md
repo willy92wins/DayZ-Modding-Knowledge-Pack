@@ -51,9 +51,9 @@ Source: `SurvivorAnims/animgraph/player_main/{combat,locomotion,player_main}.agr
 | `CMD_Reload_Clip` | clip reload |
 | `CMD_Modifier_Additive` | **state modifier** for sickness/cough/sneeze (`locomotion.agr:3935-3962`). **NOT for reload** — see the refutation below |
 
-### Driving a graph branch from script: an unused additive-modifier id (source_verified)
+### Driving a graph branch from script: an additive-modifier id of your own (source_verified)
 
-An `AnimSrcNodeBlendT` can be switched by a script boolean with no `.agr` edit: the node tests `TriggerOn "GetCommandI(CMD_Modifier_Additive) == 77"` and `TriggerOff "GetCommandI(CMD_Modifier_Additive) == -1"`, and the script side raises that value with `DayZPlayerImplement.StartModifier(77)` on an id vanilla does not use. `GetCommandI` reads it like any other command — 77 while the modifier is on, -1 once it expires — so the whole "script changes the animation branch" channel is one integer and one trigger pair on a node type that already exists.
+An `AnimSrcNodeBlendT` can be switched by a script integer with no new command and no `.agr` edit: the node tests `TriggerOn "GetCommandI(CMD_Modifier_Additive) == 77"` and `TriggerOff "GetCommandI(CMD_Modifier_Additive) == -1"`, and the script side raises that value with `GetCommandModifier_Additives().StartModifier(77)` and clears it with `CancelModifier()` on the same handle. `GetCommandI` reads it like any other command — 77 while the modifier is on, -1 once it expires — so the whole "script changes the animation branch" channel is one integer and one trigger pair on a node type that already exists. The node is still yours to add: the mod put `MoonAirLegsBT` in its own `master.agf`; what it does not touch is the `.agr` graph. `77` is the mod's own id — vanilla passes symptom `animID`s from config, and this pass did not check whether 77 collides with one.
 
 `Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
 
@@ -81,11 +81,11 @@ In DayZ 1.30 (`exp\scripts\scripts\3_Game\dayzplayer.c:766-767, 889-899`), 11 ne
 
 ## Player command state machine — swapping `COMMANDID_FALL` for `COMMANDID_MOVE` (source_verified)
 
-Aiming while airborne does not need a physics change: the fall command can be released and a move command started while the body keeps falling. In `ModCommandHandlerBefore`, when the current command is `COMMANDID_FALL`, not finished, and the player wants to aim: call `GetCommand_Fall().Land(HumanCommandFall.LANDTYPE_NONE)` to release the graph, mark the state pending, and 1–3 frames later (once `pCurrentCommandID != COMMANDID_FALL`) call `StartCommand_Move()`. The physics keeps falling and the command reads Move, so the graph serves the move branch with whatever pose the mod layers on top.
+Aiming while airborne does not need a physics change: the fall command can be released and a move command started while the body keeps falling. In `ModCommandHandlerBefore`, when the current command is `COMMANDID_FALL`, not finished, and the player wants to aim: call `GetCommand_Fall().Land(HumanCommandFall.LANDTYPE_NONE)` to release the graph and mark the state pending; the swap to `StartCommand_Move()` happens on the first later tick where the command id has left FALL or is finished, the fall command no longer reports `IsLanding()`, or three ticks have passed. The physics keeps falling and the command reads Move, so the graph serves the move branch with whatever pose the mod layers on top.
 
 The rest of the state exists to keep the engine consistent with that lie:
 
-- `GetInputController().OverrideMovementSpeed(HumanInputControllerOverrideType.ONE_FRAME, 0)` every tick, so the moving command does not actually walk the player; `ForceStance(STANCEIDX_RAISEDERECT)` for the aim stance.
+- `GetInputController().OverrideMovementSpeed(HumanInputControllerOverrideType.ONE_FRAME, 0)` every tick, so the moving command does not actually walk the player; when the stance is a crouch, `GetCommand_Move().ForceStance(STANCEIDX_RAISEDERECT)` raises it for the aim.
 - `override bool IsAlreadyInFallingCommand(int)` returns true while pending or aiming, so the engine does not re-enter the fall branch.
 - `override bool IsLanded(int)` returns false until `!PhysicsIsFalling(false)` and 0.25 s of airtime, then plays the landing clip and returns true.
 - `CanJump()` and `CanClimb()` return false in that state.
@@ -155,7 +155,7 @@ For a new creature, **copy the formula from the vanilla animal closest in propor
        Bone "lflegcollarbone"
 ```
 
-The same node type is also a **fixed pose offset**, and that is a second use the terrain-alignment examples do not show (source_verified). `Expression "1.0"` makes it always on; `Child "LocomotionQ"` puts it in the locomotion branch; the `Bones` block carries constant rotations — about 30 `AnimSrcNodeProcTrBoneItem` entries over the leg chain (`LeftUpLeg`, `LeftUpLegRoll`, `LeftHipExtra`, `LeftKneeExtra`, `LeftLeg`, `LeftLegRoll`, `LeftFoot`, `LeftToeBase` and the right-side mirrors), all `Space Local` / `Op Rotate`, with `Amount` between roughly ±0.01 and ±0.5 rad. The blend with normal locomotion comes from being a child of `LocomotionQ`, not from the expression — a constant expression does not cross-fade anything. The node ids are hand-written ASCII: `{4D4F4F4E41495200}` spells `MOONAIR` plus an index, so they do not have to be generated hashes and you can type your own as long as they stay unique in the file (Moon: moongrav/anims/master.agf:112-245).
+The same node type is also a **fixed pose offset**, and that is a second use the terrain-alignment examples do not show (source_verified). `Expression "1.0"` makes it always on; `Child "LocomotionQ"` puts it in the locomotion branch; the `Bones` block carries 37 constant rotations — every one of them an `AnimSrcNodeProcTrBoneItem` with `Space Local` / `Op Rotate` — over 16 leg bones (`LeftUpLeg`, `LeftUpLegRoll`, `LeftHipExtra`, `LeftKneeExtra`, `LeftLeg`, `LeftLegRoll`, `LeftFoot`, `LeftToeBase` and the right-side mirrors), with `Amount` between −0.44 and 0.62 rad. The blend with normal locomotion comes from being a child of `LocomotionQ`, not from the expression — a constant expression does not cross-fade anything. The node ids are hand-written ASCII: `{4D4F4F4E41495200}` spells `MOONAIR` plus an index, so at least in this node type they do not have to be generated hashes; type your own and keep them unique in the file (Moon: moongrav/anims/master.agf:112-377).
 
 ## ASI — `$animsetinstance` structure [VERIFIED-vanilla]
 

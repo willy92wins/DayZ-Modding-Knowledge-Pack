@@ -185,19 +185,21 @@ Measure amplitude `mean(sqrt((R-128)^2+(G-128)^2))` and relief (percent of pixel
 
 ### PAA chunk tags are stored word-reversed, and `TAGGSWIZ` marks the data maps
 
-[EXACT] A `.paa` is a chunk stream — 4 bytes of tag, a uint32 length, then the payload — and the tag sits on disk
+[EXACT] A `.paa` is a chunk stream — 8 bytes of tag, a uint32 length, then the payload — and the tag sits on disk
 back to front in fours, as `GGAT` followed by the reversed name: `GGAT`+`CGVA` is `TAGGAVGC`, `GGAT`+`CXAM` is
 `TAGGMAXC`, `GGAT`+`ZIWS` is `TAGGSWIZ`, `GGAT`+`SFFO` is `TAGGOFFS` (Moon: data/utes_global_nohq.paa:1). A grep
 for `TAGG` in a `.paa` finds nothing, which is how a chunk that is there gets reported as absent; the payload
-begins at tag+8, after the length.
+begins 12 bytes after the first `GGAT` — the 4-byte marker, 4 bytes of reversed name, then the length.
 
 Of the 2,240 `.paa` here, `TAGGSWIZ` appears in exactly 310, always on a data map, and its payload is fixed per
 kind: `_nohq` 143 × `05 04 02 03`, `_smdi` 104 × `08 08 02 03`, `_as` 57 × `08 08 02 08` and `_nopx` 4 ×
 `05 00 02 03`, against none of the `_co`, `_lco`, `_ca` or `_bc` maps. So its presence separates data maps from
 colour maps, and its payload says which swizzle a map actually carries — read it before assuming a `_smdi` holds
-the `_nohq` `05 04 02 03`. The two-byte magic in front of the first chunk splits the same set in two: `05 FF` on
-the maps that carry data in alpha (all 143 `_nohq`, all 4 `_nopx`, 130 of the 131 `_ca`), `01 FF` on the rest,
-`_co` and `_lco` included.
+the `_nohq` `05 04 02 03`. The two-byte magic in front of the first chunk is a separate split, and not a clean
+one: `05 FF` on 306 files — all 143 `_nohq`, all 4 `_nopx`, 130 of the 131 `_ca`, 18 `_bc`, 3 `_co` (glass and
+transparent rock) and 8 unsuffixed maps (a sky cubemap, a blood decal, masks) — and `01 FF` on the other 1,934:
+every `_lco`, `_smdi` and `_as`, 21 `_bc` and 727 of the 730 `_co`. It tracks transparency, not the data/colour
+split — the `_ca` maps with alpha are nearly all `05 FF`, but so is a transparent `_co`.
 
 ### Height-from-luminance (only if you have no baked normal)
 
@@ -434,10 +436,10 @@ the close-up of the sawtooth was not looked at again in game (that run's frame w
 ## Terrain satmap tiles (`data/layers`)
 
 [EXACT] A shipped map's terrain does not have to use the vanilla grid. This mod ships 734 layer rvmats over 484
-cells of 512 m — `data/layers/P_XXX-YYY_<layers>.rvmat`, X and Y from 000 to 021, so 22 × 22 cells and about
-11.3 km a side. The cell size is written into the UV transform of the first two stages, `aside[]={0.001953125,0,0}`
-and `up[]={0,0,0.001953125}`, i.e. 1/512 (Moon: data/layers/P_000-000_L02.rvmat:22). Read 1/`aside[0]` on an
-unfamiliar terrain instead of assuming the 480 m of the vanilla map's 32 × 32 grid.
+cells of 512 m — `data/layers/P_XXX-YYY_<layers>.rvmat`, X and Y from 000 to 021, so a 22 × 22 grid of 512 m
+cells with all 484 present. The cell size is written into the UV transform of the first two stages:
+`aside[]={0.001953125,0,0}` and `up[]={0,0,0.001953125}`, i.e. 1/512 (Moon: data/layers/P_000-000_L02.rvmat:22).
+Read 1/`aside[0]` on an unfamiliar terrain instead of assuming the 480 m of the vanilla map's 32 × 32 grid.
 
 Layout of one cell file: Stage0 the satellite `s_XXX_YYY_lco`, Stage1 the macro `m_XXX_YYY_lco` — both written as
 `.png` paths, see §Export and path rules — Stage2 empty, and from Stage3 the ground materials as `_nopx` (normal)
@@ -446,9 +448,9 @@ Layout of one cell file: Stage0 the satellite `s_XXX_YYY_lco`, Stage1 the macro 
 Do not read the layer count from `PixelShaderID`. [EXACT] These 734 files split `Terrain1` 418, `Terrain3` 145,
 `Terrain2` 136, `Terrain6` 19, `Terrain7` 16, while the pairs each one declares are one for every `Terrain1` and
 `Terrain2` file, two for every `Terrain3` and `Terrain6` file, three for every `Terrain7` file (Moon:
-data/layers/P_000-000_L02.rvmat:72). The shader name is a variant tag, not a material count; 155 of the 156 files
-whose name carries an `N` token are `Terrain2`/`Terrain6`, so the name is the better hint, and counting the
-`_nopx` references gives the count.
+data/layers/P_000-000_L02.rvmat:72). The shader name is a variant tag, not a material count, and the file name is
+no better: 253 of these files carry an `N` token, spread over four of the five variants (136 `Terrain2`, 80
+`Terrain1`, 19 `Terrain6`, 18 `Terrain3`), so count the `_nopx` references instead.
 
 ## Export and path rules
 

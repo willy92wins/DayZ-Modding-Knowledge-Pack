@@ -12,7 +12,7 @@ rest position lands exactly on printed zero (measured offline with gate, not
 broken down in game). LFQuad2 confirmed in game on 2026-09-07 00:15 (agent,
 build `77303210b92d63bd`); table "Confirmation status".
 
-`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+`Moon:` is the @Moon map mod (read offline 2026-12-08), cited by PBO path and line.
 
 ## The part: `_shared_parts/gauge_needles/`
 

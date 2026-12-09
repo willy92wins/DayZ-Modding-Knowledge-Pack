@@ -128,12 +128,14 @@ Reference: vanilla `WoodenCrate` in `DZ/gear/camping/config.cpp` lines 10074–1
 ## Inheriting a vanilla item drags in its conversions
 `thermal_lining: Rag` would turn into whatever a rag turns into when it is attached, so the
 config empties the inherited properties instead of overriding behaviour: `ChangeInventorySlot[] = {""}`,
-`ChangeIntoOnAttach[] = {"",""}`, plus `repairableWithKits[] = {}` and `repairCosts[] = {}` — empty
-strings, not omitted arrays (Moon: core/items/thermal_lining/config.cpp:33-41, class at :23).
+`ChangeIntoOnAttach[] = {"",""}`, plus `repairableWithKits[] = {}` and `repairCosts[] = {}` — the
+two `Change*` arrays carry a placeholder empty string, the two repair arrays are declared empty,
+and none of the four is left out (Moon: core/items/thermal_lining/config.cpp:33-41, class at :23).
 
-The distinction matters: leaving a property out keeps the inherited value, an empty array clears
-it. Before inheriting from an item that reacts to being attached, combined or placed, read its
-config for every `Change*` property and neutralise the ones the new item must not inherit.
+The distinction matters: leaving a property out keeps the inherited value, while writing it out
+with empty or placeholder entries replaces it. Before inheriting from an item that reacts to
+being attached, combined or placed, read its config for every `Change*` property and neutralise
+the ones the new item must not inherit.
 
 ## Dynamic item physics (`ThrowPhysically`)
 **Symptom:** items spawned with `CreateObjectEx(name, pos, ECE_CREATEPHYSICS|ECE_UPDATEPATHGRAPH)` + `dBodyApplyImpulse(ent, impulse)` appear **frozen in mid-air** without falling.

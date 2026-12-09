@@ -69,10 +69,10 @@ Where the rows came from, checked against the vanilla copies:
   `fresnel(3.31,4.4)` (`:71`); the table's `fresnel(1.82,0.71)` appears instead on the damage variant,
   `P:\DZ\weapons\firearms\m4\data\m4_body_damage.rvmat:71`.
 
-**Measured over a whole shipped set: `specularPower` is 0 on most materials, and the thousands are optical.**
-[EXACT] Census of the 1,339 `.rvmat` files of one large map mod: 927 set `specularPower` to 0, 76 to 1, then
-clusters at 120 (72 files), 60 (56) and 80 (27). The top end is glass or reticle — 1,000 on a no-reflect lens,
-2,000 on optic front glass, 2,500 on a vehicle window — and 5,350 with `specular[]` around 4.4 on the iron of a
+**Measured over a whole shipped set: `specularPower` is 0 on most materials, the thousands on glass, reticles and polished metal.**
+[EXACT] Census of the 1,339 `.rvmat` files under `moon\` in one large map mod: 927 set `specularPower` to 0, 76
+to 1, then clusters at 120 (72 files), 60 (56) and 80 (27). The top end is glass, reticle and polished metal —
+1,000 on a no-reflect lens, 2,000 on optic front glass, 2,500 on a vehicle window — and 5,350 with `specular[]` around 4.4 on the iron of a
 destroyed weapon (Moon: moonweapons/izh18/moon_Izh18_destruct.rvmat:6). `emmisive` goes above 1 in 46 files, up
 to `{10,10,10,1}` on a reticle glow (Moon: MoonOptics/Attachments/Optics/VortexAMG_UH1/Data/ReticleGlow.rvmat:4).
 Read against the table above: 0 is the ordinary value for a painted surface, so a preset row's 100-2,500 is a

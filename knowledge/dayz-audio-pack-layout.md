@@ -34,7 +34,8 @@ must play nothing at all instead of muting a sound that already started.
 `remotevoice/Characters/voice/<voice>[_state]/<event>_1..N.ogg`, one folder per voice and per
 helmet state (a `_gasmask` / `_greathelmet` / `_motohelmet` folder next to the bare one), with
 the event names matching the voice event ids documented in `knowledge/DAYZ_TECHNICAL_NOTES.md`
-(`cough_1..6`, `blow_fireplace_1..5`, `Drowning_1..`, …). Interiors are not one flat pile:
-`environment/buildings/<family>/` is keyed by what makes the sound — `MetalGate`,
-`MetalJail`, `bunker`, `car`, `MetalContainer` — and `doors/` carries its own config that
-re-points the shaders at those families instead of duplicating samples.
+(`cough_1..8`, `blow_fireplace_1..8`, `Drowning_1..7`, …). Interiors are not one flat pile:
+`environment/buildings/doors/<family>/` is keyed by what makes the sound — `MetalGate`,
+`MetalJail`, `bunker`, `car`, `MetalContainer`, the `wood` set — with a sibling
+`environment/buildings/power_station_bunker/`, and `doors/` at the root of the overrides carries
+its own config that re-points the shaders at those families instead of duplicating samples.
