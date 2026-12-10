@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import errno
 import hashlib
 import io
 import json
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 TOOL_ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -308,6 +310,70 @@ class TestRefusals(_Case):
         self.assertEqual(1, code)
         self.assertIn("already exists", stderr)
         self.assertEqual("prior evidence\n", out.read_text(encoding="utf-8"))
+
+    def test_output_errors_distinguish_open_from_write_or_close(self):
+        old, new = self.write("old.pbo", BASE), self.write("new.pbo", BASE)
+        original_open = pathlib.Path.open
+
+        class FailingReport:
+            def __init__(self, handle, phase):
+                self.handle = handle
+                self.phase = phase
+
+            def __enter__(self):
+                self.handle.__enter__()
+                return self
+
+            def write(self, text):
+                self.handle.write(text[:8])
+                if self.phase == "write":
+                    raise OSError(errno.ENOSPC, "simulated write failure")
+
+            def __exit__(self, *exc):
+                self.handle.__exit__(*exc)
+                if self.phase == "close":
+                    raise OSError(errno.EIO, "simulated close failure")
+
+        for phase in ("open", "write", "close"):
+            with self.subTest(phase=phase):
+                out = self.root / f"{phase}.json"
+
+                def open_report(path, mode="r", *args, **kwargs):
+                    if path != out or mode != "x":
+                        return original_open(path, mode, *args, **kwargs)
+                    if phase == "open":
+                        raise OSError(errno.EACCES, "simulated open failure")
+                    return FailingReport(original_open(path, mode, *args, **kwargs), phase)
+
+                with patch.object(pathlib.Path, "open", open_report):
+                    code, stdout, stderr = run(["--old", str(old), "--new", str(new), "--out", str(out)])
+                self.assertEqual((code, stdout), (1, ""))
+                self.assertIn(str(out), stderr)
+                self.assertIn(f"simulated {phase} failure", stderr)
+                if phase == "open":
+                    self.assertFalse(out.exists())
+                    self.assertNotIn("may be incomplete", stderr)
+                else:
+                    self.assertIn("may be incomplete", stderr)
+                    self.assertEqual(len(out.read_bytes()), 8)
+
+    def test_report_created_after_preflight_is_preserved(self):
+        old, new = self.write("old.pbo", BASE), self.write("new.pbo", BASE)
+        out = self.root / "diff.json"
+        original_open = pathlib.Path.open
+
+        def racing_open(path, mode="r", *args, **kwargs):
+            if path == out and mode == "x":
+                with original_open(path, "xb") as competing:
+                    competing.write(b"other writer")
+            return original_open(path, mode, *args, **kwargs)
+
+        with patch.object(pathlib.Path, "open", racing_open):
+            code, stdout, stderr = run(["--old", str(old), "--new", str(new), "--out", str(out)])
+        self.assertEqual((code, stdout), (1, ""))
+        self.assertIn("already exists", stderr)
+        self.assertNotIn("may be incomplete", stderr)
+        self.assertEqual(out.read_bytes(), b"other writer")
 
     def test_usage_error_is_exit_2(self):
         code, _, _ = run(["--old", "a.pbo"])
