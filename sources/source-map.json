@@ -51465,10 +51465,20 @@
           "source_path": "tools/dayz-pbo-diff/pbo_diff.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 254 update to report write diagnostics, documentation or tests, implemented with local DeepSeek; offline synthetic tests only.",
+          "license": "MIT",
+          "source_hash": "2a29faba3990228460b34643c649ca5075207de5787858b2e0543cd552deded4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-pbo-diff/pbo_diff.py",
+          "source_revision": "ddd4db894d1477f6d2c5efcb2aebce2d5b375c2d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "faadca14d6bd6c88894c319d7a63854d477647e7d6d6005f801c4280d0860554",
+      "output_hash": "2a29faba3990228460b34643c649ca5075207de5787858b2e0543cd552deded4",
       "output_path": "tools/dayz-pbo-diff/pbo_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -51487,10 +51497,20 @@
           "source_path": "tools/dayz-pbo-diff/README.md",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 254 update to report write diagnostics, documentation or tests, implemented with local DeepSeek; offline synthetic tests only.",
+          "license": "MIT",
+          "source_hash": "5bfeca6d754286e8b4ae7fac30cb548556e264bed64cd5a2c5ccd68a965bac00",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-pbo-diff/README.md",
+          "source_revision": "ddd4db894d1477f6d2c5efcb2aebce2d5b375c2d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4014b7c48c26a09597d4cde84827841f313bde7a67eaaa40edd5137d737326c5",
+      "output_hash": "5bfeca6d754286e8b4ae7fac30cb548556e264bed64cd5a2c5ccd68a965bac00",
       "output_path": "tools/dayz-pbo-diff/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -51509,10 +51529,20 @@
           "source_path": "tools/dayz-pbo-diff/tests/test_pbo_diff.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 254 update to report write diagnostics, documentation or tests, implemented with local DeepSeek; offline synthetic tests only.",
+          "license": "MIT",
+          "source_hash": "38345a47beeb406fa75635f1dfe980f49b615cc6a9a17b9deaf5f9daa1d97f38",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-pbo-diff/tests/test_pbo_diff.py",
+          "source_revision": "ddd4db894d1477f6d2c5efcb2aebce2d5b375c2d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ad85fed6fb5cbf612ab4110886a1c0526ce8df629fd153fce24f39cc40e38bb",
+      "output_hash": "38345a47beeb406fa75635f1dfe980f49b615cc6a9a17b9deaf5f9daa1d97f38",
       "output_path": "tools/dayz-pbo-diff/tests/test_pbo_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
