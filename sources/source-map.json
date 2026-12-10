@@ -22172,10 +22172,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 255 adds an isolated locale/render checklist with a discriminating text control. Proposed with local DeepSeek; source and metadata checked offline, no runtime claim.",
+          "license": "MIT",
+          "source_hash": "91f7c45bb609840da78da8bb0b4e8a4aebe2273e382d8c2a0b327c7503b510a3",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "094a0e2a08d2af026eccac9682da43df014dc063",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c728fb2cffaa7315c5bb7f57dbd49e1fe44832456278f63c9cb60dc10834f107",
+      "output_hash": "91f7c45bb609840da78da8bb0b4e8a4aebe2273e382d8c2a0b327c7503b510a3",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -30589,10 +30599,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "moon-sol-r5@2026-12-09",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 255 shifts three unchanged UI evidence ranges to their new line numbers. Verified against matching source text; no evidence or verification level changed.",
+          "license": "MIT",
+          "source_hash": "576face4dc7e254cdad7339a09822afe579a53e9b2bef546ddf5251837b20193",
+          "source_id": "pack-r22-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "d7a9f6402a6c13295582e656f428fcf5afae4b4a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1ab1867096a3379b8d666842ea08e1035bcaba2f3ce149cfc23a001711ed667f",
+      "output_hash": "576face4dc7e254cdad7339a09822afe579a53e9b2bef546ddf5251837b20193",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
