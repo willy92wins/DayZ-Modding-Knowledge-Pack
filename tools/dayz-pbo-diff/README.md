@@ -27,8 +27,8 @@ else and never modifies either PBO.
 | `1` | An input was refused or unreadable, or the report could not be created or finished |
 | `2` | Usage error |
 
-On exit `1`, stdout is empty and stderr explains the failure. If a write or
-close fails after creating the report, `--out` may remain incomplete. An
+On exit `1`, stdout is empty and stderr explains the failure. If opening, writing or
+closing the output fails, a newly created `--out` may be incomplete. An
 existing report is never overwritten, including if another writer creates it
 before the tool opens it.
 

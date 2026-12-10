@@ -8,8 +8,8 @@ header and entry data past the end of the file are refused, never skipped.
 Read-only: the one file written is the new --out report.
 
 Exit 0: both PBOs read and the report written, whatever they contain.
-Exit 1: input or report error; stderr explains why. If a write or close fails
-        after exclusive creation, --out may remain incomplete.
+Exit 1: input or report error; stderr explains why. If opening, writing or
+        closing the output fails, a newly created --out may be incomplete.
 Exit 2: usage error.
 """
 
@@ -98,7 +98,9 @@ def _write_new(out: Path, text: str) -> None:
     except FileExistsError as error:
         raise DiffError(f"--out already exists, refusing to overwrite it: {out}") from error
     except OSError as error:
-        raise DiffError(f"cannot create --out {out}: {error}") from error
+        raise DiffError(
+            f"cannot open --out {out} for writing; if created, the report may be incomplete: {error}"
+        ) from error
     try:
         with handle:
             handle.write(text)

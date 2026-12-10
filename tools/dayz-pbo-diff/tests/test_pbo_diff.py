@@ -334,7 +334,7 @@ class TestRefusals(_Case):
                 if self.phase == "close":
                     raise OSError(errno.EIO, "simulated close failure")
 
-        for phase in ("open", "write", "close"):
+        for phase in ("open", "open-after-create", "write", "close"):
             with self.subTest(phase=phase):
                 out = self.root / f"{phase}.json"
 
@@ -343,6 +343,10 @@ class TestRefusals(_Case):
                         return original_open(path, mode, *args, **kwargs)
                     if phase == "open":
                         raise OSError(errno.EACCES, "simulated open failure")
+                    if phase == "open-after-create":
+                        with original_open(path, "xb"):
+                            pass
+                        raise OSError(errno.EIO, "simulated open-after-create failure")
                     return FailingReport(original_open(path, mode, *args, **kwargs), phase)
 
                 with patch.object(pathlib.Path, "open", open_report):
@@ -352,7 +356,10 @@ class TestRefusals(_Case):
                 self.assertIn(f"simulated {phase} failure", stderr)
                 if phase == "open":
                     self.assertFalse(out.exists())
-                    self.assertNotIn("may be incomplete", stderr)
+                    self.assertIn("if created, the report may be incomplete", stderr)
+                elif phase == "open-after-create":
+                    self.assertEqual(out.read_bytes(), b"")
+                    self.assertIn("if created, the report may be incomplete", stderr)
                 else:
                     self.assertIn("may be incomplete", stderr)
                     self.assertEqual(len(out.read_bytes()), 8)
