@@ -52414,6 +52414,50 @@
       "verification_level": "offline_tested"
     },
     {
+      "artifact_id": "file/tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored opt-in numbered-placeholder checker or its CLI tests, implemented with Opus and exercised on local fixtures; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "6d13406d950bdf6d9934b138312d3c4b3f5f676b44bb340ff69c2ec8f52c4541",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+          "source_revision": "76e35f25de0f14c08e1bd4929cd80bff2df56bfe",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6d13406d950bdf6d9934b138312d3c4b3f5f676b44bb340ff69c2ec8f52c4541",
+      "output_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored opt-in numbered-placeholder checker or its CLI tests, implemented with Opus and exercised on local fixtures; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "6e1196e1637f33cf701a552a33f320a160c5405fe18921c5e64ad91fb0845da5",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+          "source_revision": "76e35f25de0f14c08e1bd4929cd80bff2df56bfe",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6e1196e1637f33cf701a552a33f320a160c5405fe18921c5e64ad91fb0845da5",
+      "output_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "distribution_role": "payload",
       "hash_policy": "sha256",
