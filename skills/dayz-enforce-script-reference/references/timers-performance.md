@@ -256,12 +256,12 @@ with flags. Native `proto` methods are not tracked on their own (:70).
 
 ### Practical Profiling Workflow
 
-1. Add profiling around suspected bottleneck
-2. Run for representative scenario (many devices, full grid)
-3. Check `GetTimePerFunc` — top functions are your bottleneck
-4. Check `GetAllocationsPerClass` — high alloc count = GC pressure
-5. Optimize: cache lookups, reduce allocations, batch operations
-6. Re-profile to verify improvement
+1. Compare base and candidate in equivalent scenarios. Keep engine build, inputs, warm-up, sample duration and profiler settings fixed; record them.
+2. Measure client and server separately, on the side where the changed code runs. Use independent controls to check the behavior still matches.
+3. The [DIAG profiler UI](https://community.bistudio.com/wiki/DayZ%3ADiag_Menu#Script_profiler_UI) shows at most 20 function rows by time or count. An unlisted function is not a zero.
+4. Use script times to find where to investigate: native calls have no separate rows, but their time contributes to the script caller. Allocation counts alone do not measure GC cost.
+5. If the changed operation is not separately visible, count it explicitly in a separate diagnostic build; use equivalent instrumentation on both sides.
+6. Re-run the comparison and report what actually changed (operation counts, time, or measured frame rate). Do not turn reduced call counts into a claim of higher FPS.
 
 ---
 
