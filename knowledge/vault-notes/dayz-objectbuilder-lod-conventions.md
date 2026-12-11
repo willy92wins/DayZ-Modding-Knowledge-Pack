@@ -130,7 +130,7 @@ the external converter inverts winding and its selection membership has caveats 
 NAMES and named properties are read faithfully.
 
 ## Cross-ref
-- [[dayz-technical-notes]] / `DAYZ_TECHNICAL_NOTES.md` (canonical LODs).
+- `DAYZ_TECHNICAL_NOTES.md` (canonical LODs).
 - Skills `dayz-model-pipeline` (`references/lods-and-geometry.md`, `memory-and-selections.md`),
   `dayz-p3d-audit` (ComponentXX Killer #2), `dayz-animation-pipeline` (class Doors, source).
 - [[dayz-wiki-systems-reference]] (gameplay/environment wiki systems, [TBD-verify]).

@@ -2,7 +2,7 @@
 
 Canonical agent file: [`AGENTS.md`](../AGENTS.md). Summary below.
 
-This repository is a **DayZ (Enfusion) modding knowledge pack**: 42 domain
+This repository is a **DayZ (Enfusion) modding knowledge pack**: 45 domain
 playbooks in `skills/`, thirteen Python tools in `tools/`, verified reference
 notes in `knowledge/`.
 

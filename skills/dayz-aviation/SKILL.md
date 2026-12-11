@@ -612,11 +612,11 @@ Load a topic reference on-demand when the task touches it (all under `references
 
 ## Cross-references
 
-- [[dayz-vehicles]] — CarScript packaging/deploy failures that pass filepatching but break on dedicated (binarize dropping config-only textures, ODOL-vs-MLOD model.cfg semantics) live in `dayz-vehicles/references/build-packaging-and-debug.md` and apply to CarScript aircraft too. Amphibians boundary: hull/car base in `dayz-vehicles`; Buoyancy/flight layer here.
+- dayz-vehicles — CarScript packaging/deploy failures that pass filepatching but break on dedicated (binarize dropping config-only textures, ODOL-vs-MLOD model.cfg semantics) live in `dayz-vehicles/references/build-packaging-and-debug.md` and apply to CarScript aircraft too. Amphibians boundary: hull/car base in `dayz-vehicles`; Buoyancy/flight layer here.
 - [[dayz-enforce-script-reference]] — general Enforce Script patterns (config.cpp, CfgMods, modded class, RPC, persistence)
 - [[dayz-model-pipeline]] — rvmat patterns, .p3d Object Builder workflow, materials
-- [[dayz-mod-workflow]] — workflow protocol (use ALONGSIDE this skill)
-- [[dayz-particles]] — Enfusion .ptc format (used for crash/impact effects)
+- dayz-mod-workflow — workflow protocol (use ALONGSIDE this skill)
+- dayz-particles — Enfusion .ptc format (used for crash/impact effects)
 
 ## Anti-patterns observed
 

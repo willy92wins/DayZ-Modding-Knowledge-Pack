@@ -125,7 +125,7 @@ Gotchas where each cost an iteration:
 1. Zombie mesh (AI from ref image / or edit humanoid base) conformed to rig proportions + hole (tunnel).
 2. Rig to `OFP2_ManSkeleton` (official BI rig + auto-weights, cleanup).
 3. Bake ~1.2x into mesh. LODs: Visual (with hole) / solid convex Geometry / Fire / Memory.
-4. Texture → `_co/_nohq/_smdi` (see [[alternatives-deep-dive]] §4, SubstanceToArma preset).
+4. Texture → `_co/_nohq/_smdi` (see alternatives-deep-dive §4, SubstanceToArma preset).
 5. Config: `MyZ_Base: ZombieMaleBase` + variant; model.cfg with `OFP2_ManSkeleton`.
 6. PBO (AddonBuilder) → binarize → in-game test (anims/foot-slide/collision/hit/spawn).
 
@@ -141,7 +141,7 @@ Gotchas where each cost an iteration:
 
 - [[dayz-animations-creatures-weapons]] — anim graph, skeleton bones and `CMD_*` commands that zombie inherits via enfanimsys.
 - [[dayz-model-pipeline]] — `.p3d` assembly, LODs (Visual with hole / convex Geometry) and memory points.
-- [[stage-01-mesh-retopo-uv-bake]] — retopo + UV + normal/AO bake of AI mesh before rigging.
-- [[alternatives-deep-dive]] — `_co/_nohq/_smdi` texturing (SubstanceToArma preset) referenced in plan.
+- stage-01-mesh-retopo-uv-bake — retopo + UV + normal/AO bake of AI mesh before rigging.
+- alternatives-deep-dive — `_co/_nohq/_smdi` texturing (SubstanceToArma preset) referenced in plan.
 - [[dayz-mod-implementation-checklists]] — config.cpp / inheritance / persistence checklist for final entity.
-- [[30_Sessions/2026-06-25-LFInfectedBig-export-texture-lods|LFInfectedBig export]] — real session that applied this recipe end-to-end (rig→.p3d→PBO).
+- LFInfectedBig export (30_Sessions/2026-06-25-LFInfectedBig-export-texture-lods) — real session that applied this recipe end-to-end (rig→.p3d→PBO).

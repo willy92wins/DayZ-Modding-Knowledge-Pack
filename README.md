@@ -160,6 +160,31 @@ playbooks:
 
 Do **not** dump the entire pack into context at once — it is large by design. Route, then load.
 
+### Minimum requirements
+
+Most of the pack is Markdown. With nothing installed you can read any `SKILL.md`, its
+`references/` and `knowledge/`, and follow the procedure by hand or with an assistant that
+can open files. The pack does not include DayZ's own scripts, models or configs, so its
+`path:line` citations need the game's unpacked data to re-verify.
+
+These are the things that turn parts of it on:
+
+| Requirement | What it unlocks |
+|---|---|
+| **Python 3.10+** | The offline `tools/` (p3d, animation formats, preflight, UI lab, viewer, script linter). Most install with `pip install -e tools/<name>`; `dayz-script-validator`, `dayz-ui-lab` and `skill-runtime-pin` also run from the tree ([`TOOLS.md`](TOOLS.md)). `tools/py3d` is the base for most 3D skills and requires 3.10 or later. |
+| **DayZ Tools** (AddonBuilder, Object Builder / Workbench, TexView / ImageToPAA) and **DayZ** with vanilla data unpacked under `P:\` | Packing, inspecting and converting assets, and checking `path:line` citations against vanilla scripts. `dayz-preflight`, `dayz-pbo-build` and the asset skills expect them. |
+| **Blender** (with `bpy`) | The 3D and animation authoring skills (`dayz-model-pipeline`, `dayz-blender-*`, `dayz-animation-pipeline`). |
+| **DayZDiag_x64.exe** | `dayz-test-ingame` for the Windows `-filePatching` iteration path; the same playbook also documents a native `DayZServer` route on Linux/Proton. |
+| **Windows / PowerShell** | `dayz-test-ingame` generates a Windows PowerShell orchestrator, and `tools/dayz-terrain-builder-runner` drives Terrain Builder by Win32 messages and refuses off Windows. The rest is Python, Markdown or shell scripts; `skills/_shared/linux-proton.md` covers the Linux/Proton route. |
+
+`P:\` is the standard DayZ work-drive convention, not part of this repository: `dayz-preflight`
+hard-fails when it is not mounted, several skills cite `P:\scripts\` and `P:\Mods`, and
+`dayz-test-ingame` also assumes a `<Mod>_dev\tools\` layout (§8). To adapt them, point the
+scripts at your own drive and mod folder; the `DAYZ_TOOLS_PATH` and `DAYZ_VANILLA_DATA_PATH`
+environment variables override the tool and vanilla-data roots
+([`skills/dayz-preflight/SKILL.md`](skills/dayz-preflight/SKILL.md) §How paths are resolved).
+The *ideas* transfer even where the paths do not.
+
 [`AGENTS.md`](AGENTS.md) says the same thing in the form most agent hosts expect to read;
 `GEMINI.md`, `.cursorrules` and `.github/copilot-instructions.md` are entry points that lead
 back to it.
@@ -241,10 +266,9 @@ back to it.
 
 ## 4. What is in the pack, and what you still install separately
 
-These playbooks are the author's, apart from two ported skills. The local plugin folder they
-were installed under happened to be named `anthropic-skills`; that is a namespace on one
-machine, not a licence or an upstream. They ship under the same MIT licence as the rest of the
-pack. The two ported skills keep their own licence and ship their `LICENSE` and `SOURCE.md`:
+These playbooks are the author's own work, apart from two ported skills. They
+ship under the same MIT licence as the rest of the pack. The two ported skills
+keep their own licence and ship their `LICENSE` and `SOURCE.md`:
 `dayz-task-observer`, adapted from rebelytics' "One Skill to Rule Them All" (Eoghan Henn, CC BY 4.0,
 modified), and `dayz-systematic-debugging`, from obra/superpowers (MIT, Copyright (c) 2025 Jesse
 Vincent). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
@@ -444,9 +468,9 @@ against the vanilla source for your game version (the engine moves).
 > `vault-notes/` is a slice of the author's durable-memory vault — the practice described in §7,
 > which is where this whole pack came from. If you take one process idea away, take that one.
 >
-> The vault notes use Obsidian **`[[wikilink]]`** syntax. Some links point to the author's own
-> process notes that are *not* included in this pack — treat those as contextual pointers; the
-> substantive knowledge is inline. Links between notes that *are* here still resolve.
+> The notes use Obsidian **`[[wikilink]]`** syntax for cross-references between notes that ship
+> in this pack; a pointer to the author's private vault is written as plain text, so every
+> remaining link resolves inside the repository. The substantive knowledge is inline.
 
 ---
 

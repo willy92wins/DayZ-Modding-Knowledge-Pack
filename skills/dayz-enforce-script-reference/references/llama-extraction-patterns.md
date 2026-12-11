@@ -12,7 +12,7 @@ here is `source_verified` (config and scripts read offline); nothing of it is `r
 <!-- [merged 2026-06-05 from <claude-home>\skills user copy during plugin-canonical migration] -->
 ## Llama Mod Extraction Patterns
 
-Patterns extracted from LM_Planes (workshop 3730564764, Llama + Itspete-Here). General Enforce/DayZ patterns that apply beyond aviation. See [[dayz-aviation]] for aviation-specific applications.
+Patterns extracted from LM_Planes (workshop 3730564764, Llama + Itspete-Here). General Enforce/DayZ patterns that apply beyond aviation. See dayz-aviation for aviation-specific applications.
 
 ### CfgMods config patterns
 
@@ -315,7 +315,7 @@ override void OnInput(float dt)
 <!-- [merged 2026-06-05 from <claude-home>\skills user copy during plugin-canonical migration] -->
 ## Llama Mod Extraction Patterns — Pass 2
 
-Additional patterns from per-aircraft script deep dive. See [[dayz-aviation]] for aviation-specific applications.
+Additional patterns from per-aircraft script deep dive. See dayz-aviation for aviation-specific applications.
 
 ### Custom RPC enum with magic constants
 

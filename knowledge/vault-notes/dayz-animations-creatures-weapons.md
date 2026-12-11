@@ -27,7 +27,7 @@ Cross-cutting knowledge that **complements** the `dayz-animation-pipeline` skill
 - You are going to touch **player/weapon/item animations** (reload, fire IK, mag remove, state IDs): start here, the skill confirms the "only one anim mod at a time" wall and OFP2_ManSkeleton.
 - You are going to build your own **anim graph / state machine**: only here. The skill does not enter this level.
 
-If the job is a rigid door/lever, lever, gauge: use the skill directly ([`references/config-driven-animation.md`](skills-drafts/dayz-animation-pipeline/references/config-driven-animation.md)) — this note adds nothing.
+If the job is a rigid door/lever, lever, gauge: use the skill directly (`references/config-driven-animation.md`) — this note adds nothing.
 
 ## Corrections to names appearing in videos (2026-05-28 sprint)
 
@@ -114,7 +114,7 @@ Before exporting the creature as FBX:
 ### 1.5 model.cfg for creature — references
 
 The structure of the `CfgSkeletons` block + `"bone","parent"` pairs is [VERIFIED-vault] in:
-- [`dayz-animation-pipeline/references/config-driven-animation.md`](skills-drafts/dayz-animation-pipeline/references/config-driven-animation.md) (Layer 1 base)
+- `dayz-animation-pipeline/references/config-driven-animation.md` (Layer 1 base)
 - `dayz-model-pipeline/references/animations.md` (complete examples)
 
 For creature: inherit the `CfgSkeletons` of a vanilla animal (seagull, hen, generic herbivore) and add its own bones. The seagull example in the video shows that the `bone, parent` pairs are the backbone of the config.
@@ -415,7 +415,7 @@ From `DZ/anims/cfg/skeletons.anim.xml` (production skeleton + `player_testing.xo
 3. Change only what is necessary (state ID, anim file, transition).
 4. Leave the rest of the ASI touching the minimum.
 
-Cross-ref Layer 1 of the skill ([`item-ik-and-hide.md`](skills-drafts/dayz-animation-pipeline/references/item-ik-and-hide.md)): pattern A "carry IK reusing vanilla `.anm`" is the already-verified version of this same principle for heavy items (wheel/door/barrel).
+Cross-ref Layer 1 of the skill (`item-ik-and-hide.md`): pattern A "carry IK reusing vanilla `.anm`" is the already-verified version of this same principle for heavy items (wheel/door/barrel).
 
 ---
 
@@ -436,11 +436,11 @@ Much of this is **scantly documented officially**, according to the video. The s
 
 To avoid duplicating knowledge (R20 incidental anti-refactor, R25 simplicity), this is NOT duplicated from the skill — read it there:
 
-- Wall "only one animation mod at a time (player/creature)": skill `SKILL.md` § anchor 3, [`references/tooling-and-walls.md`](skills-drafts/dayz-animation-pipeline/references/tooling-and-walls.md) § "The walls".
-- Player bone names must match `OFP2_ManSkeleton` exact: skill [`references/skeletal-anm-enfusion.md`](skills-drafts/dayz-animation-pipeline/references/skeletal-anm-enfusion.md).
+- Wall "only one animation mod at a time (player/creature)": skill `SKILL.md` § anchor 3, `references/tooling-and-walls.md` § "The walls".
+- Player bone names must match `OFP2_ManSkeleton` exact: skill `references/skeletal-anm-enfusion.md`.
 - Pipeline `.txa` → Workbench → `.anm`, `SEAnim` → DayZATool → `.anm`: skill same references.
-- Complete `AddItemInHandsProfileIK` API for heavy items with reused IK: skill [`references/item-ik-and-hide.md`](skills-drafts/dayz-animation-pipeline/references/item-ik-and-hide.md).
-- `model.cfg` structure (CfgSkeletons + CfgModels + class Animations + properties): skill [`references/config-driven-animation.md`](skills-drafts/dayz-animation-pipeline/references/config-driven-animation.md) and `dayz-model-pipeline/references/animations.md`.
+- Complete `AddItemInHandsProfileIK` API for heavy items with reused IK: skill `references/item-ik-and-hide.md`.
+- `model.cfg` structure (CfgSkeletons + CfgModels + class Animations + properties): skill `references/config-driven-animation.md` and `dayz-model-pipeline/references/animations.md`.
 - Hide-on-attach pattern (`type="hide"`, `hideValue`): skill same doc, with [TBD-verify] on the exact threshold.
 - LL-012: animating proxy sub-piece requires separating it + derived mod needs its own `.p3d` + `model.cfg`.
 
@@ -475,7 +475,7 @@ To avoid duplicating knowledge (R20 incidental anti-refactor, R25 simplicity), t
 
 **Operational pending items**:
 1. **Pipeline roadmap**: this knowledge is already solid — consider proposing APPEND to skill `dayz-animation-pipeline` with a new `references/anim-graph.md` (covers `CMD_*` commands, graph variables, terrain alignment, ASI structure). Pass through R34 (proposal to user, do not auto-apply).
-2. **Patch queue**: register in [`20_Knowledge/skill-patches-pending.md`](skill-patches-pending.md) the proposed patch to `dayz-animation-pipeline` if decided to do so.
+2. **Patch queue**: register in `20_Knowledge/skill-patches-pending.md` the proposed patch to `dayz-animation-pipeline` if decided to do so.
 
 ---
 
@@ -490,11 +490,11 @@ To avoid duplicating knowledge (R20 incidental anti-refactor, R25 simplicity), t
 
 **Procedencia original (videos procesados por Codex 2026-05-28)**
 
-- Tree, "DayZ Basic Animations Tutorial", 2026-02-14, 22:31 — [`video-transcripts/dayz-modding/2026-02-14-tree-dayz-basic-animations-tutorial.md`](video-transcripts/dayz-modding/2026-02-14-tree-dayz-basic-animations-tutorial.md)
-- hunterz688, "DayZ Custom Animations Introduction", 2023-06-02, 01:29:26 — [`video-transcripts/dayz-modding/2023-06-02-hunterz688-dayz-custom-animations-introduction.md`](video-transcripts/dayz-modding/2023-06-02-hunterz688-dayz-custom-animations-introduction.md)
-- hunterz688, "DayZ Animation workshop vol.2", 2023-12-22, 01:46:07 — [`video-transcripts/dayz-modding/2023-12-22-hunterz688-dayz-animation-workshop-vol-2.md`](video-transcripts/dayz-modding/2023-12-22-hunterz688-dayz-animation-workshop-vol-2.md)
-- hunterz688, "DayZ Animation Workshop vol.3", 2024-03-30, 01:34:18 — [`video-transcripts/dayz-modding/2024-03-30-hunterz688-dayz-animation-workshop-vol-3.md`](video-transcripts/dayz-modding/2024-03-30-hunterz688-dayz-animation-workshop-vol-3.md)
-- handoff from the session that processed the videos: [`30_Sessions/2026-05-28-dayz-animation-video-notes.md`](../30_Sessions/2026-05-28-dayz-animation-video-notes.md)
+- Tree, "DayZ Basic Animations Tutorial", 2026-02-14, 22:31 — `video-transcripts/dayz-modding/2026-02-14-tree-dayz-basic-animations-tutorial.md`
+- hunterz688, "DayZ Custom Animations Introduction", 2023-06-02, 01:29:26 — `video-transcripts/dayz-modding/2023-06-02-hunterz688-dayz-custom-animations-introduction.md`
+- hunterz688, "DayZ Animation workshop vol.2", 2023-12-22, 01:46:07 — `video-transcripts/dayz-modding/2023-12-22-hunterz688-dayz-animation-workshop-vol-2.md`
+- hunterz688, "DayZ Animation Workshop vol.3", 2024-03-30, 01:34:18 — `video-transcripts/dayz-modding/2024-03-30-hunterz688-dayz-animation-workshop-vol-3.md`
+- handoff from the session that processed the videos: `30_Sessions/2026-05-28-dayz-animation-video-notes.md`
 - skill `dayz-animation-pipeline` (installed): covers Layer 1/2/3, the two walls, heavy ASI.
 - skill `dayz-model-pipeline/references/animations.md`: complete `model.cfg` structure with `isDiscrete`.
 - lessons-learned LL-012 (proxy sub-piece animation).

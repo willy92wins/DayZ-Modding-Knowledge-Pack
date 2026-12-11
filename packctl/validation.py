@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Iterable
 from urllib.parse import unquote
 
@@ -674,6 +674,84 @@ def _without_fenced_blocks(lines: Iterable[str]) -> Iterable[tuple[int, str]]:
         yield line_number, "" if fence else line
 
 
+# A Markdown code span: an opening backtick run, content, and a closing run of
+# the same length. A span may cross a line ending, so the whole document is
+# masked at once and line endings are kept so line numbers do not move.
+_INLINE_CODE_PATTERN = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", re.DOTALL)
+
+
+def _mask_inline_code(text: str) -> str:
+    return _INLINE_CODE_PATTERN.sub(
+        lambda match: "".join(
+            "\n" if character == "\n" else " " for character in match.group(0)
+        ),
+        text,
+    )
+
+
+def _mask_inline_code_outside_fences(text: str) -> str:
+    """Mask code spans without letting a backtick inside a fence pair with one outside.
+
+    The fence has to be located before inline-code masking; otherwise a single
+    backtick line inside a ~~~ block can consume the closing fence marker and
+    hide every link that follows it.
+    """
+    lines = text.split("\n")
+    result: list[str] = []
+    outside: list[str] = []
+    fence: str | None = None
+
+    def flush() -> None:
+        if outside:
+            result.extend(_mask_inline_code("\n".join(outside)).split("\n"))
+            outside.clear()
+
+    for line in lines:
+        marker_match = re.match(r"(`{3,}|~{3,})", line.lstrip())
+        if marker_match:
+            flush()
+            result.append(line)
+            marker = marker_match.group(1)
+            if fence is None:
+                fence = marker[0]
+            elif marker[0] == fence:
+                fence = None
+            continue
+        if fence is None:
+            outside.append(line)
+        else:
+            result.append(line)
+    flush()
+    return "\n".join(result)
+
+
+_WIKILINK_PATTERN = re.compile(r"\[\[([^\[\]\n]+)\]\]")
+
+
+def _wikilink_target(raw: str) -> str:
+    # Obsidian writes [[note#heading|label]]; only the note name resolves. A
+    # table escapes its separator as \|, which is still the alias separator.
+    target = raw.replace("\\|", "|").split("|", 1)[0].split("#", 1)[0].strip()
+    return target
+
+
+def _markdown_note_index(
+    tracked: Iterable[str],
+) -> tuple[set[str], set[str]]:
+    # Obsidian resolves a bare name anywhere in the vault, but a path is
+    # vault-relative. Keeping paths and names apart is what stops a private
+    # path from resolving through a same-named shipped note.
+    paths: set[str] = set()
+    names: set[str] = set()
+    for relative in tracked:
+        if not relative.lower().endswith(".md"):
+            continue
+        key = relative[:-3].lower()
+        paths.add(key)
+        names.add(key.rsplit("/", 1)[-1])
+    return paths, names
+
+
 def validate_links(root: Path) -> list[dict[str, object]]:
     root = Path(root).resolve()
     findings: list[dict[str, object]] = []
@@ -708,19 +786,22 @@ def validate_links(root: Path) -> list[dict[str, object]]:
                     evidence=type(error).__name__,
                 )
             )
+    tracked = git_tracked_files(root)
     markdown_paths = [
         root / path
-        for path in git_tracked_files(root)
+        for path in tracked
         if path.lower().endswith(".md") and (root / path).is_file()
     ]
+    note_paths, note_names = _markdown_note_index(tracked)
     pattern = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
     for path in markdown_paths:
         relative = path.relative_to(root).as_posix()
         try:
-            lines = path.read_text(encoding="utf-8").splitlines()
+            text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
             continue
-        for line_number, line in _without_fenced_blocks(lines):
+        masked = _mask_inline_code_outside_fences(text)
+        for line_number, line in _without_fenced_blocks(masked.splitlines()):
             for match in pattern.finditer(line):
                 raw_target = match.group(1).strip()
                 if raw_target.startswith("<") and raw_target.endswith(">"):
@@ -762,6 +843,117 @@ def validate_links(root: Path) -> list[dict[str, object]]:
                             evidence=target,
                         )
                     )
+            for match in _WIKILINK_PATTERN.finditer(line):
+                target = _wikilink_target(match.group(1))
+                if not target:
+                    continue
+                lookup = target
+                path_qualified = target.startswith("./") or "/" in target
+                if target.startswith("./"):
+                    base = PurePosixPath(relative).parent
+                    lookup = (base / target[2:]).as_posix()
+                key = lookup.lower().removesuffix(".md")
+                # A bare name resolves anywhere in the vault, as Obsidian does.
+                # A path-qualified name is vault-relative: a same-named note in
+                # another folder must not make a private path look resolved.
+                resolved = key in note_paths if path_qualified else key in note_names
+                if not resolved:
+                    if (relative, target) in allowed_links:
+                        continue
+                    findings.append(
+                        finding(
+                            "WIKILINK-BROKEN",
+                            path=relative,
+                            line=line_number,
+                            message="An Obsidian wikilink names a note the pack does not ship.",
+                            evidence=target,
+                        )
+                    )
+    return sort_findings(findings)
+
+
+_PLAYBOOK_COUNT_TAIL = (
+    r"(?:\*\*)?(?P<count>\d+)(?:\*\*)?"
+    r"\s+(?:[A-Za-z-]+\s+){0,2}(?:\*\*)?playbooks?\b"
+)
+# The canonical skills/ table row is matched on raw text: its first cell is
+# itself inline code (`skills/`), which the inline-code mask would erase.
+_TABLE_PLAYBOOK_COUNT_PATTERN = re.compile(
+    r"^[ \t]*\|[ \t]*`?skills/`?[ \t]*\|[ \t]*" + _PLAYBOOK_COUNT_TAIL,
+    re.IGNORECASE | re.MULTILINE,
+)
+# Prose declarations need an explicit introducer: a colon ("... modding: 45
+# domain playbooks") or a subject and verb ("the pack ships N playbooks").
+# "Start with 2 playbooks" has neither and is not a total.
+_PROSE_PLAYBOOK_COUNT_PATTERN = re.compile(
+    r"(?::\s*|\b(?:pack|repository|repo)\s+(?:ships?|contains?|includes?|has)\s+)"
+    + _PLAYBOOK_COUNT_TAIL,
+    re.IGNORECASE,
+)
+
+
+def validate_declared_counts(root: Path) -> list[dict[str, object]]:
+    """Check prose playbook counts against the skill tree.
+
+    A playbook is a direct child folder of `skills/` other than `_shared/`
+    that contains a `SKILL.md`. Counts are read from the `skills/` table row
+    used by README and AGENTS, or from an explicit prose introducer (a colon
+    or a subject and verb such as "the pack ships N playbooks"), so an
+    instruction such as "start with 2 playbooks" is not mistaken for a total.
+    CHANGELOG entries are history: they may state the count a past release
+    had, so they are not declarations of today's tree.
+    """
+    root = Path(root).resolve()
+    findings: list[dict[str, object]] = []
+    skills_root = root / "skills"
+    actual = (
+        sum(
+            1
+            for entry in skills_root.iterdir()
+            if entry.is_dir()
+            and entry.name != "_shared"
+            and (entry / "SKILL.md").is_file()
+        )
+        if skills_root.is_dir()
+        else 0
+    )
+    for relative in git_tracked_files(root):
+        if not relative.lower().endswith(".md") or relative == "CHANGELOG.md":
+            continue
+        path = root / relative
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        raw = "\n".join(
+            line for _, line in _without_fenced_blocks(text.splitlines())
+        )
+        prose = "\n".join(
+            line
+            for _, line in _without_fenced_blocks(
+                _mask_inline_code_outside_fences(text).splitlines()
+            )
+        )
+        matches = list(_TABLE_PLAYBOOK_COUNT_PATTERN.finditer(raw))
+        matches.extend(_PROSE_PLAYBOOK_COUNT_PATTERN.finditer(prose))
+        seen: set[tuple[int, int]] = set()
+        for match in matches:
+            declared = int(match.group("count"))
+            line_number = prose.count("\n", 0, match.start()) + 1
+            if declared == actual or (line_number, declared) in seen:
+                continue
+            seen.add((line_number, declared))
+            findings.append(
+                finding(
+                    "PLAYBOOK-COUNT-MISMATCH",
+                    path=relative,
+                    line=line_number,
+                    message="A written playbook count does not match the skill tree.",
+                    evidence=f"declared={declared} actual={actual}",
+                )
+            )
     return sort_findings(findings)
 
 
@@ -1226,6 +1418,7 @@ def validate_repo(root: Path) -> dict[str, object]:
         "generated": validate_generated(root),
         "conflict_markers": validate_conflict_markers(root),
         "claims": validate_claims(root),
+        "declared_counts": validate_declared_counts(root),
         "links": validate_links(root),
         "privacy": validate_privacy(root),
         "licenses": validate_licenses(root),

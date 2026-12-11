@@ -76,5 +76,5 @@ Evidence level: skill-sourced summary. Verify exact widget/event signatures agai
 - Project exact widget APIs: `AI/10_Projects/<PROJECT>/verified-apis.md`
 - [[dayz-enforce-script-reference]] — widget, RPC, and lifecycle APIs invoked by UI code.
 - [[dayz-mod-implementation-checklists]] — client/server checklist before wiring each UI feature.
-- [[skill-extraction-index]] — which skill this note originated from and what its durable counterpart is.
-- [[20_Knowledge/lessons-learned|lessons-learned]] — cross-cutting gotchas (Edit truncation, OneDrive) that bite when writing layouts.
+- skill-extraction-index — which skill this note originated from and what its durable counterpart is.
+- lessons-learned (20_Knowledge/lessons-learned) — cross-cutting gotchas (Edit truncation, OneDrive) that bite when writing layouts.
