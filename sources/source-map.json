@@ -1399,10 +1399,20 @@
           "source_path": ".github/copilot-instructions.md",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "a375cb7ac5821ad5837f839d7156faef2c386d4ff786aa5da858f8530f7dce67",
+          "source_id": "pack-r21-authored",
+          "source_path": ".github/copilot-instructions.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e74bca9b857f84ff5c261d0d17ea8875486183e9e2ac3c17bddd48ef45125e07",
+      "output_hash": "a375cb7ac5821ad5837f839d7156faef2c386d4ff786aa5da858f8530f7dce67",
       "output_path": ".github/copilot-instructions.md",
       "routing_artifact_id": "root/copilot-instructions",
       "verification_level": "cross_checked"
@@ -3851,10 +3861,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "lava-animated-texture@2026-12-09",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "d268b959034c355bb463c0e7b27932dbc30ff27b15a5e243005c0d1d20b7cab1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4b94e0e65a4001e5c78fa993adbeaaf205d8314499aa4e572a011275da8d4af0",
+      "output_hash": "d268b959034c355bb463c0e7b27932dbc30ff27b15a5e243005c0d1d20b7cab1",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4245,10 +4265,20 @@
           "source_path": "README.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "283d919c8bdb16797fc4124883143a0fb27b19dc72226335d512b963d167c403",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4e6e1c980eede7a6e549e769898d4290426614f6f8fab0e02138502b9ece7e54",
+      "output_hash": "283d919c8bdb16797fc4124883143a0fb27b19dc72226335d512b963d167c403",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -5425,10 +5455,20 @@
           "source_path": "knowledge/vault-notes/dayz-animations-creatures-weapons.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "ea1abee6006da0023ea31f120f629c82e124b1ace1d99c37ad6749dc320f04f9",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-animations-creatures-weapons.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bade9e2264eff7ae9421ad0e055f79daf2e710dd415fe2643f985fdfc63637ae",
+      "output_hash": "ea1abee6006da0023ea31f120f629c82e124b1ace1d99c37ad6749dc320f04f9",
       "output_path": "knowledge/vault-notes/dayz-animations-creatures-weapons.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5487,10 +5527,20 @@
           "source_path": "knowledge/vault-notes/dayz-capacidades-verificadas.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "964c03b6e9c5f73655137d7bb1c5e922c1fbe0adef4a158471377848b711bbb0",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-capacidades-verificadas.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "611bc568d97f6ab337d3fab6f15a139afcd342ac720b1bcd5d62771c4e1a0b4c",
+      "output_hash": "964c03b6e9c5f73655137d7bb1c5e922c1fbe0adef4a158471377848b711bbb0",
       "output_path": "knowledge/vault-notes/dayz-capacidades-verificadas.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5539,10 +5589,20 @@
           "source_path": "knowledge/vault-notes/dayz-custom-infected.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "eb1dc921498f86bb98d606de3d591c9d7312247d4c8b4fd17a172d5b1d092ccf",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-custom-infected.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d6443f51ea17fccd48003632042ae95bdfe0e6c4875cc170389dcae37546febc",
+      "output_hash": "eb1dc921498f86bb98d606de3d591c9d7312247d4c8b4fd17a172d5b1d092ccf",
       "output_path": "knowledge/vault-notes/dayz-custom-infected.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5591,10 +5651,20 @@
           "source_path": "knowledge/vault-notes/dayz-p3d-inspector-memory-selection-bugs.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "99dd650d565097497bac5ddcab11ce8bdfe71775850d0f4c6b2c799e3bf1a6fe",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-p3d-inspector-memory-selection-bugs.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "97412ee3e757425397f9751b3767415954fd04535313ce5a6518d8dced245fe2",
+      "output_hash": "99dd650d565097497bac5ddcab11ce8bdfe71775850d0f4c6b2c799e3bf1a6fe",
       "output_path": "knowledge/vault-notes/dayz-p3d-inspector-memory-selection-bugs.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5653,10 +5723,20 @@
           "source_path": "knowledge/vault-notes/dayz-enforce-script-reference.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "a9e6af613a23120eb2170c04ffc7115c696b7a246f267c8a7865fc09c6607122",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-enforce-script-reference.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "30a6642b1b7267b587f5af5b8766cb69975a1578fc408972fcdbc6f69bcb4bb8",
+      "output_hash": "a9e6af613a23120eb2170c04ffc7115c696b7a246f267c8a7865fc09c6607122",
       "output_path": "knowledge/vault-notes/dayz-enforce-script-reference.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5757,10 +5837,20 @@
           "source_path": "knowledge/vault-notes/dayz-mod-implementation-checklists.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "9e36a3a1afee4a2684c82e94e1696e91c4802b28c771e76c65a45954ec6a4dec",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-mod-implementation-checklists.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5f974a45fd94d8404c32ee6f4fb80a05f092d7da1d4356117e70c3c5c3e56ce6",
+      "output_hash": "9e36a3a1afee4a2684c82e94e1696e91c4802b28c771e76c65a45954ec6a4dec",
       "output_path": "knowledge/vault-notes/dayz-mod-implementation-checklists.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5871,10 +5961,20 @@
           "source_path": "knowledge/vault-notes/dayz-model-pipeline.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "d598dffee694a94629896c7a3cd19e4ea8bbdb56202ad072a4544785d4c8471d",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-model-pipeline.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5a1112a6d23951c819a64814e2681c72899824022c006d704682ef1aa965bddb",
+      "output_hash": "d598dffee694a94629896c7a3cd19e4ea8bbdb56202ad072a4544785d4c8471d",
       "output_path": "knowledge/vault-notes/dayz-model-pipeline.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -5953,10 +6053,20 @@
           "source_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "338f9643b8f91e10d153979a755b7eadbd0e85a6aa8671d89e8ebdad3af071e9",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f404a627f35d55f3a9c84dbcafa12afba31f7bc3efad889e46fefcdd700297cc",
+      "output_hash": "338f9643b8f91e10d153979a755b7eadbd0e85a6aa8671d89e8ebdad3af071e9",
       "output_path": "knowledge/vault-notes/dayz-objectbuilder-lod-conventions.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6005,10 +6115,20 @@
           "source_path": "knowledge/vault-notes/dayz-ui-development.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "1e84811bf50abb08df3f9d7079d0921ab2134ca2421ce0202b71094690271596",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-ui-development.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2d32e48ade8fdeb0c3f19492f977679028eaa9e1d7da8481c68290a17a69bf6e",
+      "output_hash": "1e84811bf50abb08df3f9d7079d0921ab2134ca2421ce0202b71094690271596",
       "output_path": "knowledge/vault-notes/dayz-ui-development.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6077,10 +6197,20 @@
           "source_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "f95e2991a1d56929bd657d4eebd9d2d9656287da422f1ed365fa1c8daf5e6b80",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "73c9f8f88096def78f0d9036ee90506e7658f458e9349d3831e9f1beb6b26058",
+      "output_hash": "f95e2991a1d56929bd657d4eebd9d2d9656287da422f1ed365fa1c8daf5e6b80",
       "output_path": "knowledge/vault-notes/dayz-vehicles-crossproject.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6129,10 +6259,20 @@
           "source_path": "knowledge/vault-notes/dayz-weapon-config-crossproject.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "8001f04958b22798d089d721ca06f6949e76c4cd65bcd59b5dbee2dfd56b5f35",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-weapon-config-crossproject.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "dfdddf034b267b45dffc5025f4dd2f557d8d192eb7ba0eb489722734be813ca3",
+      "output_hash": "8001f04958b22798d089d721ca06f6949e76c4cd65bcd59b5dbee2dfd56b5f35",
       "output_path": "knowledge/vault-notes/dayz-weapon-config-crossproject.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6345,10 +6485,20 @@
           "source_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "24356be9f5864fb7ba96732ee786aacb8dd4b114c3bfcfd99140e942f5825dc5",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1830798a132a1fa107c69ac1bbe04b31878df104863b0d9a7b0b0b0a4aaf2cbb",
+      "output_hash": "24356be9f5864fb7ba96732ee786aacb8dd4b114c3bfcfd99140e942f5825dc5",
       "output_path": "knowledge/vault-notes/dayz-wrp-roadgraph-extraction.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6397,10 +6547,20 @@
           "source_path": "knowledge/vault-notes/uv-mapping-dayz.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "f9eae7f7676c26d4ce02fec79eb248549bcbbe0182aaa2323276bb4c8c47288f",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/uv-mapping-dayz.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "35e11a377fb8e3271143cf8e045ced29e09ea158ba40b02b78a1e0b8329ebe6c",
+      "output_hash": "f9eae7f7676c26d4ce02fec79eb248549bcbbe0182aaa2323276bb4c8c47288f",
       "output_path": "knowledge/vault-notes/uv-mapping-dayz.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -6813,10 +6973,20 @@
           "source_path": "packctl/validation.py",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "a3d8b908eeda7f80019c0b234f91b2dbae100d1a7710965740f1dadc2a4cce63",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d451a1a7774e322792a116be8d5a3a5226007ed2160448bd8cd4aa026b87a73c",
+      "output_hash": "a3d8b908eeda7f80019c0b234f91b2dbae100d1a7710965740f1dadc2a4cce63",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -7974,10 +8144,20 @@
           "source_path": "skills/_shared/skill-resolution.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "bd35040dfd584cf50a5629ca04b822803484dbda65b4e27ba35b900481722fe9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/skill-resolution.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "User-authored input",
-      "output_hash": "a1466ac725907eadb0c2e13a5e2217656d3261ac37a87912cb3db27e584c6bcd",
+      "output_hash": "bd35040dfd584cf50a5629ca04b822803484dbda65b4e27ba35b900481722fe9",
       "output_path": "skills/_shared/skill-resolution.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -10506,10 +10686,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "6d80df3e380ae5e997e16b40b88760fb95f8adb33043a3a1be8e2ab2b0432a80",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6dddc4276ec8d8900c7914c99417cddfa9a18a3a3481272305a2a2736ab80525",
+      "output_hash": "6d80df3e380ae5e997e16b40b88760fb95f8adb33043a3a1be8e2ab2b0432a80",
       "output_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -10976,10 +11166,20 @@
           "source_path": "skills/dayz-aviation/SKILL.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "a54d0be3807e7cc0ca8cbe28f78f5ab0f040756d74324819f60d2a1ef56f78bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/SKILL.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "edd922bb28e42549fad5f5b7d5dc2dd32e76a4c1e30c15b59afeb8b94af3f923",
+      "output_hash": "a54d0be3807e7cc0ca8cbe28f78f5ab0f040756d74324819f60d2a1ef56f78bd",
       "output_path": "skills/dayz-aviation/SKILL.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -17120,10 +17320,20 @@
           "source_path": "skills/dayz-particles/references/standalone-particle-reference.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "967bb6e0dc5c0dd7cda345941bf6d6e9bb0a0e2ea2e9bfd78e7cbfefaba3215e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-particles/references/standalone-particle-reference.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b177a8b7ce9166969eab0178e6d736ad466790a55467cfa2f45d53502d5455ff",
+      "output_hash": "967bb6e0dc5c0dd7cda345941bf6d6e9bb0a0e2ea2e9bfd78e7cbfefaba3215e",
       "output_path": "skills/dayz-particles/references/standalone-particle-reference.md",
       "routing_artifact_id": "skill/dayz-particles",
       "verification_level": "cross_checked"
@@ -17998,10 +18208,20 @@
           "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "df8208a292f42238bd18158ea6a01b68fd8cee718951d82a82f6bf6908e4a28b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "006bcf8302fb6a0158368e3fb41a8f12545939e3bfb5fb101d9770baf21b3fc5",
+      "output_hash": "df8208a292f42238bd18158ea6a01b68fd8cee718951d82a82f6bf6908e4a28b",
       "output_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-reverse-engineering",
       "verification_level": "cross_checked"
@@ -26380,10 +26600,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "05657e2525aa0528e29144f1980414e02f1fecc75a108e1a3439a1710dd385c0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3bc2e70bc36453419428facb30b7cf2ac32c6ae3b3b58c759277ed0e865e248d",
+      "output_hash": "05657e2525aa0528e29144f1980414e02f1fecc75a108e1a3439a1710dd385c0",
       "output_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -30725,10 +30955,20 @@
           "source_path": "sources/link-allowlist.json",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "406e9052d7c5782d0e70febbe2a12d5a9e72046854bdac2684c4c7909900ddc3",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/link-allowlist.json",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4d0bf141cdbe31dbf42e365a5c41f4faf25329d8fe958014c49c2871bbed6b6a",
+      "output_hash": "406e9052d7c5782d0e70febbe2a12d5a9e72046854bdac2684c4c7909900ddc3",
       "output_path": "sources/link-allowlist.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -31417,10 +31657,20 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New-user readability 2026-12-11: the playbook count and its check, unresolved local and Obsidian links turned into plain text with the existing allowlist emptied, the minimum-requirements section and the licence paragraph rewritten. Verified by packctl validate and the packctl test suite.",
+          "license": "MIT",
+          "source_hash": "fc00ab5875e12ddb7797b52c5e50a0782dd51a6493be68f3f9bbc374f925b3b6",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "new-user-readability@2026-12-11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "05bec0acb95a90f00b6b4991db9c112b137234123872f2058fe1bcd05e22f60d",
+      "output_hash": "fc00ab5875e12ddb7797b52c5e50a0782dd51a6493be68f3f9bbc374f925b3b6",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"

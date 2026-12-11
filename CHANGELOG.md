@@ -338,6 +338,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `DayZPlayer`, `PlayerBase`), whose chain does not resolve because vanilla declares `class Man` with two headers
   under `#ifdef`.
 
+### Changed
+
+- `README.md`, `knowledge/vault-notes/` and `skills/` references: local links that did not resolve
+  inside the repository are plain text, with the wording they carried kept. That covers every private
+  `skills-drafts/`, `30_Sessions/`, `10_Projects/`, runbook, transcript and Obsidian wikilink pointer;
+  links between notes that ship here still use Obsidian `[[wikilink]]` syntax and resolve.
+  `sources/link-allowlist.json` is empty: no exception is needed. The README also states a minimum
+  requirements section (what works with nothing installed, what needs Python, DayZ Tools/AddonBuilder,
+  Blender, DayZDiag or Windows/PowerShell, and what the `P:\` and `<Mod>_dev\tools\` assumptions change),
+  and drops the name of a folder from one machine from the licence paragraph.
+- `packctl validate`: two checks on the prose. `PLAYBOOK-COUNT-MISMATCH` compares the `skills/` table
+  row and every explicit prose total ("the pack ships N playbooks", "...: N domain playbooks") outside
+  `CHANGELOG.md` with the direct child folders of `skills/` that contain a `SKILL.md` (45 today,
+  `_shared/` excluded); `WIKILINK-BROKEN` treats an Obsidian wikilink as a local link and requires
+  its note to ship in the pack, with the existing allowlist still usable for a justified exception.
+  A path-qualified wikilink must match that path; only a bare name resolves by name. Tests cover
+  resolving, broken, aliased/heading, table-escaped, path, `./`, in-code, fenced and allowlisted cases.
+  The new count check found `.github/copilot-instructions.md` still saying 42; it now says 45.
+  `sources/source-map.json` reseals the changed files.
+
 ### Fixed
 
 - `dayz-script-validator`: two tests of `TestVanillaIndexTree` failed on POSIX. Their helper counted the tree's

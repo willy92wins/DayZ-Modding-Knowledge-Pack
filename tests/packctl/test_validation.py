@@ -19,6 +19,7 @@ from packctl.common import git_tracked_files
 from packctl.validation import (
     validate_claims,
     validate_conflict_markers,
+    validate_declared_counts,
     validate_licenses,
     validate_links,
     validate_moved_exact,
@@ -824,3 +825,257 @@ def test_validate_repo_fails_on_a_conflict_marker(repo_factory) -> None:
         "finding_count": 4,
         "verdict": "FAIL",
     }
+
+
+SKILL_TEMPLATE = (
+    "---\n"
+    "name: {name}\n"
+    "description: Fixture skill {name}.\n"
+    "---\n"
+    "# {name}\n"
+)
+
+
+def test_declared_playbook_count_matches_the_skill_tree(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "README.md": (
+                "# Fixture\n\n"
+                "| `skills/` | **2** structured **playbooks** (\"skills\") |\n"
+            ),
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "skills/dayz-beta/SKILL.md": SKILL_TEMPLATE.format(name="dayz-beta"),
+            "skills/_shared/conventions.md": "# Shared\n",
+        }
+    )
+
+    assert validate_declared_counts(root) == []
+
+
+def test_declared_playbook_count_mismatch_fails(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "README.md": "# Fixture\n\nPack ships 3 playbooks.\n",
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "skills/dayz-beta/SKILL.md": SKILL_TEMPLATE.format(name="dayz-beta"),
+        }
+    )
+
+    findings = validate_declared_counts(root)
+
+    assert codes(findings) == ["PLAYBOOK-COUNT-MISMATCH"]
+    assert findings[0]["path"] == "README.md"
+    assert findings[0]["line"] == 3
+    assert "declared=3" in str(findings[0]["evidence"])
+    assert "actual=2" in str(findings[0]["evidence"])
+
+
+def test_declared_playbook_count_mismatch_across_a_line_break(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "README.md": "# Fixture\n\nPack ships 3\nplaybooks.\n",
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "skills/dayz-beta/SKILL.md": SKILL_TEMPLATE.format(name="dayz-beta"),
+        }
+    )
+
+    assert codes(validate_declared_counts(root)) == ["PLAYBOOK-COUNT-MISMATCH"]
+
+
+def test_declared_playbook_count_rejects_the_canonical_table_row(
+    repo_factory,
+) -> None:
+    root = repo_factory(
+        {
+            "README.md": "# Fixture\n\n| `skills/` | 44 structured **playbooks** |\n",
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "skills/dayz-beta/SKILL.md": SKILL_TEMPLATE.format(name="dayz-beta"),
+        }
+    )
+
+    findings = validate_declared_counts(root)
+
+    assert codes(findings) == ["PLAYBOOK-COUNT-MISMATCH"]
+    assert findings[0]["line"] == 3
+    assert "declared=44" in str(findings[0]["evidence"])
+
+
+def test_declared_playbook_count_rejects_the_agents_introduction(
+    repo_factory,
+) -> None:
+    root = repo_factory(
+        {
+            "AGENTS.md": (
+                "# Fixture\n\nA knowledge pack for DayZ modding: 3 domain playbooks, two tools.\n"
+            ),
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "skills/dayz-beta/SKILL.md": SKILL_TEMPLATE.format(name="dayz-beta"),
+        }
+    )
+
+    assert codes(validate_declared_counts(root)) == ["PLAYBOOK-COUNT-MISMATCH"]
+
+
+def test_declared_playbook_count_ignores_an_instruction(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "README.md": "# Fixture\n\nStart with 2 playbooks for this task.\n",
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "skills/dayz-beta/SKILL.md": SKILL_TEMPLATE.format(name="dayz-beta"),
+        }
+    )
+
+    assert validate_declared_counts(root) == []
+
+
+def test_declared_playbook_count_ignores_changelog_history(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "README.md": "# Fixture\n\n| `skills/` | 1 playbook |\n",
+            "skills/dayz-alpha/SKILL.md": SKILL_TEMPLATE.format(name="dayz-alpha"),
+            "CHANGELOG.md": "# Changelog\n\n| `skills/` | 16 playbooks |\n",
+        }
+    )
+
+    assert validate_declared_counts(root) == []
+
+
+def test_wikilinks_resolve_by_note_name_alias_and_heading(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "docs/links.md": (
+                "See [[beta]], [[docs/nested/gamma|Gamma]] and [[beta#anchor|beta]].\n"
+            ),
+            "docs/beta.md": "# Beta\n",
+            "docs/nested/gamma.md": "# Gamma\n",
+        }
+    )
+
+    assert validate_links(root) == []
+
+
+def test_wikilink_path_must_match_its_own_directory(repo_factory) -> None:
+    # The private path names a note that ships under another folder; the bare
+    # note name exists, but the declared directory does not.
+    root = repo_factory(
+        {
+            "README.md": "[[30_Sessions/dayz-capacidades-verificadas.md|Nota]]\n",
+            "knowledge/vault-notes/dayz-capacidades-verificadas.md": "# known\n",
+        }
+    )
+
+    findings = validate_links(root)
+
+    assert codes(findings) == ["WIKILINK-BROKEN"]
+    assert findings[0]["path"] == "README.md"
+    assert findings[0]["evidence"] == "30_Sessions/dayz-capacidades-verificadas.md"
+
+
+def test_dot_slash_wikilink_resolves_relative_to_the_note(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "docs/links.md": "[[./beta]]\n",
+            "docs/beta.md": "# Beta\n",
+        }
+    )
+
+    assert validate_links(root) == []
+
+
+def test_dot_slash_private_path_does_not_resolve_by_name(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "README.md": "[[./dayz-capacidades-verificadas.md#Heading|Nota]]\n",
+            "knowledge/vault-notes/dayz-capacidades-verificadas.md": "# known\n",
+        }
+    )
+
+    findings = validate_links(root)
+
+    assert codes(findings) == ["WIKILINK-BROKEN"]
+    assert findings[0]["evidence"] == "./dayz-capacidades-verificadas.md"
+
+
+def test_escaped_table_pipe_is_an_alias_separator(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "docs/links.md": "| [[beta\\|Nota]] |\n",
+            "docs/beta.md": "# Beta\n",
+        }
+    )
+
+    assert validate_links(root) == []
+
+
+def test_broken_wikilink_fails(repo_factory) -> None:
+    root = repo_factory({"docs/links.md": "See [[private-note]].\n"})
+
+    findings = validate_links(root)
+
+    assert codes(findings) == ["WIKILINK-BROKEN"]
+    assert findings[0]["path"] == "docs/links.md"
+    assert findings[0]["line"] == 1
+    assert findings[0]["evidence"] == "private-note"
+
+
+def test_wikilinks_inside_code_are_ignored(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "docs/links.md": (
+                "Obsidian uses **`[[wikilink]]`** syntax.\n\n"
+                "A code span may cross lines: `one\n[[not-a-link]]\ntwo`.\n\n"
+                "```text\n"
+                "[[also-not-a-link]]\n"
+                "```\n"
+            )
+        }
+    )
+
+    assert validate_links(root) == []
+
+
+def test_a_backtick_inside_a_fence_does_not_hide_following_links(
+    repo_factory,
+) -> None:
+    # A lone backtick inside a ~~~ block used to pair with the backtick in
+    # `code` after the fence, swallowing the closing marker and every link.
+    root = repo_factory(
+        {
+            "docs/links.md": (
+                "~~~text\n"
+                "`\n"
+                "~~~\n\n"
+                "See [Missing](fixture-private.md) and [[fixture-private]].\n\n"
+                "Use `code`.\n"
+            )
+        }
+    )
+
+    assert set(codes(validate_links(root))) == {"LINK-BROKEN", "WIKILINK-BROKEN"}
+
+
+def test_wikilink_allowlist_suppresses_only_the_declared_target(
+    repo_factory,
+) -> None:
+    root = repo_factory(
+        {
+            "docs/links.md": "[[private-note]] and [[still-missing]]\n",
+            "sources/link-allowlist.json": (
+                '{\n'
+                '  "schema_version": 1,\n'
+                '  "entries": [\n'
+                '    {\n'
+                '      "path": "docs/links.md",\n'
+                '      "target": "private-note",\n'
+                '      "reason": "Private note is intentionally not distributed."\n'
+                '    }\n'
+                '  ]\n'
+                '}\n'
+            ),
+        }
+    )
+
+    findings = validate_links(root)
+
+    assert codes(findings) == ["WIKILINK-BROKEN"]
+    assert findings[0]["evidence"] == "still-missing"
