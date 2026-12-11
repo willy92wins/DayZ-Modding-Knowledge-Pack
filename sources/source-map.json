@@ -52482,7 +52482,7 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Pack-authored PR 256 adds offline CLI tests for the opt-in locale coverage flag. Proposed with local DeepSeek and adapted to the checker; no runtime claim.",
+          "decision_evidence": "Pack-authored PR 256 adds CLI tests for the opt-in locale coverage flag. Proposed with local DeepSeek, adapted to the checker and run offline on Windows Python 3.10 and 3.14; no runtime claim.",
           "license": "MIT",
           "source_hash": "332aed01f291aa14cc5ea97adf4358921f1138311ce434ffef2707b469f71424",
           "source_id": "pack-r22-authored",
