@@ -18,7 +18,12 @@ formats, literal-percent escaping, XML stringtables or existing installations.
 Matching tokens are not proof of correct in-game behaviour. Blank ("") target
 cells are skipped and counted; nothing is claimed about their runtime behaviour.
 
-Exit: 0 clean, 1 placeholder mismatches, 2 malformed table or input error.
+Pass --require-locale NAME (repeatable) to require a nonblank translation in
+that locale column on every data row. Names match case-insensitively after
+trimming. English and Original are references, not required locales.
+This opt-in check does not change fallback or assess translation quality.
+
+Exit: 0 clean, 1 placeholder mismatches, 2 malformed/incomplete table or input error.
 """
 import argparse
 import csv
@@ -77,6 +82,28 @@ def norm(header):
 
 def col(names, wanted):
     return names.index(wanted, 1) if wanted in names[1:] else None
+
+
+def require_locales(header, rows, requested):
+    if not requested:
+        return
+    names = norm(header)
+    required = {}
+    for value in requested:
+        name = value.strip().casefold()
+        if not name:
+            raise TableError("empty required locale")
+        if name in ("english", "original"):
+            raise TableError(f"required locale {ascii(value)} is a reference column")
+        index = col(names, name)
+        if index is None:
+            raise TableError(f"missing required locale {ascii(value)}")
+        required[index] = header[index]
+    for line, row in rows:
+        for index, label in required.items():
+            if not row[index].strip():
+                raise TableError(f"line {line}: key={ascii(row[0])} locale={ascii(label)} "
+                                 "required translation is blank")
 
 
 def load(path):
@@ -153,9 +180,12 @@ def main(argv=None):
         epilog="Textual tokens only; no rendering, escaping, XML or installation checks. Exit 0/1/2.",
     )
     parser.add_argument("csv_path", help="path to one local stringtable CSV file")
+    parser.add_argument("--require-locale", action="append", default=[], metavar="NAME",
+                        help="require a nonblank translation in this locale (repeatable)")
     args = parser.parse_args(argv)
     try:
         header, rows = load(args.csv_path)
+        require_locales(header, rows, args.require_locale)
     except (OSError, UnicodeDecodeError, csv.Error, TableError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

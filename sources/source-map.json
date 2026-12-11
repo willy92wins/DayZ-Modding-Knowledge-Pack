@@ -52447,10 +52447,20 @@
           "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
           "source_revision": "76e35f25de0f14c08e1bd4929cd80bff2df56bfe",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 256 adds opt-in locale coverage to the stringtable checker. Proposed with local DeepSeek, adapted and tested offline; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "ef8eedb7af090b7c327be4a6fe8acacbd607f9735faa21ae1cd42750b74709df",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+          "source_revision": "fae9c3e0b632c7ca557d49b221d47d3bb5a8c701",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6d13406d950bdf6d9934b138312d3c4b3f5f676b44bb340ff69c2ec8f52c4541",
+      "output_hash": "ef8eedb7af090b7c327be4a6fe8acacbd607f9735faa21ae1cd42750b74709df",
       "output_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -52469,10 +52479,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
           "source_revision": "76e35f25de0f14c08e1bd4929cd80bff2df56bfe",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 256 adds CLI tests for the opt-in locale coverage flag. Proposed with local DeepSeek, adapted to the checker and run offline on Windows Python 3.10 and 3.14; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "332aed01f291aa14cc5ea97adf4358921f1138311ce434ffef2707b469f71424",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+          "source_revision": "fae9c3e0b632c7ca557d49b221d47d3bb5a8c701",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6e1196e1637f33cf701a552a33f320a160c5405fe18921c5e64ad91fb0845da5",
+      "output_hash": "332aed01f291aa14cc5ea97adf4358921f1138311ce434ffef2707b469f71424",
       "output_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

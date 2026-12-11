@@ -11,13 +11,13 @@ TOOL = Path(__file__).resolve().parents[1] / "scripts" / "stringtable_placeholde
 
 
 class PlaceholderCliTests(unittest.TestCase):
-    def invoke(self, contents):
+    def invoke(self, contents, *options):
         with tempfile.TemporaryDirectory() as work:
             table = Path(work) / "stringtable.csv"
             table.write_bytes(contents)
             expected = hashlib.sha256(contents).digest()
             result = subprocess.run(
-                [sys.executable, "-B", str(TOOL), str(table)],
+                [sys.executable, "-B", str(TOOL), str(table), *options],
                 capture_output=True, text=True, encoding="utf-8", timeout=10,
             )
             self.assertEqual(hashlib.sha256(table.read_bytes()).digest(), expected)
@@ -51,6 +51,43 @@ class PlaceholderCliTests(unittest.TestCase):
         self.assertIn("3 cells checked", r.stdout)
         self.assertIn("2 blank cells skipped", r.stdout)
         self.assertIn("1 rows unchecked", r.stdout)
+
+    def test_require_locale_normalizes_and_can_repeat(self):
+        r = self.invoke(b"Language,English,French, CHINESE\nSTR_A,%1,%1,%1\n",
+                        "--require-locale", " french ", "--require-locale", "french",
+                        "--require-locale", "Chinese")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("2 cells checked", r.stdout)
+
+    def test_require_locale_rejects_bad_schema_without_comparison(self):
+        for name, message in (("French", "missing required locale"),
+                              (" English ", "reference column"),
+                              ("Original", "reference column"),
+                              (" ", "empty required locale"),
+                              ("Language", "missing required locale")):
+            with self.subTest(locale=name):
+                r = self.invoke(b"Language,Original,English,German\nSTR_A,label,%1,%2\n",
+                                "--require-locale", name)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn(message, r.stderr)
+                self.assertEqual(r.stdout, "")
+
+    def test_require_locale_rejects_missing_cell_but_default_does_not(self):
+        for cell in (b"", b'" \t "'):
+            with self.subTest(cell=cell):
+                content = b"Language,English,French\r\nSTR_A,PRIVATE-EXAMPLE," + cell + b"\r\n"
+                self.assertEqual(self.invoke(content).returncode, 0)
+                r = self.invoke(content, "--require-locale", "French")
+                self.assertEqual(r.returncode, 2)
+                self.assertIn("line 2: key='STR_A' locale='French'", r.stderr)
+                self.assertNotIn("PRIVATE-EXAMPLE", r.stderr)
+                self.assertEqual(r.stdout, "")
+
+    def test_require_locale_does_not_mask_placeholder_mismatch(self):
+        r = self.invoke(b"Language,English,French,Spanish\nSTR_A,%1,%1,%2\n",
+                        "--require-locale", "French")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("locale='Spanish'", r.stdout)
 
     def test_bare_quote_is_rejected(self):
         r = self.invoke(b'Language,English,Spanish\r\nSTR_GREET,"Hello, %1",Hola "%1"\r\n')
