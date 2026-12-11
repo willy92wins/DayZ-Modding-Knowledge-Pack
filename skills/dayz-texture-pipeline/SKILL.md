@@ -599,3 +599,32 @@ Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
   `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`.
 - `scripts/rvmat_template.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-TEMPLATE-ADDITIONS) — gains the kinds `glass` and
   `glass_damage`, and `--level damage|destruct` for `damage` (the default overlay follows the level).
+
+## Animated texture by swapping `_co` frames from script (added 2026-12-09)
+
+Measured on an M4A1 lava reskin in DayZDiag 1.30 stable, one server and one client on the same machine. The
+pixel numbers come from game captures; "visible" and "washed out" are the Pack owner's verdict on those captures.
+
+- [EXACT] **The swap.** `SetObjectTexture(0, path)` (`entityai.c:2881`) on camo index 0, called on the client only
+  (`!g_Game.IsDedicatedServer()`, `game.c:1125`) from a repeating `CallLater` of 33 ms
+  (`ScriptCallQueue`, `tools.c:61`, removed in `EEDelete` with `Remove`, `tools.c:65`). It writes only when the
+  frame index changes. The config declares the real first frame in `hiddenSelectionsTextures[]` and keeps the
+  vanilla `dz\weapons\firearms\m4\data\m4_body.rvmat` in `hiddenSelectionsMaterials[]`. Measured: three close-up
+  captures about 1.4 s apart changed by 41 and 43 on average per pixel of the weapon (0-255 RGB), against 0.3-0.5
+  on the ground around it; the weapon also showed the lava texture in the player's hands in third person.
+  First person, aiming, was not checked.
+- **Cost.** 24 frames of 2048x2048 `_co` at 100 ms each (a 2.4 s loop): about 2.2 MB per frame after
+  ImageToPAA, 53.7 MB for the whole PBO with the script. VRAM was not measured.
+- **Amplitude decides whether it reads as motion.** The same lava moved along a circle of radius 28 px of the
+  2048 atlas (8 frames) was not seen as moving in game. Scrolling a tileable lava texture by whole tiles was:
+  two layers, one moving diagonally and one the opposite way, plus a slow brightness pulse. Scrolling by exactly
+  one tile over the loop makes the last frame join the first without a jump. Four other modes also animated in
+  game (falling drips, a sinusoidal warp, a heat band sweeping across, a heartbeat pulse); the heartbeat read as
+  a change of brightness more than as motion.
+- **`emmisive[]` lights the whole `_co`, not only its hot cracks.** With a `Super` rvmat and `emmisive[]` of
+  `{1,0.62,0.12,30}`, or a fourth component between 10 and 20, the weapon washed out to yellow or white in
+  daylight. With the vanilla `m4_body.rvmat` (`emmisive[]={0,0,0,1}`, `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:4`)
+  the cracks read only by their colour, and at night the weapon is dark. The owner chose no emissive. Making
+  only the cracks glow would need a separate selection or mask; not tested.
+- The clock that makes every client show the same frame is in `dayz-enforce-script-reference`,
+  `references/networking.md` §Shared clock for a frame index.
