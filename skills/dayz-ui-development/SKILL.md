@@ -897,6 +897,24 @@ stringtables (they only enter via addon PBO on boot) — for dynamic text use
 literals or `ui_set_text`, without keys. The `templates/stringtable.csv` of this skill carries
 the 7-column header precisely because of this.
 
+### Native check for localized table headings
+
+A source check can verify that the layout keys resolve to the intended CSV
+rows, that the header aligns with the associated row field, and that unchanged
+locales and unrelated rows stay unchanged. It does not verify which locale
+the client selected or whether the text fits using the in-game font.
+
+- Record the client build, selected locale and actually loaded candidate PBO.
+  Use an isolated session with distinct example values in the columns to
+  expose swaps. Verify at the narrowest supported and a representative width.
+- Compare the exact strings for each locale, including Japanese, Traditional
+  Chinese and Simplified Chinese separately when shipped. Also check a string
+  that differs from both the default and plausible fallback locales: a shared
+  glyph or intentionally unchanged abbreviation cannot identify the locale.
+- Record wrong text or visible keys separately from missing glyphs, clipping
+  or column misalignment. If the loaded build or effective locale is not
+  verified, the check is inconclusive rather than a pass.
+
 ### Paneles de preview on-demand (generador incluido)
 
 `scripts/gen_panel_layout.py` generates layouts ready for the loop
