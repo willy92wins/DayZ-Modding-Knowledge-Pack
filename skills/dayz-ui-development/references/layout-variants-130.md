@@ -331,3 +331,48 @@ were measured.
 - **The context menu for a layout on Workbench 1.30.164289.70.** That build's context menu offered no variant for an
   imageset or for the styles. Whether it still offers one for a layout is not measured; §1 was measured with the
   Workbench of 1.30.164200. For those two files, the path that worked was the editor's "Resource Variants" picker.
+
+## 7. Fit check after inheritance: test the host, not just the base
+
+[DESIGN] Section 4 checks which widgets survive inheritance. It does not check whether they
+fit a narrower slot. Open the unmodified base, the edited layout on its own and the same edit
+inside the intended host. Compare **the same child and its immediate parent** in all three.
+Use these two Workshop patterns as stress cases. The observations below are declarations in
+installed files, not evidence that these mods use variants or that either menu clips in game.
+
+**A. The same search controls in different parents.** In Expansion Personal Storage
+(Workshop 2946236937, `personalstorage_gui.pbo`, `layouts/expansion_personal_storage_menu.layout:741-819`)
+the search panel declares a width of 20% inside a grid spacer.
+In Expansion Market (2572328470, `market_gui.pbo`, `layouts/market/expansion_market_menu.layout:1-170`)
+the panel is 35% wide under a header inside a 78%-wide panel. Both pair a centred, localised
+84%-wide edit box with a right-anchored square button (34 exact units, `fixaspect fixwidth`)
+inset by 0.7% of the panel width. Do not use the outer menu width as the edit box's parent
+width, or assume a spacer grants its child the entire declared slot.
+
+[DESIGN] Estimate the horizontal gap **between boxes**, not text width. Let W be the resolved
+search panel width in pixels, H the render height in pixels. With no further layout changes,
+the centred field leaves 8% on each side. Budget the button and its inset on the right:
+`gap = (0.08 - 0.007) * W - 34 * H / 1080`. This is a screening calculation using
+[Rule 3](../SKILL.md) and the [right-edge convention](layout-format.md); it assumes the
+proportional inset is inward. Check the actual edges after layout.
+
+| Synthetic host at H = 1080 | Predicted gap | What to inspect |
+|---|---:|---|
+| W = 500 | +2.5 px | Narrow clearance; the widest translated hint may still clip. |
+| W = 400 | -4.8 px | Boxes intersect in the model. Reserve a separate button column and recheck. |
+
+**B. The label is a sibling of the background, not its child.** In the same Market package,
+`layouts/atm/expansion_atm_menu.layout:1-26,1310-1353` puts a centred exact-size grid, a
+centred image with `fixaspect outside` and a right-anchored localised label under the root
+as **siblings**. The label declares 35% width and a 5% right inset. Its reference is not
+the edge of the artwork. In a variant, decide whether the label belongs to the screen or
+the central content. If it must track the content, test it under that container in your own
+layout; recheck name-derived IDs after changing the ancestor chain (section 1).
+
+[DESIGN] Check both cases at 1920x1080 and 1280x720 (height change at fixed aspect), then
+change width alone, e.g. 2560x1080. Confirm the render size, not just the window size. In
+each host record the panel width, field-to-button gap and label distance to the intended safe
+edge. Compare a short translation with the widest rendered translation in the actual font.
+Check the entire hint, the last glyph and any critical value against the agreed margins in
+a frame capture. A positive box gap is not a text-fit pass. If only the embedded case fails,
+check its resolved parent and sibling reservations before changing a shared base or font.

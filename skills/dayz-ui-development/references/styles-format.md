@@ -203,6 +203,45 @@ styled with `style ActionWidget`.
 - The HTML renderer (`build_viewer.py`) does NOT resolve styles — styled widgets preview as
   invisible/plain. Note it in the spec and rely on in-game verification for styled chrome.
 
+### A row lights up on hover but not on focus: check three layers
+
+Separate the **resting background**, the **button's state images** and the
+**input target** before changing a tint. A useful counterexample to assuming
+that every button supplies the feedback of vanilla `Default` (section 5):
+
+- **Background vs button.** Expansion Personal Storage
+  (`personalstorage_gui.pbo`, `layouts/expansion_personal_storage_item.layout:35-68`)
+  gives a dark wrap spacer and its green-tinted button the *same* style name,
+  `Expansion_01`. The label inside the button declares `ignorepointer 1`.
+  In the other button's branch (lines 96-183), both the outline panel and
+  the item preview inside it declare that flag.
+- **State images.** In Expansion Core (`core_gui.pbo`,
+  `looknfeel/expansion_widgets.styles:60-118,145-170`), count non-empty
+  `Image` values across the nine slices **per widget type** for that name.
+  `WrapSpacerWidget` has five in both Normal and Disabled. `ButtonWidget`
+  has **zero in Normal, Focus and Disabled**, and five in Highlight and
+  Pushed. Compare the slice-to-image pairs too: here the latter two match.
+  A tint in the layout is not evidence of a separate focus or press cue.
+- **Input target.** In Expansion Market (`market_gui.pbo`,
+  `layouts/market/expansion_market_menu_category_element.layout:19-168`),
+  the button declares `ignorepointer 0`. All seven direct siblings (two
+  panels, two labels, three images) declare `1`, including a hidden image.
+  Check alternate icons as well as the ones visible at rest. Record omitted
+  flags as unspecified, not as explicit zero.
+
+**[DESIGN] Verify in DayZ on your own row.** Click the background, label
+and icon with a real pointer, swap the icon and repeat. Expect one action
+per click when enabled and none when disabled. Then move the pointer away
+and navigate focus independently. Record the visible cue and the receiving
+control separately. A missed click only over the alternate icon calls for
+checking that layer's input flags; correct actions with no focus cue call
+for checking the Focus artwork or scripted feedback instead.
+
+Static observations only, not a render, event trace or guarantee of registered
+styles. Steam Workshop item / installed manifest: Personal Storage
+`2946236937 / 7767143527998366282`, Core `2291785308 / 4653112709086121179`,
+Market `2572328470 / 8140042712704088031`. Recheck on update.
+
 
 ---
 

@@ -147,13 +147,13 @@ Scans all texture references and verifies files exist.
   - .rvmat files: extract referenced texture paths
   - .p3d face textures (if py3d available)
 - **Path existence:**
-  - Every referenced `.paa` file MUST exist relative to addon root
-  - Every referenced `.rvmat` file MUST exist
+  - Check each file-backed `.paa` and `.rvmat` against its intended provider.
+    [DESIGN] For [split packs](references/build-appendices.md#split-object-packs), check the whole deployed set.
   - Paths are case-sensitive on Linux/server (always check capitalization)
 - **File format checks:**
   - WARN if `.png` file referenced (should be `.paa` for DayZ)
   - WARN if `.dds` file referenced (use `.paa` instead)
-  - .rvmat must reference valid texture paths within the addon or from common DayZ paths
+  - Follow file-backed material textures into the addon, its declared dependencies or vanilla.
 - **Texture atlas validation:**
   - If multiple selections reference the same texture, verify texture has enough area for all UVs
 
