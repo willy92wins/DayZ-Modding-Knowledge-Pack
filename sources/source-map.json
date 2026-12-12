@@ -15597,7 +15597,7 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Original design checklist for deployable prop roles and offset checks; Workshop directory observations only, no third-party content or runtime claims.",
+          "decision_evidence": "Original design checklist for deployable prop roles and offset checks; Workshop directory observations only, no third-party content or runtime claims. Workshop app 221100, 2026-12-12. Whole-file SHA-256 (not directory-header hashes); observations use only filenames from the PBO directory: MuchStuffPack item 1991570984, manifest 5929610091177100101, MSP_Deco.pbo (118390527 bytes), sha256:c0dde3c888b58210b5b7324659dd78bf8a47f085b3885f7b230757fecf0a544e; RaG_BaseItems item 2878980498, manifest 191847164449021363, rag_baseitems_sleepingbag.pbo (22353960 bytes), sha256:69012f91a3b6d45486bc50070b1dd8861b6f7d55966542e9aa39702b90539104; BuilderItems item 1565871491, manifest 2642877461524886469, furniture.pbo (25261 bytes), sha256:f16de01a123635da44fa683b94a3ef2aa25a13ade41b6f598fef2ce986fe0571.",
           "license": "MIT",
           "source_hash": "d094b284022bb96787d0f7a6a9eddadc5ea39cb1514270558cdc2299c7fa42bc",
           "source_id": "pack-r21-authored",
