@@ -11,7 +11,7 @@ span files:
 
   B. UI-STR-KEY-UNRESOLVED
      Every #STR_... referenced in a .layout `text` or a .c string literal must exist
-     as <Key Id="STR_..."> in the addon's stringtable. Missing keys render as the raw
+     in the addon's stringtable (XML key ID or CSV record's first cell). Missing keys render as the raw
      key in-game (or fail translation mods). Case-insensitive (DayZ resolves so).
 
 Severity:
@@ -24,13 +24,16 @@ concatenation are a known, deliberate false negative (cannot be resolved statica
 
 Usage:
     python ui_reconcile.py <addon_root> [<addon_root> ...] [--json] [--strict]
-Exit: 0 clean, 1 any FAIL (typo-likely), 2 WARN only (verify). --strict makes WARN -> exit 1.
+Exit: 0 clean, 1 any FAIL (typo-likely), 2 WARN only (verify), 3 input error.
+--strict makes WARN -> exit 1.
 
 Standalone by design (reconciliation is cross-file); pairs with script_validator.py.
 """
 from __future__ import annotations
 import argparse
+import csv
 import difflib
+import io
 import json
 import re
 import sys
@@ -48,7 +51,7 @@ _STR_REF_RE = re.compile(r'#(STR_[A-Za-z0-9_]+)', re.IGNORECASE)
 # <Key Id="STR_..."> / Id='...'  (stringtable.xml)
 _KEY_ID_RE = re.compile(r'<Key\b[^>]*\bId\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 # first CSV column = key id (stringtable.csv legacy format), quoted or bare
-_KEY_CSV_RE = re.compile(r'^\s*"?(STR_[A-Za-z0-9_]+)"?\s*,', re.MULTILINE | re.IGNORECASE)
+_KEY_CSV_RE = re.compile(r"STR_[A-Za-z0-9_]+", re.IGNORECASE)
 
 _BLOCK_COMMENT_RE = re.compile(r'/\*.*?\*/', re.DOTALL)
 
@@ -115,8 +118,15 @@ def collect_str_keys(stringtables: list[Path]) -> set[str]:
     for sp in stringtables:
         text = _read(sp)
         if sp.suffix.lower() == ".csv":
-            for m in _KEY_CSV_RE.finditer(text):
-                keys.add(m.group(1))
+            # Quoted values can span lines; only a record's first cell is a key.
+            try:
+                for row in csv.reader(io.StringIO(text, newline=""), skipinitialspace=True):
+                    if len(row) >= 2:
+                        key = row[0].strip()
+                        if _KEY_CSV_RE.fullmatch(key):
+                            keys.add(key)
+            except csv.Error as exc:
+                raise csv.Error(f"{sp}: {exc}") from exc
         else:
             for m in _KEY_ID_RE.finditer(text):
                 keys.add(m.group(1))
@@ -253,7 +263,10 @@ def main(argv=None) -> int:
         if not root.is_dir():
             print(f"ERROR: not a directory: {r}", file=sys.stderr)
             return 3
-        rep = reconcile(root)
+        try:
+            rep = reconcile(root)
+        except csv.Error as exc:
+            ap.exit(3, f"ERROR: cannot read stringtable CSV: {exc}\n")
         reports.append(rep)
         if rep["stats"]["fail"]:
             worst = 1
