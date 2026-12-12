@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-enforce-script-reference`: `pitfalls-advanced.md` gains "Optional cross-mod integration: call
+  the other mod, do not override it": an `#ifdef`-gated override of another mod's method broke the World
+  compile when that method gained a parameter, and `dayz-script-validator` did not report it.
+
 - `dayz-texture-pipeline`: a section on animating a texture by swapping `_co` frames from script, measured
   in game on an M4A1 reskin (2026-12-09): the swap, its cost, the motion amplitude that reads as motion, and
   `emmisive[]` washing the whole `_co` out by day. `dayz-enforce-script-reference`, `references/networking.md`:
