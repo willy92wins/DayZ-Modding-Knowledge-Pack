@@ -36051,7 +36051,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "9ac441e2aa54cf89b89dc318793e8c9a84deb5d0c752ab9ea6a48e39d6f5aac1",
+      "output_hash": "ae621071518ff6e394d8de65996ac614bd2be2b9bdd0e3c358a362852c1215ae",
       "output_path": "tools/dayz-script-validator/scripts/ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -53004,6 +53004,28 @@
       "license": "MIT",
       "output_hash": "332aed01f291aa14cc5ea97adf4358921f1138311ce434ffef2707b469f71424",
       "output_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/test_ui_reconcile.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored offline CLI regressions for record boundaries, quote spacing, XML control and input errors; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "899eafc5f88eed3eb373940dd6c65e22f47a24f4e799863e86fd2a5eadc13d73",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
+          "source_revision": "ui-reconcile-csv-records@2026-12-12",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "899eafc5f88eed3eb373940dd6c65e22f47a24f4e799863e86fd2a5eadc13d73",
+      "output_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },
