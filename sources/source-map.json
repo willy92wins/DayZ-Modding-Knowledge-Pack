@@ -1261,6 +1261,38 @@
     },
     {
       "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "RaG_BaseItems, Steam Workshop 2878980498, manifest 191847164449021363. SHA-256 covers only the directory header (first 1322 bytes) of rag_baseitems_chests.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2878980498",
+      "revision": "sha256:3e95aeb108c6b8d597196ae3567b909d6f26907d8ec4140b73132d0f96a33c5f",
+      "source_id": "prop-inventory-2878980498"
+    },
+    {
+      "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "MMG Base Storage, Steam Workshop 3210162677, manifest 5814997469330553297. SHA-256 covers only the directory header (first 34815 bytes) of MMG_storage.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=3210162677",
+      "revision": "sha256:aaa72cfd1c48245d68245bf659ce9fa055fb4c2a4e377ac14fbd8277a809374e",
+      "source_id": "prop-inventory-3210162677"
+    },
+    {
+      "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "Paragon Storage, Steam Workshop 3010267444, manifest 1591359761159244742. SHA-256 covers only the directory header (first 72311 bytes) of ParagonStorage.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=3010267444",
+      "revision": "sha256:43acccc527baba6661bcf8cd57555e17beba507675207420ce262b9b2661d58b",
+      "source_id": "prop-inventory-3010267444"
+    },
+    {
+      "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "DayZ-Expansion-Personal-Storage, Steam Workshop 2946236937, manifest 7767143527998366282. SHA-256 covers only the directory header (first 610 bytes) of personalstorage_objects.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2946236937",
+      "revision": "sha256:d8575bf4df105b6f427360473aa9073ffb219d3baab3d44362c9ef700ad686be",
+      "source_id": "prop-inventory-2946236937"
+    },
+    {
+      "kind": "archive",
       "license": "MIT",
       "notes": "DayZ Model Tools 1.37.2, a third-party Blender add-on (dayz_model_tools.zip, sha256 ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db). Read and cited by path:line for the dayz-model-tools-harvest references, which quote short excerpts of it: emitted text templates, reconstructed config examples, constants and Python fragments of up to three lines (attributed in THIRD_PARTY_NOTICES.md). No module is redistributed. Its bundled resources (weapon/vehicle/optics/grip template JSON and three P3D files) derive from Bohemia assets: described by schema with a few example values, not reproduced.",
       "revision": "1.37.2",
@@ -1287,6 +1319,22 @@
       "notes": "The @Moon DayZ map mod, received as a zip (@Moon/addons): 33 PBOs, no meta.cpp, no license or terms file, empty Keys folder in the copy read. The revision is the sha256 of the sorted lines '<pbo file name in lower case> <sha256>' of its addons folder, joined by newlines, read 2026-12-08. Reference only: the skills and knowledge pages that cite it describe it in first-party words and cite it as (Moon: <pbo>/<path>:<line>), quoting at most three lines; no file of it is redistributed.",
       "revision": "sha256:17c2a21a26f1824acda1f8c03c5eafb2df81472ae3da61b76ea3517061192312",
       "source_id": "moon-map-mod"
+    },
+    {
+      "kind": "archive",
+      "license": "Third-party Workshop reference only; no redistribution in the pack.",
+      "notes": "BuilderItems, manifest 2642877461524886469. SHA-256 of addons/furniture.pbo only. Read 2026-12-12. File inventory and resource path metadata only; no assets or code included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=1565871491",
+      "revision": "sha256:f16de01a123635da44fa683b94a3ef2aa25a13ade41b6f598fef2ce986fe0571",
+      "source_id": "builderitems-furniture-1565871491"
+    },
+    {
+      "kind": "archive",
+      "license": "Third-party Workshop reference only; no redistribution in the pack.",
+      "notes": "Objects_Free_Mapping, manifest 15471788696513297. SHA-256 of these two ASCII lines joined by LF without a trailing newline: cs_mapobjects.pbo b20cf00cc224998531486e1909a80f4593c89b9dccba8640233d0d9a92b7413e and cs_walls.pbo bfedec43ad1c69e5af7c802e129dc169ec20153cc9fd839d43965c58a210dfa1. Read 2026-12-12. File inventory and resource path metadata only; no assets or code included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2866394785",
+      "revision": "sha256:879bd7e4936ba2255c00c920b41ea0e43872fe690add197981adc9e39134c313",
+      "source_id": "objects-free-mapping-props-2866394785"
     }
   ],
   "artifacts": [
@@ -15240,10 +15288,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "moon-sol-r2@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Route a displaced placement preview to the model-role checklist in the existing LOD reference. No new runtime claim.",
+          "license": "MIT",
+          "source_hash": "b2e74c692c673ae64f944d6e56e8b2407715614515ae1a7503657bad57b0737b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "deployable-model-parity@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d17f586645a37822e1369e506afdcba382c83a09bf7ad30fb92be1bbab8470d7",
+      "output_hash": "b2e74c692c673ae64f944d6e56e8b2407715614515ae1a7503657bad57b0737b",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -15584,10 +15642,20 @@
           "source_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original design checklist for deployable prop roles and offset checks; Workshop directory observations only, no third-party content or runtime claims. Workshop app 221100, 2026-12-12. Whole-file SHA-256 (not directory-header hashes); observations use only filenames from the PBO directory: MuchStuffPack item 1991570984, manifest 5929610091177100101, MSP_Deco.pbo (118390527 bytes), sha256:c0dde3c888b58210b5b7324659dd78bf8a47f085b3885f7b230757fecf0a544e; RaG_BaseItems item 2878980498, manifest 191847164449021363, rag_baseitems_sleepingbag.pbo (22353960 bytes), sha256:69012f91a3b6d45486bc50070b1dd8861b6f7d55966542e9aa39702b90539104; BuilderItems item 1565871491, manifest 2642877461524886469, furniture.pbo (25261 bytes), sha256:f16de01a123635da44fa683b94a3ef2aa25a13ade41b6f598fef2ce986fe0571.",
+          "license": "MIT",
+          "source_hash": "d094b284022bb96787d0f7a6a9eddadc5ea39cb1514270558cdc2299c7fa42bc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
+          "source_revision": "deployable-model-parity@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "370da48d34f7c691ba0045d3c97fb99f84d1ce68f34a652939583832ab107881",
+      "output_hash": "d094b284022bb96787d0f7a6a9eddadc5ea39cb1514270558cdc2299c7fa42bc",
       "output_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -17908,10 +17976,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "2026-12-12 [DESIGN] Route texture checks to the split-pack example. Distinguish a missing local file from a missing supplier. Original guidance based on the existing inspection and model-path checks at 2987735. No third-party data or new engine claims.",
+          "license": "MIT",
+          "source_hash": "3445894b21796d00b28507bd4fe2a6dbdf438709be9c7ee35597e5805a3cd60c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "split-pack-providers@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7e5d431a3278c45257f1fd2386f6175c1948c50040ea6a3367e3645f13118d9b",
+      "output_hash": "3445894b21796d00b28507bd4fe2a6dbdf438709be9c7ee35597e5805a3cd60c",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -17972,10 +18050,20 @@
           "source_path": "skills/dayz-pbo-build/references/build-appendices.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "2026-12-12 [DESIGN] Add a synthetic split-pack reference check. Twelve offline cases cover distinct prefixes, inactive copies, alias collisions, owner, case and unknown inventory. Original guidance based on the existing inspection and model-path checks at 2987735. No third-party data or new engine claims.",
+          "license": "MIT",
+          "source_hash": "ab85daaf31fec362370ad24361e9597c03833ab9829412e04ab2e33dd7724c4a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/references/build-appendices.md",
+          "source_revision": "split-pack-providers@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9de434ac35e8d4b55251e19b9bc2641ca90d4824bc98076262ce989f7754ea43",
+      "output_hash": "ab85daaf31fec362370ad24361e9597c03833ab9829412e04ab2e33dd7724c4a",
       "output_path": "skills/dayz-pbo-build/references/build-appendices.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -21123,6 +21211,28 @@
       "verification_level": "cross_checked"
     },
     {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Original [DESIGN] diagnostic with synthetic controls; offline Workshop PAA header census on 2026-12-12. No third-party payload or runtime claims. Directory SHA-256 covers only the prefix from byte 0 through the final empty PBO directory record inclusive, not the payload. Workshop 3303988563 / manifest 1508192509100941600 / plants_clutter.pbo (29 _ca.paa entries): full PBO SHA-256 13c2b4d9a1b98d140af6ac9e67f16229162afc622b8a11dae1ad98b174112991; directory SHA-256 (first 5524 bytes) 2def18a90cf628e87465372844a5f2de8300f55e17d15ae850626b8cdd5b21d2. Workshop 2973953648 / manifest 1313812437441537518 / CustomRoadsigns.pbo (41 PAA entries): full PBO SHA-256 142052c02ec7c77af95040e0d5812808018b42ccc6eda6488f3d18c466671ca5; directory SHA-256 (first 3285 bytes) d5fe73bd4f414727206cd947430945255333732bfc758e33694d261a610a1569. Interpretation: tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py:29-33,301-329 at 2987735b72b0a79e7a9c06cfd3b11542cd738a0b.",
+          "license": "MIT",
+          "source_hash": "06269bd36d14101a259182337cbb2fd80e14602441d431c330222416d383ee75",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+          "source_revision": "texture-alpha-mip-qa@2026-12-12",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "06269bd36d14101a259182337cbb2fd80e14602441d431c330222416d383ee75",
+      "output_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/skills/dayz-texture-pipeline/references/config-and-damage.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -21298,10 +21408,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Opaque prop audit. File names only for prop-inventory-2878980498, prop-inventory-3210162677, prop-inventory-3010267444 and prop-inventory-2946236937. Separate vanilla RVMAT check CLAIM-TEX-PROP-STAGE-DELTA; original design guidance, no runtime claim.",
+          "license": "MIT",
+          "source_hash": "9b632fd3aebbadbf8e8cf036b76c570153627e7efffce340953a2bf94eaaecfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "prop-stage-audit@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "020952c7834ad474b5103f067491fcbe4e6b4f6475a0b522b817091212942247",
+      "output_hash": "9b632fd3aebbadbf8e8cf036b76c570153627e7efffce340953a2bf94eaaecfa",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -21382,10 +21502,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "First-party prop variant checklist. Offline path metadata only: builderitems-furniture-1565871491 and objects-free-mapping-props-2866394785, no Workshop files imported. Rechecked the existing vanilla Sedan and Niva Stage4/TexGen4 and Stage9 references. No runtime or performance claims.",
+          "license": "MIT",
+          "source_hash": "f7db697a39149ea6da627ad8da9f01394ea28cb0a738728f7f8aefb3a4dbfec9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "texture-prop-material-boundaries@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f9bf79a50c5cdb2aac3771171fa5cd65cecd063a75e7916d328eda340b7e498a",
+      "output_hash": "f7db697a39149ea6da627ad8da9f01394ea28cb0a738728f7f8aefb3a4dbfec9",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -21496,10 +21626,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link to the static-object alpha and mip QA from the texture file checks. No change to export or material behavior.",
+          "license": "MIT",
+          "source_hash": "db878526a209a9cee21487fb1a593112891f1e25279be41c6abc9d3b4ed427c5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
+          "source_revision": "texture-alpha-mip-qa@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1a388aa6192232cbc7ebdc5ae86c0c77e94042c332de55cd3a59e818aa4cc2d1",
+      "output_hash": "db878526a209a9cee21487fb1a593112891f1e25279be41c6abc9d3b4ed427c5",
       "output_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -22422,10 +22562,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "094a0e2a08d2af026eccac9682da43df014dc063",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 261: route split object menus to the widget-path check in references/plan-to-implementation.md section 6.2. At 2987735b, tools/dayz-script-validator/scripts/ui_reconcile.py:83-110,162-180,249-264 collects names per root and checks the path leaf, not parentage. Synthetic CLI checks on Python 3.10 and 3.14; no in-game claim.",
+          "license": "MIT",
+          "source_hash": "b11a834e034a62f4fa9b6c3d3df3023535566767d7dba6d70ff8437507b129ba",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "540d7de34d6c6d76898f6415b9cd1684a94c4c11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "91f7c45bb609840da78da8bb0b4e8a4aebe2273e382d8c2a0b327c7503b510a3",
+      "output_hash": "b11a834e034a62f4fa9b6c3d3df3023535566767d7dba6d70ff8437507b129ba",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -22914,10 +23064,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-format.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original design checklist for row ownership, reuse and hit testing. Static observations only: 8 local Workshop layout entries read in memory with the Pack PBO reader and dayz-ui-lab parser; verified widget ancestry, child counts, explicit clipping and pointer flags. Pins (Workshop ID / manifest / PBO SHA-256): 2946236937 / 7767143527998366282 / personalstorage_gui.pbo 7769d3ea703923fbb11daece0036307998a2453d522406dbae44d14b9f700d8e; 2458896948 / 5135604783086334839 / TraderPlus.pbo c47fff3d68738045100a5976f6481da57098dc8f5467eb0d4eb89c5cd426f359; 2545327648 / 906491952129347071 / GUI.pbo 1cb8acc145d623bf07ed6393bc37808b8ebcd5de6214bf58a74a9cbf6e20840b. Entry paths and lines in text. No third-party payload or runtime claims; removed an unsupported row-count threshold.",
+          "license": "MIT",
+          "source_hash": "20c771f0b9abdfbb9c35b85d96a98cc0f0c16da585a749b884053769b0700941",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-format.md",
+          "source_revision": "dot/astra-ui-row-lifecycle-1212@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "10ec2cd85d1e4803c7e5d21f7960ecd6de09901e2cc4b4ccdaea18c0b0c2102d",
+      "output_hash": "20c771f0b9abdfbb9c35b85d96a98cc0f0c16da585a749b884053769b0700941",
       "output_path": "skills/dayz-ui-development/references/layout-format.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -23028,10 +23188,20 @@
           "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 261: section 6.2 adds a synthetic fixture checked with six offline CLI controls on Python 3.10 and 3.14 (separate roots, common root, missing leaf, unrelated match, near miss, wrong parent; exits 2/0/2/0/1/0). Read-only file index evidence, not proof of runtime dispatch. DayZ Workshop item ID / installed manifest / archive and full archive SHA-256: 3210162677/5814997469330553297/MMG_storage.pbo 4ff0c533471f143b48b720b8b95ce34a6214611b0887539adf544cd57feaa2cd (open/close action names, no layout); 3462249451/6340482440096376130/vsm_addon_ragbaseitems.pbo 33636be24ea2c5e1267c02334507c5bbf46353ad9d2ef18d53af0684fc65384b (adapter, no layout) plus 3462234878/8328306796556207739/vsm_core.pbo 58ef92caaed8a7c9b4a30bff7ef6f4d51b74f26f180479317a1342ca9318076e (1 inventory context layout); 2946236937/7767143527998366282/personalstorage_scripts.pbo e0c405966c08d5b65815d61e11247a8fa6dcef146c522e4b7af01b12cccaf2e0 (open-menu action name, no layout) plus 2946236937/7767143527998366282/personalstorage_gui.pbo 7769d3ea703923fbb11daece0036307998a2453d522406dbae44d14b9f700d8e (8 layouts including menu, item and detail names). No third-party payload.",
+          "license": "MIT",
+          "source_hash": "360494dc5bca92e715c87891374cd1c4e2da230e3abd39e143d0bd32f426ec51",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
+          "source_revision": "540d7de34d6c6d76898f6415b9cd1684a94c4c11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ecfc6ba39792f63fa44c6744c2d2ba689ded0fec13966ad104e4299b893c7c79",
+      "output_hash": "360494dc5bca92e715c87891374cd1c4e2da230e3abd39e143d0bd32f426ec51",
       "output_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -23060,10 +23230,20 @@
           "source_path": "skills/dayz-ui-development/references/styles-format.md",
           "source_revision": "kp-update-inbc-ui-units-fonts@2026-10-03",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original diagnostic and proposed in-game control; read-only Workshop observations, no third-party payload. Installed manifests and member lines in section 8. Raw member SHA-256: Personal Storage item layout 45ffd62a8423876b4879bf5f089266f3bc650232c84c108590ee3a777a1eabfa; Core styles 7c4c810898069c2b7faaec2596a2186e75fdf62f115dd6485d3e9dcd92a2f52f; Market category layout 4b117fb6e923aae0ea7383f4fe8c6bcced79b9d03303d03abb8cce39fe990ba4. No runtime assertions.",
+          "license": "MIT",
+          "source_hash": "b3b9c0167e0f9088419f94a07bd242261d953a3dcff6df527fbf0befa7cbca07",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/styles-format.md",
+          "source_revision": "ui-row-state-check@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e428c09c9cf66eca3841f27f61d49b886dbe8d60b82135f9b96d1f841169985c",
+      "output_hash": "b3b9c0167e0f9088419f94a07bd242261d953a3dcff6df527fbf0befa7cbca07",
       "output_path": "skills/dayz-ui-development/references/styles-format.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -30879,10 +31059,40 @@
           "source_path": "sources/claims.json",
           "source_revision": "d7a9f6402a6c13295582e656f428fcf5afae4b4a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pin four vanilla material files and their source lines for CLAIM-TEX-PROP-STAGE-DELTA; no claim about Workshop bindings.",
+          "license": "MIT",
+          "source_hash": "283d7ead06a2df7a3db72b2ee91e561317e80837231692332bf835c81f31afa5",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "prop-stage-audit@2026-12-12",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register the three offline prop path observations in the texture pipeline reference. Existing claim locations and verification levels are unchanged.",
+          "license": "MIT",
+          "source_hash": "3714ba456c8e89fa20373c98dcbddf5e6a21007848aca50a46f1606011b2bf7b",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-prop-material-boundaries@2026-12-12",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Combine #264 (7774d2633c43) and #265 (f506d63fdc29) without changing the four claim records or their verification levels. Retain the two original input hashes and pin the combined claims file.",
+          "license": "MIT",
+          "source_hash": "9df579133ab3ad1a87fdc977236a3f232b51c0e452cd54b5c4d4651fb6c5f72a",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-prop-claims-integration@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4d2f3037628bb23dd736d417b780224f598976c58c0835dd0224326619f15c1a",
+      "output_hash": "9df579133ab3ad1a87fdc977236a3f232b51c0e452cd54b5c4d4651fb6c5f72a",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -52407,10 +52617,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-variants-130.md",
           "source_revision": "gap-66306aa-ingame-gp7@2026-11-25",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original fit-check worksheet for section 4, not a new inheritance or rendering claim. Read-only inspection of installed DayZ Workshop GUI declarations (2026-12-12): Expansion Personal Storage 2946236937, manifest 7767143527998366282, personalstorage_gui.pbo SHA-256 7769d3ea703923fbb11daece0036307998a2453d522406dbae44d14b9f700d8e, layouts/expansion_personal_storage_menu.layout:741-819; Expansion Market 2572328470, manifest 8140042712704088031, market_gui.pbo SHA-256 f79b17e489540d30d12716825dc716764bd6894ced0304802f28a6b2c012fbbb, layouts/market/expansion_market_menu.layout:1-170 and layouts/atm/expansion_atm_menu.layout:1-26,1310-1353. Layout fields only, no third-party payload. Synthetic host gaps checked offline against independent box-edge arithmetic using SKILL.md Rule 3 and layout-format.md right-edge convention. Rendered fit and translations are proposed checks, not measured.",
+          "license": "MIT",
+          "source_hash": "847740fa79d338771a20b6a4a1351f1080da4e0a3d41770379383f8376257a87",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-variants-130.md",
+          "source_revision": "dot/ui-variant-anchor-fit-1212@2026-12-12",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "21dcd78492ebe04c25373037408e8fb6f0aed6b62ba175806e790603f2a3c249",
+      "output_hash": "847740fa79d338771a20b6a4a1351f1080da4e0a3d41770379383f8376257a87",
       "output_path": "skills/dayz-ui-development/references/layout-variants-130.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"

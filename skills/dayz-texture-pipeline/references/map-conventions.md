@@ -448,3 +448,51 @@ Do not assume every PBR map is attached by filename. In a weapon import, filenam
 
 Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
+## Opaque storage props: audit the surface, not the colour name
+
+**Before baking a full map set per paint, compare what each material actually
+references.** A suffix census can both invent missing maps and hide real ones.
+
+### Four Workshop inventory checks (2026-12-12)
+
+Only file names in the specified PBO directories were checked (case-insensitive,
+direct children). These are not observations of bindings, pixels or runtime
+behaviour. Steam item IDs identify the mods; the source map pins the directory
+headers. A colour word is a candidate for inspection, not proof of albedo.
+
+| Item and PBO directory | File names observed | Mistake to avoid |
+| --- | --- | --- |
+| RaG_BaseItems 2878980498, `rag_baseitems_chests.pbo`, `big_chest/data` vs `small_chest/data` | Both have `metal.rvmat` and metal colour, normal and SMDI names. Only the small chest folder has `metal_as.paa`. | A global basename search falsely supplies an AS sibling for the big chest. |
+| MMG Base Storage 3210162677, `MMG_storage.pbo`, `data/fridges/old_fridge` | Body and door each have a base, damaged and destruct RVMAT name, but only one `_nohq`, one `_as` and one `_smdi` name per part. | Do not multiply the bake count by the number of state files. |
+| Paragon Storage 3010267444, `ParagonStorage.pbo`, `fridge/data` | Black and white PAA names lack `_co`; the folder also has deployable, undeployable and glass material names. | A `*_co.paa` filter misses both colour candidates. Keep glass and placement previews separate from opaque paint. |
+| DayZ-Expansion-Personal-Storage 2946236937, `personalstorage_objects.pbo`, `protectorcase/data` | Six `_co.paa` names and no local RVMAT. | Record the binding as unknown until the base object and dependencies have been checked. |
+
+### A control with readable bindings
+
+[EXACT][CLAIM-TEX-PROP-STAGE-DELTA] In the vanilla files under
+`DZ/gear/containers/data/`, `barrel_blue.rvmat` and `barrel_red.rvmat` both name
+`barrel_red_nohq.paa` at Stage1 and use a procedural AS at Stage4. Stage5 names
+a different SMDI per colour. In `barrel_blue_damage.rvmat`, Stage1, 4 and 5
+keep the blue material's inputs; Stage3 changes from a procedural input to
+`generic_damage_mc.paa` (all three files: lines 7, 9-11, 33-35, 45-47, 57-59).
+These are `Super` materials. The vanilla kitchen fridge is a counterexample to
+assuming Stage5: `DZ/structures/furniture/kitchen/fridge/data/fridge.rvmat:7-23`
+uses `NormalMapSpecularDIMap`, a procedural normal and a Stage2 SMDI.
+
+### Apply this to your own prop [DESIGN]
+
+1. Make one row per **part / selection, paint and state** that the model and
+   config actually bind. Record the face colour separately from the full
+   RVMAT path. Keep unresolved rows; do not generate every combination.
+2. Compare the shader and each stage's resolved path or procedural input,
+   UV source and transform. Check material constants too. Reuse an existing
+   map only when the surface, UVs and intended response match. A shared
+   normal does not imply a shared specular map or an interchangeable RVMAT.
+3. **Negative check:** if the body explicitly references a missing AS file,
+   a same-named door file elsewhere must not make the check pass. Resolve the
+   declared path across known dependencies. If the stage is procedural,
+   expect no file; if only the directory is known, report *unverified*.
+4. Preview the two paints under the same grazing light, then change state
+   on one. Check that relief stays aligned, highlights change only as
+   intended, and the wear overlay reaches the intended part. Record this
+   separately from the path audit.
