@@ -72,6 +72,22 @@ class PlaceholderCliTests(unittest.TestCase):
                 self.assertIn(message, r.stderr)
                 self.assertEqual(r.stdout, "")
 
+    def test_require_locale_rejects_header_only_csv(self):
+        table = b"Language,English,French\n"
+        default = self.invoke(table)
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertIn("0 cells checked", default.stdout)
+
+        flagged = self.invoke(table, "--require-locale", "French")
+        self.assertEqual(flagged.returncode, 2, flagged.stderr)
+        self.assertIn("no data rows", flagged.stderr)
+        self.assertEqual(flagged.stdout, "")
+
+        invalid = self.invoke(table, "--require-locale", "Klingon")
+        self.assertEqual(invalid.returncode, 2, invalid.stderr)
+        self.assertIn("missing required locale", invalid.stderr)
+        self.assertEqual(invalid.stdout, "")
+
     def test_require_locale_rejects_missing_cell_but_default_does_not(self):
         for cell in (b"", b'" \t "'):
             with self.subTest(cell=cell):
