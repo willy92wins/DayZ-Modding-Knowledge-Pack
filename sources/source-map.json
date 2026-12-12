@@ -22914,10 +22914,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-format.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original design checklist for row ownership, reuse and hit testing. Static observations only: 8 local Workshop layout entries read in memory with the Pack PBO reader and dayz-ui-lab parser; verified widget ancestry, child counts, explicit clipping and pointer flags. Pins (Workshop ID / manifest / PBO SHA-256): 2946236937 / 7767143527998366282 / personalstorage_gui.pbo 7769d3ea703923fbb11daece0036307998a2453d522406dbae44d14b9f700d8e; 2458896948 / 5135604783086334839 / TraderPlus.pbo c47fff3d68738045100a5976f6481da57098dc8f5467eb0d4eb89c5cd426f359; 2545327648 / 906491952129347071 / GUI.pbo 1cb8acc145d623bf07ed6393bc37808b8ebcd5de6214bf58a74a9cbf6e20840b. Entry paths and lines in text. No third-party payload or runtime claims; removed an unsupported row-count threshold.",
+          "license": "MIT",
+          "source_hash": "20c771f0b9abdfbb9c35b85d96a98cc0f0c16da585a749b884053769b0700941",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-format.md",
+          "source_revision": "dot/astra-ui-row-lifecycle-1212@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "10ec2cd85d1e4803c7e5d21f7960ecd6de09901e2cc4b4ccdaea18c0b0c2102d",
+      "output_hash": "20c771f0b9abdfbb9c35b85d96a98cc0f0c16da585a749b884053769b0700941",
       "output_path": "skills/dayz-ui-development/references/layout-format.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"

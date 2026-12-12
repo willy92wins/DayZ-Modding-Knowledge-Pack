@@ -830,6 +830,12 @@ void SelectTab(int idx)
 
 ### Pattern: Scrollable Item List with Dynamic Rows (TraderPlus, Expansion)
 
+[DESIGN] **Clear only a host you own.** The example below assumes every
+direct child of `m_ItemList` is a disposable row created by this code. If a
+header, a second list or a bound control shares the parent, give the rows
+their own spacer or track and remove only the row roots you created. Do not
+also populate a list that a binding already owns.
+
 ```
 // Layout structure:
 // ScrollWidgetClass ItemScroll {
@@ -870,9 +876,46 @@ void PopulateItems(array<ItemData> items)
 }
 ```
 
-**Performance note**: For lists > 50 items, consider virtual scrolling —
-only create visible rows + buffer, recycle on scroll. TraderPlus V1 creates
-all rows upfront which causes lag on servers with 1000+ items.
+#### Audit a row template before reusing it
+
+A scroll viewport, its content spacer and an individual row are three
+different things to inspect. These are **static layout declarations**
+(Workshop, 2026-12-12), not evidence that a particular script instantiates a
+prefab, that the row is pooled, or that a click reaches a handler.
+
+- **Which children survive a refresh?** In Expansion Personal Storage
+  (2946236937, `personalstorage_gui.pbo`, `layouts/expansion_personal_storage_menu.layout`),
+  the scrolls at lines 46 and 84 each have one empty wrap spacer (63, 100).
+  The scroll at 136 has **two**: the spacer at 153 (`visible 1`) contains
+  a button (191); at 272 (`visible 0`) there are no widget children. All three
+  scrolls declare `clipchildren 1`. Picking the first spacer and clearing it
+  would discard a control in the third case. Trace the binding or creation
+  site before choosing a host; an empty spacer alone is not proof.
+- **How many hit targets does a slot need?** In the same folder,
+  `expansion_personal_storage_container_item.layout` has one button (17);
+  `expansion_personal_storage_item.layout` has two (53, 96). One sits under two extra
+  spacers (18, 35), the other directly under the root. Inspect the whole
+  row, but bind each action by role, not by the first button encountered.
+- **Where is clipping requested?** TraderPlus (2458896948, `TraderPlus.pbo`,
+  `gui/StockGrid.layout:1,10`) declares a scroll with a grid spacer and no
+  explicit `clipchildren` on the scroll. In `gui/ProductCard.layout` and
+  `gui/LightProductCard.layout`, the button at line 25 declares
+  `clipchildren 1`. All widget descendants (18 and 12 respectively) declare
+  `ignorepointer 1`. Dabs (2545327648, `GUI.pbo`, `layouts/prefabs/Listbox/`)
+  uses a wrap spacer under the scroll in `ListBoxPrefab.layout:1,13`;
+  all three widget descendants of the button in `ListBoxEntryPrefab.layout:11`
+  declare `ignorepointer 1`. Count **widget** descendants, not script metadata.
+  Do not infer the scroll's defaults from the card or a hitbox from its art.
+
+[DESIGN] **Refresh test:** put A and B in identical-looking rows with distinct
+IDs. Filter to B, clear the list, then restore both as B, A.
+Check that fixed controls survive once, the empty list has no active row,
+and each click on B's label, decorative preview (if any) or button margin
+fires just one action for B. Test secondary controls separately. If recycling rows,
+reset the bound ID, icon, selection and enabled state on every reassignment.
+Scroll a row partly out of view and check both the pixels and real pointer
+input at the edge; calling a handler directly cannot test which widget won.
+Measure creation and refresh cost before introducing a row pool.
 
 ### Pattern: Search/Filter Bar (TraderPlus, Expansion Market)
 
