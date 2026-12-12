@@ -3874,7 +3874,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d268b959034c355bb463c0e7b27932dbc30ff27b15a5e243005c0d1d20b7cab1",
+      "output_hash": "8925503913ea1dc36e4d1b01adc4f313ec5bc7100ccc1bf2815b22c033da7f38",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -26916,10 +26916,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-12: new subsection 'Optional cross-mod integration: call the other mod, do not override it'. Measured in game by the owner: a mod's World module failed to compile because its #ifdef-gated modded class overrode DissolveGroup(string) of another mod whose current source has DissolveGroup(string, int reason); dayz-script-validator had reported PASS with and without that mod as --external-scripts. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b243dc9ea6d624efe46c6f4c7b3697d0477abd90f37617db5e9441e9dd48c057",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "kp-update@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d8a43459100b8309d03a9fcf827ee36dbe47be016177367c4bbd2f5aabcf7425",
+      "output_hash": "b243dc9ea6d624efe46c6f4c7b3697d0477abd90f37617db5e9441e9dd48c057",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -30872,7 +30882,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "576face4dc7e254cdad7339a09822afe579a53e9b2bef546ddf5251837b20193",
+      "output_hash": "4d2f3037628bb23dd736d417b780224f598976c58c0835dd0224326619f15c1a",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

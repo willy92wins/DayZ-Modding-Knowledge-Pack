@@ -624,6 +624,25 @@ Rule: when picking the cross-mod gate symbol, audit the target PBO's
 `config.cpp` `CfgPatches` / `CfgMods.defines[]` entries — never trust a
 matching `#define` in `scripts/Common/Define.c` to propagate.
 
+### Optional cross-mod integration: call the other mod, do not override it (added 2026-12-12)
+
+Inside an `#ifdef <OtherModCfgModsClass>` block, prefer **calling** a few stable
+getters of the other mod over `modded class OtherModClass { override ... }`.
+An override binds your PBO to the other mod's exact signature: when that mod
+adds a parameter, the World module stops compiling **only on servers and
+clients that load both mods** ("Function 'X' is marked as override, but there
+is no function with this name in the base class"). Measured 2026-12-12: a
+code-lock mod overrode `DissolveGroup(string)` of a group mod that later became
+`DissolveGroup(string, int reason)`; the client failed to compile.
+
+- `dayz-script-validator` reported PASS for that override, with and without the
+  other mod passed as `--external-scripts`: it does not check `override` against
+  classes of other mods. Only the real compile catches it.
+- To react to the other mod's state changes without hooks, poll a getter on a
+  `Timer` (server side, a few seconds) and act when the value changes.
+- The same failure proved the gate itself: the error came from inside the
+  `#ifdef <CfgModsClassName>` block, so that implicit define was active.
+
 ### `#ifdef DEVELOPER` ≠ `DIAG_DEVELOPER` — read the actual compile defines (SP-037, added 2026-06-29)
 
 Anti-confabulation. Vanilla has APIs guarded by `#ifdef DEVELOPER` (e.g. `DayZPlayerSyncJunctures.SendGetInVehicle` → `SJ_DEBUG_GET_IN_VEHICLE`, much of `plugindeveloper.c`). Standard `DayZDiag_x64` defines `DIAG_DEVELOPER` but does **NOT** define `DEVELOPER`. Emitting a `DEVELOPER`-only symbol from your mod breaks the compilation of the **entire PBO** (cross-mod compile failure, no clean RPT, only "PBO not loaded" / addons missing) — not a silent no-op. Before relying on any `#ifdef <SYMBOL>` API, verify the `defines:` line of `<profiles>\script_*.log` for BOTH server and client peers (the runtime tells you what is defined). That `OnDebugSpawn` (`#ifdef DIAG_DEVELOPER`) works does NOT prove `DEVELOPER` is active — different macros. Origin: DayZ-MCP Fase 5 Tramo A 2026-06-28 (1st hypothesis refuted by adversarial review reading the real compile logs; would have shipped a broken PBO). Cross-ref: LL-173.
