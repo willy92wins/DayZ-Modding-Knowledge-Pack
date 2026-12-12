@@ -2784,6 +2784,19 @@
       "verification_level": "historical"
     },
     {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/map-conventions.md",
+      "claim_id": "CLAIM-TEX-PROP-STAGE-DELTA",
+      "evidence_locator": "Read 2026-12-12; vanilla data files, hashes not client-build claims. DZ/gear/containers/data/{barrel_blue,barrel_red,barrel_blue_damage}.rvmat:7,9-11,33-35,45-47,57-59 and DZ/structures/furniture/kitchen/fridge/data/fridge.rvmat:7-23. SHA-256 in order: 59d3d9838688b3b64da66c3789914421432f41fd89b886500cd548cb5efacfb6, 4cbde694ef3a43caef1b4e9a4e979c4484cdcde76a6be3f6372299ffd00adc45, 3dda09da6d33b4f66dfd9f4a73d425b6fea959eebf8e617b1c98843b580b6eae, 813f7bdd4f42819940516db6c5135ac44eb0c3124e9e735efdf94a35b94cdcd6.",
+      "license": "MIT",
+      "line_end": 480,
+      "line_start": 472,
+      "observed_at": "2026-12-12",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "prop-stage-audit@2026-12-12",
+      "verification_level": "source_verified"
+    },
+    {
       "artifact_id": "file/skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "claim_id": "CLAIM-TEX-ENV-GROUND-TINT",
       "evidence_locator": "Offline 2026-11-02: P:/DZ/data/data/{env_land_optic_co,env_land_co,env_land_chrome_co,env_chrome_co,env_mirror_co,env_land_plastic_co}.paa (256x256; sha256 prefixes 77c1bbe74a4c, 03f58edacbb5, ef55bd10e6a5, 9262354e17ad, 787053724a04, 74f4ef297a75) decoded with DayZ Tools ImageToPAA; mean RGB of rows 128-255 (ground) and 0-127 (sky). The first four ground figures match the ones measured on 2026-10-28 for the H2R.",

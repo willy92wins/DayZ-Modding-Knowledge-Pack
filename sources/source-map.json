@@ -1261,6 +1261,38 @@
     },
     {
       "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "RaG_BaseItems, Steam Workshop 2878980498, manifest 191847164449021363. SHA-256 covers only the directory header (first 1322 bytes) of rag_baseitems_chests.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2878980498",
+      "revision": "sha256:3e95aeb108c6b8d597196ae3567b909d6f26907d8ec4140b73132d0f96a33c5f",
+      "source_id": "prop-inventory-2878980498"
+    },
+    {
+      "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "MMG Base Storage, Steam Workshop 3210162677, manifest 5814997469330553297. SHA-256 covers only the directory header (first 34815 bytes) of MMG_storage.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=3210162677",
+      "revision": "sha256:aaa72cfd1c48245d68245bf659ce9fa055fb4c2a4e377ac14fbd8277a809374e",
+      "source_id": "prop-inventory-3210162677"
+    },
+    {
+      "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "Paragon Storage, Steam Workshop 3010267444, manifest 1591359761159244742. SHA-256 covers only the directory header (first 72311 bytes) of ParagonStorage.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=3010267444",
+      "revision": "sha256:43acccc527baba6661bcf8cd57555e17beba507675207420ce262b9b2661d58b",
+      "source_id": "prop-inventory-3010267444"
+    },
+    {
+      "kind": "archive",
+      "license": "Reference only; no redistribution assumed",
+      "notes": "DayZ-Expansion-Personal-Storage, Steam Workshop 2946236937, manifest 7767143527998366282. SHA-256 covers only the directory header (first 610 bytes) of personalstorage_objects.pbo, 2026-12-12. File-name observations in map-conventions.md; no asset or author source included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2946236937",
+      "revision": "sha256:d8575bf4df105b6f427360473aa9073ffb219d3baab3d44362c9ef700ad686be",
+      "source_id": "prop-inventory-2946236937"
+    },
+    {
+      "kind": "archive",
       "license": "MIT",
       "notes": "DayZ Model Tools 1.37.2, a third-party Blender add-on (dayz_model_tools.zip, sha256 ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db). Read and cited by path:line for the dayz-model-tools-harvest references, which quote short excerpts of it: emitted text templates, reconstructed config examples, constants and Python fragments of up to three lines (attributed in THIRD_PARTY_NOTICES.md). No module is redistributed. Its bundled resources (weapon/vehicle/optics/grip template JSON and three P3D files) derive from Bohemia assets: described by schema with a few example values, not reproduced.",
       "revision": "1.37.2",
@@ -21298,10 +21330,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Opaque prop audit. File names only for prop-inventory-2878980498, prop-inventory-3210162677, prop-inventory-3010267444 and prop-inventory-2946236937. Separate vanilla RVMAT check CLAIM-TEX-PROP-STAGE-DELTA; original design guidance, no runtime claim.",
+          "license": "MIT",
+          "source_hash": "9b632fd3aebbadbf8e8cf036b76c570153627e7efffce340953a2bf94eaaecfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "prop-stage-audit@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "020952c7834ad474b5103f067491fcbe4e6b4f6475a0b522b817091212942247",
+      "output_hash": "9b632fd3aebbadbf8e8cf036b76c570153627e7efffce340953a2bf94eaaecfa",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -30879,10 +30921,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "d7a9f6402a6c13295582e656f428fcf5afae4b4a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pin four vanilla material files and their source lines for CLAIM-TEX-PROP-STAGE-DELTA; no claim about Workshop bindings.",
+          "license": "MIT",
+          "source_hash": "283d7ead06a2df7a3db72b2ee91e561317e80837231692332bf835c81f31afa5",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "prop-stage-audit@2026-12-12",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4d2f3037628bb23dd736d417b780224f598976c58c0835dd0224326619f15c1a",
+      "output_hash": "283d7ead06a2df7a3db72b2ee91e561317e80837231692332bf835c81f31afa5",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
