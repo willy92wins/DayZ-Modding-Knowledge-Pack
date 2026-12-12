@@ -31,7 +31,7 @@ Complete pre-build validation pipeline for DayZ mod addons. Validates everything
 3. **model.cfg** - Skeleton bones, named selections, animation references
 4. **Textures/Materials** - All .paa and .rvmat files exist and are accessible
 5. **.p3d LOD Structure** - LOD types, geometry mass, vertex budgets, named selections
-6. **Stringtable** - All #STR_ keys present and accounted for
+6. **Stringtable** - CSV structure, numbered placeholders and scoped UI key references
 7. **Scripts** - Enforce Script syntax restrictions, #include paths
 
 ## Key Features
@@ -39,15 +39,16 @@ Complete pre-build validation pipeline for DayZ mod addons. Validates everything
 - **Catches errors BEFORE packing** - No more in-game surprises
 - **7 comprehensive checks** - From folder structure to script syntax
 - **JSON output** - Machine-readable for CI/CD integration
-- **Production-ready Python** - 4 standalone validators
+- **Offline Python checks** - Extractable references and bundled localization tools
 - **Exit codes** - 0=PASS, 1=FAIL, 2=WARN for automation
 - **No external deps** - Uses only Python standard library (py3d optional)
 
 ## Using the Validators
 
-The validators are reference code blocks embedded in
-[references/validation-scripts.md](references/validation-scripts.md) — extract and
-adapt them; there is no bundled `validate.py` or standalone `.py` files.
+The build-validator examples are code blocks in
+[references/validation-scripts.md](references/validation-scripts.md). Extract and
+adapt them; there is no bundled `validate.py`. The DayZ localization tools below
+are bundled and run directly from the repository root.
 
 ### Individual Validators (after extracting from the reference)
 
@@ -58,16 +59,33 @@ python config_cpp_validator.py /path/to/config.cpp
 # Check all textures exist
 python texture_path_checker.py /path/to/addon
 
-# Check stringtable keys
-python stringtable_validator.py /path/to/addon
-
 # Check .p3d LOD structure (requires py3d)
 python p3d_lod_checker.py /path/to/addon
 ```
 
+### DayZ CSV Localization
+
+Run from the Knowledge Pack repository root:
+
+```bash
+python tools/dayz-script-validator/scripts/stringtable_placeholders.py /path/to/addon/stringtable.csv
+python tools/dayz-script-validator/scripts/ui_reconcile.py /path/to/addon
+```
+
+[The CSV checker](../../tools/dayz-script-validator/scripts/stringtable_placeholders.py)
+checks table shape, empty or duplicate keys, and numbered placeholder parity in
+nonblank translations. Use the repeatable `--require-locale NAME` option only
+when a locale must be present and nonblank. Blank translations are skipped by
+default. [UI reconciliation](../../tools/dayz-script-validator/scripts/ui_reconcile.py)
+cross-checks UI references within the supplied addon roots. Neither check
+proves in-game rendering or complete localization coverage.
+
 ### Batch Validation
 
-See "Combined Validator Script" in [references/validation-scripts.md](references/validation-scripts.md) for running all validators in one go.
+The "Combined Validator Script" in
+[references/validation-scripts.md](references/validation-scripts.md) is a
+reference, not a DayZ CSV recipe. Omit its embedded Arma 3 XML
+`stringtable_validator.py` step for DayZ; run the CSV checks above separately.
 
 ### Pre-Build Workflow
 
@@ -171,11 +189,9 @@ All 4 validators are in [references/validation-scripts.md](references/validation
    - Capitalization mismatch detection
    - Format warnings (.png, .dds)
 
-3. **stringtable_validator.py** (350 lines)
-   - Scans #STR_ references
-   - Checks stringtable.csv entries
-   - Header and column-count validation
-   - Orphaned key detection
+3. **stringtable_validator.py** (legacy reference)
+   - Parses Arma 3 XML; not a DayZ CSV validator
+   - For DayZ, use the bundled checks under [DayZ CSV Localization](#dayz-csv-localization)
 
 4. **p3d_lod_checker.py** (400 lines)
    - Verifies LOD types (Resolution, Geometry, Memory)
