@@ -23065,7 +23065,7 @@
           "decision": "merge",
           "decision_evidence": "Original diagnostic and proposed in-game control; read-only Workshop observations, no third-party payload. Installed manifests and member lines in section 8. Raw member SHA-256: Personal Storage item layout 45ffd62a8423876b4879bf5f089266f3bc650232c84c108590ee3a777a1eabfa; Core styles 7c4c810898069c2b7faaec2596a2186e75fdf62f115dd6485d3e9dcd92a2f52f; Market category layout 4b117fb6e923aae0ea7383f4fe8c6bcced79b9d03303d03abb8cce39fe990ba4. No runtime assertions.",
           "license": "MIT",
-          "source_hash": "616216a334bd65ca6e5ce8c40863838baecaffa225cea32784222fbcd125b861",
+          "source_hash": "b3b9c0167e0f9088419f94a07bd242261d953a3dcff6df527fbf0befa7cbca07",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-ui-development/references/styles-format.md",
           "source_revision": "ui-row-state-check@2026-12-12",
