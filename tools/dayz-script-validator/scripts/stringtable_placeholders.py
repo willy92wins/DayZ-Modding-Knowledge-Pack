@@ -99,6 +99,8 @@ def require_locales(header, rows, requested):
         if index is None:
             raise TableError(f"missing required locale {ascii(value)}")
         required[index] = header[index]
+    if not rows:
+        raise TableError("--require-locale: CSV has no data rows")
     for line, row in rows:
         for index, label in required.items():
             if not row[index].strip():
