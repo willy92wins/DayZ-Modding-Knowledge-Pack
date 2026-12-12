@@ -21123,6 +21123,28 @@
       "verification_level": "cross_checked"
     },
     {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Original static-object QA procedure: synthetic coverage controls and offline header observations on 70 PAA entries in two dated Workshop snapshots. Metadata only; no third-party payload or runtime claims.",
+          "license": "MIT",
+          "source_hash": "53609cdbbcc343660e32dd9e8d4e9e82f2018ea56c785d25b537d263185e1621",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+          "source_revision": "texture-alpha-mip-qa@2026-12-12",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "53609cdbbcc343660e32dd9e8d4e9e82f2018ea56c785d25b537d263185e1621",
+      "output_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/skills/dayz-texture-pipeline/references/config-and-damage.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -21496,10 +21518,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link to the static-object alpha and mip QA from the texture file checks. No change to export or material behavior.",
+          "license": "MIT",
+          "source_hash": "db878526a209a9cee21487fb1a593112891f1e25279be41c6abc9d3b4ed427c5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
+          "source_revision": "texture-alpha-mip-qa@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1a388aa6192232cbc7ebdc5ae86c0c77e94042c332de55cd3a59e818aa4cc2d1",
+      "output_hash": "db878526a209a9cee21487fb1a593112891f1e25279be41c6abc9d3b4ed427c5",
       "output_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
