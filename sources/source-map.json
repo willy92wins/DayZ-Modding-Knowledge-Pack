@@ -15240,10 +15240,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "moon-sol-r2@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Route a displaced placement preview to the model-role checklist in the existing LOD reference. No new runtime claim.",
+          "license": "MIT",
+          "source_hash": "b2e74c692c673ae64f944d6e56e8b2407715614515ae1a7503657bad57b0737b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "deployable-model-parity@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d17f586645a37822e1369e506afdcba382c83a09bf7ad30fb92be1bbab8470d7",
+      "output_hash": "b2e74c692c673ae64f944d6e56e8b2407715614515ae1a7503657bad57b0737b",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -15584,10 +15594,20 @@
           "source_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original design checklist for deployable prop roles and offset checks; Workshop directory observations only, no third-party content or runtime claims.",
+          "license": "MIT",
+          "source_hash": "d094b284022bb96787d0f7a6a9eddadc5ea39cb1514270558cdc2299c7fa42bc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
+          "source_revision": "deployable-model-parity@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "370da48d34f7c691ba0045d3c97fb99f84d1ce68f34a652939583832ab107881",
+      "output_hash": "d094b284022bb96787d0f7a6a9eddadc5ea39cb1514270558cdc2299c7fa42bc",
       "output_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
