@@ -22422,6 +22422,16 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "094a0e2a08d2af026eccac9682da43df014dc063",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 261: route split object menus to the widget-path check in references/plan-to-implementation.md section 6.2. At 2987735b, tools/dayz-script-validator/scripts/ui_reconcile.py:83-110,162-180,249-264 collects names per root and checks the path leaf, not parentage. Synthetic CLI checks on Python 3.10 and 3.14; no in-game claim.",
+          "license": "MIT",
+          "source_hash": "b11a834e034a62f4fa9b6c3d3df3023535566767d7dba6d70ff8437507b129ba",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "540d7de34d6c6d76898f6415b9cd1684a94c4c11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
@@ -23028,6 +23038,16 @@
           "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored PR 261: section 6.2 adds a synthetic fixture checked with six offline CLI controls on Python 3.10 and 3.14 (separate roots, common root, missing leaf, unrelated match, near miss, wrong parent; exits 2/0/2/0/1/0). Read-only file index evidence, not proof of runtime dispatch. DayZ Workshop item ID / installed manifest / archive and full archive SHA-256: 3210162677/5814997469330553297/MMG_storage.pbo 4ff0c533471f143b48b720b8b95ce34a6214611b0887539adf544cd57feaa2cd (open/close action names, no layout); 3462249451/6340482440096376130/vsm_addon_ragbaseitems.pbo 33636be24ea2c5e1267c02334507c5bbf46353ad9d2ef18d53af0684fc65384b (adapter, no layout) plus 3462234878/8328306796556207739/vsm_core.pbo 58ef92caaed8a7c9b4a30bff7ef6f4d51b74f26f180479317a1342ca9318076e (1 inventory context layout); 2946236937/7767143527998366282/personalstorage_scripts.pbo e0c405966c08d5b65815d61e11247a8fa6dcef146c522e4b7af01b12cccaf2e0 (open-menu action name, no layout) plus 2946236937/7767143527998366282/personalstorage_gui.pbo 7769d3ea703923fbb11daece0036307998a2453d522406dbae44d14b9f700d8e (8 layouts including menu, item and detail names). No third-party payload.",
+          "license": "MIT",
+          "source_hash": "360494dc5bca92e715c87891374cd1c4e2da230e3abd39e143d0bd32f426ec51",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
+          "source_revision": "540d7de34d6c6d76898f6415b9cd1684a94c4c11",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
