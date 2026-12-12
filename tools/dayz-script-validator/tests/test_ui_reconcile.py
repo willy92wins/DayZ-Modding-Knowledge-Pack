@@ -50,6 +50,19 @@ class UiReconcileCsvTests(unittest.TestCase):
                 self.assertEqual(len(report["findings"]), 1)
                 self.assertIn("STR_GHOST", json.dumps(report["findings"][0]))
 
+    def test_spaces_inside_quotes_are_not_normalized_into_a_key(self):
+        for key in (b'" STR_GHOST"', b'"STR_GHOST "'):
+            for flags, code in (((), 2), (("--strict",), 1)):
+                with self.subTest(key=key, flags=flags):
+                    table = b"Language,Original,English\nSTR_REAL,Note,Note\n"
+                    result = self.invoke(table + key + b",Note,Note\n", *flags)
+                    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                    report = json.loads(result.stdout)
+                    self.assertEqual(report["stats"]["strKeys"], 1)
+                    self.assertEqual(len(report["findings"]), 1)
+                    self.assertEqual(report["findings"][0]["check"], "UI-STR-KEY-UNRESOLVED")
+                    self.assertIn("STR_GHOST", json.dumps(report["findings"][0]))
+
     def test_csv_reader_error_is_not_a_clean_report(self):
         table = b"Language,Original,English\nSTR_REAL," + b"x" * (csv.field_size_limit() + 1) + b",note\n"
         result = self.invoke(table)

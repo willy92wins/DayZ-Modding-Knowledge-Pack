@@ -51,7 +51,10 @@ _STR_REF_RE = re.compile(r'#(STR_[A-Za-z0-9_]+)', re.IGNORECASE)
 # <Key Id="STR_..."> / Id='...'  (stringtable.xml)
 _KEY_ID_RE = re.compile(r'<Key\b[^>]*\bId\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 # first CSV column = key id (stringtable.csv legacy format), quoted or bare
-_KEY_CSV_RE = re.compile(r"STR_[A-Za-z0-9_]+", re.IGNORECASE)
+_KEY_CSV_RE = re.compile(
+    r'^[ \t]*(?:"(STR_[A-Za-z0-9_]+)"|(STR_[A-Za-z0-9_]+))[ \t]*,',
+    re.IGNORECASE,
+)
 
 _BLOCK_COMMENT_RE = re.compile(r'/\*.*?\*/', re.DOTALL)
 
@@ -118,13 +121,19 @@ def collect_str_keys(stringtables: list[Path]) -> set[str]:
     for sp in stringtables:
         text = _read(sp)
         if sp.suffix.lower() == ".csv":
-            # Quoted values can span lines; only a record's first cell is a key.
+            # Use CSV record boundaries, but validate the raw first cell so
+            # exterior whitespace is allowed and spaces inside quotes are not.
+            lines = io.StringIO(text, newline="").readlines()
+            reader = csv.reader(lines, skipinitialspace=True)
+            record_start = 0
             try:
-                for row in csv.reader(io.StringIO(text, newline=""), skipinitialspace=True):
+                for row in reader:
+                    first_line = lines[record_start]
+                    record_start = reader.line_num
                     if len(row) >= 2:
-                        key = row[0].strip()
-                        if _KEY_CSV_RE.fullmatch(key):
-                            keys.add(key)
+                        match = _KEY_CSV_RE.match(first_line)
+                        if match:
+                            keys.add(match.group(1) or match.group(2))
             except csv.Error as exc:
                 raise csv.Error(f"{sp}: {exc}") from exc
         else:
