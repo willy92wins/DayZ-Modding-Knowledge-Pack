@@ -52407,10 +52407,20 @@
           "source_path": "skills/dayz-ui-development/references/layout-variants-130.md",
           "source_revision": "gap-66306aa-ingame-gp7@2026-11-25",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Original fit-check worksheet for section 4, not a new inheritance or rendering claim. Read-only inspection of installed DayZ Workshop GUI declarations (2026-12-12): Expansion Personal Storage 2946236937, manifest 7767143527998366282, personalstorage_gui.pbo SHA-256 7769d3ea703923fbb11daece0036307998a2453d522406dbae44d14b9f700d8e, layouts/expansion_personal_storage_menu.layout:741-819; Expansion Market 2572328470, manifest 8140042712704088031, market_gui.pbo SHA-256 f79b17e489540d30d12716825dc716764bd6894ced0304802f28a6b2c012fbbb, layouts/market/expansion_market_menu.layout:1-170 and layouts/atm/expansion_atm_menu.layout:1-26,1310-1353. Layout fields only, no third-party payload. Synthetic host gaps checked offline against independent box-edge arithmetic using SKILL.md Rule 3 and layout-format.md right-edge convention. Rendered fit and translations are proposed checks, not measured.",
+          "license": "MIT",
+          "source_hash": "847740fa79d338771a20b6a4a1351f1080da4e0a3d41770379383f8376257a87",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/layout-variants-130.md",
+          "source_revision": "dot/ui-variant-anchor-fit-1212@2026-12-12",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "21dcd78492ebe04c25373037408e8fb6f0aed6b62ba175806e790603f2a3c249",
+      "output_hash": "847740fa79d338771a20b6a4a1351f1080da4e0a3d41770379383f8376257a87",
       "output_path": "skills/dayz-ui-development/references/layout-variants-130.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
