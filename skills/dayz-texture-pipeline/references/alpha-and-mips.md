@@ -6,7 +6,7 @@ and material on the affected visual LOD**, not a search for `_ca` files.
 Record the bound colour texture (or procedural colour), selection override
 and intended result. A normal map's alpha is not an opacity mask.
 
-## Compare the shipped levels
+## [DESIGN] Compare the shipped levels
 
 1. **Identify the test pair.** Use your own known-good and candidate exports
    of the same object. Hold the model, UVs and material fixed for a texture
@@ -57,6 +57,9 @@ Offline Workshop snapshot (2026-12-12). Count entries, not unique images:
 Checked the directory and in-bounds mip headers against nonzero offset
 entries. Format and dimension interpretation follows the pack reader
 (`tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py`, lines 29-33 and
-301-329). No Workshop pixels decoded, bindings inferred or game run. These
-counts identify files a suffix-only audit would miss; they do **not** tell
-you which surfaces use opacity or how the authors exported them.
+301-329, commit `2987735b72b0a79e7a9c06cfd3b11542cd738a0b`).
+The guide's entry in `sources/source-map.json` pins the full archives and
+their directory prefixes by SHA-256. No Workshop pixels were decoded,
+bindings inferred or game run. These counts identify files a suffix-only
+audit would miss; they do **not** tell you which surfaces use opacity or
+how the authors exported them.

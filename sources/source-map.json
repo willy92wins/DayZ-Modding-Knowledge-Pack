@@ -21129,9 +21129,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Original static-object QA procedure: synthetic coverage controls and offline header observations on 70 PAA entries in two dated Workshop snapshots. Metadata only; no third-party payload or runtime claims.",
+          "decision_evidence": "Original [DESIGN] diagnostic with synthetic controls; offline Workshop PAA header census on 2026-12-12. No third-party payload or runtime claims. Directory SHA-256 covers only the prefix from byte 0 through the final empty PBO directory record inclusive, not the payload. Workshop 3303988563 / manifest 1508192509100941600 / plants_clutter.pbo (29 _ca.paa entries): full PBO SHA-256 13c2b4d9a1b98d140af6ac9e67f16229162afc622b8a11dae1ad98b174112991; directory SHA-256 (first 5524 bytes) 2def18a90cf628e87465372844a5f2de8300f55e17d15ae850626b8cdd5b21d2. Workshop 2973953648 / manifest 1313812437441537518 / CustomRoadsigns.pbo (41 PAA entries): full PBO SHA-256 142052c02ec7c77af95040e0d5812808018b42ccc6eda6488f3d18c466671ca5; directory SHA-256 (first 3285 bytes) d5fe73bd4f414727206cd947430945255333732bfc758e33694d261a610a1569. Interpretation: tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py:29-33,301-329 at 2987735b72b0a79e7a9c06cfd3b11542cd738a0b.",
           "license": "MIT",
-          "source_hash": "53609cdbbcc343660e32dd9e8d4e9e82f2018ea56c785d25b537d263185e1621",
+          "source_hash": "06269bd36d14101a259182337cbb2fd80e14602441d431c330222416d383ee75",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
           "source_revision": "texture-alpha-mip-qa@2026-12-12",
@@ -21139,7 +21139,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "53609cdbbcc343660e32dd9e8d4e9e82f2018ea56c785d25b537d263185e1621",
+      "output_hash": "06269bd36d14101a259182337cbb2fd80e14602441d431c330222416d383ee75",
       "output_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
