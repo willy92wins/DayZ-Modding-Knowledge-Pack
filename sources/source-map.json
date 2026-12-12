@@ -17908,10 +17908,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "2026-12-12 [DESIGN] Route texture checks to the split-pack example. Distinguish a missing local file from a missing supplier. Original guidance based on the existing inspection and model-path checks at 2987735. No third-party data or new engine claims.",
+          "license": "MIT",
+          "source_hash": "3445894b21796d00b28507bd4fe2a6dbdf438709be9c7ee35597e5805a3cd60c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "split-pack-providers@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7e5d431a3278c45257f1fd2386f6175c1948c50040ea6a3367e3645f13118d9b",
+      "output_hash": "3445894b21796d00b28507bd4fe2a6dbdf438709be9c7ee35597e5805a3cd60c",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -17972,10 +17982,20 @@
           "source_path": "skills/dayz-pbo-build/references/build-appendices.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "2026-12-12 [DESIGN] Add a synthetic split-pack reference check. Twelve offline cases cover distinct prefixes, inactive copies, alias collisions, owner, case and unknown inventory. Original guidance based on the existing inspection and model-path checks at 2987735. No third-party data or new engine claims.",
+          "license": "MIT",
+          "source_hash": "ab85daaf31fec362370ad24361e9597c03833ab9829412e04ab2e33dd7724c4a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/references/build-appendices.md",
+          "source_revision": "split-pack-providers@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9de434ac35e8d4b55251e19b9bc2641ca90d4824bc98076262ce989f7754ea43",
+      "output_hash": "ab85daaf31fec362370ad24361e9597c03833ab9829412e04ab2e33dd7724c4a",
       "output_path": "skills/dayz-pbo-build/references/build-appendices.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
