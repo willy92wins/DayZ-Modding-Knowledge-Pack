@@ -5811,6 +5811,45 @@
       "source_id": "pack-r21-authored",
       "source_revision": "texture-weapons-snafu-a6@2026-12-07",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+      "claim_id": "CLAIM-TEX-PROP-EXTERNAL",
+      "evidence_locator": "builderitems-furniture-1565871491: furniture.pbo: no .p3d, .paa or .rvmat entries in directory. config.bin byte 4859: dz/structures/furniture/bathroom/basin_a/basin_a.p3d. Zero-based uncompressed entry offsets; ASCII NUL-terminated paths, case and slash normalized. Offline strings only, not active bindings.",
+      "license": "MIT",
+      "line_end": 40,
+      "line_start": 37,
+      "observed_at": "2026-12-12",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "texture-prop-material-boundaries@2026-12-12",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+      "claim_id": "CLAIM-TEX-PROP-GATE",
+      "evidence_locator": "objects-free-mapping-props-2866394785: CS_Walls.pbo: Wall_Gate/CS_Wall_Gate.p3d bytes 15663, 16626 and 17509: Door2, Wall_Gate and Door1 RVMAT paths. Wall_Gate/data/Door1.rvmat and Door2.rvmat byte 1193 each: corresponding door colour PAA path. Zero-based uncompressed entry offsets; ASCII NUL-terminated paths, case and slash normalized. Offline strings only, not active bindings.",
+      "license": "MIT",
+      "line_end": 45,
+      "line_start": 41,
+      "observed_at": "2026-12-12",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "texture-prop-material-boundaries@2026-12-12",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+      "claim_id": "CLAIM-TEX-PROP-REUSE",
+      "evidence_locator": "objects-free-mapping-props-2866394785: CS_MapObjects.pbo: Fence/Fence_1.p3d and Fence/Fence_2.p3d. Common barbwire RVMAT at 13407/10147 and colour PAA at 11544/8284; distinct fence RVMATs at 11589/8329. Zero-based uncompressed entry offsets; ASCII NUL-terminated paths, case and slash normalized. Offline strings only, not active bindings.",
+      "license": "MIT",
+      "line_end": 50,
+      "line_start": 46,
+      "observed_at": "2026-12-12",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "texture-prop-material-boundaries@2026-12-12",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1

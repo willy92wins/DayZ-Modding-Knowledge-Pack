@@ -1287,6 +1287,22 @@
       "notes": "The @Moon DayZ map mod, received as a zip (@Moon/addons): 33 PBOs, no meta.cpp, no license or terms file, empty Keys folder in the copy read. The revision is the sha256 of the sorted lines '<pbo file name in lower case> <sha256>' of its addons folder, joined by newlines, read 2026-12-08. Reference only: the skills and knowledge pages that cite it describe it in first-party words and cite it as (Moon: <pbo>/<path>:<line>), quoting at most three lines; no file of it is redistributed.",
       "revision": "sha256:17c2a21a26f1824acda1f8c03c5eafb2df81472ae3da61b76ea3517061192312",
       "source_id": "moon-map-mod"
+    },
+    {
+      "kind": "archive",
+      "license": "Third-party Workshop reference only; no redistribution in the pack.",
+      "notes": "BuilderItems, manifest 2642877461524886469. SHA-256 of addons/furniture.pbo only. Read 2026-12-12. File inventory and resource path metadata only; no assets or code included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=1565871491",
+      "revision": "sha256:f16de01a123635da44fa683b94a3ef2aa25a13ade41b6f598fef2ce986fe0571",
+      "source_id": "builderitems-furniture-1565871491"
+    },
+    {
+      "kind": "archive",
+      "license": "Third-party Workshop reference only; no redistribution in the pack.",
+      "notes": "Objects_Free_Mapping, manifest 15471788696513297. SHA-256 of these two ASCII lines joined by LF without a trailing newline: cs_mapobjects.pbo b20cf00cc224998531486e1909a80f4593c89b9dccba8640233d0d9a92b7413e and cs_walls.pbo bfedec43ad1c69e5af7c802e129dc169ec20153cc9fd839d43965c58a210dfa1. Read 2026-12-12. File inventory and resource path metadata only; no assets or code included.",
+      "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2866394785",
+      "revision": "sha256:879bd7e4936ba2255c00c920b41ea0e43872fe690add197981adc9e39134c313",
+      "source_id": "objects-free-mapping-props-2866394785"
     }
   ],
   "artifacts": [
@@ -21382,10 +21398,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "First-party prop variant checklist. Offline path metadata only: builderitems-furniture-1565871491 and objects-free-mapping-props-2866394785, no Workshop files imported. Rechecked the existing vanilla Sedan and Niva Stage4/TexGen4 and Stage9 references. No runtime or performance claims.",
+          "license": "MIT",
+          "source_hash": "f7db697a39149ea6da627ad8da9f01394ea28cb0a738728f7f8aefb3a4dbfec9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "texture-prop-material-boundaries@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f9bf79a50c5cdb2aac3771171fa5cd65cecd063a75e7916d328eda340b7e498a",
+      "output_hash": "f7db697a39149ea6da627ad8da9f01394ea28cb0a738728f7f8aefb3a4dbfec9",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -30879,10 +30905,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "d7a9f6402a6c13295582e656f428fcf5afae4b4a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register the three offline prop path observations in the texture pipeline reference. Existing claim locations and verification levels are unchanged.",
+          "license": "MIT",
+          "source_hash": "3714ba456c8e89fa20373c98dcbddf5e6a21007848aca50a46f1606011b2bf7b",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-prop-material-boundaries@2026-12-12",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4d2f3037628bb23dd736d417b780224f598976c58c0835dd0224326619f15c1a",
+      "output_hash": "3714ba456c8e89fa20373c98dcbddf5e6a21007848aca50a46f1606011b2bf7b",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
