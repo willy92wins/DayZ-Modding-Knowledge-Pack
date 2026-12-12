@@ -40,7 +40,7 @@ Complete pre-build validation pipeline for DayZ mod addons. Validates everything
 - **7 comprehensive checks** - From folder structure to script syntax
 - **JSON output** - Machine-readable for CI/CD integration
 - **Offline Python checks** - Extractable references and bundled localization tools
-- **Exit codes** - 0=PASS, 1=FAIL, 2=WARN for automation
+- **Exit codes** - Interpret each tool according to its own CLI contract
 - **No external deps** - Uses only Python standard library (py3d optional)
 
 ## Using the Validators
@@ -79,6 +79,11 @@ when a locale must be present and nonblank. Blank translations are skipped by
 default. [UI reconciliation](../../tools/dayz-script-validator/scripts/ui_reconcile.py)
 cross-checks UI references within the supplied addon roots. Neither check
 proves in-game rendering or complete localization coverage.
+
+For the CSV checker, exit `0` means no mismatch in the checked cells, `1`
+means a numbered-placeholder mismatch, and `2` means invalid input or table
+(for example, a missing reference for a row with numbered tokens). Treat both
+`1` and `2` as failures in a CSV gate. The UI checker has its own exit codes.
 
 ### Batch Validation
 
@@ -168,10 +173,8 @@ Example GitHub Actions workflow:
     echo "Validation passed, ready for build"
 ```
 
-Exit code handling:
-- `0` = PASS, safe to proceed
-- `1` = FAIL, block build
-- `2` = WARN, allow with review
+This example blocks the build on any nonzero exit from the extracted
+reference scripts. Do not reuse a numeric status mapping across tools.
 
 ## Reference Scripts
 
@@ -201,10 +204,8 @@ All 4 validators are in [references/validation-scripts.md](references/validation
 
 ## Status Codes
 
-Each validator returns:
-- **PASS** - All checks passed, safe to pack
-- **WARN** - Issues found but not blockers (review recommended)
-- **FAIL** - Critical errors found, DO NOT PACK
+Reference validator reports can use **PASS**, **WARN**, and **FAIL**. These
+are report labels, not a shared numeric exit-code contract.
 
 ## Advanced: Scripting Notes
 
