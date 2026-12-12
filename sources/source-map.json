@@ -22425,7 +22425,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "91f7c45bb609840da78da8bb0b4e8a4aebe2273e382d8c2a0b327c7503b510a3",
+      "output_hash": "b11a834e034a62f4fa9b6c3d3df3023535566767d7dba6d70ff8437507b129ba",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -23031,7 +23031,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ecfc6ba39792f63fa44c6744c2d2ba689ded0fec13966ad104e4299b893c7c79",
+      "output_hash": "360494dc5bca92e715c87891374cd1c4e2da230e3abd39e143d0bd32f426ec51",
       "output_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"

@@ -61,7 +61,7 @@ paths): [`TOOLS.md`](../../TOOLS.md).
 3. **Lint**: `python tools/dayz-script-validator/scripts/script_validator.py <addon_root>`
    (braces, XML-format, layout-file-exists, $PBOPREFIX$ path, OnMouseLeave arity; exit 0/1/2).
 4. **Reconcile**: `python tools/dayz-script-validator/scripts/ui_reconcile.py <addon_root>`
-   (every FindAnyWidget name ↔ layouts, every #STR ↔ stringtable.xml/csv; "did-you-mean" on typos).
+   (names and keys per root, not widget paths; for split object menus see [scope checks](references/plan-to-implementation.md#split-object-menus)).
 
 ⚠ **The path `tools/dayz-script-validator/...` is relative to Knowledge Pack root.**
 From a project (`P:\<Mod>\`) it does not exist and command dies with `No such file or directory`,
@@ -359,7 +359,7 @@ Supports ignore lists and variable→widget rename mappings.
 
 ### Automated first (run both, fix all findings)
 - [ ] `python tools/dayz-script-validator/scripts/script_validator.py <addon_root>` → exit 0
-- [ ] `python tools/dayz-script-validator/scripts/ui_reconcile.py <addon_root>` → exit 0 (FAIL = typo)
+- [ ] `python tools/dayz-script-validator/scripts/ui_reconcile.py <addon_root>` → exit 0; also verify the full path in the owning layout.
 
 ### Layout (.layout)
 - [ ] Brace format, NOT XML (`<?xml` / `<GUI>` = native CTD); braces balanced

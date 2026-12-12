@@ -339,10 +339,10 @@ test (LFGungame BUG-004), so this is proven to catch real failures.
 ### 6.2 Name / key reconciliation (AUTOMATED 2026-07-03)
 Run `python tools/dayz-script-validator/scripts/ui_reconcile.py <addon_root>` (exit 0 clean / 1 FAIL
 typo-likely / 2 WARN verify; `--json` for machine output). It cross-checks the whole addon at once:
-4. Every string-literal `FindAnyWidget("X")` / `FindWidget("A/B/C")` in `.c` resolves to a widget
-   present in some `.layout` of the addon (case-sensitive; a case-only diff is a FAIL — runtime lookup
-   is case-sensitive). A close-but-unequal name is FAIL with a "did you mean" suggestion (typo/rename →
-   silent null → crash on Cast); a name with no match is WARN (could be vanilla or dynamically created).
+4. The tool looks for a literal `FindAnyWidget("X")` name or just the **leaf** `C` of
+   `FindWidget("A/B/C")` in the set of names collected from **all** layouts under that root.
+   A case-only difference or close match is FAIL; no match and no suggestion is WARN. Neither
+   proves a typo until you check the scope. A pass does not prove that `A/B/C` exists.
 5. Every `#STR_...` used in layouts and `.c` string literals exists in the addon's `stringtable.xml`
    OR legacy `stringtable.csv` (case-insensitive; typo → FAIL with suggestion, else WARN).
    Verified 2026-07-03: clean on LFPG_UITest (28 refs, 0 findings) and LFPowerGrid (22 refs + 143 #STR
@@ -351,6 +351,45 @@ typo-likely / 2 WARN verify; `--json` for machine output). It cross-checks the w
    concatenation are not resolvable statically and are skipped by design.
 6. Every `Binding_Name` / `Relay_Command` matches a controller property/method exactly (still manual —
    grep both sides).
+
+#### Split object menus
+
+[DESIGN] A cabinet opens but its item count is missing. **Trace the interaction before
+adding a layout.** Identify the action that opens it, then the surface you expect to
+change: an action prompt, an inventory context menu or a dedicated view. Record the
+owning module, layout root, row template and language table for that surface. If the
+action only changes object state, check the existing inventory or HUD first.
+
+Why look beyond the object package? Workshop file indexes show three useful shapes:
+open/close action names without a local layout; an adapter with no layout beside a
+core with one inventory context layout; and storage scripts separate from a GUI
+package with menu, item and detail layout names. These are **search clues**, not proof
+that a particular action opens a particular view. Check the active dependencies and
+the actual call site, not just filenames.
+
+For a split view, scan a common source root containing **only** the relevant scripts,
+layouts and translations. If necessary, stage your own source folders together outside
+the build tree. Passing three directories as three arguments runs three independent
+checks. Scanning the whole mod collection can hide a missing name. Check the counts
+in `--json`, then follow the full path in the owning layout, including any repeated row.
+
+**Offline control** (synthetic text, not game code). In an otherwise empty directory,
+put `root.FindWidget("Drawer/Count");` in `Actions/menu.c`,
+`FrameWidgetClass Drawer { TextWidgetClass Count { text "#STR_DRAWER_COUNT" } }`
+in `GUI/drawer.layout` and `STR_DRAWER_COUNT,Count` in `Lang/stringtable.csv`.
+Use the command above without `--strict`:
+
+| Scan or change | Expected | Interpretation |
+|---|---|---|
+| Pass `Actions GUI Lang` as separate roots | 2, two warnings | Script cannot see the widget; layout cannot see the table. |
+| Pass their common parent once | 0 | Check one widget reference and one string reference were counted. |
+| Rename only the layout's `Count` widget to `Total` | 2, one warning | The negative control should expose the missing name. |
+| Keep `Total`; add `FrameWidgetClass Shop { TextWidgetClass Count { } }` in another layout | 0 | Unrelated `Count` hides the break. |
+| Restore the original fixture; rename only `Drawer` to `Elsewhere` in the layout | 0 | Right leaf, wrong parent. Check the complete path manually. |
+
+Source: `tools/dayz-script-validator/scripts/ui_reconcile.py` at `2987735b`,
+lines 83-110 (names and leaf), 162-180 (one set per root), 249-264 (independent
+reports). These checks measure the offline tool, not in-game visibility.
 
 ### 6.3 Implemented-against-plan (the fidelity check the skill lacked)
 7. Every widget in the §5 spec table exists in the built layout with the planned **name, class, and
