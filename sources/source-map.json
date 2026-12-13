@@ -9240,13 +9240,23 @@
           "source_path": "blender-visual-review/references/vr_calibrate.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline calibration reporting and synthetic CLI checks. DeepSeek proposal adapted, independently reviewed and tested on Python 3.10, 3.12 and 3.14; no runtime or model call.",
+          "license": "MIT",
+          "source_hash": "ceda46fa856faac3092720822812aca283a94c4204b3b725963d0c09a9639e75",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
+          "source_revision": "15e4785de28f3e56a23ae4cd58feca8ef084aed8",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c835e1c47fd2a503ffcdb5867fc6ef197229ef38e56c9a88cc07c128a0fa9b9e",
+      "output_hash": "ceda46fa856faac3092720822812aca283a94c4204b3b725963d0c09a9639e75",
       "output_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
-      "verification_level": "cross_checked"
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-blender-visual-review/references/vr_delta.py",
@@ -9311,6 +9321,28 @@
       "output_path": "skills/dayz-blender-visual-review/references/vr_score.py",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored offline calibration reporting and synthetic CLI checks. DeepSeek proposal adapted, independently reviewed and tested on Python 3.10, 3.12 and 3.14; no runtime or model call.",
+          "license": "MIT",
+          "source_hash": "1dc03f5d8c3b8097482afdc8be4e53e106ef1082e17ed5808c1ca723f3aa8d52",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+          "source_revision": "15e4785de28f3e56a23ae4cd58feca8ef084aed8",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1dc03f5d8c3b8097482afdc8be4e53e106ef1082e17ed5808c1ca723f3aa8d52",
+      "output_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+      "routing_artifact_id": "skill/dayz-blender-visual-review",
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-3d-viewer/skill.md",
