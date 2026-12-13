@@ -35643,7 +35643,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a348fc2a61ec4eb7b0f19b7e71684e1b9c0493d3e09d68ab230de3606bd7a5c7",
+      "output_hash": "affc986763287f0ce36e83e38a59882fca7dab17bcb2b6d9d6c6279f689444cc",
       "output_path": "tools/dayz-script-validator/scripts/detectors/layout_xml_format.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40129,7 +40129,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e4c4eefb51c4ea46ba327c8ae32107fe89a8bc50b59163de8d981bd0df0cd50f",
+      "output_hash": "a05196fc65efc5453a4442925793c1aafc94a9b51c4e31e9a0f2b9e544d510e3",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
