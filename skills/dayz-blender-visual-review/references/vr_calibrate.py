@@ -32,7 +32,10 @@ Promotion rule of thumb (needs >= 15 judged renders):
 verdicts.json format (agent-authored, one entry per render filename):
   {"assembly__profile__fixG_v1.png": {"answers": ["yes","no","unsure"],
                                       "note": "optional"}}
-Answers are positional, matching the active (not skipped) checklist order.
+Answers are positional. Write agent verdicts against this exact active
+(not skipped) checklist in its current order; the verdict format does not
+carry question labels. Shadow answers must also match the active checklist's
+ordered question text and view before they count.
 
 Pure stdlib, Python 3.10+. Usage:
     python vr_calibrate.py run  --renders <dir> --checklist checks.json --models qwen3.5:27b gemma4:26b --shadow cal.jsonl
@@ -56,16 +59,10 @@ ANSWERS = ("yes", "no", "unsure")
 MIN_JUDGED_RENDERS = 15
 
 
-def checklist_labels(path: Path) -> list[str]:
-    """Display active labels only. Agreement itself is positional (answers[i]).
-
-    vr_score writes {q, view, skip?} objects. The report used to slice
-    questions[qi][:60], which TypeErrors on a dict — so we stringify here
-    and leave the shadow-log join (Path(render).name + answers[].answer)
-    untouched.
-    """
+def checklist_labels(items: list[dict[str, Any]]) -> list[str]:
+    """Display labels for already normalized active checklist items."""
     labels: list[str] = []
-    for entry in active_checklist(load_checklist(path)):
+    for entry in items:
         q = entry["q"]
         view = entry["view"]
         labels.append(f"{q} [{view}]" if view else q)
@@ -110,7 +107,8 @@ def load_shadow(path: Path) -> list[dict[str, Any]]:
 
 
 def report(args: argparse.Namespace) -> int:
-    questions = checklist_labels(args.checklist)
+    items = active_checklist(load_checklist(args.checklist))
+    questions = checklist_labels(items)
     verdicts = json.loads(args.verdicts.read_text(encoding="utf-8"))
     records = [r for r in load_shadow(args.shadow) if r.get("mode") == "ask"]
     if not records:
@@ -162,11 +160,19 @@ def report(args: argparse.Namespace) -> int:
         times: list[float] = []
         for name, rec in latest_by_name.items():
             mine = verdicts[name]["answers"]
-            theirs = [a["answer"] for a in rec["answers"]]
-            if len(mine) != len(questions) or len(theirs) != len(questions):
-                stale.append(f"{name}: agent {len(mine)}, model {len(theirs)}, "
+            recorded = rec["answers"]
+            if len(mine) != len(questions) or len(recorded) != len(questions):
+                stale.append(f"{name}: agent {len(mine)}, model {len(recorded)}, "
                              f"active questions {len(questions)}")
                 continue
+            if any(
+                not isinstance(answer, dict)
+                or (answer.get("q"), answer.get("view")) != (item["q"], item["view"])
+                for answer, item in zip(recorded, items)
+            ):
+                stale.append(f"{name}: checklist identity does not match active questions")
+                continue
+            theirs = [answer.get("answer") for answer in recorded]
             if any(answer not in ANSWERS for answer in (*mine, *theirs)):
                 stale.append(f"{name}: invalid answer value")
                 continue

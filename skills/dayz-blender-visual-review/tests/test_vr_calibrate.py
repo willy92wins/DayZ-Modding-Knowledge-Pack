@@ -9,13 +9,17 @@ import unittest
 
 
 CALIBRATE = Path(__file__).resolve().parents[1] / "references" / "vr_calibrate.py"
-CHECKLIST = [{"q": "left marker"}, {"q": "material stage"}]
+CHECKLIST = [{"q": "left marker", "view": "profile"},
+             {"q": "not scored", "skip": "unavailable"},
+             {"q": "material stage"}]
+ACTIVE_QUESTIONS = [CHECKLIST[0], CHECKLIST[2]]
 ANSWERS = ["yes", "no"]
 
 
-def ask(render, answers=ANSWERS, model="fixture"):
+def ask(render, answers=ANSWERS, model="fixture", questions=ACTIVE_QUESTIONS):
     return {"mode": "ask", "model": model, "render": render,
-            "answers": [{"answer": answer} for answer in answers]}
+            "answers": [{**question, "answer": answer}
+                        for question, answer in zip(questions, answers)]}
 
 
 class CalibrationReportTests(unittest.TestCase):
@@ -71,6 +75,26 @@ class CalibrationReportTests(unittest.TestCase):
         self.assertEqual(out.count("[DELEGABLE]"), 2)
         self.assertEqual(out.count("[provisional]"), 2)
 
+
+    def test_same_length_stale_checklists_cannot_supply_evidence(self):
+        for questions in (
+            ACTIVE_QUESTIONS[::-1],
+            [{"q": "old left marker", "view": "profile"}, ACTIVE_QUESTIONS[1]],
+            [{"q": "left marker", "view": "front"}, ACTIVE_QUESTIONS[1]],
+            [{"view": "profile"}, ACTIVE_QUESTIONS[1]],
+        ):
+            with self.subTest(questions=questions):
+                out = self.report([ask(f"view-{i:02}.png", questions=questions)
+                                   for i in range(15)])
+                self.assertIn("overall agreement: 0/0", out)
+                self.assertIn("checklist identity", out)
+                self.assertNotIn("[DELEGABLE]", out)
+
+    def test_latest_checklist_mismatch_does_not_restore_stale_agreement(self):
+        out = self.report([ask("view-00.png"),
+                           ask("view-00.png", questions=ACTIVE_QUESTIONS[::-1])])
+        self.assertIn("overall agreement: 0/0", out)
+        self.assertIn("checklist identity", out)
 
     def test_matching_abstentions_cannot_make_a_question_delegable(self):
         labels = [["unsure", "no"]] * 15
