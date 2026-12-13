@@ -9283,7 +9283,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "85c51423c0175c511e76a961e0fe93e473ce79388a359d6f12b0f74739bc05c9",
+      "output_hash": "c3363075a710aaf2c30f782c350966abb79babd0db340a31c2c5e133a63c16b0",
       "output_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "offline_tested"
@@ -9389,7 +9389,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a2ce53365fe5524e39ec1e8b0e82d7316409e0e3a2ac01ff86a2e2f9ebefe194",
+      "output_hash": "c3b4c97f6b2473217475f6183feed26274549bc4dab326676220ab8328ce8d7a",
       "output_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "offline_tested"
