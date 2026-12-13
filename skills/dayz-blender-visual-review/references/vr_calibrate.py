@@ -22,8 +22,9 @@ for the intended role (cheap pre-filter that defers to the agent), and NOT
 acceptable as grounds for promoting the model to a gate.
 
 Promotion rule of thumb (needs >= 15 judged renders):
-  - per-question agreement >= 0.85 across >= 15 valid distinct renders of one
-    model -> that question is delegable (fewer renders stay provisional)
+  - per-question yes/no agreement >= 0.85 across >= 15 distinct renders with
+    definitive agent labels -> delegable; model abstention is a miss. Agent
+    abstentions stay in raw agreement but do not count as delegation evidence.
   - a question the model gets wrong in a consistent direction -> keep it agent-side
   - high 'unsure' rate on a question -> the view cannot answer it; fix the capture,
     not the model.
@@ -153,6 +154,8 @@ def report(args: argparse.Namespace) -> int:
         print(f"  {len(latest_by_name)} distinct unambiguous render(s); last record per render.")
         per_q_hits = [0] * len(questions)
         per_q_total = [0] * len(questions)
+        definitive_hits = [0] * len(questions)
+        definitive_total = [0] * len(questions)
         unsure = [0] * len(questions)
         disagreements: list[str] = []
         stale: list[str] = []
@@ -172,6 +175,10 @@ def report(args: argparse.Namespace) -> int:
                 per_q_total[qi] += 1
                 if theirs[qi] == "unsure":
                     unsure[qi] += 1
+                if mine[qi] != "unsure":
+                    definitive_total[qi] += 1
+                    if theirs[qi] == mine[qi]:
+                        definitive_hits[qi] += 1
                 if theirs[qi] == mine[qi]:
                     per_q_hits[qi] += 1
                 else:
@@ -190,12 +197,14 @@ def report(args: argparse.Namespace) -> int:
             if not per_q_total[qi]:
                 continue
             r = per_q_hits[qi] / per_q_total[qi]
-            if per_q_total[qi] < MIN_JUDGED_RENDERS:
+            hits, labels = definitive_hits[qi], definitive_total[qi]
+            if labels < MIN_JUDGED_RENDERS:
                 flag = "provisional"
             else:
-                flag = "DELEGABLE" if r >= 0.85 else ("agent-side" if r < 0.7 else "borderline")
-            print(f"  Q{qi + 1} {r:.2f} ({per_q_hits[qi]}/{per_q_total[qi]}, unsure {unsure[qi]}) "
-                  f"[{flag}] {q[:58]}")
+                flag = ("DELEGABLE" if 100 * hits >= 85 * labels
+                        else "agent-side" if 100 * hits < 70 * labels else "borderline")
+            print(f"  Q{qi + 1} {r:.2f} ({per_q_hits[qi]}/{per_q_total[qi]}, unsure {unsure[qi]}; "
+                  f"definitive {hits}/{labels}) [{flag}] {q[:58]}")
         if disagreements:
             print(f"  disagreements ({len(disagreements)}):")
             for d in disagreements[:25]:
