@@ -19,14 +19,15 @@ def ask(render, answers=ANSWERS, model="fixture"):
 
 
 class CalibrationReportTests(unittest.TestCase):
-    def report(self, records, n_judged=15):
+    def report(self, records, n_judged=15, labels=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             checklist, verdicts, shadow = (root / f for f in
                                            ("check.json", "verdicts.json", "shadow.jsonl"))
             checklist.write_text(json.dumps(CHECKLIST), encoding="utf-8")
             verdicts.write_text(json.dumps({
-                f"view-{i:02}.png": {"answers": ANSWERS} for i in range(n_judged)
+                f"view-{i:02}.png": {"answers": labels[i] if labels is not None else ANSWERS}
+                for i in range(n_judged)
             }), encoding="utf-8")
             shadow.write_text("".join(json.dumps(r) + "\n" for r in records),
                               encoding="utf-8")
@@ -70,6 +71,32 @@ class CalibrationReportTests(unittest.TestCase):
         self.assertEqual(out.count("[DELEGABLE]"), 2)
         self.assertEqual(out.count("[provisional]"), 2)
 
+
+    def test_matching_abstentions_cannot_make_a_question_delegable(self):
+        labels = [["unsure", "no"]] * 15
+        records = [ask(f"view-{i:02}.png", label) for i, label in enumerate(labels)]
+        out = self.report(records, labels=labels)
+        self.assertIn("overall agreement: 30/30", out)
+        self.assertEqual(out.count("[DELEGABLE]"), 1)
+        self.assertIn("[provisional] left marker", out)
+
+    def test_abstentions_do_not_fill_the_definitive_sample_floor(self):
+        labels = [["yes", "no"]] * 14 + [["unsure", "no"]] * 10
+        records = [ask(f"view-{i:02}.png", label) for i, label in enumerate(labels)]
+        out = self.report(records, n_judged=24, labels=labels)
+        self.assertEqual(out.count("[DELEGABLE]"), 1)
+        self.assertIn("[provisional] left marker", out)
+
+    def test_model_abstentions_on_decisive_labels_count_as_misses(self):
+        for hits in (16, 17):
+            with self.subTest(hits=hits):
+                labels = [["yes", "no"]] * 20 + [["unsure", "no"]] * 10
+                records = [
+                    ask(f"view-{i:02}.png", label if i < hits or i >= 20 else ["unsure", "no"])
+                    for i, label in enumerate(labels)
+                ]
+                out = self.report(records, n_judged=30, labels=labels)
+                self.assertEqual(out.count("[DELEGABLE]"), 1 if hits == 16 else 2)
 
 if __name__ == "__main__":
     unittest.main()
