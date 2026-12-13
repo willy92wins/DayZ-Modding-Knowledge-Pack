@@ -22,7 +22,8 @@ for the intended role (cheap pre-filter that defers to the agent), and NOT
 acceptable as grounds for promoting the model to a gate.
 
 Promotion rule of thumb (needs >= 15 judged renders):
-  - per-question agreement >= 0.85 on a question  -> that question is delegable
+  - per-question agreement >= 0.85 across >= 15 valid distinct renders of one
+    model -> that question is delegable (fewer renders stay provisional)
   - a question the model gets wrong in a consistent direction -> keep it agent-side
   - high 'unsure' rate on a question -> the view cannot answer it; fix the capture,
     not the model.
@@ -51,6 +52,7 @@ from vr_score import active_checklist, load_checklist
 
 SCORER = Path(__file__).resolve().parent / "vr_score.py"
 ANSWERS = ("yes", "no", "unsure")
+MIN_JUDGED_RENDERS = 15
 
 
 def checklist_labels(path: Path) -> list[str]:
@@ -120,30 +122,53 @@ def report(args: argparse.Namespace) -> int:
 
     judged = set(verdicts)
     print(f"checklist: {len(questions)} questions | agent-judged renders: {len(judged)}")
-    if len(judged) < 15:
-        print(f"WARNING: {len(judged)} judged renders is below the 15 needed to promote "
+    if len(judged) < MIN_JUDGED_RENDERS:
+        print(f"WARNING: {len(judged)} judged renders is below the {MIN_JUDGED_RENDERS} needed to promote "
               f"anything out of shadow mode — treat the numbers below as provisional.")
+
+    # Verdicts are keyed by basename, so different recorded paths with
+    # that basename cannot safely share one verdict, even across models.
+    paths_by_name: dict[str, set[str]] = {}
+    for rec in records:
+        path = rec["render"]
+        name = Path(path).name
+        if name in judged:
+            paths_by_name.setdefault(name, set()).add(path)
+    ambiguous = {name for name, paths in paths_by_name.items() if len(paths) > 1}
+    if ambiguous:
+        print(f"WARNING: {len(ambiguous)} ambiguous render name(s) with different "
+              f"recorded paths were skipped: {', '.join(sorted(ambiguous)[:5])}.")
 
     for model, recs in sorted(by_model.items()):
         matched = [r for r in recs if Path(r["render"]).name in judged]
         print(f"\n=== {model} — {len(matched)}/{len(recs)} records with an agent verdict ===")
         if not matched:
             continue
+        # A sweep appends to the shadow log; use the last record for each render.
+        # An incomplete latest record is not replaced with older evidence.
+        latest_by_name = {
+            Path(rec["render"]).name: rec for rec in matched
+            if Path(rec["render"]).name not in ambiguous
+        }
+        print(f"  {len(latest_by_name)} distinct unambiguous render(s); last record per render.")
         per_q_hits = [0] * len(questions)
         per_q_total = [0] * len(questions)
         unsure = [0] * len(questions)
         disagreements: list[str] = []
         stale: list[str] = []
         times: list[float] = []
-        for rec in matched:
-            name = Path(rec["render"]).name
+        for name, rec in latest_by_name.items():
             mine = verdicts[name]["answers"]
             theirs = [a["answer"] for a in rec["answers"]]
-            if len(mine) != len(questions):
-                stale.append(f"{name}: {len(mine)} answers vs {len(questions)} active questions")
+            if len(mine) != len(questions) or len(theirs) != len(questions):
+                stale.append(f"{name}: agent {len(mine)}, model {len(theirs)}, "
+                             f"active questions {len(questions)}")
+                continue
+            if any(answer not in ANSWERS for answer in (*mine, *theirs)):
+                stale.append(f"{name}: invalid answer value")
                 continue
             times.append(float(rec.get("elapsedS", 0)))
-            for qi in range(min(len(questions), len(mine), len(theirs))):
+            for qi in range(len(questions)):
                 per_q_total[qi] += 1
                 if theirs[qi] == "unsure":
                     unsure[qi] += 1
@@ -153,9 +178,8 @@ def report(args: argparse.Namespace) -> int:
                     disagreements.append(
                         f"  {name} Q{qi + 1}: agent={mine[qi]} model={theirs[qi]} | {questions[qi][:60]}")
         if stale:
-            print(f"  WARNING: {len(stale)} verdict file(s) do not match the active question "
-                  f"count and were skipped. Positions moved when entries gained 'skip'; "
-                  f"re-judge those renders instead of trusting a truncated comparison.")
+            print(f"  WARNING: {len(stale)} render(s) had invalid or incomplete "
+                  f"answer sets and were skipped. Re-judge or re-run those renders.")
             for line in stale[:5]:
                 print(f"    {line}")
         total_hits, total_n = sum(per_q_hits), sum(per_q_total)
@@ -166,7 +190,10 @@ def report(args: argparse.Namespace) -> int:
             if not per_q_total[qi]:
                 continue
             r = per_q_hits[qi] / per_q_total[qi]
-            flag = "DELEGABLE" if r >= 0.85 else ("agent-side" if r < 0.7 else "borderline")
+            if per_q_total[qi] < MIN_JUDGED_RENDERS:
+                flag = "provisional"
+            else:
+                flag = "DELEGABLE" if r >= 0.85 else ("agent-side" if r < 0.7 else "borderline")
             print(f"  Q{qi + 1} {r:.2f} ({per_q_hits[qi]}/{per_q_total[qi]}, unsure {unsure[qi]}) "
                   f"[{flag}] {q[:58]}")
         if disagreements:

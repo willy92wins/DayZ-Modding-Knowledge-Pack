@@ -1,0 +1,75 @@
+"""Offline CLI controls for visual calibration report evidence."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+CALIBRATE = Path(__file__).resolve().parents[1] / "references" / "vr_calibrate.py"
+CHECKLIST = [{"q": "left marker"}, {"q": "material stage"}]
+ANSWERS = ["yes", "no"]
+
+
+def ask(render, answers=ANSWERS, model="fixture"):
+    return {"mode": "ask", "model": model, "render": render,
+            "answers": [{"answer": answer} for answer in answers]}
+
+
+class CalibrationReportTests(unittest.TestCase):
+    def report(self, records, n_judged=15):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checklist, verdicts, shadow = (root / f for f in
+                                           ("check.json", "verdicts.json", "shadow.jsonl"))
+            checklist.write_text(json.dumps(CHECKLIST), encoding="utf-8")
+            verdicts.write_text(json.dumps({
+                f"view-{i:02}.png": {"answers": ANSWERS} for i in range(n_judged)
+            }), encoding="utf-8")
+            shadow.write_text("".join(json.dumps(r) + "\n" for r in records),
+                              encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(CALIBRATE), "report", "--checklist", str(checklist),
+                 "--verdicts", str(verdicts), "--shadow", str(shadow)],
+                capture_output=True, text=True, encoding="utf-8", check=True,
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            )
+        return result.stdout
+
+    def test_duplicates_and_truncated_answers_do_not_supply_evidence(self):
+        out = self.report([ask("view-00.png", ["yes"])] * 15)
+        self.assertIn("overall agreement: 0/0", out)
+        self.assertNotIn("[DELEGABLE]", out)
+
+    def test_repeated_complete_record_counts_once_and_stays_provisional(self):
+        out = self.report([ask("view-00.png")] * 15, n_judged=1)
+        self.assertIn("overall agreement: 2/2", out)
+        self.assertEqual(out.count("[provisional]"), 2)
+        self.assertNotIn("[DELEGABLE]", out)
+
+    def test_latest_valid_record_overwrites_the_same_path(self):
+        out = self.report([ask("view-00.png"), ask("view-00.png", ["no", "yes"])])
+        self.assertIn("overall agreement: 0/2", out)
+
+    def test_short_latest_record_does_not_fall_back_to_earlier_run(self):
+        out = self.report([ask("view-00.png"), ask("view-00.png", ["yes"])])
+        self.assertIn("overall agreement: 0/0", out)
+
+    def test_ambiguous_render_name_is_excluded_across_models(self):
+        out = self.report([ask("a/view-00.png"), ask("b/view-00.png", model="other")])
+        self.assertEqual(out.count("overall agreement: 0/0"), 2)
+        self.assertIn("ambiguous", out.lower())
+
+    def test_valid_sample_floor_is_per_model(self):
+        records = [ask(f"view-{i:02}.png") for i in range(15)]
+        recs = records + [ask("view-00.png", model="other")]
+        out = self.report(recs)
+        self.assertIn("overall agreement: 30/30", out)
+        self.assertEqual(out.count("[DELEGABLE]"), 2)
+        self.assertEqual(out.count("[provisional]"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
