@@ -99,10 +99,12 @@ def run_sweep(args: argparse.Namespace) -> int:
 
 def load_shadow(path: Path) -> list[dict[str, Any]]:
     records = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line:
-            records.append(json.loads(line))
+    # JSONL records are physical lines; Unicode separators can be JSON string data.
+    with path.open(encoding="utf-8") as shadow:
+        for line in shadow:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
     return records
 
 

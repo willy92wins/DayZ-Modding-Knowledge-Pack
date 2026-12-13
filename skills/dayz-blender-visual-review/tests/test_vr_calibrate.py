@@ -43,6 +43,46 @@ class CalibrationReportTests(unittest.TestCase):
             )
         return result.stdout
 
+    def test_shadow_round_trip_preserves_unicode_inside_records(self):
+        check = r"""
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+sys.path.insert(0, sys.argv[1])
+from vr_calibrate import load_shadow
+from vr_score import append_shadow
+
+records = [
+    {"render": "first.png", "answers": [{"q": "left\u2028right"}]},
+    {"render": "second.png", "answers": [{"q": "top\u0085bottom\u2029end"}]},
+]
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / "shadow.jsonl"
+    for record in records:
+        append_shadow(path, record)
+    # Force CRLF on every platform, with a blank line and no trailing newline.
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    assert b"\xe2\x80\xa8" in raw and b"\xc2\x85" in raw and b"\xe2\x80\xa9" in raw
+    path.write_bytes(b"\r\n" + raw.rstrip(b"\n").replace(b"\n", b"\r\n \t\r\n"))
+    assert load_shadow(path) == records
+    with path.open("ab") as fh:
+        fh.write(b"\r\n{")
+    try:
+        load_shadow(path)
+    except json.JSONDecodeError:
+        pass
+    else:
+        raise AssertionError("malformed physical record did not fail")
+"""
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", check, str(CALIBRATE.parent)],
+            capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_duplicates_and_truncated_answers_do_not_supply_evidence(self):
         out = self.report([ask("view-00.png", ["yes"])] * 15)
         self.assertIn("overall agreement: 0/0", out)
