@@ -81,8 +81,11 @@ def _matched_signature(source, index):
     (`>`, whitespace, or EOF) so it never matches an unrelated `<GUIxxx`.
     """
     window = source[index:index + 5].lower()
-    if window.startswith("<?xml"):
-        return "<?xml"
+    if window == "<?xml":
+        tail = source[index + 5:index + 6]
+        # XML processing-instruction names such as xml-stylesheet are not prologs.
+        if tail in ("", " ", "\t", "\r", "\n") or source.startswith("?>", index + 5):
+            return "<?xml"
     if source[index:index + 4].lower() == "<gui":
         after = source[index + 4] if index + 4 < len(source) else ""
         if after == "" or after == ">" or after.isspace():
