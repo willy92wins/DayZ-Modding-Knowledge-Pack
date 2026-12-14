@@ -56804,7 +56804,7 @@
           "decision": "adopt",
           "decision_evidence": "Field map of the Players.Data blob, decoded from synthetic and scrubbed copies; [EXACT] only where offsets were cross-checked, [DESIGN] for hypotheses.",
           "license": "MIT",
-          "source_hash": "b21c48d70c77a0680c5597622882a4e4b78ffa9713f083ab4e144e4acadc4f70",
+          "source_hash": "7ef81fb642659ff7345e285349cd88b0af3788d02ee0279c3a3a7394e950027e",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-playersdb/references/format.md",
           "source_revision": "dayz-playersdb@2026-12-13",
@@ -56812,7 +56812,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b21c48d70c77a0680c5597622882a4e4b78ffa9713f083ab4e144e4acadc4f70",
+      "output_hash": "7ef81fb642659ff7345e285349cd88b0af3788d02ee0279c3a3a7394e950027e",
       "output_path": "skills/dayz-playersdb/references/format.md",
       "routing_artifact_id": "skill/dayz-playersdb",
       "verification_level": "offline_tested"
@@ -56826,7 +56826,7 @@
           "decision": "adopt",
           "decision_evidence": "Stdlib-only reader for Players.Data; read-only SQLite access, malformed blobs rejected without out-of-range reads.",
           "license": "MIT",
-          "source_hash": "194bd55b7741babad6ed6f76f56108afb45954031989b6830636faeb0d4237ff",
+          "source_hash": "a607339bd881fe2d19dc17029dc08c0e9967eb5d1d1304cebbb1c58e97c2f812",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-playersdb/tools/playersdb_blob.py",
           "source_revision": "dayz-playersdb@2026-12-13",
@@ -56834,7 +56834,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "194bd55b7741babad6ed6f76f56108afb45954031989b6830636faeb0d4237ff",
+      "output_hash": "a607339bd881fe2d19dc17029dc08c0e9967eb5d1d1304cebbb1c58e97c2f812",
       "output_path": "skills/dayz-playersdb/tools/playersdb_blob.py",
       "routing_artifact_id": "skill/dayz-playersdb",
       "verification_level": "offline_tested"
@@ -56848,7 +56848,7 @@
           "decision": "adopt",
           "decision_evidence": "Synthetic blob builders for the offline tests; no real player data.",
           "license": "MIT",
-          "source_hash": "2725b59e694ff7457138f2d7ee39492cb63991c5a9f211b1d1b6774b806ad01c",
+          "source_hash": "6fc37c8dd6b9031010bd8311cf5fdb3e70f3fe980b8ced8aad32551a67c05b45",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-playersdb/tests/examples.py",
           "source_revision": "dayz-playersdb@2026-12-13",
@@ -56856,7 +56856,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2725b59e694ff7457138f2d7ee39492cb63991c5a9f211b1d1b6774b806ad01c",
+      "output_hash": "6fc37c8dd6b9031010bd8311cf5fdb3e70f3fe980b8ced8aad32551a67c05b45",
       "output_path": "skills/dayz-playersdb/tests/examples.py",
       "routing_artifact_id": "skill/dayz-playersdb",
       "verification_level": "offline_tested"
@@ -56870,7 +56870,7 @@
           "decision": "adopt",
           "decision_evidence": "63 offline tests (positive, negative and mutation-killing) over synthetic blobs.",
           "license": "MIT",
-          "source_hash": "8c222add7301e3d1828121a7e8bc93eec9d2bfe25371ee82c683c24d03a89858",
+          "source_hash": "59ae647197f26c5ffb4020a78ef6e82ea35c407c2c0dc785545966f18a534820",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-playersdb/tests/test_playersdb.py",
           "source_revision": "dayz-playersdb@2026-12-13",
@@ -56878,7 +56878,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8c222add7301e3d1828121a7e8bc93eec9d2bfe25371ee82c683c24d03a89858",
+      "output_hash": "59ae647197f26c5ffb4020a78ef6e82ea35c407c2c0dc785545966f18a534820",
       "output_path": "skills/dayz-playersdb/tests/test_playersdb.py",
       "routing_artifact_id": "skill/dayz-playersdb",
       "verification_level": "offline_tested"

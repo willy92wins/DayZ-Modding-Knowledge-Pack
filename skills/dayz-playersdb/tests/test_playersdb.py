@@ -319,7 +319,7 @@ def test_cli_fail_closed_and_raw(folder):
 def test_cf_items_by_object(kind):
     player = ex.player(cf=True)
     assert player[98] == 0
-    script = {"stomach": player[:98] + b"\x01\x01\x01\x01" + player[99:],
+    script = {"stomach": player[:98] + bytes([api.MAX_STOMACH_ITEMS + 1]) + player[99:],
               "opaque": b"\xff", "vanilla": ex.player()}[kind]
     data = ex.blob(ex.cf_items(), script=script)
     result = api.decode_blob(data)
@@ -519,8 +519,9 @@ def bare_cf_items():
 
 def test_cf_prefix_confirms_bare_cf_items_when_the_player_tail_fails():
     player = ex.player(cf=True)
-    stomach = player[:98] + b"\x01\x01\x01\x01" + player[99:]
-    data = ex.blob(bare_cf_items(), script=stomach)
+    assert player[98] == 0
+    broken = player[:98] + bytes([api.MAX_STOMACH_ITEMS + 1]) + player[99:]
+    data = ex.blob(bare_cf_items(), script=broken)
     result = api.decode_blob(data)
     assert result["character"]["state"] is None
     for node in result["inventory"]:
@@ -531,3 +532,45 @@ def test_cf_prefix_confirms_bare_cf_items_when_the_player_tail_fails():
 def test_bare_cf_items_stay_unconfirmed_without_a_cf_player():
     result = api.decode_blob(ex.blob(bare_cf_items(), script=b"\xff"))
     assert all(node["state"] is None for node in result["inventory"])
+
+
+def stomach_at(player):
+    return player.index(b"\xd2" + ex.u32(987654)) + 5
+
+
+def test_stomach_contents_are_read():
+    player = ex.player()
+    at = stomach_at(player)
+    assert player[at] == 0
+    food = b"\xd2" + bytes.fromhex("52049d03") + b"\x00\x1e"
+    script = player[:at] + b"\x02" + food + food + player[at + 1:]
+    data = ex.blob(script=script)
+    state = api.decode_blob(data)["character"]["state"]
+    assert state["stomach_count"] == 2
+    assert state["stomach"][0] == {"packed": 0x039d0452, "agents": 0, "temperature": 30}
+    partition(api.decode_blob(data), data)
+
+
+def test_stomach_count_over_the_cap_stays_unknown():
+    player = ex.player()
+    at = stomach_at(player)
+    script = player[:at] + bytes([api.MAX_STOMACH_ITEMS + 1]) + player[at + 1:]
+    assert api.decode_blob(ex.blob(script=script))["character"]["state"] is None
+
+
+def test_timed_and_untimed_modifiers():
+    # Morphine (43) with attached time 300, broken legs (23), saline (30) with 1000.
+    mods = b"\x03" + b"\x2b" + ex.compact(300) + b"\x17" + b"\x1e" + ex.compact(1000)
+    data = ex.blob(script=ex.player(extra=MOD_STATS, mods=mods))
+    result = api.decode_blob(data)
+    state = result["character"]["state"]
+    assert state["modifiers"] == [{"id": 43, "attached_time": 300}, {"id": 23},
+                                  {"id": 30, "attached_time": 1000}]
+    assert state["modifier_ids"] == [43, 23, 30]
+    partition(result, data)
+
+
+@pytest.mark.parametrize("mods", [b"\x01\x05", b"\x02\x17\x17"])
+def test_unknown_or_repeated_modifier_stays_unknown(mods):
+    data = ex.blob(script=ex.player(mods=mods))
+    assert api.decode_blob(data)["character"]["state"] is None

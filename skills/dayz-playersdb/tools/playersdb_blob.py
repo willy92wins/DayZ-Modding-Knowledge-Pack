@@ -180,14 +180,34 @@ def cf_storage(r):
 
 
 MAX_EXTRA_STATS = 16
+MAX_STOMACH_ITEMS = 64
+
+
+# Vanilla eModifiers ids (4_World/Classes/PlayerModifiers/eModifiers.c).
+# Persistent modifiers that track their attached time write it after the id
+# (ModifiersManager.OnStoreSave); 12 and 23 are persistent without a time.
+TIMED_MODIFIERS = frozenset({16, 17, 26, 30, 34, 35, 41, 42, 43, 44, 45, 50, 59})
+UNTIMED_MODIFIERS = frozenset({12, 23})
+
+
+def modifiers(r):
+    count = r.integer("modifier_count")
+    r.require(0 <= count <= len(TIMED_MODIFIERS | UNTIMED_MODIFIERS), "unsupported modifiers")
+    found = []
+    for _ in range(count):
+        modifier = r.integer("modifier_id")
+        r.require(modifier in TIMED_MODIFIERS | UNTIMED_MODIFIERS
+                  and all(m["id"] != modifier for m in found), "unsupported modifier")
+        entry = {"id": modifier}
+        if modifier in TIMED_MODIFIERS:
+            entry["attached_time"] = r.integer("modifier.attached_time")
+        found.append(entry)
+    return found
 
 
 def _tail_after_stats(r, version):
     """Modifiers and agents: the strong anchor that follows the stat table."""
-    count = r.integer("modifier_count")
-    r.require(count in (0, 1), "unsupported modifiers")
-    if count:
-        r.require(r.integer("modifier_id") == 23, "unsupported modifier")
+    modifiers(r)
     expected = {1 << n for n in range(11 if version == 144 else 9)}
     seen = set()
     for _ in range(len(expected)):
@@ -238,14 +258,9 @@ def player_script(r, version, has_cf):
     out["stats"] = stats
     out["extra_stats"] = extra_stats(r, version)
 
-    # Other modifiers may also store an attached time or custom fields.
-    count = r.integer("modifier_count")
-    r.require(count in (0, 1), "unsupported modifiers")
-    out["modifier_ids"] = []
-    if count:
-        modifier = r.integer("modifier_id")
-        r.require(modifier == 23, "unsupported modifier")
-        out["modifier_ids"].append(modifier)
+    # A modded modifier, or one with custom fields, stays unsupported.
+    out["modifiers"] = modifiers(r)
+    out["modifier_ids"] = [m["id"] for m in out["modifiers"]]
     agents = {}
     expected = {1 << n for n in range(11 if version == 144 else 9)}
     for _ in range(len(expected)):
@@ -262,8 +277,14 @@ def player_script(r, version, has_cf):
                         "type": r.integer("bleeding.type")}
                        for i in range(32) if bits & (1 << i)]
     out["stomach_checksum"] = r.integer("stomach.checksum")
-    r.require(r.integer("stomach.count") == 0, "non-empty stomach")
-    out["stomach_count"] = 0
+    count = r.integer("stomach.count")
+    r.require(0 <= count <= MAX_STOMACH_ITEMS, "unsupported stomach count")
+    # PlayerStomach.OnStoreSave: packed stage/id/amount, agents, temperature.
+    out["stomach"] = [{"packed": r.integer("stomach.packed"),
+                       "agents": r.integer("stomach.agents"),
+                       "temperature": r.integer("stomach.temperature")}
+                      for _ in range(count)]
+    out["stomach_count"] = count
     out["broken_legs"] = r.integer("broken_legs")
     out["persistence_flags"] = r.integer("persistence_flags")
     out["on_ladder"] = r.flag("on_ladder")
