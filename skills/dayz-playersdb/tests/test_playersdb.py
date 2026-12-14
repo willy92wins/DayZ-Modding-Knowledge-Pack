@@ -479,3 +479,55 @@ def test_empty_count_and_cut_are_identical():
     assert data == ex.shortened(b"\x80", 1)
     result = api.decode_blob(data)
     assert result["status"] == "unsupported" and result["inventory"][0]["native"] is None
+
+
+# A mod (here: an int, a float and a 0/1 int) appends its own stats after the
+# vanilla table. The modifier and agent records that follow are the anchor.
+MOD_STATS = b"\xd1\x7f\x16" + ex.real(20) + b"\x01"
+
+
+@pytest.mark.parametrize("cf", [False, True])
+def test_mod_extra_stats_before_modifiers(cf):
+    data = ex.blob(script=ex.player(cf=cf, extra=MOD_STATS))
+    result = api.decode_blob(data)
+    state = result["character"]["state"]
+    assert state is not None
+    assert state["extra_stats"] == [{"type": "int", "value": 5759},
+                                    {"type": "real", "value": 20.0},
+                                    {"type": "int", "value": 1}]
+    assert state["stats"]["energy"] == 740 and state["agents"]["2"]["count"] == 350
+    assert ("cf" in state) == cf
+    partition(result, data)
+
+
+def test_vanilla_player_has_no_extra_stats():
+    state = api.decode_blob(ex.blob()).get("character")["state"]
+    assert state["extra_stats"] == []
+
+
+def test_more_extra_stats_than_the_cap_stay_unknown():
+    fits = ex.blob(script=ex.player(extra=b"\x7e" * api.MAX_EXTRA_STATS))
+    assert len(api.decode_blob(fits)["character"]["state"]["extra_stats"]) == api.MAX_EXTRA_STATS
+    over = ex.blob(script=ex.player(extra=b"\x7e" * (api.MAX_EXTRA_STATS + 1)))
+    assert api.decode_blob(over)["character"]["state"] is None
+
+
+def bare_cf_items():
+    return [ex.item(2, "Rag", "Body", ex.BASE + b"\x05\x00"),
+            ex.item(3, "Battery9V", "Body", ex.BASE + b"\x05\x00")]
+
+
+def test_cf_prefix_confirms_bare_cf_items_when_the_player_tail_fails():
+    player = ex.player(cf=True)
+    stomach = player[:98] + b"\x01\x01\x01\x01" + player[99:]
+    data = ex.blob(bare_cf_items(), script=stomach)
+    result = api.decode_blob(data)
+    assert result["character"]["state"] is None
+    for node in result["inventory"]:
+        assert node["state"]["cf"] == {"version": 5, "mods": []}
+    partition(result, data)
+
+
+def test_bare_cf_items_stay_unconfirmed_without_a_cf_player():
+    result = api.decode_blob(ex.blob(bare_cf_items(), script=b"\xff"))
+    assert all(node["state"] is None for node in result["inventory"])

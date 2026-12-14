@@ -178,6 +178,45 @@ def cf_storage(r):
     return {"version": version, "mods": mods}
 
 
+
+MAX_EXTRA_STATS = 16
+
+
+def _tail_after_stats(r, version):
+    """Modifiers and agents: the strong anchor that follows the stat table."""
+    count = r.integer("modifier_count")
+    r.require(count in (0, 1), "unsupported modifiers")
+    if count:
+        r.require(r.integer("modifier_id") == 23, "unsupported modifier")
+    expected = {1 << n for n in range(11 if version == 144 else 9)}
+    seen = set()
+    for _ in range(len(expected)):
+        key = r.integer("agent.id")
+        r.require(key in expected and key not in seen, "unexpected agent")
+        seen.add(key)
+        r.integer("agent.count")
+        r.real("agent.resistance")
+
+
+def extra_stats(r, version):
+    """Scalars a mod appends to the stat table, found by the anchor after them."""
+    extra = []
+    for _ in range(MAX_EXTRA_STATS + 1):
+        probe = Reader(r.data, r.pos, r.end)
+        try:
+            _tail_after_stats(probe, version)
+            return extra
+        except DecodeError:
+            pass
+        if r.peek() in (0xc7, 0xc8, 0xc9, 0xca):
+            box = {}
+            r.real("stat.extra_real", box)
+            extra.append({"type": "real", "value": box.get("extra_real")})
+        else:
+            extra.append({"type": "int", "value": r.integer("stat.extra_int")})
+    r.require(False, "too many extra stats")
+
+
 def player_script(r, version, has_cf):
     out = variables(r)
     if has_cf:
@@ -197,6 +236,7 @@ def player_script(r, version, has_cf):
         else:
             r.real(name, stats)
     out["stats"] = stats
+    out["extra_stats"] = extra_stats(r, version)
 
     # Other modifiers may also store an attached time or custom fields.
     count = r.integer("modifier_count")
@@ -382,6 +422,19 @@ def inventory(r, version, player_cf, budget, depth=0):
     return nodes
 
 
+
+def _player_cf_prefix(data, script):
+    """CF header right after the variables of a character whose state failed later."""
+    probe = Reader(data, script["offset"], script["offset"] + script["length"])
+    try:
+        variables(probe)
+        cf = cf_storage(probe)
+        probe.integer("life_stage")
+    except DecodeError:
+        return None
+    return True if cf["version"] == 5 else None
+
+
 def decode_blob(data):
     """Return one complete tree. Never scan for the next apparent classname."""
     if not isinstance(data, bytes) or len(data) > MAX_BYTES:
@@ -410,7 +463,10 @@ def decode_blob(data):
     char.update(entity_data(body, version))
     body.done()
     budget = [MAX_OBJECTS]
-    player_cf = None if char["state"] is None else "cf" in char["state"]
+    if char["state"] is not None:
+        player_cf = "cf" in char["state"]
+    else:
+        player_cf = _player_cf_prefix(data, char["script"])
     tree = inventory(r, version, player_cf, budget)
     r.done()
     fields, unknown = [], []
