@@ -9172,10 +9172,20 @@
           "source_path": "skills/dayz-blender-visual-review/references/FORMATO-CHECKLIST.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored reference correction matching the offline visual calibration checklist identity check and its focused CLI fixtures; not a model or visual validation.",
+          "license": "MIT",
+          "source_hash": "1a8020c1f817ca02ee31c4f1acb44047390d14381ffc0e3a7b2e71adb7228ad6",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/references/FORMATO-CHECKLIST.md",
+          "source_revision": "c42a203e5371cd914f81142849705f8cbf768f70",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3d6582782f935eb0e74a154b844c5eb690e0861afef60d52d412cf9cc3d7fcc9",
+      "output_hash": "1a8020c1f817ca02ee31c4f1acb44047390d14381ffc0e3a7b2e71adb7228ad6",
       "output_path": "skills/dayz-blender-visual-review/references/FORMATO-CHECKLIST.md",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "cross_checked"
@@ -9270,13 +9280,43 @@
           "source_path": "blender-visual-review/references/vr_calibrate.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline calibration reporting and synthetic CLI checks. DeepSeek proposal adapted, independently reviewed and tested on Python 3.10, 3.12 and 3.14; no runtime or model call.",
+          "license": "MIT",
+          "source_hash": "ceda46fa856faac3092720822812aca283a94c4204b3b725963d0c09a9639e75",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
+          "source_revision": "15e4785de28f3e56a23ae4cd58feca8ef084aed8",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline calibration eligibility by definitive labels; introduced synthetic CLI regression fixtures run on Python 3.10 and 3.14.",
+          "license": "MIT",
+          "source_hash": "a73c899ec8fc752a59119e194fd12b36e8eff59b7fd8f344b1ea75151ebae911",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
+          "source_revision": "7b1b99766b1e251a1db94bd04d2b5243e95922d0",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline calibration checklist identity check and synthetic CLI coverage on Python 3.14; no model run or visual validation.",
+          "license": "MIT",
+          "source_hash": "85c51423c0175c511e76a961e0fe93e473ce79388a359d6f12b0f74739bc05c9",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
+          "source_revision": "98aa6a196d4ff4fd24e025b00f6c347b12ca411f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c835e1c47fd2a503ffcdb5867fc6ef197229ef38e56c9a88cc07c128a0fa9b9e",
+      "output_hash": "c3363075a710aaf2c30f782c350966abb79babd0db340a31c2c5e133a63c16b0",
       "output_path": "skills/dayz-blender-visual-review/references/vr_calibrate.py",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
-      "verification_level": "cross_checked"
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-blender-visual-review/references/vr_delta.py",
@@ -9341,6 +9381,48 @@
       "output_path": "skills/dayz-blender-visual-review/references/vr_score.py",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored offline calibration reporting and synthetic CLI checks. DeepSeek proposal adapted, independently reviewed and tested on Python 3.10, 3.12 and 3.14; no runtime or model call.",
+          "license": "MIT",
+          "source_hash": "1dc03f5d8c3b8097482afdc8be4e53e106ef1082e17ed5808c1ca723f3aa8d52",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+          "source_revision": "15e4785de28f3e56a23ae4cd58feca8ef084aed8",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline calibration eligibility by definitive labels; introduced synthetic CLI regression fixtures run on Python 3.10 and 3.14.",
+          "license": "MIT",
+          "source_hash": "f97e1b3f4f0f7ec29df8d074d4f3345d0d124604f6d8e06e64f68dde06b6cc55",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+          "source_revision": "7b1b99766b1e251a1db94bd04d2b5243e95922d0",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline calibration checklist identity check and synthetic CLI coverage on Python 3.14; no model run or visual validation.",
+          "license": "MIT",
+          "source_hash": "a2ce53365fe5524e39ec1e8b0e82d7316409e0e3a2ac01ff86a2e2f9ebefe194",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+          "source_revision": "98aa6a196d4ff4fd24e025b00f6c347b12ca411f",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "c3b4c97f6b2473217475f6183feed26274549bc4dab326676220ab8328ce8d7a",
+      "output_path": "skills/dayz-blender-visual-review/tests/test_vr_calibrate.py",
+      "routing_artifact_id": "skill/dayz-blender-visual-review",
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-3d-viewer/skill.md",
@@ -35591,7 +35673,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a348fc2a61ec4eb7b0f19b7e71684e1b9c0493d3e09d68ab230de3606bd7a5c7",
+      "output_hash": "affc986763287f0ce36e83e38a59882fca7dab17bcb2b6d9d6c6279f689444cc",
       "output_path": "tools/dayz-script-validator/scripts/detectors/layout_xml_format.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40077,7 +40159,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e4c4eefb51c4ea46ba327c8ae32107fe89a8bc50b59163de8d981bd0df0cd50f",
+      "output_hash": "a05196fc65efc5453a4442925793c1aafc94a9b51c4e31e9a0f2b9e544d510e3",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

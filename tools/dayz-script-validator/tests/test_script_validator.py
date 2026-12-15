@@ -1979,6 +1979,27 @@ class TestLayoutXmlFormat(unittest.TestCase):
         assert_standard_findings(self, result)
 
 
+    def test_xml_prefix_is_not_always_an_xml_declaration(self):
+        cases = (
+            ('<?xml-stylesheet type="text/xsl" href="layout.xsl"?>\n<root/>', False),
+            ('<?xml-model href="layout.rng"?>\n<root/>', False),
+            ('<?xml version="1.0"?>\n<root/>', True),
+            ('<?XML version="1.0"?>\n<root/>', True),
+            ('<?xml', True),
+            ('<?xml?>', True),
+            ('<GUI>', True),
+        )
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "probe.layout"
+            for source, expected in cases:
+                with self.subTest(source=source):
+                    path.write_text("// fixture\n" + source, encoding="utf-8")
+                    code, result = script_validator.run([str(path)])
+                    errors = [(e["rule_id"], e["line"]) for e in result["errors"]]
+                    self.assertEqual(errors, [("LAYOUT-XML-FORMAT", 2)] if expected else [])
+                    self.assertEqual(code, int(expected))
+
+
 class TestEsLayoutFileMissing(unittest.TestCase):
     def test_present_layout_passes(self):
         addon_root = FIXTURES / "layout_file_missing" / "ok_present"
