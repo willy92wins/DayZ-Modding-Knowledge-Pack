@@ -12,7 +12,7 @@ It contains three things:
 
 | Part | What it is |
 |---|---|
-| `skills/` | 45 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
+| `skills/` | 46 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
 | `tools/` | The **py3d DayZ fork** plus strict RTM/SEAnim inspection, MLOD pre-export, ODOL parity, the pre-PBO script/config linter, the vehicle-proxy gate, UI lab, `.layout` previewer and 3D-viewer tools, a PBO entry diff, a structural navmesh comparison and an experimental Terrain Builder runner. |
 | `knowledge/` | **Verified reference notes** — technical facts, infra, and cross-project pattern syntheses. |
 
@@ -83,6 +83,7 @@ DayZ-Modding-Knowledge-Pack/
 │   ├── dayz-proxy-align/         ← visual proxy gizmo + lossless write-back
 │   ├── dayz-basebuilding/        ← buildable structures (BaseBuildingBase)
 │   ├── dayz-persistence/         ← OnStoreSave/Load, schema migration, data safety
+│   ├── dayz-playersdb/           ← players.db Player.Data blob: item tree, slots, stats
 │   ├── dayz-texture-pipeline/    ← .paa / .rvmat / native PBR maps
 │   ├── dayz-particles/           ← .ptc / .emat particle pipeline
 │   ├── dayz-sound-system/        ← CfgSoundShaders/Sets + client audio API
@@ -245,6 +246,7 @@ back to it.
 | `dayz-physics-engine` | **Rigid bodies, layers, raycasts, contacts**: `dBody*`/`dGeom*`/`dJoint*`, `PhxInteractionLayers`, `RaycastRV` vs `*Bullet`, `EOnContact`, TransportHit, "player walks through my object". |
 | `dayz-environment-hazards` | **Environmental hazards and weather events**: sandstorms (`sandstormFrequency`, `ScriptedSandstormController`, shelter fade, `DEF_DUST_PARTICLE`), temperature and solar exposure (`ThermalBias`, `HeatStroke`, `IsInShadow`), oil pits (`OilPitArea`), silicosis, irritated eyes, `AGT_AIRBOURNE_SOLID`, `WashHead`, Badlands, and Nasdara. |
 | `dayz-persistence` | **Entity persistence and data safety**: designing, implementing, debugging, or auditing `OnStoreSave`/`OnStoreLoad` streams, CF `ModStorage` and `storageVersion`, format migration/rollback, sidecar JSON, recoverable file replacement, `CombinationLock` stream v143, code lock, `ThermalBiasHandler`, `GAME_STORAGE_VERSION`, and `BunkerBroadcastPersistenceStorage.bin`. |
+| `dayz-playersdb` | **A saved character in `players.db`**: reading `Players.Data` offline (item tree, slots and cargo, script stats, character state), the field map behind the JSON, and `tools/playersdb_blob.py` — stdlib only, 63 offline tests, world/sidecar files refused. Snapshot of the last save, not live state. |
 | `dayz-underground` | **Underground areas and terrain holes** in DayZ 1.30 (stable 1.30.164200): bunkers, tunnels, caves, `SurfaceIsHole`, `holes.cfg`, `CfgWorlds Holes` (`tiles[]`), Buldozer `MarkUnderground`/`CopyTileCoord`, `cfgundergroundtriggers.json` (`UndergroundTrigger`, `EyeAccommodation`, `EUndergroundPresence`, `INPUT_UDT_UNDERGROUND_SYNC`), and `cfgbunkerbroadcast.json`. |
 
 **Process, QA & tooling** (domain-agnostic — use them across all of the above)

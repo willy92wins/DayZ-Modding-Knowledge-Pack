@@ -1457,10 +1457,20 @@
           "source_path": ".github/copilot-instructions.md",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Playbook count 45 to 46 after adding dayz-playersdb.",
+          "license": "MIT",
+          "source_hash": "40ecc9a89c7314b86061d08fe38ae27fc681da90a33e7a3f85db82e9b3fe003d",
+          "source_id": "pack-r22-authored",
+          "source_path": ".github/copilot-instructions.md",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a375cb7ac5821ad5837f839d7156faef2c386d4ff786aa5da858f8530f7dce67",
+      "output_hash": "40ecc9a89c7314b86061d08fe38ae27fc681da90a33e7a3f85db82e9b3fe003d",
       "output_path": ".github/copilot-instructions.md",
       "routing_artifact_id": "root/copilot-instructions",
       "verification_level": "cross_checked"
@@ -1657,10 +1667,20 @@
           "source_path": "AGENTS.md",
           "source_revision": "dayz-mod-dev@2026-11-13",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Playbook count 45 to 46 after adding dayz-playersdb.",
+          "license": "MIT",
+          "source_hash": "55f79b5de01fa2d8a216b0a881bc4c9eebae247b4f034f43a3c826e1124976ab",
+          "source_id": "pack-r22-authored",
+          "source_path": "AGENTS.md",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ddb52a17c6063c42fd146e2dd8d11682288db64fd05a5a45dc7d5eb3ddbc3a79",
+      "output_hash": "55f79b5de01fa2d8a216b0a881bc4c9eebae247b4f034f43a3c826e1124976ab",
       "output_path": "AGENTS.md",
       "routing_artifact_id": "root/agents",
       "verification_level": "cross_checked"
@@ -4323,10 +4343,20 @@
           "source_path": "README.md",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Added the dayz-playersdb row to the skill tree and the persistence table; playbook count 45 to 46.",
+          "license": "MIT",
+          "source_hash": "8f0533cd7da3d007218cb0b0323cbabed1efc507427f74eaaa1653e79508c2f8",
+          "source_id": "pack-r22-authored",
+          "source_path": "README.md",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "283d919c8bdb16797fc4124883143a0fb27b19dc72226335d512b963d167c403",
+      "output_hash": "8f0533cd7da3d007218cb0b0323cbabed1efc507427f74eaaa1653e79508c2f8",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -56823,6 +56853,116 @@
       "output_hash": "5019be489e26f89c10f72846a63e0b6241cdd62063df98e87475d00ddeeefdd4",
       "output_path": "tools/dayz-auto-remesh/tests/test_reap_tree.py",
       "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-playersdb/skill.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New skill authored 2026-12-13 for reading the Players.Data blob of DayZ players.db offline. Two review rounds by another model family (second round OK; open P2/P3 listed in the PR). No personal paths, identifiers or server names.",
+          "license": "MIT",
+          "source_hash": "6248deda92295001a659ee63edbd22221cf2d519511629346f4607b1a0be73ca",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-playersdb/SKILL.md",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6248deda92295001a659ee63edbd22221cf2d519511629346f4607b1a0be73ca",
+      "output_path": "skills/dayz-playersdb/SKILL.md",
+      "routing_artifact_id": "skill/dayz-playersdb",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-playersdb/references/format.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Field map of the Players.Data blob, decoded from synthetic and scrubbed copies; [EXACT] only where offsets were cross-checked, [DESIGN] for hypotheses.",
+          "license": "MIT",
+          "source_hash": "7ef81fb642659ff7345e285349cd88b0af3788d02ee0279c3a3a7394e950027e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-playersdb/references/format.md",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7ef81fb642659ff7345e285349cd88b0af3788d02ee0279c3a3a7394e950027e",
+      "output_path": "skills/dayz-playersdb/references/format.md",
+      "routing_artifact_id": "skill/dayz-playersdb",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-playersdb/tools/playersdb_blob.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Stdlib-only reader for Players.Data; read-only SQLite access, malformed blobs rejected without out-of-range reads.",
+          "license": "MIT",
+          "source_hash": "a607339bd881fe2d19dc17029dc08c0e9967eb5d1d1304cebbb1c58e97c2f812",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-playersdb/tools/playersdb_blob.py",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "a607339bd881fe2d19dc17029dc08c0e9967eb5d1d1304cebbb1c58e97c2f812",
+      "output_path": "skills/dayz-playersdb/tools/playersdb_blob.py",
+      "routing_artifact_id": "skill/dayz-playersdb",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-playersdb/tests/examples.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Synthetic blob builders for the offline tests; no real player data.",
+          "license": "MIT",
+          "source_hash": "6fc37c8dd6b9031010bd8311cf5fdb3e70f3fe980b8ced8aad32551a67c05b45",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-playersdb/tests/examples.py",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6fc37c8dd6b9031010bd8311cf5fdb3e70f3fe980b8ced8aad32551a67c05b45",
+      "output_path": "skills/dayz-playersdb/tests/examples.py",
+      "routing_artifact_id": "skill/dayz-playersdb",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-playersdb/tests/test_playersdb.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "63 offline tests (positive, negative and mutation-killing) over synthetic blobs.",
+          "license": "MIT",
+          "source_hash": "59ae647197f26c5ffb4020a78ef6e82ea35c407c2c0dc785545966f18a534820",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-playersdb/tests/test_playersdb.py",
+          "source_revision": "dayz-playersdb@2026-12-13",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "59ae647197f26c5ffb4020a78ef6e82ea35c407c2c0dc785545966f18a534820",
+      "output_path": "skills/dayz-playersdb/tests/test_playersdb.py",
+      "routing_artifact_id": "skill/dayz-playersdb",
       "verification_level": "offline_tested"
     }
   ]
