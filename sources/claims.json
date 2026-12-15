@@ -6357,6 +6357,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "queue-sp567@2026-12-15",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+      "claim_id": "CLAIM-ENF-LAND-GROUND-SP561",
+      "evidence_locator": "SP-561, dedicated DayZDiag 1.30.164484, 2026-12-15. SP561_ayu.chernarusplus/init.c:24-86,96-148. Filtered server logs measurements-a.log:1-68 and measurements-b.log:1-111 (SHA-256 0b8656b4525a76a0302fe97bb5090f101992bd4059dd3ea6029081bf7065ba0d for B). Six upright classes, 120 measurements, ODOL v56 header centres and six paired client views plus low views. See scripts/3_game/global/game.c:449,680,703-705,1176, entities/object.c:103,287 and ce/centraleconomy.c:10-38.",
+      "license": "MIT",
+      "line_end": 745,
+      "line_start": 735,
+      "observed_at": "2026-12-15",
+      "promotion_artifact_id": "skill/dayz-enforce-script-reference",
+      "source_id": "pack-r21-authored",
+      "source_revision": "sp561-ground@2026-12-15",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1

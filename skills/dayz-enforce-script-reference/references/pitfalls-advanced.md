@@ -729,3 +729,17 @@ These are diagnostic checks for 1.30. Reproduce the smallest expression on the t
 [DESIGN] Record a normal player view first. After deactivating a client camera, walk and turn. Verify a fresh world render and compare `GetCurrentCameraPosition` with the moving player alongside control and HUD checks. Deleting the camera alone left the last pose on a 1.30.164423 diagnostic client. Reselecting the current player on that client restored the view in that test. Treat reselection as a lifecycle event. Check selection hooks, pause and reconnect with the actual mod set before relying on it in retail. For a sustained player view, compare a registered player camera.
 
 For depth of field, start from a sharp frame. Compare the game's depth-of-field override alone against a separate pass with camera focus. Use one near and one far edge and reverse the focus distance. Report sharpness retained on the subject and loss in the background. Combining both controls blurred the entire frame in one test. Calibrate pixel projection from a known rotation and measured image displacement before trusting a requested field of view. <!-- claim: CLAIM-QUEUE-534-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+
+## Grounding six vanilla Land classes
+
+[EXACT][CLAIM-ENF-LAND-GROUND-SP561] **SP-561.** A container or wreck can be half buried even when its reported Y equals the terrain height. For the six classes below, `CreateObjectEx` placed the **model origin** at the requested Y. The visible base extends below that origin.
+
+1. On the server, read `CfgVehicles <class> model` with `ConfigGetText`. Remove a leading backslash and append `.p3d` if the extension is missing. Create a temporary model with `g_Game.CreateStaticObjectUsingP3D(model, "0 0 0", "0 0 0", 1.0, true)`. If the path or probe is missing, report that the offset is unknown.
+2. Store `probe.GetBoundingCenter()` in a vector `bc` and delete the probe with `g_Game.ObjectDelete(probe)`. Use `g_Game.SurfaceY(x, z) + bc[1]` as the Y passed to `CreateObjectEx` from the start. Check its return value. The tested placement used `ECE_CREATEPHYSICS | ECE_UPDATEPATHGRAPH | ECE_KEEPHEIGHT` without `ECE_TRACE`, retaining the same lifetime and persistence flags as the control.
+3. Check `GetPosition()[1] - SurfaceY` against `bc[1]` immediately and after settling. Take a low side view on clear, nearly level ground. Inspect the base or the wreck's supports for burial and visible gaps. Individual vertices may extend below the terrain even with the correct origin height.
+
+**Dedicated DayZDiag 1.30.164484, Chernarus, 2026-12-15.** Server measurements and client images agreed for `Land_Container_1Bo`, `Land_Container_1Aoh`, `Land_Wreck_Ikarus`, `Land_Wreck_V3S`, `Land_Wreck_Volha_Blue` and `Land_Wreck_Volha_Police`. The maximum absolute difference from the installed ODOL centre was below 0.016 mm through the final sample after 75 seconds. Paired views showed the corrected models resting on concrete.
+
+**What changed the height.** Switching flags alone left all six origins at terrain height. Adding the offset also worked with the original `ECE_PLACE_ON_SURFACE` flags. This test establishes the offset for these upright models. Check other models, rotations and slopes separately.
+
+DayZ 1.30 declares these APIs and flags in `3_game/global/game.c:449,680,703–705,1176`, `3_game/entities/object.c:103,287` and `3_game/ce/centraleconomy.c:10,13,17,28,30–32,38`.
