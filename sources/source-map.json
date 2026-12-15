@@ -7653,10 +7653,20 @@
           "source_path": "promotions/promotion-map.json",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Route the five outputs of the existing dayz-playersdb skill from #273. At 6fc8552 promote --check rejected all five as PROMOTION-UNROUTED. Match the destination set used by dayz-persistence.",
+          "license": "MIT",
+          "source_hash": "7e7c794549ed8bf908c694946a733a3b89a9fdc30344dd4fc7069141d9596bde",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/promotion-map.json",
+          "source_revision": "playersdb-route@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7c3d20bde5c3f61ef453f70907204d9eca9ba3d3fd44d60cffde945adf845f82",
+      "output_hash": "7e7c794549ed8bf908c694946a733a3b89a9fdc30344dd4fc7069141d9596bde",
       "output_path": "promotions/promotion-map.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
