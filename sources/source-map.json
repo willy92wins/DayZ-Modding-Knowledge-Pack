@@ -57636,6 +57636,29 @@
       ],
       "output_hash": "9ac71ea0d9abb9548b4a7e7cbdf769676471a838a9de249f67b81ae52a477e2b",
       "output_path": "promotions/receipts/a219baddb402b9f2679b5566.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/d741b86e329f94f2694830e0.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 1397f91 with SP-568 verified engine-class checks. Receipt d741b86e329f94f2694830e0 completed at 2026-12-15T18:13:18.092488+00:00. PASS. Verified all 142 operations and 171 logical paths. Only the two installations of dayz-enforce-script-reference changed outside the snapshots.",
+          "license": "MIT",
+          "source_hash": "7946414f5d6df732b85228f46150062464cd9782c293fe8075240b2dcf182c3b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/d741b86e329f94f2694830e0.json",
+          "source_revision": "sp568-compiler-receipt@2026-12-15",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "7946414f5d6df732b85228f46150062464cd9782c293fe8075240b2dcf182c3b",
+      "output_path": "promotions/receipts/d741b86e329f94f2694830e0.json"
     }
   ]
 }
