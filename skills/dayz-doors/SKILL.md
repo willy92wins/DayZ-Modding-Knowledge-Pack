@@ -166,3 +166,7 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about door leaf and hinge detection, `class Doors` templates and door placement thresholds. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Persistent door fixtures
+
+After a restart, verify orientation, attached state and the actual interaction on a map building. Repeat after rebuilding the part. Use the [rebuild and persistence checks](../dayz-basebuilding/SKILL.md#rebuilt-doors-on-persistent-map-buildings).

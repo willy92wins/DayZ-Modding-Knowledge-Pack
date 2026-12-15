@@ -162,3 +162,7 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Script sources after a game update
+
+[DESIGN] Compare the executable build and the installed scripts archive with the provenance of the extracted tree. If uncertain, extract the installed archive into a separate directory and compare per-file hashes by normalised relative path. Report missing, extra and changed paths. Equal sizes did not catch every change in a 1.30 update. Cite against the matching extract and keep the original working tree intact. <!-- claim: CLAIM-QUEUE-475-DAYZ-PREFLIGHT -->

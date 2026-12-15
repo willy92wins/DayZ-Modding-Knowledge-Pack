@@ -496,3 +496,14 @@ uses `NormalMapSpecularDIMap`, a procedural normal and a Stage2 SMDI.
    on one. Check that relief stays aligned, highlights change only as
    intended, and the wear overlay reaches the intended part. Record this
    separately from the path audit.
+
+### Comparing a Super material with its preview in game
+
+[DESIGN] When paint looks washed out, try a controlled material swap before rebaking the atlas.
+
+1. Match the deployed PBO hashes to the build. Fix the class, damage state, mesh, atlas, camera, field of view, weather and light. Compare game captures to each other. Use the preview as a visual reference.
+2. Repeat the original through the same override to measure variation. In a separate pass apply an unmistakable colour to the target selection. If it colours other parts or misses the intended faces, fix the binding first.
+3. Swap only the Stage7 environment. Hold Stage6 and the other maps fixed. Try specular strength separately, then compare the Stage1 normal with a flat control. For a colour cast, vary diffuse, ambient and specular RGB one at a time with the same atlas.
+4. Wait for complete parts, sharp textures and stable shadows across successive frames. Measure colour, brightness and highlight spread inside each surface away from edges. Track a background patch too. A change within repeat variation or a shifting background is inconclusive.
+5. If geometry also changed, put the previous mesh under the current materials. Repeat exterior and pilot views separately. A restored outline alone does not identify which LOD was drawn.
+6. Retest the finalists under a second light and at a grazing angle. Restart with the intended class and packaged candidate alone. Repeat the matched views and retain the images, camera settings and hashes. <!-- claim: CLAIM-QUEUE-566-DAYZ-TEXTURE-PIPELINE -->

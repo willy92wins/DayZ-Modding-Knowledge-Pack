@@ -1351,3 +1351,13 @@ Building is one step of the loop in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md) (
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about binarize and FileBank command lines, binarize limits and inheritance workarounds, `types.xml` placement. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Checking a packaged input preset
+
+Check the version inside the deployed addon. Within `<modded_inputs>`, `<inputs>` contains `<actions>` and `<preset>` is a sibling of `<inputs>`. Keep button bindings in the preset. On the tested 1.30.164423 client a misplaced preset disabled the whole mod's bindings. Inspect the client RPT for `[Inputs]` and unknown button names, even with a clean script log. Test the default and one mod binding independently. <!-- claim: CLAIM-QUEUE-550-DAYZ-PBO-BUILD -->
+
+### When build evidence can be stale
+
+[DESIGN] Use a short ordinary source path. If AddonBuilder rejects an extended Windows path, compare the same sources under a short staging root. Check that the current invocation can write its report without truncating it. A GUI instance can hold the report open. Never attribute a previous result to the current process.
+
+Check configuration syntax independently of the script linter. Convert the configuration to a fresh disposable binary, require success and verify the new output. Keep this probe outside the addon. If syntax passes but packaging fails, compare the deployed archive with the staged file list. Confirm script compilation on the target engine with the actual dependencies. For a negative control, use an isolated copy with an extra closing brace and require the configuration check to reject it. <!-- claim: CLAIM-QUEUE-485-DAYZ-PBO-BUILD -->

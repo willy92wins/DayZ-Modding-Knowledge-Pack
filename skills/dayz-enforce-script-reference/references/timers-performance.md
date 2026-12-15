@@ -402,3 +402,10 @@ static int GetItemSlotSize(EntityAI item)
     return area;
 }
 ```
+
+### Timing and spatial queries
+
+- **Startup.** Test callbacks during loading, login and play separately. A GUI queue callback scheduled before play can wait for that queue to advance. Log scheduling, actual entry and cancellation. Check focus and the pause menu before diagnosing silence. Verify that a local entity actually receives frame callbacks before using it as a clock.
+- **Frame order.** Use a monotonic frame sequence for ordering and a clock for duration. Several server frames can share one millisecond. Compare timestamps non-strictly and sample the world date in whole minutes. Do not require a minute change exactly on a multiple of 60 seconds of process uptime.
+- **Query cost.** Time first entry into each area, immediate repetition at the same position, and result traversal separately. Hold radius and occupancy fixed. A 10 m `GetObjectsAtPosition3D` sample cost about 9 ms cold and under 0.11 ms on immediate repeat. Budget for moving into new areas from the distribution of cold samples.
+- **Spatial traces.** Log offsets from an integer-metre origin when testing small movements far from world zero. Round-trip a known offset through the actual trace format before using the trace to measure drift. <!-- claim: CLAIM-QUEUE-516-DAYZ-ENFORCE-SCRIPT-REFERENCE -->

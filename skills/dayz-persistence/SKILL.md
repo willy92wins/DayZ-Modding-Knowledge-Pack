@@ -440,3 +440,18 @@ The format of the CE files a mod or server edits (`types.xml`, `cfgspawnabletype
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Restart checks that distinguish a recovery from a fresh start
+
+[DESIGN] Start from a saved fixture and retain an untouched copy. Check the consumer's result after each restart.
+
+| Probe | Required observation |
+|---|---|
+| Omit an array key, then send an empty array | If the schema distinguishes these cases, observe the distinction before a loader can initialise both to empty. Include current and older versions. |
+| Force a save to fail after the temporary file exists | Roll back memory, then exercise the actual recovery reader. A surviving temporary file must not resurrect the rejected transaction. Preserve evidence before any cleanup. |
+| Load an entity registered before its persistent ID was restored | Look it up by the saved ID alone. Ensure the temporary key is gone and no other owner was displaced. Repeat with no children. |
+| Reuse an old network ID after a restart | The old reference must fail identity checks even if the new entity resolves. Scope ephemeral handles to one world lifetime. |
+| Expire a lease during preparation | Read the clock again just before the irreversible step. Abort an expired operation and publish a result only after success. |
+| Consume economy loot and restart twice on the same storage | Assert actual contents on all three starts. Distinguish initial population from replenishment, and record player presence. |
+
+See [restored identity and attachment slots](../dayz-enforce-script-reference/references/production-patterns.md#restored-identity-and-attachment-slots). <!-- claim: CLAIM-QUEUE-340-DAYZ-PERSISTENCE -->

@@ -712,3 +712,20 @@ if (pile && pile.GetAmmoCount() <= 0)
 ```
 
 Verification: static trace through the vanilla script tree (TransferZ audit, 2026-09-19); not reproduced in game.
+
+### Expressions that need a control case
+
+These are diagnostic checks for 1.30. Reproduce the smallest expression on the target build before attributing it to the compiler.
+
+- **Vector sums.** Evaluate each operand in its own local before adding. With `(0,1,2)` constructed inline and a helper returning `(10,0,0)`, the combined expression yielded `(20,0,0)` on both peers in a 1.30.164289 probe. Use distinct components so losing one operand is visible.
+- **Two strings in one call.** Store each formatter result separately, including indirect calls through another helper. In a persistence trace, two distinct IDs became identical in the same argument list. Compare with separate statements and known distinct IDs. Reuse of a return temporary is a hypothesis.
+- **Long strings.** Check lengths and a tail sentinel before and after `Replace`. A 3,730-byte JSON sample shrank to 1,443 bytes in a diagnostic run. Test reconstruction from slices and verify the complete decoded payload. This sample establishes no general size limit.
+- **File state.** `FileHandle` is a typedef of `int[]` (`1_core/proto/ensystem.c:390`). Track open state separately. A comparison with zero compiling does not make assigning zero valid.
+- **Settings extensions.** Before extending a settings class, inspect generic loaders instantiated on that class that accept the current instance as an output. Compile with the actual dependency. If the binding fails, operate on the loaded settings through a supported hook.
+- **Quaternion interpolation.** Compare an off-midpoint sample of `Math3D.QuatLerp` against independent spherical and normalised component-wise interpolators with a large angle between inputs. A 1.30 sample followed the spherical path. Use explicitly normalised component interpolation for a negative control. Negative dot products remain untested. <!-- claim: CLAIM-QUEUE-514-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+
+### Returning a scripted camera to the player
+
+[DESIGN] Record a normal player view first. After deactivating a client camera, walk and turn. Verify a fresh world render and compare `GetCurrentCameraPosition` with the moving player alongside control and HUD checks. Deleting the camera alone left the last pose on a 1.30.164423 diagnostic client. Reselecting the current player on that client restored the view in that test. Treat reselection as a lifecycle event. Check selection hooks, pause and reconnect with the actual mod set before relying on it in retail. For a sustained player view, compare a registered player camera.
+
+For depth of field, start from a sharp frame. Compare the game's depth-of-field override alone against a separate pass with camera focus. Use one near and one far edge and reverse the focus distance. Report sharpness retained on the subject and loss in the background. Combining both controls blurred the entire frame in one test. Calibrate pixel projection from a known rotation and measured image displacement before trusting a requested field of view. <!-- claim: CLAIM-QUEUE-534-DAYZ-ENFORCE-SCRIPT-REFERENCE -->

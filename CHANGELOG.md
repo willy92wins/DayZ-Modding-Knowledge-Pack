@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Skill maintenance
+
+- Added diagnostic controls for scripted motion, inventory identity, save recovery, input bindings, server capacity and loading screens. Reconciled local observations about mission loading and preview widget bindings.
+- Added comparisons for GLB import, material colour, seam overlap and camera handedness. Documented how to separate historical observations from tests on a new build.
+- Corrected the installation route for the existing `dayz-playersdb` skill. All five shipped files now follow the same route as the other domain skills.
+
 ### Added
 
 - `dayz-enforce-script-reference`: `pitfalls-advanced.md` gains "Optional cross-mod integration: call

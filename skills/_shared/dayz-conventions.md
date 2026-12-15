@@ -700,3 +700,8 @@ Reglas operativas:
 
 Real case (2026-05-12 audit `dayz-rigorous-data-audit`): 13 reports + 1 index.md generated with ~333 audited facts. NO actionable tracker was generated. Detected debt (5 locations of Arma3↔DayZ contamination, off-by-6-orders magic numbers, Arma 3 base classes in DayZ list) remains in narrative format, not closeable one by one. Next audit: add fix-tracker from start.
 
+### In-game test cycles and comments
+
+**DZ-R5.** Group compatible pending changes into one build after checking syntax, cross-file references and the files on disk. List the changed packages, the deployed hashes, a reproducible scenario and the expected observation for each change. Keep one-variable comparisons separate. If two cycles yield no new evidence, change the diagnostic approach before requesting another run.
+
+**DZ-R6.** Write English comments in the style of the vanilla source. Explain the constraint behind a branch, a unit or a non-obvious ordering dependency. Keep the module header. Leave dates, first-person accounts and the history of the fix in version control.

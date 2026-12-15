@@ -289,6 +289,12 @@ The vanilla clips carry them as events inside the `.anm`: `p_erc_walkF.anm` has 
 
 Started two or more times, a `HumanCommandScript` subclass declared in `4_World` crashed every orderly exit of client and server, the project's ride command and an empty class alike; the empty class declared in `3_Game`, or started once, exited clean (DayZDiag 1.30.164014 Exp, LFSkateboard). The cause is not known. The measurements, what is interpretation, and the workaround the project adopted (a thin `3_Game` shell that forwards to a `Managed` logic object in `4_World`, still being verified when reported): `dayz-mod-workflow` `references/error-catalog.md`, E23.
 
+### Scripted turns and a backwards glance
+
+**SP-493.** When a scripted ride drifts sideways only while looking back, log heading, body orientation and requested yaw on the same tick. The vanilla `HeadingModel` can delegate to `DayZPlayerImplementHeading.RotateOrient` (`4_world/entities/dayzplayerimplement.c:1635-1715`). It unwraps the angle using the previous difference and can rotate the body beyond a gap of `0.95 * Math.PI` (`dayzplayerimplementheading.c:64-114`). Per-tick `SetHeading` alone did not prevent that turn in a 1.30 Exp ride.
+
+[DESIGN] Compare straight ahead, just below the limit, just above it and crossing the wrap point in both directions. Check body orientation and the actual path. Preserve the rest of vanilla heading processing if constraining the view. <!-- claim: CLAIM-QUEUE-493-DAYZ-ANIMATION-PIPELINE -->
+
 ## [2026-06-28] CORRECTION to anchor 3 — the wall is GRAPH-replacement, not weapon anims [VERIFIED-vanilla]
 
 The wall in anchor 3 ("Only one mod that modifies player/creature animations can be loaded at a time") applies ONLY to mods that REPLACE the player/creature animation GRAPH (`player_main.aw`/`.agr`, e.g. Expansion-Animations). It does **NOT** apply to custom WEAPON animations authored via the ASI route.
@@ -371,3 +377,7 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about the `.anm` AnimSet 5/6 reader layout and related notes. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Scripted command lifecycle
+
+[DESIGN] Start and stop the command at least twice and then exercise orderly shutdown. Separate a clean first start from cleanup after reuse. If the second cycle leaves a leaked class, compare a minimal command declaration in the game script module against the world-module version. Keep world logic behind a narrow callback. Check the animation instance's parent and test a transition with and without a held object.

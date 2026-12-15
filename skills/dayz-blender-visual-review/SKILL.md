@@ -447,3 +447,7 @@ all three parts of synthetic defect remained marked; 12- and 48-sided probes rem
 clean. Limits: works per object, does not see tubes inside merged mesh, can miss
 thin or heavily slotted profiles, and does not certify that undetected geometry is round. Corpus does
 not include a published mod verified in-game; do not elevate this report to final gate.
+
+### Orientation control for generated diagrams
+
+Include an asymmetric landmark with a known side. Check it in the source view and the exported diagram. For a diagram projected in DayZ coordinates, use the [camera basis control](../dayz-model-pipeline/SKILL.md#check-handedness-and-projected-size-before-modelling) before interpreting a left/right discrepancy.

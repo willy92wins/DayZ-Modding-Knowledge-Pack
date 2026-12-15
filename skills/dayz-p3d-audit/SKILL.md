@@ -692,3 +692,9 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Glass and nearly coincident faces
+
+[DESIGN] Inspect the suspect region from both sides. On a closed pane the opposite skin should face the other way. Comparing each normal with the largest face can flag half of a correct mesh. For each undirected edge with exactly two incident faces, check that they traverse it in opposite directions. Report boundaries and non-manifold edges separately. Signed volume can test global orientation only on a consistently wound closed shell.
+
+Close centroids and parallel normals are candidates for overlap. Measure separation along the normal and actual overlap in the face plane. Render both materials together and suppress one at a time on a copy. Preserve the inner and outer skins unless this control demonstrates a redundant surface.
