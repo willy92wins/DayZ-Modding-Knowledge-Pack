@@ -613,12 +613,14 @@ log, or from a broken file the validator passed:
   end with different brackets open, or an `#ifdef` is never closed, the
   file is not judged. A file with an unterminated string or block comment
   is not judged either: the stripper's warning is the finding there.
-- `ES-MODDED-ENGINE-CLASS` (FAIL): `modded class Transport`. DayZDiag
-  1.29.163709 refused it with `Engine class 'Transport' cannot be modded.`
-  and `Can't compile "Game" script module!` (inbox
-  fb-20261005-233046-89d1). Transport is the only class listed: another
-  engine class goes in only after a compile refuses it. Mod the script
-  bases in 4_World instead, `CarScript` or `BoatScript`.
+- `ES-MODDED-ENGINE-CLASS` (FAIL) flags six targets confirmed by the compiler.
+  DayZDiag rejected `Transport` in 1.29.163709 (inbox fb-20261005-233046-89d1)
+  and `DayZPlayerInventory` and `Magazine` in 1.30.164200.
+  On 1.30.164484, `EntityAI`, `DayZCreatureAI` and `DamageSystem` each failed
+  in `3_Game` with `Engine class '…' cannot be modded.` Moving the declaration
+  to `4_World` or `5_Mission` produced `Unknown type` for the same target.
+  See [SP-568](../../skills/dayz-enforce-script-reference/references/pitfalls-advanced.md#engine-classes-that-reject-modded-class)
+  for tested alternatives and the scope of the check.
 - `ES-MULTILINE-CONDITION-OPERATOR` (FAIL): a line inside the parentheses
   of an `if (` or `while (` that ends in `&&` or `||`, once per header.
   DayZ 1.30.164014 server refused `if ((t >= A && t < B) ||` followed by

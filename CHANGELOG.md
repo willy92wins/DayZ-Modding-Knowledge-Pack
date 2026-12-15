@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Skill maintenance
 
+- Fixed `ES-MODDED-ENGINE-CLASS` for `EntityAI`, `DayZCreatureAI` and `DamageSystem`. The Enforce reference now explains the two compiler messages and lists tested alternatives for items, infected and animals.
 - Verified ground placement for six vanilla containers and wrecks on a dedicated DayZDiag server. The guide separates the vertical model offset from the placement flags.
 - Added diagnostic controls for scripted motion, inventory identity, save recovery, input bindings, server capacity and loading screens. Reconciled local observations about mission loading and preview widget bindings.
 - Added comparisons for GLB import, material colour, seam overlap and camera handedness. Documented how to separate historical observations from tests on a new build.

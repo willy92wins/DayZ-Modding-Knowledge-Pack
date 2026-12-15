@@ -3412,6 +3412,68 @@ class TestModdedEngineClass(unittest.TestCase):
         # extending Magazine, and the names in a comment and a string.
         self.assertEqual([], _errors_of(result, ENGINE_RULE))
 
+    def test_sp568_rejects_each_engine_target(self):
+        for name, hint in (
+            ("EntityAI", "ItemBase"),
+            ("DayZCreatureAI", "ZombieBase"),
+            ("DamageSystem", "caller"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                folder = pathlib.Path(tmp) / "scripts" / "3_Game"
+                folder.mkdir(parents=True)
+                (folder / "probe.c").write_text(
+                    "// SP-568\nmodded class " + name + "\n{\n}\n", encoding="utf-8"
+                )
+                code, result = script_validator.run([tmp])
+                self.assertEqual(1, result["info"]["files_scanned"])
+                self.assertEqual(1, code)
+                self.assertEqual("FAIL", result["status"])
+                self.assertEqual(1, len(result["errors"]))
+                error = result["errors"][0]
+                self.assertEqual(ENGINE_RULE, error["rule_id"])
+                self.assertEqual("FAIL", error["severity"])
+                self.assertEqual("probe.c", pathlib.Path(error["file"]).name)
+                self.assertEqual(2, error["line"])
+                self.assertIn("Engine class '" + name + "' cannot be modded.", error["message"])
+                self.assertIn("Unknown type '" + name + "'", error["message"])
+                self.assertIn(hint, error["message"])
+                assert_standard_findings(self, result)
+
+    def test_sp568_ignores_script_targets_and_inactive_text(self):
+        source = (
+            "modded class ItemBase {}\n"
+            "modded class ZombieBase {}\n"
+            "modded class AnimalBase {}\n"
+            "modded class ComponentsBank {}\n"
+            "modded class EntityAIHelper {}\n"
+            "class FX_Thing extends EntityAI {}\n"
+            "// modded class DamageSystem\n"
+            "/* modded class DayZCreatureAI */\n"
+            'void F() { Print("modded class EntityAI"); }\n'
+            "#define FX_OFF\n#ifndef FX_OFF\nmodded class DamageSystem {}\n#endif\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "controls.c").write_text(source, encoding="utf-8")
+            code, result = script_validator.run([tmp])
+        self.assertEqual(1, result["info"]["files_scanned"])
+        self.assertEqual([], result["errors"])
+        self.assertEqual(0, code)
+
+    def test_sp568_matches_split_declarations_in_optional_mods(self):
+        source = (
+            "#ifdef FX_DEPENDENCY\n"
+            "modded /* comment */ class\n"
+            "    DamageSystem {}\n"
+            "#endif\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "conditional.c").write_text(source, encoding="utf-8")
+            code, result = script_validator.run([tmp])
+        self.assertEqual(1, code)
+        errors = _errors_of(result, ENGINE_RULE)
+        self.assertEqual([2], [e["line"] for e in errors])
+        self.assertIn("'modded class DamageSystem'", errors[0]["message"])
+
     def test_only_the_whole_class_name_counts(self):
         from detectors.es_modded_engine_class import check_es_modded_engine_class
 

@@ -1785,14 +1785,14 @@
     {
       "artifact_id": "file/tools/dayz-script-validator/scripts/detectors/es_modded_engine_class.py",
       "claim_id": "CLAIM-ENFORCE-MODDED-ENGINE-CLASS",
-      "evidence_locator": "In game, as quoted in pipeline inbox fb-20261005-233046-89d1 (SimpleGroup): DayZDiag 1.29.163709, `modded class Transport` in scripts/3_Game: `Can't compile \"Game\" script module!` and `lfpg_moddedtransport.c(9): Engine class 'Transport' cannot be modded.` The log was not re-read for this change. Only Transport is listed: no other engine class has a refusal on record. The script bases named instead are cited from this pack, not re-read: CarScript extends Car (4_world/entities/vehicles/carscript.c:170) and BoatScript extends Boat (boatscript.c:41, skills/dayz-physics-engine/references/transport-netsync-vehiculos.md). Offline: fixtures under tests/fixtures/modded_engine_class (bad is the ticket's shape, FAIL on line 9; ok holds modded class CarScript, a class extending Transport, and modded class Transport in a comment, a string and #if 0). Not run on the vanilla tree. Extended 2026-10-24 (kp-update-inventory-130): DayZDiag 1.30.164200 refused 'modded class DayZPlayerInventory' and 'modded class Magazine' in scripts/4_World (DayZ_MCP_dev/_server/profiles/script_2026-10-24_21-01-09.log :12, script_2026-10-24_21-26-56.log :12; see CLAIM-ENFORCE-130-INVENTORY-NOT-MODDABLE); fixtures bad_130 (FAIL on lines 7 and 15) and ok_130.",
+      "evidence_locator": "In game, as quoted in pipeline inbox fb-20261005-233046-89d1 (SimpleGroup): DayZDiag 1.29.163709, `modded class Transport` in scripts/3_Game: `Can't compile \"Game\" script module!` and `lfpg_moddedtransport.c(9): Engine class 'Transport' cannot be modded.` The log was not re-read for this change. Historical Transport fixtures under tests/fixtures/modded_engine_class (bad, ok). Extended 2026-10-24 (kp-update-inventory-130): DayZDiag 1.30.164200 refused 'modded class DayZPlayerInventory' and 'modded class Magazine' in scripts/4_World (DayZ_MCP_dev/_server/profiles/script_2026-10-24_21-01-09.log :12, script_2026-10-24_21-26-56.log :12; see CLAIM-ENFORCE-130-INVENTORY-NOT-MODDABLE); fixtures bad_130 (FAIL on lines 7 and 15) and ok_130. SP-568. See CLAIM-ENF-MODDED-TARGETS-SP568 for nine isolated compiler rejections and the positive runtime control. tools/dayz-script-validator/tests/test_script_validator.py:3415-3476 covers all three targets, split declarations and negative controls. The detector rejected all three original declarations on line 1 in the 75-file failing input and none in the corrected 71-file tree or the 3059 vanilla scripts.",
       "license": "MIT",
-      "line_end": 36,
+      "line_end": 50,
       "line_start": 9,
-      "observed_at": "2026-10-05",
+      "observed_at": "2026-12-15",
       "promotion_artifact_id": "knowledge",
       "source_id": "pack-r21-authored",
-      "source_revision": "kp-update-val-tickets-403a-89d1@2026-10-13",
+      "source_revision": "sp568-engine-classes@2026-12-15",
       "verification_level": "runtime_verified"
     },
     {
@@ -6369,6 +6369,19 @@
       "promotion_artifact_id": "skill/dayz-enforce-script-reference",
       "source_id": "pack-r21-authored",
       "source_revision": "sp561-ground@2026-12-15",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+      "claim_id": "CLAIM-ENF-MODDED-TARGETS-SP568",
+      "evidence_locator": "SP-568, 2026-12-15, dedicated DayZDiag 1.30.164484.93, one empty modded class per probe. Server script logs script_2026-12-15_HH-MM-SS.log in EntityAI, DayZCreatureAI, DamageSystem order. 3_Game 'cannot be modded' at 19-00-21, 19-00-43, 19-00-57 each :6-7. 4_World 'Unknown type' at 19-02-58, 19-03-14, 19-03-31 each :12-13. 5_Mission 'Unknown type' at 19-03-53, 19-04-24, 19-04-59 each :15-16. Controls 18-59-24:27 called methods added to ComponentsBank, ItemBase, ZombieBase, AnimalBase and 19-05-32:27 ran with no modded classes. See 3_game/entities/entityai.c:115, entities/dayzanimal.c:191,372 and damagesystem.c:20,76.",
+      "license": "MIT",
+      "line_end": 759,
+      "line_start": 749,
+      "observed_at": "2026-12-15",
+      "promotion_artifact_id": "skill/dayz-enforce-script-reference",
+      "source_id": "pack-r21-authored",
+      "source_revision": "sp568-engine-classes@2026-12-15",
       "verification_level": "runtime_verified"
     }
   ],

@@ -216,7 +216,7 @@ precedence than comparisons.
 
 ## modded class Rules
 
-`modded class` extends vanilla or other mod classes without inheritance:
+First [check whether the engine accepts the target](#engine-classes-that-reject-modded-class). A script class such as `PlayerBase` can be extended in place.
 
 ```
 modded class PlayerBase
@@ -743,3 +743,17 @@ For depth of field, start from a sharp frame. Compare the game's depth-of-field 
 **What changed the height.** Switching flags alone left all six origins at terrain height. Adding the offset also worked with the original `ECE_PLACE_ON_SURFACE` flags. This test establishes the offset for these upright models. Check other models, rotations and slopes separately.
 
 DayZ 1.30 declares these APIs and flags in `3_game/global/game.c:449,680,703–705,1176`, `3_game/entities/object.c:103,287` and `3_game/ce/centraleconomy.c:10,13,17,28,30–32,38`.
+
+## Engine classes that reject modded class
+
+[EXACT][CLAIM-ENF-MODDED-TARGETS-SP568] **SP-568.** On a dedicated DayZDiag 1.30.164484 server, even an empty `modded class` declaration failed for each of the three targets below. In `3_Game` the compiler reported `Engine class 'EntityAI' cannot be modded.` with the corresponding class name. In `4_World` and `5_Mission` the same declarations produced `Unknown type`. Moving the declaration to a later module does not fix it.
+
+| Rejected target in 3_Game | Declaration | Where to put the change |
+|---|---|---|
+| `EntityAI` | `entities/entityai.c:115` | For item events, use `modded class ItemBase` in 4_World (`entities/itembase.c:23,987`). This limits the change to items. |
+| `DayZCreatureAI` | `entities/dayzanimal.c:191` | Use `modded class ZombieBase` for infected or `modded class AnimalBase` for animals in 4_World (`entities/creatures/infected/zombiebase.c:1` and `entities/creatures/animals/animalbase.c:1`). |
+| `DamageSystem` | `damagesystem.c:20,76` | [DESIGN] For static calls your mod makes, wrap the call in your own script. Existing callers will keep using the original method. |
+
+**Scope of the test.** On 2026-12-15 the server compiled and called a new method on each of `ComponentsBank` (3_Game), `ItemBase`, `ZombieBase` and `AnimalBase` (4_World). The control proves those four declarations work. Check the callback and its visibility separately. For example, `DayZCreatureAI.ProcessStepEvent` is private (`3_game/entities/dayzanimal.c:372`).
+
+Run `tools/dayz-script-validator/scripts/script_validator.py` on the addon. `ES-MODDED-ENGINE-CLASS` checks exact targets the engine has rejected. These tests establish no general rule based on native methods or inheritance. Test a new target in isolation before adding it to the rule.
