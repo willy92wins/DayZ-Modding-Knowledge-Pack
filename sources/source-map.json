@@ -7557,10 +7557,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "skill-queue-receipt@2026-12-15",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Advance four existing logical-target digests as recorded by packctl on promoting adb0f09. Only observed digests changed. Each pair matches the plan before and after.",
+          "license": "MIT",
+          "source_hash": "05102122a0fa5a6a66851ccb08acdb7e20c93121eae8fa9276d1c56260d05315",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "skill-queue-cfg-receipt@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "133af9cbba108bf7f9ed7f278a2b2c66a839783990ca3cacb069c50f0eedae04",
+      "output_hash": "05102122a0fa5a6a66851ccb08acdb7e20c93121eae8fa9276d1c56260d05315",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -57407,6 +57417,29 @@
       ],
       "output_hash": "c5acee379f8401c3a5f13aafbb22da581561d13edff8f762fc11a35947f2b1a7",
       "output_path": "promotions/receipts/d3cbc9e81ca86335b8bef86a.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/1981dd34507f224d05eb3b1d.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of adb0f09 with the calibrated SP-518 controls in shared conventions and dayz-pbo-build. Receipt 1981dd34507f224d05eb3b1d completed at 2026-12-15T14:37:43.743160+00:00. PASS. All 142 operation digests verified on disk, including 171 logical paths. Existing sessions were not reloaded.",
+          "license": "MIT",
+          "source_hash": "adab1b6b6f67533cce6b95612bcdfbd8bbebefbc6c28263251f26f588b6bb8cc",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/1981dd34507f224d05eb3b1d.json",
+          "source_revision": "skill-queue-cfg-receipt@2026-12-15",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "adab1b6b6f67533cce6b95612bcdfbd8bbebefbc6c28263251f26f588b6bb8cc",
+      "output_path": "promotions/receipts/1981dd34507f224d05eb3b1d.json"
     }
   ]
 }
