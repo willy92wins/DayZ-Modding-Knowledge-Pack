@@ -6344,6 +6344,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "queue-sp518@2026-12-15",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/map-conventions.md",
+      "claim_id": "CLAIM-QUEUE-567-DAYZ-TEXTURE-PIPELINE",
+      "evidence_locator": "SP-567, R321 to R324, 2026-12-15. consumidor324.json:2-30, R322.json:84-116, Bordes.json:2,152-165, Costura.json:1-10, loading and stable captures. The edge-inclusive comparison also increased sampling density. Off-line review of the recorded tests.",
+      "license": "MIT",
+      "line_end": 521,
+      "line_start": 511,
+      "observed_at": "2026-12-15",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "queue-sp567@2026-12-15",
+      "verification_level": "cross_checked"
     }
   ],
   "schema_version": 1

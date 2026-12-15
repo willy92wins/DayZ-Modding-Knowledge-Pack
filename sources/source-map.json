@@ -21584,10 +21584,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link the visual LOD diagnostic beside material selection guidance.",
+          "license": "MIT",
+          "source_hash": "5ed5be55b9a98238d360b3e645788689445edfe0e15e010db5dcdd102de1809a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "queue-sp567@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b3965b3019439729f61434a0e442b70aba31367bb66588c8381744fdc002f6bd",
+      "output_hash": "5ed5be55b9a98238d360b3e645788689445edfe0e15e010db5dcdd102de1809a",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -21810,10 +21820,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-567. Separate LOD and material tests, edge coverage, artwork and two loaded references. Cross-checked the per-face records and both original captures.",
+          "license": "MIT",
+          "source_hash": "3717236a059ad65739176d6eacd58f4ea3d9194cc98dec560fe37b69cf78e072",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "queue-sp567@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "988180823a4aa2a1867899f33c1707a32975deedbd19dedebcb136e616409c20",
+      "output_hash": "3717236a059ad65739176d6eacd58f4ea3d9194cc98dec560fe37b69cf78e072",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -31621,10 +31641,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "queue-sp518@2026-12-15",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Anchor the limited SP-567 control observations. Do not extrapolate a colour threshold to another paint.",
+          "license": "MIT",
+          "source_hash": "84fc8aec133ec84988da80f3e73eac68dcdc5e4240b42cf0f65932243bd40831",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "queue-sp567@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e09ca3002d78d1879e7f2bf72249f2248492968a2be9084a5fe462f991ca362e",
+      "output_hash": "84fc8aec133ec84988da80f3e73eac68dcdc5e4240b42cf0f65932243bd40831",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

@@ -78,7 +78,7 @@ Then replace every placeholder with verified real paths.
 
 ## Reference loading guide
 
-- `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, terrain tiles and export notes. For a colour or gloss mismatch, use the [paired Super material tests](references/map-conventions.md#comparing-a-super-material-with-its-preview-in-game).
+- `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, terrain tiles and export notes. For a colour or gloss mismatch, use the [paired Super material tests](references/map-conventions.md#comparing-a-super-material-with-its-preview-in-game). For [triangular patches after simplifying a visual LOD](references/map-conventions.md#triangular-patches-after-simplifying-an-atlas-mesh), compare UV coverage and include edges.
 - `references/rvmat-cookbook.md`: Super, flat, emissive, glass, penetration, and common stage patterns.
 - `references/config-and-damage.md`: `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `healthLevels[]`, vehicle light material swaps.
 - `references/multi-rvmat-section-texturing.md`: enriched Multi shader reference with RGB+black mask mapping and UV requirements.
