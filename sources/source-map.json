@@ -14504,10 +14504,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Complete the missing control for each of SP-395, SP-520 and SP-536. Adjacent advice covered locked screens, flat terrain and face normals only.",
+          "license": "MIT",
+          "source_hash": "6eadd5fce03befb63e101ad358a86711a8d77bba1c998f6de04cd8713decd5e3",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "skill-queue-controls@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d4c42834756adea82432de6c78da98a51dcf3167e5d025c1a9201ae9bab11666",
+      "output_hash": "6eadd5fce03befb63e101ad358a86711a8d77bba1c998f6de04cd8713decd5e3",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -31551,10 +31561,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Index the proposed consumer and control checks without promoting observations to universal rules.",
+          "license": "MIT",
+          "source_hash": "da898641aca19f3949993105e33553d8c644738783acae19a4db2904b8ab6268",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "skill-queue-controls@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "0c6837c64d1e89741cf94021625778f54790c3acac24b6913ad5236312cc0861",
+      "output_hash": "da898641aca19f3949993105e33553d8c644738783acae19a4db2904b8ab6268",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

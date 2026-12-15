@@ -1445,3 +1445,11 @@ The test used manual launches. It did not establish support in a managed run, on
 ### Controls for interaction and observer tests
 
 [DESIGN] Before interpreting a failed action, record the active menu, input focus, actor type, ownership and state at the time the action runs. A key event is not proof of an action. A server dummy and a player can follow different command paths. Repeat a player-only transition with a real client and a separate observer when the owner's view goes dark. Synchronise their evidence by run and event. Check short-lived action states at execution time. After logout, wait for the run to be reaped before starting the next one. <!-- claim: CLAIM-QUEUE-472-DAYZ-MCP-VERIFY -->
+
+### Controls for interrupted tests, clothing and fixtures
+
+[DESIGN] **SP-395.** Keep seating, engine start and the first control input together. After a pause, confirm that the client still owns the intended vehicle and occupies the expected seat. On `not_seated`, reacquire and verify the seat before diagnosing the controls. An earlier successful entry supplies no timeout guarantee.
+
+[DESIGN] **SP-520.** To assess a worn texture, include a vanilla garment on the same body in the same frame. If both garments are grey, withhold the verdict even if the terrain is textured. Allow loading to settle and capture again. If focus was denied, let the user focus the client before retrying. Changing focus after a delay does not isolate a cause. Investigate the custom asset once the control renders correctly.
+
+[DESIGN] **SP-536.** For a step, stop or ramp, measure face normals and the height profile over the entire interval sampled by the consumer after the object settles. Compare the lip and the highest point within that interval with the acceptance band. A single edge reading can miss a rising surface. Prefer a verified static fixture for a prescribed angle. If the measured profile misses the band, report an invalid fixture and leave the behaviour unscored. <!-- claim: CLAIM-QUEUE-395-DAYZ-MCP-VERIFY -->
