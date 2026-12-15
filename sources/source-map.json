@@ -3959,10 +3959,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "sp561-ground@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Record the SP-568 validator and skill changes.",
+          "license": "MIT",
+          "source_hash": "a80f1dd1ffb9f18c101a248ba78bcb539aa596e9c7342ab671baa4ff77e7fd23",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "5ac4435310a2dfe98e058b52980c2d73b1b1427e4e1b549014e3432c3d39ad69",
+      "output_hash": "a80f1dd1ffb9f18c101a248ba78bcb539aa596e9c7342ab671baa4ff77e7fd23",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -27106,10 +27116,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "sp561-ground@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link the modded class rule to SP-568 without moving existing evidence markers.",
+          "license": "MIT",
+          "source_hash": "ecbaa7a52d4dd8d39a61c7bd356650a8cf9536d26f57089d75514ede77282224",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "098f4728252af3ca3a2ed611bcc48d6a0fc0e7d23c141fa4a35bb1a69d6100f4",
+      "output_hash": "ecbaa7a52d4dd8d39a61c7bd356650a8cf9536d26f57089d75514ede77282224",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -27628,10 +27648,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "sp561-ground@2026-12-15",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-568, 2026-12-15, dedicated DayZDiag 1.30.164484.93, one empty modded class per probe. Server script logs script_2026-12-15_HH-MM-SS.log in EntityAI, DayZCreatureAI, DamageSystem order. 3_Game 'cannot be modded' at 19-00-21, 19-00-43, 19-00-57 each :6-7. 4_World 'Unknown type' at 19-02-58, 19-03-14, 19-03-31 each :12-13. 5_Mission 'Unknown type' at 19-03-53, 19-04-24, 19-04-59 each :15-16. Controls 18-59-24:27 called methods added to ComponentsBank, ItemBase, ZombieBase, AnimalBase and 19-05-32:27 ran with no modded classes. See 3_game/entities/entityai.c:115, entities/dayzanimal.c:191,372 and damagesystem.c:20,76.",
+          "license": "MIT",
+          "source_hash": "829d7f86edb35b4c5248ab4c2b8ae77c88d2ed75da5d625dd832c467cc071085",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "dd4751de2a4a09ec04734fcbe696dffddd5c37db72483beea44481d273d5c04b",
+      "output_hash": "829d7f86edb35b4c5248ab4c2b8ae77c88d2ed75da5d625dd832c467cc071085",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -31701,10 +31731,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "sp561-ground@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register CLAIM-ENF-MODDED-TARGETS-SP568 for skills/dayz-enforce-script-reference/references/pitfalls-advanced.md:749-759. Update CLAIM-ENFORCE-MODDED-ENGINE-CLASS and remove its obsolete single-target description.",
+          "license": "MIT",
+          "source_hash": "4c1718361e424a44c1d4855ec25ad95a4a3a54fad0622a4357c09d30dc8f0aa6",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d9caa433d6e8e8d280449f0a0e0f207b6265ba625a3c9b56a0c1eb3512c59d9d",
+      "output_hash": "4c1718361e424a44c1d4855ec25ad95a4a3a54fad0622a4357c09d30dc8f0aa6",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -35356,10 +35396,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Correct the rule inventory and link to SP-568 and the measured alternatives.",
+          "license": "MIT",
+          "source_hash": "c9881ed06948f96f181c01d605f11ff146ff41d0aa13e03acace694609029819",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "892156bd0a05deab1928b7f87f155bea22184c597ebc2cb57f4f277f5cca6804",
+      "output_hash": "c9881ed06948f96f181c01d605f11ff146ff41d0aa13e03acace694609029819",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40656,10 +40706,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "kp-fix-tree-counts-any-case@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Exercise the existing CLI pipeline with isolated declarations, live conditional code, script classes and inert text.",
+          "license": "MIT",
+          "source_hash": "f3085d8baa71b40a11cb6010780cc892b588dafe806245cd3b42cadf209e6697",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a05196fc65efc5453a4442925793c1aafc94a9b51c4e31e9a0f2b9e544d510e3",
+      "output_hash": "f3085d8baa71b40a11cb6010780cc892b588dafe806245cd3b42cadf209e6697",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -50673,10 +50733,20 @@
           "source_path": "tools/dayz-script-validator/scripts/detectors/es_modded_engine_class.py",
           "source_revision": "kp-update-inventory-130@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Extend ES-MODDED-ENGINE-CLASS only to the three verified SP-568 targets. SP-568. See CLAIM-ENF-MODDED-TARGETS-SP568 for nine isolated compiler rejections and the positive runtime control. tools/dayz-script-validator/tests/test_script_validator.py:3415-3476 covers all three targets, split declarations and negative controls. The detector rejected all three original declarations on line 1 in the 75-file failing input and none in the corrected 71-file tree or the 3059 vanilla scripts.",
+          "license": "MIT",
+          "source_hash": "4451415f07925fd3b435015486184a8d1f93ce97ed3c8fea02058b0bcf980559",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/detectors/es_modded_engine_class.py",
+          "source_revision": "sp568-engine-classes@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7f313f9e3257fc94131c298064a8321d175f2c23ecafa3670dc3f14793f78701",
+      "output_hash": "4451415f07925fd3b435015486184a8d1f93ce97ed3c8fea02058b0bcf980559",
       "output_path": "tools/dayz-script-validator/scripts/detectors/es_modded_engine_class.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -57566,6 +57636,29 @@
       ],
       "output_hash": "9ac71ea0d9abb9548b4a7e7cbdf769676471a838a9de249f67b81ae52a477e2b",
       "output_path": "promotions/receipts/a219baddb402b9f2679b5566.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/d741b86e329f94f2694830e0.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 1397f91 with SP-568 verified engine-class checks. Receipt d741b86e329f94f2694830e0 completed at 2026-12-15T18:13:18.092488+00:00. PASS. Verified all 142 operations and 171 logical paths. Only the two installations of dayz-enforce-script-reference changed outside the snapshots.",
+          "license": "MIT",
+          "source_hash": "7946414f5d6df732b85228f46150062464cd9782c293fe8075240b2dcf182c3b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/d741b86e329f94f2694830e0.json",
+          "source_revision": "sp568-compiler-receipt@2026-12-15",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "7946414f5d6df732b85228f46150062464cd9782c293fe8075240b2dcf182c3b",
+      "output_path": "promotions/receipts/d741b86e329f94f2694830e0.json"
     }
   ]
 }

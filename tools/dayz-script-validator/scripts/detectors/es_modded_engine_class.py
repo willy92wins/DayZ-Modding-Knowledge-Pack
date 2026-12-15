@@ -31,9 +31,23 @@ ES_MODDED_ENGINE_CLASS_RULE_ID = "ES-MODDED-ENGINE-CLASS"
 # modded in the same 1.30 build. DayZPlayerInventory has no script subclass:
 # hook the item side (ItemBase.EEItemLocationChanged) instead.
 #
+# SP-568, dedicated DayZDiag 1.30.164484: each empty declaration below
+# failed alone in 3_Game ("Engine class '...' cannot be modded.") and in
+# 4_World and 5_Mission ("Unknown type '...'"). A control called methods
+# added to ItemBase, ZombieBase and AnimalBase. See the skill's SP-568 table.
+_GAME_TARGET_ADVICE = {
+    "EntityAI": "For item events, mod ItemBase in 4_World.",
+    "DayZCreatureAI": (
+        "In 4_World, mod ZombieBase for infected or AnimalBase for animals."
+    ),
+    "DamageSystem": (
+        "For a static call, change the caller you control or wrap the call there."
+    ),
+}
+
 # The refusal holds wherever the line compiles, so code under another mod's
-# #ifdef is judged too; what never compiles (shared/dead_branches.py) is not.
-ENGINE_CLASSES = ("Transport", "DayZPlayerInventory", "Magazine")
+# #ifdef is judged too. Ignore branches that never compile (shared/dead_branches.py).
+ENGINE_CLASSES = ("Transport", "DayZPlayerInventory", "Magazine", *_GAME_TARGET_ADVICE)
 
 _MODDED_RE = re.compile(r"\bmodded\s+class\s+(?P<name>[A-Za-z_]\w*)")
 
@@ -45,6 +59,19 @@ ES_MODDED_ENGINE_CLASS_MESSAGE = (
     "4_World; for ammo piles, Ammunition_Base; for inventory moves, "
     "ItemBase.EEItemLocationChanged)."
 )
+
+
+def _message(rel_path, line, name):
+    if name not in _GAME_TARGET_ADVICE:
+        return ES_MODDED_ENGINE_CLASS_MESSAGE.format(
+            rel_path=rel_path, line=line, name=name
+        )
+    return (
+        f"[FAIL] {rel_path} line {line}: 'modded class {name}' does not compile. "
+        f"3_Game reports \"Engine class '{name}' cannot be modded.\" "
+        f"4_World and 5_Mission report \"Unknown type '{name}'\". "
+        f"{_GAME_TARGET_ADVICE[name]}"
+    )
 
 
 def check_es_modded_engine_class(stripped_source, rel_path):
@@ -64,9 +91,7 @@ def check_es_modded_engine_class(stripped_source, rel_path):
                 "check": ES_MODDED_ENGINE_CLASS_RULE_ID,
                 "file": rel_path,
                 "line": line,
-                "message": ES_MODDED_ENGINE_CLASS_MESSAGE.format(
-                    rel_path=rel_path, line=line, name=name
-                ),
+                "message": _message(rel_path, line, name),
                 "severity": "FAIL",
                 "rule_id": ES_MODDED_ENGINE_CLASS_RULE_ID,
             }
