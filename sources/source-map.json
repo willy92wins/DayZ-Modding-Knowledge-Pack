@@ -57543,6 +57543,29 @@
       ],
       "output_hash": "3ba362ab0bf2f793ee285f0d2edfb2563e476bedafaf245a1a26283b58d0afb3",
       "output_path": "promotions/receipts/f9a584b20b7f6ee785e85bf4.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/a219baddb402b9f2679b5566.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of c163794 with SP-561 measured ground placement. Receipt a219baddb402b9f2679b5566 completed at 2026-12-15T16:31:40.746340+00:00. PASS. Verified all 142 operations and 171 logical paths. Only the two installations of dayz-enforce-script-reference changed outside the snapshots.",
+          "license": "MIT",
+          "source_hash": "9ac71ea0d9abb9548b4a7e7cbdf769676471a838a9de249f67b81ae52a477e2b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/a219baddb402b9f2679b5566.json",
+          "source_revision": "sp561-ground-receipt@2026-12-15",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "9ac71ea0d9abb9548b4a7e7cbdf769676471a838a9de249f67b81ae52a477e2b",
+      "output_path": "promotions/receipts/a219baddb402b9f2679b5566.json"
     }
   ]
 }
