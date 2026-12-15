@@ -7547,10 +7547,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "queue-integration@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Advance 59 existing logical-target digests as recorded by packctl on promoting 10a5145. Only observed digests changed. Each pair matches the plan before and after.",
+          "license": "MIT",
+          "source_hash": "133af9cbba108bf7f9ed7f278a2b2c66a839783990ca3cacb069c50f0eedae04",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "skill-queue-receipt@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "56f61d83820e0eedb4fb108c1656a1491ea7a4b844e737ea0a432cd82f168ff4",
+      "output_hash": "133af9cbba108bf7f9ed7f278a2b2c66a839783990ca3cacb069c50f0eedae04",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -57344,6 +57354,29 @@
       "output_path": "skills/dayz-playersdb/tests/test_playersdb.py",
       "routing_artifact_id": "skill/dayz-playersdb",
       "verification_level": "offline_tested"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/d3cbc9e81ca86335b8bef86a.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 10a5145 with the skill backlog and playersdb routing. Receipt d3cbc9e81ca86335b8bef86a completed at 2026-12-15T14:25:16.578274+00:00. PASS. All 142 operation digests verified on disk, including 171 logical paths. Existing sessions were not reloaded.",
+          "license": "MIT",
+          "source_hash": "c5acee379f8401c3a5f13aafbb22da581561d13edff8f762fc11a35947f2b1a7",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/d3cbc9e81ca86335b8bef86a.json",
+          "source_revision": "skill-queue-receipt@2026-12-15",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "c5acee379f8401c3a5f13aafbb22da581561d13edff8f762fc11a35947f2b1a7",
+      "output_path": "promotions/receipts/d3cbc9e81ca86335b8bef86a.json"
     }
   ]
 }
