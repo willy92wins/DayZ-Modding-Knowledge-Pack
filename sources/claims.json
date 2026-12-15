@@ -6199,7 +6199,7 @@
       "observed_at": "2026-12-15",
       "promotion_artifact_id": "skill/dayz-pbo-build",
       "source_id": "pack-r21-authored",
-      "source_revision": "skill-queue@2026-12-15",
+      "source_revision": "queue-sp518@2026-12-15",
       "verification_level": "historical"
     },
     {
@@ -6331,6 +6331,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "skill-queue@2026-12-15",
       "verification_level": "historical"
+    },
+    {
+      "artifact_id": "file/skills/dayz-pbo-build/skill.md",
+      "claim_id": "CLAIM-QUEUE-518-CONFIG-CONTROLS",
+      "evidence_locator": "SP-518. 2026-12-15 synthetic one-file addons. Windows CfgConvert 1.2.0.1 -bin and -txt. Valid and trailing extra terminator both produced SHA-256 1a6898d6e0451b10056fc5663c70fcc5328045d3e3c36dae173838364bec2e10. Extra terminator before the next class, two extra before it, missing final close and combined errors returned exit 1. Missing separators and an empty expression converted with altered values. Linter read one file each, PASS in all eight.",
+      "license": "MIT",
+      "line_end": 1378,
+      "line_start": 1365,
+      "observed_at": "2026-12-15",
+      "promotion_artifact_id": "skill/dayz-pbo-build",
+      "source_id": "pack-r21-authored",
+      "source_revision": "queue-sp518@2026-12-15",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1

@@ -94,7 +94,7 @@ DayZ Tools is the only per-machine install needed. There's no per-clone API key.
 - **Before any in-game testing, run the offline linter. It exists and almost no one uses it:**
   `python <KNOWLEDGE_PACK>/tools/dayz-script-validator/scripts/script_validator.py <addon_root>`.
   Covers Enforce `.c`, `.layout`, `config.cpp`, `inputs.xml`, and `.rvmat`, and outputs **JSON**. Measured
-  2026-09-08 on LFPowerGrid: 271 files in ~60 s.
+  2026-09-08 on LFPowerGrid: 271 files in ~60 s. A scan only covers the implemented rules. For `config.cpp`, [convert a disposable copy and verify its decoded values](../dayz-pbo-build/SKILL.md#when-build-evidence-can-be-stale) before packing.
   - **Report keys are `errors` and `warnings` at the root**, not `findings`.
   - **And its exit code is 0 PASS / 1 FAIL / 2 WARN.** A clean tree with warnings exits with **2**:
     `if rc != 0` rejects it. Verified 2026-09-08 (0 errors, 47 warnings, `exit=2`).

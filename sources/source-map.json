@@ -8012,10 +8012,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Qualify configuration coverage at the lint entry point for SP-518.",
+          "license": "MIT",
+          "source_hash": "3b5621c2c757ba2d743d572d9bd5bb0caf7eef4b9b59e7ba2bc7871e78c16833",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "queue-sp518@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "50655040897077c7b94379f7d4b250d8545b38970144ac23192471512645610b",
+      "output_hash": "3b5621c2c757ba2d743d572d9bd5bb0caf7eef4b9b59e7ba2bc7871e78c16833",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -18288,10 +18298,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Calibrate SP-518 against eight configurations. An extra terminator at EOF alone produced the same binary. Use an extra terminator between classes and inspect decoded values.",
+          "license": "MIT",
+          "source_hash": "334e4eeec25486881a37be5f61a327eeacc1385bb9a3db9a997e12335d5c34a9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "queue-sp518@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bd9228a10a34d986ec987f1b5938a6d1b318a16893e90c75387af96dc466a8d5",
+      "output_hash": "334e4eeec25486881a37be5f61a327eeacc1385bb9a3db9a997e12335d5c34a9",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -31581,10 +31601,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "skill-queue-controls@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Anchor the converter comparison and keep the original build evidence range intact.",
+          "license": "MIT",
+          "source_hash": "e09ca3002d78d1879e7f2bf72249f2248492968a2be9084a5fe462f991ca362e",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "queue-sp518@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "da898641aca19f3949993105e33553d8c644738783acae19a4db2904b8ab6268",
+      "output_hash": "e09ca3002d78d1879e7f2bf72249f2248492968a2be9084a5fe462f991ca362e",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
