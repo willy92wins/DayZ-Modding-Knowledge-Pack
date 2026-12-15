@@ -742,3 +742,11 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 - **LL-404** — An accurate line- or item-count audit has zero operational value if the counted unit is not the unit that pays the constraint (for example static memory vs source lines); validate the billing unit before auditing.
 - **LL-529** — A census only answers for the scope it actually traversed; when a decision governs a whole category, census the entire category across the diff rather than only the call sites hit by one pattern.
 - **LL-575** — Asset comparison tables must keep pixel domains (all texels vs non-black) and summary statistics (median vs mean) identical across columns and explicitly define every color/material class.
+
+### Prove the effect of recovery on the consumer
+
+[DESIGN] Start with four independent fixtures. Use a fresh profile, a valid empty record, a corrupt record with a recoverable alternate, and two invalid records. Trace the reader of every recovery flag to the visible action. If no consumer reads it, observing the flag does not prove that the action was blocked. A missing file on first use and an unreadable existing file need distinct evidence.
+
+- Test omitted arrays separately from empty arrays. After a failed save, restart with the temporary file still present. Verify which value wins at the next read.
+- Delay preparation past the deadline. Sample the clock at the decision to commit, even within one frame. Assert that an expired operation produces neither the effect nor a success record.
+- When joining an unzoned `.ADM` time to an incident, identify the server's time zone from an independent timestamp. The 1.30 sample used local wall time. Apply the offset for the event date, account for midnight and daylight-saving ambiguity, and keep the raw timestamp. Calibrate RPT and script logs separately. <!-- claim: CLAIM-QUEUE-340-DAYZ-RIGOROUS-DATA-AUDIT -->

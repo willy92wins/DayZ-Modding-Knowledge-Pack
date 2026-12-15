@@ -184,3 +184,12 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Check the donor before reconstructing a cabin
+
+[DESIGN] A directory can contain several vehicles. Match the donor to distinctive geometry and the expected material set before freezing its manifest. Recompute full digests on the same bytes with an independent reader. If records disagree, compare the relative paths, sizes and original manifest before choosing an authority. Preserve the conflicting records.
+
+- Look inside the model for both sides before synthesising a missing mirror. The filename alone does not identify which side is present.
+- Count distinct UVs and inspect UV coverage **per original material**. A broad interior category can combine different atlases. If the coordinates collapse to a point, first establish whether the source retains another usable channel.
+- Compare the detailed cabin and outer shell face by face. Match UV triples and neighbouring edges. Render the suspect panel alone, then with the seam and the lower-detail shell. Keep faces that fill a genuine opening. Verify ambient occlusion separately from the colour atlas.
+- Check every affected LOD from the driver's view and outside. A clean offline overlay is evidence for the geometry only. Retest flicker in motion in game.

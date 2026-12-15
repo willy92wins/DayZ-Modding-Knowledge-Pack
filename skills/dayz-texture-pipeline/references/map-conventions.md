@@ -496,3 +496,26 @@ uses `NormalMapSpecularDIMap`, a procedural normal and a Stage2 SMDI.
    on one. Check that relief stays aligned, highlights change only as
    intended, and the wear overlay reaches the intended part. Record this
    separately from the path audit.
+
+### Comparing a Super material with its preview in game
+
+[DESIGN] When paint looks washed out, try a controlled material swap before rebaking the atlas.
+
+1. Match the deployed PBO hashes to the build. Fix the class, damage state, mesh, atlas, camera, field of view, weather and light. Compare game captures to each other. Use the preview as a visual reference.
+2. Repeat the original through the same override to measure variation. In a separate pass apply an unmistakable colour to the target selection. If it colours other parts or misses the intended faces, fix the binding first.
+3. Swap only the Stage7 environment. Hold Stage6 and the other maps fixed. Try specular strength separately, then compare the Stage1 normal with a flat control. For a colour cast, vary diffuse, ambient and specular RGB one at a time with the same atlas.
+4. Wait for complete parts, sharp textures and stable shadows across successive frames. Measure colour, brightness and highlight spread inside each surface away from edges. Track a background patch too. A change within repeat variation or a shifting background is inconclusive.
+5. If geometry also changed, put the previous mesh under the current materials. Repeat exterior and pilot views separately. A restored outline alone does not identify which LOD was drawn.
+6. Retest the finalists under a second light and at a grazing angle. Restart with the intended class and packaged candidate alone. Repeat the matched views and retain the images, camera settings and hashes. <!-- claim: CLAIM-QUEUE-566-DAYZ-TEXTURE-PIPELINE -->
+
+### Triangular patches after simplifying an atlas mesh
+
+[DESIGN] For an unexpected triangle on a reduced visual LOD, check the UV footprint before changing the material or flipping normals.
+
+1. **Isolate the mesh.** Match deployed PBO hashes to the build. Repeat the same camera, lighting, weather, damage state and LOD. Try the earlier mesh with the current materials. Verify the surface, selection and UV set of each suspect face. Compare shared edges, winding and corner normals with the original component.
+2. **Trace the atlas.** Match points in 3D to the same component before reduction. Interpolate the UVs from each triangle's corners and compare coverage on the original island. A coordinate inside the unit square can still land on the wrong island. Check intentional overlap, reprojection and lettering before treating a difference as a defect.
+3. **Include the edges.** Sample the interior, vertices and edges at several mip levels in the actual decoded colour, normal, gloss and occlusion maps. Compare with the intended surface. A brightness threshold tuned for one paint cannot judge another finish or a logo.
+4. **Preserve the artwork.** If one triangle crosses an intended seam, consider splitting it along that seam. Check the selections of any new point, both neighbouring triangles, UV continuity on each side and the enlarged logo against its source. A correction that removes a letter detail fails even if the dark count reaches zero.
+5. **Wait for two loaded references.** Require a recognisable detail on the part and an independently recognisable background patch in repeated frames. Until both are textured and stable, withhold the visual verdict. A ready bridge, a fresh screenshot or two identical flat frames leave loading unresolved.
+
+In one stationary, undamaged motorcycle comparison in daylight (SP-567), 178 of 408 initial paint samples fell below the chosen green-channel threshold. All 178 lay outside that component's original UV coverage. After an intermediate change, the interior grid on one face found zero dark samples out of 136. A denser grid including edges found 83 of 8,385 on that face at mip zero. Density and edge inclusion both changed. Repeat both controls and inspect the image before accepting a repair. <!-- claim: CLAIM-QUEUE-567-DAYZ-TEXTURE-PIPELINE -->

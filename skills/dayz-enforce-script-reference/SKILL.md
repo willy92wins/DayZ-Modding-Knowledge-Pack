@@ -71,7 +71,7 @@ Community traps **not** already covered by the hard rules above (skip ternary; I
 | Default params must be literals or NULL | No call expressions as defaults | same |
 | GetGame().GetPlayer() is **null on dedicated server** | Local player only; server: GetGame().GetPlayers(...) (distinct from client-preload null) | CLAIM-STARDZ-GETPLAYER-SERVER-NULL (cross_checked) |
 | sealed types/methods (1.28+) | Cannot extend/override | StarDZ gotchas 31 |
-| Method arity hard-cap **16** params (1.28+) | Split args into structs/helpers | StarDZ gotchas 32 |
+| Method arity | Keep methods at or below 16 parameters. Group related values and compile the actual module. | DayZDiag 1.30.164423 rejected 17 with `Maximum arguments count 16 exceeded`. The earlier 1.30.164289 run did not expose this. The cutoff build is unknown. <!-- claim: CLAIM-QUEUE-548-DAYZ-ENFORCE-SCRIPT-REFERENCE --> |
 | `array.Remove` is **unordered** (swaps with last) | Don’t assume stable order after Remove — confirm ordered API on P:\scripts if order matters | StarDZ gotchas 23 |
 
 More one-liners (historical): string methods may mutate in-place; empty #ifdef/#ifndef blocks can crash compile (not reproduced: one holding only a comment compiled and ran on DayZDiag 1.30.164289, `references/pitfalls-advanced.md` section 5); crash_*.log filename ≠ proof of engine crash; compile errors sometimes cite the wrong file; parenthesize bitwise vs comparison tests; Obsolete (1.28+) warnings deserve cleanup; StarDZ says JsonFileLoader.JsonLoadFile returns void — reconcile with Pack SP-136 before treating as a hard rule.
@@ -1361,3 +1361,14 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Diagnosing missing controls
+
+For a mod whose actions all disappear, check the [input preset structure and client log](../dayz-pbo-build/SKILL.md#checking-a-packaged-input-preset) before changing handlers.
+
+### Where to start with a misleading trace
+
+- [Expression controls](references/pitfalls-advanced.md#expressions-that-need-a-control-case) for vectors, repeated formatters, long strings and interpolation. The same file covers [camera handback](references/pitfalls-advanced.md#returning-a-scripted-camera-to-the-player).
+- [HTTP and JSON checks](references/networking.md#separating-request-response-and-json-failures) for empty responses and shortened fields.
+- [Restored identity](references/production-patterns.md#restored-identity-and-attachment-slots) for startup registration, stale network IDs and nested slots.
+- [Time and query controls](references/timers-performance.md#timing-and-spatial-queries) for missed callbacks, same-millisecond frames and cold lookups.

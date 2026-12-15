@@ -295,3 +295,11 @@ What changes, what breaks, and the migration checklist. `[EXACT]` blocks: `refer
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### When an actor never starts or finishes a gesture
+
+[DESIGN] Check dependencies before timing behaviour. A missing Dabs Framework dependency in an Expansion Core 1.9.85 diagnostic launch left the process waiting at a dialog. Read the initial RPT even if no script log appears.
+
+For Expansion AI 1.9.84, compare one waypoint with two distinct waypoints. The passive actor could enter `Dormant` with one waypoint even near a player. Lowering the optimisation setting alone did not wake an already sleeping actor. Observe the transition to an active state before changing the setting and verify movement after it.
+
+Log the actor's state through the entire gesture, distance to a player, update cadence, completion and cancellation separately. Repeat with the actor kept active. Exclude dormant intervals from timing claims. A correlation with an unfinished gesture alone does not establish a cause. <!-- claim: CLAIM-QUEUE-540-DAYZ-AI-PATTERNS -->

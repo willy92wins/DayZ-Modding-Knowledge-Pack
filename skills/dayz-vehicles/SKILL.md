@@ -1992,3 +1992,9 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about cloning a vanilla car template, wheel fitting, memory-point remapping, `model.cfg`/`config.cpp` templates, mass distribution and the 1.30 electricity-source hooks. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Dark instruments and doubled surfaces
+
+[DESIGN] At a fixed night exposure compare patches on the dial, map, pointer and nearby unlit plastic. Check every display mode. An emissive multiplier acting on dark artwork may show little change. Isolate the material binding, source colour and multiplier in separate passes. Treat the arrow as a separate surface if it has its own material. Retest daylight readability before adopting a brighter setting.
+
+For apparent holes or flicker, render the suspect material alone and together with its neighbour. Check [edge orientation and actual surface overlap](../dayz-p3d-audit/SKILL.md#glass-and-nearly-coincident-faces) before altering the geometry. <!-- claim: CLAIM-QUEUE-481-DAYZ-VEHICLES -->

@@ -1880,3 +1880,29 @@ Testing is one step of the loop in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md) (l
 ## Promoted Lessons (2026-11-25)
 
 - **LL-514** — Mods that replace the player animation graph (such as older builds of `@Survivor Animations` on DayZ 1.30 Exp) can crash the server at character creation; isolate graph-overriding mods per game version in a solo load before combining them.
+
+### Retail server acceptance by module and capacity
+
+[DESIGN] Check the configuration actually loaded by the current process. Record mission, instance and query settings. In a Windows 1.30.164446 comparison, the full configuration loaded the mission and created storage. The reduced one without instance and query settings entered a shutdown countdown. Changing several missing fields together cannot isolate a single cause.
+
+1. Require the current run's module completion markers and inspect its errors. An open UDP port alone is insufficient. Report mission loading separately from player connection.
+2. Before crediting a mod's `5_Mission`, show that the deployed package contains those scripts, that the mod was selected, and that this run compiled them. A clean vanilla mission and a mod containing only `4_World` do not exercise that mod's mission code.
+3. For load tests, compare configured capacity with the value reported by the running server's query interface. In 1.30 Windows and Linux probes, requests for 128, 200 or 250 slots advertised 127. Record advertised capacity separately from the number of connected clients tested. <!-- claim: CLAIM-QUEUE-488-DAYZ-TEST-INGAME -->
+
+### Before waiting for a stalled session
+
+[DESIGN] Confirm ownership of the session, the running game instance, Steam account, interactive desktop, display state and active mission. Check the storage seal before changing a shared mod set. Stop if the next run would rotate someone else's world.
+
+- After an update, distinguish a launcher bundle reporting changed external binaries from stale source pins. Verify the approved launcher and installed binaries for that instance through the supported maintenance procedure before retrying.
+- Inspect the first server and client logs while the process is alive. An addon dependency dialog can block before script logging begins. Compare with a clean supported mod set, then add dependencies one at a time. Record addon versions. A previous experimental compile failure is not a permanent incompatibility.
+- For a DLC map, verify both the installed content and the connected account's entitlement. Keep a test of a scripted asset separate from a test of map persistence. A missing addon, rejected join and failure to compile require different evidence. <!-- claim: CLAIM-QUEUE-466-DAYZ-TEST-INGAME -->
+
+### Controls for automated runs
+
+- **Input.** Trace the raw key, the bound action and the resulting state separately. Synthetic Windows input reached raw key state without firing either the mod action or a stock action on a focused 1.30.164423 client. Use a physical action or another validated producer as a positive control before failing the binding.
+- **Loot.** Run at least three starts on the same storage. Count actual contents at each start and after consumption. Compare an empty server with a populated control. An initial population can hide absent replenishment.
+- **Shutdown.** Compare leak reports after orderly shutdown with a clean run of the same build and mod set. Keep the raw lines, subtract only matching baseline entries and trace each new class to its owner. Separate script errors from process termination. <!-- claim: CLAIM-QUEUE-526-DAYZ-TEST-INGAME -->
+
+### What a script check can establish
+
+[DESIGN] Treat a clean offline report as evidence for the rules that actually ran. Confirm a nonempty file list and the dependencies it used. After a batch of Enforce changes, compile the deployed package with the intended server modules. For client-only paths also run the client. Check the first parser error before interpreting downstream messages. Retain the package identity and per-module outcome. A server-only run cannot cover client-only definitions.

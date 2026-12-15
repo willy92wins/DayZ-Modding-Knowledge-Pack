@@ -71,7 +71,7 @@ Each check reports **PASS**, **WARN**, or **FAIL** status. The final summary sho
 
 ### 2. config.cpp Syntax Validation
 
-This check is critical—most DayZ mod failures start here.
+Check structure and values even after lint passes. Use the [positive and negative configuration controls](#when-build-evidence-can-be-stale) on an isolated copy.
 
 **Checks performed:**
 - **Brace balance:** Count `{` and `}` to detect unclosed classes
@@ -280,8 +280,8 @@ as "not installed".
 - **It is not a compiler.** Enforce only compiles upon loading the world. It does catch dangling
   references after a deletion, which is what a symbol grep misses. Measured 2026-09-08 on LFPowerGrid:
   271 files in ~60 s; removing 8 left them at 263, with 0 errors on both sides.
-- ⚠ **And it has a blind spot that costs a startup: it does not see an undeclared variable.** Detail,
-  measured case, and the sweep that does catch it, in `dayz-test-ingame` §Step 0.
+- For an undeclared variable, see `dayz-test-ingame` §Step 0. For a configuration change,
+  [check the compiled configuration separately](#when-build-evidence-can-be-stale).
 
 The heuristics below are the fallback when the validator is not available, and a useful
 second pass when it is.
@@ -304,14 +304,14 @@ Checked if scripts exist in `scripts/` folder.
   - Unclosed strings, invalid escape sequences
   - Invalid class declarations or stray tokens
 
-**Example output:**
+**Illustrative manual checks.** The linter emits JSON and cannot establish every item below.
 ```
 [WARN] scripts/Item_Base.c line 42: array '+=' concatenation not supported - use .InsertAll()
 [PASS] No #include path errors (5 includes resolved)
 [PASS] No unsupported array '+=' concatenation
 [WARN] scripts/Item_Base.c line 103: GetGame() called in destructor without null check
 [FAIL] #include "scripts\missing.h" not found
-[PASS] Script syntax valid (no orphaned braces or quotes)
+[CHECK] Inspect orphaned braces and quotes, then confirm compilation on the target engine.
 ```
 
 ---
@@ -1006,7 +1006,7 @@ python tools/dayz-script-validator/scripts/script_validator.py <addon_root>
 
 Exit `0` PASS / `1` FAIL / `2` WARN. **Do not build a PBO on exit 1**: the errors it catches (`Unknown type`, local redeclaration, override of an absent method, `delete`, item declared under the wrong `CfgXxx`) only surface when the script module compiles at boot, so packing first turns a one-second check into a full in-game cycle. Add `ui_reconcile.py <addon_root>` when the mod ships UI.
 
-Green here means the module should COMPILE and the asset should LOAD. It says nothing about engine behaviour — see `dayz-mod-workflow` §"Gates offline" for the full contract and the known coverage limits.
+A clean lint report covers the rules that ran. Verify [configuration parsing and values](#when-build-evidence-can-be-stale), compile the scripts with the intended dependencies and check actual loading before claiming success.
 
 ### The linter scans the WHOLE addon_root and blames the mod for all of it
 
@@ -1351,3 +1351,28 @@ Building is one step of the loop in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md) (
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about binarize and FileBank command lines, binarize limits and inheritance workarounds, `types.xml` placement. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Checking a packaged input preset
+
+Check the version inside the deployed addon. Within `<modded_inputs>`, `<inputs>` contains `<actions>` and `<preset>` is a sibling of `<inputs>`. Keep button bindings in the preset. On the tested 1.30.164423 client a misplaced preset disabled the whole mod's bindings. Inspect the client RPT for `[Inputs]` and unknown button names, even with a clean script log. Test the default and one mod binding independently. <!-- claim: CLAIM-QUEUE-550-DAYZ-PBO-BUILD -->
+
+### When build evidence can be stale
+
+[DESIGN] Use a short ordinary source path. If AddonBuilder rejects an extended Windows path, compare the same sources under a short staging root. Check that the current invocation can write its report without truncating it. A GUI instance can hold the report open. Never attribute a previous result to the current process.
+
+Check configuration syntax independently of the script linter. Use [the tested configuration controls](#configuration-controls) below. Keep temporary outputs outside the addon. Confirm script compilation on the target engine with the actual dependencies. <!-- claim: CLAIM-QUEUE-485-DAYZ-PBO-BUILD -->
+
+### Configuration controls
+
+Run the linter on the addon and check its file count. Convert a copy of `config.cpp` with `CfgConvert.exe -bin -dst <fresh.bin> <config.cpp>` outside the addon. Require exit 0 and a new nonempty file. Decode it with `CfgConvert.exe -txt -dst <fresh.txt> <fresh.bin>` and verify the classes, types and values the mod actually consumes. Keep the original text for packaging when the addon needs it.
+
+**SP-518, isolated Windows checks with CfgConvert 1.2.0.1, 2026-12-15.** Start with two valid top-level classes. End the first and then define a second class containing `scope = 2; value = 18;`. The pack linter scanned one file per case and passed all eight variants tested. The following comparisons show why the placement of a negative control matters.
+
+| Single change from the valid fixture | Observed converter result |
+|---|---|
+| Insert an extra `};` **between the two classes** | Exit 1, no binary. The following class exposed the premature end of input. |
+| Append the same `};` at the very end | Exit 0, byte-identical binary. This cannot serve as the rejection control. |
+| Omit the final class terminator | Exit 1, no binary. |
+| Remove the semicolon between the two properties | Exit 0. Decoding exposed a string in `scope` and the separate `value` was lost. |
+
+For a negative test, keep the second class in the input and require rejection of the extra closing statement **before** it. Repeat the valid case to distinguish a broken setup from a real rejection. A converter accepting the syntax does not establish semantic equivalence. <!-- claim: CLAIM-QUEUE-518-CONFIG-CONTROLS -->

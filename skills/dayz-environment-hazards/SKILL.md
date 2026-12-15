@@ -185,3 +185,7 @@ FIN-SKILL-DRAFT
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### A spawned area without a running zone
+
+For a scripted fixture, check the trigger and an actual enter event separately from object creation. `ContaminatedArea_Dynamic` schedules startup in `EEOnCECreate`, while `ContaminatedArea_Local` calls `InitZone` during its own setup. Use the local variant as a positive control for a small scripted zone. Check its radius and effects independently. To exercise the dynamic lifecycle, use the economy creation path. A valid object handle alone proves neither activation nor coverage. <!-- claim: CLAIM-QUEUE-533-DAYZ-ENVIRONMENT-HAZARDS -->

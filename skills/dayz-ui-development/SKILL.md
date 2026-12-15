@@ -1378,6 +1378,14 @@ This section supersedes the timer/hand-written-`.edds` example in
 - Never apply a tone compensation from an offline transfer-function model. Measure a known texture
   from an in-game screenshot first.
 
+### Loading screens with competing overrides
+
+[DESIGN] Start with an unmasked source-colour image. Test queue, login, world load and respawn separately, both alone and with the other loading mod in each supported order.
+
+- Inspect the final widget tree after the inherited initialiser. Bind a queue background there if the menu path never invokes the expected show hook. Check whether a later show call restores a logo or mask.
+- The first loading screen can run during game construction. Check the game reference established by the constructor before relying on a global. Inspect `3_game/dayzgame.c:727,837-872,1069`.
+- Compare a static image with a rotating sequence. Record frame updates as well as screenshots. A long stretch without a rendered update cannot display a swap. Check aspect ratio and progress-dependent dimming independently of the source tone curve. <!-- claim: CLAIM-QUEUE-531-DAYZ-UI-DEVELOPMENT -->
+
 ### Full root replacement
 
 To replace the loading screen instead of decorating it: create your layout in
@@ -1974,3 +1982,9 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Translucent black panels from a web mock
+
+Keep opaque layout colour and blending separate. In a 1.30.164289 stripe test, opaque values matched sRGB while black overlays mixed in linear light. For a black overlay of web opacity `a` on a nonzero sRGB grey `b`, estimate the game opacity as `1 - linear((1-a)*b) / linear(b)`, using the sRGB decoding function. For a range of backgrounds, average the ratios over representative samples. A web opacity of 0.55 needed about 0.81 in that test.
+
+[DESIGN] Capture adjacent uncovered and covered strips on several known greys. Sample away from edges after exposure settles. Repeat at the target resolution. Recalibrate for coloured overlays, other widget styles or another renderer. <!-- claim: CLAIM-QUEUE-547-DAYZ-UI-DEVELOPMENT -->

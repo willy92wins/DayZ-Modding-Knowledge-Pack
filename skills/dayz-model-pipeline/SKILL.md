@@ -993,3 +993,9 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` and `references/dayz-model-tools-harvest-2.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about special LOD resolutions, per-asset-type LOD properties and memory points, `model.cfg`/`config.cpp` templates, item and container setup, building collision voxelisation, Buldozer preview. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Check handedness and projected size before modelling
+
+[DESIGN] For a DayZ view looking along positive Z with Y up, compute camera right as `up × forward`. Normalise the basis and reject parallel inputs. Project a known right-hand marker and a forward marker. Check screen X before flipping the image Y axis for a top-left origin. Include a deliberately mirrored view as a negative control.
+
+Measure a known span in the target view and estimate the pixels occupied by the detail at near and far distances. Keep silhouette changes in geometry. Compare a normal or colour detail for features that become subpixel. Calibrate the view before deriving a pixel budget from a field-of-view setting.

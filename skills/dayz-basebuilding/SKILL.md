@@ -365,3 +365,12 @@ Digest J (`work/out2/digest-J-construction-locks-bunker.md` §§1,3–5). Every 
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Rebuilt doors on persistent map buildings
+
+[DESIGN] Use a real map building and record its door identifier. A scripted copy is useful for interaction tests but cannot stand in for the restart fixture. Run with the required map content installed. Keep the mod set and storage constant.
+
+1. Compare the building origin, attachment transform and the intended door reference on the server and client. A 1.30 server sample reported the building origin for an attached item. Recheck the target after rotating or reversing the door.
+2. Exercise attach, reverse, detach, rebuild and restart. Record the part orientation and the attached visual state at every transition. Test a valid door index and an unresolved one. Defer the interaction until the server resolves a valid target and authorises it.
+3. Observe the saved component, the door's state and a real open attempt separately before and after restart. A restored component alone does not demonstrate that the door has been restored. Repeat after destruction and reconstruction, checking for a stranded attachment or stale state.
+4. Verify the legitimate owner's interaction from both sides with menus closed and with a dialog already active. Ensure rejected requests leave state unchanged. Record the active menu and actor as evidence. Keep private values out of logs. <!-- claim: CLAIM-QUEUE-477-DAYZ-BASEBUILDING -->

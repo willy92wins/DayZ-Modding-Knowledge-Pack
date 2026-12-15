@@ -55,7 +55,7 @@ in-game", for the class of properties that DO NOT require keyboard input.
 
 Server-authoritative + passive pixel capture. Control and data are engine-native
 (spawn, raycast, telemetry, camera); sole non-native piece is visual capture
-(window-grab of rendered client — `MakeScreenshot` is broken in diag, T165276).
+(window capture of the rendered client). For a separate diagnostic capture path, see [native screenshot controls](#native-screenshot-controls).
 
 ## COMPOSITION — public lifecycle + MCP verification
 
@@ -539,8 +539,7 @@ Key takeaways:
   menus. There is no generic player input tool. (Driving IS covered — ladder
   §DRIVABILITY / `references/acceptance-ladder.md` with owner-side verbs.) For a building, geometry/collision YES;
   **doors NO** → manual test.
-- **`exec_enforce`** does not execute on the headless diag server (GATE4B-LIM, engine limitation like
-  MakeScreenshot) — do not rely on it to "execute arbitrary verification logic".
+- **`exec_enforce`** did not execute on the tested headless diagnostic server (GATE4B-LIM). Keep verification independent of that path.
 - **`telemetry_read`** is exposed as-is (BUG-010/011/012, hardening pending): does not certify
   large JSONL fixtures or extreme ranges.
 - **CONTINUOUS actions (with progress bar): `action_use` STARTS them but does NOT COMPLETE them**
@@ -1436,3 +1435,21 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 - **LL-546** — Capturing a WMI-launched DayZ client window from inside an app fails with WGC `0x80070057`; launch the window capturer as a standalone process outside the packaged app (without full-screen DDA while the user is active).
 - **LL-562** — Strict-equality provenance gates on host-rewritten config files (such as `~/.codex/config.toml` after a host adds default `enabled = true`) break all clients on cosmetic edits; compare effective behavior/required fields or canonicalize defaults.
 - **LL-568** — A client probe that waits on owner state only refreshed inside `RewindState` does not measure the state itself: it measures whether the server sent a rewind correction (smooth runs emit zero rewinds).
+
+### Native screenshot controls
+
+`MakeScreenshot` is declared at `1_core/proto/proto.c:142`. On a rendering DayZDiag 1.30.164200 client launched with the autotest option and an empty test suite, the probe produced a screenshot. The same probe without autotest produced none. Treat the option as part of the test conditions. Capture the launch configuration, success message and a freshly written, decodable image. The test produced a BMP. With a plain name, look in the profile's `ScreenShots` directory for the timestamped filename. Check that the pixels show the expected scene. An empty screenshots directory is insufficient.
+
+The test used manual launches. It did not establish support in a managed run, on a locked desktop, on a headless server or in retail. <!-- claim: CLAIM-QUEUE-499-DAYZ-MCP-VERIFY -->
+
+### Controls for interaction and observer tests
+
+[DESIGN] Before interpreting a failed action, record the active menu, input focus, actor type, ownership and state at the time the action runs. A key event is not proof of an action. A server dummy and a player can follow different command paths. Repeat a player-only transition with a real client and a separate observer when the owner's view goes dark. Synchronise their evidence by run and event. Check short-lived action states at execution time. After logout, wait for the run to be reaped before starting the next one. <!-- claim: CLAIM-QUEUE-472-DAYZ-MCP-VERIFY -->
+
+### Controls for interrupted tests, clothing and fixtures
+
+[DESIGN] **SP-395.** Keep seating, engine start and the first control input together. After a pause, confirm that the client still owns the intended vehicle and occupies the expected seat. On `not_seated`, reacquire and verify the seat before diagnosing the controls. An earlier successful entry supplies no timeout guarantee.
+
+[DESIGN] **SP-520.** To assess a worn texture, include a vanilla garment on the same body in the same frame. If both garments are grey, withhold the verdict even if the terrain is textured. Allow loading to settle and capture again. If focus was denied, let the user focus the client before retrying. Changing focus after a delay does not isolate a cause. Investigate the custom asset once the control renders correctly.
+
+[DESIGN] **SP-536.** For a step, stop or ramp, measure face normals and the height profile over the entire interval sampled by the consumer after the object settles. Compare the lip and the highest point within that interval with the acceptance band. A single edge reading can miss a rising surface. Prefer a verified static fixture for a prescribed angle. If the measured profile misses the band, report an invalid fixture and leave the behaviour unscored. <!-- claim: CLAIM-QUEUE-395-DAYZ-MCP-VERIFY -->

@@ -722,3 +722,17 @@ quantity and pays out a stat per unit consumed:
 Two details that are easy to get wrong: `Execute` must keep calling `super.Execute(...)` — the base class owns the
 spending — and the flag in `Setup` is there because a second `Setup` would otherwise restart the clock mid-action
 (same file, :40-60).
+
+### Restored identity and attachment slots
+
+[DESIGN] Test a saved entity with no attachments, then one with a child.
+
+1. For JSON data, try an absent array key, an explicit empty array, a populated array and malformed input. A missing key has produced an allocated empty array after `LoadData`. If presence matters, check the top-level key with a structure-aware reader. Test current and legacy versions.
+2. An identity registered at `EEInit` can be provisional. After a successful `OnStoreLoad`, remove the provisional binding only if it still belongs to this object, then register the restored ID and check for collisions. Verify lookup by saved ID alone after restart. A network ID is scoped to the running world. Reject a stale reference even if the numeric ID now resolves.
+3. For an empty child slot name under a held item, enumerate the **parent's** slots with `GetAttachmentSlotsCount` and `GetAttachmentSlotId`. Match `FindAttachment(slot)` to the actual child, then resolve the name. Report an unresolved slot if none matches. Check direct player slots separately. Other carry positions need their own control.
+
+See also the persistence skill for restart tests and recovery checks. <!-- claim: CLAIM-QUEUE-461-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+
+### Stackable recipe output
+
+[DESIGN] Inspect the quantity at spawn and again after recipe result processing. Check full-quantity and quantity override settings together. In the quantity path `m_ResultSetQuantity[i]` equal to `-1` skips the explicit assignment. A stackable output can therefore retain its initial stack size. Set the intended amount deliberately and assert the resulting count with partial and full ingredients. <!-- claim: CLAIM-QUEUE-543-DAYZ-ENFORCE-SCRIPT-REFERENCE -->

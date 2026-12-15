@@ -314,3 +314,7 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 ## DayZ Model Tools harvest (third-party leads)
 
 - `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about template-based weapon fitting, memory points, optics (2D eyepiece, `OpticsInfo`, FOV rule), melee fitting and LOD decimation ratios. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Game HUD mode labels
+
+[DESIGN] Test the HUD classifier with two different configuration labels that yield the same numeric telemetry. A DayZDiag 1.30.164423 fixture returned an identical count for the `Double` and burst labels. Preserve the configured class and localised label in the fixture. A count alone cannot distinguish the two. Keep untested classes out of the expected results. <!-- claim: CLAIM-QUEUE-562-DAYZ-WEAPONS -->

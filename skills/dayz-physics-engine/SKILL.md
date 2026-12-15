@@ -232,6 +232,14 @@ SurfaceUnderObject/SurfaceGetNormal` (`3_game/global/game.c:1169-1188`). Impact 
 friction getters — see truth #4. Water over water objects (river and stream pieces, a roadway
 `water_ext` face): `knowledge/vault-notes/dayz-engine-water.md`.
 
+### Scripted flight with a moving controller
+
+**SP-492 · Owner offset.** Log the same flight on the owner and server. Compare position before physics, requested displacement and resolved position on each tick. A pull between ticks followed by a double step can leave the owner one step above the expected path even when later deltas agree. Compare take-off, landing and the intervening ticks separately.
+
+With network reconciliation enabled, `HumanCommandScript.OverrideCorrectionType` resets to `MINIMAL` at the start of `PreAnimUpdate` (`3_game/human.c:1255-1257`). `DROP` suppresses correction (`3_game/anim/animphysagent.c:14-20`). In the 1.30 Exp flight trials, selecting `DROP` on both sides on each self-integrated air tick removed the observed height error. Limit that comparison to the flight phase. Validate on a second client before adopting it elsewhere.
+
+**SP-498 · A delayed landing.** If the controller holds the body against a ledge, rebasing height while continuing to integrate downward velocity can invent a hard landing. A ray sized to one tick's fall then reaches the ground only after that velocity grows. Compare successive world positions from `PostPhys_GetPosition` (`3_game/human.c:1325`) with the integrated path. Test a free drop and a slow slide off the same ledge. If adjusting velocity during support, test how the body exits support too. Zeroing velocity alone can strand it. <!-- claim: CLAIM-QUEUE-492-DAYZ-PHYSICS-ENGINE -->
+
 ## Recipes
 
 **A. Custom dynamic sphere body (server-side baseline)**
@@ -452,3 +460,15 @@ Detail: `references/dayz-1-30-ragdoll-and-fall.md`. Action-cursor line drift als
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Ray hit order
+
+For a yes/no obstruction test, `FIRSTCONTACT` suffices. For the identity of the front surface, request `NEARESTCONTACT`. When filtering multiple hits, discard the actor and its children before choosing the nearest remaining hit. Put a second collider behind the first and reverse the ray as a control. <!-- claim: CLAIM-QUEUE-480-DAYZ-PHYSICS-ENGINE -->
+
+### Who sees the death animation?
+
+[DESIGN] For a server-only change, film the same event on the owner and a second client alongside a vanilla control. Keep the live, unconscious and dead states separate. A fast authored animation can resemble a physics fall. Compare the onset, direction, later motion and time to rest. A 1.30 corpse test showed physics motion on the observer while the owner still saw the authored animation. Treat repeated events in one frame as candidates for deduplication and record their positions before counting distinct effects. <!-- claim: CLAIM-QUEUE-471-DAYZ-PHYSICS-ENGINE -->
+
+### Airborne handoff
+
+[DESIGN] When releasing a moved or suspended character, compare the server and owning client's command, altitude and velocity over the next few ticks. A server in a fall state and an owner in a move state can yield a sequence of position corrections. Require matching command transitions and a continuous descent on both sides before accepting the result.

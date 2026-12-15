@@ -1025,3 +1025,9 @@ What to do:
 4. Test with a real client that travels away and comes back. The server log line that counts the removed objects says nothing about what the client has loaded.
 
 Symptom when step 2 is missing: something the server moves through a removed object is fine in every server test, and a player riding it is pushed or thrown at the place of an object that is not there on the server. In NexoTrain this cost two rounds of blaming other objects first.
+
+### Review server restrictions and deferred actions
+
+- **Before first deployment**, review the complete rule for a server restriction or permission change against real operating conditions. Include normal users, legitimate edge cases, expected denials and recovery. Then review the implementation. Ask for simpler designs, robustness issues, client and server costs and any overlooked concern.
+- **Order events by frame and sequence.** Consecutive frames can share a millisecond on a fast diagnostic server. Record an explicit frame counter, the event order within that frame and the monotonic timestamp. Allow equal timestamps when assessing order.
+- **Death and inventory cleanup.** A queued hand event can outlive its source item. Avoid deleting a player's inventory in the death callback. Schedule cleanup separately, recheck ownership and existence at execution, and reject a pending move whose source no longer exists. Test the owner and an observer. The 1.30.164423 client fault and a separate null-item probe support this race as a hypothesis. Neither proves a universal safe delay. <!-- claim: CLAIM-QUEUE-484-DAYZ-MOD-WORKFLOW -->
