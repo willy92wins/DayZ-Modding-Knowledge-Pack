@@ -7567,10 +7567,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "skill-queue-cfg-receipt@2026-12-15",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Advance two existing logical-target digests as recorded by packctl on promoting ee79e60. Only observed digests changed. Each pair matches the plan before and after.",
+          "license": "MIT",
+          "source_hash": "c1e0af0eec248220aa17eeb60f54428b4bd006309a31d61dea671a8e2f0ca932",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "skill-queue-h2r-receipt@2026-12-15",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "05102122a0fa5a6a66851ccb08acdb7e20c93121eae8fa9276d1c56260d05315",
+      "output_hash": "c1e0af0eec248220aa17eeb60f54428b4bd006309a31d61dea671a8e2f0ca932",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -57470,6 +57480,29 @@
       ],
       "output_hash": "adab1b6b6f67533cce6b95612bcdfbd8bbebefbc6c28263251f26f588b6bb8cc",
       "output_path": "promotions/receipts/1981dd34507f224d05eb3b1d.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/f9a584b20b7f6ee785e85bf4.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of ee79e60 with the SP-567 texture diagnostic and its reference link. Receipt f9a584b20b7f6ee785e85bf4 completed at 2026-12-15T14:49:14.451914+00:00. PASS. All 142 operation digests verified on disk, including 171 logical paths. Existing sessions were not reloaded.",
+          "license": "MIT",
+          "source_hash": "3ba362ab0bf2f793ee285f0d2edfb2563e476bedafaf245a1a26283b58d0afb3",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/f9a584b20b7f6ee785e85bf4.json",
+          "source_revision": "skill-queue-h2r-receipt@2026-12-15",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "3ba362ab0bf2f793ee285f0d2edfb2563e476bedafaf245a1a26283b58d0afb3",
+      "output_path": "promotions/receipts/f9a584b20b7f6ee785e85bf4.json"
     }
   ]
 }
