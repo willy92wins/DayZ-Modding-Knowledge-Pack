@@ -46,7 +46,7 @@ def item(tag, name, slot, script, *, loc=None, damage=b"", extra=b"", children=(
     return size(lp(name) + pos + lp(slot) + size(payload) + series(children))
 
 
-def player(version=144, cf=False, life=2, shaved=9, broken=False):
+def player(version=144, cf=False, life=2, shaved=9, broken=False, extra=b"", mods=None):
     # Non-default values distinguish the ordering of fields.
     result = b"\x01\x04" + real(35.5) + b"\x00"
     if cf:
@@ -57,7 +57,10 @@ def player(version=144, cf=False, life=2, shaved=9, broken=False):
     result += b"\xc7\x08\xc7\xc7"
     if version == 144:
         result += b"\xc7"
-    result += b"\x01\x17" if broken else b"\x00"
+    result += extra  # scalars a mod appends to the stat table
+    if mods is None:
+        mods = b"\x01\x17" if broken else b"\x00"
+    result += mods
     for bit in range(11 if version == 144 else 9):
         result += compact(1 << bit) + compact(350 if bit == 1 else 0) + b"\xc7"
     result += b"\x80\x04\x09\x00"  # symptoms, bleeding bit 2 and its pair
