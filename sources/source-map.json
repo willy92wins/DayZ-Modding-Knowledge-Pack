@@ -3949,10 +3949,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "queue-integration@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Record the SP-561 runtime result under Unreleased.",
+          "license": "MIT",
+          "source_hash": "5ac4435310a2dfe98e058b52980c2d73b1b1427e4e1b549014e3432c3d39ad69",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "sp561-ground@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "f1339cb7cc6c5903347c609d4a0ad866fd764a17366013e4421e76864b86ccb9",
+      "output_hash": "5ac4435310a2dfe98e058b52980c2d73b1b1427e4e1b549014e3432c3d39ad69",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -27086,10 +27096,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link safe creation to the measured SP-561 model-origin procedure. The linked reference names the six tested classes and the limits of the test.",
+          "license": "MIT",
+          "source_hash": "098f4728252af3ca3a2ed611bcc48d6a0fc0e7d23c141fa4a35bb1a69d6100f4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "sp561-ground@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ee7bdaa76d321b8ecce1d2fa4a4d85f3c355931c25ca3d7aea0702296c27fa40",
+      "output_hash": "098f4728252af3ca3a2ed611bcc48d6a0fc0e7d23c141fa4a35bb1a69d6100f4",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -27598,10 +27618,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-561, dedicated DayZDiag 1.30.164484, 2026-12-15. SP561_ayu.chernarusplus/init.c:24-86,96-148. Filtered server logs measurements-a.log:1-68 and measurements-b.log:1-111 (SHA-256 0b8656b4525a76a0302fe97bb5090f101992bd4059dd3ea6029081bf7065ba0d for B). Six upright classes, 120 measurements, ODOL v56 header centres and six paired client views plus low views. See scripts/3_game/global/game.c:449,680,703-705,1176, entities/object.c:103,287 and ce/centraleconomy.c:10-38.",
+          "license": "MIT",
+          "source_hash": "dd4751de2a4a09ec04734fcbe696dffddd5c37db72483beea44481d273d5c04b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "sp561-ground@2026-12-15",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ce923fe73e85ecab87aeed834fb88c4e1e1685fc9e5dfdcae64a58ebcc913825",
+      "output_hash": "dd4751de2a4a09ec04734fcbe696dffddd5c37db72483beea44481d273d5c04b",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -31661,10 +31691,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "queue-sp567@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register CLAIM-ENF-LAND-GROUND-SP561 for skills/dayz-enforce-script-reference/references/pitfalls-advanced.md:735-745. All earlier claim ranges are unchanged.",
+          "license": "MIT",
+          "source_hash": "d9caa433d6e8e8d280449f0a0e0f207b6265ba625a3c9b56a0c1eb3512c59d9d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "sp561-ground@2026-12-15",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "84fc8aec133ec84988da80f3e73eac68dcdc5e4240b42cf0f65932243bd40831",
+      "output_hash": "d9caa433d6e8e8d280449f0a0e0f207b6265ba625a3c9b56a0c1eb3512c59d9d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
