@@ -1687,10 +1687,20 @@
           "source_path": "AGENTS.md",
           "source_revision": "dayz-playersdb@2026-12-13",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Playbook count 46 to 47 after adding dayz-server-performance.",
+          "license": "MIT",
+          "source_hash": "191ce6733c0d8c517a68e2a930f5c9fc09ea3f07f2e5eb6085abca5d10871a60",
+          "source_id": "pack-r22-authored",
+          "source_path": "AGENTS.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "55f79b5de01fa2d8a216b0a881bc4c9eebae247b4f034f43a3c826e1124976ab",
+      "output_hash": "191ce6733c0d8c517a68e2a930f5c9fc09ea3f07f2e5eb6085abca5d10871a60",
       "output_path": "AGENTS.md",
       "routing_artifact_id": "root/agents",
       "verification_level": "cross_checked"
