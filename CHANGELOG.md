@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-server-performance`: dedicated server performance for many players: frame-time telemetry
+  design (`GetTickTime` delta, fixed histogram, P50/P95/P99, frames over 50/100 ms), `EnProfiler`
+  developer/diag-only limit, the 1.30 `maxPlayers` clamp to 127 and 128-entry engine arrays, vanilla
+  script hot spots, a 155-measure optimization catalog with default-on and behavior-changing sets,
+  `super` compatibility risk, discarded ideas, compile pitfalls measured on retail DayZServer
+  1.30.164.446, and a fair A/B method.
 - `dayz-enforce-script-reference`: `pitfalls-advanced.md` gains "Optional cross-mod integration: call
   the other mod, do not override it": an `#ifdef`-gated override of another mod's method broke the World
   compile when that method gained a parameter, and `dayz-script-validator` did not report it.

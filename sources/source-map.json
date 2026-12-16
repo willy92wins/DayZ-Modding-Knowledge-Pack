@@ -1467,10 +1467,20 @@
           "source_path": ".github/copilot-instructions.md",
           "source_revision": "dayz-playersdb@2026-12-13",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Playbook count 46 to 47 after adding dayz-server-performance.",
+          "license": "MIT",
+          "source_hash": "e4aebe231db197a312edc852f8a8c1abd6549518c50f816af6b418d654cbaaa3",
+          "source_id": "pack-r22-authored",
+          "source_path": ".github/copilot-instructions.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "40ecc9a89c7314b86061d08fe38ae27fc681da90a33e7a3f85db82e9b3fe003d",
+      "output_hash": "e4aebe231db197a312edc852f8a8c1abd6549518c50f816af6b418d654cbaaa3",
       "output_path": ".github/copilot-instructions.md",
       "routing_artifact_id": "root/copilot-instructions",
       "verification_level": "cross_checked"
@@ -3969,10 +3979,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased Added bullet for dayz-server-performance.",
+          "license": "MIT",
+          "source_hash": "62d7d3cb973f805d26618f7616a6c717a3213823f86067e4e7a0f300e91a68fc",
+          "source_id": "pack-r22-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a80f1dd1ffb9f18c101a248ba78bcb539aa596e9c7342ab671baa4ff77e7fd23",
+      "output_hash": "62d7d3cb973f805d26618f7616a6c717a3213823f86067e4e7a0f300e91a68fc",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4383,10 +4403,20 @@
           "source_path": "README.md",
           "source_revision": "dayz-playersdb@2026-12-13",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Added the dayz-server-performance row to the skill tree and skill table; playbook count 46 to 47.",
+          "license": "MIT",
+          "source_hash": "c80eb4489697d3cc56b3edfc49c8a90a3d5ec592735fd037b247c5f5807e4a62",
+          "source_id": "pack-r22-authored",
+          "source_path": "README.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8f0533cd7da3d007218cb0b0323cbabed1efc507427f74eaaa1653e79508c2f8",
+      "output_hash": "c80eb4489697d3cc56b3edfc49c8a90a3d5ec592735fd037b247c5f5807e4a62",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -7733,10 +7763,20 @@
           "source_path": "promotions/promotion-map.json",
           "source_revision": "playersdb-route@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Route skill/dayz-server-performance as a domain_invariant tree to claude_user_skills, agents_user_skills and obsidian_snapshots.",
+          "license": "MIT",
+          "source_hash": "28254e48038a698f11a081c920d4916992ec99196e2845ce030911e537f8e905",
+          "source_id": "pack-r22-authored",
+          "source_path": "promotions/promotion-map.json",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7e7c794549ed8bf908c694946a733a3b89a9fdc30344dd4fc7069141d9596bde",
+      "output_hash": "28254e48038a698f11a081c920d4916992ec99196e2845ce030911e537f8e905",
       "output_path": "promotions/promotion-map.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -31741,10 +31781,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register 25 CLAIM-SP-* claims for skills/dayz-server-performance references with runtime_verified, source_verified, cross_checked and unverified levels; earlier claims unchanged.",
+          "license": "MIT",
+          "source_hash": "8574c02c1774c4757baef9ecfb0841fd8cc7d46de82a2de86d5300010a1028d8",
+          "source_id": "pack-r22-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4c1718361e424a44c1d4855ec25ad95a4a3a54fad0622a4357c09d30dc8f0aa6",
+      "output_hash": "8574c02c1774c4757baef9ecfb0841fd8cc7d46de82a2de86d5300010a1028d8",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -57659,6 +57709,270 @@
       ],
       "output_hash": "7946414f5d6df732b85228f46150062464cd9782c293fe8075240b2dcf182c3b",
       "output_path": "promotions/receipts/d741b86e329f94f2694830e0.json"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/skill.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New doc skill for dedicated DayZ server performance: measurement design, 1.30 engine limits, vanilla hot spots, optimization families and tradeoffs, compile pitfalls and A/B method. No personal paths.",
+          "license": "MIT",
+          "source_hash": "abc78264d828943329a4b4d3ade90676be79cc5b3e01b1e18fad9e45354bc978",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/SKILL.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "abc78264d828943329a4b4d3ade90676be79cc5b3e01b1e18fad9e45354bc978",
+      "output_path": "skills/dayz-server-performance/SKILL.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/measuring.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Frame-time telemetry design from GetTickTime delta, fixed histogram, metrics, UTC pitfall and EnProfiler API with source lines.",
+          "license": "MIT",
+          "source_hash": "c76ae7f2250a7798bc4aa89551e44fda23674da710fd99cf8b806ac887a33787",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/measuring.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "c76ae7f2250a7798bc4aa89551e44fda23674da710fd99cf8b806ac887a33787",
+      "output_path": "skills/dayz-server-performance/references/measuring.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/engine-limits.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Runtime and static evidence for the 1.30 maxPlayers clamp to 127, 128-entry arrays and cfg strings present in the executable; open 200/200 question marked unverified.",
+          "license": "MIT",
+          "source_hash": "87f896b1e887a5d60244eab960db385e4d9d3f4f3707d2d49a421d3ee42af783",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/engine-limits.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "87f896b1e887a5d60244eab960db385e4d9d3f4f3707d2d49a421d3ee42af783",
+      "output_path": "skills/dayz-server-performance/references/engine-limits.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/vanilla-hotspots.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Source-verified vanilla script hot spots with VANILLA path:line citations.",
+          "license": "MIT",
+          "source_hash": "1c1d5657bd0f9a2ca0fa06ab063abb9e045c71079982ca84b26da7c49d5fbc7d",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/vanilla-hotspots.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1c1d5657bd0f9a2ca0fa06ab063abb9e045c71079982ca84b26da7c49d5fbc7d",
+      "output_path": "skills/dayz-server-performance/references/vanilla-hotspots.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/optimization-catalog.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Summary of the 155-measure local catalog by family, default-on versus behavior-changing, super compatibility risk, maintenance cost and discarded ideas.",
+          "license": "MIT",
+          "source_hash": "1b236d11dc6ce22c36e24ea9d8b195d2f06b6af38da2fe04e20f308cadb33688",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/optimization-catalog.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1b236d11dc6ce22c36e24ea9d8b195d2f06b6af38da2fe04e20f308cadb33688",
+      "output_path": "skills/dayz-server-performance/references/optimization-catalog.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/compile-pitfalls.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Retail DayZServer 1.30.164.446 compile failures measured 2026-12-15/16 and the offline validator gap.",
+          "license": "MIT",
+          "source_hash": "655c8c1367acfdef4da66c3f34b0de2a559761f5358d6c982bb0a59248cb0809",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/compile-pitfalls.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "655c8c1367acfdef4da66c3f34b0de2a559761f5358d6c982bb0a59248cb0809",
+      "output_path": "skills/dayz-server-performance/references/compile-pitfalls.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/ab-method.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Design proposal for a fair A/B by player-count bins, off vs defaults and one switch at a time.",
+          "license": "MIT",
+          "source_hash": "8902979f6ae48babb3bdaa2ea4dd6802423a1bad3b16333b548da90b824958fd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/ab-method.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "8902979f6ae48babb3bdaa2ea4dd6802423a1bad3b16333b548da90b824958fd",
+      "output_path": "skills/dayz-server-performance/references/ab-method.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/tests/test_skill_contract.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Contract tests for frontmatter, routing hints, reference links, claim markers, privacy and VANILLA citations; vanilla tests skip when no tree is present.",
+          "license": "MIT",
+          "source_hash": "ac3a5d49be5c7e987dcbb23a6618617745cb14da750d675ba5c273dcd5f57902",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/tests/test_skill_contract.py",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "ac3a5d49be5c7e987dcbb23a6618617745cb14da750d675ba5c273dcd5f57902",
+      "output_path": "skills/dayz-server-performance/tests/test_skill_contract.py",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/tests/fixtures/positive/sample_skill.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Positive fixture for the doc skill contract tests.",
+          "license": "MIT",
+          "source_hash": "0268f5363753a1012a4de3c21e9eade020d2585686f39563bdcad57fcbc102fc",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/tests/fixtures/positive/sample_skill.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "0268f5363753a1012a4de3c21e9eade020d2585686f39563bdcad57fcbc102fc",
+      "output_path": "skills/dayz-server-performance/tests/fixtures/positive/sample_skill.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/tests/fixtures/negative/bad_citation.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Negative fixture for unresolved and out-of-range VANILLA citations.",
+          "license": "MIT",
+          "source_hash": "55b947614345878246813c2acb793d1f5968e20449baa366a32faea766a9b526",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/tests/fixtures/negative/bad_citation.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "55b947614345878246813c2acb793d1f5968e20449baa366a32faea766a9b526",
+      "output_path": "skills/dayz-server-performance/tests/fixtures/negative/bad_citation.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/tests/fixtures/negative/dangling_route.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Negative fixture for a dangling Not routing target.",
+          "license": "MIT",
+          "source_hash": "b96b9db99ae2c3859ab6318c67645c590e45ed04d01511a40866ba6e760eb0c3",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/tests/fixtures/negative/dangling_route.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "b96b9db99ae2c3859ab6318c67645c590e45ed04d01511a40866ba6e760eb0c3",
+      "output_path": "skills/dayz-server-performance/tests/fixtures/negative/dangling_route.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/tests/fixtures/negative/missing_frontmatter.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Negative fixture for a missing closing frontmatter delimiter.",
+          "license": "MIT",
+          "source_hash": "88152f2a5badc21a5f7489076df36fb377edff619dbc08ca80c1d01f406ae613",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/tests/fixtures/negative/missing_frontmatter.md",
+          "source_revision": "dayz-server-performance@2026-12-16",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "88152f2a5badc21a5f7489076df36fb377edff619dbc08ca80c1d01f406ae613",
+      "output_path": "skills/dayz-server-performance/tests/fixtures/negative/missing_frontmatter.md",
+      "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
     }
   ]
 }

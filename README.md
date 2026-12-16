@@ -12,7 +12,7 @@ It contains three things:
 
 | Part | What it is |
 |---|---|
-| `skills/` | 46 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
+| `skills/` | 47 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
 | `tools/` | The **py3d DayZ fork** plus strict RTM/SEAnim inspection, MLOD pre-export, ODOL parity, the pre-PBO script/config linter, the vehicle-proxy gate, UI lab, `.layout` previewer and 3D-viewer tools, a PBO entry diff, a structural navmesh comparison and an experimental Terrain Builder runner. |
 | `knowledge/` | **Verified reference notes** — technical facts, infra, and cross-project pattern syntheses. |
 
@@ -84,6 +84,7 @@ DayZ-Modding-Knowledge-Pack/
 │   ├── dayz-basebuilding/        ← buildable structures (BaseBuildingBase)
 │   ├── dayz-persistence/         ← OnStoreSave/Load, schema migration, data safety
 │   ├── dayz-playersdb/           ← players.db Player.Data blob: item tree, slots, stats
+│   ├── dayz-server-performance/  ← measure frame time, 1.30 limits, script optimizations, compile pitfalls
 │   ├── dayz-texture-pipeline/    ← .paa / .rvmat / native PBR maps
 │   ├── dayz-particles/           ← .ptc / .emat particle pipeline
 │   ├── dayz-sound-system/        ← CfgSoundShaders/Sets + client audio API
@@ -255,6 +256,7 @@ back to it.
 | `dayz-mod-dev` | **Start here for mod work as a whole**: writing, reviewing or porting a mod for DayZ 1.30 or later, then building, booting on a local server and publishing it. Routes to the domain skills, holds the rules every mod task needs (look up every API, forward slashes, PBOs in `addons/`, load order), and the local API index. |
 | `dayz-feature-spec` | **Before coding a non-trivial feature.** Writes a lightweight spec with measurable success criteria and Given/When/Then acceptance scenarios (incl. in-game repro), plus a **Forward Contract** — every classname / `model.cfg` selection / `.p3d` proxy / stringtable key the next phase will consume — and a read-only cross-artifact consistency gate. Adapted from github/spec-kit. |
 | `dayz-mod-workflow` | **How to implement and debug**, not what. Client/server data mapping before each feature, anti-confabulation, top-down six-layer diagnosis, edge-case checklists, the verified error catalog. Use alongside the domain skills, not instead of them. |
+| `dayz-server-performance` | **Dedicated server performance for many players**: frame-time telemetry (P50/P95/P99 from `GetTickTime`), `EnProfiler` limits, 1.30 `maxPlayers` clamp to 127 and 128-entry engine arrays, vanilla script hot spots, 155-measure optimization catalog with tradeoffs and `super` compatibility, discarded ideas, compile pitfalls and a fair A/B. |
 | `dayz-preflight` | **Before any other DayZ skill.** Read-only check that `P:\` is mounted, DayZ Tools and vanilla data are locatable, and `P:\Mods` is the workshop junction. Hard-fails if `P:\` is missing. |
 | `dayz-pbo-build` | **Pre-build validation and packaging**: `config.cpp`, `model.cfg`, textures, `.p3d` LODs, stringtable, AddonBuilder invocation. Use when packing, deploying, or asking "is this addon ready". |
 | `dayz-pbo-reverse-engineering` | **Learning from another author's PBO**: Mikero ExtractPbo, source-vs-deployable classification, the sweep order (config.cpp → model.cfg → scripts → rvmats → p3d), and citation discipline so you don't confabulate what their code does. |
