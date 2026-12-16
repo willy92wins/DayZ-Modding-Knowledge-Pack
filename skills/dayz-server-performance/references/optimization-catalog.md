@@ -11,7 +11,7 @@ Pack; this file is the summary needed to choose and risk-assess a measure.
 (**26 on by default**, 96 off by default), **8 config-only measures**, **15 measures discarded by the
 owner**, and **10 measures that are not implementable with a controllable script**. Four extra "KD"
 notes live outside the table. Counts are from the catalog state after the third compile fix
-(2026-12-16, DayZ 1.30.164446); the measures removed after engine compile errors (K20 and K26 in the
+(2026-12-16, DayZ 1.30.164.446); the measures removed after engine compile errors (K20 and K26 in the
 third fix, and the earlier K99, K128, K144, K148) keep their catalog rows marked as not implementable
 or removed, so the switch count is 122, not 128. (cross_checked, 2026-12-16, local catalog + retail
 JSON key count)
@@ -31,13 +31,15 @@ JSON key count)
 The catalog also assigns each row a `how to measure it` field and a tradeoff/risk; use those columns
 when enabling a row. Representative tradeoffs:
 
-- **Cadence reductions** (K03, K06, K34, K40, K41, K47, K53, K56, K59, K84, K85, K97, K100, K106,
+- **Cadence changes** (K03, K06, K34, K40, K41, K47, K53, K56, K59, K84, K85, K97, K100, K106,
   K108, K111, K116): lower call counts, but sampling instants and reaction latency move; some affect
-  health, temperature, contagion or damage.
+  health, temperature, contagion or damage. K06 raises the scheduler batch from 5 to 10 players per
+  tick, increasing work per frame while shortening the per-player interval.
 - **State/side changes** (K17, K31, K33, K42, K45, K59, K62-K64, K67, K73, K75, K79): may drop
   client sync, change what a client sees, or leave caches stale for a bounded time.
 - **Config-heavy** (K103 `WorldWetTempUpdate = 0` high gain with much loot, breaks cold survival;
-  K142/K150/K158 change base/vehicle decay and raids; K122/K140 change zones/triggers): high behavior
+  K142/K150 change base decay and flag refresh (K158, vehicle decay to 0, was discarded by the
+  owner); K122/K140 change zones/triggers): high behavior
   impact, not script micro-optimizations.
 
 ## Default-on (26) versus behavior-changing
@@ -47,9 +49,12 @@ K37, K38, K48, K50, K55, K57, K60, K68, K78, K82, K88, K89, K91, K92, K93, K112,
 reuse/caching/early-out rewrites with the vanilla result preserved under the stated condition. Even
 these keep a compatibility caveat (next section) and must be checked with the mod's functional test.
 
-Everything else in the 122 switches is off by default because it changes cadence, sampling instant,
-state, side behavior or a gameplay rule. Enabling one is a feature decision: enable a single switch,
-measure, run the row's functional check, and keep a rollback.
+Of the 96 off switches, 21 are marked behavior-identical in the catalog (K23, K24, K39, K44, K49,
+K58, K64, K70, K72, K74, K76, K77, K95, K109, K113, K115, K118, K120, K127, K153, K157) but stay off
+for mod compatibility, small cost/benefit in small scenarios, startup-only effect or per-patch
+maintenance. The other 75 change cadence, sampling instant, state, side behavior or a gameplay rule.
+Enabling any off switch is a feature decision: enable a single switch, measure, run the row's
+functional check, and keep a rollback.
 
 ## Compatibility risk: overrides that do not call `super`
 
@@ -135,8 +140,10 @@ Discarded outside the 155 rows (session decisions 2026-12-13/14):
   sampling). Removed from v1; at most measure the P95 interval between `OnTick`.
 - **Staggered persistence for CE/Hive** (component 6): native C++ with no script API; only the mod's
   own writes can be batched. Promising CE/Hive savings is false.
-- **Removing infected without lowering XML quotas** (component 2): CE only exposes runtime reads and
-  respawns deleted infected in a loop if quotas stay; lower `globals.xml`,
+- **Removing infected without lowering XML quotas** (component 2): CE has no script API to change
+  quotas or stop respawn (its retail `CEApi` methods are lifetime, avoidance, export and spawn
+  helpers plus read-only globals getters); it respawns deleted infected in a loop if quotas stay;
+  lower `globals.xml`,
   `zombie_territories.xml` and `events.xml` first; script only as a layer on top.
 - **Distance-based script LOD** (component 4): only the mod's own logic can use it, and distance to
   other players is a bad criterion; demoted to optional.

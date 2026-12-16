@@ -29,9 +29,13 @@ without resolving that first.
 located the config loader for `maxPlayers`: default `64`, read the cfg value, compare with `0x7f`,
 and if greater store `0x7f` (`cmp eax,0x7f; jle ...; mov DWORD PTR [rbx+0x708],0x7f`) with no branch
 that bypasses it. The exact byte pattern was found once at file offset `0xaacaca`
-(`83 f8 7f 7e 0a c7 83 08 07 00 00 7f 00 00 00`); the Windows executable is MSVC-built and that
-pattern did not match there, so on Windows the clamp is measured by behavior, not located in code.
-(cross_checked, 2026-12-14; static disassembly plus the runtime A2S behavior above)
+(`83 f8 7f 7e 0a c7 83 08 07 00 00 7f 00 00 00`). The Windows executable is MSVC-built, so that
+Linux byte pattern does not match there, but the Windows clamp of `DayZServer_x64.exe`
+1.30.164.446 was also located in code: VA `0x1408529b1` compares `[r14+0x7a0]` with `0x7f` and
+falls through to the store of `0x7f` at `0x1408529bb`
+(`41 83 be a0 07 00 00 7f 7e 0b 41 c7 86 a0 07 00 00 7f 00 00 00`).
+(cross_checked, 2026-12-14; session disassembly of the Linux ELF and Windows PE plus the runtime A2S
+behavior above)
 
 The same disassembly and matching Windows patterns (`cmp eax,0x80; jbe ...; xor ecx,ecx; call`
 shapes) located fixed **128-entry arrays** in several engine paths: `NetworkServer::GetPlayers`
@@ -47,9 +51,10 @@ the AI tick) are a **deduction from the code**, not a dynamic test: no test with
 
 [EXACT][CLAIM-SP-200-OPEN] One public 1.30.164.446 community server was observed in A2S at
 `players=200, max=200` on 2026-12-13 and later reported by a player inside it as having more than
-128 connected players. Earlier tracker reads of the same community network with 1.29 showed `/121`.
-The server's public web page reportedly showed 210/210 with a queue. What gives it more than 127 is
-unknown: hypotheses were (a) a special/partner build or agreement, (b) a platform difference,
+127 connected players (128 exact entries still fit the 128-entry arrays; 129 and above is where
+those static arrays fail). Earlier tracker reads of the same community network with 1.29 showed
+`/121`. The server's public web page reportedly showed 210/210 with a queue. What gives it more than
+127 is unknown: hypotheses were (a) a special/partner build or agreement, (b) a platform difference,
 (c) an undocumented cfg or startup parameter, (d) a byte-patched binary or equivalent hook, (e) an
 A2S proxy inflating the count. (b) was refuted by the Linux 446 test; (e) was refuted by in-game
 observation; the EULA of the server and BattlEye prohibit modifying/reverse-engineering the binary,

@@ -81,15 +81,18 @@ sweep 2026-12-16)
 [EXACT][CLAIM-SP-COMPILE-CASCADE] In the `BunkerBroadcastHandler` failure the script log contains 26
 `SCRIPT (E)` lines: the first names the mod's real problem (private constructor), then 24 lines report
 `Bad type 'Param2'`, `Param3`, `Param4`, `Param5`, `Param6`, `Bad type 'map'`, `Bad type 'array'`,
-`Bad type 'JsonFileLoader'` and `Can't find class ParamN` at nine vanilla files, and the last line
-closes `Can't compile "World" script module!`. The 24 later diagnostics point at vanilla files whose
-classes are not touched by the mod (each type is declared in `VANILLA/1_core/param.c:59,88,119,148,179`,
-`VANILLA/1_core/proto/enscript.c:374,846` or `VANILLA/3_game/tools/jsonfileloader.c:1`). A control run
-with a telemetry-only servermod compiled the 2325 vanilla World files with CRC32 `1b285620` and
-reached Mission. Assessment: the later diagnostics are a cascade of the first error (probable; not
-individually isolated). **Read only the first error of each module**, fix it, and recompile; do not
-chase `Bad type` lines at vanilla paths. (runtime_verified for the log, 2026-12-15; cascade
-attribution hypothesis)
+`Bad type 'JsonFileLoader'` and `Can't find class ParamN` at 14 vanilla files (20 `file:line` sites),
+and the last line closes `Can't compile "World" script module!`. The 24 later diagnostics point at
+vanilla files whose classes are not touched by the mod (each type is declared in
+`VANILLA/1_core/param.c:59,88,119,148,179`, `VANILLA/1_core/proto/enscript.c:374,846` or
+`VANILLA/3_game/tools/jsonfileloader.c:1`). A control run with a telemetry-only servermod compiled the
+2325 vanilla World files with CRC32 `1b285620` and reached Mission. (runtime_verified for the log,
+2026-12-15)
+
+The later diagnostics are a cascade of the first error (probable; not individually isolated).
+**Read only the first error of each module**, fix it, and recompile; do not chase `Bad type` lines at
+vanilla paths. A later `Mission` failure showed the same shape (15 lines, 9 sites in 4 GUI files,
+local evidence 2026-12-16).
 
 ## 5. After a compile failure DayZServer did not exit on `WM_CLOSE`
 

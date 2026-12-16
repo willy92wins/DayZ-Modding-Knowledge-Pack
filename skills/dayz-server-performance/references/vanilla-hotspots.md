@@ -77,9 +77,13 @@ latency seen by clients). (source_verified, 2026-12-16)
 `player.Save()` (`VANILLA/5_mission/mission/missionserver.c:739`) and
 `GetHive().CharacterExit(player)` (`:742`); `Hive.CharacterSave` is a native declaration at
 `VANILLA/3_game/hive/hive.c:19` (`proto native void CharacterSave(Man player);`), as is
-`CharacterExit` at `:21`. The Central Economy script surface exposes only global getters:
+`CharacterExit` at `:21`. For `globals.xml` values, quotas and persistence scheduling the Central
+Economy script surface offers only read-only global getters and no setters or scheduler hooks:
 `GetCEGlobalInt` at `VANILLA/3_game/ce/centraleconomy.c:585`, `GetCEGlobalFloat` at `:592` and
-`GetCEGlobalString` at `:599`. (source_verified, 2026-12-16)
+`GetCEGlobalString` at `:599`; there is no setter for quotas and no hook to stagger CE/Hive
+persistence. The other retail `CEApi` methods (`:227-642`) are lifetime, avoidance, export and
+spawn helpers (for example `ExportSpawnData` at `:239`, `RadiusLifetimeReset` at `:570`,
+`AvoidPlayer` at `:619`), not quota or persistence controls. (source_verified, 2026-12-16)
 
 Consequence: CE/Hive persistence cannot be staggered from script; only the mod's own file writes can.
 Any "staggered persistence" proposal that promises CE/Hive savings is outside script.

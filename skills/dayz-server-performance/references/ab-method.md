@@ -16,14 +16,17 @@ and CSV mechanics work; it is not a performance result (an idle 1.30 server alre
   mod list, same player count bin, same weather/event state and same persistence copy. Use a copy of
   the mission when the test changes mission/CE files; record the file, its hash and the variant
   externally (the CSV label only names the servermod switches).
-- **Pass A (reference):** the servermod installed with **all optimization switches off** (or the
-  minimal JSON `{"Schema":1,"Enabled":true,"Optimizations":false,"Telemetry":true,"Profiler":false}`).
-  The telemetry remains on in both passes.
+- **Pass A (reference):** the servermod installed with **all optimization switches off**: the
+  minimal JSON `{"Schema":1,"Enabled":true,"Optimizations":true,"Telemetry":true,"Profiler":false}`
+  omits every `K` key, so all stay off and the telemetry label is `v1+T`. The telemetry remains on in
+  both passes.
 - **Pass B (defaults):** the servermod with its default switches (the 26 default-on set), everything
   else unchanged. This is the main comparison: **all switches off vs defaults**.
 - **Then one switch at a time:** for an off-by-default measure, run A and B with the same baseline and
-  only that one K enabled (`config_active` changes from `v1+T` to `v1+T+Kxx`). Do not enable several
-  new measures in one pass.
+  only that one K enabled (`config_active` changes from `v1+T` to `v1+T+Kxx`). Adding `"Kxx": true`
+  only takes effect with `"Optimizations": true`; with `"Optimizations": false` every `K` key is
+  ignored (only Telemetry/Profiler are kept), so an A/B from that JSON would compare `v1+T` with
+  `v1+T`. Do not enable several new measures in one pass.
 - **Alternate the order** (A, B, then B, A) and keep the warm-up identical (first 60 s after mission
   load can include warm-up; discard or align it). Take enough 60 s windows to include the event being
   measured (30 s statistics pulse, corpse sweep, join wave, base activity).

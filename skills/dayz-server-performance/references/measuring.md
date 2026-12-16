@@ -18,8 +18,9 @@ multiply by 1000 for milliseconds. (source_verified, 2026-12-16)
 
 [EXACT][CLAIM-SP-TIMESLICE-ROUND] Measured on a retail dedicated DayZServer 1.30.164.446 with the
 telemetry mod (2026-12-15 and 2026-12-16, empty server): the `timeslice` argument arrives with
-whole-millisecond steps. Recorded windows showed `slice_p95 = 1 ms` and `slice_max = 300 ms` while the
-`GetTickTime()` delta in the same rows was fractional (`wall_p95 = 1.00708 ms`, `wall_max = 615.002 ms`).
+whole-millisecond steps. In one recorded window (row 1) `slice_p95 = 1 ms` and `slice_max = 300 ms`
+while the `GetTickTime()` delta in that same row was fractional (`wall_p95 = 0.999451 ms`,
+`wall_max = 615.002 ms`).
 Treat `timeslice` as a rounded cross-check and use the `GetTickTime()` delta as the frame-time metric.
 (runtime_verified, 2026-12-15/16, 1.30.164.446; this is a measured property of that build, not a
 source contract)
@@ -63,14 +64,19 @@ Telemetry that was built and ran in retail but whose window values were only rea
 
 ## UTC date pitfall
 
-[EXACT][CLAIM-SP-UTC-DATE] The first telemetry build wrote `utc = 58-12-15T13:58:58Z` on
-2026-12-15 (wrong year). The fix uses `GetYearMonthDayUTC(year, month, day)` and
-`GetHourMinuteSecondUTC(hour, minute, second)` from `VANILLA/1_core/proto/ensystem.c:100` and `:76`
-with length padding (`ToStringLen(4)`, `ToStringLen(2)`). The next retail run, on 2026-12-16 local
-time (UTC+01:00), wrote `2026-12-15T23:45:06Z` and the file name `telemetry_20261215.csv`: the UTC
-date can be the previous/next day relative to the server's local date. Re-read the date if a
-midnight crossing is possible between the two clock reads. (runtime_verified 2026-12-15/16,
-1.30.164446)
+[EXACT][CLAIM-SP-UTC-DATE] The first telemetry build wrote `utc = 58-12-15T13:58:58Z` and the file
+name `telemetry_151215.csv` on 2026-12-15 (wrong year). That broken build already called
+`GetYearMonthDayUTC` and `GetHourMinuteSecondUTC` (`VANILLA/1_core/proto/ensystem.c:100` and `:76`)
+but declared the `out` variables comma-separated on one line (`int h, mi, s, y, mo, d;`) and
+formatted with `string.Format`. The fix that ran correctly in retail kept the same two `proto`
+calls and changed four things: declare each `out` variable on its own line with a distinct name;
+convert each field to a string separately with `ToStringLen(4)`/`ToStringLen(2)` and concatenate
+with `+` instead of `string.Format`; reject an out-of-range year (`2000..9999`); and re-read the
+date and time when the date changes across midnight. The engine-side root cause is only a
+hypothesis (aliasing of comma-separated `out` declarations in one statement), not isolated. The
+corrected retail run, on 2026-12-16 local time (UTC+01:00), wrote `2026-12-15T23:45:06Z` and the
+file name `telemetry_20261215.csv`: the UTC date can be the previous/next day relative to the
+server's local date. (runtime_verified 2026-12-15/16, 1.30.164.446; root-cause hypothesis)
 
 Do not use the world date (`World.GetDate`, `VANILLA/3_game/global/world.c:28`) for telemetry stamps:
 that is the in-game calendar, not the system UTC clock.

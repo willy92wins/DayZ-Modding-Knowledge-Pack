@@ -68,11 +68,11 @@ not a promise about other builds.
 |---|---|---|
 | Main metric | `GetTickTime()` delta in ms; P50/P95/P99/max; frames >50/>100 ms | source_verified API (`VANILLA/3_game/global/game.c:914`); runtime_verified 2026-12-15/16 |
 | `timeslice` | Arrives rounded to whole milliseconds; keep it as a cross-check, not the main metric | runtime_verified 2026-12-15/16 |
-| UTC pitfall | First build wrote year `58`; fix with `GetYearMonthDayUTC`/`GetHourMinuteSecondUTC`. Local date can be the next day | runtime_verified 2026-12-15/16; `VANILLA/1_core/proto/ensystem.c:76,100` |
+| UTC pitfall | First build wrote year `58` using the same `GetYearMonthDayUTC`/`GetHourMinuteSecondUTC` but with comma-declared `out` vars and `string.Format`; fix: one var per line, per-field `ToStringLen`, `+`, range guard, midnight re-read. Local date can be the next day | runtime_verified 2026-12-15/16; `VANILLA/1_core/proto/ensystem.c:76,100` |
 | `EnProfiler` | Developer/diag builds only; retail expects unavailable; profile with DayZDiag | source_verified `VANILLA/1_core/proto/enprofiler.c:3`; availability not tested in retail |
 | `maxPlayers` | Silently clamped to 127 on 1.30.164.423 and .446 (Windows) and Linux 446; A2S max=127; no RPT line | runtime_verified 2026-12-13/14 |
 | 128-entry arrays | Fixed 128 arrays in NetworkServer::GetPlayers, CE Avoidance and AI tick (disassembly); 129th player not tested | cross_checked 2026-12-14; consequence unverified |
-| 200/200 server | One public 1.30 server advertised 200/200 and was reported above 128 players in game; cause unknown | unverified 2026-12-13/14 |
+| 200/200 server | One public 1.30 server advertised 200/200 and was reported above 127 players in game (128 exact still fits the 128-entry arrays); cause unknown | unverified 2026-12-13/14 |
 | Script gain | Script-only; **not measured with players**; hypothesis 2-10 % frame time, more on tails | local council catalog 2026-12-15; unverified |
 | Compile order | Engine rejects `modded` on `EntityAI`, `DayZCreatureAI`, `DamageSystem`; private-constructor classes; array-cell `++` | runtime_verified 2026-12-15/16 on 1.30.164.446 |
 
