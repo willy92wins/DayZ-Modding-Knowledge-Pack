@@ -3969,10 +3969,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Record the dayz-animation-pipeline direct .anm reference (anm-direct-set6.md).",
+          "license": "MIT",
+          "source_hash": "add6fdf3a6359852abeffc1b6a5c2f4ab4f0260c04804e1240e4b992ed63e9c7",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "anim-dzas-anm-direct@2026-12-17",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a80f1dd1ffb9f18c101a248ba78bcb539aa596e9c7342ab671baa4ff77e7fd23",
+      "output_hash": "add6fdf3a6359852abeffc1b6a5c2f4ab4f0260c04804e1240e4b992ed63e9c7",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -10122,10 +10132,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing row, a one-sentence exception in Layer 2 and a pointer in the sync-events fix to references/anm-direct-set6.md (CLAIM-ANIM-DZAS-SET6-EMOTE-130, measured in game 2026-12-16). Other lines unchanged.",
+          "license": "MIT",
+          "source_hash": "45587c9bdf50c2dea76da3b12912ed7343595c47040050b3926cb6b4b2d47f21",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "anim-dzas-anm-direct@2026-12-17",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "80855344d0b6bc602920bc3cb41a13b59e75e17918b59deb129f46dfb6f6a5fb",
+      "output_hash": "45587c9bdf50c2dea76da3b12912ed7343595c47040050b3926cb6b4b2d47f21",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -31741,10 +31761,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register CLAIM-ANIM-DZAS-SET6-EMOTE-130 for skills/dayz-animation-pipeline/references/anm-direct-set6.md; shift the seven SKILL.md claims after line 66 by one line for the new routing row.",
+          "license": "MIT",
+          "source_hash": "3626147315f9a1f87f48f6203abc3092ee8d5d8b4887fb035e16ad43b2dda95f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "anim-dzas-anm-direct@2026-12-17",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4c1718361e424a44c1d4855ec25ad95a4a3a54fad0622a4357c09d30dc8f0aa6",
+      "output_hash": "3626147315f9a1f87f48f6203abc3092ee8d5d8b4887fb035e16ad43b2dda95f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -56410,6 +56440,28 @@
       "output_path": "skills/dayz-animation-pipeline/tests/test_bind_pose_check.py",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-animation-pipeline/references/anm-direct-set6.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored reference from the DayZ Animation Studio 0.9.5 review and the in-game measurement of 2026-12-16 (CLAIM-ANIM-DZAS-SET6-EMOTE-130). Cites the MIT kit by file:line; vendors none of its code or data; no author name, no machine path.",
+          "license": "MIT",
+          "source_hash": "69993b8c419d4ea9c47b698cb3dded0fc3c5c1f1dcc9eb7e9d43a40103847fd5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
+          "source_revision": "anim-dzas-anm-direct@2026-12-17",
+          "verification_level": "runtime_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "69993b8c419d4ea9c47b698cb3dded0fc3c5c1f1dcc9eb7e9d43a40103847fd5",
+      "output_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
+      "routing_artifact_id": "skill/dayz-animation-pipeline",
+      "verification_level": "runtime_verified"
     },
     {
       "artifact_id": "file/skills/dayz-animation-pipeline/references/rig-bind-check.md",

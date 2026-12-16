@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-animation-pipeline`: `references/anm-direct-set6.md`, the first route in the skill that writes and
+  reads a survivor `.anm` directly, through the third-party DayZ Animation Studio 0.9.5 kit (MIT, cited, not
+  vendored): event-free clips only for writing, any survivor clip with its `EVNT` events for reading. Its
+  example emote measured in game on DayZDiag 1.30.164484 (2026-12-16): head turn 36.9 deg at 1.04 s, done at
+  2.08 s, against the kit's published 36.4 deg and 2.06 s; owner client only. Routing row and two pointers in
+  `SKILL.md`.
 - `dayz-enforce-script-reference`: `pitfalls-advanced.md` gains "Optional cross-mod integration: call
   the other mod, do not override it": an `#ifdef`-gated override of another mod's method broke the World
   compile when that method gained a parameter, and `dayz-script-validator` did not report it.
