@@ -9228,10 +9228,20 @@
           "source_path": "skills/dayz-blender-visual-review/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "PR #284 distinguishes automatically framed diagnostic views from frozen-camera comparisons. Four analytical projection controls and visual-review skill tests; no Blender or DayZ execution.",
+          "license": "MIT",
+          "source_hash": "5d9f12c24c25c51dde5a6a15b0e8e58d938e52c5ea35d7236142e14f6c955f71",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-blender-visual-review/SKILL.md",
+          "source_revision": "dot/fixed-framing@2026-12-17",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7eb5b1b16c2cf022055a463fb781b2bb1800068d8cb94f65d4844f899e612675",
+      "output_hash": "5d9f12c24c25c51dde5a6a15b0e8e58d938e52c5ea35d7236142e14f6c955f71",
       "output_path": "skills/dayz-blender-visual-review/SKILL.md",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "cross_checked"
