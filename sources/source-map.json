@@ -34054,10 +34054,20 @@
           "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
           "source_revision": "r21-layout-viewer@2026-08-19",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Four viewport payloads now share one parsed layout snapshot; exact fixture HTML parity, independent attribute lists, and six offline tests.",
+          "license": "MIT",
+          "source_hash": "fc8227aed67c473a79c8b26d28f49dc3fdb055fa935c28b11e805261afb4d676",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
+          "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "08d3648a4163e412b530a8fb0ea260efbc267a2fabafb8af27be7877858ad978",
+      "output_hash": "fc8227aed67c473a79c8b26d28f49dc3fdb055fa935c28b11e805261afb4d676",
       "output_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34142,10 +34152,20 @@
           "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
           "source_revision": "r21-layout-viewer@2026-08-19",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Four viewport payloads now share one parsed layout snapshot; exact fixture HTML parity, independent attribute lists, and six offline tests.",
+          "license": "MIT",
+          "source_hash": "6a8237bf67dea637d0f8d409ecf5874491fa5df9182295cc01cb574dd67b871d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a2f2dd53172d2a839d1786fbac395142dd6c67ae86d3d33c962c00b156a77dbe",
+      "output_hash": "6a8237bf67dea637d0f8d409ecf5874491fa5df9182295cc01cb574dd67b871d",
       "output_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
