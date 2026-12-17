@@ -13,6 +13,8 @@ import argparse
 import importlib.util
 import json
 import sys
+from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -64,22 +66,36 @@ def load_layout_parser() -> ModuleType:
     return layout_parse
 
 
+def _viewport_payload(doc: Any) -> dict[str, Any]:
+    payload = doc.to_dict()
+    # The parser serializes authored attribute lists and diagnostics by
+    # reference. Copy only those fields, not newly computed geometry.
+    pending = list(payload["roots"])
+    while pending:
+        widget = pending.pop()
+        widget["attrs"] = {key: list(values) for key, values in widget["attrs"].items()}
+        pending.extend(widget["children"])
+    if "diagnostics" in payload:
+        payload["diagnostics"] = deepcopy(payload["diagnostics"])
+    return payload
+
+
 def build_docs(layout_path: Path) -> list[dict[str, Any]]:
     parse = load_layout_parser()
+    parsed = parse.parse_file(layout_path, source_path_override=layout_path.name)
     out: list[dict[str, Any]] = []
     for viewport in VIEWPORTS:
-        doc = parse.parse_file(
-            layout_path,
+        doc = replace(
+            parsed,
             canvas_width=viewport["width"],
             canvas_height=viewport["height"],
-            source_path_override=layout_path.name,
         )
         out.append(
             {
                 "label": viewport["label"],
                 "width": viewport["width"],
                 "height": viewport["height"],
-                "doc": doc.to_dict(),
+                "doc": _viewport_payload(doc),
             }
         )
     return out
