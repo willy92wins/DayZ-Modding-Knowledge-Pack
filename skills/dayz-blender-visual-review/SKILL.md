@@ -59,7 +59,9 @@ You have two distinct ways to get pixels back, and they answer different questio
 
 **Quick viewport screenshot** — `get_screenshot_of_area_as_image(area_ui_type="VIEW_3D")` returns the current viewport straight to you in one call, no file step. Use it for "what does it look like right now", and especially for the **Face Orientation overlay** (below), which shows only in the viewport, never in a render.
 
-**Reproducible multi-angle render** — place a camera at canonical angles and render each to a file, then `Read` the files. Use it when you need identical framing every iteration, clean lighting, and before/after evidence. The helper below renders all angles in one call and also returns the measurable numbers (dimensions, lowest vertex, counts), so you get numeric and visual in one shot.
+**Multi-angle overview** - use the helper below to capture canonical angles and record dimensions, lowest vertex, and counts. It fits the camera to each mesh: the aim point follows the bounds center and the distance follows the largest dimension. The same angles do not give the same framing; a larger or shifted mesh can look unchanged.
+
+**Before/after comparison** - capture both versions using the same baseline world-space camera pose, projection, lens or orthographic scale, and output resolution for each angle. Keep the world origin, ground, and scale reference fixed; do not normalize the two meshes to the same size or position. Compare world-space bounds and placement as well as silhouette. The example below still auto-fits; use it for the overview, not as the fixed-camera comparison.
 
 Rule of thumb: **screenshot to glance, render to judge.**
 
