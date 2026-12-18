@@ -21214,10 +21214,20 @@
           "source_path": "skills/dayz-test-ingame/references/session-findings.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-18: the '1 Steam account = 1 client' bullet gains a dated runtime_verified qualifier from two real DayZDiag 1.30.164.484 games (dayz-mcp PR #537): a client launched ~64 s after the first had completed its login still got kick 179, so staggering does not help; a second Steam account on another PC connected alongside the first with no kick. Same line; no claim moves. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "de846a90e57bb8e6f4b7402f28d236759513ee935374128ccba952721305279e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/references/session-findings.md",
+          "source_revision": "kick179-one-account@2026-12-18",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3288330d9f968def8adf1fbe3a8054c55ad785eba981b2f6caf5ef1f8dc8b8ee",
+      "output_hash": "de846a90e57bb8e6f4b7402f28d236759513ee935374128ccba952721305279e",
       "output_path": "skills/dayz-test-ingame/references/session-findings.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
