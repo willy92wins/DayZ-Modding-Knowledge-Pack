@@ -9238,10 +9238,20 @@
           "source_path": "skills/dayz-blender-visual-review/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "PR #284 distinguishes automatically framed diagnostic views from frozen-camera comparisons. Four analytical projection controls and visual-review skill tests; no Blender or DayZ execution.",
+          "license": "MIT",
+          "source_hash": "5d9f12c24c25c51dde5a6a15b0e8e58d938e52c5ea35d7236142e14f6c955f71",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-blender-visual-review/SKILL.md",
+          "source_revision": "dot/fixed-framing@2026-12-17",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7eb5b1b16c2cf022055a463fb781b2bb1800068d8cb94f65d4844f899e612675",
+      "output_hash": "5d9f12c24c25c51dde5a6a15b0e8e58d938e52c5ea35d7236142e14f6c955f71",
       "output_path": "skills/dayz-blender-visual-review/SKILL.md",
       "routing_artifact_id": "skill/dayz-blender-visual-review",
       "verification_level": "cross_checked"
@@ -21224,10 +21234,20 @@
           "source_path": "skills/dayz-test-ingame/references/session-findings.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-18: the '1 Steam account = 1 client' bullet gains a dated runtime_verified qualifier from two real DayZDiag 1.30.164.484 games (dayz-mcp PR #537): a client launched ~64 s after the first had completed its login still got kick 179, so staggering does not help; a second Steam account on another PC connected alongside the first with no kick. Same line; no claim moves. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "de846a90e57bb8e6f4b7402f28d236759513ee935374128ccba952721305279e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/references/session-findings.md",
+          "source_revision": "kick179-one-account@2026-12-18",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3288330d9f968def8adf1fbe3a8054c55ad785eba981b2f6caf5ef1f8dc8b8ee",
+      "output_hash": "de846a90e57bb8e6f4b7402f28d236759513ee935374128ccba952721305279e",
       "output_path": "skills/dayz-test-ingame/references/session-findings.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -34074,10 +34094,20 @@
           "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
           "source_revision": "r21-layout-viewer@2026-08-19",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Four viewport payloads now share one parsed layout snapshot; exact fixture HTML parity, independent attribute lists, and six offline tests.",
+          "license": "MIT",
+          "source_hash": "fc8227aed67c473a79c8b26d28f49dc3fdb055fa935c28b11e805261afb4d676",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
+          "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "08d3648a4163e412b530a8fb0ea260efbc267a2fabafb8af27be7877858ad978",
+      "output_hash": "fc8227aed67c473a79c8b26d28f49dc3fdb055fa935c28b11e805261afb4d676",
       "output_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34162,10 +34192,20 @@
           "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
           "source_revision": "r21-layout-viewer@2026-08-19",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Four viewport payloads now share one parsed layout snapshot; exact fixture HTML parity, independent attribute lists, and six offline tests.",
+          "license": "MIT",
+          "source_hash": "6a8237bf67dea637d0f8d409ecf5874491fa5df9182295cc01cb574dd67b871d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a2f2dd53172d2a839d1786fbac395142dd6c67ae86d3d33c962c00b156a77dbe",
+      "output_hash": "6a8237bf67dea637d0f8d409ecf5874491fa5df9182295cc01cb574dd67b871d",
       "output_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

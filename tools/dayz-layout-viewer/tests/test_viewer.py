@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
@@ -68,6 +69,26 @@ class LayoutViewerTests(unittest.TestCase):
         self.assertEqual(hidden[0]["attrs"]["color"], [1, 0, 0, 1])
         icon = widget_named(docs, "Icon")
         self.assertTrue(icon[0]["attrs"]["image0"][0].startswith("#(argb"))
+
+    def test_single_parse_preserves_complete_preview(self) -> None:
+        parse = viewer.load_layout_parser()
+        expected = [
+            {"label": label, "width": width, "height": height,
+             "doc": parse.parse_file(FIXTURE, canvas_width=width, canvas_height=height,
+                                     source_path_override=FIXTURE.name).to_dict()}
+            for label, width, height in EXPECTED_VIEWPORTS
+        ]
+        expected_html = viewer.TEMPLATE.replace("__TITLE__", FIXTURE.name).replace(
+            "/*__VIEWPORTS_JSON__*/", json.dumps(expected, ensure_ascii=False))
+        with mock.patch.object(parse, "parse_file", wraps=parse.parse_file) as build:
+            self.assertEqual(viewer.build_preview_html(FIXTURE), expected_html)
+        self.assertEqual(build.call_count, 1)
+
+    def test_viewport_attribute_lists_remain_independent(self) -> None:
+        docs = viewer.build_docs(FIXTURE)
+        hidden = widget_named(docs, "HiddenLabel")
+        hidden[0]["attrs"]["text"][0] = "changed"
+        self.assertEqual(hidden[1]["attrs"]["text"], ["hidden-by-flag"])
 
     def test_four_viewports(self) -> None:
         html = viewer.build_preview_html(FIXTURE)
