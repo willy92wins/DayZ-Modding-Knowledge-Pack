@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-animation-pipeline`: `references/anm-direct-set6.md`, the first route in the skill that writes and
+  reads a survivor `.anm` directly, through the third-party DayZ Animation Studio 0.9.5 kit (MIT, cited, not
+  vendored): event-free clips only for writing, any survivor clip with its `EVNT` events for reading. Its
+  example emote measured in game on DayZDiag 1.30.164484 (2026-12-16): head turn 36.9 deg at 1.04 s, done at
+  2.08 s, against the kit's published 36.4 deg and 2.06 s; owner client only. Routing row and two pointers in
+  `SKILL.md`.
 - `dayz-server-performance`: dedicated server performance for many players: frame-time telemetry
   design (`GetTickTime` delta, fixed histogram, P50/P95/P99, frames over 50/100 ms), `EnProfiler`
   developer/diag-only limit, the 1.30 `maxPlayers` clamp to 127 and 128-entry engine arrays, vanilla
