@@ -1,6 +1,6 @@
 ---
 name: dayz-server-performance
-description: "Use when: DayZ dedicated server performance, frame time, server FPS, p95/p99 latency, EnProfiler, maxPlayers 127, 200-player server, script optimization servermod, A/B measurement, compile errors from a server perf mod. Covers measurement, 1.30 engine limits, vanilla script hot spots, optimization tradeoffs and compatibility, discarded ideas, compile pitfalls and a fair A/B. Not mod implementation or debugging: dayz-mod-workflow; not Enforce syntax: dayz-enforce-script-reference; not local server launch: dayz-test-ingame; not PBO packaging: dayz-pbo-build; not persistence: dayz-persistence."
+description: "Use when: DayZ dedicated server performance, frame time, server FPS, p95/p99 latency, EnProfiler, maxPlayers 127, 200-player server, infected frozen or upright after death on a server up for many hours, -limitFPS, script optimization servermod, A/B measurement, compile errors from a server perf mod. Covers measurement, 1.30 engine limits, vanilla script hot spots, optimization tradeoffs and compatibility, discarded ideas, compile pitfalls and a fair A/B. Not mod implementation or debugging: dayz-mod-workflow; not Enforce syntax: dayz-enforce-script-reference; not local server launch: dayz-test-ingame; not PBO packaging: dayz-pbo-build; not persistence: dayz-persistence."
 ---
 
 # DayZ Server Performance (1.30)
@@ -73,6 +73,7 @@ not a promise about other builds.
 | `maxPlayers` | Silently clamped to 127 on 1.30.164.423 and .446 (Windows) and Linux 446; A2S max=127; no RPT line | runtime_verified 2026-12-13/14 |
 | 128-entry arrays | Fixed 128 arrays in NetworkServer::GetPlayers, CE Avoidance and AI tick (disassembly); 129th player not tested | cross_checked 2026-12-14; consequence unverified |
 | 200/200 server | One public 1.30 server advertised 200/200 and was reported above 127 players in game (128 exact still fits the 128-entry arrays); cause unknown | unverified 2026-12-13/14 |
+| Frame counter | Signed 32-bit, +1 per frame. After 2^31 frames (20 h at 30,000 FPS, 99 h at 6,000) new infected, animals and doors are not simulated. Cap with `-limitFPS=200` or restart earlier: [engine limits](references/engine-limits.md#the-frame-counter-overflows-and-new-entities-are-not-simulated) | runtime_verified 2026-12-22 on 1.30.164.484 |
 | Script gain | Script-only; **not measured with players**; hypothesis 2-10 % frame time, more on tails | local council catalog 2026-12-15; unverified |
 | Compile order | Engine rejects `modded` on `EntityAI`, `DayZCreatureAI`, `DamageSystem`; private-constructor classes; array-cell `++` | runtime_verified 2026-12-15/16 on 1.30.164.446 |
 
@@ -98,7 +99,7 @@ not a promise about other builds.
 | File | Open when |
 |---|---|
 | [measuring.md](references/measuring.md) | Designing telemetry, histogram buckets, CSV columns, UTC date, EnProfiler |
-| [engine-limits.md](references/engine-limits.md) | `maxPlayers` clamp, 128-entry arrays, cfg strings in the exe, open 200/200 question |
+| [engine-limits.md](references/engine-limits.md) | Infected or doors frozen after a long uptime, `maxPlayers` clamp, 128-entry arrays, cfg strings in the exe, open 200/200 question |
 | [vanilla-hotspots.md](references/vanilla-hotspots.md) | Choosing script targets with `VANILLA` path:line evidence |
 | [optimization-catalog.md](references/optimization-catalog.md) | Catalog by family, default-on vs behavior-changing, `super` compatibility, not-implementable, discarded |
 | [compile-pitfalls.md](references/compile-pitfalls.md) | Engine compile failures found while building a server perf mod |

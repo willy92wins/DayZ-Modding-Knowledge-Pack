@@ -291,6 +291,7 @@ this wall. Warn the user whenever a plan ships custom character anims. (`dayz-an
 | `Bone X doesn't exist in skeleton OFP2_ManSkeleton` (RPT) | bone-name typo (casing/underscore) | bone catalog in dayz-animation-pipeline |
 | Limbs lag / float during anims | mesh not in canonical bind A-pose, or baked-scale drift | RIGGING bind-pose; SCALING |
 | Anims don't play at all | not inheriting `ZombieMaleBase`/`enfanimsys`, or new-anim wall | CONFIG INHERITANCE |
+| **New infected stand still and stay upright when killed, vanilla ones included, on a server up for many hours** | not the rig, the config or a mod: the engine's 32-bit frame counter overflowed, so nothing created since then is simulated | restart the server and cap it with `-limitFPS=200`; [dayz-server-performance, engine limits](../dayz-server-performance/references/engine-limits.md#the-frame-counter-overflows-and-new-entities-are-not-simulated) |
 | Bigger character, collision wrong | scaled at runtime instead of baked | SCALING |
 | **Character faces / walks BACKWARD in-game** | det +1 export `(x,z,−y)`: it sends the rig front (−Y) to +Z; the bind faces −Z | re-export with `(x,z,y)` (Rule 12), not `(−x,z,y)`, which turns it round but mirrors it. `references/character-rigging.md §6`; THE CANONICAL-BIND INVARIANT |
 | **Limbs overextend / stretch under anims, fine at rest** | mesh scale or proportions ≠ canonical bind | THE CANONICAL-BIND INVARIANT; proportion conform `character-rigging.md §3` |

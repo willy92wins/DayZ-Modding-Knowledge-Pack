@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-server-performance`: `references/engine-limits.md` gains the overflow of the engine's 32-bit frame
+  counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
+  not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
+  the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
 - `dayz-animation-pipeline`: `references/anm-direct-set6.md`, the first route in the skill that writes and
   reads a survivor `.anm` directly, through the third-party DayZ Animation Studio 0.9.5 kit (MIT, cited, not
   vendored): event-free clips only for writing, any survivor clip with its `EVNT` events for reading. Its

@@ -2,7 +2,7 @@
 
 Measured on DayZ 1.30.164.423 and 1.30.164.446 (Windows) and the Linux dedicated server (app 223350,
 build 27117878, 1.30.164.446) on 2026-12-13 and 2026-12-14. Local evidence is the `fase0a` runs of
-that session; dates and levels are stated per finding.
+that session; dates and levels are stated per finding. The frame counter section is from 1.30.164.484.
 
 ## `maxPlayers` is silently clamped to 127
 
@@ -81,6 +81,60 @@ as server config keys (cross_checked, session read 2026-12-13), but their defaul
 remain unverified. The council estimated a 25-50 % network saving from network config keys; that is
 an unmeasured hypothesis, and this skill does not state a default value or a guarantee for any of the
 keys. Treat each as an A/B candidate on its own.
+
+## The frame counter overflows, and new entities are not simulated
+
+[EXACT][CLAIM-SP-FRAME-COUNTER] The engine counts frames in one signed 32-bit integer. Past
+2,147,483,647 it turns negative, and entities created from then on are not simulated. Entities that
+already existed keep working. It is an engine fault, not a mod fault: it was reproduced on DayZDiag
+with no mod but the dayz-mcp bridge. (runtime_verified, 2026-12-22, 1.30.164.484)
+
+What it looks like, many hours into one uptime:
+
+- New infected stand still and do not react. When killed, they stay upright: health reaches 0, but the
+  death animation never starts. New animals are not simulated either.
+- Doors desync. The client shows the door open, while on the server its phase stays at 0 and a ray
+  through the doorway still hits it.
+- A restart clears it, until the counter gets there again. Left alone, it should clear when the counter
+  climbs back to 0, which takes as long again (read in the code, not waited for).
+
+**Why.** In `DayZServer_x64.exe` 1.30.164.484, VA `0x1405f6cd2` adds 1 to the counter at `0x1417462c0`
+every frame. An entity is born with "last checked frame" = -1 (`0x1409a0294`) and its simulate flag at
+0. The engine recomputes that flag only if `last < counter`, a signed compare (`0x1409abf5e`). With a
+negative counter that is never true, so the flag stays at 0.
+
+**When.** Hours to overflow = 2,147,483,647 / FPS / 3600. A fast, nearly empty server gets there first:
+
+| Server FPS | Time to overflow |
+|---|---|
+| 30,000 | 20 h |
+| 20,000 | 30 h |
+| 12,000 | 50 h |
+| 6,000 | 99 h |
+| 200 (capped) | 124 days |
+| 60 (capped) | 414 days |
+
+**Seen on a live retail server** (process memory, read only): 27.3 h up, no FPS cap, 20,587 frames/s,
+counter at -1,533,044,387. All 58 entities born before the overflow were being simulated, and none of
+the 457 born after it. Two servers with the same build, 2.3 h up, had no stuck entity.
+
+**Check this before blaming a mod.** If infected freeze on a server that has been up for about 18 h or
+more without `-limitFPS`, suspect the counter first. "It started after the last mod update" fits it
+too: an update can simply be followed by the first long uptime.
+
+**Fix.** Start the server with `-limitFPS=200`, or restart it well before the time in the table.
+
+- The switch is case-insensitive. It sets a ceiling that the main loop enforces with `Sleep`. An
+  overshoot of `Sleep` only lowers the rate, so it never brings the overflow closer.
+- On DayZDiag, `-limitFPS=60` averaged 60.0 FPS in an earlier run (`dayz-test-ingame`,
+  [Measuring server load](../../dayz-test-ingame/references/dayz-1-30-test-ingame.md#measuring-server-load)).
+  A cap of 60 written to the same engine field held the counter at 59.9 steps per second. Infected
+  spawned under it moved, and one that was killed fell.
+- The limiter code is identical in DayZDiag and in the retail executable. A copy of it held 200.0 FPS
+  on the live server's Windows.
+- Not tested: a retail server started with the switch, and an uptime of several days under the cap.
+- The local reproduction wrote the counter in a private DayZDiag process. Do not do that to a live
+  server: the cap is enough, and changing the server's memory is against its rules (see above).
 
 ## Capacity planning consequences
 
