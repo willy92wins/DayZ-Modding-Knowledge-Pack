@@ -659,6 +659,19 @@
     },
     {
       "applicability": "domain_invariant",
+      "artifact_id": "skill/dayz-playersdb",
+      "artifact_kind": "tree",
+      "repo_path": "skills/dayz-playersdb",
+      "skill_target_ids": [
+        "claude_user_skills",
+        "agents_user_skills"
+      ],
+      "vault_targets": [
+        "obsidian_snapshots"
+      ]
+    },
+    {
+      "applicability": "domain_invariant",
       "artifact_id": "skill/dayz-physics-engine",
       "artifact_kind": "tree",
       "repo_path": "skills/dayz-physics-engine",
@@ -701,6 +714,19 @@
       "artifact_id": "skill/dayz-realistic-animation-director",
       "artifact_kind": "tree",
       "repo_path": "skills/dayz-realistic-animation-director",
+      "skill_target_ids": [
+        "claude_user_skills",
+        "agents_user_skills"
+      ],
+      "vault_targets": [
+        "obsidian_snapshots"
+      ]
+    },
+    {
+      "applicability": "domain_invariant",
+      "artifact_id": "skill/dayz-server-performance",
+      "artifact_kind": "tree",
+      "repo_path": "skills/dayz-server-performance",
       "skill_target_ids": [
         "claude_user_skills",
         "agents_user_skills"

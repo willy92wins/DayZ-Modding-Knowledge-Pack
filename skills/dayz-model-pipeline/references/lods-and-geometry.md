@@ -396,3 +396,53 @@ above, since binarize printed `Too many vertices` for this MLOD. The project cap
 Rule: on a `CAPACITY_FAIL`, compare every LOD of the last build that passed with the failing one
 before blaming the change just made. Here the visual LOD had changed in the same round and took
 the blame for one round; put back as it passed, the model still failed.
+
+## Preview vs placed model
+
+[DESIGN] For a prop that jumps, sinks or turns when placed, first check **which model
+represents each state**. A rolled-up item can be correct in inventory without being
+a useful footprint for the deployed object. Do not recenter every mesh to match it.
+
+Why check? A 2026-12-12 offline sample found three different naming patterns in PBO
+directories. These are entry names only, not a reconstruction of any mod's behavior.
+
+| Workshop item / installed manifest | PBO | Observation |
+| --- | --- | --- |
+| MuchStuffPack 1991570984 / 5929610091177100101 | MSP_Deco | A sleeping-bag stem has a bare form and variants ending in `_inventory` and `_placing`. |
+| RaG_BaseItems 2878980498 / 191847164449021363 | rag_baseitems_sleepingbag | A sleeping-bag stem has a bare form and a `_packed` variant. |
+| BuilderItems 1565871491 / 2642877461524886469 | furniture | No `.p3d` entries in this PBO. |
+
+The labels suggest roles to look for; they do not prove which class uses a mesh.
+An empty model list does not prove a missing asset. Follow dependencies rather than
+assuming a dedicated mesh per state. No model contents or game behavior were inspected.
+
+1. **Resolve the roles in your own build.** Record the inventory item, placement
+   preview and placed object separately. For each, follow the effective class and
+   model path to the providing addon; note the build, selected variant and any
+   position or rotation offset. The same file can serve multiple roles. An
+   unresolved mapping is a question, not a reason to create a new P3D. For the
+   script side see dayz-basebuilding, entity-lifecycle.md, "Deploy (hologram)".
+2. **Compare like with like.** For the preview and placed model choose corresponding
+   landmarks: a support point, a second point on the front edge and a third off
+   that line (for example, two front feet and a rear foot). Use the same units
+   and axes. Apply each role's actual offsets to express both sets in one placement
+   frame. Compare support height, footprint and facing, not vertex counts or equal
+   bounding-box sizes. Note any deliberate clearance; exclude the packed shape.
+3. **Localize the difference.** At a fixed anchor on level ground, repeat at a
+   quarter turn. If all three points shift together, inspect the pivot and offset
+   chain. A shift that rotates with the prop suggests a local offset; one fixed
+   in the world suggests looking at the placement position. If the front edge
+   swaps sides, check facing. If the landmarks agree but contact does not, inspect
+   the placed model's support and collision geometry against its visual mesh.
+   These are leads, not proof of a cause.
+4. **Verify in game.** Capture the last preview and the settled object at both
+   headings on the same build. Check the front and feet against the same marks.
+   Record the intended clearance, tolerance and measured delta. A static match
+   alone does not establish that the intended model loaded or placement worked.
+
+Dry run (synthetic, metres): a preview origin 0.10 to the right of the placed
+origin is offset by three local landmarks each 0.10 farther left than its placed
+counterpart. The shifts cancel at both headings when both vectors rotate together.
+Remove the compensation: all three preview points now miss by 0.10, and the
+direction of the miss turns with the prop. Comparing only the two widths would
+have passed both cases.

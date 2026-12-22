@@ -5,7 +5,7 @@ gates, and SyncVar rules still hold. This file is the 1.30 contract delta for
 actions, CE rootclasses, `cfggameplay.json`, the underground trigger editor,
 and NV type switches.
 
-Line numbers are from files opened under `exp\`. Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
+Line numbers are from files opened under `exp\`. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
 
 ## Action pipeline: `CanBeStarted` + `CCTLiquid`
 
@@ -37,7 +37,7 @@ client manager does not call `ActionStart`.)
 Client start guard:
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionManagerClient.c:333-340
+// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionManagerClient.c:330-337
 					if (ain.JustActivate())
 					{
 						ActionBase action = ain.GetAction();
@@ -62,7 +62,7 @@ Vanilla water/wash/fill no longer uses `CCTWaterSurfaceEx` at the wash-hands
 pond action. `ActionWashHandsWater` constructs `CCTLiquid`:
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Continuous\ActionWashHandsWater.c:25-29
+// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Continuous\ActionWashHandsWater.c:32-36
 	override void CreateConditionComponents()
 	{		
 		m_ConditionItem		= new CCINone();
@@ -103,7 +103,7 @@ motorbikes; omitting `HouseDestructible` drops destructible-house CE coverage.
 
 (since 1.30) `CfgGameplayJson` gained `ExternalLockData` and
 `SandstormData`; `ITEM_GeneralData` gained `disableBaseDecay`;
-`ITEM_VehicleData` gained wheel detach/damage flags.
+`ITEM_VehicleData` gained wheel detach/damage flags, and 1.30.164423 added `motorbikeDecayMultiplier` (default 1) and `carDecayMultiplier` (default 0) beside `boatDecayMultiplier`.
 
 ```
 // [EXACT] exp\scripts\scripts\3_Game\CfgGameplayDataJson.c:14-23
@@ -129,8 +129,10 @@ motorbikes; omitting `HouseDestructible` drops destructible-house CE coverage.
 ```
 
 ```
-// [EXACT] exp\scripts\scripts\3_Game\CfgGameplayDataJson.c:414-418
+// [EXACT] exp\scripts\scripts\3_Game\CfgGameplayDataJson.c:414-420
 	float boatDecayMultiplier = 1;
+	float motorbikeDecayMultiplier = 1;
+	float carDecayMultiplier = 0;
 	bool canDetachAttachedCarWheels = true;
 	bool canDamageAttachedCarWheels = true;
 	bool canDetachAttachedBikeWheels = true;

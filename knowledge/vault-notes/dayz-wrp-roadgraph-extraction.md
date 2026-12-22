@@ -135,7 +135,7 @@ Modern custom maps come at 90-97% top-1 already raw; passes increase little
 because their Roadnet is well constructed. What remains loose are usually real islands.
 
 ## See also
-- [`30_Sessions/2026-05-14-gps-3-mapas-nuevos.md`](../30_Sessions/2026-05-14-gps-3-mapas-nuevos.md) — extraction session of the 3.
+- `30_Sessions/2026-05-14-gps-3-mapas-nuevos.md` — extraction session of the 3.
 - `Claude/Projects/GPS/HANDOFF_2026-04-28_v4.md` — GPS mod handoff.
 - `Claude/Projects/GPS/WRP_V29_FORMAT.md` — byte-by-byte spec of the Roadnet.
 - `Claude/Projects/GPS/NOTES_2026-05-14_3_mapas_nuevos.md` — detailed notes.
@@ -176,6 +176,6 @@ If `GetWorldName()` returns something other than the assumed name, rename
 
 ## Related
 
-- [[dayz-wrp-road-graph-extraction]] — operational runbook (step by step) of this same pipeline.
+- dayz-wrp-road-graph-extraction — operational runbook (step by step) of this same pipeline.
 - [[dayz-enforce-script-reference]] — Enforce APIs of the RGC_Manager SDK that consumes the generated JSON.
-- [[20_Knowledge/lessons-learned|lessons-learned]] — durable lesson: reusable scripts go to the `extractor/` repo, not to a temporary `outputs/`.
+- lessons-learned (20_Knowledge/lessons-learned) — durable lesson: reusable scripts go to the `extractor/` repo, not to a temporary `outputs/`.

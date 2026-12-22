@@ -55,7 +55,7 @@ in-game", for the class of properties that DO NOT require keyboard input.
 
 Server-authoritative + passive pixel capture. Control and data are engine-native
 (spawn, raycast, telemetry, camera); sole non-native piece is visual capture
-(window-grab of rendered client — `MakeScreenshot` is broken in diag, T165276).
+(window capture of the rendered client). For a separate diagnostic capture path, see [native screenshot controls](#native-screenshot-controls).
 
 ## COMPOSITION — public lifecycle + MCP verification
 
@@ -353,11 +353,11 @@ All start from spawn. `world_spawn(type=<classname>, pos=[x,y,z])` → PASS if `
   Visual LOD and the normals, supports the cause without deciding it.
 - **Picking an item up proves nothing about its collision** (added 2026-10-03; vanilla 1.29 and
   bridge source read, the pickup seen in the same run) [EXACT][CLAIM-MCPV-PICKUP-NO-RAY]. Vanilla
-  targeting casts `RaycastRVProxy` from the camera, 5 m, with the default `ObjIntersectView`
-  (`4_world/classes/useractionscomponent/actiontargets.c:241-255`, `3_game/global/dayzphysics.c:88`),
+  targeting casts `RaycastRVProxy` along the camera direction to 5 m past the camera (since 1.30.164423 the ray starts as far from that end as the player's head is, which vanilla's comment says is to stop a third-person camera from detecting objects behind the player, `actiontargets.c:248-249`), with the default `ObjIntersectView`
+  (`4_world/classes/useractionscomponent/actiontargets.c:241-257`, `3_game/global/dayzphysics.c:88`),
   and at a camera pitch of −45° or lower it also takes the objects of a 30°, 3 m cone and scores them
-  by their distance to that ray, with no hit on them needed (`actiontargets.c:324-325`, `:531-532`,
-  `:843-848`). The take action's target condition then checks only the distance to the object's
+  by their distance to that ray, with no hit on them needed (`actiontargets.c:326-327`, `:533-534`,
+  `:845-850`). The take action's target condition then checks only the distance to the object's
   position: `ActionTakeItemToHands` uses `CCTObject`
   (`4_world/classes/useractionscomponent/actions/interact/actiontakeitemtohands.c:13`,
   `4_world/classes/useractionscomponent/targetconditionscomponents/cctobject.c:10-24`), and its other
@@ -539,8 +539,7 @@ Key takeaways:
   menus. There is no generic player input tool. (Driving IS covered — ladder
   §DRIVABILITY / `references/acceptance-ladder.md` with owner-side verbs.) For a building, geometry/collision YES;
   **doors NO** → manual test.
-- **`exec_enforce`** does not execute on the headless diag server (GATE4B-LIM, engine limitation like
-  MakeScreenshot) — do not rely on it to "execute arbitrary verification logic".
+- **`exec_enforce`** did not execute on the tested headless diagnostic server (GATE4B-LIM). Keep verification independent of that path.
 - **`telemetry_read`** is exposed as-is (BUG-010/011/012, hardening pending): does not certify
   large JSONL fixtures or extreme ranges.
 - **CONTINUOUS actions (with progress bar): `action_use` STARTS them but does NOT COMPLETE them**
@@ -1006,6 +1005,39 @@ defending a fixture that **had never been used** (its own capture gave
    an open-ended dependency, and whoever offers it should release resource and request it
    again (relaunching takes minutes; a fixture is remade in two verbs).
 
+### Runs outside the MCP take a turn with `box_turn` (added 2026-11-28)
+
+Since dayz-mcp `39244a9` the box FIFO is one file shared by every instance on
+the machine, and anything that does not go through `dayz_test_run` (a test
+bench, another project's harness, a loose `DayZDiag_x64.exe`) can queue in it
+without an MCP client, a keyfile or a daemon
+(`tools/dayz_mcp/box_turn.py:440-457`):
+
+    python -m dayz_mcp.box_turn status --json
+    python -m dayz_mcp.box_turn run --purpose "<what>" --holder <who> --wait-s 1800 -- <command>
+
+- `status --json` returns `occupied`, `reason`, `holder` and `queue`. A daemon
+  that only listens on a TCP port does not occupy the box; `m1.espera` and an
+  unreadable queue do.
+- `run` waits until it is at the head with the box free, claims it, runs the
+  command in the foreground and releases the turn when the command exits. One
+  turn per game: the command must last as long as the game, so wrap a
+  WMI-launched DayZ in a script that waits on that process. `--wait-s`
+  defaults to 600 (`box_turn.py:50`).
+- Exit codes: the command's own code, unchanged; before it starts, `2` (bad
+  arguments), `75` (no turn within `--wait-s`) or `70` (unreadable queue or
+  indeterminate scan). The last stderr line says which:
+  `{"box_turn": "ran"|"wait_expired"|"bad_args"|"unreadable", "exit": N}`
+  (`box_turn.py:388-402`).
+- A `75` with `wait_expired` is not a failed test; queue again. A `70` stops:
+  do not delete the queue file or `m1.espera` to get past it.
+
+Measured on 2026-11-28 on the test PC (DayZ 1.30, main `39244a9`, real
+`LOCALAPPDATA`): a 20 s turn showed `occupied: true, holder: <holder>` while
+it ran and left the box free; a second turn queued behind a 60 s one and ran
+right after it; a third with `--wait-s 5` exited `75` with `wait_expired`. The
+agent's permission classifier did not block it.
+
 ### The oracle is the EFFECT, never the response
 
 `ok` does NOT mean success, and there are at least four different encodings coexisting.
@@ -1403,3 +1435,21 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 - **LL-546** — Capturing a WMI-launched DayZ client window from inside an app fails with WGC `0x80070057`; launch the window capturer as a standalone process outside the packaged app (without full-screen DDA while the user is active).
 - **LL-562** — Strict-equality provenance gates on host-rewritten config files (such as `~/.codex/config.toml` after a host adds default `enabled = true`) break all clients on cosmetic edits; compare effective behavior/required fields or canonicalize defaults.
 - **LL-568** — A client probe that waits on owner state only refreshed inside `RewindState` does not measure the state itself: it measures whether the server sent a rewind correction (smooth runs emit zero rewinds).
+
+### Native screenshot controls
+
+`MakeScreenshot` is declared at `1_core/proto/proto.c:142`. On a rendering DayZDiag 1.30.164200 client launched with the autotest option and an empty test suite, the probe produced a screenshot. The same probe without autotest produced none. Treat the option as part of the test conditions. Capture the launch configuration, success message and a freshly written, decodable image. The test produced a BMP. With a plain name, look in the profile's `ScreenShots` directory for the timestamped filename. Check that the pixels show the expected scene. An empty screenshots directory is insufficient.
+
+The test used manual launches. It did not establish support in a managed run, on a locked desktop, on a headless server or in retail. <!-- claim: CLAIM-QUEUE-499-DAYZ-MCP-VERIFY -->
+
+### Controls for interaction and observer tests
+
+[DESIGN] Before interpreting a failed action, record the active menu, input focus, actor type, ownership and state at the time the action runs. A key event is not proof of an action. A server dummy and a player can follow different command paths. Repeat a player-only transition with a real client and a separate observer when the owner's view goes dark. Synchronise their evidence by run and event. Check short-lived action states at execution time. After logout, wait for the run to be reaped before starting the next one. <!-- claim: CLAIM-QUEUE-472-DAYZ-MCP-VERIFY -->
+
+### Controls for interrupted tests, clothing and fixtures
+
+[DESIGN] **SP-395.** Keep seating, engine start and the first control input together. After a pause, confirm that the client still owns the intended vehicle and occupies the expected seat. On `not_seated`, reacquire and verify the seat before diagnosing the controls. An earlier successful entry supplies no timeout guarantee.
+
+[DESIGN] **SP-520.** To assess a worn texture, include a vanilla garment on the same body in the same frame. If both garments are grey, withhold the verdict even if the terrain is textured. Allow loading to settle and capture again. If focus was denied, let the user focus the client before retrying. Changing focus after a delay does not isolate a cause. Investigate the custom asset once the control renders correctly.
+
+[DESIGN] **SP-536.** For a step, stop or ramp, measure face normals and the height profile over the entire interval sampled by the consumer after the object settles. Compare the lip and the highest point within that interval with the acceptance band. A single edge reading can miss a rising surface. Prefer a verified static fixture for a prescribed angle. If the measured profile misses the band, report an invalid fixture and leave the behaviour unscored. <!-- claim: CLAIM-QUEUE-395-DAYZ-MCP-VERIFY -->

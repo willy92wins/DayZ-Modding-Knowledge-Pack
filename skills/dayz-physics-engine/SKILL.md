@@ -6,8 +6,8 @@ description: "Use when: física DayZ, dBody, collision layers, player walks thro
 # DayZ Engine Physics (Enforce Script)
 
 Engine-truth reference for rigid-body work in DayZ mods. Every API claim below was verified against
-the decompiled vanilla v1.24 scripts and re-checked on 1.30.164200 (2026-10-28) and 1.30.164289
-(2026-11-09); citations are `path:line` on 1.30.164289 relative to the script root, unless labelled 1.29 (treat
+the decompiled vanilla v1.24 scripts and re-checked on 1.30.164200 (2026-10-28), 1.30.164289
+(2026-11-09) and 1.30.164423 (2026-12-05); citations are `path:line` on 1.30.164423 relative to the script root, unless labelled 1.29 (treat
 line numbers as ±3 — minor drift between builds). When something common-sounding is missing here,
 check section "What does NOT exist" before assuming it exists.
 
@@ -30,14 +30,14 @@ only when the task needs that depth:
    the client's CCT has nothing to collide with. This is architectural; no layer mask fixes it.
 2. **The action cursor sees View Geometry, not physics.** Action targeting uses `RaycastRVProxy`
    with default `ObjIntersectView` (hasta 1.29: `4_world/classes/useractionscomponent/actiontargets.c:214-219`;
-   desde 1.30: `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:255`; default still
+   desde 1.30: `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257`; default still
    `3_game/global/dayzphysics.c:88`). No View Geometry LOD in the .p3d → no action, no
    admin-tool selection, regardless of any physics body. Truth #2 still holds in 1.30. (desde 1.30:
    liquid surfaces with no object are also scored action targets at utility 0.01 —
-   `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:535-537`; `ActionTarget` ctor takes `surfaceName` at `:125-138`.)
+   `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:537-539`; `ActionTarget` ctor takes `surfaceName` at `:125-138`.)
    *(Qualified 2026-10-03, read in the 1.29 source, not measured; re-read on 1.30.164200 on 2026-10-28, same code: at a camera pitch of −45° or
    lower, targeting also takes the objects of a 30°, 3 m cone and scores them by their distance to the cursor ray,
-   with no hit on them needed (`4_world/classes/useractionscomponent/actiontargets.c:324-325`, `:531-532`, `:843-848`), so an item on
+   with no hit on them needed (`4_world/classes/useractionscomponent/actiontargets.c:326-327`, `:533-534`, `:845-850`), so an item on
    the ground can become a target without any View Geometry hit. See `dayz-mcp-verify`, "Picking an item up proves
    nothing about its collision".)*
 3. **`dSetInteractionLayer` is GLOBAL.** It edits the world's layer↔layer interaction matrix
@@ -69,7 +69,7 @@ only when the task needs that depth:
 8. **A player's EOnContact only reacts to Transport.** `DayZPlayerImplement.EOnContact` casts
    `Transport.Cast(other)` and ignores everything else (hasta 1.29: `4_world/entities/dayzplayerimplement.c:3814-3829`;
    1.29 real `EOnContact` is `stable-1.29/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:3822-3836`;
-   desde 1.30: `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:3958-3973`).
+   desde 1.30: `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:3963-3978`).
    A custom ItemBase that should hurt players must detect the contact itself and call
    `target.ProcessDirectDamage(...)` from its own `EOnContact`.
 9. **Script impulses push corpses, not living players.** Vanilla applies `dBodyApplyImpulse` to the
@@ -85,8 +85,9 @@ only when the task needs that depth:
       - *Short spikes.* The player read up to 22 cm off the face on the server and 12.6 cm on the client, for one sample (up to three in a row on the server), and was back within 5 cm at the next. The offset trails the travel (above the face going down, below it going up) except in one client sample. On the client the spikes follow long frames (correlation about 0.7 with speed × frame time; 53 ms frames at the spikes, 8 ms elsewhere); on the server the correlation is 0.31 and the cause is open.
       - Not measured: a jump while the platform rises, a vehicle with a driver aboard, the latency of a second client on another machine.
     - **Vehicles on that platform.** Asleep (`dBodyActive` `INACTIVE`) + `SetPosition` + `Transport.Synchronize()`: the server carries them but the client receives nothing until they wake — do not use. Awake only (`ALWAYS_ACTIVE`): a sedan rides well, but a `CarScript` helicopter with its own flight model bounces up to 24 cm and slides 31 cm. Awake with `SetVelocity` = platform velocity + 4 × position error, every frame: the sedan (with and without wheels) and the helicopter ride within 4.6 cm on the server and 11.5 cm on the client, and stop exactly when released.
-    - **The frame hook.** `EOnFrame` never reaches a `House` instance, even with `SetEventMask(EntityEvent.FRAME)` (measured `fe=0`); the `GetGame().GetUpdateQueue(CALL_CATEGORY_GAMEPLAY)` invoker runs every frame on server and client (`3_game/dayzgame.c:3081`).
+    - **The frame hook.** `EOnFrame` never reaches a `House` instance, even with `SetEventMask(EntityEvent.FRAME)` (measured `fe=0`); the `GetGame().GetUpdateQueue(CALL_CATEGORY_GAMEPLAY)` invoker runs every frame on server and client (`3_game/dayzgame.c:3082`).
     - **A script can walk a client-controlled player only with the overrides on both sides, every move.** In 1.29 multiplayer with reconciliation, `OverrideMovementSpeed`/`OverrideMovementAngle` (`3_game/human.c:234-237` in 1.29, `:253` and `:256` in 1.30) moved the player 0.24-0.40 m in 1.5 s when set on the client only, and 0.00 m when also set once on the server by RPC. What walks it (DayZDiag 1.29, one client on localhost, spike run 0db321a8; dayz-mcp `player_move`, #191, merged 2026-10-01): the owner sets both overrides `ENABLED` on every command tick and sends a `ScriptInputUserData` request; the server applies the same two overrides `ENABLED` in every `ConsumeMove` after `super` and in its `CommandHandler`, then `DISABLED` at the end. Owner and server walked 0.76 m per 0.5 s (about 1.52 m/s) and stopped at the same position. Script fields added to `PlayerBaseMove` never reached the server. Reference implementation: dayz-mcp `addon/scripts/4_World/MCP_PlayerMove.c`.
+    - **Blocking movement without leaving state: re-apply `ONE_FRAME` every command tick.** The value applies once and the override is back to `DISABLED` on the next command-handler call (`3_game/human.c:11`), so from a per-tick hook re-applying it is equivalent to `ENABLED` for as long as you keep going, and the first tick that stops releases the player: nothing to `DISABLED`, nothing to keep in sync. In `ModCommandHandlerBefore` — the hook that runs once per command tick — the mod zeroes ground speed with `GetInputController().OverrideMovementSpeed(HumanInputControllerOverrideType.ONE_FRAME, 0)` on every tick while the player hangs in the air, and during a 0.55 s landing hold it re-applies `OverrideRaise(ONE_FRAME, false)` plus the speed override each tick. It is only valid from a per-tick hook: a one-shot call lasts one frame, and a sustained *pose* still needs `ENABLED` (see `dayz-mcp-verify`). It overrides the input controller of whichever instance runs the hook, and the mod pairs it with no server-side write: the bullet above measured a client-only override as only partly effective (0.24-0.40 m in 1.5 s), so whether a re-applied `ONE_FRAME` alone holds a character whose move the server replays was not measured. (Moon: moongrav/scripts/4_World/MoonAirAim.c:201, :177, :217-225)
     - **A Roadway face of another model across the travel stops the ride down** (SecretRock elevator, measured in game, DayZDiag 1.29.163709, 2026-10-02/03) [EXACT][CLAIM-PHYS-ROADWAY-ACROSS-TRAVEL]: an elevator cabin of this kind (a `HouseNoDestruct` moved with `SetPosition` on the update queue) carried a player up through its stops but not down: going down, it left them standing at the stop's floor height, 18.59 or 12.78 m, and went on without them. `player_trace` read the building's interior model as the floor, no linked entity and no fall. That model's collision slabs had the shaft cut out, but its Roadway LOD did not: the project counted 26 Roadway triangles at 12.78 and 16 at 18.59 inside the shaft's footprint, the faces the rising cabin had carried the player through. With the shaft cut out of that Roadway too (per the project, the build changed only that model, and in it only those Roadway polygons), the player rode down 2 → 1 → 0, and on a later build a 2 → 0 ride stayed linked to the cabin in all 1,033 samples, none falling. So a character stands on a Roadway face where no Geometry is, and no `RaycastRV` probe can target it: `ObjIntersect` offers Fire, View, Geom, IFire and None, not Roadway (`3_game/constants.c:31-38`). Before shipping a lift, cabin or sliding piece, check offline that no Roadway face of any other model lies in the volume its collision sweeps (the piece's own Roadway moves with it: the cabin has one, and the project's gate leaves the cabin out). The project's gate swept the cabin's Geometry, shrunk 1 cm, from stop 0 to stop 2: it failed the old models on 25 faces and passed the fixed ones with 0. Not measured: a `RayCastBullet` with `PhxInteractionLayers.ROADWAY` against a model's Roadway LOD; one cabin in one building.
 
 ## API quick map (verified signatures)
@@ -147,7 +148,7 @@ DYNAMICITEM_NOCHAR, ROADWAY, VEHICLE_NOTERRAIN, CHARACTER_NO_GRAVITY, RAGDOLL_NO
 DOOR, RAGDOLL, WATERLAYER, TERRAIN, GHOST, WORLDBOUNDS, FENCE, AI, AI_NO_COLLISION, AI_COMPLEX,
 TINYCAPSULE, TRIGGER, TRIGGER_NOTERRAIN, ITEM_SMALL, ITEM_LARGE, CAMERA, TEMP.
 
-Runtime query pattern (vanilla, `3_game/vehicles/transport.c:790-791`):
+Runtime query pattern (vanilla, `3_game/vehicles/transport.c:1021-1022`):
 ```c
 int layer = dBodyGetInteractionLayer(obj);
 bool blocksPlayer = dGetInteractionLayer(this, PhxInteractionLayers.CHARACTER, layer);
@@ -167,7 +168,7 @@ Two separate worlds — pick the right one:
 `1_core/proto/endebug.c:140-149`. Since 1.30.164289 the enum starts with `NONE = 0` ("All colliding objects"),
 which moves every other value up by one. Overlap callback: `CollisionOverlapCallback.OnContact(IEntity, Contact)`
 (`dayzphysics.c:115-121`). Action-cursor ground fallback uses `RayCastBullet` with
-`ROADWAY|TERRAIN|WATERLAYER` (up to 1.29: `actiontargets.c:324-325`; from 1.30: `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:383-384`).
+`ROADWAY|TERRAIN|WATERLAYER` (up to 1.29: `actiontargets.c:324-325`; from 1.30: `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:385-386`).
 
 ### Contacts
 
@@ -178,8 +179,8 @@ which moves every other value up by one. Overlap callback: `CollisionOverlapCall
 `extra.RelativeVelocityBefore.Length()` (`3_game/entities/inventoryitem.c:202`, threshold 0.3,
 throttled 0.33 s) — not with `Impulse`. `OnContact` "Can be called very frequently in
 one frame", as vanilla warns (1.29 `4_world/entities/vehicles/carscript.c:1453`; on 1.30 above `BoatScript.OnContact`,
-`4_world/entities/vehicles/boatscript.c:425`): buffer contacts, process once per tick (vanilla caches the first
-contact in `Transport.OnContact`, `3_game/vehicles/transport.c:318-346`, and consumes it in `EOnPostSimulate`).
+`4_world/entities/vehicles/boatscript.c:413`): buffer contacts, process once per tick (1.30.164289 vanilla cached the first
+contact in `Transport.OnContact`, 1.30.164289 `3_game/vehicles/transport.c:318-346`, and consumed it in `EOnPostSimulate`; since 1.30.164423 the engine processes vehicle contact damage natively and `OnContact` only logs, `transport.c:337-350`).
 
 ### Native dynamic-item path (drop/throw)
 
@@ -231,6 +232,14 @@ SurfaceUnderObject/SurfaceGetNormal` (`3_game/global/game.c:1169-1188`). Impact 
 friction getters — see truth #4. Water over water objects (river and stream pieces, a roadway
 `water_ext` face): `knowledge/vault-notes/dayz-engine-water.md`.
 
+### Scripted flight with a moving controller
+
+**SP-492 · Owner offset.** Log the same flight on the owner and server. Compare position before physics, requested displacement and resolved position on each tick. A pull between ticks followed by a double step can leave the owner one step above the expected path even when later deltas agree. Compare take-off, landing and the intervening ticks separately.
+
+With network reconciliation enabled, `HumanCommandScript.OverrideCorrectionType` resets to `MINIMAL` at the start of `PreAnimUpdate` (`3_game/human.c:1255-1257`). `DROP` suppresses correction (`3_game/anim/animphysagent.c:14-20`). In the 1.30 Exp flight trials, selecting `DROP` on both sides on each self-integrated air tick removed the observed height error. Limit that comparison to the flight phase. Validate on a second client before adopting it elsewhere.
+
+**SP-498 · A delayed landing.** If the controller holds the body against a ledge, rebasing height while continuing to integrate downward velocity can invent a hard landing. A ray sized to one tick's fall then reaches the ground only after that velocity grows. Compare successive world positions from `PostPhys_GetPosition` (`3_game/human.c:1325`) with the integrated path. Test a free drop and a slow slide off the same ledge. If adjusting velocity during support, test how the body exits support too. Zeroing velocity alone can strand it. <!-- claim: CLAIM-QUEUE-492-DAYZ-PHYSICS-ENGINE -->
+
 ## Recipes
 
 **A. Custom dynamic sphere body (server-side baseline)**
@@ -254,6 +263,14 @@ item.SetDynamicPhysicsLifeTime(3600);        // renew for long rolling [validate
 ```
 Model requirements: Geometry LOD (collision), View Geometry (cursor — truth #2), FireGeometry (bullets).
 
+Where to renew it, in three lines: `modded class HandActionThrow`, override `Action(HandEventBase e)`,
+`super.Action(e)` first, then — only where the thrower is not `INSTANCETYPE_REMOTE`, i.e. the server +
+owner pair of truth #6 — cast `e.GetSrcEntity()` to `InventoryItem` and call
+`SetDynamicPhysicsLifeTime(120)` on it. No `OnUpdate` polling and no renewal loop. The number is a gravity
+decision: a vertical throw at v m/s stays aloft `2v/g` seconds, so at 1.62 m/s² the 15 s default of truth
+#7 freezes a hard throw in mid-air on the way down, while 120 s lets it land. The lifetime is a ceiling,
+not a duration — the body still goes to sleep when it settles. (Moon: moonmisc/scripts/3_Game/MoonThrowPhysics.c:12-22)
+
 **C. Contact damage to players (vehicle-parity, from the stone side)**
 ```c
 void MyItem() { SetEventMask(EntityEvent.CONTACT); }
@@ -273,7 +290,7 @@ override void EOnContact(IEntity other, Contact extra)
 }
 ```
 `damageCoef` IS the velocity: real damage = base damage of ammo `"TransportHit"` × coef
-(1.29 `entityai.c:4089-4156`; desde 1.30: `RegisterTransportHit` at `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134`, Motorbike branch `:4166-4183`). The ammo lives in binary game data, not scripts. Vanilla resets its
+(1.29 `entityai.c:4089-4156`; desde 1.30: `RegisterTransportHit` at `exp/scripts/scripts/3_Game/Entities/EntityAI.c:4134`, Motorbike branch `:4166-4190`). The ammo lives in binary game data, not scripts. Vanilla resets its
 one-hit guard in the victim's `EEHitBy` (1.29 `dayzplayerimplement.c:1551`; desde 1.30: `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:1567`). Corpse launch only:
 `impulse = 40 * velocity; impulse[1] = 60; dBodyApplyImpulse(victim, impulse);` gated by
 `IsDamageDestroyed()` (truth #9). Full pipeline: `references/dano-transporthit.md`.
@@ -287,6 +304,18 @@ exists (`3_game/enums/estaminamodifiers.c:13`).
 **E. Wake a sleeping body before impulses**
 `dBodyActive(ent, ActiveState.ACTIVE); dBodyDynamic(ent, true);` then apply the impulse — impulses
 on sleeping bodies are lost.
+
+**F. Jump impulse — and what `Jump_Height` actually is**
+`Jump_Height` is a **take-off velocity in m/s, not metres**: 2.6 is vanilla's `StartCommand_Fall` impulse
+(truth #11), so under a 1.62 m/s² world the same 2.6 gives an apex of 2.09 m instead of 0.345 m. Raise the
+apex by lowering gravity, not by raising the key, and compute the apex on gravity's magnitude — take `g` as
+minus `GetGravity()`, return 0 when `g <= 0` — as `v*v / (2*g)` whenever something needs the height. To
+change the impulse without touching the animation graph, `modded class DayZPlayerImplementJumpClimb` and
+override `private void Jump()`, keeping vanilla's own `private` modifier
+(`4_world/entities/dayzplayerimplementjumpclimb.c:91`). Reproduce vanilla's sequence with the new velocity:
+raise the in-progress flag, `SetFallYDiff(PhysicsGetPositionWS()[1])`, `OnJumpStart()`,
+`StartCommand_Fall(v)`, `StopHandEvent()`; the mod applies its world gravity first.
+(Moon: moongrav/scripts/4_World/DayZPlayerImplement.c:3-18)
 
 ## Debugging physics
 
@@ -311,7 +340,20 @@ on sleeping bodies are lost.
 | `PhxRaycast*` | the physics-world casts are the `*Bullet` family in `DayZPhysics` |
 | `EOnSimulate` on CarScript | car physics is 100% native; script only calls Set* controls |
 | vanilla script call to `CreateDynamicPhysics` | declared but never called from script — no vanilla usage pattern |
-| `Synchronize()` on EntityAI/ItemBase | Transport-only (`transport.c:171-172`) |
+| `Synchronize()` on EntityAI/ItemBase | Transport-only (`transport.c:186-187`) |
+
+**Writing world gravity without leaving the world broken** (the safe idiom for the `dSetGravity(world, g)`
+row above). Capture first with `dGetGravity(ent)` and keep the vector; write `dSetGravity(ent,
+Vector(0, -1.62, 0))`; then call `dGetGravity(ent)` **again** and log it, because what the engine accepted
+is the only value that matters. `dSetGravity` changes global gravity (`1_core/proto/enphysics.c:16-17`), so
+the entity parameter is there to resolve the world rather than to pick a body; the mod always passes the
+player, from `EEInit` and from its jump override (`moongrav/scripts/4_World/PlayerBase.c:37`) — that any
+`IEntity` serves is inference from the signature, not something it tests. A `static bool` guards the write
+so a second call is a no-op instead of a second write, and `MissionGameplay.OnMissionFinish` replays the
+captured vector so the next mission does not inherit the modified world
+(`moongrav/scripts/5_Mission/MoonGravityMission.c:19-22`). The client applies the same value, because it
+arrives by NetSync and it has to predict with it.
+(Moon: moongrav/scripts/4_World/MoonGravityConfig.c:165-180, :194-208)
 
 ## Sleep/active enum
 
@@ -331,7 +373,7 @@ Gameplay physics cannot leave the authority; only cosmetic physics can.
   (`3_game/entities/pawn.c:80-81`, `ConsumeMove` `:270-274`), and a native comparison runs as well, with
   the more severe result winning (`:261-265`). A script `CompareMove` that always returns `APPROVE`
   therefore cannot suppress corrections. Vanilla cars follow this under `NetworkMoveStrategy.PHYSICS`
-  (`4_world/entities/vehicles/carscript.c:2590-2600`).
+  (`4_world/entities/vehicles/carscript.c:2486-2496`).
 - **Cosmetic physics can run per client at no server cost.** `ECE_LOCAL` creates a machine-local object
   (`3_game/ce/centraleconomy.c:25`); vanilla gives local objects collision with
   `ECE_LOCAL|ECE_CREATEPHYSICS` (`5_mission/gui/scriptconsoleitemstab.c:696`). Whether a local object
@@ -359,7 +401,7 @@ Origin: LFSlidingFloor spike B, in-game test 2026-06-10 (script logs with comple
 - **SERVER-SIDE DOES SIMULATE**: with (1) DisableSimulation(false) before toggle (parity with death flow, dayzplayerimplement.c:735), (2) pre-wake `dBodyActive(p, ActiveState.ACTIVE)` + `dBodyDynamic(p, true)`, (3) `dBodyApplyImpulse(p, V*masa)` — dBodyGetMass returned actual player mass (87.5 kg) and impulse caught on first try (without need for SetVelocity). Body slid 77.6 m at 4-6.7 m/s following terrain (including uphills — extremely low effective friction).
 - **OWNER CLIENT DOES NOT**: local avatar never ragdolls — remains standing and controllable (client-authoritative movement). Total server-owner desync. Live-ragdoll is only viable end-to-end with custom position sync (see LL-138).
 - Toggle `PhysicsSetRagdoll(false)` does NOT rubber-band: entity stays exactly where body ended up (pos pre == post, verified).
-- **DANGER get-up**: `StartCommand_Unconscious(0)` + `WakeUp` at 0.5 s left player server-side 40 m UNDER terrain, with void fall, real uncon and death. Vanilla anti-wake-early protection is 2 s (up to 1.29: `stable-1.29/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3184` `m_UnconsciousTime > 2`). (from 1.30: the 2 s guard remains at `exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3420` AND vanilla additionally refuses wake-up while falling: `if (false == PhysicsIsFalling(false))` before `hcu.WakeUp()` at `:3423-3431`. Custom 0.5 s wake paths that skip this still risk burying the body.)
+- **DANGER get-up**: `StartCommand_Unconscious(0)` + `WakeUp` at 0.5 s left player server-side 40 m UNDER terrain, with void fall, real uncon and death. Vanilla anti-wake-early protection is 2 s (up to 1.29: `stable-1.29/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3184` `m_UnconsciousTime > 2`). (from 1.30: the 2 s guard remains at `exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3425` AND vanilla additionally refuses wake-up while falling: `if (false == PhysicsIsFalling(false))` before `hcu.WakeUp()` at `:3428-3436`. Custom 0.5 s wake paths that skip this still risk burying the body.)
 
 ## Script bodies on vanilla items — BenchRE empirical evidence (added 2026-08-26)
 
@@ -395,7 +437,7 @@ the full entry lives there. Do not remove the citation: the index detects promot
 What changes:
 - Ragdoll is data-driven. Vanilla ships `RagdollDef` with 11 bones, capsules/sphere, `flesh.bisurf`, joints (`exp/characters_bodies/DZ/characters/bodies/human.ragdoll:1-202`). Workbench adds a ragdoll editor. [CHANGELOG] `work/changelog-1.30-exp-modding.md:47`.
 - Death-state handling: (hasta 1.29: `DayZPlayerImplement` called `PhysicsSetRagdoll(true)` at `stable-1.29/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:736`) (desde 1.30: the non-command death branch calls `PhysicsSetSimpleDeath(true)` at `exp/scripts/scripts/4_World/Entities/DayZPlayerImplement.c:745`). `PhysicsSetRagdoll` / `PhysicsIsRagdoll` remain (`exp/scripts/scripts/3_Game/human.c:1451-1452`).
-- Unconscious ragdoll unhooks vehicle re-attach: `if (hcu && hcu.IsRagdoll()) m_TransportCache = null` (`exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3346-3350`).
+- Unconscious ragdoll unhooks vehicle re-attach: `if (hcu && hcu.IsRagdoll()) m_TransportCache = null` (`exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3351-3355`).
 - Fall damage is exponential `CurveExp` with much lower height gates (health from **2 m**, shock from **0 m**, broken legs from **3 m**). `Randomize` no longer rolls a lethal 1.0 coef back down. Detail in `references/dano-transporthit.md` and `references/dayz-1-30-ragdoll-and-fall.md`.
 - Action cursor still uses View Geometry (`RaycastRVProxy` + `ObjIntersectView`). Liquid surfaces without an object are now targets (utility 0.01).
 - [CHANGELOG] hiding physics components of static meshes no longer leaves a residual collision at the origin (`work/changelog-1.30-exp-modding.md:35`). No script counterpart.
@@ -418,3 +460,15 @@ Detail: `references/dayz-1-30-ragdoll-and-fall.md`. Action-cursor line drift als
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Ray hit order
+
+For a yes/no obstruction test, `FIRSTCONTACT` suffices. For the identity of the front surface, request `NEARESTCONTACT`. When filtering multiple hits, discard the actor and its children before choosing the nearest remaining hit. Put a second collider behind the first and reverse the ray as a control. <!-- claim: CLAIM-QUEUE-480-DAYZ-PHYSICS-ENGINE -->
+
+### Who sees the death animation?
+
+[DESIGN] For a server-only change, film the same event on the owner and a second client alongside a vanilla control. Keep the live, unconscious and dead states separate. A fast authored animation can resemble a physics fall. Compare the onset, direction, later motion and time to rest. A 1.30 corpse test showed physics motion on the observer while the owner still saw the authored animation. Treat repeated events in one frame as candidates for deduplication and record their positions before counting distinct effects. <!-- claim: CLAIM-QUEUE-471-DAYZ-PHYSICS-ENGINE -->
+
+### Airborne handoff
+
+[DESIGN] When releasing a moved or suspended character, compare the server and owning client's command, altitude and velocity over the next few ticks. A server in a fall state and an owner in a move state can yield a sequence of position corrections. Require matching command transitions and a continuous descent on both sides before accepting the result.

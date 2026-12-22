@@ -128,7 +128,7 @@ SKILL.md Rule 3. The counts are unchanged.)*
 |---|---|---|
 | `style "<name>"` | Reference to a widget style defined in `widgetStyles.xml`. Common values: `Bold`, `DayZNormal`, `DayZInventoryButtonAll`, `Default`, `Empty`, `Colorable`, `Editor`. | Verified empirically. Engine-side semantics inferred. |
 | `mode 0\|1\|2` | Image blend mode. 0=normal, 1=additive(?), 2=multiply(?). | Inferred from typical engine patterns. Not engine-verified. |
-| `priority N` | Z-order hint within parent. Higher = on top. | Inferred. `SetSort` API does similar but additively. |
+| `priority N` | Z-order hint within parent. Higher = on top. | Inferred. In one mod author's in-game overlay test it did NOT lift script layers over a `MapWidget`, and `SetSort` did (notes below the table). |
 | `image0` ... `image7` | Image slot 0–7 (engine supports 8 textures per widget via `LoadImageFile(int num, ...)`). `image0` is default; switched with `SetImage(int)`. | Engine API confirms 8 slots. |
 | `inheritalpha 1` | If 1, widget's alpha is multiplied with parent's. | Common in HUDs; verified empirically. |
 | `scaled 1` | Resolution scaling enabled (uses `Widget.SetResolutionScale`). | Inferred. |

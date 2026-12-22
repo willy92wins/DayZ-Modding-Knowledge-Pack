@@ -102,6 +102,17 @@ Plus the existing structural check:
 This list goes into step 2's agent prompts as known-context so agents do not
 waste cycles re-finding.
 
+**Asset-name containment (config ↔ model), also Step 1.** Pair every class's `model`
+basename with its own class name and flag the mismatches. A swapped pair passes every
+other check in this skill, because `healthLevels[]` follow the model the class really
+loads, not the one its name promises. [EXACT] In one mod `moon_bonestabilizer` declares
+the detox injector's model and `moon_detoxinjector` declares the bone-polymer one
+(Moon: moongear/config.cpp:807-834): nothing errors, both items work, only the wrong
+mesh loads — a player ends up with two identical injectors and the log says nothing.
+The rvmats naming the loaded model's own material are what hides the swap from a
+texture/rvmat consistency pass. A containment check of about twenty lines over the
+class table catches this whole copy-paste family before players see it.
+
 ### Step 2 — Cover the relevant audit angles
 
 > **Assignment** — the orchestrator chooses reviewer family, effort and lane count
@@ -731,3 +742,11 @@ When this work has to end in a mod that builds, loads and ships (`config.cpp`/`C
 - **LL-404** — An accurate line- or item-count audit has zero operational value if the counted unit is not the unit that pays the constraint (for example static memory vs source lines); validate the billing unit before auditing.
 - **LL-529** — A census only answers for the scope it actually traversed; when a decision governs a whole category, census the entire category across the diff rather than only the call sites hit by one pattern.
 - **LL-575** — Asset comparison tables must keep pixel domains (all texels vs non-black) and summary statistics (median vs mean) identical across columns and explicitly define every color/material class.
+
+### Prove the effect of recovery on the consumer
+
+[DESIGN] Start with four independent fixtures. Use a fresh profile, a valid empty record, a corrupt record with a recoverable alternate, and two invalid records. Trace the reader of every recovery flag to the visible action. If no consumer reads it, observing the flag does not prove that the action was blocked. A missing file on first use and an unreadable existing file need distinct evidence.
+
+- Test omitted arrays separately from empty arrays. After a failed save, restart with the temporary file still present. Verify which value wins at the next read.
+- Delay preparation past the deadline. Sample the clock at the decision to commit, even within one frame. Assert that an expired operation produces neither the effect nor a success record.
+- When joining an unzoned `.ADM` time to an incident, identify the server's time zone from an independent timestamp. The 1.30 sample used local wall time. Apply the offset for the event date, account for midnight and daylight-saving ambiguity, and keep the raw timestamp. Calibrate RPT and script logs separately. <!-- claim: CLAIM-QUEUE-340-DAYZ-RIGOROUS-DATA-AUDIT -->

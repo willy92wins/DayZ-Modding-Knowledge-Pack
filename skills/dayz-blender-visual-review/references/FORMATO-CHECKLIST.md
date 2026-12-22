@@ -58,16 +58,22 @@ To migrate an old `.json`: each string `s` becomes `{"q": s, "view": "<token>"}`
 
 ## Contract with `vr_calibrate.py`
 
-The calibrator does **not** index by question text. Indexes by:
+The report joins shadow records to agent verdicts by render filename
+(`Path(record["render"]).name`), then compares answers in active checklist
+order. Entries with `skip` do not occupy a position. Before counting a render,
+the report requires the latest shadow record's ordered `(q, view)` pairs to
+match the active checklist exactly. A missing `view` matches only a checklist
+entry with no view; `image` is not part of this check. A mismatch excludes the
+whole render, without falling back to an older shadow record.
 
-1. `Path(record["render"]).name` to cross with `verdicts.json`
-2. position within active list: `verdicts[name]["answers"][i]` vs `record["answers"][i]["answer"]`
+Agent verdicts still contain positional answers rather than question IDs:
+write them against the same active checklist and order. The report can verify
+the shadow record's identities, not the checklist used for the agent verdicts.
 
-That is respected: `answers` remains an array in the order of active checklist entries; entries with `skip` do not occupy a position. Each element still has `q` (string) and `answer`. `view` and `image` are added (the PNG actually sent); calibrator ignores them. Record `render` remains the positional if present, otherwise first PNG of `--view`.
-
-`vr_calibrate.py report` did `questions[qi][:60]` assuming strings. With objects that explodes. `checklist_labels` now reuses same normalization and exclusion as `ask`, so its accumulators only have the five active positions. `run` continues launching `ask <a.png>` without `--view` (legacy routing, one image). A multi-view sweep would call for another folder convention; not this change.
-
-`checklist_labels` delegates reading to `load_checklist`, which retains `encoding="utf-8-sig"`: PowerShell 5.1 writes BOM and `utf-8` kills the report.
+The report and scorer use the same `load_checklist` normalization (including
+`utf-8-sig` for PowerShell-created files) and `active_checklist` filtering.
+The sweep still calls `ask <render.png>` without `--view`: one call per model
+and render; the recorded view does not route images in that mode.
 
 ## Where the `view` of each question comes from (calibrated 2026-08-16, SP-270)
 

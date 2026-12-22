@@ -81,7 +81,7 @@ proto native string GetStyleName();
 proto native void Update();                // force update
 
 // Global luminance control — STATIC. These are the PLAYER's setting, not yours:
-// vanilla SetHudBrightness() is exactly these two calls (dayzgame.c:3910-3914),
+// vanilla SetHudBrightness() is exactly these two calls (dayzgame.c:3911-3915),
 // fed from EDayZProfilesOptions.HUD_BRIGHTNESS. A mod must NOT call them.
 proto static void SetLV(float lv);         // widgets brightness [-15, 0], default 0
 proto static void SetTextLV(float lv);     // text brightness [-15, 0]
@@ -388,7 +388,7 @@ class PlayerPreviewWidget: PreviewWidget
 
 1. **Ticket T181406 (`WorldToScreen` / `ScreenToWorld`)**:
    The official DayZ 1.30 Exp changelog states: *"Added: WorldToScreen and ScreenToWorld methods for ItemPreviewWidget and PlayerPreviewWidget classes (T181406)"*.
-   **Negative static verification:** In `exp\scripts\scripts\3_Game\gameplay.c:276-314` (and in the entirety of the script tree of this build 1.30.164014), these methods are **NOT declared in Enforce Script**. The functionality presumably resides in the compiled C++ binary of the Enfusion engine without an exposed script binding (`[CHANGELOG]`).
+   **Binding check.** Neither method was declared in the inspected 1.30 script tree. A separate 1.30.164423 symbol search also found neither name in the retail, diagnostic or Workbench executable, with neighbouring method names as positive controls. Missing strings alone cannot establish what native code implements. Before relying on projection, verify the binding for the target build. `PreviewWidget.ApplyToCamera` is declared at `3_game/gameplay.c:278`. The world projection functions at `1_core/proto/enworld.c:110-114` require a camera. Neither declaration proves that a preview uses the world camera. <!-- claim: CLAIM-QUEUE-547-DAYZ-UI-DEVELOPMENT-391 -->
 2. **Disabling particles in preview widgets**:
    The changelog states: *"Added: Possibility to disable specific attached particles inside of the player / item preview widgets"*.
    **Negative static verification:** There is no `Particle` method in `gameplay.c` nor properties in preview layouts. It is an internal capability of the C++ renderer (`[CHANGELOG]`).

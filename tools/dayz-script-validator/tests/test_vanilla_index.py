@@ -304,9 +304,19 @@ class TestIndexFallback(_IndexIsolation):
                 },
                 vanilla_reference.loaded_index_tree(),
             )
-            # A hand-written index names what it has and nothing else.
+            # A hand-written index names what it has and nothing else. It
+            # still needs the four tables to be an index at all.
             path.write_text(
-                json.dumps({"schema_version": 1, "file_count": 7}),
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "file_count": 7,
+                        "base_members": {},
+                        "override_params": {},
+                        "global_class_names": {},
+                        "platform_gated_methods": {},
+                    }
+                ),
                 encoding="utf-8",
             )
             vanilla_reference.reset_index_cache()

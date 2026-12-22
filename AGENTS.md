@@ -6,7 +6,7 @@ This is the canonical agent file; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and
 
 ## What this repository is
 
-A knowledge pack for **DayZ (Enfusion) modding**: 45 domain playbooks, thirteen
+A knowledge pack for **DayZ (Enfusion) modding**: 47 domain playbooks, thirteen
 Python tools, and verified reference notes, assembled from shipped mods. It is
 written to be handed to a coding agent, not read cover to cover by a human.
 
@@ -133,7 +133,7 @@ Obsidian's.
 
 | Path | What it is |
 |---|---|
-| `skills/` | 45 playbooks + `_shared/`. The primary content. |
+| `skills/` | 47 playbooks + `_shared/`. The primary content. |
 | `tools/` | Thirteen Python tools. See [`TOOLS.md`](TOOLS.md). |
 | `examples/` | Worked examples that chain the tools on synthetic inputs. |
 | `knowledge/` | Verified reference notes: engine facts, infra, topic syntheses. |
@@ -188,7 +188,7 @@ The Windows commands are untested (no Windows machine available). How non-Claude
 repo in place, routed per the Routing section above.
 
 The result is `dayz/SKILL.md` (`name: dayz`, the only description Claude lists), `_shared/`
-(a support folder, not a skill) and the 45 `dayz-*/` playbook folders as siblings. Claude Code
+(a support folder, not a skill) and the 47 `dayz-*/` playbook folders as siblings. Claude Code
 does not discover `SKILL.md` files nested in another folder, so the router points at each
 playbook, which the agent reads on demand. Invoke with `/dayz` (for example `/dayz vehicles`)
 or let the description trigger. `install` options: `--name` (default `dayz`), `--force`

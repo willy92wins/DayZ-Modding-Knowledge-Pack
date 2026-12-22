@@ -239,7 +239,7 @@ Authoritative source = dump the live player skeleton (model space):
 - Enforce gotcha: build the Print string in single-line statements (`ln = ln + ...`); a multi-line `+` expression is a compile error (R11g family). `-packonly` PBO rebuild + retail (the A6 weapon pack fails DayZDiag strict-compile).
 - game-MS -> Three.js viewer: position `(x, y, -z)` (z-flip, Enfusion LH -> Three RH). The quaternion z-flip `(-x,-y,z,w)` rendered MIRRORED -> reconstruct from POSITIONS (solid), not raw quats. Clean fix: keep the offline-resolved pose (perfect hands) and compute the EXACT elbow-swivel angle landing the resolved elbow on the measured in-game elbow (same shoulder+hand => elbow lies on the swivel arc; solve the signed angle about the shoulder->hand axis - lands within ~5 mm, hands untouched).
 
-Reusable for ANY engine-IK-resolved pose (vehicle rider, heavy-item carry, hide-on-attach IK): static config gives positions; the IK-resolved joints get READ from the game. See [[LL-172]].
+Reusable for ANY engine-IK-resolved pose (vehicle rider, heavy-item carry, hide-on-attach IK): static config gives positions; the IK-resolved joints get READ from the game. See LL-172.
 
 ## (added 2026-07-05) Cross-ref: an ikpose keys synthetic IK-targets; the viewer authors curl + parity
 

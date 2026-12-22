@@ -37,8 +37,11 @@ claims from @stefan_3d_ai channel marked `❓ validate` until confirmed with own
    - **Hunyuan 2.1 local** (RTX 3090) → optional external skill `hunyuan3d-local` if installed (not distributed in this pack). Control `target_face_number`.
    - **Tripo / 3D AI Studio** (paid access) → paid route to generate mesh; request low-poly with polygon control. No skill in this pack automates it.
    - Control poly count DURING generation; without limit, every tool produces millions of tris.
-3. **Clean + retopo.** Import GLB into Blender (invokes `dayz-blender-assembly`). Reduce to low-poly **manifold**:
+3. **Clean + retopo.** Check `extensionsRequired` in the GLB before importing it into Blender (see `dayz-blender-assembly`). If the importer rejects `EXT_meshopt_compression`, keep the original and decode a separate copy with a compatible glTF tool. A Tripo export decoded with glTF Transform 4.5.1 lost the requirement and kept all 7,349 triangles and three images. Compare the primitive counts, materials, bounds and textures after import. UV seams split vertices, so measure connected components on a welded diagnostic copy before deciding what needs repair. Reduce to low-poly **manifold**: <!-- claim: CLAIM-QUEUE-545-DAYZ-AI-3D-TO-DAYZ -->
    Retopoflow (manual) or Quad Remesher; or AI auto-retopo (Tripo/Rodin/Hunyuan) **+ mandatory cleanup**.
+   A measured auto-retopo option is `tools/dayz-auto-remesh`, which drives Smart
+   Remesh's organic AUTO operator headless; its output still passes through
+   `dayz-uv-clean-atlas` (SAT = 0) and the mandatory cleanup before use.
 4. **UV + normal bake (high→low).** Step generating `_nohq`. Blender Cycles, selected→active
    (low first, then high), Bake Type Normal, Non-Color, margin 8px, tune Extrusion/Max Ray Distance.
    Settings detail: KB `stage-01-mesh-retopo-uv-bake`. DayZ `_nohq` is DirectX-style (Y−):
@@ -194,3 +197,7 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Retain the approved silhouette
+
+[DESIGN] Use the approved generated mesh as the silhouette reference throughout cleanup. Begin with uniform scaling, rotation and translation. Lock the interface to the host asset first. Verify the entire object because a local overlap score can improve while the rest intersects its host. Overlay the original and retopologised shapes in orthographic and installed views. If the interface fits but the contour changed, show the deviation before replacing the approved form. Check texture scale and shading on the final model separately.

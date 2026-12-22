@@ -87,6 +87,24 @@ license text is in [`skills/dayz-task-observer/LICENSE`](skills/dayz-task-observ
 and what changed and what was left out in
 [`skills/dayz-task-observer/SOURCE.md`](skills/dayz-task-observer/SOURCE.md).
 
+### DayZ Model Tools 1.37.2 (quoted excerpts only)
+
+- Component: the `dayz-model-tools-harvest*.md` references under `skills/*/references/`. They quote short
+  excerpts of the add-on, each with an upstream `path:line` citation: text templates it emits (`config.cpp`,
+  `model.cfg`, `.rvmat`, command lines), config examples reconstructed from its emitters, individual constants,
+  and Python fragments of up to three lines.
+- Upstream: "DayZ Model Tools" Blender add-on, version 1.37.2 (archive sha256
+  `ddbf6e2f7a558fceb6ce6638dd10e4220741f989f655e458afaebb67061c84db`)
+- License: MIT
+- Copyright: © 2026, as stated in the add-on's `LICENSE.txt` (no holder is named there)
+
+`skills/dayz-texture-pipeline/scripts/surface_preset.py` and `pbr_to_dayz.py` adapt constants and
+ideas from it as `[DESIGN]` defaults, and say so in their docstrings.
+
+No module of the add-on is redistributed. The resources it bundles that derive from Bohemia Interactive
+assets (template JSON files and three P3D files) are not redistributed either: the references describe
+their schema with a few example values.
+
 ## First-party binary fixtures
 
 The animation fixtures and the three ODOL v53/v54/v55 fixtures under
@@ -119,6 +137,8 @@ redistributed by this pack:
 | DayZ Expansion, TraderPlus and TraderX | UI/layout comparison corpora | not redistributed; license not asserted here |
 | [salutesh/DayZ-Expansion-Scripts](https://github.com/salutesh/DayZ-Expansion-Scripts) @ `8f75d554fda209b257c00deb8f01c181e67c980a` | eAI pattern evidence cited by `dayz-ai-patterns` | not redistributed |
 | PartUV / PartField ([EricWang12/PartUV](https://github.com/EricWang12/PartUV); NVIDIA-derived checkpoint) | UV-AI pilot cited by `dayz-uv-clean-atlas` | not redistributed; no weights or PartUV source shipped |
+| Smart Remesh 3.0.7 (Milad Kambari / 3DRedbox Studio, Superhive Market) | Blender add-on driven through its public operators by `tools/dayz-auto-remesh`; its source was studied for that tool's review document | GPL-3.0-or-later (Blender add-on); **not redistributed** — no add-on code, zip or asset shipped; installed separately by the user |
+| [wjakob/instant-meshes](https://github.com/wjakob/instant-meshes) | remeshing binary launched by the Smart Remesh add-on and, with `--backend open`, by `tools/dayz-auto-remesh` after the user runs `fetch-engine` (pinned URL and SHA-256, ZIP verified before extraction) | BSD-3-Clause; **not redistributed** — the binary is downloaded by the user from the upstream release bucket |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js/tree/r128) | runtime dependency of the `dayz-rip-vehicle-import` classify viewer (`three.min.js`, `GLTFLoader.js`, `OrbitControls.js`, r128 UMD) | MIT; **not redistributed** — the viewer's README says where to fetch them |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js/tree/r160) | runtime dependency of `tools/dayz-3d-viewer` generated HTML (`three.module.js`, `GLTFLoader.js`, `OrbitControls.js`, r160 ESM via jsDelivr `three@0.160.0`) | MIT; **not redistributed** — the tool README names the CDN URL |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js/tree/r147) | runtime CDN of `dayz-p3d-inspector` and `dayz-proxy-align` generated HTML (UMD r0.147.0, last UMD examples build) | MIT; **not redistributed** |

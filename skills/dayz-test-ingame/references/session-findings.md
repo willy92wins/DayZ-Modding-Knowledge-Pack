@@ -11,7 +11,7 @@ Origin: session 2026-06-10 (R21 + in-game test of 2 spikes). Five verified gotch
 - **Print() goes to script_*.log, NOT to RPT**: in DayZDiag script Prints go ONLY to script log (retail server: RPT). Gates/monitors saying "RPT" must be translated to real runtime. Minimal probe: a Print in OnInit of a modded MissionServer confirms sink AND mod hook without requiring client (see LL-137).
 - **-filePatching does NOT guarantee loading mod scripts from work drive**: verified 2026-06-10 — with -filePatching and an empty PBO, modules compiled WITHOUT mod files and WITHOUT error (World 2240 vs 2245 expected). Detection: compare counts "Module: X; loaded Nx files" of script log against reference run (+N mod files). Mitigation: -NoFilePatching (ALWAYS load from content-verified PBO).
 - **VPPAdminTools REQUIRES @CF in front in -mod**: without it, modal popup "Unknown type 'RPCManager'" (Can't compile Game module) that BLOCKS server waiting for click — no useful trace if nobody looks at desktop. To read invisible dialogs: EnumWindows + GetWindowText via PowerShell.
-- **1 Steam account = 1 client**: second simultaneous DayZDiag (same SteamID, distinct -name and -profiles) receives kick 179 "Ya se ha enviado una solicitud para esta SteamID". MP observer tests need second account or second PC.
+- **1 Steam account = 1 client**: second simultaneous DayZDiag (same SteamID, distinct -name and -profiles) receives kick 179 "Ya se ha enviado una solicitud para esta SteamID". MP observer tests need second account or second PC. *(runtime_verified 2026-12-18, DayZDiag 1.30.164.484)*: it is NOT a login race — a client launched ~64 s later, after the first had completed its login (GetLoadedChar), still got 179 while the first stayed connected, so staggering client launches does not help. A second Steam account (client on another PC, same PBO) connected alongside the first with no kick. Any launcher that starts every client from one Windows user (one Steam) can never seat a second player; it needs one Steam account per client (own Windows user with its own Steam, or one client per machine).
 - **Deployed PBO remains LOCKED while server runs**: AddonBuilder -clear and final copy fail ("Build failed" as last line with rest of log normal). Close server and client BEFORE redeploy.
 
 ## A6_SR2M grip session findings — retail visual capture + Start-Process (added 2026-06-17)
@@ -268,7 +268,7 @@ in these runs either.
 - Pin the class anyway, to remove one variable; whether the class moves the eye is not established.
   [EXACT][CLAIM-TEST-PIN-CHARACTER-CREATECHARACTER] In a `modded class MissionServer`, override
   `PlayerBase CreateCharacter(PlayerIdentity identity, vector pos, ParamsReadContext ctx, string characterName)`
-  (`missionserver.c:499`, 1.29 `:486`; both spawn paths of `OnClientNewEvent` call it, `:573` and `:589`), set `characterName` from
+  (`missionserver.c:519`, 1.29 `:486`; both spawn paths of `OnClientNewEvent` call it, `:593` and `:609`), set `characterName` from
   `CommandlineGetParam` (`game.c:661`, 1.29 `:660`) behind the test flag (`SKILL.md`, "AUTOMATED in-game cell
   without pilot", point 1) and call `super`: all 7 runs that passed a class spawned it, and 17 runs without
   it drew 14 classes.

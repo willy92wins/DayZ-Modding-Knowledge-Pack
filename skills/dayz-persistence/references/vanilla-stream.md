@@ -76,7 +76,7 @@ calls `GetConstructionBasic().HandleStoreSave` **before** the `m_EM` block
 (`exp\scripts\scripts\3_Game\Entities\EntityAI.c:2910-2914`); `OnStoreLoad`
 consumes it only when `version >= 143` (`:2978-2984`). `ConstructionBasic`
 writes nothing (`HandleStorageEvents` returns `false` at
-`exp\scripts\scripts\3_Game\Systems\Construction_Basic.c:29-35`). `Rebuilding`
+`exp\scripts\scripts\3_Game\Systems\Construction_Basic.c:34-40`). `Rebuilding`
 writes eleven ints when present. `PlayerBase` then appends
 `ThermalBiasHandler` after the arrow manager with no version gate — a second
 width that 1.29 did not have. Bodies:
@@ -119,14 +119,14 @@ not a mod `storageVersion`):
 | `>= 140` | `EntityAI` variables / `PlayerStomach` temperature | existing 1.29 gates | `EntityAI.c:3030-3035`; `PlayerStomach.c:492` |
 | `>= 143` | `CombinationLock` | `int m_CombinationInside` | `CombinationLock.c:169-177` |
 | `>= 143` | `EntityAI` construction handle | `Rebuilding` payload or nothing | `EntityAI.c:2981-2984` |
-| (ungated on 1.30 MP load) | `PlayerBase` | `float m_TemporaryResistanceTime` | `PlayerBase.c:7520-7524`; `ThermalBiasHandler.c:72-77` |
+| (ungated on 1.30 MP load) | `PlayerBase` | `float m_TemporaryResistanceTime` | `PlayerBase.c:7525-7529`; `ThermalBiasHandler.c:72-77` |
 
 `BaseBuildingBase` subclass suffix is unchanged: `super`, three sync ints,
 `m_HasBase` (`exp\scripts\scripts\4_World\Entities\ItemBase\BaseBuildingBase.c:419-428`).
 
 New 1.30 entity (no 1.29 fixture): `DigitalCodeLock` writes
 `m_LockPIN` (string), `m_IsLocked` (bool), `m_DoorIndex` (int) after `super`
-(`CodeLock.c:505-518`; `CodeLockComponent.c:257-277`).
+(`CodeLock.c:509-522`; `CodeLockComponent.c:271-291`).
 
 Full `[EXACT]` copies:
 [dayz-1-30-persistence.md](dayz-1-30-persistence.md).

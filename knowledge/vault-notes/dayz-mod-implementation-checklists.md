@@ -2,7 +2,7 @@
 
 > Cross-cutting technical knowledge of DayZ modding. Readable by Claude (`dayz-mod-workflow` skill) and by Codex (must read this file before implementing DayZ features).
 >
-> Process (when and how) → [`00_System/workflow.md`](../00_System/workflow.md) + `dayz-mod-workflow` skill.
+> Process (when and how) → `00_System/workflow.md` + `dayz-mod-workflow` skill.
 > This file is **what** to verify, not **when** to verify.
 >
 > Maintenance: add entries with `path:line` or concrete source (R2 cite-then-verify). If an entry is observed failing in production, log it in project `bug-ledger.md` + update catalog at the end.
@@ -298,4 +298,4 @@ Cross-ref: R4, R31, LL-076, §5.
 - [[dayz-capacidades-verificadas]] — build/config gotchas and feasibility verdicts complementary to the error catalog.
 - [[dayz-modded-class-server-stub-pattern]] — E-pattern of server-only method without base stub (compile fail on client).
 - [[dayz-model-pipeline]] — checklist 2.6/2.7 (rvmat, persistence) and engine baselines in `.p3d` (§6).
-- [[workflow]] — the "when" of the process; this file is the "what" to verify.
+- workflow — the "when" of the process; this file is the "what" to verify.

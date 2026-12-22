@@ -105,6 +105,6 @@ INV-W1 entirely (that's why A6_SR2M's `ModeTest` cycled). The moment you re-decl
 subclasses to customize (e.g. sounds), INV-W1 applies — so fix the `Mode_*` scope first.
 
 ## Related
-- [[skill-patches-pending]] — SP-031 (this Mode_* scope lesson, destined for `dayz-enforce-script-reference` + `dayz-pbo-build`).
+- skill-patches-pending — SP-031 (this Mode_* scope lesson, destined for `dayz-enforce-script-reference` + `dayz-pbo-build`).
 - [[dayz-animations-creatures-weapons]] — weapon animation side (RTM/asi, fire/chamber/reload anims).
 - A6_SR2M HANDOFF (LIVE-STATE) — `...\A6_SR2M_dev\HANDOFF.md`.

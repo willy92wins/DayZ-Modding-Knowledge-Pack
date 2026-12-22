@@ -113,14 +113,26 @@ For an animated part (e.g., a lever):
 | `zbytek` | "Remainder" — everything not in another selection |
 | `liquid_source` | (since 1.30) ViewGeometry component for well/pump liquid actions — `UAMisc.LIQUID_SOURCE_SELECTION` in `ActionConstants.c:180`. See `dayz-1-30-model-pipeline.md`. |
 
-### Doors & ladders — esquema REAL verificado vanilla (2026-07-06, 9 modelos debinarizados)
+### Doors & ladders — esquema REAL verificado vanilla (2026-07-06, 9 modelos debinarizados; + @Moon 2026-12-08)
 
 Verified by debinarizing garage_small / barn_wood1 / farm_cowsheda / 6 ladders (ODOL v54). Corrects/refines
 tables above (which use singular `door1`):
 
-- **Doors**: selection is **`doorsN` (PLURAL, with 's')** — 9 vanilla use `doors1`/`doors2`…, not
-  `door1`. In Memory LOD: `doorsN_axis` (rotation axis) + `doorsN_action` (action point). Twin
-  doors = **`doorstwinN` + `twinN_action`**. `doorsN` selection goes in ALL relevant LODs
+- **Doors**: la selección se llama `doorsN` en vanilla y `doorN` en muchos mods; la regla que importa es que
+  la grafía no cambie dentro del modelo, no el plural. Vanilla (9 modelos debinarizados) usa
+  `doors1`/`doors2`…, y de ahí salió la regla del plural; el PBO `moonrooms` publica 22 edificios con
+  `door1`/`door2`… en singular (Moon: moonrooms/config.cpp:27-41) — `source_verified`, sin prueba en juego,
+  frente a los 9 vanilla. Lo que sí está en el código: el motor saca el índice de puerta del componente
+  de View Geometry que se ha tocado — «Gets the index of the door based on the view geometry component
+  index» (`3_game/entities/building.c:27-28`) —, así que la selección de interacción tiene que existir en
+  View Geometry. Los nombres no coinciden siempre letra a letra: `moonrooms` declara
+  `class Door1` con `component = "door1"` (Moon: moonrooms/config.cpp:276-286), y el ejemplo Expert de los
+  tutoriales da a `Lever` el `component` `door1_open` (ver `dayz-doors/references/door-model-cfg-and-config.md`).
+  Cuál de esos nombres compara el motor para ligar la entrada del config con la puerta, y si distingue
+  mayúsculas, no está medido: copia las grafías de un ejemplo que funcione y pruébalo en juego antes de
+  cambiarlas. En Memory LOD:
+  `doorsN_axis` (rotation axis) + `doorsN_action` (action point), con la grafía que use el modelo. Twin
+  doors = **`doorstwinN` + `twinN_action`**. La selección va en TODAS las LOD relevantes
   (visual / geometry / memory / view_geometry / fire_geometry / hitpoints). Geometry LOD named
   properties: `class=house` + `map=building` + `damage=no`.
 - **Ladders** (TWO schemes, depending on loose prop vs integrated into building): (a) climbable **loose prop**
@@ -277,3 +289,17 @@ designing your own — placement relative to the visible mesh is what
 makes cables look attached-not-floating, and it varies by device.
 
 ---
+
+## Map data from the wrp: footprints and polylines
+
+Two pre-computed blobs taken from the `.wrp` at export time are enough to draw a map (the mod's own map, a
+PDA, a mission planner) with no terrain query, no object spawn and no extra PBO. Buildings are
+`"x z width length yaw"` records joined by `;`, one per object whose Geometry LOD declares `map=building` —
+2156 of them, written into script literals a few `Insert` calls at a time. Ways are `"kind;x z x z …"`
+records joined by `|`, `kind = road` or `path`, 387 polylines whose vertices look like the
+`lb`/`pb`/`le`/`pe` memory points of the road pieces (inferred — the generator named in the header is not
+in the extract) (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:2; Moon:
+moongear/scripts/5_Mission/moongear_mapways_data.c:2). Both files state the record format and the count in
+their header comment, so the generator and the reader stay in sync. `source_verified` from the mod; the
+`map=building` property that selects the buildings is the Geometry-LOD one noted under "Doors & ladders"
+above — a piece that loses it disappears from the map, not from the world.

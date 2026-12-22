@@ -312,7 +312,7 @@ control positivo three-cards → verdict=PASS, exit 0, findings=0
 - Initial DayZ compatibility: `1.29.0.163451`, verified 2026-07-24. Stable
   branch moved to `1.29.0.163709` on 2026-08-15; **nothing has been re-verified
   against that build** and the matrix states so row by row. Since 2026-10-15 the
-  stable branch is DayZ 1.30 (`1.30.164289` since 2026-11-04): the vanilla line
+  stable branch is DayZ 1.30 (`1.30.164423` since 2026-12-01): the vanilla line
   numbers in the skills are that build's unless a citation names another, the
   matrix levels are still the 1.29 ones, and `compatibility-matrix.md` §DayZ 1.30
   says what was checked on 1.30.

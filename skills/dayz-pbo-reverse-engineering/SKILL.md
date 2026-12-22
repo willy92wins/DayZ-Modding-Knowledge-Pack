@@ -7,7 +7,7 @@ description: "Use when: reverse engineer PBO, extract patterns from mod, worksho
 
 Workflow for systematically extracting patterns from another author's DayZ mod(s). Distilled from the LM_Planes extraction project (workshop 3730564764, Llama+Itspete-Here) where 130 patterns were extracted across 2 passes / ~30 loop iterations.
 
-**Sister skill**: [[dayz-pbo-build]] handles the opposite direction (packaging your own PBO for release).
+**Sister skill**: dayz-pbo-build handles the opposite direction (packaging your own PBO for release).
 
 ## When to use this skill
 
@@ -19,9 +19,9 @@ Workflow for systematically extracting patterns from another author's DayZ mod(s
 - Obfuscated PBO (GUID/COM1/BOM filenames, encrypted strings) → japm-pbo-recovery (+kgb-deobfuscator for KGB_DF marker) FIRST, then return here for the sweep. Both are optional external skills and are **not** included in this pack; without them an obfuscated PBO cannot be swept — report that and stop, rather than sweeping obfuscated output.
 
 **NOT for**:
-- Building your own PBO (use [[dayz-pbo-build]])
-- Auditing your own model files (use [[dayz-p3d-audit]])
-- General implementation work (use [[dayz-mod-workflow]] + domain skills)
+- Building your own PBO (use dayz-pbo-build)
+- Auditing your own model files (use dayz-p3d-audit)
+- General implementation work (use dayz-mod-workflow + domain skills)
 
 ## Step 0: Setup verification
 
@@ -71,6 +71,7 @@ New-Item -ItemType Directory -Force -Path "$workdir\_state","$workdir\_meta" | O
 - [EXACT] `-R` — do not convert binarised param files. Required when the `-LB` listing shows `config.bin` AND a packaged `config.cpp` in the same folder: without `-R` the converter writes a `.cpp` from the `.bin`, collides with the packaged one, and extraction aborts at the first collision (exit 11, "already exists. Will not overwrite it."). (measured with ExtractPbo 2.35 / DePbo DLL 10.13, 2026-09-26)
 - [DESIGN] Keep the destination short and shallow: nested PBO folders under a long destination exceed MAX_PATH and abort with "cannot make folder" (exit 11).
 - [EXACT] `-P` also applies when printing the syntax: a bare `ExtractPbo.exe` run to see the usage waits for a key press and hangs the shell until killed by PID; `ExtractPbo -P` prints the syntax and exits.
+- [EXACT][CLAIM-PBO-EXTRACTPBO-F-NAME-FILTER] `-F=<filter>` matches file names only. `-F=LaserRed.c`, `-F=*.c` and `-F=Lase*.c` each extract the matching files, plus `$PBOPREFIX$.txt`. A filter that names a folder, such as `-F=Scripts/4_World/Support/Laser/LaserRed.c` with `/` or `\`, extracts nothing and still exits 0. Count the files written instead of trusting the exit code. To pull one file out of a large PBO, filter by its name and then pick the right path. (measured with ExtractPbo 2.35 / DePbo DLL 10.13, 2026-12-07)
 
 Mikero auto-creates subdirectory `<destination>\<pbo_basename>\` from PBO prefix.
 
@@ -390,11 +391,11 @@ Specific algorithm cited, line ranges proven, novelty justified, skill destinati
 
 ## Cross-references
 
-- [[dayz-mod-workflow]] — implementation protocol (use AFTER extracting patterns, when applying them)
+- dayz-mod-workflow — implementation protocol (use AFTER extracting patterns, when applying them)
 - [[dayz-enforce-script-reference]] — general Enforce Script patterns (likely target for many findings)
-- [[dayz-pbo-build]] — opposite direction (packaging your own)
-- [[dayz-aviation]] — example of skill created via this workflow
-- [[dayz-particles]] — example of orthogonal-domain skill (created with <7 threshold relaxed)
+- dayz-pbo-build — opposite direction (packaging your own)
+- dayz-aviation — example of skill created via this workflow
+- dayz-particles — example of orthogonal-domain skill (created with <7 threshold relaxed)
 - `japm-pbo-recovery` — recover source from JAPM/PBO-Tools-obfuscated PBOs BEFORE the sweep. Optional external skill, **not** included in this pack.
 - `kgb-deobfuscator` — strip KGB_DF preprocessor cruft after JAPM recovery. Optional external skill, **not** included in this pack.
 

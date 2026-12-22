@@ -294,8 +294,8 @@ The dynamic-enable pattern (per-emitter control via `EnableEmitor(ptc, index, en
 ## Cross-references
 
 - [[dayz-enforce-script-reference]] — `modded class` pattern, EffectParticle base, SEffectManager
-- [[dayz-aviation]] — PLANES_EX / PLANES_IMPACT / PLANES_BOOM usage context, Seaplanewatereffects.c example
-- [[dayz-mod-workflow]] — workflow protocol
+- dayz-aviation — PLANES_EX / PLANES_IMPACT / PLANES_BOOM usage context, Seaplanewatereffects.c example
+- dayz-mod-workflow — workflow protocol
 
 ## Conversion from classic CfgCloudlets format
 

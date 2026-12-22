@@ -24,10 +24,15 @@ else and never modifies either PBO.
 | Exit | Meaning |
 |---:|---|
 | `0` | Both PBOs read and the report written, whatever it holds |
-| `1` | An input refused or unreadable, or `--out` already exists; nothing written |
+| `1` | An input was refused or unreadable, or the report could not be created or finished |
 | `2` | Usage error |
 
-stdout carries the same report with every list of 12 or more items replaced by
+On exit `1`, stdout is empty and stderr explains the failure. If opening, writing or
+closing the output fails, a newly created `--out` may be incomplete. An
+existing report is never overwritten, including if another writer creates it
+before the tool opens it.
+
+On success, stdout carries the same report with every list of 12 or more items replaced by
 its count (`"51 items"`); the file keeps the lists whole.
 
 ## Report

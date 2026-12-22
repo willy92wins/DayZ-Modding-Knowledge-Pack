@@ -64,8 +64,8 @@ Rules for a proxy-split car (day-1 for car #2, surgery for cars in flight):
    that can ever wear different materials z-fight; leave one owner per face.
 6. The dashboard light index has ONE writer (SP-401). [EXACT][CLAIM-DASHBOARD-LIGHT-RESYNC] Vanilla
    registers `SELECTION_ID_DASHBOARD_LIGHT` (index 8) with `dashboardMatOn`/`dashboardMatOff`
-   (`carscript.c:230-231`) and `UpdateLightsServer` rewrites it on every resync - `DashboardOff`
-   whenever `!LightIsOn()` (`carscript.c:1974-2025`, called on braking, gear change and each sync;
+   (`carscript.c:229-230`) and `UpdateLightsServer` rewrites it on every resync - `DashboardOff`
+   whenever `!LightIsOn()` (`carscript.c:1870-1921`, called on braking, gear change and each sync;
    DayZ 1.30.164014 Exp). Any script that must re-assert the dashboard material after a resync calls
    that same owner; a timer writing a fixed `dashboardMatOn` fights the resync path and the index
    flickers between the two materials (measured in game).

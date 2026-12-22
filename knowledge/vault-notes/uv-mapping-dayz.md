@@ -15,7 +15,7 @@
   to **bake** (bake AO/albedo/normal writes two surfaces into the same texels).
 - Flat textures (solid `_co`, procedural glass) are **UV-invariant**: they work
   with garbage UVs or (0,0). Per-part detail is the only thing that requires good UVs
-  ([`30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md:50-52`](../30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md)). Diagnostic corollary:
+  (`30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md:50-52`). Diagnostic corollary:
   a flat texture MASKS broken UVs; the problem surfaces when adding detail.
 - Binarizing quantizes UVs to int16 over the min/max of the ENTIRE LOD → a single face
   with huge tiling degrades precision across the entire LOD (§2.2).
@@ -210,7 +210,7 @@ bpy gotcha #4: `bm.to_mesh(me)` invalidates previous RNA refs (`me.uv_layers[..]
 - source-game (.modelbin): brings **5 layers TEXCOORD0-4**; TEXCOORD2 = [0,1] per-part
   channel (swatch/AO), TEXCOORD0/1/4 = tiling absmax~30. `uv.active` picks the wrong layer →
   capture explicit: `bm.loops.layers.uv.get("TEXCOORD2")`
-  ([`30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md:25-33`](../30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md); `<vehicle-import>\scripts\rip_p2_group.py:129-156`).
+  (`30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md:25-33`; `<vehicle-import>\scripts\rip_p2_group.py:129-156`).
   On mirrored faces UV corners are inverted along with winding (`rip_p2_group.py:203`).
 
 ## 3. RVMAT, shaders and UVs
@@ -241,7 +241,7 @@ bpy gotcha #4: `bm.to_mesh(me)` invalidates previous RNA refs (`me.uv_layers[..]
 ## 4. Normal maps and UVs
 
 - `_nohq` = DirectX **Y− (green down)**: verified in-house against vanilla (LL-123,
-  [`lessons-learned.md:2113-2127`](lessons-learned.md)) and triangulated in community
+  `lessons-learned.md:2113-2127`) and triangulated in community
   ([PMC normal_maps](https://pmc.editing.wiki/doku.php?id=arma:texturing:normal_maps)).
   Cycles bake (Y+) → **G'=255−G ALWAYS** before exporting. The `.paa` swizzles X→alpha
   (DXT5nm); to audit a `_nohq` converted to PNG, un-swizzle first.
@@ -250,10 +250,10 @@ bpy gotcha #4: `bm.to_mesh(me)` invalidates previous RNA refs (`me.uv_layers[..]
   ([retexture guide](https://steamcommunity.com/sharedfiles/filedetails/?id=238437456));
   cost: logos/text impossible on mirrored sides.
 - Verify G polarity: zenithal light + feature with HORIZONTAL relief that only exists in
-  the map; full-frame correlations are noise (LL-125, [`lessons-learned.md:2145-2157`](lessons-learned.md)).
+  the map; full-frame correlations are noise (LL-125, `lessons-learned.md:2145-2157`).
 - The UV-vs-texture IoU metric is CONFOUNDED by mirrored islands and partial coverage
   (0.28-0.81 even aligned) → the reliable gate is a render, not the metric
-  ([`30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md:32-33`](../30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md)).
+  (`30_Sessions/2026-06-28-SUB_BRZ-fase5-texturas.md:32-33`).
 
 ## 5. Bake Blender → DayZ (receta verificada in-house)
 
@@ -276,7 +276,7 @@ bpy gotcha #4: `bm.to_mesh(me)` invalidates previous RNA refs (`me.uv_layers[..]
   organic meshes (LFInfectedBig), NOT as authoring unwrap for a multi-part vehicle.
 - Unwrap (parameters that worked): seams in hidden areas; Smart UV Project margin
   0.003 + `pack_islands(rotate=True, margin=0.008)` → bbox_fill 96.8%, stretch p10-p90
-  0.82-1.13× (LFInfectedBig, [`30_Sessions/2026-06-25-LFInfectedBig-uv-bake.md`](../30_Sessions/2026-06-25-LFInfectedBig-uv-bake.md)).
+  0.82-1.13× (LFInfectedBig, `30_Sessions/2026-06-25-LFInfectedBig-uv-bake.md`).
 - Normal bake high→low: selected→active, Cycles, extrusion+ray distance according to gap,
   margin ≥8px, Non-Color image. **Neutral prefill (128,128,255) + `use_clear=False`**
   (raycast misses stay neutral, not black/inverted).

@@ -96,6 +96,18 @@ Not measured: a block with nothing at all inside, a retail build, DayZ 1.29. `da
 
 The compiler can stop after the first family and expose the next one only after a rebuild. Fix and re-run every required game compile view until all layers are clean.
 
+### Generated tables: chunk the literals, join, then split
+
+[source_verified] A generator that emits thousands of records must not build one expression — that is family 4
+above, reached at machine speed. Emit a class with a `static void Fill(array<string> dst)` whose body is N
+`dst.Insert("...")` calls of a fixed width, and let the consumer concatenate every chunk and only then split. The
+mod's PDA map data does exactly that: 19 chunks of 3000 characters in one file (the last one 2236, 56 236
+characters in total), joined into a single string and split twice — first on `;` into records, then on ` ` into
+fields (Moon: moongear/scripts/5_Mission/moongear_mapbuildings_data.c:1-6,
+moongear/scripts/5_Mission/moongear_pda.c:239-246). Join **before** splitting: the 3000-character cut lands
+mid-number, so a chunk is not a record and only the concatenation is. 3000 is the width this generator uses — the
+author's working limit, not a documented maximum, and nothing here shows where the compiler's limit actually is.
+
 ---
 
 ## Runtime Crashes (Segfaults)
@@ -204,7 +216,7 @@ precedence than comparisons.
 
 ## modded class Rules
 
-`modded class` extends vanilla or other mod classes without inheritance:
+First [check whether the engine accepts the target](#engine-classes-that-reject-modded-class). A script class such as `PlayerBase` can be extended in place.
 
 ```
 modded class PlayerBase
@@ -228,7 +240,7 @@ modded class PlayerBase
 3. Call `super.MethodName()` in overrides to preserve vanilla behavior
 4. Only ONE `modded class Hologram` can exist across ALL files — multiple declarations conflict
 
-    - **`modded class MissionServer` — `OnGameplayDataHandlerLoad` has a vanilla implementation.** It sets `m_RespawnMode`, the debug monitor, and calls `InitialiseWorldData()` (`5_mission\mission\missionserver.c:161-167`). A `modded` override that omits `super` silently breaks world data. The same applies to `OnClientPrepareEvent`, which decides `useDB` from `GetHive()` (`missionserver.c:449-463`): without `super`, character loading breaks.
+    - **`modded class MissionServer` — `OnGameplayDataHandlerLoad` has a vanilla implementation.** It sets `m_RespawnMode`, the debug monitor, and calls `InitialiseWorldData()` (`5_mission\mission\missionserver.c:161-167`). A `modded` override that omits `super` silently breaks world data. The same applies to `OnClientPrepareEvent`, which decides `useDB` from `GetHive()` (`missionserver.c:469-483`): without `super`, character loading breaks.
     - **CE-safe spawn timing is `GlobalsInit()`, not `OnGameplayDataHandlerLoad`.** The vanilla spawn and the comment *«CE being initialized before spawning them»* live inside `GlobalsInit()` (`3_game\dayzgame.c:1160`, opens with `if (GetCEApi())`, spawn at `:1173-1174`), queued separately at `:1096`. The Mission hook runs much earlier: `MissionServer.OnInit` calls `CfgGameplayHandler.LoadData()` at `missionserver.c:88` (`OnInit` from `:85`, carriers at `:91`). Citing `dayzgame.c:1173-1174` to justify a spawn in `OnGameplayDataHandlerLoad` is a misattributed citation. The derived rule is not "always spawn late" — vanilla spawns Underground carriers in `OnInit` (`missionserver.c:91`) because they do not touch the CE. Spawn where vanilla spawns the family you are creating: items / `ItemBase` with CE lifetime go through the ObjectSpawner route.
 
 ### A variable named like a type (`map`) fails the whole module (SP-317)
@@ -461,7 +473,7 @@ against vanilla DayZ source where applicable. Each entry notes verification stat
   ```
 
   Vanilla itself uses both patterns (`hologram.c:1128` uses `SurfaceIsSea/Pond`,
-  `transport.c:540` and `playerbase.c:7138` use `GetWaterDepth`). When you control
+  `transport.c:544` and `playerbase.c:7143` use `GetWaterDepth`). When you control
   the call site, prefer `GetWaterDepth`.
 
   Over water objects (the vanilla river and stream pieces, the streambed kit, a roadway
@@ -476,6 +488,12 @@ against vanilla DayZ source where applicable. Each entry notes verification stat
       return Vector(x, g_Game.SurfaceY(x, z), z);
   }
   ```
+
+  **Uniform points inside a disc.** Draw the angle and the radius separately — `a = Math.RandomFloat(0, Math.PI2)`
+  and `r = Math.Sqrt(Math.RandomFloat01()) * radius` — then `x = cx + Math.Cos(a) * r`, `z = cz + Math.Sin(a) * r`,
+  and resolve the height at the sampled XZ with `g_Game.SurfaceY(x, z)` as above. Drawing the radius without the
+  square root puts half the points in the inner quarter of the disc: a visible blob at the centre. Taking Y from the
+  source data instead of the terrain leaves the point floating or buried on a slope (Moon: moonsdc/scripts/4_World/MoonPlumeExits.c:245-254).
 
 ### Type system — `GetType()` vs `ClassName()` (verified `object.c:467`)
 
@@ -606,6 +624,25 @@ Rule: when picking the cross-mod gate symbol, audit the target PBO's
 `config.cpp` `CfgPatches` / `CfgMods.defines[]` entries — never trust a
 matching `#define` in `scripts/Common/Define.c` to propagate.
 
+### Optional cross-mod integration: call the other mod, do not override it (added 2026-12-12)
+
+Inside an `#ifdef <OtherModCfgModsClass>` block, prefer **calling** a few stable
+getters of the other mod over `modded class OtherModClass { override ... }`.
+An override binds your PBO to the other mod's exact signature: when that mod
+adds a parameter, the World module stops compiling **only on servers and
+clients that load both mods** ("Function 'X' is marked as override, but there
+is no function with this name in the base class"). Measured 2026-12-12: a
+code-lock mod overrode `DissolveGroup(string)` of a group mod that later became
+`DissolveGroup(string, int reason)`; the client failed to compile.
+
+- `dayz-script-validator` reported PASS for that override, with and without the
+  other mod passed as `--external-scripts`: it does not check `override` against
+  classes of other mods. Only the real compile catches it.
+- To react to the other mod's state changes without hooks, poll a getter on a
+  `Timer` (server side, a few seconds) and act when the value changes.
+- The same failure proved the gate itself: the error came from inside the
+  `#ifdef <CfgModsClassName>` block, so that implicit define was active.
+
 ### `#ifdef DEVELOPER` ≠ `DIAG_DEVELOPER` — read the actual compile defines (SP-037, added 2026-06-29)
 
 Anti-confabulation. Vanilla has APIs guarded by `#ifdef DEVELOPER` (e.g. `DayZPlayerSyncJunctures.SendGetInVehicle` → `SJ_DEBUG_GET_IN_VEHICLE`, much of `plugindeveloper.c`). Standard `DayZDiag_x64` defines `DIAG_DEVELOPER` but does **NOT** define `DEVELOPER`. Emitting a `DEVELOPER`-only symbol from your mod breaks the compilation of the **entire PBO** (cross-mod compile failure, no clean RPT, only "PBO not loaded" / addons missing) — not a silent no-op. Before relying on any `#ifdef <SYMBOL>` API, verify the `defines:` line of `<profiles>\script_*.log` for BOTH server and client peers (the runtime tells you what is defined). That `OnDebugSpawn` (`#ifdef DIAG_DEVELOPER`) works does NOT prove `DEVELOPER` is active — different macros. Origin: DayZ-MCP Fase 5 Tramo A 2026-06-28 (1st hypothesis refuted by adversarial review reading the real compile logs; would have shipped a broken PBO). Cross-ref: LL-173.
@@ -650,10 +687,10 @@ A physical expression longer than 400 characters is a useful offline lint signal
 
 This file did not document `OnCEUpdate` at line 87 (that row is `FileHandle`; digest O mis-mapped it). 1.30 traps:
 
-- (through 1.29: `override void OnCEUpdate()`). (since 1.30: `[Obsolete]`; live tick is `OnCEIterate(float currentTime, float elapsedTime)` — `EntityAI.c:3904-3911`, `:4924-4925`.)
+- (through 1.29: `override void OnCEUpdate()`). (since 1.30: `[Obsolete]`; live tick is `OnCEIterate(float currentTime, float elapsedTime)` — `EntityAI.c:3904-3911`, `:4931-4932`.)
 - (through 1.29: hand guards auto-passed `e.m_IsJuncture || e.m_IsRemote`). (since 1.30: only `e.m_IsRemote` — `Hand_Guards.c:299,325,351`. New `HandGuardIsNotSurrendered` `:405` returns `!m_Player.IsSurrendered()`.)
 - (through 1.29: `UA_AM_PENDING` was 14). (since 1.30: `UA_AM_INIT = 14` inserted; `PENDING=15`, `ACCEPTED=16`, `REJECTED=17` — `constants.c:508-511`. Never hardcode the integers.)
-- (through 1.29: `TakeEntityToCargo` / `AsAttachment` family). (since 1.30: `[Obsolete]` `Inventory.c:1345-1386` → Target* variants.)
+- (through 1.29: `TakeEntityToCargo` / `AsAttachment` family). (since 1.30: `[Obsolete]` `Inventory.c:1346-1387` → Target* variants.)
 - (through 1.29: `ActionFillBottleBase` in `RegisterActions`). (since 1.30: `[Obsolete]` `ActionFillBottleBase.c:28-29`; constructor inserts `ActionObtainLiquidBase` `ActionConstructor.c:156`.)
 - `ProcessInputData` override is silent in retail (DIAG + debug flag only) — `DayZPlayerInventory.c:668-687`.
 - `World.Is3rdPersonDisabled()` `[Obsolete]` (`World.c:291`). `GetNoiseReductionByWeather` was **not** deleted (digest O false); both Weather methods exist and are `[Obsolete]` (`Weather.c:407`, `:454`).
@@ -675,3 +712,48 @@ if (pile && pile.GetAmmoCount() <= 0)
 ```
 
 Verification: static trace through the vanilla script tree (TransferZ audit, 2026-09-19); not reproduced in game.
+
+### Expressions that need a control case
+
+These are diagnostic checks for 1.30. Reproduce the smallest expression on the target build before attributing it to the compiler.
+
+- **Vector sums.** Evaluate each operand in its own local before adding. With `(0,1,2)` constructed inline and a helper returning `(10,0,0)`, the combined expression yielded `(20,0,0)` on both peers in a 1.30.164289 probe. Use distinct components so losing one operand is visible.
+- **Two strings in one call.** Store each formatter result separately, including indirect calls through another helper. In a persistence trace, two distinct IDs became identical in the same argument list. Compare with separate statements and known distinct IDs. Reuse of a return temporary is a hypothesis.
+- **Long strings.** Check lengths and a tail sentinel before and after `Replace`. A 3,730-byte JSON sample shrank to 1,443 bytes in a diagnostic run. Test reconstruction from slices and verify the complete decoded payload. This sample establishes no general size limit.
+- **File state.** `FileHandle` is a typedef of `int[]` (`1_core/proto/ensystem.c:390`). Track open state separately. A comparison with zero compiling does not make assigning zero valid.
+- **Settings extensions.** Before extending a settings class, inspect generic loaders instantiated on that class that accept the current instance as an output. Compile with the actual dependency. If the binding fails, operate on the loaded settings through a supported hook.
+- **Quaternion interpolation.** Compare an off-midpoint sample of `Math3D.QuatLerp` against independent spherical and normalised component-wise interpolators with a large angle between inputs. A 1.30 sample followed the spherical path. Use explicitly normalised component interpolation for a negative control. Negative dot products remain untested. <!-- claim: CLAIM-QUEUE-514-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+
+### Returning a scripted camera to the player
+
+[DESIGN] Record a normal player view first. After deactivating a client camera, walk and turn. Verify a fresh world render and compare `GetCurrentCameraPosition` with the moving player alongside control and HUD checks. Deleting the camera alone left the last pose on a 1.30.164423 diagnostic client. Reselecting the current player on that client restored the view in that test. Treat reselection as a lifecycle event. Check selection hooks, pause and reconnect with the actual mod set before relying on it in retail. For a sustained player view, compare a registered player camera.
+
+For depth of field, start from a sharp frame. Compare the game's depth-of-field override alone against a separate pass with camera focus. Use one near and one far edge and reverse the focus distance. Report sharpness retained on the subject and loss in the background. Combining both controls blurred the entire frame in one test. Calibrate pixel projection from a known rotation and measured image displacement before trusting a requested field of view. <!-- claim: CLAIM-QUEUE-534-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+
+## Grounding six vanilla Land classes
+
+[EXACT][CLAIM-ENF-LAND-GROUND-SP561] **SP-561.** A container or wreck can be half buried even when its reported Y equals the terrain height. For the six classes below, `CreateObjectEx` placed the **model origin** at the requested Y. The visible base extends below that origin.
+
+1. On the server, read `CfgVehicles <class> model` with `ConfigGetText`. Remove a leading backslash and append `.p3d` if the extension is missing. Create a temporary model with `g_Game.CreateStaticObjectUsingP3D(model, "0 0 0", "0 0 0", 1.0, true)`. If the path or probe is missing, report that the offset is unknown.
+2. Store `probe.GetBoundingCenter()` in a vector `bc` and delete the probe with `g_Game.ObjectDelete(probe)`. Use `g_Game.SurfaceY(x, z) + bc[1]` as the Y passed to `CreateObjectEx` from the start. Check its return value. The tested placement used `ECE_CREATEPHYSICS | ECE_UPDATEPATHGRAPH | ECE_KEEPHEIGHT` without `ECE_TRACE`, retaining the same lifetime and persistence flags as the control.
+3. Check `GetPosition()[1] - SurfaceY` against `bc[1]` immediately and after settling. Take a low side view on clear, nearly level ground. Inspect the base or the wreck's supports for burial and visible gaps. Individual vertices may extend below the terrain even with the correct origin height.
+
+**Dedicated DayZDiag 1.30.164484, Chernarus, 2026-12-15.** Server measurements and client images agreed for `Land_Container_1Bo`, `Land_Container_1Aoh`, `Land_Wreck_Ikarus`, `Land_Wreck_V3S`, `Land_Wreck_Volha_Blue` and `Land_Wreck_Volha_Police`. The maximum absolute difference from the installed ODOL centre was below 0.016 mm through the final sample after 75 seconds. Paired views showed the corrected models resting on concrete.
+
+**What changed the height.** Switching flags alone left all six origins at terrain height. Adding the offset also worked with the original `ECE_PLACE_ON_SURFACE` flags. This test establishes the offset for these upright models. Check other models, rotations and slopes separately.
+
+DayZ 1.30 declares these APIs and flags in `3_game/global/game.c:449,680,703–705,1176`, `3_game/entities/object.c:103,287` and `3_game/ce/centraleconomy.c:10,13,17,28,30–32,38`.
+
+## Engine classes that reject modded class
+
+[EXACT][CLAIM-ENF-MODDED-TARGETS-SP568] **SP-568.** On a dedicated DayZDiag 1.30.164484 server, even an empty `modded class` declaration failed for each of the three targets below. In `3_Game` the compiler reported `Engine class 'EntityAI' cannot be modded.` with the corresponding class name. In `4_World` and `5_Mission` the same declarations produced `Unknown type`. Moving the declaration to a later module does not fix it.
+
+| Rejected target in 3_Game | Declaration | Where to put the change |
+|---|---|---|
+| `EntityAI` | `entities/entityai.c:115` | For item events, use `modded class ItemBase` in 4_World (`entities/itembase.c:23,987`). This limits the change to items. |
+| `DayZCreatureAI` | `entities/dayzanimal.c:191` | Use `modded class ZombieBase` for infected or `modded class AnimalBase` for animals in 4_World (`entities/creatures/infected/zombiebase.c:1` and `entities/creatures/animals/animalbase.c:1`). |
+| `DamageSystem` | `damagesystem.c:20,76` | [DESIGN] For static calls your mod makes, wrap the call in your own script. Existing callers will keep using the original method. |
+
+**Scope of the test.** On 2026-12-15 the server compiled and called a new method on each of `ComponentsBank` (3_Game), `ItemBase`, `ZombieBase` and `AnimalBase` (4_World). The control proves those four declarations work. Check the callback and its visibility separately. For example, `DayZCreatureAI.ProcessStepEvent` is private (`3_game/entities/dayzanimal.c:372`).
+
+Run `tools/dayz-script-validator/scripts/script_validator.py` on the addon. `ES-MODDED-ENGINE-CLASS` checks exact targets the engine has rejected. These tests establish no general rule based on native methods or inheritance. Test a new target in isolation before adding it to the rule.

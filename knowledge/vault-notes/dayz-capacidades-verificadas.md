@@ -150,7 +150,7 @@ FBXToRTMGui, PBO signing, in-game test) is Windows/GUI/computer-use only.
   open-source pure Python RTM writer; only Blender plugins write RTM.
 - **`.anm` is proprietary**; DayZATool writes it (closed binary). **SEAnim
   IS an open format** → programmatic path (writer verified by round-trip
-  in [`scripts/seanim_writer.py`](skills-drafts/dayz-animation-pipeline/scripts/seanim_writer.py), layout transcribed verbatim from `seanim.py`).
+  in `scripts/seanim_writer.py`, layout transcribed verbatim from `seanim.py`).
 - Skeleton `OFP2_ManSkeleton`, exact bone names or RPT logs
   `Bone X doesn't exist`. Vanilla skeleton cannot be restructured
   ([TBD-verify], community consensus).
@@ -179,10 +179,10 @@ test. (The initial draft pushed this to Object Builder out of conservatism;
 corrected in the skill after eval.)
 
 **Skill status (2026-05-20):** `dayz-animation-pipeline` packaged to
-native `.skill` in [`AI/20_Knowledge/skills-drafts/dayz-animation-pipeline.skill`](skills-drafts/dayz-animation-pipeline.skill).
+native `.skill` in `AI/20_Knowledge/skills-drafts/dayz-animation-pipeline.skill`.
 Evals closed (with-skill 100% vs baseline 56% over 4 cases, n=1/arm). Two
 validated improvements: `hideValue` as `[TBD-verify]` must-tag, and the seam
-clarification above. Handoff: [`30_Sessions/2026-05-20-dayz-animation-pipeline-evals-packaging.md`](../30_Sessions/2026-05-20-dayz-animation-pipeline-evals-packaging.md).
+clarification above. Handoff: `30_Sessions/2026-05-20-dayz-animation-pipeline-evals-packaging.md`.
 
 ## Relacionado
 
@@ -194,7 +194,7 @@ clarification above. Handoff: [`30_Sessions/2026-05-20-dayz-animation-pipeline-e
 - [`AI/20_Knowledge/dayz-modded-class-server-stub-pattern.md`](dayz-modded-class-server-stub-pattern.md) — stub pattern
   server-only (bug pattern related to `#ifdef SERVER`).
 - Projects where verified: LF-COM, Crate, LF_VStorage, LF_PowerGrid,
-  LF_Transfer (see [`AI/10_Projects/_ESTADO-PROYECTOS.md`](../10_Projects/_ESTADO-PROYECTOS.md)).
+  LF_Transfer (see `AI/10_Projects/_ESTADO-PROYECTOS.md`).
 - [[dayz-enforce-script-reference]] — Enforce hard rules supplementing the build/script gotchas here.
 - [[dayz-mod-implementation-checklists]] — recurring error catalog (E01–E31) and anti-crash engine minimums.
 - [[dayz-animations-creatures-weapons]] — expands animation verdict with VERIFIED identifiers against vanilla.
@@ -219,4 +219,4 @@ not parse the animation section in v55 format**. The desync is NOT in `Animation
 Pending proposal (NOT applied — converter `SKILL.md` is in
 `skills-plugin` read-only path from sandbox): replicate this limitation inside
 SKILL.md itself via a session with write access to the plugin (or draft in `skills-drafts/`).
-Cross-ref introspection [`30_Sessions/2026-05-25-introspeccion.md`](../30_Sessions/2026-05-25-introspeccion.md) §2.5, PB-010.
+Cross-ref introspection `30_Sessions/2026-05-25-introspeccion.md` §2.5, PB-010.

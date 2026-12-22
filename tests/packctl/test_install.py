@@ -62,7 +62,7 @@ def test_render_is_deterministic_sorted_and_complete(mini: Path) -> None:
 def test_real_pack_router_lists_every_skill_within_cap() -> None:
     rendered = render_router(REPO)
     folders = sorted(p.name for p in (REPO / "skills").glob("dayz-*") if p.is_dir())
-    assert len(folders) == 45
+    assert len(folders) == 47
     for name in folders:
         assert f"Read `{name}/SKILL.md`" in rendered
     description = router_description(rendered)
@@ -290,7 +290,8 @@ def test_link_install_layout_and_replacement_safety(mini: Path, tmp_path: Path) 
     for entry in ("_shared", "dayz-a", "dayz-b"):
         link = bundle / entry
         assert link.is_symlink()
-        assert Path(os.readlink(link)) == (mini / "skills" / entry).resolve()
+        # os.readlink adds a \\?\ prefix on Windows; compare the folder the link opens.
+        assert link.resolve() == (mini / "skills" / entry).resolve()
         assert Path(os.readlink(link)).is_absolute()
     (mini / "skills/dayz-a/new.md").write_text("live", encoding="utf-8")
     assert (bundle / "dayz-a/new.md").read_text(encoding="utf-8") == "live"

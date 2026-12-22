@@ -55,12 +55,12 @@ A rendered viewer is not enough. The acceptance signal is a green P3D audit plus
 
 ## Related
 
-- [`AI/20_Runbooks/dayz-p3d-audit.md`](../20_Runbooks/dayz-p3d-audit.md)
-- [`AI/20_Runbooks/dayz-p3d-inspector.md`](../20_Runbooks/dayz-p3d-inspector.md)
-- [`AI/20_Runbooks/dayz-3d-viewer.md`](../20_Runbooks/dayz-3d-viewer.md)
+- `AI/20_Runbooks/dayz-p3d-audit.md`
+- `AI/20_Runbooks/dayz-p3d-inspector.md`
+- `AI/20_Runbooks/dayz-3d-viewer.md`
 - [[dayz-p3d-inspector-memory-selection-bugs]] — bugs that empty Memory LOD selections upon debinarizing/round-trip; gate before irreversible rebuild.
 - [[dayz-custom-infected]] — humanoid model case (LODs with gap, convex Geometry, baked scale).
-- [[stage-01-mesh-retopo-uv-bake]] — retopo/UV/AO bake in Blender prior to py3d assembly.
+- stage-01-mesh-retopo-uv-bake — retopo/UV/AO bake in Blender prior to py3d assembly.
 - [[dayz-mod-implementation-checklists]] — model.cfg/config.cpp checklist and engine baselines (§6) for final model.
 - [[dayz-animations-creatures-weapons]] — named selections + axes (2 points) consumed by animation layer.
 
@@ -79,4 +79,4 @@ FireGeo was necessary for parity, but **did not** by itself resolve the bug "whe
 simulate/do not roll" (which remained open with another cause). Include them for parity; do not assume
 that their absence is the sole cause of a wheel simulation failure.
 
-Origen: LFQuad `bug-ledger.md` 2026-05-26 (P1, UPDATE 1/2) + [`research/2026-05-26-fix-firegeo-wheel-proxies-claude.md`](../10_Projects/LFQuad/research/2026-05-26-fix-firegeo-wheel-proxies-claude.md) + handoff [`30_Sessions/2026-05-26-LFQuad-wheelsim-debug-handoff.md`](../30_Sessions/2026-05-26-LFQuad-wheelsim-debug-handoff.md). Parche al plugin pendiente: [`skill-patches-pending.md`](skill-patches-pending.md) SP-012.
+Origen: LFQuad `bug-ledger.md` 2026-05-26 (P1, UPDATE 1/2) + `research/2026-05-26-fix-firegeo-wheel-proxies-claude.md` + handoff `30_Sessions/2026-05-26-LFQuad-wheelsim-debug-handoff.md`. Parche al plugin pendiente: `skill-patches-pending.md` SP-012.

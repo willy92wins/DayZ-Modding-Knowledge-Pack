@@ -366,6 +366,12 @@ class TestIndexBesideTheDefault(unittest.TestCase):
         # An index published after main()'s initial loaded_index_path() check
         # must not be read by collect_run(): the control stays PASS and
         # --update does not record VANILLA-INDEX-TREE-MISMATCH in the baseline.
+        # The file is not even opened: a control that opened it and dropped
+        # it before validating kept PASS, UPDATED and the later SKIP (review
+        # of PR #212).
+        import builtins
+        import os
+
         self.beside.unlink()
         code, _lines = self._main("--update")
         self.assertEqual(0, code)
@@ -374,25 +380,53 @@ class TestIndexBesideTheDefault(unittest.TestCase):
         (other_tree / "other.c").write_text("class Other\n{\n}\n")
         other_doc = build_vanilla_index.build_index_document(other_tree)
         real_load = vanilla_control.load_baseline
+        real_open = io.open
+        real_path_open = pathlib.Path.open
+        published = []
+        opened = []
 
         def load_and_publish(path):
             build_vanilla_index.write_index(other_doc, self.default)
+            published.append(path)
             return real_load(path)
 
-        with mock.patch.object(
-            vanilla_control, "load_baseline", side_effect=load_and_publish
-        ):
-            code, lines = self._main()
+        def record_open(file, *args, **kwargs):
+            if published and isinstance(file, (str, bytes, os.PathLike)):
+                opened.append(pathlib.Path(os.fsdecode(file)).resolve())
+            return real_open(file, *args, **kwargs)
+
+        def record_path_open(path_self, *args, **kwargs):
+            if published:
+                opened.append(path_self.resolve())
+            return real_path_open(path_self, *args, **kwargs)
+
+        def main_publishing(*extra):
+            del published[:]
+            del opened[:]
+            with mock.patch.object(
+                vanilla_control, "load_baseline", side_effect=load_and_publish
+            ), mock.patch.object(
+                io, "open", side_effect=record_open
+            ), mock.patch.object(
+                builtins, "open", side_effect=record_open
+            ), mock.patch.object(
+                pathlib.Path, "open", new=record_path_open
+            ):
+                return self._main(*extra)
+
+        code, lines = main_publishing()
         self.assertEqual(0, code)
         self.assertTrue(lines[0].startswith("PASS"))
+        # The baseline, read after the index appeared, is seen; the index is not.
+        self.assertIn(self.baseline.resolve(), opened)
+        self.assertNotIn(self.default.resolve(), opened)
 
         self.default.unlink()
-        with mock.patch.object(
-            vanilla_control, "load_baseline", side_effect=load_and_publish
-        ):
-            code, lines = self._main("--update")
+        code, lines = main_publishing("--update")
         self.assertEqual(0, code)
         self.assertTrue(lines[0].startswith("UPDATED"))
+        self.assertIn(self.baseline.resolve(), opened)
+        self.assertNotIn(self.default.resolve(), opened)
         saved = json.loads(self.baseline.read_text(encoding="utf-8"))
         self.assertNotIn(
             "VANILLA-INDEX-TREE-MISMATCH", saved.get("warning_counts") or {}

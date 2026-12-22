@@ -12,7 +12,7 @@ It contains three things:
 
 | Part | What it is |
 |---|---|
-| `skills/` | 45 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
+| `skills/` | 47 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
 | `tools/` | The **py3d DayZ fork** plus strict RTM/SEAnim inspection, MLOD pre-export, ODOL parity, the pre-PBO script/config linter, the vehicle-proxy gate, UI lab, `.layout` previewer and 3D-viewer tools, a PBO entry diff, a structural navmesh comparison and an experimental Terrain Builder runner. |
 | `knowledge/` | **Verified reference notes** — technical facts, infra, and cross-project pattern syntheses. |
 
@@ -83,6 +83,8 @@ DayZ-Modding-Knowledge-Pack/
 │   ├── dayz-proxy-align/         ← visual proxy gizmo + lossless write-back
 │   ├── dayz-basebuilding/        ← buildable structures (BaseBuildingBase)
 │   ├── dayz-persistence/         ← OnStoreSave/Load, schema migration, data safety
+│   ├── dayz-playersdb/           ← players.db Player.Data blob: item tree, slots, stats
+│   ├── dayz-server-performance/  ← measure frame time, 1.30 limits, script optimizations, compile pitfalls
 │   ├── dayz-texture-pipeline/    ← .paa / .rvmat / native PBR maps
 │   ├── dayz-particles/           ← .ptc / .emat particle pipeline
 │   ├── dayz-sound-system/        ← CfgSoundShaders/Sets + client audio API
@@ -141,7 +143,7 @@ The `description` is written as **trigger conditions** — read it as "invoke me
 
 ### If your assistant is Claude Code
 The pack installs as one skill, `dayz/`: a generated router `SKILL.md` that Claude Code lists,
-next to `_shared/` and the 45 `dayz-*/` playbooks. Claude Code auto-discovers the router by its
+next to `_shared/` and the 47 `dayz-*/` playbooks. Claude Code auto-discovers the router by its
 front-matter and invokes it by trigger; the router sends the agent to the matching playbook.
 You can also call it explicitly: `/dayz`, or `/dayz vehicles`. Three ways to get it:
 
@@ -191,6 +193,31 @@ playbooks:
 3. Load a file from `references/` only when the procedure names it.
 
 Do **not** dump the entire pack into context at once — it is large by design. Route, then load.
+
+### Minimum requirements
+
+Most of the pack is Markdown. With nothing installed you can read any `SKILL.md`, its
+`references/` and `knowledge/`, and follow the procedure by hand or with an assistant that
+can open files. The pack does not include DayZ's own scripts, models or configs, so its
+`path:line` citations need the game's unpacked data to re-verify.
+
+These are the things that turn parts of it on:
+
+| Requirement | What it unlocks |
+|---|---|
+| **Python 3.10+** | The offline `tools/` (p3d, animation formats, preflight, UI lab, viewer, script linter). Most install with `pip install -e tools/<name>`; `dayz-script-validator`, `dayz-ui-lab` and `skill-runtime-pin` also run from the tree ([`TOOLS.md`](TOOLS.md)). `tools/py3d` is the base for most 3D skills and requires 3.10 or later. |
+| **DayZ Tools** (AddonBuilder, Object Builder / Workbench, TexView / ImageToPAA) and **DayZ** with vanilla data unpacked under `P:\` | Packing, inspecting and converting assets, and checking `path:line` citations against vanilla scripts. `dayz-preflight`, `dayz-pbo-build` and the asset skills expect them. |
+| **Blender** (with `bpy`) | The 3D and animation authoring skills (`dayz-model-pipeline`, `dayz-blender-*`, `dayz-animation-pipeline`). |
+| **DayZDiag_x64.exe** | `dayz-test-ingame` for the Windows `-filePatching` iteration path; the same playbook also documents a native `DayZServer` route on Linux/Proton. |
+| **Windows / PowerShell** | `dayz-test-ingame` generates a Windows PowerShell orchestrator, and `tools/dayz-terrain-builder-runner` drives Terrain Builder by Win32 messages and refuses off Windows. The rest is Python, Markdown or shell scripts; `skills/_shared/linux-proton.md` covers the Linux/Proton route. |
+
+`P:\` is the standard DayZ work-drive convention, not part of this repository: `dayz-preflight`
+hard-fails when it is not mounted, several skills cite `P:\scripts\` and `P:\Mods`, and
+`dayz-test-ingame` also assumes a `<Mod>_dev\tools\` layout (§8). To adapt them, point the
+scripts at your own drive and mod folder; the `DAYZ_TOOLS_PATH` and `DAYZ_VANILLA_DATA_PATH`
+environment variables override the tool and vanilla-data roots
+([`skills/dayz-preflight/SKILL.md`](skills/dayz-preflight/SKILL.md) §How paths are resolved).
+The *ideas* transfer even where the paths do not.
 
 [`AGENTS.md`](AGENTS.md) says the same thing in the form most agent hosts expect to read;
 `GEMINI.md`, `.cursorrules` and `.github/copilot-instructions.md` are entry points that lead
@@ -252,6 +279,7 @@ back to it.
 | `dayz-physics-engine` | **Rigid bodies, layers, raycasts, contacts**: `dBody*`/`dGeom*`/`dJoint*`, `PhxInteractionLayers`, `RaycastRV` vs `*Bullet`, `EOnContact`, TransportHit, "player walks through my object". |
 | `dayz-environment-hazards` | **Environmental hazards and weather events**: sandstorms (`sandstormFrequency`, `ScriptedSandstormController`, shelter fade, `DEF_DUST_PARTICLE`), temperature and solar exposure (`ThermalBias`, `HeatStroke`, `IsInShadow`), oil pits (`OilPitArea`), silicosis, irritated eyes, `AGT_AIRBOURNE_SOLID`, `WashHead`, Badlands, and Nasdara. |
 | `dayz-persistence` | **Entity persistence and data safety**: designing, implementing, debugging, or auditing `OnStoreSave`/`OnStoreLoad` streams, CF `ModStorage` and `storageVersion`, format migration/rollback, sidecar JSON, recoverable file replacement, `CombinationLock` stream v143, code lock, `ThermalBiasHandler`, `GAME_STORAGE_VERSION`, and `BunkerBroadcastPersistenceStorage.bin`. |
+| `dayz-playersdb` | **A saved character in `players.db`**: reading `Players.Data` offline (item tree, slots and cargo, script stats, character state), the field map behind the JSON, and `tools/playersdb_blob.py` — stdlib only, 63 offline tests, world/sidecar files refused. Snapshot of the last save, not live state. |
 | `dayz-underground` | **Underground areas and terrain holes** in DayZ 1.30 (stable 1.30.164200): bunkers, tunnels, caves, `SurfaceIsHole`, `holes.cfg`, `CfgWorlds Holes` (`tiles[]`), Buldozer `MarkUnderground`/`CopyTileCoord`, `cfgundergroundtriggers.json` (`UndergroundTrigger`, `EyeAccommodation`, `EUndergroundPresence`, `INPUT_UDT_UNDERGROUND_SYNC`), and `cfgbunkerbroadcast.json`. |
 
 **Process, QA & tooling** (domain-agnostic — use them across all of the above)
@@ -260,6 +288,7 @@ back to it.
 | `dayz-mod-dev` | **Start here for mod work as a whole**: writing, reviewing or porting a mod for DayZ 1.30 or later, then building, booting on a local server and publishing it. Routes to the domain skills, holds the rules every mod task needs (look up every API, forward slashes, PBOs in `addons/`, load order), and the local API index. |
 | `dayz-feature-spec` | **Before coding a non-trivial feature.** Writes a lightweight spec with measurable success criteria and Given/When/Then acceptance scenarios (incl. in-game repro), plus a **Forward Contract** — every classname / `model.cfg` selection / `.p3d` proxy / stringtable key the next phase will consume — and a read-only cross-artifact consistency gate. Adapted from github/spec-kit. |
 | `dayz-mod-workflow` | **How to implement and debug**, not what. Client/server data mapping before each feature, anti-confabulation, top-down six-layer diagnosis, edge-case checklists, the verified error catalog. Use alongside the domain skills, not instead of them. |
+| `dayz-server-performance` | **Dedicated server performance for many players**: frame-time telemetry (P50/P95/P99 from `GetTickTime`), `EnProfiler` limits, 1.30 `maxPlayers` clamp to 127 and 128-entry engine arrays, vanilla script hot spots, 155-measure optimization catalog with tradeoffs and `super` compatibility, discarded ideas, compile pitfalls and a fair A/B. |
 | `dayz-preflight` | **Before any other DayZ skill.** Read-only check that `P:\` is mounted, DayZ Tools and vanilla data are locatable, and `P:\Mods` is the workshop junction. Hard-fails if `P:\` is missing. |
 | `dayz-pbo-build` | **Pre-build validation and packaging**: `config.cpp`, `model.cfg`, textures, `.p3d` LODs, stringtable, AddonBuilder invocation. Use when packing, deploying, or asking "is this addon ready". |
 | `dayz-pbo-reverse-engineering` | **Learning from another author's PBO**: Mikero ExtractPbo, source-vs-deployable classification, the sweep order (config.cpp → model.cfg → scripts → rvmats → p3d), and citation discipline so you don't confabulate what their code does. |
@@ -273,10 +302,9 @@ back to it.
 
 ## 4. What is in the pack, and what you still install separately
 
-These playbooks are the author's, apart from two ported skills. The local plugin folder they
-were installed under happened to be named `anthropic-skills`; that is a namespace on one
-machine, not a licence or an upstream. They ship under the same MIT licence as the rest of the
-pack. The two ported skills keep their own licence and ship their `LICENSE` and `SOURCE.md`:
+These playbooks are the author's own work, apart from two ported skills. They
+ship under the same MIT licence as the rest of the pack. The two ported skills
+keep their own licence and ship their `LICENSE` and `SOURCE.md`:
 `dayz-task-observer`, adapted from rebelytics' "One Skill to Rule Them All" (Eoghan Henn, CC BY 4.0,
 modified), and `dayz-systematic-debugging`, from obra/superpowers (MIT, Copyright (c) 2025 Jesse
 Vincent). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
@@ -476,9 +504,9 @@ against the vanilla source for your game version (the engine moves).
 > `vault-notes/` is a slice of the author's durable-memory vault — the practice described in §7,
 > which is where this whole pack came from. If you take one process idea away, take that one.
 >
-> The vault notes use Obsidian **`[[wikilink]]`** syntax. Some links point to the author's own
-> process notes that are *not* included in this pack — treat those as contextual pointers; the
-> substantive knowledge is inline. Links between notes that *are* here still resolve.
+> The notes use Obsidian **`[[wikilink]]`** syntax for cross-references between notes that ship
+> in this pack; a pointer to the author's private vault is written as plain text, so every
+> remaining link resolves inside the repository. The substantive knowledge is inline.
 
 ---
 

@@ -30,12 +30,12 @@ Do not inherit it expecting a flight model. CarScript-as-aviation stays the patt
 (desde 1.30:)
 
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:207-208
+// [EXACT] exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:206-207
 		SetEventMask(EntityEvent.POSTSIMULATE);
 		SetEventMask(EntityEvent.POSTFRAME);
 ```
 
-`EOnPostSimulate` is at `CarScript.c:807`. `OnDriverExit` gear-stop is `CarScript.c:940-948` (was `:1207-1215`). Empty `Transport.OnDriverExit` is `Transport.c:227` (was `:161`).
+`EOnPostSimulate` is at `CarScript.c:814`. `OnDriverExit` gear-stop is `CarScript.c:945-953` (was `:1207-1215`). Empty `Transport.OnDriverExit` is `Transport.c:245` (was `:161`).
 
 ## Lights, battery, ForceUpdateLights
 
@@ -47,9 +47,9 @@ A CarScript aircraft that still overrides `CreateFrontLight` / subclasses `CarLi
 		m_LightsComponent.RegisterLight("Rear", new VehicleLightData(new Offroad_02LightProfileRear()));
 ```
 
-`ForceUpdateLightsStart`/`End` are `[Obsolete("1.30: no replacement")]` (`CarScript.c:2805-2809`). The SKILL.md parked-beam recipe that copies those two calls is a 1.29 pattern; delete the calls on 1.30.
+`ForceUpdateLightsStart`/`End` are `[Obsolete("1.30: no replacement")]` (`CarScript.c:2706-2710`). The SKILL.md parked-beam recipe that copies those two calls is a 1.29 pattern; delete the calls on 1.30.
 
-Electricity: `NeedElectricitySourceDevice()` (`Transport.c:830`) replaces `IsVitalCarBattery`. Magneto aircraft can return false (vanilla bikes do: `Motorbike_02.c:31-34`).
+Electricity: `NeedElectricitySourceDevice()` (`Transport.c:1061`) replaces `IsVitalCarBattery`. Magneto aircraft can return false (vanilla bikes do: `Motorbike_02.c:31-34`).
 
 Vehicle light toggle input is `UAToggleVehicleLights` (`ToggleVehicleLightsActionInput`, `ActionInput.c:849-855`), not `UAToggleHeadlight` (headgear). Custom flight `UA*` bindings are unchanged.
 
@@ -57,7 +57,7 @@ LM_Planes-style `class LM_TigermothFrontLight extends CarLightBase` in `effects-
 
 ## Wreck scripts without models
 
-`StaticObj_Wreck_Chinook` (`Wreck_Chinook.c:1-24`) and `StaticObj_Wreck_Mi24_TK` (`Wreck_Mi24_TK.c:1-11`) exist in `scripts.pbo` and spawn a smoking particle when not dedicated. No matching `.p3d` in `work\pbo-listings` for `structures_wrecks` this build [UNVERIFIED] whether a later PBO will ship them. Do not config-depend on those classnames as placeable wrecks until a model listing exists.
+`StaticObj_Wreck_Chinook` (`Wreck_Chinook.c:1-22`) and `StaticObj_Wreck_Mi24_TK` (`Wreck_Mi24_TK.c:1-11`) exist in `scripts.pbo` and spawn a smoking particle when not dedicated. No matching `.p3d` in `work\pbo-listings` for `structures_wrecks` this build [UNVERIFIED] whether a later PBO will ship them. Do not config-depend on those classnames as placeable wrecks until a model listing exists.
 
 ## Migration checklist (CarScript aircraft)
 

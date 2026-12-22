@@ -515,9 +515,9 @@ get-in's **gate-1** (`CrewPositionIndex(componentIndex) >= 0`). It is necessary 
 `CarScript` or `Car`** — only by the concrete car classes (CivilianSedan etc.). A ripped racing-game car whose config is
 `class <MOD>: CarScript` with NO Enforce Script class runs as **bare `CarScript`** (verified in-game: telemetry
 `class_name:"CarScript"`), so `CrewCanGetThrough` falls to the base stub `Transport.CrewCanGetThrough`
-(scripts/3_game/vehicles/transport.c:727-734) which returns `false` in the normal build (`#ifndef CFGMODS_DEFINE_TEST`).
+(scripts/3_game/vehicles/transport.c:958-965) which returns `false` in the normal build (`#ifndef CFGMODS_DEFINE_TEST`).
 → gate-2 false → **get-in action NEVER appears**, no matter how perfect the crew bone is. Same trap for
-`GetSeatAnimationType` (transport.c:685-689 → `Error("not implemented")`) and `GetAnimInstance` (used in Start()).
+`GetSeatAnimationType` (transport.c:908-912 → `Error("not implemented")`) and `GetAnimInstance` (used in Start()).
 
 **THE FIX = ship a thin `<MOD>_Base.c` script class (PIPELINE requirement — add to Phase 4).** Modeled on FC
 ("Frontera Cars", a shipped community car mod): `FC_Uaz_Pickup_Rest_Base extends CarScript`

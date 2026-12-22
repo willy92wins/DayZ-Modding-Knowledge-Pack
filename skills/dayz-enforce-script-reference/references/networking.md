@@ -8,7 +8,7 @@ DayZ uses a client-server model. Server is authoritative. Key mechanisms:
 2. **ScriptRPC** — Manual remote procedure calls (bidirectional)
 3. **Persistence** — OnStoreSave/OnStoreLoad for server restart survival
 
-4. **Inventory commands (1.30)** — not SyncVars. Retail `DayZPlayerInventory` no longer runs `ProcessInputData` (method still at `dayzplayerinventory.c:3319`; call sites are `#ifdef DIAG_DEVELOPER` + `IsOldProcessInputDataEnable()`, `:668-687` and `:734-744`). Live split: `ValidateInventoryCommandServer` (`:3410`), `ExecuteInventoryCommandServer` (`:3501`), `ExecuteInventoryCommandClient` (`:3569`), `ExecuteInventoryCommandRemote` (`:3633`). Desync repair: `INPUT_UDT_INVENTORY_CHECK = 16` (`_constants.c:19`), `OnInventoryCheck` (`dayzplayerinventory.c:5003`), cap 5 items / 500 m (`dayzplayerinventory.c:163-164`). Hand FSM: 1.30 guards auto-pass only `e.m_IsRemote` (1.29 was `m_IsJuncture || m_IsRemote`); `HandGuardIsNotSurrendered` (`Hand_Guards.c:405`). Bodies: `references/dayz-1-30-enforce-script.md`.
+4. **Inventory commands (1.30)** — not SyncVars. Retail `DayZPlayerInventory` no longer runs `ProcessInputData` (method still at `dayzplayerinventory.c:3358`; call sites are `#ifdef DIAG_DEVELOPER` + `IsOldProcessInputDataEnable()`, `:668-687` and `:734-744`). Live split: `ValidateInventoryCommandServer` (`:3452`), `ExecuteInventoryCommandServer` (`:3552`), `ExecuteInventoryCommandClient` (`:3620`), `ExecuteInventoryCommandRemote` (`:3684`). Desync repair: `INPUT_UDT_INVENTORY_CHECK = 16` (`_constants.c:19`), `OnInventoryCheck` (`dayzplayerinventory.c:5083`), cap 5 items / 500 m (`dayzplayerinventory.c:163-164`). Hand FSM: 1.30 guards auto-pass only `e.m_IsRemote` (1.29 was `m_IsJuncture || m_IsRemote`); `HandGuardIsNotSurrendered` (`Hand_Guards.c:405`). Bodies: `references/dayz-1-30-enforce-script.md`.
 
 ---
 
@@ -45,6 +45,17 @@ class LF_MyDevice extends ItemBase
 - `RegisterNetSyncVariableBool(string varName)` — 1 bit
 - `RegisterNetSyncVariableInt(string varName, int min, int max)` — compressed int
 - [EXACT][CLAIM-NETSYNC-FLOAT-DIGITS] `RegisterNetSyncVariableFloat(string varName, float min = 0, float max = 0, int precision = 1)` — compressed float. `precision` is the number of digits kept after the decimal point, not a bit count; `min == max` turns quantization off (`scripts/3_Game/Entities/EntityAI.c:2853-2861`, DayZ 1.30.164289; the last parameter is digits after the decimal point at `3_game/entities/entityai.c:2859,2861` in 164200). Vanilla passes `2` for the effect-area radius and heights (`scripts/4_World/Classes/ContaminatedArea/EffectArea.c:99-101`) and `5` for an animation phase in 0..1 (`scripts/4_World/Entities/Building/Underground/Entrance/Land_Underground_Entrance.c:76`).
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+**When the class is vanilla, the registration hook is `InitItemVariables`.** A `modded class` of an existing item
+class has no constructor of its own, so `override void InitItemVariables()`, calling `super` and then
+`RegisterNetSyncVariableInt("m_MyCounter", 0, 99)`, is the working place for a per-instance SyncVar on `Clothing` or
+`ItemBase`; it runs before `EEInit` (Moon: moongear/scripts/4_World/moongear_suitbreach.c:14-18). Everything else
+stays as above: clamp on write, `SetSynchDirty()` only when `GetGame().IsServer()`, and after `OnStoreLoad` write a
+default when the read fails and call `SetSynchDirty()` so a restored item shows the right state (same file, :25-30
+and :57-64). Reading such a counter on the client is safe — it is synced, and `GetHealthLevel()` is engine-synced —
+so a query that mixes both needs no server round-trip.
 
 ### Writing SyncVars — Server Only
 
@@ -161,6 +172,43 @@ Using only `identity=sender` without `target=player` does restrict the
 network delivery, but without a target the client-side handler chain
 usually doesn't fire.
 
+### Shared clock for a frame index: one request on the item itself (added 2026-12-09)
+
+`g_Game.GetTime()` "returns mission time in milliseconds" (`game.c:1534-1535`), so a client and the server
+read different values at the same instant. To make every client show the same frame of a client-side
+animation, each client asks the server once and keeps an offset. Excerpt of the code measured below:
+
+```c
+// client, first item only (static guard)
+s_ReqLocalMs = g_Game.GetTime();
+RPCSingleParam(MY_RPC_CLOCK, new Param1<int>(0), true);              // object.c:850
+
+override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)   // entityai.c:3507
+{
+    super.OnRPC(sender, rpc_type, ctx);
+    if (rpc_type != MY_RPC_CLOCK) return;
+    Param1<int> p = new Param1<int>(0);
+    if (!ctx.Read(p)) return;
+    if (g_Game.IsServer())                                             // game.c:1120
+    {
+        if (sender) RPCSingleParam(MY_RPC_CLOCK, new Param1<int>(g_Game.GetTime()), true, sender);
+        return;
+    }
+    int now = g_Game.GetTime();
+    int rtt = now - s_ReqLocalMs;
+    s_OffsetMs = p.param1 + rtt / 2 - now;   // frame = ((GetTime() + s_OffsetMs) / frameMs) % frames
+}
+```
+
+- [EXACT] Measured in DayZDiag 1.30 stable, one server and one client: the server's reply, targeted at the
+  item and filtered by `sender`, reached that item's `OnRPC` on the client, which printed `offset_ms=8893
+  rtt_ms=32`. This is the `m_Device` row of the table above: the receiver lives on the item, so the item is
+  the right target, and no `PlayerBase` handler is involved.
+- Offline (`!g_Game.IsMultiplayer()`, `game.c:1118`) the local clock already is the server's: skip the request.
+- Not measured: two clients showing the same frame. The design error is about half the difference between the
+  two legs of the round trip, plus up to one 33 ms tick of the client timer. Drift over a long session was not
+  measured either, and the code does not re-sync.
+
 ### Receiving — OnRPC Override
 
 ```
@@ -215,6 +263,16 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
 6. **Rate-limit client RPCs** — anti-spam cooldown on server side
 7. **Resolve targets by NetworkID**, not by DeviceId or reference caching
 
+**What rule 6 is worth, in packets.** The mod answers every settings request with the whole document: 13 settings
+messages, a start marker, one message per custom zone and an end marker — so the cost of one client request is
+`13 + 1 + zones + 1` RPCs, a few hundred on a large map (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3655-3672, :3797-3816). The client re-requests every 2 s until
+its 14 groups have arrived, up to 10 times, so the normal path already repeats; nothing in the handler dedupes by
+identity and nothing records that it already answered. Because the multiplier is the size of the document, gate a
+push that big with (a) a per-identity cooldown, and (b) only answering a reader that asked. Do not add a
+"sent this session" flag that refuses every later request: a client whose list arrived incomplete (its count
+check on END failed, see `knowledge/script-network-limits.md`) must be able to ask again once the cooldown
+has passed.
+
 ### Where an RPC lands, and what the server must check (DayZ 1.30.164289)
 
 - `ScriptRPC.Send(Object target, int rpc_type, bool guaranteed, PlayerIdentity recipient = NULL)`: sent from a
@@ -223,7 +281,7 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
   the buffer: calling it again resends the same data until `Reset()` (`scripts/3_Game/gameplay.c:104-117`).
 - Two receivers. An entity gets `OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)`
   (`scripts/3_Game/Entities/Object.c:860`, overridden in `EntityAI.c:3507`). The game gets the four-argument
-  form with `Object target` (`scripts/3_Game/DayZGame.c:3141`), which forwards to the target's `OnRPC` when
+  form with `Object target` (`scripts/3_Game/DayZGame.c:3142`), which forwards to the target's `OnRPC` when
   `target` is set. Read values in exactly the order they were written.
 - Server-side checklist for a request handler, in this order: return unless this is the server; return on a
   `null` sender; find the acting `PlayerBase` from the sender identity, never from a value in the payload; return
@@ -231,6 +289,26 @@ override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
   `g_Game.IsKindOf(name, "Inventory_Base")` or a narrower parent (`scripts/3_Game/Global/Game.c:1437`, which
   walks `CfgVehicles` then `CfgAmmo` parents); check the distance between the player and the target; and
   apply a per-player cooldown (rule 6).
+
+### Direction and authority at the single egress point
+
+[source_verified] `Send(message, payload, recipient)` decides legality from the message type before it builds the
+packet: the request verb is accepted only on a pure client (`IsClient()` and not `IsServer()`) and only with no
+recipient, every other verb requires `IsServer()` and a non-null recipient, and all traffic leaves through one
+`GetGame().RPC(null, id, packet, true, recipient)` (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementRPC.c:27-53). The client receiver mirrors it: it returns
+unless it is multiplayer, client-only and `sender == null`, so a packet that arrives carrying a player identity is
+dropped and only server-originated pushes are accepted (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:553-558). That `sender == null` means "sent by the
+server" is inferred from usage, not read from engine source: test it before building an anti-spoof gate on it.
+
+### Server moves, client covers — in this order
+
+[source_verified] A teleport is four steps and the ordering is the whole trick. (1) Server: send the cue,
+`g_Game.RPCSingleParam(pb, RPC_TELEPORT, new Param1<bool>(true), true, pb.GetIdentity())`. (2) Client, on that RPC:
+`ScreenFadeIn(0, "", FadeColors.BLACK, FadeColors.BLACK)`, plus a sound parented to the player. (3) Server:
+`CallLater(Move, 300, false, pb, target)`, where `Move` is what finally calls `SetPosition` — the delay buys the black
+screen. (4) Client, 4000 ms later: `ScreenFadeOut(1.5)`, skipped when the player is dead or unconscious, because
+those own the black screen while they last (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:139-152,
+:171-197). UI fades are client-only: a fade called on the server does nothing.
 
 ### NetworkID Pattern
 
@@ -311,9 +389,17 @@ if two mods pick the same number (pick a random high one), and there's no side/a
 the handler must check `GetGame().IsServer()` / validate the sender itself (a `*_Server` verb must not
 trust client-supplied entities). Fail-closed on unknown/invalid payloads (`G6`).
 
-- **`Event_OnRPC` fires for ALL `rpc_type` on BOTH processes** (`3_game\dayzgame.c:991`; `Invoke` at `:3144` is before the `if (target)` at `:3148` and **outside** the `#ifndef SERVER` / `#ifndef NO_GUI` that guard the vanilla `switch` at `:3157-3158`). `Serializer.Read` **consumes the context even when the type does not match** — there is no rewind (`1_core\proto\serializer.c:56-64`). A subscriber that calls `ctx.Read` before checking its own `rpc_type` eats another handler's payload; the downstream handler (`CfgGameplayHandler.OnRPC`, `UndergroundAreaLoader.OnRPC`) then gets `false` and the symptom ("cfggameplay never arrives", stamina/lighting glitches) points away from the mod. [MEASURED IN-GAME 2026-08-17: `Read` with `Param1<int>` over a `Param1<T>` payload returned true (value 3); the subsequent correct-type `Read` returned false.] The correct pattern is vanilla's: filter **`rpc_type` AND side** before any read (`syncevents.c:13`). Vanilla can read unfiltered inside `UndergroundAreaLoader.OnRPC` only because it is called from the `case` that already filtered (`dayzgame.c:3146-3150`); a mod in `Event_OnRPC` has no such `case`.
+**Same one-id bus, but the payload carries its own protocol tag.** `AA_AreaAnnouncementRPC` uses one literal id
+(`1094799952` = 0x41415250, ASCII `AARP`) and a mandatory first parameter, `Param2<string, int>`, holding
+`"AreaAnnouncements.Settings/1"` and a message enum; `ReadMessage` refuses before touching the stream when `target`
+is set or `rpcType` is not the id, then drops the packet when the protocol string differs or the message int falls
+outside the enum, so a client running another build of the mod fails closed instead of leaving the
+`ParamsReadContext` mid-stream (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementRPC.c:22-75). Cost:
+a 17-value enum and one string per packet, instead of self-naming verbs.
+
+- **`Event_OnRPC` fires for ALL `rpc_type` on BOTH processes** (`3_game\dayzgame.c:991`; `Invoke` at `:3145` is before the `if (target)` at `:3149` and **outside** the `#ifndef SERVER` / `#ifndef NO_GUI` that guard the vanilla `switch` at `:3158-3159`). `Serializer.Read` **consumes the context even when the type does not match** — there is no rewind (`1_core\proto\serializer.c:56-64`). A subscriber that calls `ctx.Read` before checking its own `rpc_type` eats another handler's payload; the downstream handler (`CfgGameplayHandler.OnRPC`, `UndergroundAreaLoader.OnRPC`) then gets `false` and the symptom ("cfggameplay never arrives", stamina/lighting glitches) points away from the mod. [MEASURED IN-GAME 2026-08-17: `Read` with `Param1<int>` over a `Param1<T>` payload returned true (value 3); the subsequent correct-type `Read` returned false.] The correct pattern is vanilla's: filter **`rpc_type` AND side** before any read (`syncevents.c:13`). Vanilla can read unfiltered inside `UndergroundAreaLoader.OnRPC` only because it is called from the `case` that already filtered (`dayzgame.c:3147-3151`); a mod in `Event_OnRPC` has no such `case`.
 - **Do NOT derive mod RPC IDs from `ERPCs.RPC_END`.** The enum contains **96 lines conditioned on `#ifdef DIAG_DEVELOPER`** (`3_game\enums\erpcs.c:110-205`) **before** `RPC_END` (`:225`), so its numeric value **differs between diag and retail builds**. A derived ID mismatches in a client-diag / server-retail pair and fails **silently**: the RPC is sent, nobody handles it, no error. Use fixed high literals (`const int` with hex is vanilla idiom: `1_core\constants.c:35`, `:63-72`). Supporting fact: the `switch` in `DayZGame.OnRPC` has **no `default:`**, so an unknown `rpc_type` produces no engine error.
-- **Hooking `Event_OnRPC` does NOT require `modded class DayZGame`.** `Event_OnRPC` is `static` and accessed by class name — vanilla idiom: `DayZGame.MISSION_STATE_GAME` (`dayzplayerimplement.c:846`), `DayZGame.DeferredInit` (`ppemanager.c:83`) — which avoids collision with another mod that overrides `OnRPC`. The `Insert` must NOT copy vanilla's timing: `SyncEvents.RegisterEvents()` lives in the `MissionGameplay` constructor (`missiongameplay.c:82`), which is **client-side and late**; it can afford that because its RPCs fire in `ClientNew`. A document sent in `ClientPrepare` (`missionserver.c:307-313`) arrives **before** that mission exists and is lost without trace.
+- **Hooking `Event_OnRPC` does NOT require `modded class DayZGame`.** `Event_OnRPC` is `static` and accessed by class name — vanilla idiom: `DayZGame.MISSION_STATE_GAME` (`dayzplayerimplement.c:846`), `DayZGame.DeferredInit` (`ppemanager.c:83`) — which avoids collision with another mod that overrides `OnRPC`. The `Insert` must NOT copy vanilla's timing: `SyncEvents.RegisterEvents()` lives in the `MissionGameplay` constructor (`missiongameplay.c:82`), which is **client-side and late**; it can afford that because its RPCs fire in `ClientNew`. A document sent in `ClientPrepare` (`missionserver.c:337-343`) arrives **before** that mission exists and is lost without trace.
 
 ### Community Framework: module events and single-player RPC dispatch (CF 1.5.8 source)
 
@@ -342,7 +428,7 @@ Read from `Arkensor/DayZ-CommunityFramework@0763e7e` (2026-09-09, `config.cpp` v
 
 ### `Event_OnRPC`: filter before the first context read (SP-338, added 2026-08-31)
 
-The bus above is safe because it rejects the RPC id before `ctx.Read`. `ParamsReadContext` is a `Serializer` (`3_game\gameplay.c:15`), and a read consumes its stream even when the requested payload type is wrong; there is no seek or rewind (`1_core\proto\serializer.c:55-65`). `DayZGame.Event_OnRPC` receives every RPC on both processes (`3_game\dayzgame.c:3141-3155`), so the id and applicable side must be rejected before any read.
+The bus above is safe because it rejects the RPC id before `ctx.Read`. `ParamsReadContext` is a `Serializer` (`3_game\gameplay.c:15`), and a read consumes its stream even when the requested payload type is wrong; there is no seek or rewind (`1_core\proto\serializer.c:55-65`). `DayZGame.Event_OnRPC` receives every RPC on both processes (`3_game\dayzgame.c:3142-3156`), so the id and applicable side must be rejected before any read.
 
 ```c
 // WRONG: this can consume another handler's payload.
@@ -521,3 +607,15 @@ Treat the `JsonLoadFile` / `JsonSaveFile` calls in the preceding snippet as lega
 4. CopyFile `.tmp` → target
 5. DeleteFile `.tmp`
 6. On load: if target missing but `.bak` exists → restore from backup
+
+### Separating request, response and JSON failures
+
+For an HTTP failure, capture the request at a controlled receiver and log the callback, status, content type and body lengths. Use synthetic data.
+
+- **No request received.** Try a short URL and move long fields to the body when the protocol permits. A 1.30 diagnostic trace returned `OnError(7)` around a 1 KiB URL without reaching the receiver. Probe both sides of the boundary on the target build.
+- **A request arrived.** Set and verify the expected content type. The 1.30.164393.87 server probe sent `application/octet-stream` by default. An empty 200 and a 204 reached `OnError(8)`, while both 404 and 413 reached `OnError(5)`. Include an explicit success body as a control. A callback number cannot recover the status. Keep blocking `POST_now` out of time-sensitive paths.
+- **A field is short.** Send a sentinel at the end of one long string, then distribute the same bytes across fields. One diagnostic path returned only 1,023 characters per string. A 1,000-character application limit worked in that fixture. Compare raw input with the decoded field before blaming transport or parsing. Test existing readers before changing any wire format. <!-- claim: CLAIM-QUEUE-500-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+
+### Lifetime of a network reference
+
+[DESIGN] Scope cached network references to the running world. Persist a durable identity when a link must survive a restart and resolve the current entity again. Test an old reference against a different entity with a reused number. See the [restored identity controls](production-patterns.md#restored-identity-and-attachment-slots).

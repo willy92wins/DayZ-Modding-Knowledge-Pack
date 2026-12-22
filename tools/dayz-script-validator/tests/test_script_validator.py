@@ -1,4 +1,5 @@
 # Test suite — rules CANDIDATE-1..7 implemented in top-5; CANDIDATE-8/9/10 added 2026-05-19.
+import io
 import json
 import os
 import pathlib
@@ -1978,6 +1979,27 @@ class TestLayoutXmlFormat(unittest.TestCase):
         assert_standard_findings(self, result)
 
 
+    def test_xml_prefix_is_not_always_an_xml_declaration(self):
+        cases = (
+            ('<?xml-stylesheet type="text/xsl" href="layout.xsl"?>\n<root/>', False),
+            ('<?xml-model href="layout.rng"?>\n<root/>', False),
+            ('<?xml version="1.0"?>\n<root/>', True),
+            ('<?XML version="1.0"?>\n<root/>', True),
+            ('<?xml', True),
+            ('<?xml?>', True),
+            ('<GUI>', True),
+        )
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "probe.layout"
+            for source, expected in cases:
+                with self.subTest(source=source):
+                    path.write_text("// fixture\n" + source, encoding="utf-8")
+                    code, result = script_validator.run([str(path)])
+                    errors = [(e["rule_id"], e["line"]) for e in result["errors"]]
+                    self.assertEqual(errors, [("LAYOUT-XML-FORMAT", 2)] if expected else [])
+                    self.assertEqual(code, int(expected))
+
+
 class TestEsLayoutFileMissing(unittest.TestCase):
     def test_present_layout_passes(self):
         addon_root = FIXTURES / "layout_file_missing" / "ok_present"
@@ -3389,6 +3411,68 @@ class TestModdedEngineClass(unittest.TestCase):
         # `modded class Ammunition_Base`, `modded class ItemBase`, a class
         # extending Magazine, and the names in a comment and a string.
         self.assertEqual([], _errors_of(result, ENGINE_RULE))
+
+    def test_sp568_rejects_each_engine_target(self):
+        for name, hint in (
+            ("EntityAI", "ItemBase"),
+            ("DayZCreatureAI", "ZombieBase"),
+            ("DamageSystem", "caller"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                folder = pathlib.Path(tmp) / "scripts" / "3_Game"
+                folder.mkdir(parents=True)
+                (folder / "probe.c").write_text(
+                    "// SP-568\nmodded class " + name + "\n{\n}\n", encoding="utf-8"
+                )
+                code, result = script_validator.run([tmp])
+                self.assertEqual(1, result["info"]["files_scanned"])
+                self.assertEqual(1, code)
+                self.assertEqual("FAIL", result["status"])
+                self.assertEqual(1, len(result["errors"]))
+                error = result["errors"][0]
+                self.assertEqual(ENGINE_RULE, error["rule_id"])
+                self.assertEqual("FAIL", error["severity"])
+                self.assertEqual("probe.c", pathlib.Path(error["file"]).name)
+                self.assertEqual(2, error["line"])
+                self.assertIn("Engine class '" + name + "' cannot be modded.", error["message"])
+                self.assertIn("Unknown type '" + name + "'", error["message"])
+                self.assertIn(hint, error["message"])
+                assert_standard_findings(self, result)
+
+    def test_sp568_ignores_script_targets_and_inactive_text(self):
+        source = (
+            "modded class ItemBase {}\n"
+            "modded class ZombieBase {}\n"
+            "modded class AnimalBase {}\n"
+            "modded class ComponentsBank {}\n"
+            "modded class EntityAIHelper {}\n"
+            "class FX_Thing extends EntityAI {}\n"
+            "// modded class DamageSystem\n"
+            "/* modded class DayZCreatureAI */\n"
+            'void F() { Print("modded class EntityAI"); }\n'
+            "#define FX_OFF\n#ifndef FX_OFF\nmodded class DamageSystem {}\n#endif\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "controls.c").write_text(source, encoding="utf-8")
+            code, result = script_validator.run([tmp])
+        self.assertEqual(1, result["info"]["files_scanned"])
+        self.assertEqual([], result["errors"])
+        self.assertEqual(0, code)
+
+    def test_sp568_matches_split_declarations_in_optional_mods(self):
+        source = (
+            "#ifdef FX_DEPENDENCY\n"
+            "modded /* comment */ class\n"
+            "    DamageSystem {}\n"
+            "#endif\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "conditional.c").write_text(source, encoding="utf-8")
+            code, result = script_validator.run([tmp])
+        self.assertEqual(1, code)
+        errors = _errors_of(result, ENGINE_RULE)
+        self.assertEqual([2], [e["line"] for e in errors])
+        self.assertIn("'modded class DamageSystem'", errors[0]["message"])
 
     def test_only_the_whole_class_name_counts(self):
         from detectors.es_modded_engine_class import check_es_modded_engine_class
@@ -5947,9 +6031,9 @@ class TestVanillaIndexTree(unittest.TestCase):
         ]
 
     def _tree_counts(self):
-        files = [
-            path for path in self.tree.rglob("*.c") if path.is_file()
-        ]
+        # .c in any capitals, as collect_c_files counts on POSIX and Windows.
+        files = [path for path in self.tree.rglob("*") if path.is_file()]
+        files = [path for path in files if path.name.lower().endswith(".c")]
         return len(files), sum(path.stat().st_size for path in files)
 
     def test_the_index_of_the_tree_matches(self):
@@ -6875,6 +6959,49 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
         self.assertNotEqual(spelt, spelt_capitals)
         self.assertEqual(folded, folded_capitals)
 
+    def test_the_generator_takes_both_digests_from_one_read_of_each_file(self):
+        # Review of PR #204, round 3, M1: the generator read each file once
+        # for tree_digest and again for tree_digest_casefold_v1, so a file
+        # changed between the two reads gave an index whose casefolded digest
+        # was of the changed tree and whose tables were of the tree it had
+        # parsed, and that index was read for the changed tree. Here a file
+        # changes, to the same size, right after it is first read as bytes.
+        self._index(self.stable)
+        root = self.experimental.resolve()
+        name = "4_world/fx_liquid_cursor.c"
+        before = build_vanilla_index.build_index_document(self.experimental)
+        real_open = pathlib.Path.open
+        reads = {}
+
+        def open_then_change(path, mode="r", *args, **kwargs):
+            if mode == "rb" and path.is_relative_to(root):
+                relative = path.relative_to(root).as_posix()
+                reads[relative] = reads.get(relative, 0) + 1
+                if relative == name and reads[relative] == 1:
+                    with real_open(path, "rb") as handle:
+                        data = handle.read()
+                    (root / name).write_bytes(self.TWIN[name])
+                    return io.BytesIO(data)
+            return real_open(path, mode, *args, **kwargs)
+
+        with mock.patch.object(pathlib.Path, "open", open_then_change):
+            document = build_vanilla_index.build_index_document(self.experimental)
+
+        self.assertEqual(self.TWIN[name], (root / name).read_bytes())
+        # Both digests are of the tree as that read saw it...
+        self.assertEqual(
+            (before["tree_digest"], before["tree_digest_casefold_v1"]),
+            (document["tree_digest"], document["tree_digest_casefold_v1"]),
+        )
+        self._put(document, self._beside("experimental"))
+
+        code, result = self._run(self.experimental, self.addon)
+
+        # ...so the changed tree is not taken for it.
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+        self.assertEqual(dict.fromkeys(self.EXPERIMENTAL, 1), reads)
+
     def test_an_index_beside_with_a_digest_not_as_written_is_not_read(self):
         # Each digest is 64 lower-case hex digits, as the generator writes
         # them; tree_digest_casefold_v1 may also be null or missing. A file
@@ -6934,6 +7061,45 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
 
         self.assertIsNotNone(spelt)
         self.assertIsNone(folded)
+
+    def test_files_that_only_casefold_alike_give_no_casefolded_digest(self):
+        # Review of PR #204, round 3, M2: strasse.c and straße.c are two
+        # files (NTFS does not take ß for ss), and casefolded they are one
+        # path, as STRASSE.c and Straße.c are; lower() keeps them apart. So
+        # the tree has no casefolded digest and is compared as spelt: its
+        # index is read for it, not for those other capitals.
+        from shared import vanilla_index_tree
+
+        self._index(self.stable)
+        cursor = self.EXPERIMENTAL["4_world/fx_liquid_cursor.c"]
+        liquid = self.EXPERIMENTAL["4_world/fx_liquid.c"]
+        root = self._write(
+            self.base / "eszett" / "scripts",
+            {"strasse.c": liquid, "straße.c": cursor},
+        )
+        if (root / "strasse.c").samefile(root / "straße.c"):
+            self.skipTest("this file system takes the two names for one file")
+        other = self._write(
+            self.base / "capitals" / "scripts",
+            {"STRASSE.c": liquid, "Straße.c": cursor},
+        )
+        spelt, folded = vanilla_index_tree.tree_digests(
+            vanilla_index_tree.collect_c_files(root), root
+        )
+        self.assertIsNotNone(spelt)
+        self.assertIsNone(folded)
+        beside = self._beside("eszett")
+        document = self._index(root, beside)
+        self.assertIsNone(document["tree_digest_casefold_v1"])
+
+        _code, result = self._run(root, self.addon)
+
+        self._assert_read_beside(result, beside)
+
+        code, result = self._run(other, self.addon)
+
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
 
     def test_a_path_utf8_cannot_write_is_no_match(self):
         # Review of PR #204, round 2, N3: NTFS keeps an unpaired surrogate in
@@ -7025,6 +7191,62 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
                 self.assertNotIn(beside.resolve(), shared_reads)
                 self.assertEqual({self.default.resolve()}, set(shared_reads))
 
+    def test_a_default_index_without_its_four_tables_is_no_index(self):
+        # A default index whose four tables are not the objects the
+        # generator writes is no index, as one that is not JSON. Before,
+        # only a file beside it was checked: with "base_members": null,
+        # base_member_set raised AttributeError and stopped the run.
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        for table in (
+            "base_members",
+            "override_params",
+            "global_class_names",
+            "platform_gated_methods",
+        ):
+            cases = {
+                "no " + table: {
+                    key: value for key, value in document.items()
+                    if key != table
+                },
+                table + " null": dict(document, **{table: None}),
+                table + " a list": dict(document, **{table: []}),
+            }
+            for name, changed in cases.items():
+                with self.subTest(name):
+                    self._put(json.dumps(changed))
+
+                    code, result = self._run(self.experimental, self.addon)
+
+                    self.assertEqual(0, code)
+                    self.assertEqual("PASS", result["status"])
+                    self.assertEqual([], self._redeclared(result))
+                    self.assertNotIn("vanilla_index", result["info"])
+                    self.assertEqual([], self._index_warnings(result))
+                    self.assertEqual([], self._index_skips(result))
+                    self.assertIsNone(vanilla_reference.loaded_index_path())
+
+    def test_a_file_beside_with_an_empty_name_is_not_read(self):
+        # Review of PR #212: POSIX keeps a file named "vanilla_index.json.",
+        # with nothing after the dot, and in name order it came before a
+        # whole index of the tree. Windows drops the final dot of a name
+        # unless the path starts with \\?\, and its glob ignores capitals
+        # (review of PR #248), so the listing and the reads are faked here,
+        # with both files whole indexes of the tree.
+        document = build_vanilla_index.build_index_document(self.experimental)
+        exact = self._beside("exact")
+        for name in ("vanilla_index.json.", "VANILLA_INDEX.JSON."):
+            empty = self.default.with_name(name)
+            with self.subTest(name=name), mock.patch.object(
+                pathlib.Path, "glob", return_value=iter([exact, empty])
+            ), mock.patch.object(
+                vanilla_reference, "_read_index", return_value=document
+            ):
+                chosen = vanilla_reference.use_sibling_index(lambda tree: True)
+
+                self.assertEqual(exact, chosen)
+
     def test_the_default_index_comes_first_then_the_names_in_order(self):
         self._index(self.experimental)
         self._index(self.experimental, self._beside("a"))
@@ -7037,8 +7259,18 @@ class TestVanillaIndexBesideTheDefault(unittest.TestCase):
 
         self._index(self.stable)
         self._index(self.experimental, self._beside("b"))
+        # The folder lists "b" before "a", so that the name order is the
+        # loader's and not the file system's (review of PR #212).
+        real_glob = pathlib.Path.glob
 
-        _code, result = self._run(self.experimental)
+        def glob_backwards(path_self, pattern, *args, **kwargs):
+            found = real_glob(path_self, pattern, *args, **kwargs)
+            if pattern != vanilla_reference.INDEX_FILENAME + ".*":
+                return found
+            return iter(sorted(found, reverse=True))
+
+        with mock.patch.object(pathlib.Path, "glob", new=glob_backwards):
+            _code, result = self._run(self.experimental)
 
         self.assertEqual(
             str(self._beside("a")), result["info"]["vanilla_index"]["index"]

@@ -115,7 +115,7 @@ Run the **mandatory structural gate** (`script_validator.py`, and `ui_reconcile.
   ActionCondition must only rely on data available on BOTH sides; a
   client-only cache passes the menu but the server rejects the action
   start silently.
-(until 1.29: a listed action was assumed startable once `Can()` passed.) (since 1.30: the widget can still **show** an action whose `CanBeStarted()` is false; `ActionManagerClient.c:336` does not call `ActionStart`. Info actions override to false — `ActionPartInfo.c:18-21`. See `references/dayz-1-30-mod-workflow.md`.)
+(until 1.29: a listed action was assumed startable once `Can()` passed.) (since 1.30: the widget can still **show** an action whose `CanBeStarted()` is false; `ActionManagerClient.c:333` does not call `ActionStart`. Info actions override to false — `ActionPartInfo.c:18-21`. See `references/dayz-1-30-mod-workflow.md`.)
 - **OnStart/OnFinish/OnUpdate with "Server" suffix** runs on SERVER.
   Use server-only data here.
 - Server DOES re-execute `Can()` (and therefore `ActionCondition()`) before
@@ -173,6 +173,12 @@ Mod **script/config load order** is driven by `requiredAddons[]` in each PBO’s
 
 Source: CLAIM-STARDZ-REQUIREDADDONS-ORDER — https://github.com/StarDZ-Team/DayZ-Modding-Wiki/blob/main/en/02-mod-structure/01-five-layers.md
 
+### `requiredAddons` must name the addon that DEFINES the class you override
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+To `modded class` — or redefine — a class you inherit from, name the addon that defines it, not the umbrella that merely pulls it in. The mod's IJ-70 audio override declares `requiredAddons[] = {"DZ_Data", "DZ_Sounds_Effects", "DZ_Pistols", "DZ_Pistols_pmm"}`: `DZ_Pistols_pmm` is the addon of that pistol, and every other weapon override repeats the shape with its own owner (`DZ_Pistols_Glock`, `DZ_Pistols_FNX45`, `DZ_Weapons_Firearms_M16A2`, `DZ_Weapons_Shotguns_MP133`…), while the one override of a class the mod itself owns points at its own patch, `Moon_Weapons` (Moon: core/audio/overrides/ij70/config.cpp:17; core/audio/overrides/mini14/config.cpp:17, patch declared at core/weapons/config.cpp:12). Listing only `DZ_Data` / `DZ_Scripts` compiles, and then leaves the parent undefined whenever the defining PBO is not loaded before yours — which reads in game as an intermittent "the base class does not exist" that no inspection of your own config explains. Find the owner of the class in the vanilla config, then confirm your list names it.
+
 
 ### Professional mod scaffold patterns (StarDZ — historical; patterns only)
 
@@ -193,6 +199,7 @@ Source: https://github.com/StarDZ-Team/DayZ-Modding-Wiki/blob/main/en/08-tutoria
   - DabsFramework: `"DF_Scripts"` or `"DF_GUI"` (NOT `"DabsFramework"`). Expansion: `"DayZExpansion_Core"` for Core; a module's scripts patch is `"DayZExpansion_<Module>_Scripts"` (e.g. `_Market_Scripts`, `_AI_Scripts`, `_Quests_Scripts`, `_Vehicles_Scripts`, `_BaseBuilding_Scripts`), not `"DayZExpansion_<Module>"` (`salutesh/DayZ-Expansion-Scripts@14fd692`: `DayZExpansion/Core/Stub/config.cpp:3`, `DayZExpansion/Market/Scripts/config.cpp:3`)
   - Vanilla: `"DZ_Data"`, `"DZ_Scripts"`
 - [ ] `hiddenSelections[]` count matches `hiddenSelectionsTextures[]` count
+  (`""` as an entry keeps the base class's texture/rvmat — short arrays are valid, see `dayz-weapons/references/cfgweapons-contract.md` § Re-skinning a clone.)
 - [ ] `scope = 2` for exposure in public lists/tools that filter by scope 2, `1` protected (script can still create it, e.g. vanilla `LargeTentClutterCutter`), `0` abstract
 - [ ] Inheritance: verify parent exists or is in requiredAddons
 - [ ] `inventorySlot` = string for single, `inventorySlot[]` = array for multiple
@@ -245,7 +252,7 @@ Defer to `dayz-enforce-script-reference` for full rules. Key verified restrictio
 6. ActionCondition()  - custom override, runs CLIENT (menu) AND SERVER (start gate, actionmanagerserver.c:168)
 7. FullBody stance    - if full body, verify stance transition
 ```
-(until 1.29: steps 1–7 were treated as the full client start gate.) (since 1.30: after the widget lists the action, `CanBeStarted()` must be true or the client never calls `ActionStart` — `ActionManagerClient.c:336`. Vanilla pond wash/drink/fill uses `CCTLiquid`, not `CCTWaterSurfaceEx` — `ActionWashHandsWater.c:28`.)
+(until 1.29: steps 1–7 were treated as the full client start gate.) (since 1.30: after the widget lists the action, `CanBeStarted()` must be true or the client never calls `ActionStart` — `ActionManagerClient.c:333`. Vanilla pond wash/drink/fill uses `CCTLiquid`, not `CCTWaterSurfaceEx` — `ActionWashHandsWater.c:35`.)
 
 - [ ] CreateConditionComponents overridden with correct CCT/CCI
 - [ ] (since 1.30) `CanBeStarted()` returns true for performable actions; info-only overrides return false
@@ -1002,3 +1009,25 @@ This skill governs how code is written and debugged. Scoping, API lookup, buildi
 ## Promoted Lessons (2026-11-25)
 
 - **LL-556** — Before abandoning or switching a hypothesis over a single log line, list chronologically every action and state transition that touched that object since the previous test run.
+
+## A terrain-placed object hidden by script comes back on the client (added 2026-12-04)
+
+A mod that takes an object of the map out of the way (a wreck on a track, a gate, a container) changes an object that every process loads on its own from the terrain. Measured in project NexoTrain, DayZ 1.30, Chernarus, 2026-12-04:
+
+- [EXACT][CLAIM-WF-MAP-OBJECT-REHIDE-130] A hide done once at mission start on the client does not last. The mod hid 153 train wrecks placed by the terrain with `obj.ClearFlags(EntityFlags.VISIBLE | EntityFlags.SOLID, true)` and, when `dBodyIsSet(obj)`, `dBodyDestroy(obj)`. A client probe then read the listed objects while the player rode the route: one that was hidden at 45 s (no visible flag, no physics body) was visible with a physics body again at 301 s, and 115 listed objects had to be hidden again in that one ride. The server's own probe kept reading them hidden.
+- The project's source also records that `GetGame().ObjectDelete` left such an object in place, still hit by a `PhxInteractionLayers.BUILDING` raycast, and that a hide done only on the server left the mesh and its collision on the client. Those two runs were not re-read for this entry: treat them as the project's report, not as a claim of this Pack.
+
+What to do:
+
+1. Apply the change on the server **and** on every client. The mod has to be a `-mod`, not a `-servermod`.
+2. On the client, keep applying it: check the listed objects near the camera again and hide the ones that are visible or have a body. NexoTrain checks one listed object per frame within range; 300 such checks cost 20.8 ms in all, 1.4 ms the worst one.
+3. Find the object by model file name and position, never by object id.
+4. Test with a real client that travels away and comes back. The server log line that counts the removed objects says nothing about what the client has loaded.
+
+Symptom when step 2 is missing: something the server moves through a removed object is fine in every server test, and a player riding it is pushed or thrown at the place of an object that is not there on the server. In NexoTrain this cost two rounds of blaming other objects first.
+
+### Review server restrictions and deferred actions
+
+- **Before first deployment**, review the complete rule for a server restriction or permission change against real operating conditions. Include normal users, legitimate edge cases, expected denials and recovery. Then review the implementation. Ask for simpler designs, robustness issues, client and server costs and any overlooked concern.
+- **Order events by frame and sequence.** Consecutive frames can share a millisecond on a fast diagnostic server. Record an explicit frame counter, the event order within that frame and the monotonic timestamp. Allow equal timestamps when assessing order.
+- **Death and inventory cleanup.** A queued hand event can outlive its source item. Avoid deleting a player's inventory in the death callback. Schedule cleanup separately, recheck ownership and existence at execution, and reject a pending move whose source no longer exists. Test the owner and an observer. The 1.30.164423 client fault and a separate null-item probe support this race as a hypothesis. Neither proves a universal safe delay. <!-- claim: CLAIM-QUEUE-484-DAYZ-MOD-WORKFLOW -->

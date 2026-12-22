@@ -2,15 +2,68 @@
 
 This reference is based on the DayZ model pipeline note `references/multi-rvmat-section-texturing.md` and expanded with official BI documentation, local research, and validation gates.
 
-Use Multi only when it is better than assigning one material per selection. For most DayZ items, one `.rvmat` per selection is simpler, easier to debug, and closer to vanilla authoring. Multi is most useful for large statics, terrain-like buildings, or assets that need several tiled material sets blended through a mask while keeping section count low.
+Choose the simplest way to separate the surfaces that need to vary. A named selection, a face material slot and a masked Multi shader solve different problems. A single part can use Multi; several parts can share one material.
 
 ## Technique choices
 
 | Technique | Best use | Tradeoff |
 | --- | --- | --- |
-| One `.rvmat` per selection | Items, weapons, small props, clean material islands | More sections/draw calls, but simple and vanilla-like. |
-| Multi shader | Large statics with tiled material families and RGB mask control | Requires specific stage layout, mask, and two UV sets. |
-| UV atlas bake | Simple props with one baked material | Loses per-material tiling and SMDI control. |
+| One `.rvmat` per selection | Small props, clean material islands, independent swaps | Simple to debug. Measure exported sections and rendering cost rather than counting selections. |
+| Multi shader | Large statics with tiled material families and RGB mask control | Requires a stage layout, mask and matching UV sets. |
+| UV atlas bake | Fixed surfaces that fit one layout | Check texel density and independent tiling needs before baking. |
+| One `.rvmat` per face material slot (added 2026-11-30) | A handful of distinct surfaces on one mesh (weapons, clothing, a building with body/doors/glass) | Draw-call count not measured in the cited sources; no UVSet1 and no mask to author. |
+
+(added 2026-11-30) Vanilla splits a vehicle into one material per part, but that split does not replace Multi: the sedan body, hood, trunk and doors are each their own `Multi` rvmat (`P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_body.rvmat:7`, `sedan_02_hood.rvmat:7`, `sedan_02_trunk.rvmat:7`, `sedan_02_door_fore.rvmat:7`), while its interior glass is `Super` (`glass_i.rvmat:7`). For a handful of surfaces, give each material slot its own `_co`/`_nohq`/`_smdi`/`_as` and `.rvmat` and skip Multi; the vanilla split shows per-part materials, not that every part avoids Multi. Check the inherited hidden selections before relying on per-face materials (see `config-and-damage.md` §Multi-material models): the vanilla M4A1 base declares `hiddenSelections[]={"camo"}` (`P:\DZ\weapons\firearms\m4\config.cpp:84-87`) while its subclass does not redeclare `hiddenSelections[]` and sets the texture and material arrays (`:220-227`), so the donor selection is still inherited.
+
+The addon implements this route by creating one material per `(texture, rvmat)` and assigning it through `polygon.material_index`. Whether a given P3D really carries several slots, and which slot each face uses, is engine/model data that these text files do not show. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+## Prop variants: what actually needs a second material?
+
+[DESIGN] For a row of painted lockers, write down **what must change independently**.
+If only the doors change colour, start with a shared frame and a door colour swap.
+Reuse the door's other maps only if UVs, relief and finish still match. If one
+version has stamped ribs or bare metal instead of paint, give that surface its
+own response; do not clone the frame. Use a Multi mask when the problem is
+blending tiled surfaces *within* a part, not just because the prop has variants.
+
+### Three offline checks from Workshop statics
+
+These are **path observations**, not renders. For each pinned PBO, compare its
+directory with NUL-terminated ASCII resource paths in the named entries. Compare
+full paths ignoring case and slash direction, not basenames. Offsets below are
+zero-based bytes **inside the entry**, not the archive. Pins are in
+`sources/source-map.json`. No Workshop content is needed to use the workflow.
+
+- [EXACT][CLAIM-TEX-PROP-EXTERNAL] [BuilderItems](https://steamcommunity.com/sharedfiles/filedetails/?id=1565871491),
+  `furniture.pbo`: no P3D, PAA or RVMAT entries, yet `config.bin` contains
+  `dz/structures/furniture/` model paths (e.g. the basin at byte 4859).
+  Before diagnosing a missing skin, find the referenced model's provider.
+- [EXACT][CLAIM-TEX-PROP-GATE] [Objects_Free_Mapping](https://steamcommunity.com/sharedfiles/filedetails/?id=2866394785),
+  `CS_Walls.pbo`, `Wall_Gate/CS_Wall_Gate.p3d`: the local `cs_walls/wall_gate/data/`
+  paths name `door2.rvmat`, `wall_gate.rvmat` and `door1.rvmat` (15663, 16626,
+  17509). Both door RVMATs also contain their own `_co.paa` path at 1193.
+  When a colour swap looks incomplete, check the material as well as the face.
+- [EXACT][CLAIM-TEX-PROP-REUSE] Same item, `CS_MapObjects.pbo`:
+  `Fence/Fence_1.p3d` and `Fence/Fence_2.p3d` both name the same
+  `cs_mapobjects/fence/data/barbwire.rvmat` (13407 / 10147) and
+  `barbwire_co.paa` (11544 / 8284), but name different `fence_1.rvmat` and
+  `fence_2.rvmat` (11589 / 8329). Check the shared part before duplicating maps.
+
+A path can be unused. None of these observations proves a face assignment,
+an active stage, a shader choice, a section count or a draw-call saving.
+
+### Test the boundary on your own source [DESIGN]
+
+1. For each visual LOD, list part, face texture, RVMAT, referenced maps and
+   [selection overrides](config-and-damage.md). Mark each as shared or unique.
+   Two different paths with equal bytes today may still need independent edits.
+2. On a disposable variant, change only the door colour to a conspicuous swatch.
+   Compare it with the original side by side, near and far, in the same light.
+   If a frame changes too, inspect shared paths and selection membership. If a
+   door reverts at distance, compare that LOD's bindings before rebaking.
+3. Restore the intended colour; check highlights and relief at a grazing angle.
+   Compare section counts on the exported LODs and time a matched scene before
+   claiming faster rendering. A smaller package is a different result.
 
 ## What Multi does
 
@@ -38,18 +91,22 @@ Shared stages:
 
 | Stage | Purpose |
 | --- | --- |
-| Stage4 | RGB+black mask on UVSet1 / `tex1`. |
-| Stage9 | Macro/MC. |
+| Stage4 | RGB+black mask. Follow its `texGen` to the actual `uvSource`. |
+| Stage9 | Donor-specific resource (see the CA and MC examples below). |
 | Stage10 | AS/ADS. |
 
 ## UV requirements
 
-Multi is a two-UV workflow:
+In the [DESIGN] skeleton below, the two sets have these roles:
 
 - UVSet0 / `tex`: tiling coordinates for material textures.
 - UVSet1 / `tex1`: non-overlapping mask placement coordinates.
 
-If UVSet1 is missing, mirrored, overlapping, or scaled like the tiling UV, the mask will not land correctly.
+For a donor, trace each stage to its TexGen and UV set first. Check for missing sets or unintended overlap on the set that actually carries the mask.
+
+(added 2026-11-30) Vanilla does ship Multi materials, and `uvSource="tex1"` is used by some of their stages: `sedan_02_body.rvmat` is `PixelShaderID="Multi"` (`P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_body.rvmat:7`) and drives `TexGen1`, `TexGen2`, `TexGen6` and `TexGen7` from `tex1` (`:22`, `:33`, `:77`, `:88`); `niva.rvmat` repeats the pattern (`P:\DZ\vehicles\wheeled\offroadhatchback\data\niva.rvmat:7`, `:22`, `:33`, `:77`, `:88`). The stage-to-UV assignment is asset-specific: in both samples the mask is Stage4 → `texGen="4"` (`sedan_02_body.rvmat:117-120`, `niva.rvmat:117-120`) and `TexGen4` samples `tex`, not `tex1` (`sedan_02_body.rvmat:53-55`, `niva.rvmat:53-55`), and Stage9 also samples `tex` through `TexGen4` with a donor-specific resource — CA (`sedan_02_body.rvmat:142-145`) in the Sedan, MC (`niva.rvmat:142-145`) in the Niva. Copy the assignment and the Stage9 resource from the target vanilla file instead of assuming every stage uses `tex1` or that Stage9 is always MC.
+
+On export, the addon writes at most the first **8** Blender UV layers as indexed UV sets and silently drops the rest; it does not emit `uvSource="tex1"` at all — its generated `.rvmat` stages use `uvSource="tex"` or `"none"`, so a `tex1` stage must come from a copied or hand-written `.rvmat`. A `uvSource="tex1"` without a real second UV set samples undefined data; an offline render that reads only UV0 cannot see the defect. Confirm `len(mesh.uv_layers) >= 2` before promising a stage on `tex1`, and put the mask island on whichever UV set the donor's mask stage samples (in the two vanilla files above, `tex`). Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## Required shader IDs
 
@@ -111,15 +168,17 @@ class Stage14 { texture="myaddon\data\blue_nohq.paa"; texGen="3"; };
 
 - Paint pure black, red, green, and blue when you need hard assignment.
 - Use blends only if the visual result has been checked in engine.
-- Keep mask UVs on UVSet1.
+- Place mask islands on the UV set selected by the mask stage, without unintended overlap.
 - Store the mask as `.paa` in the game path. The source working file can be `.png` or layered source, but the `.rvmat` should reference `.paa`.
 
 ## Pitfalls
 
 - Using Multi for a small item that would be simpler with selections.
-- Forgetting UVSet1 or assigning the mask to `tex` instead of `tex1`.
+- Assuming the mask uses `tex1` because the model has two UV sets.
+- Assuming Stage9 is always MC. In the two vanilla examples above it samples `tex` through `TexGen4` but the resources differ. The same donors use `tex1` for Stages 1/2, 6/7 and 12/13; Stage10 uses `TexGen4`/`tex` (`sedan_02_body.rvmat:147-150`, `niva.rvmat:147-150`). Check the target file, not just the shader name.
 - Supplying only color maps and losing per-family SMDI/NOHQ, which removes most of the benefit of Multi.
-- Treating the BI/Mondkalb tutorial as DayZ-vanilla proof. It is valid shader documentation, but local research did not find vanilla DayZ `.rvmat` examples using `PixelShaderID="Multi"`.
+- Treating a generic shader tutorial as evidence for a particular DayZ asset.
+- (added 2026-11-30) A newer read of `P:\DZ` does find vanilla Multi materials: `sedan_02_body.rvmat` and `niva.rvmat`, and their damage/destruct variants, declare `PixelShaderID="Multi"` / `VertexShaderID="Multi"` (`P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_body.rvmat:7-8`, `sedan_02_body_damage.rvmat:7-8`, `sedan_02_body_destruct.rvmat:7-8`; `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva.rvmat:7-8`, `niva_damage.rvmat:7-8`, `niva_destruct.rvmat:7-8`). Treat those assets as local references; the tutorial is still documentation, not proof of a particular asset.
 - Exporting source `.png`/`.tga` paths into the `.rvmat` instead of final `.paa`.
 
 ## Validation gate
@@ -127,7 +186,7 @@ class Stage14 { texture="myaddon\data\blue_nohq.paa"; texGen="3"; };
 Before accepting a Multi material:
 
 1. Confirm `PixelShaderID` and `VertexShaderID` are both `Multi`.
-2. Confirm Stage4 points to the mask and uses UVSet1 / `tex1`.
+2. Trace Stage4 to the mask and its UV set. In the skeleton this is `tex1`; in both vanilla examples above it is `tex`. Verify the Stage9 resource against the donor too.
 3. Confirm Stage0-3, Stage5-8, and Stage11-14 are present or intentionally omitted with a documented reason.
 4. Confirm mask colors line up with the intended material families in engine.
 5. Confirm the asset actually benefits from fewer sections or from per-family tiled material response.

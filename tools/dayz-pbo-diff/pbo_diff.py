@@ -8,7 +8,8 @@ header and entry data past the end of the file are refused, never skipped.
 Read-only: the one file written is the new --out report.
 
 Exit 0: both PBOs read and the report written, whatever they contain.
-Exit 1: an input refused or unreadable, or --out already exists; nothing written.
+Exit 1: input or report error; stderr explains why. If opening, writing or
+        closing the output fails, a newly created --out may be incomplete.
 Exit 2: usage error.
 """
 
@@ -93,10 +94,21 @@ def _refuse_existing(out: Path) -> None:
 
 def _write_new(out: Path, text: str) -> None:
     try:
-        with out.open("x", encoding="utf-8", newline="\n") as handle:
-            handle.write(text)
+        handle = out.open("x", encoding="utf-8", newline="\n")
     except FileExistsError as error:
         raise DiffError(f"--out already exists, refusing to overwrite it: {out}") from error
+    except OSError as error:
+        raise DiffError(
+            f"cannot open --out {out} for writing; if created, the report may be incomplete: {error}"
+        ) from error
+    try:
+        with handle:
+            handle.write(text)
+    except OSError as error:
+        raise DiffError(
+            f"cannot finish writing --out {out}; the file was created and may be "
+            f"incomplete: {error}"
+        ) from error
 
 
 def _parser() -> argparse.ArgumentParser:

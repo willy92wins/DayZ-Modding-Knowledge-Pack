@@ -165,12 +165,12 @@ To return the player character cleanly to the default unarmed state, DayZ 1.30 r
 		pType.AddItemInHandsProfileIK("Empty", "dz/anims/workspaces/player/player_main/player_main.asi", emptyHanded, "");
 	}
 ```
-The profile only makes that instance loaded: vanilla switches back by the `.asi` path, `SetAnimationInstanceByName("dz/anims/workspaces/player/player_main/player_main.asi", 1)` (`4_World/Entities/ManBase/PlayerBase.c:2107`), and a mod's child `.asi` registered the same way was switched to by its path (2026-09-28, `vehicle-rider-ik-pose.md` §Per-vehicle pose without a graph change). [UNVERIFIED] Passing the profile name `"Empty"` instead of a path has not been tried.
+The profile only makes that instance loaded: vanilla switches back by the `.asi` path, `SetAnimationInstanceByName("dz/anims/workspaces/player/player_main/player_main.asi", 1)` (`4_World/Entities/ManBase/PlayerBase.c:2112`), and a mod's child `.asi` registered the same way was switched to by its path (2026-09-28, `vehicle-rider-ik-pose.md` §Per-vehicle pose without a graph change). [UNVERIFIED] Passing the profile name `"Empty"` instead of a path has not been tried.
 
 ### Native Surrender System (No Dummy Item)
 In 1.29 and earlier, the surrender emote (`HandsUp`) required spawning an invisible `SurrenderDummyItem` in hands. In 1.30 nothing goes into the hands any more, but the dummy item's profile is still registered so that `player_main_surrender.asi` is preloaded (`DayZPlayerCfgBase.c:1541-1544`, preload at `:1653`), and `PlayerBase` switches to it with `SetAnimationInstanceByName`:
 ```c
-// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:2081-2090
+// [EXACT] exp\scripts\scripts\4_World\Entities\ManBase\PlayerBase.c:2086-2095
 	protected void OnStartTransitionToSurrender()
 	{		
 		m_StartedSurrenderTransition = true;
@@ -182,8 +182,12 @@ In 1.29 and earlier, the surrender emote (`HandsUp`) required spawning an invisi
 		m_SurrenderTransitionTimer = m_SurrenderAnimationTransitionTime;
 	}
 ```
-State is controlled via `player.SetSurrenderState(bool)` (`PlayerBase.c:2116`) and queried via `player.IsSurrendered()` (`Man.c:67`), completely eliminating dummy item desyncs.
+State is controlled via `player.SetSurrenderState(bool)` (`PlayerBase.c:2121`) and queried via `player.IsSurrendered()` (`Man.c:67`), completely eliminating dummy item desyncs.
 
 ## Syncing an object's pose to a continuous action (SP-442, added 2026-09-28)
 
 (pot-emptying, 7 measured runs, client-server deltas within ±3 ms; measured in game, DayZ 1.30.164014 Exp) [EXACT]: probe first — a test `modded class` of the action logging the `OnStart*`/loop events, every `HumanCommandActionCallback.GetState()` change (`3_game/human.c:369-380`) and one sample per 0.1 s from `OnUpdateClient`/`OnUpdateServer` (both run every frame, `actionbase.c:1356` and `:1372`), each sample carrying the object's `GetAnimationPhase`. A `user` source has ONE `animPeriod` for both directions: if out and back take different times, drive the return with per-frame client targets. Two writers (the owning client locally and the server replicated) coexist only if they write the same target: the server writes start and end, the owning client carries intermediate states. State timings alone do not suffice: the engine starts the final segment 0.03-0.05 s after the loop and plays it 5-10% faster than at 30 fps, and the curve inside a segment is not linear — moving the object inside the animation removes the problem instead of softening it. Even with states matched to the millisecond, the non-anchor hand follows the vanilla graph curve.
+
+### Unregistered carried items and animation switches
+
+[DESIGN] Before moving the mesh, trace the item's class and ancestors through the hand profile registrations. A large object may inherit the generic one-handed fruit pose. Compare it with a stock object using the intended profile and measure both wrist targets in the same item frame. Confirm the result in game. During a command or animation instance switch, test empty hands and a carried item separately. Record the active instance, the pose after the transition and whether the correct pose returns on exit. <!-- claim: CLAIM-QUEUE-465-DAYZ-ANIMATION-PIPELINE -->

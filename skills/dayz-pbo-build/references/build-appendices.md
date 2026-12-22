@@ -35,10 +35,49 @@ Before declaring any build/deploy good:
 1. Extract (or listFiles) the DEPLOYED PBO and read the compiled config.bin
    (classnames and paths survive rapification as plain strings).
 2. For every `model=` — and every texture/rvmat path the config references —
-   verify the path resolves to an entry INSIDE the PBO under its `$PREFIX$`,
-   case-insensitive.
+   check the full path under the intended PBO prefix, preserving case. If the
+   owner differs from the referring PBO, see [Split object packs](#split-object-packs).
 3. A second copy of the main `.p3d` at a non-referenced path (typically the
    PBO root) is NOT dead weight: it is the tell of a dirty AddonBuilder temp
    plus a mis-pointed `model=`. Fix the reference and rebuild with `-clear`.
 4. Run this on the artifact the engine loads (the deployed PBO), never only on
    the source tree or the build temp.
+
+## Split object packs
+
+[DESIGN] Check the **set of deployed files** before copying a texture into a
+second PBO. A config, its model and its finish can have different owners. A
+count of PAA files cannot tell you whether the finish is there.
+
+1. For one launch preset, list all deployed providers, including dependencies.
+   Record the deployed PBO path, SHA-256, header prefix and entry names (see
+   the inspection step in [the build skill](../SKILL.md)). Keep staging copies
+   and disabled addons out of this list. Do not infer the prefix from the PBO
+   filename. If a relevant provider or prefix cannot be inspected, report
+   **unknown** rather than guessing that an asset is missing or present.
+2. For each file-backed reference, record the consumer, full virtual path and
+   intended provider. Follow the material to its texture files as well. Keep
+   procedural values out of the filename check; leave unresolved references
+   **unknown**. A listing alone does not establish who references an entry.
+3. Join each header prefix to each relative entry with one separator. Compare
+   the entire path, not the basename. Keep all matches and original spelling;
+   use a case-folded comparison to flag aliases, **not** to grant a pass.
+
+Synthetic fixture: `Shapes.pbo` contains `crate.p3d` under `Demo\Props`.
+Its expected finish is `Demo\Finish\wood_co.paa` from `Bundle.pbo`, whose
+prefix is `Demo\Finish` and whose entry is `wood_co.paa`. Change one thing
+at a time, keeping the listed set complete unless stated otherwise:
+
+| Change | Result for that reference |
+|---|---|
+| None; the texture is absent from `Shapes.pbo` | Found in the intended provider |
+| Keep the name and count but change the prefix to `Demo\Other` | Missing |
+| Repeat `Demo\Finish` inside the entry, or leave the bundle only in staging | Missing |
+| Replace the bundle with a differently named, undeclared provider of the same path | Wrong owner; check the dependency |
+| Add another provider of the same full path, even with different case | Ambiguous; review the override, do not pick a winner |
+| Add the same basename under another prefix, or a different file under the same prefix | Still found |
+| Change only the case of the reference | Case mismatch; check spelling |
+| Cannot inspect the bundle's prefix or dependency inventory | Unknown |
+
+A match proves only listing coverage for that preset. It does not show that
+the entry bytes are usable, which override wins, or what rendered in game.

@@ -61,7 +61,7 @@ seat BEFORE editing the model, the config or the script.
 
 [EXACT] On a right-hand-drive car with memory points named by physical side, base
 `CarScript.GetDoorConditionPointFromSelection` pairs every seat with the FAR door
-(`carscript.c:2141-2160`, DayZ 1.30.164014 Exp): `CanReachSeatFromDoors` fails the 1.0 m plan test
+(`carscript.c:2037-2056`, DayZ 1.30.164014 Exp): `CanReachSeatFromDoors` fails the 1.0 m plan test
 from the correct door and no get-in appears, with names, points and `componentNN` all correct.
 `query_get_in_condition` signature: `unreachable` from the correct door and `available` from the
 opposite one - the exact mirror of the healthy sweep. Override crossing the sides

@@ -270,6 +270,33 @@ axles); their non-zero `pos` misleads. **Gate**: for proxies the offline frame/r
 the in-game spawn+render. Vehicle case + the three rules (path / frame P' / model-space): skill `dayz-vehicles`
 (body-proxy convention, CONFIRMED in-game).
 
+## Proxy path syntax: no extension, an instance index, two layers (added 2026-12-08)
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
+The pure-geometry section above already says the path carries no `.p3d` (a doubled
+`.p3d.p3d` is silently absent in game). Two more things live in the same string:
+
+- **The last component is a 3-digit instance index, not part of the file name.** The model
+  of one room shell, `mc_round_1.p3d`, carries `proxy:` strings `moon\core\structures\crate_large\crate_large.001`
+  through `.012`, plus a second set of three `crate_larger` instances
+  (shell class at Moon: mooncomplex/config.cpp:78-82): twelve instances of one crate model, each placed
+  by its own triangle. The base name is the model, the index only tells instances apart: changing
+  `.001` to `.010` neither moves the instance nor changes what is attached. The position and
+  orientation come from the triangle (see the anchor rule above); to move a proxy, move its triangle.
+- **Root-relative and addon-root-relative forms appear in the same model.** The crates
+  are written without a leading backslash; the room's own interior kit is written with one
+  (`proxy:` + `\moon\mooncomplex\mc_round_1_proxy.001`), the addon-root form of the same
+  rule as `model` (dayz-p3d-audit, PART 2).
+
+**Two layers: shell and interior kit.** Each `mc_round_N.p3d` room shell proxies a
+matching `mc_round_N_proxy.p3d` — 0.87 to 1.24 MB of pure geometry with no proxies of its
+own — declared as its own config class (Moon: mooncomplex/config.cpp:83-87). The same
+split carries a whole building in another PBO: shell and interior are two classes, two
+models (Moon: moonpartments/config.cpp:23-33). The shell holds the proxies, the interior
+model holds the geometry, so the inside of a room can be rebuilt without touching its
+carcass.
+
 ## Weapon attachment proxies + the engine-vs-skill convention map (added 2026-06-24, A6_SR2M)
 
 A weapon's `proxy:` selections (`suppressor_45acp`, `optic_*`, `*_mag`, a custom rail mount) orient the
