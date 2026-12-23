@@ -1059,8 +1059,8 @@
       "claim_id": "CLAIM-CHAR-NORMALS-INWARD-SKILL",
       "evidence_locator": "In-game A/B on LFInfectedBig, DayZDiag 1.29.163709, 2026-10-02, run 13cc2542 driven by dayz-mcp: Rule 12 build (py3d.blender_to_dayz, normals inward) solid, chest F correct, lit like a vanilla ZmbM_SoldierNormal; the same with outward normals and the shipped det +1 build lit inverted (the latter mirrored); binarized normal-to-winding agreement 0.2 % against vanilla zombies 0.3-0.4 % and 99.8 % for the outward-normal builds; dayz-p3d-audit absolute check 99.3 % / -0.109 on the Rule 12 build, 0.7-0.8 % on the others",
       "license": "MIT",
-      "line_end": 356,
-      "line_start": 356,
+      "line_end": 357,
+      "line_start": 357,
       "observed_at": "2026-10-02",
       "promotion_artifact_id": "skill/dayz-characters",
       "source_id": "pack-r21-authored",
@@ -6708,6 +6708,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "dayz-server-performance@2026-12-16",
       "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-server-performance/references/engine-limits.md",
+      "claim_id": "CLAIM-SP-FRAME-COUNTER",
+      "evidence_locator": "Read-only disassembly of DayZServer_x64.exe 1.30.164.484 (sha256 0c3d34fcd1834445581363cbb3b65f3accf414649bd75dbb3ba5d6852ef5532f): inc dword [0x1417462c0] at 0x1405f6cd2; entity constructor stores 0xffffffff in the last-checked frame at 0x1409a0294; gate cmp [rcx+0x26c],edi / jl at 0x1409abf5e. Live retail server, process memory read only, 2026-12-22, 27.3 h up, no FPS cap: counter -1533044387 at 20587/s; 58 of 58 entities born before the overflow simulated, 0 of 457 born after it (449 EntityAnimator, 4 ScriptedEntity, 2 DayZAnimal, 2 DayZPlayer); two servers of the same build 2.3 h up: 0 stuck. Local DayZDiag 1.30.164484, the dayz-mcp bridge as the only mod, run 65df596f: counter shifted by -1535500000; 4 new infected held the exact same position for about 60 s and one of them, killed, stayed upright while an older one fell; Land_Shed_M1 door phase 0 on the server with the client showing it open and a server ray still hitting it; shift undone: the corpse fell, the other 3 moved, door phase 1, ray clear. Cap: limitfps lookup at 0x14038d247, limiter equal in both executables (46 instructions compared); 60 written to that field on DayZDiag gave 59.9 counter steps/s, and -limitFPS=60 on the DayZDiag command line averaged 60.0 FPS in an earlier run (dayz-test-ingame, Measuring server load); a copy of the limiter on the live server's Windows gave 200.0 FPS at limit 200. Not tested: the retail executable started with -limitFPS.",
+      "license": "MIT",
+      "line_end": 90,
+      "line_start": 87,
+      "observed_at": "2026-12-22",
+      "promotion_artifact_id": "skill/dayz-server-performance",
+      "source_id": "pack-r21-authored",
+      "source_revision": "frame-counter-overflow@2026-12-22",
+      "verification_level": "runtime_verified"
     },
     {
       "artifact_id": "file/skills/dayz-animation-pipeline/references/anm-direct-set6.md",
