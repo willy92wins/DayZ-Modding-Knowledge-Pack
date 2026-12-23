@@ -1906,3 +1906,14 @@ Testing is one step of the loop in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md) (l
 ### What a script check can establish
 
 [DESIGN] Treat a clean offline report as evidence for the rules that actually ran. Confirm a nonempty file list and the dependencies it used. After a batch of Enforce changes, compile the deployed package with the intended server modules. For client-only paths also run the client. Check the first parser error before interpreting downstream messages. Retain the package identity and per-module outcome. A server-only run cannot cover client-only definitions.
+
+[DESIGN] For a batch of reviewed pull requests, bind the offline evidence to the
+intended combined tree before packing: record the base, each reviewed head, and
+any required dependency/application order. Inspect the final changed files at
+the intended source ranges or functions, including overlapping edits; compare
+against an independently derived combined tree where available. Record expected
+and actual file hashes against the verified reference. A successful patch check,
+file count, or green test run alone does not establish that the intended edits
+landed in the right place; hashes establish identity, not correctness. Revalidate
+affected evidence if the base, head, or candidate tree changes. Keep each PR's
+acceptance result separate even when several share one test package.

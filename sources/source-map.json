@@ -21742,10 +21742,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored DESIGN guidance on combined source-tree identity, drafted by local DeepSeek and edited by Dot (2026-12-23). Harmless local synthetic check with a text-only scratch file and Git 2.53.0.windows.1: after reordering two similar labeled regions, check/application returned 0 but the actual changed region did not match the intended region; expected and actual SHA-256 differed. Documentation only; not a GitHub merge, engine, API or runtime claim.",
+          "license": "MIT",
+          "source_hash": "b62d89533009624c1d5c401c1812b0908b2939bc2174713a6f51453d7573a720",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "dot-combined-tree-audit@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0464245dcdd0807ab93c648a476362f304ea68e3b8c476c6575b741f2344a4c6",
+      "output_hash": "b62d89533009624c1d5c401c1812b0908b2939bc2174713a6f51453d7573a720",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
