@@ -125,6 +125,41 @@ FrameWidgetClass Other {
         }
         self.assertEqual(actual, expected)
 
+    def test_whitespace_token_locations(self) -> None:
+        text = " \ta\r\n  b\u00a0\u2003c\n"
+        tokens = parse.tokenize(text, "ws.layout")
+        self.assertEqual(
+            [(t.kind, t.value, t.line, t.column, t.index) for t in tokens],
+            [
+                ("IDENT", "a", 1, 3, 2),
+                ("IDENT", "b", 2, 3, 7),
+                ("IDENT", "c", 2, 6, 10),
+                ("EOF", None, 3, 1, 12),
+            ],
+        )
+        # Only LF begins a new physical line; CR and Unicode line separator
+        # are whitespace but still advance just one column each.
+        text = "\n \r\u2028"
+        self.assertEqual(parse.tokenize(text), [parse.Token("EOF", None, 2, 4, 4)])
+
+    def test_whitespace_ordinary_layout_token_positions(self) -> None:
+        text = "FrameWidgetClass R {\r\n\tposition 0 0\n}\n"
+        tokens = parse.tokenize(text, "widget.layout")
+        self.assertEqual(
+            [(t.kind, t.value, t.line, t.column, t.index) for t in tokens],
+            [
+                ("IDENT", "FrameWidgetClass", 1, 1, 0),
+                ("IDENT", "R", 1, 18, 17),
+                ("LBRACE", "{", 1, 20, 19),
+                ("IDENT", "position", 2, 2, 23),
+                ("NUM", 0, 2, 11, 32),
+                ("NUM", 0, 2, 13, 34),
+                ("RBRACE", "}", 3, 1, 36),
+                ("EOF", None, 4, 1, 38),
+            ],
+        )
+        self.assertEqual(parse.parse_text(text).roots[0].name, "R")
+
     def test_error_reports_line_and_column(self) -> None:
         text = """FrameWidgetClass Root {
     position 0 0

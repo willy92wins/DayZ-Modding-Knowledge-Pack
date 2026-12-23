@@ -41818,10 +41818,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "r21-phase02@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored single-pass ordinary whitespace tokenizer candidate from local DeepSeek, test fixtures corrected and validated by Dot (2026-12-23), preserving exact LF-only line/column and character offset semantics. Python 3.14: 86 selected UI parser/render/viewer tests and 371 subtests passed; token/diagnostic parity for all 30 packaged layout files, including one expected error. Warmed alternating tokenization benchmark on 29 tokenizable layouts: 61 paired runs, median 8.448 to 7.485 ms, paired median 7.73% lower; no engine or universal performance claim.",
+          "license": "MIT",
+          "source_hash": "48c32f4d607936b1b33dc38b107e3c1eed8739aae4e6203b8e6e2d6efe493839",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-ui-whitespace-pass@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "09eb6bd6bee9d1f2fcdc9d1073cad54ab7f9e4f5ac24e66dc56d757eca253c1f",
+      "output_hash": "48c32f4d607936b1b33dc38b107e3c1eed8739aae4e6203b8e6e2d6efe493839",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42494,10 +42504,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "r21-phase02@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored single-pass ordinary whitespace tokenizer candidate from local DeepSeek, test fixtures corrected and validated by Dot (2026-12-23), preserving exact LF-only line/column and character offset semantics. Python 3.14: 86 selected UI parser/render/viewer tests and 371 subtests passed; token/diagnostic parity for all 30 packaged layout files, including one expected error. Warmed alternating tokenization benchmark on 29 tokenizable layouts: 61 paired runs, median 8.448 to 7.485 ms, paired median 7.73% lower; no engine or universal performance claim.",
+          "license": "MIT",
+          "source_hash": "5c5d99fbbd9655ab78aac5ec45989aa6f1c95adce10594e5fea428fa9fe324f2",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "dot-ui-whitespace-pass@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "46f5779ed6ca0c076b913a039fcb7e8f6f06c7aeeef80ec328f932657961c001",
+      "output_hash": "5c5d99fbbd9655ab78aac5ec45989aa6f1c95adce10594e5fea428fa9fe324f2",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
