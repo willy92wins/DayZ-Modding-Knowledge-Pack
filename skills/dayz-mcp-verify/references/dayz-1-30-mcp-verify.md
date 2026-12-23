@@ -66,20 +66,20 @@ client and as `-server` (script log: `Module: …; defines: "…,ROBOCLIENT,INPU
 
 What that switches on (source-read):
 - Every `PlayerBase` builds a `Bot` in `Init()` (`4_World\Entities\ManBase\PlayerBase.c:607-613`),
-  and so does a Script Console spawn through `OnSpawnedFromConsole` (`:5281-5296`,
+  and so does a Script Console spawn through `OnSpawnedFromConsole` (`:5286-5301`,
   called from `4_World\Plugins\PluginBase\PluginDeveloper.c:350-362`).
 - Without `-roboclient` the bot idles in a debug FSM whose states start on
   `EActions.PLAYER_BOT_*` (`4_World\Systems\Bot\Bot.c:344-383`, `:331-342`; enum
   `3_Game\Enums\EActions.c:92-107`): stance and movement randomizers, user-action
   spam, attach/drop cycle, item move back and forth, spawn/open/eat/destroy a can,
-  hand swaps. The Diag debug-action menu lists them (`PlayerBase.c:8427-8456`) and
-  `OnAction` forwards them to `m_Bot.StartAction` (`:8356-8363`).
+  hand swaps. The Diag debug-action menu lists them (`PlayerBase.c:8432-8461`) and
+  `OnAction` forwards them to `m_Bot.StartAction` (`:8361-8368`).
 - With `-roboclient` the FSM comes from config through
   `RoboclientUtils.ReadStateMachines` (`Bot.c:80-84`). Vanilla ships none that we
   found, so a rendered `-roboclient` connects and stands still.
 
 [EXACT][CLAIM-DZ130-DUMMY-BOT-SERVER-MOVES] A server-side dummy moves with no client
-connected. Recipe used (APIs: `3_Game\Global\Game.c:703`, `PlayerBase.c:5281`,
+connected. Recipe used (APIs: `3_Game\Global\Game.c:703`, `PlayerBase.c:5286`,
 `Bot.c:205-215`):
 
 ```c
@@ -144,7 +144,7 @@ authority.
 ## Action injection vs 1.30 SP pending
 
 MCP `action_use` / `PerformActionStart` in singleplayer now no-ops if
-pending/current is set (`ActionManagerClient.c:804-814`). Continuous actions
+pending/current is set (`ActionManagerClient.c:811-821`). Continuous actions
 already do not complete via MCP (existing SKILL.md limitation). Instant
 actions: if a second inject returns `setup_failed` / no-op, wait for
 `GetActionState()` to leave `UA_AM_INIT`. Detail:

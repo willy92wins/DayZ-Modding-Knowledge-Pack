@@ -236,9 +236,9 @@ Located in `exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\Action
 - **`GenericIconBase: SlotsIconBase`** (`exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\GenericIcon.c:1`):
   Extends `SlotsIconBase` to render standalone icons outside `InventoryMenu`.
   Notice that `m_QuantityItem` is cast to `RichTextWidget` rather than `TextWidget`:
-  `m_QuantityItem = RichTextWidget.Cast(m_MainWidget.FindAnyWidget("Quantity"));` (:37)
+  `m_QuantityItem = RichTextWidget.Cast(m_MainWidget.FindAnyWidget("Quantity"));` (:38)
 
-- **`ConstructionToolInfoIcon: ConstructionInfoIcon`** (`exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\ConstructionInfoIcons.c:52`):
+- **`ConstructionToolInfoIcon: ConstructionInfoIcon`** (`exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\ConstructionInfoIcons.c:87`):
   Maps tool requirements to inventory imageset icons:
   - `TOOL_MOUNT_WIRE` -> `"image:plierstools"`
   - `TOOL_HAMMER` / `TOOL_WOODHAMMER` -> `"image:hammertools"`
@@ -246,7 +246,7 @@ Located in `exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\Action
   - `TOOL_HANDS` -> `"image:hands"`
   - `TOOL_TROWEL` -> `"image:bricklayingtools"`
 
-- **`ConstructionMaterialInfoIcon: ConstructionInfoIcon`** (`exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\ConstructionInfoIcons.c:161`):
+- **`ConstructionMaterialInfoIcon: ConstructionInfoIcon`** (`exp\scripts\scripts\5_Mission\GUI\InventoryNew\ContainedItems\ConstructionInfoIcons.c:257`):
   Formats material amounts dynamically with RichText color formatting:
   `m_QuantityItem.SetText(string.Format("<color hex=\"%1\">%2</color><color hex=\"%3\">/%4</color>", ...))`
 

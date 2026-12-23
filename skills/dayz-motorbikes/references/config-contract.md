@@ -522,14 +522,14 @@ This document contains the literal (`[EXACT]`) configuration blocks for single-t
 | `Brakes.Rear.input` | Input channel assigned to rear brake | `0` (brake / pedal) | `0` (brake / pedal) | C++ engine / Brakes (`config.cpp:270, 776`) |
 | `Engine.torqueCurve[]` | Engine torque curve [RPM, Nm] | `{400,0, ..., 7000,0}` (peak 8 Nm at 4500 RPM) | `{400,4, ..., 7000,0}` (peak 36 Nm, plateau 3830-5142 RPM) | C++ engine (`config.cpp:287, 793`) |
 | `Engine.rpmIdle` | Revolutions per minute at idle | `1200` | `1300` | `EngineGetRPMIdle()` (`Motorbike.c:151`); value in `config.cpp:292, 798` |
-| `Engine.rpmRedline` | Over-rev threshold with mechanical damage | `6000` | `6000` | `EngineGetRPMRedline()` (`MotorbikeScript.c:803`); value in `config.cpp:295, 801` |
+| `Engine.rpmRedline` | Over-rev threshold with mechanical damage | `6000` | `6000` | `EngineGetRPMRedline()` (`MotorbikeScript.c:814`); value in `config.cpp:295, 801` |
 | `Gearbox.ratios[]` | Transmission ratios per gear | `{3.93, 2.43, 0.83}` (3 gears) | `{2.5, 1.3, 0.95, 0.55}` (4 gears) | C++ engine / Gearbox (`config.cpp:307, 813`) |
 | `Wheels.Front.casterAngle` | Fork forward rake angle (caster in degrees) | `25.0` | `27.0` | C++ engine (`config.cpp:317, 823`) |
 | `Wheels.Front.animDamper` | Front suspension animation name | `"damperfront"` | `"damperfront"` | C++ engine / AnimationSources (`config.cpp:326, 832`) |
 | `Wheels.Rear.animDamper` | Rear suspension animation name | `"damperback"` | `"damperback"` | C++ engine / AnimationSources (`config.cpp:343, 849`) |
 | `NoiseCarHorn.strength` | Acoustic loudness for AI detection when sounding horn | `30.0` | `30.0` | `VehicleHornComponent.c:86` |
-| `m_VehicleContactDamageCoef` | Collision damage multiplier to vehicle | `0.03` | `0.035` | `MotorbikeScript.c:1278` (`Motorbike_01.c:5`, `Motorbike_02.c:5`) |
-| `m_CrewContactDamageCoef` | Collision damage multiplier to occupants | `0.018` | `0.012` | `MotorbikeScript.c:1279` (`Motorbike_01.c:6`, `Motorbike_02.c:6`) |
+| `m_VehicleContactDamageCoef` | Collision damage multiplier to vehicle | `0.03` | `0.035` | `Transport.c:701-704, 760` (1.30.164289 `MotorbikeScript.c:1278`) (`Motorbike_01.c:5`, `Motorbike_02.c:5`) |
+| `m_CrewContactDamageCoef` | Collision damage multiplier to occupants | `0.01` (`0.018` on 1.30.164289) | `0.012` | `Transport.c:707-710, 761` (1.30.164289 `MotorbikeScript.c:1279`) (`Motorbike_01.c:6`, `Motorbike_02.c:6`) |
 | `GetAnimInstance()` | Animation profile ID in Enfusion graph | `10` (`VehicleAnimInstances.MOTO1`) | `11` (`VehicleAnimInstances.MOTO2`) | `Vehicles.agf:1570`, `VehicleAnimInstances.c:13-14`, `Motorbike_01.c:47` and `Motorbike_02.c:48` |
 | `GetTransportCameraDistance()` | 3rd person camera distance (script override, not config key) | `2.5` | `3.0` | `DayZPlayerCameraVehicles.c:279`; value in `Motorbike_01.c:37`, `Motorbike_02.c:38` |
 | `GetTransportCameraOffset()` | Camera offset in model space (script override, not config key) | `"0 1.3 -0.25"` | `"0 1.4 -0.3"` | `DayZPlayerCameraVehicles.c:280`; value in `Motorbike_01.c:42`, `Motorbike_02.c:43` |

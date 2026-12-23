@@ -94,7 +94,7 @@ DayZ Tools is the only per-machine install needed. There's no per-clone API key.
 - **Before any in-game testing, run the offline linter. It exists and almost no one uses it:**
   `python <KNOWLEDGE_PACK>/tools/dayz-script-validator/scripts/script_validator.py <addon_root>`.
   Covers Enforce `.c`, `.layout`, `config.cpp`, `inputs.xml`, and `.rvmat`, and outputs **JSON**. Measured
-  2026-09-08 on LFPowerGrid: 271 files in ~60 s.
+  2026-09-08 on LFPowerGrid: 271 files in ~60 s. A scan only covers the implemented rules. For `config.cpp`, [convert a disposable copy and verify its decoded values](../dayz-pbo-build/SKILL.md#when-build-evidence-can-be-stale) before packing.
   - **Report keys are `errors` and `warnings` at the root**, not `findings`.
   - **And its exit code is 0 PASS / 1 FAIL / 2 WARN.** A clean tree with warnings exits with **2**:
     `if rc != 0` rejects it. Verified 2026-09-08 (0 errors, 47 warnings, `exit=2`).
@@ -110,7 +110,7 @@ DayZ Tools is the only per-machine install needed. There's no per-clone API key.
     replace boot, but a dangling reference after deletion is caught, and that is
     precisely what a symbol grep misses.
 - **DayZ cannot be tested standalone for mod work.** A local server MUST be loaded with the same mod set as the client. Every test/launch skill MUST start a local server alongside the client — never client-only.
-- **Both client and server MUST be `DayZDiag_x64.exe`, not the retail binaries.** Retail `DayZ_x64.exe` (client) and `DayZServer_x64.exe` (server) both block past the loading screen when `-filePatching` is enabled, but `-filePatching` is required for live source iteration (so the engine reads raw `.cpp`/`.c` from the `P:\<ModName>\` junction). The same `DayZDiag_x64.exe` runs in either mode — pass `-server` for server mode.
+- **Both client and server MUST be `DayZDiag_x64.exe`, not the retail binaries.** The retail client (`DayZ_x64.exe`) blocks past the loading screen when `-filePatching` is enabled and a diag client only joins a diag server, but `-filePatching` is required for live source iteration (so the engine reads raw `.cpp`/`.c` from the `P:\<ModName>\` junction). The retail `DayZServer_x64.exe` itself does load with that flag on Windows (1.30.164423; `dayz-test-ingame`, "Headless retail server as parity term"). The same `DayZDiag_x64.exe` runs in either mode — pass `-server` for server mode.
 - DayZ Diag lives in the DayZ game install dir alongside the retail exe. The DayZ Server Steam install (appid 223350) is NOT required for diag-mode testing; it's only relevant for retail-server testing (which is a separate skill if/when added).
 - The shared resolver is `find_dayz_diag()` in `dayz-preflight/preflight.py` (env `DAYZ_DIAG_PATH` → DayZ game install → Steam fallbacks). Use it; do not re-implement.
 - **Server `serverDZ.cfg` MUST contain `allowFilePatching = 1;`** for clients launched with `-filePatching` to connect. Without it the connection fails with `0x00020005` ("The server does not support the client's current filePatching setting"). `/dayz-launch-test` auto-bakes this into the default cfg and auto-appends it to existing cfgs that lack it.
@@ -552,7 +552,7 @@ That single line is enough — the agent/skill is expected to read this file whe
 
 Every DayZ skill using a magic number (LOD range, version range, density, instance limit, catalog counts) MUST cite source. This section is the container where verified canonical values will go. If a skill disagrees with this table, the skill is wrong — not this table.
 
-> ⚠️ NOTICE 2026-05-12 updated: narrative audit `rigorous-data-audit` from 2026-05-12 claimed Arma3↔DayZ contamination across 5 locations, but verification against actual files shows most audit findings were CONFABULATED (cited `9e9..1.1e10` for ShadowVolume when actual code uses correct value `10000`; cited `2e13/3e13/7e13` ranges as current bug when code has explicit comments stating those values were corrected). The following table lists values VERIFIED against actual files today, plus placeholders for those requiring P:\ vanilla check.
+> ⚠️ NOTICE 2026-05-12 updated: narrative audit `dayz-rigorous-data-audit` from 2026-05-12 claimed Arma3↔DayZ contamination across 5 locations, but verification against actual files shows most audit findings were CONFABULATED (cited `9e9..1.1e10` for ShadowVolume when actual code uses correct value `10000`; cited `2e13/3e13/7e13` ranges as current bug when code has explicit comments stating those values were corrected). The following table lists values VERIFIED against actual files today, plus placeholders for those requiring P:\ vanilla check.
 
 | Concept | DayZ canonical value | Verified source | Notes |
 |---|---|---|---|
@@ -591,21 +591,23 @@ pack's own `references/` and record the new `path:line`.
 ## Vanilla line numbers: which build (added 2026-10-28)
 
 DayZ 1.30 reached stable on 2026-10-15 (build 1.30.164078); the author's stable install ran
-1.30.164200 from 2026-10-21 and has run 1.30.164289 since the Steam update of 2026-11-04. On
+1.30.164200 from 2026-10-21, 1.30.164289 from the Steam update of 2026-11-04 and has run
+1.30.164423 since the Steam update of 2026-12-01. On
 2026-10-28 every vanilla script citation (a `.c` file, or `scripts\config.cpp`) in the skills,
 the `knowledge/` notes, `product-spec.md` and `compatibility-matrix.md` was re-checked against
 1.30.164200 and moved with the text it cites, where some build has that text (`history/` and
 `CHANGELOG.md` keep the lines of their dates). Citations of the game's data files were
 re-checked where the re-check could tell what they cite (see "Data files" below). On 2026-11-09
 the citations of the script files that 1.30.164289 changed were moved to it (see "1.30.164289"
-below). Read a citation by what is next to it:
+below), and on 2026-12-05 those of the files that 1.30.164423 changed (see "1.30.164423" below).
+Read a citation by what is next to it:
 
 | Citation | Its line numbers are from |
 |---|---|
-| no build named (`MotorbikeScript.c:141`, `3_game/global/game.c:1534`) | 1.30.164289 stable |
-| an `exp\` or `exp/` path (`exp\scripts\scripts\4_World\...`) | 1.30.164289 too. `exp\` is the folder of the first 1.30 extraction (1.30.164014 Experimental); the paths kept it, the lines moved |
+| no build named (`MotorbikeScript.c:144`, `3_game/global/game.c:1534`) | 1.30.164423 stable |
+| an `exp\` or `exp/` path (`exp\scripts\scripts\4_World\...`) | 1.30.164423 too. `exp\` is the folder of the first 1.30 extraction (1.30.164014 Experimental); the paths kept it, the lines moved |
 | labelled `1.29`, or inside a "hasta 1.29" / "up to 1.29" note | 1.29 stable |
-| labelled with another build (`1.30.164014 Exp`, `1.30.164078`, `1.30.164200`, `v1.24`) | that build. Where a later build changed it, the text says so |
+| labelled with another build (`1.30.164014 Exp`, `1.30.164078`, `1.30.164200`, `1.30.164289`, `v1.24`) | that build. Where a later build changed it, the text says so |
 | a file only 1.29 has: the `.agr` sub-graphs (`Combat.agr`, `Locomotion.agr`, `Vehicles.agr`), which 1.30 replaced with `.agf` files | 1.29 stable |
 
 - **1.30.164289.** It changed 27 of the 3,076 script files, all `.c`: `endebug.c`,
@@ -625,8 +627,21 @@ below). Read a citation by what is next to it:
   27 files were moved to their 1.30.164289 lines; where 1.30.164289 changed the code they cite,
   the text says what changed, and a line it gives for an older build names that build
   (`1.30.164200 HeatStroke.c:68-75`).
+- **1.30.164423.** The author's stable install has run it since the Steam update of 2026-12-01
+  (`DayZ_x64.exe` 1.30.164423.89). Its scripts are byte for byte those of Experimental
+  1.30.164393, so a line labelled 1.30.164393 is the same line on 1.30.164423. Against
+  1.30.164289 it changed 96 of the 3,076 script files, all `.c` (72 in `4_world`, 16 in `3_game`,
+  8 in `5_mission`), added three (`detectionboxdata.c`, `cctliquidframeprobe.c`,
+  `cctliquidsyntheticcursor.c`) and left `scripts\config.cpp` byte for byte the same. Its data
+  PBOs, models and terrain were not compared, so data citations keep the lines given below. On
+  2026-12-05 the citations of the 96 files were moved to their 1.30.164423 lines where
+  1.30.164423 keeps the text they cite (a line counts as kept only when two independent diffs
+  pair it with the same new line, and each moved line was read in the new tree); a citation
+  labelled with a build, 1.30.164289 included, keeps that build's lines. Where 1.30.164423
+  changed the code they cite, the text says what changed, and a line it gives for 1.30.164289
+  names that build (`1.30.164289 MotorbikeScript.c:1278`).
 - **Measurements keep their build.** "Measured in game, DayZ 1.30.164014 Exp" says where and
-  when something was observed. The re-checks of 2026-10-28 and 2026-11-09 moved citations; they
+  when something was observed. The re-checks of 2026-10-28, 2026-11-09 and 2026-12-05 moved citations; they
   did not repeat measurements, so unless the text says otherwise a measurement labelled with an
   older 1.30 build was not re-run on a later one.
 - **Claim records keep theirs too.** In `sources/claims.json` a claim's `source_revision` and
@@ -637,7 +652,7 @@ below). Read a citation by what is next to it:
   "DayZ 1.30 Exp" or "1.30 Exp" (dated notes, prose, router labels) was written while 1.30 was
   Experimental; its citations were moved like the rest.
 - **Pinned blocks say so.** A block copied from one build (for example the sealed
-  `rip-vehicle-import` family-B cookbook) or verified as a table on one build names that build
+  `dayz-rip-vehicle-import` family-B cookbook) or verified as a table on one build names that build
   in its header and keeps its lines.
 - **Data files.** A `scripts\config.cpp` line is the one in DayZ Tools' `P:\scripts\` extraction,
   which writes `name="x";`. The other configs were re-checked in `config.bin` files unpacked with
@@ -683,5 +698,10 @@ Reglas operativas:
 - If user has Asana/Linear connected, the tracker is single source of truth — do NOT create tasks automatically without confirming policy. Each row → a task titled `[F#] Issue`.
 - When closing tracker, retain it as auditable history (do not delete).
 
-Real case (2026-05-12 audit `rigorous-data-audit`): 13 reports + 1 index.md generated with ~333 audited facts. NO actionable tracker was generated. Detected debt (5 locations of Arma3↔DayZ contamination, off-by-6-orders magic numbers, Arma 3 base classes in DayZ list) remains in narrative format, not closeable one by one. Next audit: add fix-tracker from start.
+Real case (2026-05-12 audit `dayz-rigorous-data-audit`): 13 reports + 1 index.md generated with ~333 audited facts. NO actionable tracker was generated. Detected debt (5 locations of Arma3↔DayZ contamination, off-by-6-orders magic numbers, Arma 3 base classes in DayZ list) remains in narrative format, not closeable one by one. Next audit: add fix-tracker from start.
 
+### In-game test cycles and comments
+
+**DZ-R5.** Group compatible pending changes into one build after checking syntax, cross-file references and the files on disk. List the changed packages, the deployed hashes, a reproducible scenario and the expected observation for each change. Keep one-variable comparisons separate. If two cycles yield no new evidence, change the diagnostic approach before requesting another run.
+
+**DZ-R6.** Write English comments in the style of the vanilla source. Explain the constraint behind a branch, a unit or a non-obvious ordering dependency. Keep the module header. Leave dates, first-person accounts and the history of the fix in version control.

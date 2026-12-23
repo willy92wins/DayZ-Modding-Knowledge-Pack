@@ -74,4 +74,4 @@ while what is served is something else.
 directory and a witness line from the body. If they differ, you have servable duplication, not
 resolved duplication.
 
-Detail, map of five roots, and four measured simultaneous versions: [[LL-356]].
+Detail, map of five roots, and four measured simultaneous versions: LL-356.

@@ -14,12 +14,12 @@ drive/automate a car from a client peer or reason about "who drives":
 
 - The car is a **Pawn** (`Transport extends Pawn` under `FEATURE_NETWORK_RECONCILIATION`,
   transport.c:66 -> Car car.c:87 -> CarScript carscript.c:94). The `IsOwner()` of `IsServerOrOwner()`
-  (carscript.c:2592-2601) is the **car's network OWNERSHIP**, not the player's (glossary pawn.c:5-8:
+  (carscript.c:2488-2497) is the **car's network OWNERSHIP**, not the player's (glossary pawn.c:5-8:
   Owner = client controlling the pawn).
 - **`IsServerOrOwner()` DOES NOT gate throttle.** Its only consumers are teardown/fluids
-  (carscript.c:552/577/845). Throttle->physics is **proto native** (`SetThrottle` car.c:191, "future
+  (carscript.c:559/584/850). Throttle->physics is **proto native** (`SetThrottle` car.c:191, "future
   throttle value") and is applied by **body simulator = the OWNER**. The only script `SetThrottle`
-  (carscript.c:1202) is dead in production (`#ifdef DIAG_DEVELOPER`).
+  (carscript.c:1207) is dead in production (`#ifdef DIAG_DEVELOPER`).
 - A car **without client-owner = `IsAuthorityOwner`** (authority without owner, pawn.c:199-200) -> simulated
   by server -> a server-side `SetThrottle` **DOES move it**. This is a **single-box/SP
   artifact**, NOT proof that server drives cars owned by a client. (DayZ-MCP S0 F2:
@@ -40,9 +40,9 @@ drive/automate a car from a client peer or reason about "who drives":
   (LL-164) to network dimension. Origin: DayZ-MCP S0 (2026-06-28).
 - **Driving owner-side from script (the actuator — verified in-game 0→39 km/h):** `Car.SetThrottle/SetSteering/
   SetBrake` called from MISSION (`OnUpdate` / a job) DO NOT move owner-sim PHYSICS — **`super` of
-  `CarScript.OnInput(dt)` (`carscript.c:1041`) OVERWRITES them every frame** with local driver input=0. Fix: apply
+  `CarScript.OnInput(dt)` (`carscript.c:1046`) OVERWRITES them every frame** with local driver input=0. Fix: apply
   throttle INSIDE a `modded class CarScript.OnInput`, **AFTER `super.OnInput(dt)`** (where vanilla debug autopilot
-  `carscript.c:1202` does it). NO injection via `HumanInputController` (vehicle input is native,
+  `carscript.c:1207` does it). NO injection via `HumanInputController` (vehicle input is native,
   no override API). Symptom: "car belongs to owner but `SetThrottle` does not move it". Origin: DayZ-MCP Phase 5 (SP-032).
 
 ## Angular velocity is NOT yaw/pitch/roll; derive omega from the pose delta (SP-170, origen LFHeli 2026-08-05)
@@ -93,8 +93,8 @@ server-authoritative CarScript:
   (verified vanilla + Expansion): the engine sets it by native class. `FEATURE_NETWORK_RECONCILIATION` is
   unconditional (`defines.c:64`).
 - **Under PHYSICS the owner ALREADY simulates predictively** (full Pawn contract in vanilla: `pawn.c:256-329`
-  ObtainMove/ConsumeMove/ReplayMove/RewindState; `CarScriptMove/OwnerState` `carscript.c:2568-2588`;
-  `IsServerOrOwner()` `carscript.c:2592-2601`). Consequences:
+  ObtainMove/ConsumeMove/ReplayMove/RewindState; `CarScriptMove/OwnerState` `carscript.c:2464-2484`;
+  `IsServerOrOwner()` `carscript.c:2488-2497`). Consequences:
   1. A server that writes pose/velocity per tick (`SetOrientation`/`SetVelocity`) DOES NOT cooperate: it causes
      continuous owner<-authority correction = **structural round-trip lag + snap-backs**. The symptom is
      felt even on loopback (RTT is not the only latency: server tick + replication + rewind).
@@ -135,7 +135,7 @@ Expansion corpus). Recipe verified by vanilla source + compile gate (LFHeli 2026
   engine instantiates the types AT CONSTRUCTION, `pawn.c:235,:244` — overrides must exist on the
   class, not activate late), `ObtainMove`, `ConsumeMove`, `ReplayMove` (bool: honor super's
   rejection before processing), `ObtainState`, `RewindState(state, move, inout NetworkRewindType)`.
-  CarScript already implements Get*Type/ObtainState/RewindState (`carscript.c:2568-2588`) — super
+  CarScript already implements Get*Type/ObtainState/RewindState (`carscript.c:2464-2484`) — super
   ALWAYS and exactly once (super's ObtainState/RewindState carry `m_fTime`).
 - **Serialization**: `Write/Read` with super FIRST; NEVER serialize `vector` (expand to
   floats); `EstimateMaximumSize()` = super + 4 bytes per scalar (bool counts as 4, conservative).

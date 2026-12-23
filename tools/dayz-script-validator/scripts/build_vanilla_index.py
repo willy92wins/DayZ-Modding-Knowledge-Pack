@@ -26,6 +26,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from stripper import strip_enforce_comments_and_strings  # noqa: E402
 from shared.method_recognition import collect_method_signature  # noqa: E402
+from shared.vanilla_index_tree import collect_c_files, tree_digests  # noqa: E402
 from shared.vanilla_reference import (  # noqa: E402
     INDEX_SCHEMA_VERSION,
     VANILLA_NONEXISTENT_METHODS,
@@ -134,7 +135,10 @@ def _sha256_file(path):
 def tree_digest(files, root):
     digest = hashlib.sha256()
     for path in files:
-        digest.update(_posix_relative(path, root).encode("utf-8"))
+        # POSIX filenames decoded with surrogateescape can hold lone surrogates.
+        digest.update(
+            _posix_relative(path, root).encode("utf-8", errors="surrogatepass")
+        )
         digest.update(b"\0")
         digest.update(_sha256_file(path).encode("ascii"))
         digest.update(b"\n")
@@ -227,15 +231,6 @@ def _is_control_flow(signature):
 
 def _is_destructor(signature):
     return bool(re.search(r"\bvoid\s+~", signature))
-
-
-def collect_c_files(vanilla_root):
-    files = sorted(
-        path
-        for path in vanilla_root.rglob("*.c")
-        if path.is_file()
-    )
-    return files
 
 
 def scan_file(path, relative_path):
@@ -570,6 +565,10 @@ def build_index_document(vanilla_root):
     override_params, override_omitted = build_override_params(methods)
     platform_gated, omitted_multi_owner = build_platform_gated_methods(methods)
     nonexistent = verify_nonexistent_methods(files, vanilla_root)
+    # One read of each file for both digests, so that the two describe the
+    # same contents. The first is the stream of tree_digest() above, which
+    # the vanilla control's baseline records too.
+    spelt_digest, folded_digest = tree_digests(files, vanilla_root)
 
     member_count = sum(len(values) for values in base_members.values())
     document = {
@@ -578,7 +577,11 @@ def build_index_document(vanilla_root):
         "file_count": len(files),
         "parsed_file_count": len(files) - len(read_errors),
         "total_bytes": total_bytes,
-        "tree_digest": tree_digest(files, vanilla_root),
+        "tree_digest": spelt_digest,
+        # The same digest with the paths casefolded, by which the validator
+        # reads this index for a copy of the tree in other capitals; null
+        # when two paths casefold alike. tree_digest above is unchanged.
+        "tree_digest_casefold_v1": folded_digest,
         "generated_by": "build_vanilla_index.py",
         "global_class_names": dict(sorted(global_class_names.items())),
         "base_members": base_members,

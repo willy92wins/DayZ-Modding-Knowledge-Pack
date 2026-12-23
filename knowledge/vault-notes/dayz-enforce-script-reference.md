@@ -1,6 +1,6 @@
 # DayZ Enforce Script Reference
 
-Source skill: `C:\Users\<you>\.agents\skills\enforce-script-reference\SKILL.md:33-296`
+Source skill: `C:\Users\<you>\.agents\skills\dayz-enforce-script-reference\SKILL.md:33-296`
 Extraction date: 2026-05-14
 Evidence level: skill-sourced summary. Before using an exact API/signature in code, verify in `P:\scripts\` or approved source and record it in project `verified-apis.md`.
 
@@ -85,4 +85,4 @@ These are common risk areas, not standalone verified APIs:
 
 **Canonical diagnostics**: when a class "does not catch" with a hook that should cover it by inheritance, unbinarize mod config.bin (`CfgConvert.exe -txt -dst out.cpp config.bin`) and `grep "class X:"` to rebuild config chain. Compare against script chain. Any intermediate `*_Placeable_Base`, `*_Coverable_Base`, `*_Static_Base` that is child in script but sibling in config is suspicious. 30 seconds of verification, eliminates 80% of search space.
 
-**Documented case**: `A6_MilitaryStorageCrate` in LF_VStorage 2026-05-20. `A6_Openable_Placeable_Base` declares `: A6_Openable_Base` in script but `: A6_Storage_Base` in CfgVehicles. Fix: register all direct config-bases of concrete classes with cargo, not just the "logical" script base. See [`10_Projects/LF_VStorage/bug-ledger.md`](../10_Projects/LF_VStorage/bug-ledger.md) 2026-05-20 and [`10_Projects/LF_VStorage/verified-apis.md`](../10_Projects/LF_VStorage/verified-apis.md) (IsKindOf entry).
+**Documented case**: `A6_MilitaryStorageCrate` in LF_VStorage 2026-05-20. `A6_Openable_Placeable_Base` declares `: A6_Openable_Base` in script but `: A6_Storage_Base` in CfgVehicles. Fix: register all direct config-bases of concrete classes with cargo, not just the "logical" script base. See `10_Projects/LF_VStorage/bug-ledger.md` 2026-05-20 and `10_Projects/LF_VStorage/verified-apis.md` (IsKindOf entry).

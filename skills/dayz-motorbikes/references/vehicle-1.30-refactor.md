@@ -1,6 +1,6 @@
 # Vehicle Refactor in DayZ 1.30 (1.29 -> 1.30 Migration Guide)
 
-This document details the internal restructuring of the vehicle system introduced in DayZ 1.30 (written on Experimental build 1.30.164014; citations re-checked on stable 1.30.164200 and 1.30.164289). It covers the modular decomposition of `CarScript`, the escalation of responsibilities to `Transport`, the adoption of specialized components, and the migration guide for existing car mods.
+This document details the internal restructuring of the vehicle system introduced in DayZ 1.30 (written on Experimental build 1.30.164014; citations re-checked on stable 1.30.164200, 1.30.164289 and 1.30.164423). It covers the modular decomposition of `CarScript`, the escalation of responsibilities to `Transport`, the adoption of specialized components, and the migration guide for existing car mods.
 
 ---
 
@@ -10,9 +10,9 @@ In DayZ 1.30, `CarScript.c` (-1155 / +877 lines) ceases to be a self-contained m
 - **Moved to `Transport.c` (+438 lines)**:
   - Unified fluids definition: `enum ETransportFluid` (`Transport.c:52-63`), from which `CarFluid`, `BoatFluid`, and `MotorbikeFluid` inherit.
   - Physics collision caching and handling: `m_ContactCache`, `m_MomentumPrevTick`, `m_VelocityPrevTick`, `m_dmgContactCoef`, `m_VehicleContactDamageCoef`, `m_CrewContactDamageCoef` (`Transport.c:90-96`).
-  - Impact callback: `OnContact(...)` (`Transport.c:318`).
-  - Electrical source detection: `NeedElectricitySourceDevice()`, `GetElectricitySourceDevice()`, `GetElectricitySourceDeviceType()` (`Transport.c:830-843`; default returns `true`, `null`, and `""`).
-  - Vital parts check with callback: `CheckVitalItemCallback(...)` and virtual declaration `PartsHealthCheck()` (`Transport.c:423, 440`).
+  - Impact callback: `OnContact(...)` (`Transport.c:337`).
+  - Electrical source detection: `NeedElectricitySourceDevice()`, `GetElectricitySourceDevice()`, `GetElectricitySourceDeviceType()` (`Transport.c:1061-1074`; default returns `true`, `null`, and `""`).
+  - Vital parts check with callback: `CheckVitalItemCallback(...)` and virtual declaration `PartsHealthCheck()` (`Transport.c:427, 444`).
 - **Moved to Modular Components (`exp\scripts\scripts\4_World\Entities\Vehicles\Components\`)**:
   - Lights and reflectors -> `VehicleLightsComponent`.
   - Horn and AI acoustic noise -> `VehicleHornComponent`.
@@ -22,7 +22,7 @@ In DayZ 1.30, `CarScript.c` (-1155 / +877 lines) ceases to be a self-contained m
 
 ## 2. Removed and Obsolete-Marked Methods
 
-`CarScript.c` includes an explicit `//! DEPRECATED` section (`exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:2760-2981`):
+`CarScript.c` includes an explicit `//! DEPRECATED` section (`exp\scripts\scripts\4_World\Entities\Vehicles\CarScript.c:2661-2882`):
 
 | Obsolete Method in 1.30 | Official Code Annotation | Corrective Action in Mod |
 |---|---|---|
@@ -40,7 +40,7 @@ In DayZ 1.30, `CarScript.c` (-1155 / +877 lines) ceases to be a self-contained m
 
 [EXACT][CLAIM-MOTO-REFACTOR-130-PORT-BLOCKERS] Two corrections to this table (2026-10-26, checked on the 1.30.164200 stable scripts while porting a 1.29 quad).
 - `ToggleHeadlights()` is not in the `DEPRECATED` section because 1.30 deleted it. 1.29 declares it at `CarScript.c:2088`; in 1.30 `ActionSwitchLights` calls the native `Transport.LightToggle()` instead (`actionswitchlights.c:64`). An `override` of it stops the module from compiling.
-- The battery rows used to say "override `NeedElectricitySourceDevice()` and return `true`", which is already the default (`transport.c:830-833`). What a battery car needs is `GetElectricitySourceDevice()`, because the default `null` makes `CarScript` report `NO_BATTERY` with a battery attached (`transport.c:835-838`, `carscript.c:1768-1774`).
+- The battery rows used to say "override `NeedElectricitySourceDevice()` and return `true`", which is already the default (`transport.c:1061-1064`). What a battery car needs is `GetElectricitySourceDevice()`, because the default `null` makes `CarScript` report `NO_BATTERY` with a battery attached (`transport.c:1066-1069`, `carscript.c:1664-1670`).
 
 Detail: `dayz-vehicles/references/dayz-1-30-vehicles.md`.
 
@@ -98,7 +98,7 @@ Follow this step-by-step list to update an existing car:
   ```
 - [EXACT] **Step 5: Rename signatures and collision data access**:
   - If you had `protected void CarPartsHealthCheck()`, change it to `override protected void PartsHealthCheck()`.
-  - If you were reading `data[0].impulse`, update it to `data[0].m_Impulse`: it is a public member of `VehicleContactData` (`Transport.c:1153-1157`), and `CarContactData` remains as an empty subclass (`CarScript.c:53`).
+  - If you were reading `data[0].impulse`, update it to `data[0].m_Impulse`: it is a public member of `VehicleContactData` (`Transport.c:1402-1406`), and `CarContactData` remains as an empty subclass (`CarScript.c:53`).
 - [EXACT] **Step 6: Update horn actions**:
   Verify that your vehicle actions register `ActionVehicleHornShort` and `ActionVehicleHornLong` instead of the legacy `ActionCarHorn*`.
 - [DESIGN] **Step 7: Add modern friction in wheel config.cpp**:
@@ -110,11 +110,11 @@ Follow this step-by-step list to update an existing car:
 
 | Common claim in 1.29 guides | Reality in DayZ 1.30 | Evidence citation |
 |---|---|---|
-| *"To add lights to a car you must override `CreateFrontLight()` and create a `CarLightBase`"* | **FALSE**. Those methods are deprecated (`[Obsolete]`). The engine does not invoke them; you must create a `VehicleLightProfileBase` and register it in `m_LightsComponent`. | `CarScript.c:2937-2945` and `VehicleLightsComponent.c:61-64` |
-| *"The horn is scripted with `SetCarHornState(ECarHornState)` and `ActionCarHorn`"* | **FALSE**. The `ActionCarHorn*` classes still exist, but marked `[Obsolete("replaced by ActionVehicleHornBase")]`, and cars now register `ActionVehicleHornShort/Long`. The horn is operated with `m_HornComponent.SetMode(VehicleHornMode)`. | `ActionCarHorn.c:1-2`, `CarScript.c:2319-2320`, and `VehicleHornComponent.c:41-53` |
-| *"The battery is validated with `IsVitalCarBattery()`"* | **FALSE**. Obsolete method with no effect on starting. `Transport.NeedElectricitySourceDevice()` is consulted now. | `CarScript.c:2811-2817` and `Transport.c:830` |
-| *"Engine parts checking is scripted in `CarPartsHealthCheck()`"* | **FALSE**. The signature was absorbed by `Transport.c` and renamed to `PartsHealthCheck()`. | `Transport.c:440`, `CarScript.c:2121`, and `CarScript.c:2976-2979` |
-| *"Collision impulses are read in `data[0].impulse`"* | **FALSE**. The field is now `m_Impulse`, public, in the base class `VehicleContactData`; `CarContactData` is an empty subclass. No `impulse` member exists, so `.impulse` should not compile [UNVERIFIED: not compiled]. | `Transport.c:1153-1157` and `CarScript.c:53` |
-| *"Exhaust smoke is controlled directly via `m_exhaustFx`"* | **FALSE**. Manual FX variables are obsolete. The entire particle pipeline is managed in `VehicleVFXComponent`. | `CarScript.c:477-478` (`m_VFXComponent.PlayEffect`) and `CarScript.c:2760, 2779` (`m_exhaustFx` remains in the `//! DEPRECATED` section) |
+| *"To add lights to a car you must override `CreateFrontLight()` and create a `CarLightBase`"* | **FALSE**. Those methods are deprecated (`[Obsolete]`). The engine does not invoke them; you must create a `VehicleLightProfileBase` and register it in `m_LightsComponent`. | `CarScript.c:2838-2846` and `VehicleLightsComponent.c:61-64` |
+| *"The horn is scripted with `SetCarHornState(ECarHornState)` and `ActionCarHorn`"* | **FALSE**. The `ActionCarHorn*` classes still exist, but marked `[Obsolete("replaced by ActionVehicleHornBase")]`, and cars now register `ActionVehicleHornShort/Long`. The horn is operated with `m_HornComponent.SetMode(VehicleHornMode)`. | `ActionCarHorn.c:1-2`, `CarScript.c:2215-2216`, and `VehicleHornComponent.c:41-53` |
+| *"The battery is validated with `IsVitalCarBattery()`"* | **FALSE**. Obsolete method with no effect on starting. `Transport.NeedElectricitySourceDevice()` is consulted now. | `CarScript.c:2712-2718` and `Transport.c:1061` |
+| *"Engine parts checking is scripted in `CarPartsHealthCheck()`"* | **FALSE**. The signature was absorbed by `Transport.c` and renamed to `PartsHealthCheck()`. | `Transport.c:444`, `CarScript.c:2017`, and `CarScript.c:2877-2880` |
+| *"Collision impulses are read in `data[0].impulse`"* | **FALSE**. The field is now `m_Impulse`, public, in the base class `VehicleContactData`; `CarContactData` is an empty subclass. No `impulse` member exists, so `.impulse` should not compile [UNVERIFIED: not compiled]. | `Transport.c:1402-1406` and `CarScript.c:53` |
+| *"Exhaust smoke is controlled directly via `m_exhaustFx`"* | **FALSE**. Manual FX variables are obsolete. The entire particle pipeline is managed in `VehicleVFXComponent`. | `CarScript.c:484-485` (`m_VFXComponent.PlayEffect`) and `CarScript.c:2661, 2680` (`m_exhaustFx` remains in the `//! DEPRECATED` section) |
 | *"Vehicle animation graphs are inaccessible `.agr` binary files"* | **FALSE**. In 1.30, `Vehicles.agf` is shipped as editable Enfusion structured text. (corrected 2026-09-28) It was already false in 1.29, so it is not a 1.29 truth that 1.30 broke: 1.29 ships the vehicle sub-graph as the text `Vehicles.agr` in the old `$AnimGraph 7` format, and 1.30 changed the syntax. | `Vehicles.agf:1-3655`; `stable-1.29\anims_workspaces\DZ\anims\workspaces\player\player_main\Vehicles.agr:1` |
 | *"Bailing out while moving always uses the unique 8 km/h threshold of cars"* | **FALSE**. Dedicated thresholds exist: 8 km/h for cars, 5 km/h for boats, and 10 km/h for motorbikes (`MOTO_JUMPOUT_THRESHOLD`). | `ActionGetOutTransport.c:34-36` |

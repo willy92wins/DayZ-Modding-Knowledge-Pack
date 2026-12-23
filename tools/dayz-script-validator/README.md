@@ -112,7 +112,7 @@ were not measured again.
   an `--external-scripts` root. `bool Debug;` in a 4_World settings class
   made DayZDiag 1.29 refuse the module with `Variable name 'Debug' already
   used as type name` (inbox fb-20260928-025254-35c1); a local `Widget map`
-  failed the same way (enforce-script-reference `pitfalls-advanced.md`,
+  failed the same way (dayz-enforce-script-reference `pitfalls-advanced.md`,
   SP-317). Only a member and a local are on record; a parameter, an enum and
   a typedef are judged the same way without a failure on record. The match
   is exact case, so a member `debug` passes: identifiers are case-sensitive
@@ -218,8 +218,45 @@ were not measured again.
   `<`, `>` or a directive is skipped, and so is one with more arguments than
   parameters. Protos are read from the addon, the `--external-scripts` roots
   and the vanilla tree, so without a vanilla tree no vanilla proto is
-  judged, with no SKIP line. Only a proto's refusal is measured: an argument
-  of a script method and a down-cast in an assignment are not judged.
+  judged, with no SKIP line. Only a proto's refusal is measured here: an
+  argument of a script method is judged by `ES-SCRIPT-ARGUMENT-DOWNCAST`,
+  and a down-cast in an assignment is judged by neither rule.
+- `ES-SCRIPT-ARGUMENT-DOWNCAST` (FAIL or WARN): a name, or a member through a
+  name (`rec.m_RefEnt`), passed to a parameter of a script method (not a
+  `proto`) where the parameter's class derives from the class the argument
+  is declared as. A mod's `SubtreeBornInInventory(rec.m_RefEnt)`, with
+  `Object m_RefEnt` and `protected bool SubtreeBornInInventory(EntityAI
+  root)`, made DayZDiag 1.30.164289 refuse the Mission module with `Cannot
+  convert 'Object' to 'EntityAI' for argument '0' to method
+  'SubtreeBornInInventory'` (inbox fb-20261122-205419-250d); with
+  `EntityAI.Cast(rec.m_RefEnt)` the mod compiled, and
+  `ES-PROTO-ARGUMENT-DOWNCAST` had said nothing. That pair, an `Object`
+  where an `EntityAI` is taken, is FAIL; any other is WARN, because no
+  refusal of it is measured. Judged only when everything is known: the call
+  is in a method the validator reads, on a line that compiles, and is
+  `recv.Method(`, `this.Method(` or `Method(` with no receiver inside a
+  class body (a `modded class` included), the receiver read as in
+  `ES-PROTO-ARGUMENT-DOWNCAST` or, for `this` and no receiver, as the class
+  of the body around the call; the first class up the receiver's chain that
+  declares the method declares it as a script method every time, with one
+  parameter list; the argument is a plain name read the same way, or
+  `x.m` with the member read up the chain of the type of `x` (`this.m`
+  reads the enclosing class, never a local of that name); and the parameter
+  is not `out` or `inout` and has a plain class type whose chain holds the
+  argument's class above its own. `Class` is not judged as the argument's
+  class. A proto there is the proto rule's; a proto beside a script method
+  and two parameter lists (overloads) are skipped by both rules; for this
+  rule, that covers two lists in one class or along the receiver's chain.
+  Skipped:
+  `super.Method(` and `super.m`, a receiver that is not a plain name, an
+  unknown receiver, a name preceded by a dot or by an identifier other
+  than `return` or `else` (so `new Method(` and `thread Method(` and a
+  method header are no call), a call outside every class body, a bare name
+  that is also a global function, two levels of members (`x.y.z`), calls
+  and anything else as an argument, a call whose arguments hold `<`, `>` or
+  a directive, and one with more arguments than parameters. Script methods
+  are read from the addon, the `--external-scripts` roots and the vanilla
+  tree, so without a vanilla tree no vanilla script method is judged.
 - `ES-UNDEFINED-BUILTIN-METHOD` (FAIL): a call to a method that the vanilla
   tree's class of a built-in type does not declare. `vector gU =
   gF.Cross(gR);`, with `gF` and `gR` vector locals, made a DayZ 1.30.164200
@@ -292,22 +329,233 @@ python tools/dayz-script-validator/scripts/script_validator.py <addon_root> `
     --vanilla-root <tree> --game-root <DayZ install folder>
 ```
 
-When they differ, `VANILLA-ROOT-BUILD-MISMATCH` (WARN) gives the counts
-(files that differ, files the tree lacks, files only the tree has), the
-first five names and the PBO header's `version`; `info.vanilla_build` holds
-the counts either way, with `matches`. A folder carries no build number,
-and the header's `version` or the exe's version only name a build, so the
-comparison is by content. The PBO is read with the fail-closed reader of
+When they differ, `VANILLA-ROOT-BUILD-MISMATCH` gives the counts (files that
+differ, files the tree lacks, files only the tree has), the first five names
+and the PBO header's `version`; `info.vanilla_build` holds the counts either
+way, with `matches`. A folder carries no build number, and the header's
+`version` or the exe's version only name a build, so the comparison is by
+content. The PBO is read with the fail-closed reader of
 `tools/dayz-vehicle-proxy-contract` (a compressed entry is refused): a PBO
 that cannot be read, a folder without `dta\scripts.pbo` or a missing vanilla
-tree gives a SKIP line, never a match. Without `--game-root` nothing is
-compared. WARN exits 2, which a gate that accepts WARN lets through: a gate
-that must stop on a stale tree has to fail on this rule itself.
+tree gives a SKIP line, never a match. Without `--game-root` or
+`DAYZ_GAME_ROOT` nothing is compared. With `--game-root` on the command line,
+a mismatch is FAIL (in `errors`, exit 1) so a gate fails on a stale tree;
+with `DAYZ_GAME_ROOT`, it is WARN (in `warnings`, exit 2), which a gate that
+accepts WARN lets through. A limit left as it is: `rglob("*.c")` finds the
+tree's files and on POSIX tells capitals apart, so there a `.C` file is not
+seen; its PBO entry counts among the files the tree lacks, or is compared
+with a `.c` file whose path casefolds alike. On Windows a `.C` file is found.
 
 Measured on 2026-11-03: the 1.30.164014 Exp extract against a 1.30.164200
 game gives 111 `.c` files that differ and 14 that the tree lacks
 (`1_Core/proto/EnConvert.c` first); `P:\scripts` and an extract of the same
 `scripts.pbo` both match (3 056 files). The comparison takes about 1.7 s.
+
+## Which tree the vanilla index is
+
+`scripts/shared/vanilla_index.json` is local and optional. It is generated
+from one vanilla tree (`scripts/build_vanilla_index.py`) and gives four
+rules that tree's members and signatures: `ES-MEMBER-REDECLARE-BASE`,
+`ES-OVERRIDE-PARAM-NAME-MISMATCH`, `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS`
+and `ES-OVERRIDE-OF-PLATFORM-GATED-METHOD`. The other vanilla rules read
+the tree itself, so when the tree moves to another build and the index
+stays, one run judges against two builds. On 2026-11-18 an index of
+1.30.164289 read with the 1.30.164393 tree gave five false
+`ES-MEMBER-REDECLARE-BASE` findings (see "Vanilla control"); a 1.29 index
+had already turned the control red on 1.30 (inbox 4c83).
+
+With an index in use and a vanilla tree, each run compares them. The index
+records the count and the total bytes of the `.c` files of the tree it was
+built from, and the tree being read is counted with the generator's own
+walk. When either number differs, and no index kept beside it is of that
+tree (below), `VANILLA-INDEX-TREE-MISMATCH` (WARN)
+names the index file, the tree it was built from (the folder the generator
+read, its two numbers and the start of its `tree_digest`), the tree being
+read with its two numbers, and the command that rebuilds the index from
+that tree:
+
+```powershell
+python tools/dayz-script-validator/scripts/build_vanilla_index.py --vanilla-root <tree>
+```
+
+[EXACT][CLAIM-DSV-VANILLA-INDEX-COMPARED] `info.vanilla_index` holds both
+pairs of numbers either way, with `matches`, and `compared`, the list of
+what was compared: `file_count` and `total_bytes`, and `tree_digest` too
+when the index read is a file beside the default one (below). Moving the
+index away also clears the warning: the four rules then use only their
+curated tables. Without an index nothing is compared and nothing is
+reported; a file that is not JSON, of another `schema_version`, or without
+the four tables the rules read, each an object, is no index. What cannot be
+compared is a SKIP line, never a match, and leaves the verdict as it was:
+an index with no vanilla tree, an index that does not record the two
+numbers or did not parse every file of its tree, a tree that cannot be
+read. The folder's path is not compared: the same path holds another build
+after a refresh, and the generator writes the resolved path, which a
+`subst` drive spells another way. WARN exits 2, so what the section above
+says of a gate that accepts WARN holds here too. The vanilla control never
+gets this far: it SKIPs when an index is in use.
+
+[EXACT][CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT] A PC with more than one vanilla tree (the stable build's and an
+Experimental one, say) keeps an index of each: the default file for one
+and, for each other, a file beside it named
+`scripts/shared/vanilla_index.json.<name>`. The name is free but not empty;
+the build number serves. It is built with `--out`:
+
+```powershell
+python tools/dayz-script-validator/scripts/build_vanilla_index.py --vanilla-root <tree> `
+    --out tools/dayz-script-validator/scripts/shared/vanilla_index.json.<name>
+```
+
+Each run reads the default index from disk again, whatever an earlier run
+in the same process read. When that index is not known to be of the tree
+being read (a number differs, or it cannot be compared), the files beside
+it are tried in name order, and the first that is a whole index of that
+tree is read instead: the four rules judge with it,
+`info.vanilla_index.index` names it, `info.vanilla_index.compared` adds
+`tree_digest`, and the run has no `VANILLA-INDEX-TREE-MISMATCH` warning. A
+whole index is what the generator writes: a JSON object of this
+`schema_version` holding the four tables the rules read (`base_members`,
+`override_params`, `global_class_names` and `platform_gated_methods`, each
+an object), a `parsed_file_count` equal to its `file_count`, a
+`tree_digest` and, from indexes written since 2026-11-19, a
+`tree_digest_casefold_v1` (each digest 64 lower-case hex digits; the
+second may be null or missing). It is of the tree when its count and its
+bytes are the tree's and one of its digests is one of the tree's (below).
+Anything else beside the default index is passed over. When no file beside
+it is of the tree, the default index is read and the run warns, or gives
+its SKIP line, as above; the warning then also offers `--out` with such a
+name. The default file alone says whether there is an index: without one
+that loads, nothing beside it is read, so an index moved away under
+another name in the same folder stays away, for a later run and for the
+vanilla control in the same process too. Like the default index, those
+files are derived from Bohemia's scripts, and git ignores them. Index
+selection is process-wide state, so `validate_addon` does not support
+concurrent calls in the same process.
+
+For the default index the two numbers are compared and its `tree_digest`, a
+sha256 over the relative paths and the contents of the same files, is not,
+because hashing the tree on every run costs several times the count. The
+price is one blind spot: a tree with the same count and the same bytes but
+other contents is taken for the default index's tree, and then no file
+beside it is tried, not even one built from the tree being read. A file
+beside the default index is not taken on those two numbers: two trees can
+share them (one identifier renamed to another of the same length is
+enough), and taking one for the other would silence
+`VANILLA-INDEX-TREE-MISMATCH` and report a match. Its digest is compared
+too, and the tree is hashed only when a file beside the default index has
+the tree's two numbers.
+
+[EXACT][CLAIM-DSV-VANILLA-INDEX-CASEFOLD-DIGEST] That digest is compared up
+to the capitals of the paths, as the comparison with the PBO above compares
+names: `collect_c_files` matches `.c` regardless of case on POSIX as well
+as Windows, so an extraction that keeps the PBO's own capitals
+(`4_World/...` or `.C`) and one in lower case are one tree. (The comparison
+with the PBO goes no further: on POSIX it does not see a `.C` file, as
+"Which build the vanilla tree is" says.) Each file is read once for two
+digests of the tree: as spelt, which is `tree_digest`, and with each
+relative path casefolded and the files in the order of their casefolded
+parts, which the generator records as `tree_digest_casefold_v1`. For a tree
+whose paths are lower-case ASCII the two are one, so an index written
+before `tree_digest_casefold_v1` from such a tree, as `P:\scripts` and the
+extractions this pack describes are, is read for a copy in any ASCII
+capitals. One written from a copy with ASCII capitals is read for that
+spelling only, provided the older index recorded the same `.c` files (an
+older POSIX index of a tree with upper-case `.C` files omitted them, so its
+counts and digest do not match) and, across POSIX and Windows path-part
+orders, no two paths share the same lower-case spelling (when two paths tie
+in lower case, Windows `Path` sorting preserves directory traversal order
+and is not guaranteed to match across platforms), until it is rebuilt;
+likewise, for a non-ASCII lower-case letter whose
+`casefold` differs from its lower case (`ß` folds to `ss`), `tree_digest`
+and `tree_digest_casefold_v1` differ, so an older index without
+`tree_digest_casefold_v1` does not match another spelling (`ẞ`) until it is
+rebuilt. A tree with two paths that casefold alike, two files on a file
+system that tells capitals apart, has no casefolded digest and is compared
+as spelt. A path that UTF-8 cannot write (an unpaired surrogate, which NTFS
+keeps) or a file that cannot be read while hashing leaves the tree's
+digest uncompared: no file beside the default index matches, so the
+default index is read and the index check returns its warning or SKIP line,
+as before files beside it were read (when `--game-root` or `DAYZ_GAME_ROOT`
+is also active, `compare_vanilla_build` opens matching `.c` files from the
+tree without catching `OSError`, so an unreadable file can abort the run
+before any warning, SKIP line or result is produced). `casefold` also folds
+a few letters that are not ASCII (`ß` and `ss`, say), some of them to a
+capital: a small Cherokee letter folds to its capital (`ꭰ`, U+AB70, to `Ꭰ`,
+U+13A0), so an older index of `Ꭰ.c` is read for a copy `ꭰ.c`, though not
+one of `Ꭰß.c` for `ꭰß.c`, as `ß` folds too. DayZ's script paths are ASCII.
+
+Two limits remain:
+
+- Only the outer form of the four tables is checked: an index whose tables
+  are objects, with one of them emptied or a value of another type inside
+  one, is read (the default one on its two numbers, a file beside it on its
+  digest too), and can give a false PASS, a false finding or an exception.
+  Rebuild an index that was damaged.
+- The tree is walked once (`collect_c_files`) before it is counted and
+  hashed, and the generator parses each file before it hashes that list: a
+  file added after the walk is not in the list (so an index of the prior
+  tree can still match), and a file edited during generation after being
+  parsed leaves the index with tables from the earlier content and digests
+  from the later content. A file already in the list whose bytes change
+  between the count and the hash produces a different digest and does not
+  match the prior sibling index. Do not change a tree while it is validated
+  or indexed.
+
+Measured on the owner's PC on 2026-11-18 (Python 3.14.3, other work
+running on the PC), on the 1.30.164393 tree in `P:\scripts` (3 059 `.c`
+files, 14 001 771 bytes):
+
+- Count against digest, ten rounds of one after the other: the count took
+  0.28 to 0.49 s (median 0.36 s), and reading and hashing every file 1.66
+  to 2.44 s (median 2.01 s), 4.6 to 6.6 times as long. On the 1.30.164289
+  tree: 0.33 to 1.31 s against 1.76 to 3.40 s.
+- Inside six runs of the validator over a 114-file addon with
+  `--game-root`, the comparison took 0.32 to 5.81 s, 1.5 to 9.0 % of each
+  run (10.8 to 64.9 s). The `--game-root` comparison, which hashes those
+  files and the PBO's entries, took 1.40 to 20.4 s in those runs.
+- The three trees the owner's index has been built from differ in both
+  numbers: 1.29 (2 805 files, 12 566 266 bytes), 1.30.164289 (3 056,
+  13 952 124) and 1.30.164393 (3 059, 14 001 771).
+- With an index of the 164289 tree, that addon goes from PASS to WARN on
+  this rule alone, and 164393's `targetconditionscomponents` folder gives
+  the five `ES-MEMBER-REDECLARE-BASE` findings with this warning beside
+  them. With the index rebuilt from the 164393 tree both runs report
+  `matches`, the addon is PASS and the five findings are gone.
+- A walk with `os.scandir` that took the sizes from the directory listing
+  gave the same two numbers on both trees in 0.03 to 0.09 s. The count does
+  not take them from there: `collect_c_files` in
+  `scripts/shared/vanilla_index_tree.py`, the one function the generator
+  and the comparison count with, has walked with `os.scandir` since
+  2026-11-19 (a folder it cannot read then raises instead of being left
+  out), but it returns the paths, and each size is read with a `stat` of
+  its own.
+
+Measured there on 2026-11-19, with the 1.30.164289 tree back in
+`P:\scripts` and the 164393 tree in a folder of its own, the default index
+built from the 164289 tree and, beside it, `vanilla_index.json.164393` and
+an index of 1.29, all three written before `tree_digest_casefold_v1` (other
+work running on the PC):
+
+- Three addons of 114, 77 and 3 files, validated against the 164393 tree
+  with `--game-root` naming the Experimental install, go from WARN on
+  this rule alone to PASS, with `info.vanilla_index.index` naming the
+  `.164393` file; each run took 10.9 to 11.7 s, against 8.7 to 10.4 s
+  before. Against the default tree, with the stable install, they are PASS
+  on the default index before and after.
+- A copy of the 164393 tree whose paths keep the PBO's capitals (the same
+  3 059 files, bytes and contents) has another `tree_digest` and the same
+  casefolded one: against it the 114-file addon goes from WARN to PASS,
+  reading the `.164393` file.
+- 164393's `targetconditionscomponents` folder, validated against its own
+  tree, goes from the five `ES-MEMBER-REDECLARE-BASE` findings and this
+  warning to neither.
+- Ten rounds of the choice alone: against the 164393 tree 1.50 to 2.53 s
+  (median 1.87 s), hashing the tree included; against the 164289 tree,
+  whose numbers the default index has, 0.25 to 0.39 s (median 0.32 s). The
+  count alone took 0.24 to 0.43 s, and reading one index file 0.014 to
+  0.045 s.
+- The generator, run on both trees, writes the same document as before
+  plus `tree_digest_casefold_v1`, equal to `tree_digest` for both.
 
 ## Compile errors read from one file
 
@@ -365,12 +613,14 @@ log, or from a broken file the validator passed:
   end with different brackets open, or an `#ifdef` is never closed, the
   file is not judged. A file with an unterminated string or block comment
   is not judged either: the stripper's warning is the finding there.
-- `ES-MODDED-ENGINE-CLASS` (FAIL): `modded class Transport`. DayZDiag
-  1.29.163709 refused it with `Engine class 'Transport' cannot be modded.`
-  and `Can't compile "Game" script module!` (inbox
-  fb-20261005-233046-89d1). Transport is the only class listed: another
-  engine class goes in only after a compile refuses it. Mod the script
-  bases in 4_World instead, `CarScript` or `BoatScript`.
+- `ES-MODDED-ENGINE-CLASS` (FAIL) flags six targets confirmed by the compiler.
+  DayZDiag rejected `Transport` in 1.29.163709 (inbox fb-20261005-233046-89d1)
+  and `DayZPlayerInventory` and `Magazine` in 1.30.164200.
+  On 1.30.164484, `EntityAI`, `DayZCreatureAI` and `DamageSystem` each failed
+  in `3_Game` with `Engine class '…' cannot be modded.` Moving the declaration
+  to `4_World` or `5_Mission` produced `Unknown type` for the same target.
+  See [SP-568](../../skills/dayz-enforce-script-reference/references/pitfalls-advanced.md#engine-classes-that-reject-modded-class)
+  for tested alternatives and the scope of the check.
 - `ES-MULTILINE-CONDITION-OPERATOR` (FAIL): a line inside the parentheses
   of an `if (` or `while (` that ends in `&&` or `||`, once per header.
   DayZ 1.30.164014 server refused `if ((t >= A && t < B) ||` followed by
@@ -378,7 +628,7 @@ log, or from a broken file the validator passed:
   continuation (inbox fb-20261006-030019-e074). One measurement; FAIL since
   the vanilla control found nothing for it on 1.29.0.163451 and on
   1.30.164078 stable. The operator leading the next line is
-  the same parser rule (enforce-script-reference SKILL.md, SP-386) and is not
+  the same parser rule (dayz-enforce-script-reference SKILL.md, SP-386) and is not
   reported here; neither is a call's argument list over two lines.
 
 Each finding is wrong wherever the code compiles, so code under another
@@ -416,8 +666,9 @@ over that tree and fails if the findings differ from a measured baseline.
 The vanilla tree is Bohemia's and is not redistributed. Without a local
 copy the control SKIPs (exit 2) instead of pretending the tree was clean.
 
-A full run on DayZ 1.30 takes two to four minutes. It is a gate, not a unit
-test — do not put it in `unittest discover`.
+A full run on DayZ 1.30 takes three to six minutes (212 s when the baseline
+was measured, on 2026-12-05). It is a gate, not a unit test — do not put it in
+`unittest discover`.
 
 ```powershell
 python scripts/vanilla_control.py
@@ -433,7 +684,67 @@ cwd. `--update` rewrites the baseline on purpose after a DayZ patch or an
 accepted change; it prints what moved. Exit 0 is PASS, 1 is FAIL, 2 is
 SKIP (no tree, no baseline, unreadable, or a local
 `scripts/shared/vanilla_index.json` that the validator loads: the baseline
-measures the validator without one, so move that file away first).
+measures the validator without one, so move that file away first; another
+name in the same folder will do, since nothing beside a default index that
+is not there is read).
+
+The baseline is measured on one build, the stable one: `tree.dayz_build`
+names it and `tree.digest` identifies its tree. A tree of another build
+fails the control on the digest whatever the validator finds in it, so when
+the default tree holds another build (an Experimental extract in
+`P:\scripts`, say), keep a tree of the baseline's build beside it and name
+it. An Experimental build is not a reason to `--update`: the baseline moves
+when a stable patch lands.
+
+```powershell
+python scripts/vanilla_control.py --vanilla-root <tree of the baseline's build>
+```
+
+Measured on the owner's PC on 2026-11-18, with DayZ 1.30.164393 Experimental
+in `P:\scripts` and the 1.30.164289 stable tree in
+`P:\scripts_164289_20261105`: the control passes on the stable tree (8
+errors, 431 warnings) and, with no argument, fails on the Experimental one,
+on the digest and on `ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260`. That
+tree (3 060 files, 96 changed and 3 new) gives the same 8 errors and 434
+warnings; the three more are one `#else` each, which the rule does not
+analyse, in `constructionbase.c`, `actionmanagerclient.c` and `cctliquid.c`.
+
+On 2026-12-05 the baseline moved to DayZ 1.30.164423 stable
+(`DayZDiag_x64.exe` 1.30.164.423), whose script tree is that 1.30.164393
+tree byte for byte (3 060 files, digest `e99f99a9`). Measured on the
+owner's PC that day, with that build in `P:\scripts`: with no argument the
+control failed on the 1.30.164289 baseline as above. Full dumps of both
+trees with the same validator gave the same 8 errors, rule, file and line,
+and 431 against 434 warnings: those of the files that do not change are
+the same line for line, those of the changed files only move, and the
+three more are three new `#else` lines, `constructionbase.c:1034`,
+`actionmanagerclient.c:587` and `cctliquid.c:70`, each in an `#ifdef` or
+`#ifndef` block with a statement in both branches. That rule warns on
+every `#else` outside a comment, 259 in the 1.30.164289 tree and 262 in
+this one, and on one `#ifdef` with a tab inside its macro name,
+`ingamehudheatbuffer.c:166`, in both. `--update` changed only the warning
+counts, by those three, and the tree's digest, file count and bytes; then
+the control passed on that tree, with and without `--json`.
+
+The 1.30.164289 tree is kept in `P:\scripts_164289_20261205`. To run the
+control on it, name it and the baseline of that build, which is
+`tests/baselines/vanilla_control_baseline.json` as of commit `7ea95cc`,
+copied outside the repository:
+
+```powershell
+python scripts/vanilla_control.py --vanilla-root P:\scripts_164289_20261205 --baseline <copy of the 1.30.164289 baseline>
+```
+
+A local `scripts/shared/vanilla_index.json` holds the members and
+signatures of the tree it was built from, so rebuild it when the vanilla
+tree changes build (`python scripts/build_vanilla_index.py`). That day an
+index of 1.30.164289 read with the 164393 tree gave five false
+`ES-MEMBER-REDECLARE-BASE` findings, at
+`4_world/classes/useractionscomponent/targetconditionscomponents/cctliquidsyntheticcursor.c:26-28`
+and `:37-38`: 164393 moves those members of `CCTLiquid` into that new
+subclass. An index built from the 164393 tree gives none. A run of the
+validator with an index of another tree now warns: see "Which tree the
+vanilla index is".
 
 Every baseline entry carries the reason it is tolerated. `--update` keeps
 the reasons already written and cannot invent the missing ones, so it names

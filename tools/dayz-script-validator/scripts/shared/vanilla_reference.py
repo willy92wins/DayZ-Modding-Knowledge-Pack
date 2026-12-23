@@ -9,13 +9,25 @@ collision we don't yet know about), never false positives.
 
 An optional generated index (`vanilla_index.json`, produced by
 `scripts/build_vanilla_index.py`, not committed) extends these tables when
-present. Missing, corrupt, or schema-mismatched index files fall back to the
-curated tables with identical behaviour. On a key present in both, the curated
-entry wins (it carries a human-verified fix message).
+present. Missing, corrupt or schema-mismatched index files, and files without
+the four tables the lookups read as objects, fall back to the curated tables
+with identical behaviour. On a key present in both, the curated entry wins
+(it carries a human-verified fix message). The index holds the members and
+signatures of the tree it was built from, so an index of another tree than
+the one being read can report a false positive. The default index comes
+first: shared/vanilla_index_tree.py reads it when its file count and bytes
+are those of the tree being read, so a default index of another tree with
+the same two numbers is read even when the index of the tree is beside it
+(the README states that limit). Otherwise a whole index of that tree kept
+beside the default one, as `vanilla_index.json.<name>`, is read instead
+(use_sibling_index); when none is, vanilla_index_tree.py warns
+(VANILLA-INDEX-TREE-MISMATCH), or reports a SKIP when the default index
+cannot be compared with the tree.
 """
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 from pathlib import Path
 
@@ -24,8 +36,11 @@ INDEX_SCHEMA_VERSION = 1
 INDEX_FILENAME = "vanilla_index.json"
 
 _index_path_override = None
+# A file beside the default index, read instead of it (use_sibling_index).
+_index_path_sibling = None
 _index_loaded = False
 _index_data = None
+_index_disabled = False
 
 # Member variables declared in a vanilla base class. Used by
 # ES-MEMBER-REDECLARE-BASE (CANDIDATE-13): a mod class extending one of these
@@ -52,43 +67,108 @@ def default_index_path():
 
 
 def set_index_path_for_tests(path):
-    """Point the loader at a specific index file (or a missing path)."""
+    """Point the loader at a specific index file (or a missing path).
+
+    That file is then the only one read: use_sibling_index leaves it alone.
+    """
     global _index_path_override
     _index_path_override = path
     reset_index_cache()
 
 
+def index_path_is_pinned():
+    """Whether set_index_path_for_tests names the only index file read."""
+    return _index_path_override is not None
+
+
 def reset_index_cache():
-    global _index_loaded, _index_data
+    """Forget the index read, and the file beside the default one it was.
+
+    The next lookup reads the default index from disk again, or the pinned
+    one.
+    """
+    global _index_loaded, _index_data, _index_path_sibling
     _index_loaded = False
     _index_data = None
+    _index_path_sibling = None
+
+
+@contextmanager
+def without_local_index():
+    """Run with only the curated tables, reading no local index from disk."""
+    global _index_disabled
+    previous = _index_disabled
+    _index_disabled = True
+    try:
+        yield
+    finally:
+        _index_disabled = previous
 
 
 def _index_path():
     if _index_path_override is not None:
         return Path(_index_path_override)
+    if _index_path_sibling is not None:
+        return _index_path_sibling
     return default_index_path()
+
+
+# The tables the lookups below read; build_vanilla_index.py writes each as an
+# object. A file without one of them holds no index.
+_INDEX_TABLE_KEYS = (
+    "base_members",
+    "override_params",
+    "global_class_names",
+    "platform_gated_methods",
+)
+
+
+def _has_tables(index):
+    return all(isinstance(index.get(key), dict) for key in _INDEX_TABLE_KEYS)
+
+
+def _read_index(path):
+    """The index document in a file, or None when the file does not hold one.
+
+    It holds one when it is an object of this schema_version with the four
+    tables the lookups read, each an object, as build_vanilla_index.py
+    writes it. The default index, a pinned one and a file beside the default
+    one are all read through here.
+    """
+    try:
+        raw = path.read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except (
+        OSError,
+        UnicodeError,
+        json.JSONDecodeError,
+        RecursionError,
+        TypeError,
+        ValueError,
+    ):
+        return None
+    if not isinstance(data, dict):
+        return None
+    version = data.get("schema_version")
+    if (
+        not isinstance(version, int)
+        or isinstance(version, bool)
+        or version != INDEX_SCHEMA_VERSION
+    ):
+        return None
+    if not _has_tables(data):
+        return None
+    return data
 
 
 def _load_index():
     global _index_loaded, _index_data
+    if _index_disabled:
+        return None
     if _index_loaded:
         return _index_data
     _index_loaded = True
-    path = _index_path()
-    try:
-        raw = path.read_text(encoding="utf-8")
-        data = json.loads(raw)
-    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
-        _index_data = None
-        return None
-    if not isinstance(data, dict):
-        _index_data = None
-        return None
-    if data.get("schema_version") != INDEX_SCHEMA_VERSION:
-        _index_data = None
-        return None
-    _index_data = data
+    _index_data = _read_index(_index_path())
     return _index_data
 
 
@@ -97,6 +177,70 @@ def loaded_index_path():
     if _load_index() is None:
         return None
     return _index_path()
+
+
+def use_sibling_index(built_from_tree):
+    """Read an index kept beside the default one instead of the one in use.
+
+    The files are `vanilla_index.json.<name>` in the default index's folder,
+    with a name that is not empty, taken in name order. The first that holds
+    a whole index (_read_index: an object of this schema_version with the
+    four tables the lookups read) for which built_from_tree(tree) is true
+    becomes the index in use, where tree is what that index records of the
+    tree it was built from (the dict loaded_index_tree returns). Returns its
+    path, or None when there is no such file: the index in use then stays. A
+    path set with set_index_path_for_tests is never replaced.
+    """
+    global _index_path_sibling, _index_loaded, _index_data
+    if _index_disabled or _index_path_override is not None:
+        return None
+    default = default_index_path()
+    try:
+        siblings = sorted(default.parent.glob(INDEX_FILENAME + ".*"))
+    except OSError:
+        return None
+    for path in siblings:
+        if not path.name[len(INDEX_FILENAME) + 1:]:
+            # Nothing after the dot, in whatever capitals, is no name.
+            continue
+        data = _read_index(path)
+        if data is None:
+            continue
+        if built_from_tree(_tree_of(data)):
+            _index_path_sibling = path
+            _index_loaded = True
+            _index_data = data
+            return path
+    return None
+
+
+_INDEX_TREE_KEYS = (
+    "vanilla_root",
+    "file_count",
+    "parsed_file_count",
+    "total_bytes",
+    "tree_digest",
+    # Written since 2026-11-19: the digest with the paths casefolded
+    # (shared/vanilla_index_tree.py, tree_digests).
+    "tree_digest_casefold_v1",
+)
+
+
+def _tree_of(index):
+    return {key: index.get(key) for key in _INDEX_TREE_KEYS}
+
+
+def loaded_index_tree():
+    """What the index in use says of the tree it was built from, or None.
+
+    The values build_vanilla_index.py wrote, unchecked; a key the file lacks
+    is None. shared/vanilla_index_tree.py compares them with the vanilla
+    tree being read.
+    """
+    index = _load_index()
+    if index is None:
+        return None
+    return _tree_of(index)
 
 
 def base_member_set(base_name):
@@ -173,7 +317,7 @@ def vanilla_global_class_citation(name):
 # occurrences each; host-side grep over P:\scripts, 2026-06-10). Calling one
 # compile-fails with `Undefined function`. Used by ES-NONEXISTENT-METHOD
 # (CANDIDATE-43). Value = fix message with the verified alternative.
-# Source claims: enforce-script-reference SKILL.md:1599/:1605/:1630-1631
+# Source claims: dayz-enforce-script-reference SKILL.md:1599/:1605/:1630-1631
 # ("Deep-dive verified additions", added 2026-06-06).
 VANILLA_NONEXISTENT_METHODS = {
     # Real API: recipebase.c:159 `void InsertIngredient(int index, string ingredient, ...)`

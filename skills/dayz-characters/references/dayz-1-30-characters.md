@@ -62,7 +62,7 @@ Not extracted under `exp\` (`.anm`). Existence only: `work/pbo-listings/exp__Add
 
 ## Surrender (no dummy item)
 
-(desde 1.30: `Man.IsSurrendered()` at `exp/scripts/scripts/3_Game/Entities/Man.c:67`; `PlayerBase.SetSurrenderState(bool)` at `PlayerBase.c:2116`; `EmoteManager.ForceSurrenderState` is `[Obsolete("1.30: Use PlayerBase::SetSurrenderState instead")]` at `EmoteManager.c:1255-1258`.)
+(desde 1.30: `Man.IsSurrendered()` at `exp/scripts/scripts/3_Game/Entities/Man.c:67`; `PlayerBase.SetSurrenderState(bool)` at `PlayerBase.c:2121`; `EmoteManager.ForceSurrenderState` is `[Obsolete("1.30: Use PlayerBase::SetSurrenderState instead")]` at `EmoteManager.c:1265-1268`.)
 
 The parent skill never documented `SurrenderDummyItem`. Do not detect surrender by an item-in-hands classname.
 
@@ -73,7 +73,7 @@ These sit on worn clothing, but they fire on the humanoid:
 - `DEF_DUST_PARTICLE_BREATH = 3` and `DEF_DUST_PARTICLE_EYES = 4` (`exp/scripts/scripts/3_Game/constants.c:549-550`)
 - Airborne solid agents: `eAgents.SILICOSIS = 512`, `eAgents.EYES_IRRITATION = 1024` (`EAgents.c:14-15`)
 - `PluginTransmissionAgents` `AGT_AIRBOURNE_SOLID` uses `GetProtectionLevelCachedEquipment(DEF_DUST_PARTICLE_BREATH, MASK)` for silicosis and `DEF_DUST_PARTICLE_EYES` with `EYEWEAR|MASK|NVG` for eye irritation (`PluginTransmissionAgents.c:414-433`, helper `:577-594`)
-- `Environment.HeadGearProtectionAgainstSun` reads `InventorySlots.HEADGEAR` heat isolation (`Environment.c:2037-2064`)
+- `Environment.SunProtectionCoef` (on 1.30.164289 `HeadGearProtectionAgainstSun`) sums the heat isolation of the clothing in the slots of `m_SunProtectionSlots`, which vanilla fills with `InventorySlots.HEADGEAR` only (`Environment.c:2044-2059`, the slots at `:256-259`)
 - Heat path: `HeatComfortMdfr` feeds `ThermalBiasHandler`; `HeatStrokeMdfr` has four stage thresholds `{0.0, 0.4, 0.6, 0.85}` (`HeatStroke.c:1-4`) plus `HeatStrokePhase1Mdfr`…`HeatStrokePhase4Mdfr`. Dust diseases: `SilicosisMdfr`, `IrritatedEyesMdfr`.
 
 [DESIGN] A custom mask/helmet for a humanoid must set those protection types or sandstorm agents ignore the mesh. Full clothing slot rules live in `dayz-clothing`.

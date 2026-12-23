@@ -19,7 +19,8 @@ on 2026-11-17 (`tools/list`, 26 tools); the v3.0.2 server was measured the day b
 - **Structured arguments.** Paths and PBO entry names (`scripts\4_World\x.c`) go in as JSON strings, so there is
   no shell quoting of backslashes, spaces or `$`, and no PowerShell-versus-sh translation on Windows.
 - **Results an agent can read.** [EXACT][CLAIM-DAYZMAKE-MCP-RESULTS] Warnings come first (`warnings:` and one line each, then a blank line, then the
-  output), so a cut never drops them. A failure is a result with `isError: true` and the message as its text; the
+  output), so a cut never drops them.
+- **Errors an agent can correct.** [EXACT][CLAIM-DAYZMAKE-MCP-ISERROR] A failure is a result with `isError: true` and the message as its text; the
   server keeps running and the call can be corrected.
 - **Bounded output.** A reply is capped at 200 000 bytes and ends with
   `[truncated: showing bytes A-B of N; call again with offset=B]`; `pbo_cat` and `api_source` take `offset` and
@@ -33,7 +34,7 @@ on 2026-11-17 (`tools/list`, 26 tools); the v3.0.2 server was measured the day b
 Look for tools whose names end in the server's tool names (`api_class`, `pbo_build`, ...). The prefix comes from
 the name the server was registered under, for example:
 
-- `mcp__dayzmake__api_class`: registered as `dayzmake` (`claude mcp add dayzmake -- dayzmake mcp`);
+- `mcp__dayzmake__api_class`: registered as `dayzmake` (section 3 has the command);
 - `mcp__plugin_dayz-dev_dayzmake__api_class`: registered by bzed's `dayz-dev` Claude Code plugin.
 
 In Claude Code they may be deferred: `ToolSearch` with `dayzmake` finds them. If no such tools exist, offer the
@@ -44,7 +45,8 @@ client need not show that to the agent). `dayzmake --version` checks the binary 
 can be older: a client keeps the server process it started, so after an upgrade the old binary keeps answering
 until the client restarts the server (in Claude Code: `/mcp` and reconnect it, or a new session). When the
 version matters (it does for `pbo_unpack` of third-party PBOs and `pbo_verify`, see `dayz-pbo-build`), ask for that
-restart after an upgrade.
+restart after an upgrade. One check needs no version number: `api_grep`, `api_config` and `extract` are new in
+`v3.1.0`, so a server that lists them is `v3.1.0` or later, and one that lists the other tools without them is older.
 
 ## 3. Register it
 
@@ -58,8 +60,8 @@ claude mcp add -s user dayzmake -- "$HOME/.local/bin/dayzmake" mcp
 ```
 
 [EXACT][CLAIM-DAYZMAKE-MCP-REGISTER] Without `-s` the scope is `local` (this project, for this user only); `-s project` writes a `.mcp.json`
-into the project for everyone who opens it (`claude mcp add --help`, 2026-11-16); a project-scoped entry is
-shared, so it names the path where everyone installs the verified binary. Any other MCP client: a `stdio` server
+into the project for everyone who opens it (scopes and default: `claude mcp add --help`, 2026-11-16; the file: the
+Claude Code MCP docs, 2026-12-23); a project-scoped entry is shared, so it names the path where everyone installs the verified binary. Any other MCP client: a `stdio` server
 whose command is the absolute path of the verified binary and whose argument is `mcp`; JSON does not expand `~` or
 `$HOME`, so write the path out. The shape most clients read is in the Pack's `.mcp.example.json`:
 
@@ -81,8 +83,8 @@ warnings per name in each call.
   files, and overwrite them when `force` is set. Pass `force` only when the user asked for that file to be
   replaced.
 - Untrusted PBOs (Workshop content, anything you did not build): `pbo_inspect` and `pbo_cat` read without
-  writing; `pbo_unpack` and `extract` into a fresh, empty folder skip unsafe entry names (>= `v3.1.0`; check the version as in
-  section 2).
+  writing; `pbo_unpack` and `extract` into a fresh, empty folder skip unsafe entry names (>= `v3.1.0`; section 2 says how
+  to tell).
 - `pbo_cat` without `target` returns an entry only if it is UTF-8 text (a `config.bin` gives an error that says to
   pass `target`); `config_derapify` then reads the written file.
 

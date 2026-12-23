@@ -84,13 +84,13 @@ sandbox** → candidate for `introspection` task (APPEND to SKILL.md with fix se
 for a pipeline maintenance session. Converter fix is already validated; inspector
 fix requires rewriting `build_memory_lod` to rebuild from `lods[memory].selections`.
 
-Cross-ref: handoff [`30_Sessions/2026-05-21-kt-roadkill-armed-faithful-mlod-stepB-unblock.md`](../30_Sessions/2026-05-21-kt-roadkill-armed-faithful-mlod-stepB-unblock.md),
+Cross-ref: handoff `30_Sessions/2026-05-21-kt-roadkill-armed-faithful-mlod-stepB-unblock.md`,
 lesson `LL-006`, project bug-ledger `bug-tool-001/002`.
 
 ## Related
 
 - [[dayz-model-pipeline]] — `.p3d` assembly/editing with py3d; Memory LOD selections are authored here.
-- [[dayz-p3d-inspector]] — inspector runbook (Bug 2: recipe→build round-trip wipes memory).
-- [[dayz-p3d-audit]] — membership/winding/Component01 verification closing operational gate.
+- dayz-p3d-inspector — inspector runbook (Bug 2: recipe→build round-trip wipes memory).
+- dayz-p3d-audit — membership/winding/Component01 verification closing operational gate.
 - [[dayz-capacidades-verificadas]] — cross-cutting limitation: ODOL v55 reader does not parse anims section.
 - [[dayz-animations-creatures-weapons]] — why `*_axis` matter: animation axes for doors/wheels/suspension.

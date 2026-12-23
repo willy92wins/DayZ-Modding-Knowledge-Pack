@@ -75,6 +75,41 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
    (`SCARH` / a 1.29 pistol / CZ527 / CZ61). On 1.30.164200 they ship in `nasdara\addons\weapons_nasdara.pbo`,
    not in `weapons_firearms` / `weapons_pistols`, and a config parent is not always the script parent
    (`SCARL_Base: Rifle_Base` in config, `: SCARH_Base` in script). → `dayz-1-30-weapons.md`.
+8. **W-MAG1 — a new magazine `.p3d` must sit in the frame of the vanilla magazine it stands in for.**
+   `[OFFLINE MEASURED]` Mag6L31 (6L31 60-round AK-74 magazine, 2026-11-23; the owner's in-game test on
+   1.30.164289 passed). An attached magazine is drawn with ITS OWN model at the weapon's magazine proxy
+   (`aks74u.p3d` carries `proxy:\dz\weapons\attachments\magazine\magazine_ak74_30rnd.001`; the vanilla AK74
+   uses `ak101.p3d` and its `magazine_ak101_30rnd` proxy), so the model's origin and tilt decide whether it
+   seats in the magwell. Measure it, do not eyeball it: debinarize the vanilla magazine and the weapon, then
+   search rotation and offset maximizing the side-silhouette IoU over the top 5 cm (here θ 7.5°, IoU 0.946:
+   the artist's mesh had its feed lips level, the vanilla frame tilts them). Check the result at the proxy
+   with `p_weapon = anchor + p_mag @ py3d.proxy_frame_to_engine(R)` (rows), where
+   `anchor, R, ambiguous, deg = py3d.derive_proxy_frame(tri)`: that places the vanilla magazine in the magwell, the raw
+   frame does not. Keep `autocenter=0` in the Geometry LOD, as vanilla does. claim: CLAIM-WPN-MAG-VANILLA-FRAME
+9. **W-MAG2 — magazine compatibility is config only, and a script-spawned magazine is EMPTY.**
+   `[VERIFIED-vanilla]` 1.30.164289. `class AK74_Base: Rifle_Base { magazines[] += {"Mag_X"}; };`, with
+   `DZ_Weapons_Firearms_AK74` in `requiredAddons`, reaches AK74, AKS74U and their colour variants, because
+   none of them redefines `magazines[]` (`DZ\weapons\firearms\ak74\config.cpp:50`). The engine decides with
+   the native `Weapon.CanAttachMagazine` (`P:\scripts\4_world\entities\core\inherited\weapon.c:216`), so no
+   script hook widens a magazine to "every weapon that takes magazine X": a modded weapon with its own list
+   needs its own line. When testing, `CreateInInventory` (and dayz-mcp `inventory_give`) creates the magazine
+   with no rounds, and the quick reload `FirearmActionAttachMagazineQuick` takes
+   `WeaponManager.GetPreparedMagazine()`, which skips empty magazines
+   (`P:\scripts\4_world\classes\weapons\weaponmanager.c:1093`): the action is refused. Fill it first with
+   `ActionLoadMagazineQuick` (magazine in hands, compatible rounds in the inventory, which also tests
+   `ammoItems[]`), or use `FirearmActionAttachMagazine`, which targets the magazine and needs no rounds
+   (`firearmactionattachmagazine.c:26-35`). claim: CLAIM-WPN-MAG-PREPARED-NEEDS-AMMO
+10. **W-CFG2 — overriding one fire mode's sound on a weapon you do not own: mode class with NO parent, base
+    forward-declared, and the `Ext` array for the suppressor.** `[source_verified]` Moon. Re-declare the
+    weapon base and put the arrays straight inside its mode classes — `class mini14_Base: M4A1_Base`
+    holding `class SemiAuto { soundSetShot[] = {shot, tail, interior tail}; soundSetShotExt[] = {}; }` and
+    the same for `FullAuto` — above a forward declaration of the base it inherits,
+    `class M4A1_Base: Rifle_Base{};` (Moon: core/audio/overrides/mini14/config.cpp:88-105). Whether the
+    forward declaration is needed, or the parser would resolve `M4A1_Base` anyway, was not tested; the
+    mod writes it. A mode class declared **without** a parent MODIFIES the inherited mode; one with
+    `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` means only the shooter's own shot
+    changes: it is the row the other clients play when a suppressor is fitted (see
+    `cfgweapons-contract.md` § fire modes for the row layout).
 
 **Memory-point sanity** (each was a real AI-mesh bug on MK47): `usti hlavne`/`konec hlavne` share Y and
 Z (level bore); `bolt_axis` parallel to bore; eject direction within ~25° of the reference; `eye` height
@@ -106,6 +141,8 @@ or another packed peer. On 1.30.164200 their own models are in `weapons_nasdara.
 | Stuck in single / full-auto missing | W-CFG1 — `Mode_*` declared inside `CfgWeapons` instead of ROOT scope | `cfgweapons-contract.md` §Mode_* |
 | Tilted fire line / muzzle flash off-axis | memory-point sanity: `usti`/`konec` not level, or `usti hlavne` misplaced | `p3d-selection-contract.md` §sanity |
 | Magazine won't attach / wrong slot | `magazines[]` / `inventorySlot` mismatch vs the mag class | `cfgweapons-contract.md` §attachments |
+| New magazine hangs below the magwell or sinks into the receiver | W-MAG1 — the `.p3d` is not in the vanilla magazine's frame | W-MAG1 above |
+| Test quick reload refused with a script-given magazine | W-MAG2 — the magazine is empty; `GetPreparedMagazine` skips it | W-MAG2 above |
 | Optics / attachment slot won't accept X | `attachments[]` slot name vs the attachment's `inventorySlot`; mount-gated optics | `cfgweapons-contract.md` §attachments |
 | **Grip / hands / ADS / rider pose wrong** | NOT this skill — anim | `dayz-animation-pipeline` → `weapon-in-hands.md` |
 | **Bolt-slide / reload / fire / jam-unjam MOTION** | NOT this skill — anim (`.anm`/`.asi` authoring) | `dayz-animation-pipeline` → `weapon-anim-*` |
@@ -125,9 +162,9 @@ or another packed peer. On 1.30.164200 their own models are in `weapons_nasdara.
 | The weapon-states `.anm` (bolt slide, bullet eject), fire/reload/chamber **action anims**, unjam loop | `dayz-animation-pipeline` → `weapon-anim-*`, `weapon-in-hands.md` |
 | The memory-point catalog table + the grip viewer `weapon_grip_viewer.py` | `dayz-animation-pipeline` → `weapon-in-hands.md` (referenced, not copied) |
 | Geometry assembly / LODs / procedural textures | `dayz-model-pipeline` |
-| Texture / rvmat zones | `dayz-texture-pipeline` |
+| Texture / rvmat zones | `dayz-texture-pipeline` → `weapon-texturing.md` (what vanilla and two large weapon mods ship), `optics-reticles.md` |
 | `.p3d` collision / action / path audit | `dayz-p3d-audit` |
-| Enforce Script (`modded class`, config-script side) rules | `enforce-script-reference` |
+| Enforce Script (`modded class`, config-script side) rules | `dayz-enforce-script-reference` |
 | PBO packaging / binarize | `dayz-pbo-build` |
 | In-game build/deploy/launch + auto-verify | `dayz-test-ingame` (+ `dayz-mcp-verify`) |
 | 1.30 pistol anim-state getters, open-bolt mag detach, explosion FX API, Nasdara weapons | **THIS skill** → `dayz-1-30-weapons.md` |
@@ -183,10 +220,10 @@ ballistics, loot logic, scaling that must also work for modded weapons):
   `weapon_magazines.pbo`). This is how the coverage numbers above were established on a machine with no
   unpacked vanilla tree — reach for it before declaring a config claim unverifiable.
 - Cartridge -> ammo type for the damage system: `AmmoTypesAPI.MagazineTypeToAmmoType(magType, out ammoType)`
-  — `P:\scripts\3_game\global\ammotypes.c:26`, used by vanilla in `weapon_base.c:840` `[VERIFIED-vanilla]`.
+  — `P:\scripts\3_game\global\ammotypes.c:26`, used by vanilla in `weapon_base.c:868` `[VERIFIED-vanilla]`.
   Do not hand-roll a `CfgMagazines <t> ammo` lookup.
   (up to 1.29: `ammotypes.c:14`, used in `weapon_base.c:848`.) (since 1.30: `MagazineTypeToAmmoType` is
-  `exp\scripts\scripts\3_Game\Global\AmmoTypes.c:26`; vanilla `Weapon_Base.c:840`.
+  `exp\scripts\scripts\3_Game\Global\AmmoTypes.c:26`; vanilla `Weapon_Base.c:868`.
   `GetExplosionParticleID` is gone — MUST call `AmmoTypesAPI.GetExplosiveEffectData(ammoName, surfaceName)`
   and read `m_ParticleID` / `m_SoundSetName` on `ExplosiveEffectData`. → `dayz-1-30-weapons.md`.)
 - A cartridge damage profile is readable BEFORE firing:
@@ -195,6 +232,29 @@ ballistics, loot logic, scaling that must also work for modded weapons):
   `[VERIFIED-vanilla]`. This is how a mod caps absurd modded ammo without a whitelist.
 - `iconCartridge` is nominally a UI icon field reused as the cartridge class: confirm per-pile coherence
   against a debinarized config before shipping balance that depends on it. `[UNVERIFIED]`
+
+## CfgAmmo and explosion effects — change one field, mute one method `[source_verified]`
+
+Two different mistakes both look like "the mod changed more than it meant to".
+
+**Copying a vanilla `CfgAmmo` class whole pins the build you copied.** The Moon audio override
+re-declares `class Bullet_Base: BulletCore` with `hit`, `indirectHit`, `model`, `casing` and the rest
+spelled out, next to the impact sound arrays it actually wanted (Moon: core2/audio/overrides/ammo/config.cpp:24-60).
+Configs merge by name and the copy wins, so every later vanilla change to those gameplay fields is
+reverted silently — no error, no warning, and it survives a version bump with nothing in the file
+guarding it. Declare only the arrays you touch and let the merge keep the rest, the same way muting a
+`SoundSet` keeps its shaders. The copy can still be dated: it carries rows for Sakhal surfaces
+(`sakhal_snow`, `sakhal_ice_sea`, `sakhal_volcanic_red`, …), which a build older than the Sakhal map would
+not have (Moon: core2/audio/overrides/ammo/config.cpp:195-206).
+
+**A vanilla explosion effect is silenced from script, not by editing its config.** `class moon_fraggrenade
+extends RGD5Grenade` sets its ammo type in the constructor and then overrides `CreateLight()` with an empty
+body and no `super` call, so the grenade adds no light of its own; `modded class FlashbangEffect` does the
+same to `PlaySound()` (Moon: moongear/scripts/4_World/moongear_grenades.c:1-26). The new ammo inherits the
+vanilla one and changes a single field, `particle` (Moon: moongear/config.cpp:91-98). That is cheaper and
+more stable than rewriting the effect's config: nothing is removed, one virtual is muted. For the
+explosion itself, `CfgAmmo particle` is the channel — the 1.30 notes below say why the script-side call is
+gone.
 
 ## DayZ 1.30
 
@@ -210,7 +270,7 @@ What changes, what breaks, and the migration checklist. Full citations and `[EXA
   1.30.164200 ships them in `nasdara\addons\weapons_nasdara.pbo`.
 - Pistol FSM anim IDs are virtual getters on `Pistol_Base` (`Pistol_Base.c:611-629`, wired at `:203-212`).
 - `OpenBolt_Base.SetActions()` adds `FirearmActionDetachMagazine` (`OpenBolt_Base.c:388`).
-- `Weapon_Base.EEItemDetached` calls `ValidateAndRepair()` when the detached item is a magazine (`Weapon_Base.c:1121`).
+- `Weapon_Base.EEItemDetached` calls `ValidateAndRepair()` when the detached item is a magazine (`Weapon_Base.c:1149`).
 - Explosion FX: `ExplosiveEffectData` + `GetExplosiveEffectData(string, string)` replace
   `GetExplosionParticleID`. `ExplosivesBase.SetParticleExplosion` / `AddExplosionEffectForSurface` are
   `[Obsolete("1.30: Handled in AmmoTypes instead")]`.
@@ -250,3 +310,11 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about template-based weapon fitting, memory points, optics (2D eyepiece, `OpticsInfo`, FOV rule), melee fitting and LOD decimation ratios. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Game HUD mode labels
+
+[DESIGN] Test the HUD classifier with two different configuration labels that yield the same numeric telemetry. A DayZDiag 1.30.164423 fixture returned an identical count for the `Double` and burst labels. Preserve the configured class and localised label in the fixture. A count alone cannot distinguish the two. Keep untested classes out of the expected results. <!-- claim: CLAIM-QUEUE-562-DAYZ-WEAPONS -->

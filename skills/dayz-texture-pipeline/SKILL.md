@@ -7,6 +7,8 @@ description: Use when working with DayZ textures, .paa files, .rvmat materials, 
 
 Use this skill to design, edit, validate, and package DayZ texture/material work. It covers visual texture maps, `.paa` conversion, `.rvmat` authoring, config material wiring, damage materials, emissive/glass variants, penetration materials, and advanced Multi shader masks.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Non-negotiable rules
 
 1. Verify every DayZ path, config property, and material pattern against the current mod or unpacked vanilla data before writing a final answer or diff.
@@ -28,7 +30,7 @@ Use this skill to design, edit, validate, and package DayZ texture/material work
 5. Mark templates as `[DESIGN]` until adapted to the real addon paths, selections, UV sets, and verified vanilla reference.
 6. **UI textures (loading screens, menu backgrounds, map images): NEVER change the tone curve on the strength of an offline model — the engine's transfer function must be MEASURED from a screenshot first** (added 2026-08-21, rewritten same day after the first version shipped a regression).
    - **What is measured**: a mod running in production carried a full `sRGB→linear` decode on its source. An offline model built from a vault note ("1.29 washes UI by +35% luma, contrast 76→58", Bohemia T198202) said this was a ~4x overshoot, so it was replaced with a gentle photographic curve. **In-game the result was much brighter than before** — the user's report, the only real datum in the whole exercise. Working backwards, `linear→sRGB` on the old texture predicts a render of 132.31 against a source median of 132.51: an exact cancellation. So the engine plausibly treats the UI `.paa` as LINEAR data and encodes it for display, making `sRGB→linear` on the source the correct inverse and the note's "+35%" model wrong or measured on something else.
-   - **Status: HYPOTHESIS.** It fits one qualitative report and arithmetic, not a measurement. Do not act on it either. Get a screenshot of the actual UI texture on screen, compare it pixel-wise against the known texture that produced it, and derive the real curve. One screenshot ends the guessing permanently.
+   - **Start from source colours on the 1.30 loading screen.** A 1.30.164289 login background rendered close to source luminance without compensation. Check an opaque, unmasked patch first. Compare source, decoded package and on-screen capture before changing the curve. A legacy pre-darkened image can now render too dark. Isolate masks and blending separately. <!-- claim: CLAIM-QUEUE-531-DAYZ-TEXTURE-PIPELINE -->
    - **Second-order trap worth knowing**: storing linear data in an 8-bit DXT1 texture starves the shadows, and the engine's gamma expansion then amplifies exactly that quantization. Measured on the production mod: raw DXT1 error averaged 2.64/255, but in DISPLAY space it hit mean 7.46 / max 77 in the darkest 18% of the image — blotchy, banded shadows that read as "the picture looks a bit off" while the overall tone is perfect. If the linear-storage route is correct, the fix for that is precision (uncompressed/higher-bit PAA, or dithering before encode), NOT a tone change.
    - **Gate**: decode the shipped `.paa` back and compare its luma median against the source — a build script that "ran fine" proves nothing about the curve it applied. And an offline round-trip never predicts the render: look at it in-game before believing any of this.
    - **Power-of-two is an `ImageToPAA.exe` limit, not an engine limit.** The tool rejects 2048×1152 and 1920×1080 with `Error (Img is not of power of 2 size)`, yet non-POT `.paa` load fine at runtime (the loading-screen mask that ships in these mods is 1920×1080). Consequence: forcing a 16:9 source into 2048×1024 costs ~12.5% vertical stretch — budget a crop or another encoder before promising 16:9.
@@ -38,6 +40,7 @@ Use this skill to design, edit, validate, and package DayZ texture/material work
    - **What worked**: a `.paa` from DayZ Tools `ImageToPAA.exe`, referenced from script. First try. ~1 MB vs ~14 MB. 2048×1024 accepted; 1536×1024 rejected as not power-of-two.
    - **Decoder is for INSPECTING a foreign `.edds`, not for writing one.** Six production files decoded with `max_diff=0` on mip 0 vs their source PNG. Runtime layout: 128-byte DDS header (loading-screen backgrounds were BGRA8 uncompressed: `pf.flags 0x41`, R=`0x00FF0000`, A=`0xFF000000`; mips = floor(log2(max(w,h)))+1); from offset 128, 8 bytes per mip = `tag`(4) + uint32 size, tag `'COPY'` (raw) or `'LZ4 '`, smallest mip first, then payloads in the same order. DayZ Tools has no CLI writer; production files come from Workbench PNG import (the `.meta` records it).
    - **LZ4 slices are linked blocks.** A `'LZ4 '` payload is `uint32` uncompressed mip size, then 65536-byte slices each prefixed by compressed size with `OR 0x80000000` on the last. Slice 0 decompresses alone; later slices fail with "corrupt input or insufficient space" unless the previous slice is passed as dictionary (`lz4.block.decompress(data, uncompressed_size=n, dict=prev)`). That error reads as a size bug and is not.
+   - **A Workbench-exported `.edds` carries an `ENF1` tag, and its 32 bpp does not describe the payload.** [EXACT] All eight `.edds` of the mod are `DDS ` + the standard 124-byte header, and `reserved1[1]` at offset `0x24` holds `ENF1`, where a plain DDS writer leaves zeros; the pixel format says `dwRGBBitCount 32`, `pf.flags 0x41` on two files and `0x40` on the six particle maps, no FourCC — yet from offset 128 the mips are `COPY`/`LZ4 ` blocks, and the files run 0.35-1.95 MB where uncompressed RGBA32 would be 22 MB for a 2048² 12-mip map (`moon_vein_3.edds` is 1.95 MB) (Moon: data/utes_deepmap_co.edds:1). Two consequences: do not size-check a `.edds` as `w*h*4` — a good file will look corrupt — and `ENF1` is a reliable "exported by Enfusion tooling" marker when auditing a downloaded mod. The rule above still holds: ship `.paa` for UI. What the mods show is the split — `.paa` nearly everywhere, `.edds` only for the water depth map, six particle textures and one UI atlas read from an imageset (Moon: moongear/gui/moon_slots.imageset:7).
 
 ### Material and atlas preflight (added 2026-08-31)
 
@@ -56,6 +59,7 @@ and overlay the affected faces first.
    - damage/destruct: use `references/config-and-damage.md`;
    - glass, emissive, or penetration: use `references/rvmat-cookbook.md`;
    - Multi material masks: use `references/multi-rvmat-section-texturing.md`;
+   - weapon, attachment, magazine or optic: read `references/weapon-texturing.md` (what vanilla and two large weapon mods ship, and a checklist) before choosing sizes, constants and damage materials;
    - native PBR source (Substance/Quixel/AI-generated metallic-roughness sets), no damage overlay or terrain needed: use `references/matpbr-emat-pipeline.md`.
 4. Export textures using the map conventions in `references/map-conventions.md`.
 5. Validate with `references/validation-checklist.md` and, where useful, run:
@@ -74,13 +78,14 @@ Then replace every placeholder with verified real paths.
 
 ## Reference loading guide
 
-- `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, the DXT block staircase of a per-material change, export notes.
+- `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, terrain tiles and export notes. For a colour or gloss mismatch, use the [paired Super material tests](references/map-conventions.md#comparing-a-super-material-with-its-preview-in-game). For [triangular patches after simplifying a visual LOD](references/map-conventions.md#triangular-patches-after-simplifying-an-atlas-mesh), compare UV coverage and include edges.
 - `references/rvmat-cookbook.md`: Super, flat, emissive, glass, penetration, and common stage patterns.
 - `references/config-and-damage.md`: `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `healthLevels[]`, vehicle light material swaps.
 - `references/multi-rvmat-section-texturing.md`: enriched Multi shader reference with RGB+black mask mapping and UV requirements.
 - `references/validation-checklist.md`: review gates before packaging or handing off.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
 - `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented — read the Evidence section before treating any claim as settled.
+- `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
 
 ## Stop and ask
 
@@ -218,6 +223,20 @@ zero hits does NOT rule out this writer, because it is not in the scripts.
 **Consequence**: crossing a health threshold **wipes out any material override** on the
 following frame. There is no hook to intercept it.
 
+**The flip side: a fade built from material steps works where no health level exists.** [EXACT] On a
+`HouseNoDestruct` nothing repaints the object, so `SetObjectMaterial` in a tick loop is a usable writer, and the
+mod fades an emissive plume with it: 21 rvmats per selection, `_00`..`_20`, all the same material except for
+the emission level, with `_00` at 0 — and `hiddenSelectionsMaterials[]` pointing at the `_00` set, so a freshly
+created object is **invisible by construction** and costs nothing until the first step (Moon: moonsdc/config.cpp:68-75).
+The tick ramps a 0..1 level, applies smoothstep (`eased = l*l*(3-2*l)`), takes `step = Math.Round(eased * 20)` and
+calls `SetObjectMaterial(index, "..._<NN>.rvmat")` per part only when the step changed (Moon:
+moonsdc/scripts/4_World/MoonPortalPlume.c:92-172). Two details carry the trick: the counter starts at `m_Step = -1`,
+not 0 — with 0 the first tick computes step 0, sees no change and writes nothing, leaving the object on whatever
+the config default is instead of asserting it — and the index comes from `GetHiddenSelectionIndex`, the
+`hiddenSelections` space, which is the one `SetObjectMaterial` indexes (see the two-index-space table below). Use
+this route for statics, vehicles without damage levels and props; on clothing the native writer above erases it
+on the next health step.
+
 **Wetness, on the other hand, does NOT repaint clothing.** Having crossed the four `EWetnessLevel`
 thresholds (`P:/scripts/3_game/constants.c:933-936`), override remains intact. In vanilla sole material
 swap by wetness is in `GardenBase` (`P:/scripts/4_world/entities/gardenbase.c:605,610`) and is
@@ -329,8 +348,8 @@ That they are distinct arrays is not inference: `weapon_base.c:62` declares
 `m_weaponHideBarrelIdx` with comment "index in **simpleHiddenSelections** cfg array", and in
 **30 vanilla call-sites of the simple API, ZERO** use `GetHiddenSelectionIndex` — they use fixed
 ordinals (`SIMPLE_SELECTION_MELEE_RIFLE = 0` … `SHOULDER_MELEE = 3`, `dayzplayer.c:1173-1176`),
-member indices (`weapon_base.c:383,2128,2136`), or dedicated getters (`GetHairIndex()`,
-`GetBeardIndex()`, `playerbase.c:9407-9409`).
+member indices (`weapon_base.c:411,2156,2164`), or dedicated getters (`GetHairIndex()`,
+`GetBeardIndex()`, `playerbase.c:9417-9419`).
 
 **And there is indeed a correct way to get simple index: Bohemia wrote it.** The equivalent of
 `GetHiddenSelectionIndex` for this space is not a function, it is reading array and searching within.
@@ -350,6 +369,24 @@ Same pattern in `bodyparts/head.c:20`, and guard alone appears twice in
 `actionviewbinoculars.c:35` and `:56`. Practical rule: **`GetHiddenSelectionIndex` for texture and
 material; `ConfigGetTextArray("simpleHiddenSelections", …)` + `Find()` for simple visibility.**
 Never the first feeding the second.
+
+**The `-1` guard is also what makes a typo silent.** [EXACT] A weapon of the mod resolves two names,
+`Find("sight_up")` and `Find("sight_down")`, and calls `SetSimpleHiddenSelectionState` only when the index is
+not −1 (Moon: moonrd704/Scripts/4_World/Weapons/RD704.c:41-62). Its config declares
+`simpleHiddenSelections[] = {"hide_barrel"}` and its model carries neither name (Moon: moonrd704/config.cpp:156),
+so both indices are always −1: the iron sights never hide when an optic is mounted, and nothing is logged.
+Checklist — every name passed to `Find()` must exist in the config array **and** in the `.p3d`; the guard that
+protects the missing-array case swallows the misspelt one too, so during development print the name and the
+index it resolved to.
+
+**Where an optic toggles its own body: `EEInit`, `OnOpticEnter`, `OnOpticExit`.** [EXACT] The mod resolves four
+names of an optic — `jaydeeadsunscoped`, `jaydeeadsscoped`, `show`, `hide` — the same way, returns untouched if
+any index is −1, and then flips two pairs at once: unscoped off / scoped on / `show` on / `hide` off when
+entering ADS, the reverse on exit (Moon: MoonOptics/scripts/4_World/MoonOptics/Entities/Firearms/Optics.c:1-18).
+The calls sit in the `ItemOptics` callbacks, each after `super`: `EEInit` → unscoped, `OnOpticEnter` → scoped,
+`OnOpticExit` → unscoped (Moon: MoonOptics/scripts/4_World/MoonOptics/Entities/Firearms/Optics.c:46-65). This is
+the hook set a 3D optic needs to swap its own mesh body between the sighted and the hip view; the lookup itself
+is the one written above, and the two-index-space warning still applies to it.
 
 **And for body clothing route dies in config, not in call.** Census of
 `simpleHiddenSelections` under `DZ\characters`, one `config.cpp` per category: heads 3, headgear 2,
@@ -520,3 +557,74 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+## Promoted Lessons (2026-11-25)
+
+- **LL-513** — Double-sided thin faces that render see-through in-game cannot be fixed by flipping normals: add an inverted twin (preserving UVs and animation selections, inverting normals) and validate visibility with a backface-culling rasterizer.
+- **LL-543** — An automated geometry fit tuned to a single 2D reference photo can distort 3D proportions without tripping single-angle renders; inspect plan and elevation against the prior mesh before accepting.
+- **LL-555** — Normal maps (`_nohq`) containing null texels (`128,127,128`) or unbaked black background pixels (`0,0,0`) emit invented magenta/corrupted normals through `ImageToPAA`; verify round-trip `PNG -> PAA -> PNG` PSNR per channel.
+- **LL-576** — Per-channel RGB gains measured on a clean texture do not transfer directly to its dirty/worn variant (grey dirt shifts hue); apply the clean delta weighted by `luminance(used) / luminance(clean)` instead.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about PBR to `_smdi`/`_as`/`_ca` conversion formulas, per-surface rvmat constants, damage and destruct material generation, glass and emissive presets. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+## Texture intake, optics and conversion scripts (added 2026-11-30)
+
+References:
+
+- `references/texture-intake-and-export.md` — finding and relinking the textures of an imported model, UV handling on
+  P3D export, build and preview steps.
+- `references/optics-reticles.md` — 2D and 3D optics materials and reticle textures, and the vanilla script path
+  that draws a 3D dot through the `reddot` hidden selection.
+
+Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
+
+- `scripts/pbr_siblings.py` (claim: CLAIM-TEX-SCRIPT-PBR-SIBLINGS) — from the base colour file, find the sibling PBR maps by name (ORM/ARM, MR, roughness, gloss,
+  metallic, AO) with channel and inversion.
+- `scripts/paa_convert.py` (claim: CLAIM-TEX-SCRIPT-PAA-CONVERT) — ImageToPAA wrapper: converts to a fresh temporary file, checks the exit code and that the result
+  is a readable PAA, and only then replaces the destination; on any failure the previous destination is left as
+  it was. Fails loudly when the tool is missing. Power-of-two helpers that never round each axis on its own.
+- `scripts/pbr_to_dayz.py` (claim: CLAIM-TEX-SCRIPT-PBR-TO-DAYZ) — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage` and
+  `_destruct` `.rvmat`. The normal map convention must be stated (`--normal-convention dx|gl`); glass is refused
+  (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
+  vanilla asset of the same family.
+- `scripts/healthlevels.py` (claim: CLAIM-TEX-SCRIPT-HEALTHLEVELS) — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
+- `scripts/texture_relink.py` (claim: CLAIM-TEX-SCRIPT-TEXTURE-RELINK) — basename/stem index of a texture tree and a relink plan for broken paths; ambiguous matches
+  stay unresolved.
+- `scripts/calm_normals.py` (claim: CLAIM-TEX-SCRIPT-CALM-NORMALS) — smooth a normal map for small first-person pieces without wrapping the atlas edges.
+- `scripts/reticle_alpha.py` (claim: CLAIM-TEX-SCRIPT-RETICLE-ALPHA) — derive a reticle alpha from a flat image.
+- `scripts/surface_preset.py` (claim: CLAIM-TEX-SCRIPT-SURFACE-PRESET) — guess a surface class from names and return a `[DESIGN]` starting preset.
+- `scripts/rvmat_lint.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-LINT-ADDITIONS) — gains the codes `EMMISIVE_SPELLING`,
+  `UVSOURCE_TEX_NO_TRANSFORM` and `PROCEDURAL_STAGE_USES_TEX`.
+- `scripts/rvmat_template.py` (claim: CLAIM-TEX-SCRIPT-RVMAT-TEMPLATE-ADDITIONS) — gains the kinds `glass` and
+  `glass_damage`, and `--level damage|destruct` for `damage` (the default overlay follows the level).
+
+## Animated texture by swapping `_co` frames from script (added 2026-12-09)
+
+Measured on an M4A1 lava reskin in DayZDiag 1.30 stable, one server and one client on the same machine. The
+pixel numbers come from game captures; "visible" and "washed out" are the Pack owner's verdict on those captures.
+
+- [EXACT] **The swap.** `SetObjectTexture(0, path)` (`entityai.c:2881`) on camo index 0, called on the client only
+  (`!g_Game.IsDedicatedServer()`, `game.c:1125`) from a repeating `CallLater` of 33 ms
+  (`ScriptCallQueue`, `tools.c:61`, removed in `EEDelete` with `Remove`, `tools.c:65`). It writes only when the
+  frame index changes. The config declares the real first frame in `hiddenSelectionsTextures[]` and keeps the
+  vanilla `dz\weapons\firearms\m4\data\m4_body.rvmat` in `hiddenSelectionsMaterials[]`. Measured: three close-up
+  captures about 1.4 s apart changed by 41 and 43 on average per pixel of the weapon (0-255 RGB), against 0.3-0.5
+  on the ground around it; the weapon also showed the lava texture in the player's hands in third person.
+  First person, aiming, was not checked.
+- **Cost.** 24 frames of 2048x2048 `_co` at 100 ms each (a 2.4 s loop): about 2.2 MB per frame after
+  ImageToPAA, 53.7 MB for the whole PBO with the script. VRAM was not measured.
+- **Amplitude decides whether it reads as motion.** The same lava moved along a circle of radius 28 px of the
+  2048 atlas (8 frames) was not seen as moving in game. Scrolling a tileable lava texture by whole tiles was:
+  two layers, one moving diagonally and one the opposite way, plus a slow brightness pulse. Scrolling by exactly
+  one tile over the loop makes the last frame join the first without a jump. Four other modes also animated in
+  game (falling drips, a sinusoidal warp, a heat band sweeping across, a heartbeat pulse); the heartbeat read as
+  a change of brightness more than as motion.
+- **`emmisive[]` lights the whole `_co`, not only its hot cracks.** With a `Super` rvmat and `emmisive[]` of
+  `{1,0.62,0.12,30}`, or a fourth component between 10 and 20, the weapon washed out to yellow or white in
+  daylight. With the vanilla `m4_body.rvmat` (`emmisive[]={0,0,0,1}`, `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:4`)
+  the cracks read only by their colour, and at night the weapon is dark. The owner chose no emissive. Making
+  only the cracks glow would need a separate selection or mask; not tested.
+- The clock that makes every client show the same frame is in `dayz-enforce-script-reference`,
+  `references/networking.md` §Shared clock for a frame index.

@@ -5,7 +5,7 @@ Companion to the `since 1.30` note at the top of `SKILL.md`. Diag-only managed l
 1.30 launch-flag and action-injection delta.
 
 Line numbers are from files opened under `exp\` and the changelog
-transcription. Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Runtime behaviour of the new exe flags is [CHANGELOG] /
+transcription. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Runtime behaviour of the new exe flags is [CHANGELOG] /
 [UNVERIFIED] (no DayZ 1.30 Tools binary in this extract).
 
 ## Unpacked `-mod` folder (configs without packing)
@@ -139,11 +139,11 @@ What worked on 2026-09-26 (dummy-bot load, same evidence folder):
 ## `PerformActionStart` in SP — pending guard + `UA_AM_INIT`
 
 (until 1.29: this skill cited `actionmanagerclient.c:762`.) (since 1.30:
-the method is at `:804`. Singleplayer no longer overwrites an in-flight
+the method is at `:811`. Singleplayer no longer overwrites an in-flight
 pending/current action.)
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionManagerClient.c:804-828
+// [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\ActionManagerClient.c:811-835
 	void PerformActionStart(ActionBase action, ActionTarget target, ItemBase item, Param extra_data = NULL)
 	{
 		if (!g_Game.IsMultiplayer())

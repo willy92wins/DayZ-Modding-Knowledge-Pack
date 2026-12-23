@@ -2,6 +2,9 @@
 
 Runtime measurements from a local DayZ diag client/server pair. No reverse engineering was used. The numbers describe the tested string payloads on this executable, not wire bytes or universal engine limits. The probe is `@NetProbe`; the full evidence and raw log names are in the vault note `VAULT/AI/20_Knowledge/dayz-script-network-limits-probe.md`.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+The `source_verified` paragraphs below are its scripts, not measurements.
+
 ## ScriptRPC string payload
 
 A repeated ASCII string was sent from the client to the server through a custom `ScriptRPC`; the server read the payload and the probe sent an ACK after the read attempt.
@@ -15,6 +18,10 @@ Evidence: server `script_2026-11-12_15-02-54.log:52-63`; server `script_2026-11-
 Evidence: server `script_2026-11-12_16-59-00.log:53,63,73`; client `script_2026-11-12_16-59-23.log:166-172`. [EXACT][CLAIM-NET-RPC-UTF8]
 
 [DESIGN] Practical reading: keep `ScriptRPC` string payloads at or below the observed successful sizes and fragment larger data. Do not treat the probe's ACK as proof that the payload was read.
+
+**Framing a variable-length list: START / count / item × N / END.** [source_verified in the mod] A list that does not fit the string budget is not serialised as one array. The sender opens with a START message carrying `Param1<int>(count)`, sends one packet per element (`Param5<string,string,float,float,float>` — map, name, x, z, radius) and closes with END carrying `NULL` (Moon: moonmisc/scripts/5_Mission/MoonAreas/MissionServer.c:3797-3816). The receiver clears its array on START, appends on each item and raises its "complete" flag on END; it reads the count and throws it away, so the flag says "END arrived", not "every element arrived" (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:894-945). The mod pairs this with a re-request loop: the client asks again every 2 s, at most 10 passes, while any group flag is still missing, and each pass resends the whole document (Moon: moonmisc/scripts/5_Mission/MoonAreas/AA_AreaAnnouncementManager.c:518-530). That loop only repairs a run whose END was lost. A run that lost an element but received END sets the flag, so the loop stops and the client keeps a truncated list for the session. One RPC per element plus two framing messages means a few hundred zones cost a few hundred RPCs per pass.
+
+[DESIGN] Keep the count that START carries and compare it on END. Set the "complete" flag only when the number of elements received equals that count. Otherwise, leave the flag unset, so the re-request loop asks for the whole list again. With guaranteed RPCs a loss is rare, but this check is what turns a silent truncation into a retry.
 
 ## ScriptInputUserData string payload
 

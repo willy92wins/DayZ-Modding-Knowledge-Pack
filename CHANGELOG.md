@@ -5,8 +5,229 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Skill maintenance
+
+- Fixed `ES-MODDED-ENGINE-CLASS` for `EntityAI`, `DayZCreatureAI` and `DamageSystem`. The Enforce reference now explains the two compiler messages and lists tested alternatives for items, infected and animals.
+- Verified ground placement for six vanilla containers and wrecks on a dedicated DayZDiag server. The guide separates the vertical model offset from the placement flags.
+- Added diagnostic controls for scripted motion, inventory identity, save recovery, input bindings, server capacity and loading screens. Reconciled local observations about mission loading and preview widget bindings.
+- Added comparisons for GLB import, material colour, seam overlap and camera handedness. Documented how to separate historical observations from tests on a new build.
+- Corrected the installation route for the existing `dayz-playersdb` skill. All five shipped files now follow the same route as the other domain skills.
+
 ### Added
 
+- `dayz-animation-pipeline`: `references/anm-direct-set6.md`, the first route in the skill that writes and
+  reads a survivor `.anm` directly, through the third-party DayZ Animation Studio 0.9.5 kit (MIT, cited, not
+  vendored): event-free clips only for writing, any survivor clip with its `EVNT` events for reading. Its
+  example emote measured in game on DayZDiag 1.30.164484 (2026-12-16): head turn 36.9 deg at 1.04 s, done at
+  2.08 s, against the kit's published 36.4 deg and 2.06 s; owner client only. Routing row and two pointers in
+  `SKILL.md`.
+- `dayz-server-performance`: dedicated server performance for many players: frame-time telemetry
+  design (`GetTickTime` delta, fixed histogram, P50/P95/P99, frames over 50/100 ms), `EnProfiler`
+  developer/diag-only limit, the 1.30 `maxPlayers` clamp to 127 and 128-entry engine arrays, vanilla
+  script hot spots, a 155-measure optimization catalog with default-on and behavior-changing sets,
+  `super` compatibility risk, discarded ideas, compile pitfalls measured on retail DayZServer
+  1.30.164.446, and a fair A/B method.
+- `dayz-enforce-script-reference`: `pitfalls-advanced.md` gains "Optional cross-mod integration: call
+  the other mod, do not override it": an `#ifdef`-gated override of another mod's method broke the World
+  compile when that method gained a parameter, and `dayz-script-validator` did not report it.
+
+- `dayz-texture-pipeline`: a section on animating a texture by swapping `_co` frames from script, measured
+  in game on an M4A1 reskin (2026-12-09): the swap, its cost, the motion amplitude that reads as motion, and
+  `emmisive[]` washing the whole `_co` out by day. `dayz-enforce-script-reference`, `references/networking.md`:
+  the shared clock that gives every client the same frame, one RPC request on the item itself, measured with
+  one client; two clients were not measured.
+- Lessons from the @Moon map mod (33 PBOs, no license or terms file, read offline on 2026-12-08), across 25
+  skills, `_shared/` and `knowledge/` (78 files). The whole mod was reviewed file by file, every finding was
+  checked against the Pack (grep counts re-run by a gate), and 346 proposals were integrated in place: new
+  sections where a topic was missing, corrections to existing text where the mod showed it was incomplete,
+  and five contradictions rewritten with what each side rests on (one that only rests on a mod comment stays
+  a hypothesis to test in game). Seven new pages: four in `knowledge/` (CfgWorlds blocks, world lighting,
+  navmesh format, road parts), `ppe-requester-lifecycle.md` in `dayz-environment-hazards`, and two sound
+  references (CfgSound property table, vanilla bank replacement). Every added statement cites the mod
+  as `(Moon: <pbo>/<path>:<line>)` in the Pack's own words, quoting at most three lines of it; no file of the
+  mod is redistributed. After a cross-family review found wrong statements in a sample, every one of the 354
+  added blocks was re-read against its cited line and, for engine claims, the vanilla scripts: 144 kept as
+  written, 59 narrowed to what the mod shows, 149 corrected, 2 removed. A third review sample still found 7 of
+  50 statements wrong, 6 of them in corrected blocks, so the 114 corrected blocks no review had looked at were
+  taken out (seven pages with them); 238 blocks remain. All of it is `source_verified`; nothing was tested in
+  game.
+- `dayz-texture-pipeline`: `references/weapon-texturing.md`, a census of vanilla `DZ\weapons`, SNAFU Weapons
+  (Workshop 2443122116, terms DPL-ND) and an A6 weapons pack, read offline on 2026-12-07. It covers map formats
+  and `SWIZ` tags, `_co` size by category, header (AVGC) medians and what AVGC means for swizzled maps (checked
+  on 18 decoded files), Stage4 to Stage7 practice (no vanilla firearm material uses a procedural Stage5),
+  damage macros, selection and colour-variant patterns, lenses and script-driven reticles, model facts, and a
+  `[DESIGN]` checklist for a new weapon pack. Both mods are cited by path and line; none of their files is
+  redistributed. `optics-reticles.md` gains the vanilla script path of the 3D dot (`itemoptics.c:374-448`),
+  which it had marked as unverified. `dayz-weapons` points to both pages. `dayz-pbo-reverse-engineering`
+  records that `ExtractPbo -F` filters by file name only and exits 0 when a folder filter matches nothing.
+  Thirteen claims, `offline_tested` or `source_verified`; nothing was tested in game.
+- `dayz-texture-pipeline`: two new references (`texture-intake-and-export.md`, `optics-reticles.md`) and new
+  sections in `config-and-damage.md`, `rvmat-cookbook.md`, `map-conventions.md`, `validation-checklist.md` and
+  `multi-rvmat-section-texturing.md`, taken from a second pass over the DayZ Model Tools 1.37.2 add-on. Each
+  added statement either cites the vanilla file that shows it (`P:\DZ\...:line`) or is marked as an unverified
+  lead; where vanilla contradicts the add-on (damage macro tiling and family, fixed specular factors, emissive
+  strength) the text says what vanilla shows. Eight new scripts with offline tests (`pbr_siblings.py`,
+  `paa_convert.py`, `pbr_to_dayz.py`, `healthlevels.py`, `texture_relink.py`, `calm_normals.py`,
+  `reticle_alpha.py`, `surface_preset.py`), three new `rvmat_lint.py` codes and `glass`/`glass_damage`/`--level`
+  in `rvmat_template.py`. A fourth proposed lint code (damage Stage3 tiling) was dropped: it fired on 16 correct
+  vanilla materials.
+
+- `skills/<skill>/references/dayz-model-tools-harvest.md` for `dayz-animation-pipeline`, `dayz-clothing`, `dayz-doors`, `dayz-model-pipeline`, `dayz-p3d-inspector`, `dayz-pbo-build`, `dayz-texture-pipeline`, `dayz-vehicles`, `dayz-weapons` (with a
+  `dayz-model-tools-harvest-2.md` continuation in `dayz-model-pipeline` and `dayz-clothing`): leads read
+  from the third-party MIT Blender add-on "DayZ Model Tools" 1.37.2 (archive sha256 `ddbf6e2f7a55...`), each
+  with an upstream `path:line` citation: templates, constants, thresholds and algorithms for textures and
+  rvmats, P3D/LODs, weapons and optics, vehicles, clothing, items, buildings and packing. Marked
+  `unverified`: nothing in them was checked by this pack against vanilla data or in game. Every item was
+  audited against the cited add-on lines after two reviews found mismatches. The references quote short
+  excerpts of the add-on (emitted text templates, config examples reconstructed from its emitters,
+  constants and Python fragments of up to three lines), attributed in `THIRD_PARTY_NOTICES.md`; none of
+  its modules is redistributed, and its bundled Bohemia-derived resources are described by schema with a
+  few example values only. Each skill gets one pointer section.
+- `skills/dayz-mod-workflow/SKILL.md`: a terrain-placed object hidden by script comes back on the
+  client (project NexoTrain, DayZ 1.30, 2026-12-04). A hide done once at mission start does not
+  last on the client: 115 listed wrecks had to be hidden again in one ride. Hide on the server and
+  on every client, keep re-applying it near the camera, and test with a client that travels away
+  and comes back. One `runtime_verified` claim (`CLAIM-WF-MAP-OBJECT-REHIDE-130`).
+- `skills/dayz-ai-patterns/references/eai-freeze-bubble.md`: a measured prototype that freezes
+  far Expansion eAI groups (2026-11-30, four DayZDiag runs): why `DisableSimulation` alone does
+  not keep Expansion's scheduled update from calling a bot's targeting and FSM, route resume at
+  the computed position, the fix for bots frozen while `Dormant`, and server frame time with 24
+  far bots walking, frozen and removed.
+  Three `runtime_verified` claims (`CLAIM-EAI-FREEZE-RESUME-ROUTE`,
+  `CLAIM-EAI-FREEZE-DORMANT-WAKE`, `CLAIM-EAI-FREEZE-FRAMETIME`) and one `source_verified` claim
+  (`CLAIM-EAI-FREEZE-SIMDISABLED-STILL-TICKS`) in `sources/claims.json`.
+  `references/eai-server-cost.md` now points to it instead of the untested design idea, and
+  the skill's References list it.
+
+- `skills/dayz-ai-patterns/references/eai-server-cost.md`: DayZDiag server FPS windows and
+  sampled eAI group states from one run (2026-11-27), read against the `Dormant` entry guard of
+  Expansion revision `8f75d554`. Two `runtime_verified` claims
+  (`CLAIM-EAI-SERVER-COST-ACTIVE-VS-DORMANT`, `CLAIM-EAI-DORMANT-STATE-OBSERVED`) and one
+  `source_verified` claim (`CLAIM-EAI-DORMANT-GUARD-WAYPOINTS`) in `sources/claims.json`, the
+  Expansion scripts registered as a reference-only source, and a link from the skill's
+  References.
+
+- `tools/dayz-auto-remesh` (new): MIT runner and in-Blender driver for the external Smart Remesh 3.0.7 add-on (AUTO organic remesh, optional bake from the original), with a hard timeout that kills only its own Blender tree, a `result.json` schema, a PASS/FAIL gate and the 2026-11-28 revolver measurement (AUTO 5k: 9,996 tris, 100 % quads, p95 0.33 % of the bbox diagonal vs 0.935 % for the previous retopo). The add-on (GPL-3.0-or-later) and Instant Meshes (BSD-3-Clause) are external and not redistributed; `THIRD_PARTY_NOTICES.md` lists them. `skills/dayz-ai-3d-to-dayz` step 3 points at the tool.
+- `tools/dayz-auto-remesh --backend open` (new): clean-room backend for users without the Smart Remesh add-on. `fetch-engine` downloads upstream Instant Meshes (BSD-3-Clause) with pinned per-platform ZIP hashes, then the tool cleans the mesh (weld, holes, optional voxel solid), calibrates face count and crease angle with a per-attempt timeout, transfers or creates UVs and bakes with Cycles. Same CLI, same `dayz-auto-remesh-result-v1` schema (additive fields) and the same gate; `--backend AUTO|STABLE|CLOTH` stays as a deprecated alias of `--backend smartremesh --sr-mode ...`. Revolver 5k: 9,812 tris, p95 0.284 % of the bbox diagonal vs 0.332 % for Smart Remesh AUTO. No add-on code and no binary is shipped.
+- `knowledge/dzworldeditor-v0.5.0.md`: an **unverified** tool note on the
+  external GPL-3.0 DZWorldEditor v0.5.0 map editor, cited from its public release
+  notes only; no upstream files or claims were added and it is not a
+  pack-shipped tool.
+- `skills/dayz-mcp-verify/SKILL.md` and `skills/dayz-test-ingame/SKILL.md`: runs started outside the MCP take a turn in the shared box FIFO with `python -m dayz_mcp.box_turn run --purpose ... -- <command>` (dayz-mcp `39244a9`), with `status --json`, the exit codes (`75` no turn, `70` unreadable queue, `2` bad arguments, otherwise the command's own) and the 2026-11-28 measurement on the test PC. Claim ranges below the insertions moved and the three hashes in `sources/source-map.json` resealed.
+- `skills/` and `packctl` (`validate_skills`) (#214): prefixed the 13 non-`dayz-` skill folders
+  and names with `dayz-`, rewrote live references across skills, documentation, evals, tools,
+  tests, `promotions/promotion-map.json`, `sources/source-map.json`, `sources/claims.json` and
+  `sources/link-allowlist.json` by a one-off migration script (not shipped) (leaving historical
+  receipts, adjudications, upstream locators and prior changelog entries intact), and added the
+  `SKILL-NAME-PREFIX` check in `packctl/validation.py` with tests in
+  `tests/packctl/test_validation.py` so every folder directly under `skills/` except `_shared`
+  must start with `dayz-`:
+
+  | Old skill name | New skill name |
+  | --- | --- |
+  | `3d-generation-harness` | `dayz-3d-generation-harness` |
+  | `ai-3d-to-dayz` | `dayz-ai-3d-to-dayz` |
+  | `ardy-motion-generation` | `dayz-ardy-motion-generation` |
+  | `blender-animation` | `dayz-blender-animation` |
+  | `blender-assembly` | `dayz-blender-assembly` |
+  | `blender-visual-review` | `dayz-blender-visual-review` |
+  | `enforce-script-reference` | `dayz-enforce-script-reference` |
+  | `mixamo-retarget` | `dayz-mixamo-retarget` |
+  | `rigorous-data-audit` | `dayz-rigorous-data-audit` |
+  | `rip-vehicle-import` | `dayz-rip-vehicle-import` |
+  | `systematic-debugging` | `dayz-systematic-debugging` |
+  | `task-observer` | `dayz-task-observer` |
+  | `uv-clean-atlas` | `dayz-uv-clean-atlas` |
+
+- `packctl` (`validate_skills`) and skill descriptions (#215): fixed dangling routing hints in
+  `skills/rigorous-data-audit/SKILL.md` (dropped `not output-discipline: pre-output-discipline`)
+  and `skills/rip-vehicle-import/SKILL.md` (replaced unshipped source-game/engine names and
+  dangling target with the canonical `rip-import` description), and added the
+  `SKILL-ROUTING-HINT-DANGLING` check in `packctl/validation.py` with tests in
+  `tests/packctl/test_validation.py` so every `Not ...: <skill>` routing hint resolves to a
+  directory under `skills/`.
+
+- `dayz-animation-pipeline` and `blender-animation`, documentation gaps closed from the agent
+  run of 2026-11-25: `references/weapon-anim-blender-complete.md` §1.6 names the measured
+  DayZATool option `--extract-mdl` (XOB→SEModel), not `--extract-model`; §1.2 states that the
+  Pack does not ship the DayZAnimationTools plugin nor a verified URL of the maintained fork,
+  and gives the background install in an isolated profile (`BLENDER_USER_RESOURCES`,
+  `--addons DayzAnimationTools` or `addon_utils.enable(..., default_set=False)`), measured
+  with Blender 5.3.0 portable; `blender-animation/references/dayz-handoff.md` points to it.
+  `references/rig-bind-check.md` records the Rigify arm control (`upper_arm_parent.R`
+  `IK_FK` 0 as delivered, 1 to drive `_DayZ_Character` with the FK control) and that the
+  saved file reopened at 0.141 deg at frame 20 against 59.993 deg in the authoring session,
+  with no cause established. `blender-animation/SKILL.md` notes that `bind_pose_check.py`
+  and this skill's flow were run on Blender 5.3.0 on 2026-11-25. `CLAIM-ANIM-TXA-ADDON-ISOLATED-PROFILE`,
+  `CLAIM-ANIM-BIND-RIGIFY-CONTROLS`.
+
+- `dayz-animation-pipeline` `scripts/bind_pose_check.py`, `tests/test_bind_pose_check.py` and
+  `references/rig-bind-check.md`: a Blender bind-pose check of an armature's rest locals (and, on a
+  `jd` rig, its `Pelvis`/`EntityPosition`/`Collision` roots) against a DayZATool-extracted SEModel,
+  computed in double precision, refusing a `--report` path that is an input. Measured on
+  2026-11-18/19 on a third-party Rigify template: 144 compared, 32 over tolerance (maximum
+  36.6195 deg / 0.2996 mm), with `Pelvis` 179.9999 deg and `EntityPosition` and `Collision` 120 deg
+  off the JD rig in the roots; on the fixed copy 144 compared at 0.0313 deg / 0.009 mm. `SKILL.md`
+  and `references/player-skeleton.md` point to it. `CLAIM-ANIM-BIND-EXPORT-ABSOLUTE`,
+  `CLAIM-ANIM-BIND-DOUBLE-PRECISION`, `CLAIM-ANIM-BIND-TEMPLATE-32`, `CLAIM-ANIM-BIND-ROOT-TURN`,
+  `CLAIM-ANIM-BIND-FIX-RESULT`, `CLAIM-ANIM-BIND-VISUAL-KEYING`.
+
+- `dayz-weapons` W-MAG1 and W-MAG2, and a `dayz-pbo-build` rule 5 note (SP-535, the Mag6L31 6L31 magazine,
+  2026-11-23). W-MAG1: an attached magazine is drawn with its own model at the weapon's magazine proxy, so a new
+  magazine `.p3d` must sit in the vanilla magazine's frame; measure it with the side-silhouette IoU over the top
+  5 cm and check it at the proxy in the engine frame. W-MAG2: compatibility is config only (`magazines[] +=` on the
+  base class; the engine decides with the native `CanAttachMagazine`), and a script-spawned magazine is empty, so a
+  test quick reload is refused until it is filled. Rule 5: the external ODOL reader does not parse the v56 ODOL a
+  1.30 binarize writes; the material strings embedded in the ODOL are a provisional stand-in (INCONCLUSIVE:
+  they do not replace the after-build control, and the negative control was not run). Three claims: two
+  offline_tested and one source_verified.
+
+- `dayz-test-ingame`: a session finding for the client crash when a mission ends under DayZ-MCP. On DayZDiag
+  `1.30.164289.70`, the stack-resolved heap-corruption (`0xc0000374`) crash—from a 29-session sample matching
+  first-frame `...f5fc`/`...f710` or `[RtlIsZeroMemory]` + `0xc0000374` at a `+0` to `+2` s whole-second delta from
+  the bridge's shutdown—locates in the engine's RestApi worker thread; attributing the `00:37:57` `[CDPInitServer]`
+  `...f5fc` AV to candidate RVA `0xa6f5fc` in that function remains an inference while the read-vs-write discrepancy
+  is open (the log records an illegal read whereas `0xa6f5fc` writes to memory, and the logged `...f5fc` illegal write
+  belongs to a separate crash excluded from the offset search; the same function also holds a candidate instruction at
+  RVA `0xa6f710`, without a resolved `...f710` crash frame). Classifying a new crash requires pinning the binary and
+  resolving the RVA or confirming the RestApi worker stack for both AV and `0xc0000374` (16-bit suffixes collide
+  across functions within the same binary, and `0xc0000374` alone is generic heap corruption). DayZ-MCP bridge
+  teardown (`RestContext.reset()` on the context shared by poll `GET` and result `POST`, tracked in a DayZ-MCP inbox
+  ticket) is a suspected cause, not yet verified, so check client-side `RestApi` usage before ruling out the mod under
+  test. Also how to resolve the function behind the analyzed DayZDiag `[CDPInitServer]` crash frames. Three claims:
+  one runtime_verified and two source_verified.
+
+- `enforce-script-reference`, rules 37e and 37f, and a second in-game case in rule 6. 37e: in BattleRoyale PR #56
+  (DayZDiag 1.30, 2026-11-17), an identity unpossessed via `SelectPlayer(identity, null)` + `SelectSpectator` still
+  had its last body queued for logout when `GetHive() && !authFailed && player.IsAlive()`; deleting that body while
+  queued left the UID "already in game" until server restart in BattleRoyale PR #56. In vanilla source, once
+  `m_LogoutPlayers.GetKey(i)` returns null on a tick, stable 1.30.164289 skips `DisconnectPlayer` at timer expiry
+  (`UpdateLogoutPlayers` -> `PlayerDisconnected`), and
+  Experimental 1.30.164393 passes null into `SendExitEmoteRequest` with no null guard while the timer is still running
+  (or skips `DisconnectPlayer` via `PlayerDisconnected` once the timer has expired). Check `IsPlayerDisconnecting(body)`
+  before deleting a player body; skipping the wait with vanilla's instant-logout call (`SendLogoutTime(body, 0)` +
+  `PlayerDisconnected`) still runs `PlayerDisconnected`'s Hive `Save()`/`CharacterExit` and `HandleBody`. 37f: blocking
+  a family of actions on other players inside a zone (force-feeding, restraints, head sack, gag, blood, defibrillator)
+  gates a modded `ActionBase` across `Can`, `CanContinue`, and `AnimatedActionBase.OnAnimationEvent`, decided on the
+  server by position rather than per-object `GetAllowDamage()`, with the caveat that those three hooks do not block
+  effects applied in `OnEndServer` (for example, `ActionCollectBloodTarget` / `ActionCollectSampleTarget` initiating
+  their replacement lambda after partial progress); in DayZDiag 1.30 on 2026-11-17 only the `Can` start gate was
+  measured in game (head sack and force-feeding), while `CanContinue`, `AnimatedActionBase.OnAnimationEvent`, and
+  `OnEndServer` were checked by reading vanilla source only (mid-action zone crossing untested in game). Rule 6: a
+  boolean `return` split across lines passed the offline gates and three reviews, and only booting the server caught it
+  (2026-11-17).
+- `dayz-ui-development`, "Measured in-game on 2026-11-18": one `Widget.TranslateString` per expression (two in one
+  expression drew only the second text; the shared-buffer cause stays a hypothesis, with the test that would settle it),
+  and a child wholly outside its parent's rectangle is not drawn (clipping or culling, not established), which
+  `dayz-layout-viewer` and HTML mock-ups do not model. The delivery checklist, the troubleshooting table, the offline
+  preview step, `widget-api.md` and `layout-format.md` point to it. `dayz-test-ingame`: DayZ-MCP cannot press a
+  `UAInput`, and the test-only hook that opens a key-bound panel when a file in the client profile appears or goes.
+  Five claims, from the BattleRoyale leaderboard runs of 2026-11-18.
+- `dayz-motorbikes`, "One-seat motorbikes on 1.30.164393 or later" and a preflight line: on DayZ 1.30.164393
+  Experimental a bike whose `class Crew` has only `Driver` kills the client on its first frame on the bike when the
+  player gets on from direction 1, because `MotorbikeScript.CrewShouldExit`, new in that build, calls the native
+  `CrewMember` with the seat animation type. Two overrides in the script class fix it (measured in game on LFH2R
+  and LFDucati); only `HasDirectionalInOutAction()` compiles on stable 1.30.164289, which has no `CrewShouldExit`.
 - `skills/_shared/dayzmake-mcp.md`: `dayzmake mcp`, dayzmake's MCP server, as the one way an agent talks to
   dayzmake (script-API look-ups and the PBO, config, key, PAA and binarize commands), on Linux and Windows: why the
   server instead of the shell, how to tell that it is registered (tool-name prefixes) and that a running server can
@@ -15,13 +236,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   arguments as the v3.1.0 server lists them (`api_grep`, `api_config` and `extract` new in 3.1.0), and what stays
   on the CLI. Registration names the absolute path of the verified binary after a `--version` check instead of
   `dayzmake` on `PATH`, which can find an older build (review of #196). Measured by hand over stdin (v3.0.2 and
-  v3.1.0) and through a Claude Code client; five claims. `.mcp.example.json` gains a `dayzmake` entry with that
+  v3.1.0) and through a Claude Code client; six claims. `.mcp.example.json` gains a `dayzmake` entry with that
   path.
 - The skills route to it: `dayz-mod-dev` looks the script API up through dayzmake's `api_*` tools first (the local
   extracted tree stays for bodies and configs), `dayz-pbo-build`, `dayzmake-linux.md`, `dayz-pbo-reverse-engineering`,
   `enforce-script-reference`, `_shared/linux-proton.md` and the Linux notes of 14 domain skills name the tools;
   `AGENTS.md`, `TOOLS.md` and `README.md` §4 list dayzmake and its server.
-
 - `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake": how to download a dayzmake release and
   verify it before installing (the release's GPG-signed `SHA256SUMS`, the pinned key fingerprint
   `6624 41B3 6A57 85AD 18FB  8667 DF75 3D99 D064 EB7E`, a throwaway keyring, and a status-line check that stops the
@@ -83,9 +303,157 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `enforce-script-reference`: before calling `RespawnPlayer()` from script, refuse on the client when the local player
   is alive, conscious and not restrained, and kill a living player first to give it a new body (SP-527, from dayz-mcp
   #408 and #416, where a script-triggered respawn of a living, conscious player reported success and did nothing).
+- `dayz-script-validator`: `VANILLA-INDEX-TREE-MISMATCH` (WARN), for a run whose local
+  `scripts/shared/vanilla_index.json` was not built from the vanilla tree being read. Four rules read the index
+  (`ES-MEMBER-REDECLARE-BASE`, `ES-OVERRIDE-PARAM-NAME-MISMATCH`, `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS`,
+  `ES-OVERRIDE-OF-PLATFORM-GATED-METHOD`) and nothing said when it was of another build: on 2026-11-18 an index of
+  1.30.164289 read with the 1.30.164393 tree gave five false `ES-MEMBER-REDECLARE-BASE` findings, and a 1.29 index
+  had turned the vanilla control red on 1.30. The index records the count and the total bytes of the `.c` files of
+  its tree; the tree being read is counted with the generator's own walk, and when either number differs the warning
+  names the index, the tree it was built from, the tree being read and the command that rebuilds it.
+  `info.vanilla_index` holds both pairs of numbers with `matches`. Without an index nothing is compared; an index
+  with no vanilla tree, without the two numbers or with files it did not parse, and a tree that cannot be read, are
+  a SKIP line that leaves the verdict as it was. The digest the index also records is not compared: measured that
+  day on the 3 059 files of the 164393 tree, the count took 0.28 to 0.49 s and reading and hashing every file 1.66
+  to 2.44 s, and inside six validator runs over a 114-file addon the comparison took 1.5 to 9.0 % of the run. A tree
+  with the same count and bytes but other contents is therefore not told apart. `tests/test_script_validator.py`
+  now sets a local index aside, as it does the vanilla tree: with one in the checkout, 24 of its tests would fail on
+  this rule. See the README's "Which tree the vanilla index is".
+- `dayz-script-validator`: with more than one vanilla tree on a PC, the index of each is kept beside the default one
+  as `scripts/shared/vanilla_index.json.<name>`, and a run reads the one built from the tree it reads. Each run reads
+  the default index from disk. When it is not known to be of that tree (a number differs, or it cannot be compared),
+  the files beside it are tried in name order and the first whole index of the tree is read instead: the four rules
+  that read the index judge with it, `info.vanilla_index.index` names it, `info.vanilla_index.compared` adds
+  `tree_digest`, and the run has no `VANILLA-INDEX-TREE-MISMATCH`. Whole is as the generator writes it: the four
+  tables the rules read, each an object, a `parsed_file_count` equal to its `file_count`, and its digests as 64
+  lower-case hex digits. Of the tree is when its count and its bytes are the tree's and one of its digests is one
+  of the tree's: two trees can share the count and the bytes (one identifier renamed to another of the same length
+  is enough), and a file beside the default index taken on those two numbers would silence
+  `VANILLA-INDEX-TREE-MISMATCH` and report a match. The digest is compared up to the capitals of the paths, as the
+  comparison with the PBO takes them: `collect_c_files` matches `.c` regardless of case on POSIX as well as Windows,
+  each file is read once for the tree's digest as spelt (checked in both POSIX and Windows path-part order for
+  indexes written before `tree_digest_casefold_v1` when they recorded the same `.c` files and no two paths share
+  the same lower-case spelling; on lower-case ties Windows `Path` sorting preserves directory traversal order) and
+  with the paths casefolded, in the order of their casefolded parts, and the generator now also writes the second,
+  as `tree_digest_casefold_v1` (the format of `tree_digest` does not change; on POSIX, a tree with upper-case `.C`
+  files now includes them in its counts and `tree_digest`, so an older index of such a tree no longer matches until
+  rebuilt). For a tree whose paths are lower-case ASCII the two are one, so an index written before from such a tree
+  is read for a copy in other ASCII capitals too; a tree with two paths that casefold alike is compared as spelt only.
+  A path UTF-8 cannot write or a file that cannot be read while hashing leaves the tree's digest uncompared. The tree
+  is hashed only when a file beside the default index has its two numbers; the default index is still compared by the
+  two numbers alone. When no file is of the tree, the default index is read and the index check returns its warning or
+  SKIP line, as before (if `--game-root` or `DAYZ_GAME_ROOT` is also active, `compare_vanilla_build` opens matching
+  `.c` files without catching `OSError`, so an unreadable file can abort the run before any warning, SKIP line or
+  result is produced); the warning now also offers `--out` with such a name. Only the default file was read until now,
+  so on 2026-11-18 three addons tested on DayZ 1.30.164393 Experimental, validated against that tree while the default
+  index was of 1.30.164289, warned on every run and were judged with the stable build's members and signatures. With
+  `vanilla_index.json.164393` beside the default index they are PASS against the Experimental tree and against the
+  default one, and 164393's `targetconditionscomponents` folder gives none of the five false
+  `ES-MEMBER-REDECLARE-BASE` findings. A path set with `set_index_path_for_tests` is the only file read, and without
+  a default index that loads nothing beside it is read. `reset_index_cache()` also forgets a file read beside it, and
+  `vanilla_control.py` reads the default index from disk before deciding to SKIP and suppresses local index loading
+  during its validation run, so the control behaves as in a new process after a validation earlier in the same one
+  (also with the default index moved away under another name in its folder) and does not read an index that appears
+  after its initial check. On the owner's PC, against the 164393 tree, the choice took 1.50 to 2.53 s, hashing the
+  tree included, and each of those runs took 1.1 to 3.0 s more than before, with other work running on the PC; a copy
+  of that tree whose paths keep the PBO's capitals goes from WARN to PASS on the same `vanilla_index.json.164393`.
+  Two limits are left as they are: only the outer form of the tables is checked, so a file beside the default index
+  with the tree's digest and a damaged table inside is read; and a file added after `collect_c_files` is not seen
+  during validation, while a file edited after being parsed during generation leaves the index with earlier tables
+  and later digests. `tools/dayz-script-validator/.gitignore` ignores those files, which are derived from Bohemia's
+  scripts like the default index. See the README's "Which tree the vanilla index is".
+- `dayz-script-validator`: `ES-SCRIPT-ARGUMENT-DOWNCAST` (FAIL or WARN), the sibling of
+  `ES-PROTO-ARGUMENT-DOWNCAST` for script methods: a name, or a member through a name, passed to a parameter of a
+  script method (not a `proto`) when the parameter's class derives from the argument's declared class. DayZDiag
+  1.30.164289 refused a mod's `SubtreeBornInInventory(rec.m_RefEnt)` (no receiver; `Object m_RefEnt`;
+  `protected bool SubtreeBornInInventory(EntityAI root)`) with "Unsafe down-casting, use 'EntityAI.Cast' for safe
+  down-casting", "Types 'Object' and 'EntityAI' are unrelated" and "Cannot convert 'Object' to 'EntityAI' for
+  argument '0' to method 'SubtreeBornInInventory'", and the Mission module did not compile (pipeline inbox
+  fb-20261122-205419-250d); with `EntityAI.Cast(rec.m_RefEnt)` in both calls the mod compiled, and the proto rule
+  had said nothing. The measured pair (an `Object` where an `EntityAI` is taken) is FAIL, any other pair WARN.
+  Judged in the three call forms (`recv.Method(`, `this.Method(`, `Method(` inside a class body, a `modded class`
+  included) with the proto rule's machinery. Out of scope: global functions, and calls on the Man family (`Man`,
+  `DayZPlayer`, `PlayerBase`), whose chain does not resolve because vanilla declares `class Man` with two headers
+  under `#ifdef`.
+
+### Changed
+
+- `README.md`, `knowledge/vault-notes/` and `skills/` references: local links that did not resolve
+  inside the repository are plain text, with the wording they carried kept. That covers every private
+  `skills-drafts/`, `30_Sessions/`, `10_Projects/`, runbook, transcript and Obsidian wikilink pointer;
+  links between notes that ship here still use Obsidian `[[wikilink]]` syntax and resolve.
+  `sources/link-allowlist.json` is empty: no exception is needed. The README also states a minimum
+  requirements section (what works with nothing installed, what needs Python, DayZ Tools/AddonBuilder,
+  Blender, DayZDiag or Windows/PowerShell, and what the `P:\` and `<Mod>_dev\tools\` assumptions change),
+  and drops the name of a folder from one machine from the licence paragraph.
+- `packctl validate`: two checks on the prose. `PLAYBOOK-COUNT-MISMATCH` compares the `skills/` table
+  row and every explicit prose total ("the pack ships N playbooks", "...: N domain playbooks") outside
+  `CHANGELOG.md` with the direct child folders of `skills/` that contain a `SKILL.md` (45 today,
+  `_shared/` excluded); `WIKILINK-BROKEN` treats an Obsidian wikilink as a local link and requires
+  its note to ship in the pack, with the existing allowlist still usable for a justified exception.
+  A path-qualified wikilink must match that path; only a bare name resolves by name. Tests cover
+  resolving, broken, aliased/heading, table-escaped, path, `./`, in-code, fenced and allowlisted cases.
+  The new count check found `.github/copilot-instructions.md` still saying 42; it now says 45.
+  `sources/source-map.json` reseals the changed files.
 
 ### Fixed
 
+- `dayz-script-validator`: two tests of `TestVanillaIndexTree` failed on POSIX. Their helper counted the tree's
+  files with `rglob("*.c")`, which there leaves out the fixture's `FX_UPPER.C`, while `collect_c_files` counts `.c`
+  in any capitals on POSIX and Windows. The helper now counts as `collect_c_files` does; the validator is unchanged.
+  CI leaves `tools/<tool>/tests` to the publish gate, so the failures showed only when the suite ran on POSIX.
+
+- `dayz-script-validator`: a default `vanilla_index.json` whose four tables are not the objects the generator writes
+  is no index, as one that is not JSON: the run uses the curated tables and compares nothing. Only a file beside it
+  was checked so, and with `"base_members": null` (or a list) `base_member_set` raised `AttributeError` and stopped
+  the run; a pinned index (`set_index_path_for_tests`) is read through the same check. A file named
+  `vanilla_index.json.`, with nothing after the dot (in any capitals), is not read beside the default index: it
+  came first in name order. The rest is what PR #212 left open from its reviews, in text, provenance and tests: the
+  README says what `info.vanilla_index.compared` holds; that a default index taken on its two numbers keeps every
+  file beside it from being tried; that an older index of a tree in capitals is read for that spelling only when the
+  capitals are ASCII (a small Cherokee letter casefolds to its capital); that the comparison with the PBO does not
+  see a `.C` file on POSIX, a limit left as it is; and where `os.scandir` is used now. `sources/claims.json`
+  registers `CLAIM-DSV-VANILLA-INDEX-COMPARED` and `CLAIM-DSV-VANILLA-INDEX-CASEFOLD-DIGEST` and gives
+  `CLAIM-DSV-VANILLA-INDEX-BESIDE-OUT` the file name, the command and today's evidence lines. The test of the name
+  order lists the folder backwards, so it fails without `sorted`, and the control's test fails when the control
+  opens an index that appears after its check; both passed with those mutations before. `sources/source-map.json`
+  says two limits where the README and this file list two, no longer names the folder of the owner's copy of the
+  1.30.164393 tree, which the README does not name, and records the ten rounds and the paired runs of 2026-11-19
+  behind the README's timings and this file's "1.1 to 3.0 s more". Left as limits, as the README says: a default
+  index of another tree with the tree's count and bytes is read even when a file beside it is of the tree, and only
+  the outer form of the tables is checked.
+- `dayz-script-validator`: `build_vanilla_index.py` takes `tree_digest` and `tree_digest_casefold_v1` from one read of
+  each file, with one call of `shared/vanilla_index_tree.tree_digests`, as the choice of the index does. It read each
+  file twice, once for each digest, so a file that changed between the two reads gave an index whose casefolded digest
+  was of the changed tree and whose tables and `tree_digest` were of the tree it had parsed, and that index was read for
+  the changed tree. `tree_digest()`, which the vanilla control also uses, does not change: on a tree that does not
+  change while it runs, the generator writes the same document as before, byte for byte (the 1.30.164423 and
+  1.30.164289 trees and three synthetic ones), and a path that UTF-8 cannot write stops it with the same
+  `UnicodeEncodeError`. A new test, with `strasse.c` and `straße.c`, two files whose paths only casefold alike, fails
+  when `casefold()` becomes `lower()` in `tree_digests`; every test passed with that change before. Both are findings
+  of the third review of PR #204 that PR #212 left open.
+- `skills/dayz-test-ingame/SKILL.md`: a Windows dedicated server opens its UDP port before its scripts finish loading, so
+  "ready" is the `Module: Mission; loaded` line of that start's script log, with no `[Server] :: termination in:` in its RPT
+  and the process alive later, and a client waits for `Player connect enabled`. The skill no longer says that the retail server
+  hangs with `-filePatching` on Windows or never loads the mission there (1.30.164423 loads the mission with that flag, with
+  and without mods; the native Linux server is the one that hangs), nor that it is always outside the managed lifecycle: dayz-mcp `5f68ae92` starts it with
+  `server_executable="retail"`. It also names `no_bridge`, `storage_policy="keep"` and the audit row of a storage rotation.
+  `skills/_shared/dayz-conventions.md` and `knowledge/DAYZ_INFRA.md` follow on the retail server and `-filePatching`.
+  Four `runtime_verified` claims back it (`CLAIM-TEST-WIN-SERVER-READY-130`, `CLAIM-TEST-WIN-RETAIL-FILEPATCHING-130`,
+  `CLAIM-TEST-RETAIL-SERVER-MANAGED-130` and `CLAIM-TEST-STORAGE-KEEP-130` in `sources/claims.json`).
+- `skills/dayz-enforce-script-reference/references/verified-api-catalog.md`: `EnScript.GetClassVar` returns `0`
+  whether it reads a member or the name misses (measured on DayZDiag 1.30.164423.89). Reading a member by name
+  now goes through the index on `inst.Type()` and `typename.GetVariableValue`. SP-175 no longer says both calls
+  return `1` and withdraws the `SetClassVar == 1` condition until that return is measured. Two `runtime_verified`
+  claims back it (`CLAIM-ENF-GETCLASSVAR-RETURN-130` and `CLAIM-ENF-GETVARIABLEVALUE-RETURN-130` in
+  `sources/claims.json`).
+- `dayz-terrain-builder-runner`, tests: `test_save_loop_counts_a_changed_file_without_focus_or_dialog` no longer
+  depends on the system clock. `save_loop` counts a save when the `st_mtime_ns` of the `.tv4p` changes; the test
+  wrote the file and its fake `PostMessageW` wrote it again about 1.5 ms later, and two writes within one tick of
+  the system clock leave the same `st_mtime_ns`, so the test failed whenever both fell in one tick: 9 of 30 runs in
+  one process with the clock mostly at 4 ms (Windows 11, 2026-11-19, when it also failed a `packctl gate` run) and
+  0 of 200 with it at 1 ms. The fake now sets the file's modification time two seconds later with `os.utime`
+  instead of writing again. `tbrunner.py` does not change.
 - PR #188 follow-ups: `extract-dayz-sources.sh` reads the PBO prefix from the PBO's header bytes, so a prefix holding
   an LF or CR is refused instead of truncated (`dayzmake inspect` prints header values unescaped), and installs its
   lock cleanup right after taking the lock; `dayz-mod-pack.sh` splits `WORKSHOP_TAGS` as data, never glob-expanded
@@ -259,6 +627,75 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Vanilla line numbers moved to stable DayZ 1.30.164423 (2026-12-05). Against 1.30.164289 that build changed
+  96 of the 3,076 script files, all `.c` (72 in `4_world`, 16 in `3_game`, 8 in `5_mission`), added three and
+  left `scripts\config.cpp` the same; its scripts are byte for byte those of Experimental 1.30.164393. In the
+  skills, the `knowledge/` notes, `product-spec.md` and `compatibility-matrix.md`, 682 citations in 100 files
+  whose cited lines 1.30.164423 keeps with the same text were moved to their new lines: each line pair was found
+  by two independent diffs that agree, and each moved line was read in the new tree. A review found seven more
+  that the first pass had left on their 1.30.164289 lines (parts of composite and short citations); they moved
+  the same way, each line pair compared in the two trees. The file headers,
+  `_shared/dayz-conventions.md` §Vanilla line numbers: which build, `compatibility-matrix.md` and
+  `product-spec.md` now name 1.30.164423. Citations labelled with a build (1.29, 1.30.164200, 1.30.164289,
+  1.30.164393), measurements, claim records in `sources/claims.json`, pinned blocks, `history/` and this
+  changelog keep their lines. The citations whose cited code 1.30.164423 changed are a separate change.
+- Vanilla line numbers, second part of the move to stable DayZ 1.30.164423 (2026-12-05): the 90 citations
+  whose cited code 1.30.164423 changed were read against the new code. Where the claim still holds they
+  point at the 1.30.164423 lines; where 1.30.164423 changed what they describe, the text says what changed
+  and gives the old lines labelled 1.30.164289. What changed: vehicle contact damage is processed by the
+  engine (`Transport.OnContact` only logs, `CheckContactCache` and `DamageCrew` are obsolete and uncalled,
+  the tiers are getters and hooks) in `dayz-motorbikes`, `dayz-vehicles` and `dayz-physics-engine`; passive
+  decay moved from `BoatScript` to `Transport` and covers motorbikes by default, cars at 0 (`dayz-vehicles`,
+  `dayz-mod-workflow`); `Motorbike_01` crew contact coefficient 0.01, was 0.018; a fallen motorbike needs
+  more than 10 instead of 2 to register a transport hit; headgear sun protection is `SunProtectionCoef` over
+  `m_SunProtectionSlots` and no longer drops to "exposed" when other clothing is worn
+  (`dayz-environment-hazards`, `dayz-characters`); the bottle head wash reduces eye irritation by 16, was
+  1.6; the action cursor ray starts at the player's head distance (`dayz-mcp-verify`); the well check moved
+  to `CCTLiquidFrameProbe` and `allowSeaLevelCursorFallback` has no effect (`dayz-model-pipeline`,
+  `dayz-enforce-script-reference`); `CanBuildPartEx` takes a `ConstructionPartBuildData` and a ruined tool
+  fails it, `ConstructionPart` holds insider and excluder box arrays, and the Object Spawner passes
+  `objSpawner = true` (`dayz-basebuilding`). Also corrected: `DUST_BEHIND` sits at `ptcDustPos`, not
+  `engine` (wrong on 1.30.164289 too). Seven citations keep their lines: five labelled 1.29, 1.30.164014 Exp
+  or 1.30.164289, and two that cite the class `Motorbike_01_ColorBase` (`Motorbike_01.c:1-163` in both builds).
+  Two `sources/claims.json` claims move one line down with their markers in `dayz-1-30-construction-rebuilding.md`.
+- `dayz-script-validator`: the vanilla control is measured on DayZ 1.30.164423 stable (`DayZDiag_x64.exe`
+  1.30.164.423, product version 1.30.164423.89). Its script tree is that of 1.30.164393 Experimental byte for byte
+  (3060 files, digest `e99f99a9`); from 1.30.164289, 96 files change and 3 are new. On that tree the control failed
+  on the tree's digest and on `ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260`. Full dumps of both trees with the same
+  validator give the same 8 errors (rule, file and line) and 431 against 434 warnings: the 349 warnings of the files
+  that do not change are identical line by line, the 82 of the changed files only move, and the three more are three
+  new `#else` lines, each in an `#ifdef` or `#ifndef` block with a statement in both branches, which that rule
+  reports as a pattern it does not analyse: `4_world/classes/constructionbase.c:1034` (a new test against excluder
+  boxes; the `#else` that was at `:1001` is now at `:1066`),
+  `4_world/classes/useractionscomponent/actionmanagerclient.c:587` (the new `IsAnyMenuOpen`, under `NO_GUI`) and
+  `4_world/classes/useractionscomponent/targetconditionscomponents/cctliquid.c:70` (`Can` now profiles `CanInternal`
+  under `DIAG_DEVELOPER`). That rule warns on every `#else` outside a comment (259 in the 1.30.164289 tree, 262 in
+  this one) and on one `#ifdef` with a tab inside its macro name, `5_mission/gui/ingamehudheatbuffer.c:166`, in both.
+  The baseline names that build and the digest `e99f99a9` over 3060 files; its 8 entries and their notes are
+  unchanged, and only that warning count moves. The `--update` run, the check after it and a `--json` run took 214,
+  235 and 234 seconds by the wall clock on the owner's PC on 2026-12-05, the two checks side by side.
+  `tools/dayz-script-validator/README.md`, "Vanilla control", says so, and where the 1.30.164289 tree is kept and how
+  to run the control on it with the baseline of that build.
+- `dayz-pbo-build` `references/workshop-publish.md`, measured on 2026-11-12 and 2026-11-19: on a retail DayZServer
+  with `verifySignatures = 2`, a client loading the signed mod is kicked in `AuthPlayerLoginState` (kick 120, "the
+  client has a PBO the server does not have") while the server's `keys` lacks the `.bikey`, and joins with it
+  (BattlEye kicked it 23 s later, with `BattlEye = 0` in the server's config); updating an item with the Publisher
+  takes the mod's root folder (the `addons` folder fails before uploading with `DirectoryNotFoundException`), took
+  about 6 s for the small test item and left no log off in the client's `connection_log.txt` in three publications;
+  the owner's Steam client removed its subscribed copy of the private item after `Access Denied`. Claims
+  `CLAIM-WORKSHOP-SIGN-SERVER-CHECK`, `CLAIM-WORKSHOP-PUBLISHER-UPDATE` and `CLAIM-WORKSHOP-PRIVATE-SUBSCRIBED-COPY`.
+  The untried SteamCMD update recipe is removed, and `CLAIM-WORKSHOP-STEAMCMD-SESSION-REPLACED` now says that the
+  login measured was a manual one and that the client was restarted 44 minutes later. In `sources/claims.json` the
+  ranges of `CLAIM-BINARIZE-DIRECT-ADDON-STALL` and `CLAIM-BINARIZE-DIRECT-MATERIALS-EMPTY` now start at their blocks
+  in `dayz-pbo-build`'s SKILL.md; on main they began 10 lines before them.
+- `dayz-vehicles/references/get-in-actions-and-proxy-pose.md`, the crew-anchor check: the healthy Memory-to-ViewGeometry
+  offset is zero, not merely equal across seats. LFQuad's 0/100/200 mm, cited there as healthy, showed the one-frame
+  camera jump on the rear seat in game; aligning the two copies removed it (A/B on 2026-11-03, and LFQuad v1.0.2 on
+  2026-11-19). Arma2Quad, aligned, still reported a jump, so zero does not rule it out.
+- `dayz-pbo-build`, rule 5: on a direct `binarize.exe` call the working directory decides where the files a p3d cites
+  are found. With AddonBuilder's arguments, a run started outside the `-addon` folder read the mod's materials from the
+  working directory and embedded a staged vanilla penetration material without its `.bisurf`; started from the
+  `-addon` folder it resolved all 16 (LFQuad, 2026-11-03). Most likely the answer to the H2R open point.
 - dayzmake >= 3.1.0, pinned to `v3.1.0`, everywhere the Pack names dayzmake (`_shared/linux-proton.md`, the Linux
   notes of 22 skills, `dayz-mod-pack.sh`, `dayz-proton.sh doctor`): dayzmake 3.x fixes a lot of security and
   file-handling issues of the earlier releases, and 3.1.0 adds `extract`, `api grep`, `api config` and more and
@@ -270,6 +707,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   comes from `dayzmake extract --derapify --only '*.c' --only 'config.*'`, a full `P:\dz` from `dayzmake extract`.
 - `dayz-pbo-reverse-engineering`, `enforce-script-reference`, `_shared/linux-proton.md`: the manual entry-name check
   for unpacking third-party PBOs with dayzmake < 2.0.0 is gone; use 3.1.0 or upgrade.
+- `tools/dayz-script-validator/README.md`, "Vanilla control": what to do when the default vanilla tree holds another
+  build than the baseline's, and that a local `vanilla_index.json` is rebuilt when the tree changes build. The
+  baseline stays on DayZ 1.30.164289 stable (digest `fd826b40`, unchanged): an Experimental build is not a reason to
+  re-baseline, and the control is run with `--vanilla-root` naming a tree of the baseline's build. Measured on the
+  owner's PC on 2026-11-18, after `P:\scripts` moved to DayZ 1.30.164393 Experimental with the 1.30.164289 tree kept
+  beside it, with this validator and no index: the control passes on the 164289 tree (8 errors, 431 warnings) and,
+  with no argument, fails on the Experimental one (3 060 files, digest `e99f99a9`; 96 files changed and 3 new) on
+  the digest and on `ES-EMPTY-IFDEF-UNSUPPORTED-PATTERN 263 > 260`. That tree gives the same 8 errors, at the same
+  lines, and 434 warnings: the three more are one `#else` each, which the rule does not analyse, in
+  `constructionbase.c`, `actionmanagerclient.c` and `cctliquid.c`. An index built from 1.30.164289 and read with the
+  164393 tree gave five false `ES-MEMBER-REDECLARE-BASE` findings on `cctliquidsyntheticcursor.c`, a new subclass
+  that takes those members from `CCTLiquid`; an index built from the 164393 tree gives none. The section's run time
+  now reads about six minutes, not two to four: 340 s when the baseline was measured on 2026-11-10, and 367 to 379 s
+  by the wall clock for each of the four runs of 2026-11-18, made two to four at a time.
+- `tools/dayz-script-validator`: `VANILLA-ROOT-BUILD-MISMATCH` is FAIL (exit 1) with explicit `--game-root`, WARN (exit 2) with `DAYZ_GAME_ROOT`.
+- `dayz-ui-development` `references/layout-variants-130.md`: two more measurements, in Workbench
+  1.30.164289.70 on 2026-11-19 and on DayZDiag 1.30.164289 on 2026-11-25 (runs P0b and P3). That
+  Workbench's context menu on `bleedingdrops.imageset` and on `dayzwidgets.styles` offered no
+  variant; from the editor's "Resource Variants" picker it made a full copy of each file, with a
+  `.meta`, rewriting the imageset texture GUID to the CRC-64/WE of the upper-case texture path.
+  Packed as `gui` shadows (`@GP7WBImg`, `@GP7WBSty`), the copies loaded and applied their edits
+  against the probe-alone control, with the readings of the full copies of 2026-11-12; only image
+  sizes and text sizes were read, and only those two files. `CLAIM-UI-SHADOW-WORKBENCH-COPY-130`,
+  `CLAIM-UI-SHADOW-WORKBENCH-LOADS-130`. The unknown for Workbench resource variants of other
+  types leaves section 6; in its place, what a Workbench imageset variant draws, and the context
+  menu for a layout on Workbench 1.30.164289.70. `SKILL.md` changes its index line for the page.
+- `dayz-preflight` `SKILL.md`: Workbench 1.30.164289.70 (DayZ Tools build 26405911), started on
+  2026-11-19 from its own folder with `-filePatching` and `-mod=` an authoring root holding a
+  `mod.cpp`, rewrote the profile's `Documents\DayZ\<profile>.dayz_preset_User.xml` when it started,
+  before any input (attempt r2): from 34563 to 29769 bytes and from 304 to 263 actions. The 41
+  missing actions were the actions of mods that the session did not load; none was added, and none
+  of the 263 kept actions changed its key. A later start the same day (attempt r7) left the file at
+  29769 bytes again. `CLAIM-PREFLIGHT-WORKBENCH-PRESET-130`. Copy the file before starting
+  Workbench; after closing it, with no Workbench or DayZ process running, put the copy back and
+  check that the restored file matches the copy in size or sha256. Not measured: other Workbench
+  builds, and whether the game puts the missing bindings back once those mods load again.
 
 ### Removed
 

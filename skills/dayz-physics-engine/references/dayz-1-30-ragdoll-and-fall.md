@@ -4,7 +4,7 @@ Lane P04 overflow for `dayz-physics-engine`. SKILL.md keeps the 90% working set;
 1.30 physics-engine detail that would blow the 500-line cap. Character bind path (`ragdoll =` on
 `SurvivorBase`) is `dayz-characters`. Animation-graph / surrender ASI is `dayz-animation-pipeline`.
 
-Citations are under `exp/` unless marked `stable-1.29/`. Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp/` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). `[EXACT]` blocks were copied from the
+Citations are under `exp/` unless marked `stable-1.29/`. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp/` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). `[EXACT]` blocks were copied from the
 opened file. `[UNVERIFIED]` = no script call-site or no in-game test.
 
 ## 1. `.ragdoll` / `RagdollDef`
@@ -143,7 +143,7 @@ Unconscious ragdoll query lives on the command, not only on `Human`:
 Vanilla clears vehicle re-attach while that ragdoll is active:
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3346
+// [EXACT] exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3351
 			if (hcu && hcu.IsRagdoll())
 			{
 				// Don't attach us back to the vehicle once we wake up
@@ -157,7 +157,7 @@ Vanilla clears vehicle re-attach while that ragdoll is active:
 The 2026-06-11 0.5 s wake test buried the player 40 m under terrain.)
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3419
+// [EXACT] exp/scripts/scripts/4_World/Entities/ManBase/PlayerBase.c:3424
 						//! protection for a player being broken when attempting to wake them up too early into unconsciousness
 						if (m_UnconsciousTime > 2)
 						{
@@ -222,29 +222,44 @@ Ammo names unchanged: `FallDamageHealth` / `FallDamageShock` (`:20-21`), applied
 and then silently restore the old (weaker) curve. Replace the body with `CurveExp` or do not
 override the constants.
 
+[DESIGN] **Re-scaling the damage without touching the curve: mutate `m_Height` around `super`.** Save
+`pData.m_Height`, set it to 0 while the fall is no higher than the jump apex of the current gravity and to
+`HEALTH_HEIGHT_LOW + (height - apex) * scale` above it, call `super.HandleFallDamage(pData)` and restore
+the original height afterwards so nothing downstream sees a mutated struct. Adding `HEALTH_HEIGHT_LOW` is
+what makes the scaled part start exactly at vanilla's health threshold, and because that constant is 2 on
+1.30 and 5 on 1.29 the mod inherits the threshold of the build it compiles against instead of hard-coding
+one. (Moon: moongrav/scripts/4_World/MoonGravityFallDamage.c:13-22)
+
+[DESIGN] **A fall is recognised by its ammo, not by the physics.** `EEOnDamageCalculated(...)` receives the
+CfgAmmo name of the hit, so comparing `ammo` against
+`DayZPlayerImplementFallDamage.FALL_DAMAGE_AMMO_HEALTH` — the script constant that holds
+`FallDamageHealth`, the name in the block above — is enough to tell a fall from any other damage, on the
+server, with no velocity or height bookkeeping. The mod uses it to cap fall health damage at 90 only when
+its `No_Fall_Death` option is on. (Moon: moongrav/scripts/4_World/PlayerBase.c:58-77)
+
 ## 5. Action cursor (View Geometry) + liquid surfaces
 
 Truth #2 is still true. Line drift only:
 
-- `RaycastRVProxy` (desde 1.30): `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:255` (`RaycastRVParams` still defaults
+- `RaycastRVProxy` (desde 1.30): `exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257` (`RaycastRVParams` still defaults
   `ObjIntersectView` at `exp/scripts/scripts/3_Game/global/dayzphysics.c:88`).
-- Ground fallback `RayCastBullet` + `ROADWAY|TERRAIN|WATERLAYER`: `ActionTargets.c:383-384`.
-- Liquid surface with no object: utility 0.01 at `:535-537`. `ActionTarget` ctor
+- Ground fallback `RayCastBullet` + `ROADWAY|TERRAIN|WATERLAYER`: `ActionTargets.c:385-386`.
+- Liquid surface with no object: utility 0.01 at `:537-539`. `ActionTarget` ctor
   `surfaceName` / `GetSurfaceLiquidType()` at `:125-138` and `:184-187`.
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:255
+// [EXACT] exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:257
 		if (DayZPhysics.RaycastRVProxy(rayInput, results))
 ```
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:383
+// [EXACT] exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:385
 			PhxInteractionLayers collisionLayerMask = PhxInteractionLayers.ROADWAY|PhxInteractionLayers.TERRAIN|PhxInteractionLayers.WATERLAYER;
 			DayZPhysics.RayCastBullet(m_RayStart,m_RayEnd,collisionLayerMask,null,hitObject,contact_pos,hitNormal,hitFraction);
 ```
 
 ```c
-// [EXACT] exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:535
+// [EXACT] exp/scripts/scripts/4_World/Classes/UserActionsComponent/ActionTargets.c:537
 		//! surfaces with liquid source
 		if (m_SurfaceInfo && m_SurfaceInfo.GetLiquidType() != LIQUID_NONE)
 			return 0.01;
@@ -258,6 +273,6 @@ Truth #2 is still true. Line drift only:
 - `SurfaceInfo.GetSoundHitType` / `SoundHitType` — listed in the official changelog
   (`work/changelog-1.30-exp-modding.md:9`) but **not present** in extracted `exp/scripts/scripts/3_Game/surfaceinfo.c`. [CHANGELOG]
   [UNVERIFIED] in this extract.
-- Motorbike branch inside `RegisterTransportHit` (`exp/scripts/scripts/3_Game/Entities/EntityAI.c:4166-4183`) — see
+- Motorbike branch inside `RegisterTransportHit` (`exp/scripts/scripts/3_Game/Entities/EntityAI.c:4166-4190`) — see
   `dano-transporthit.md`. Vehicle authoring is `dayz-vehicles` / `dayz-motorbikes`.
 - `DayZPlayer.IsFirstRenderFrame` (`exp/scripts/scripts/3_Game/dayzplayer.c:1186-1189`) — catchup skip, not rigid-body API.

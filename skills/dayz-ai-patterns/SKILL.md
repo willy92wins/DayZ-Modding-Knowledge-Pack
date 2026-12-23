@@ -36,7 +36,7 @@ description: >
 | PC-17| Group targets: distribution by tracking  | `eAIGroup.c:726`, `eAIBase.c:3497-3505` |
 | PC-18| Formation positions: cached + jitter 2-4s| `eAIGroup.c:822-830`                    |
 
-Server-side scheduling/throttling principles (budget-per-frame, FPS-adaptive interval, rolling average, modulo-gating): canonical server-perf write-up: `enforce-script-reference/references/server-performance.md` (PC-2/PC-7/PC-9b in THIS skill are the eAI-specific instances). For `#ifdef SERVER` vs `IsServer()` side checks and ScriptInvoker lifecycle, `enforce-script-reference` does apply (hard rules 17-20, 28).
+Server-side scheduling/throttling principles (budget-per-frame, FPS-adaptive interval, rolling average, modulo-gating): canonical server-perf write-up: `dayz-enforce-script-reference/references/server-performance.md` (PC-2/PC-7/PC-9b in THIS skill are the eAI-specific instances). For `#ifdef SERVER` vs `IsServer()` side checks and ScriptInvoker lifecycle, `dayz-enforce-script-reference` does apply (hard rules 17-20, 28).
 
 ---
 
@@ -163,7 +163,7 @@ else
 
 When no player is within the AI's visibility range, its update interval degrades from ~50 ms to ~250 ms. Logic is not disabled — it runs at one-fifth frequency. Condition is AI-local: each unit decides its own backoff independently.
 
-This is the AI-specific implementation of the backoff principle (degrade frequency by relevance). Canonical server-perf write-up: `enforce-script-reference/references/server-performance.md` (PC-2/PC-7/PC-9b are the eAI-specific instances).
+This is the AI-specific implementation of the backoff principle (degrade frequency by relevance). Canonical server-perf write-up: `dayz-enforce-script-reference/references/server-performance.md` (PC-2/PC-7/PC-9b are the eAI-specific instances).
 
 ---
 
@@ -191,6 +191,8 @@ Full detail: `references/eai-pathfinding-groups.md` — PC-15.
 Filters encode behavioral preferences, not just include/exclude flags. A cost of 10 000 is a soft prohibition without a hard constraint.
 
 Full detail: `references/eai-pathfinding-groups.md` — PC-16.
+
+The `.nm` binary one 1.30 map mod's terrain ships (TESM v9 / VAND v12, read from the bytes): `knowledge/dayz-navmesh-format.md`.
 
 ---
 
@@ -234,6 +236,8 @@ Nasdara ships native group-behaviour templates in `GroupBehaviourTemplates` (`ex
 - `references/eai-fsm-combat.md` — PC-5, PC-11, PC-13, PC-9a
 - `references/eai-pathfinding-groups.md` — PC-14, PC-7, PC-2, PC-9b, PC-15, PC-16, PC-17, PC-18
 - `references/dayz-1-30-ai.md` — 1.30: native noise attenuation, `MINDSTATE_COWER`, `AIParams`, animal group templates
+- `references/eai-server-cost.md` — DayZDiag server FPS windows and sampled eAI group states (2026-11-27), the `Dormant` waypoint guard, and the frozen-far-groups idea
+- `references/eai-freeze-bubble.md` — measured prototype that freezes far eAI groups (2026-11-30): why `DisableSimulation` alone is not a freeze, route resume, the `Dormant` wake fix, and frame time frozen vs walking vs removed
 
 
 ## NoiseSystem — feeding noise the AI can hear (added 2026-06-06)
@@ -252,7 +256,7 @@ Source-verified vs vanilla v1.24 and re-checked on 1.30.164200 (`3_game/noise.c:
   `NoiseAIEvaluate.GetNoiseReduction` and `Weather.GetNoiseReductionByWeather` are `[Obsolete]`
   (`SensesAIEvaluate.c:92-93`, `Weather.c:454-455`). Player steps no longer pass a weather multiplier:
   `noiseMultiplier = NoiseAIEvaluate.GetNoiseMultiplier(this)` then `AddNoise(noiseParams, noiseMultiplier)`
-  (`DayZPlayerImplement.c:3472-3474`). Infected voice noise is `AddNoise(this, sound_event.m_NoiseParams)`
+  (`DayZPlayerImplement.c:3477-3479`). Infected voice noise is `AddNoise(this, sound_event.m_NoiseParams)`
   with no climate multiplier (`ZombieBase.c:597-600`). Tune rain/snow/fog/wind/sandstorm in `class AIParams`
   (`exp\dz\DZ\data\aiconfigs\config.cpp:19-27`). Do **not** also multiply `AddNoise` by a script weather
   factor — the engine applies native attenuation on the coordinate and you would double-dampen.)
@@ -291,3 +295,11 @@ What changes, what breaks, and the migration checklist. `[EXACT]` blocks: `refer
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### When an actor never starts or finishes a gesture
+
+[DESIGN] Check dependencies before timing behaviour. A missing Dabs Framework dependency in an Expansion Core 1.9.85 diagnostic launch left the process waiting at a dialog. Read the initial RPT even if no script log appears.
+
+For Expansion AI 1.9.84, compare one waypoint with two distinct waypoints. The passive actor could enter `Dormant` with one waypoint even near a player. Lowering the optimisation setting alone did not wake an already sleeping actor. Observe the transition to an active state before changing the setting and verify movement after it.
+
+Log the actor's state through the entire gesture, distance to a player, update cadence, completion and cancellation separately. Repeat with the actor kept active. Exclude dormant intervals from timing claims. A correlation with an unfinished gesture alone does not establish a cause. <!-- claim: CLAIM-QUEUE-540-DAYZ-AI-PATTERNS -->

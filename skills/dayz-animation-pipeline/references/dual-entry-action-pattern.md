@@ -182,7 +182,7 @@ If step 4 misbehaves, the bail-out check is wrong — likely you whitelisted a t
 In DayZ 1.30, vanilla introduced a native engine-supported mechanism for directional get-in / get-out on single-track vehicles (motorcycles / bikes), eliminating the need for scripted player snaps on vehicles implementing this contract.
 
 ### Engine flow in `ActionGetInTransport.c`
-When `transport.HasDirectionalInOutAction()` returns `true` (`Transport.c:680`), `ActionGetInTransport` computes the approach side using the dot product between the target direction vector and the vehicle's right-normal vector:
+When `transport.HasDirectionalInOutAction()` returns `true` (`Transport.c:903`), `ActionGetInTransport` computes the approach side using the dot product between the target direction vector and the vehicle's right-normal vector:
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\ActionGetInTransport.c:81-102
@@ -212,7 +212,7 @@ When `transport.HasDirectionalInOutAction()` returns `true` (`Transport.c:680`),
 
 ### Transport interface methods in `Transport.c`
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:680-683
+// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:903-906
 	bool HasDirectionalInOutAction()
 	{
 		return false;
@@ -220,7 +220,7 @@ When `transport.HasDirectionalInOutAction()` returns `true` (`Transport.c:680`),
 ```
 and:
 ```c
-// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:693-699
+// [EXACT] exp\scripts\scripts\3_Game\Vehicles\Transport.c:916-922
 	int GetSeatAnimationTypeDirectional(int posIdx, int directionIndex)
 	{
 #ifndef CFGMODS_DEFINE_TEST

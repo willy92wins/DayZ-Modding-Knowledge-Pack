@@ -2,6 +2,8 @@
 
 Use this reference when creating or auditing texture maps for DayZ `.rvmat` materials.
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Statements cited that way are `source_verified` — read in the mod's files, not run in game.
+
 ## Core suffixes
 
 | Suffix | Role | Typical stage | Notes |
@@ -14,6 +16,27 @@ Use this reference when creating or auditing texture maps for DayZ `.rvmat` mate
 | `_as.paa` | Ambient shadow | Stage4 | Can be a map or procedural color depending on asset. |
 | `_smdi.paa` | Specular/gloss data | Stage5 | R usually white, G specular, B gloss/specular power. |
 
+**`_nopx` is the normal-map suffix of a terrain-layer material, and it ships as a pair.** [EXACT] A ground
+material is two `.paa`: `<name>_nopx.paa` on the normal slot and `<name>_ca.paa` on the colour slot, referenced
+from the layer rvmat rather than from a Super material — `Stage3` `moon_dirt_nopx.paa`, `Stage4`
+`moon_dirt_ca.paa` in a cell file (Moon: data/layers/P_000-000_L02.rvmat:81). The standalone surface material
+repeats the pair on Stage1/Stage2, both tiled 10× (`aside[] = {10,0,0}`), under `PixelShaderID =
+"NormalMapDiffuse"` / `VertexShaderID = "VSTerrain"`, with `specular[]={0.5,0.5,0.5,1}` and `specularPower=1`
+(Moon: data/surfaces/data/moon_dirt.rvmat:11). `_nopx` is not in the table above and nothing else in the Pack
+defines it: by contrast with `_nohq` it reads as a normal without parallax, but the name is the only evidence.
+What is safe to copy is the pairing — one export per ground material, normal → `_nopx`, colour with alpha →
+`_ca`, both as `.paa`.
+
+### Choosing `_ca` and forcing opaque alpha (added 2026-11-30)
+
+The add-on chooses `_ca` only inside the branch that requires a colour image and the converter tools, when all three hold: `material.blend_method != 'OPAQUE'`, the Principled `Alpha` input is linked, and a colour image exists. Otherwise, in that same branch, it writes `_co`; with no colour image or no converter tools it writes neither `_co` nor `_ca` and falls back to a procedural face texture — `CO` for a non-glass material, `CA` for glass without a cut-alpha texture (a fallback not to copy silently; see §`_smdi`/`_as` are data maps below). Its PNG writer forces the alpha channel to 1 unless alpha is explicitly kept for a `_ca`, and the same writer is used for `_nohq`. A stray alpha left in a `_co` or `_nohq` (from a bake, an image editor or a packer) can render the whole part see-through in game, while only the `_ca` variant is meant to keep it. Flatten alpha to 255 before PAA export and confirm there are no transparent pixels in TexView.
+
+- That `_ca` gate depends on a Blender-only property: the add-on reads it with `getattr(material, 'blend_method', 'OPAQUE')`, so if the attribute is absent on the target Blender version the material defaults to opaque even when `Alpha` is linked. Check the attribute on the target version before relying on the gate; do not assume a replacement property from this reference.
+- Separately, the add-on's XNALara importer infers alpha from the filename: a stem containing `alpha` gets its `Alpha` output linked (and `HASHED` where the property exists), without inspecting the image. Do not copy that guess: inspect the image (an alpha channel whose minimum is below 1) and link `Alpha` only when the material uses it. A name-based guess can mark an opaque strap as blended and turn a real alpha decal into an opaque one.
+- `_ca` alone is not enough for a transparent decal on `Super`: the shader ignores its alpha unless the material also declares `renderFlags[]` with `nozwrite` (SP-376, refuted in game for vehicle decals; see `SKILL.md`). In that decal case, add the flag unless the exact vanilla target proves a different render state. Vanilla uses both spellings, so match the target: `"noZwrite"` in `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass.rvmat:11` and `"nozwrite"` in `P:\DZ\weapons\attachments\optics\data\lensglass_sepia.rvmat:11`.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
 ## Normal maps
 
 Canon for this skill:
@@ -23,6 +46,17 @@ Canon for this skill:
 - If source is OpenGL/Y+, invert the green channel before final DayZ export.
 - A source of unknown convention is not guessed from where it came from: `scripts/normal_convention.py` (below) proposes a candidate, and the candidate is confirmed another way.
 - Shipped `_nohq` is **DXT5nm**, not an RGB normal sitting in a DXT5 container. Do not audit the raw DXT block as `(X,Y,Z)` in RGB.
+
+### Fixed green flip and "calming" a normal (added 2026-11-30)
+
+A Blender exporter may flip the green channel of every normal it writes as a fixed `flip_green=True` step. That is correct only when every source map is OpenGL/Y+ by construction (for example, all normals baked in the same scene). If the pipeline can ingest a DirectX/Y- normal (a downloaded FBX, a Substance bake set to DirectX), the fixed flip inverts only the green channel: it turns into a ridge a groove whose relief varies along V, while a groove that runs along V, whose gradient is in the red channel, is not turned by that flip. Keep the measure-and-confirm gate above before the flip, and state the source assumption next to the exporter option.
+
+The add-on may also "calm" a normal in its clothing path: the flag is set for the whole target when the object has a `lefthandindex1` or `righthandindex1` vertex group, and then applies to every material built for that target. It decodes XY, smooths with a 3x3 kernel (centre 4/8, each of the four orthogonal neighbours 1/8, applied with a wrapping `np.roll`), clamps the vector length to 0.35, then scales by 0.7 (so the final length is at most 0.245) and rebuilds `Z = sqrt(1 - x^2 - y^2)`. Treat that as a loss of detail, not a correctness fix: it reduces relief everywhere on the map, not only on spikes. Restricting it to a hand/glove material, and verifying folds and seams still read under a raking light, is a narrower use than the add-on's; do not apply it to hard-surface normals. `scripts/calm_normals.py` is not the same filter: it uses reflect padding instead of the wrap, all eight neighbours at weight 1 with centre 4 (sum 12), and leaves the X/Y of texels at or below its threshold untouched while rebuilding Z from the resulting X/Y for every texel, quiet ones included (`scripts/calm_normals.py:27` to `:30` for the kernel, `:49` for the padding, `:93` to `:98` for the quiet texels and Z).
+
+- Do not use a wrapping convolution (`np.roll`) on a texture atlas: the opposite edge is not a spatial neighbour, and mixing it creates a seam at the atlas border. Use reflect/edge padding, or mask the border texels and leave them untouched.
+- If the goal is to remove only spikes, do not scale the whole normal by a constant: a global x0.7 flattens legitimate folds and seams too. Clamp the deviation from the local mean, or attenuate only vectors above a threshold, and record the threshold.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ### Measuring a source map's convention (`scripts/normal_convention.py`, added 2026-10-03)
 
@@ -222,6 +256,46 @@ specular, its black (insulators: wood, cloth, plastic) becomes zero specular, wh
   `_smdi`: pack R = 255, G = this map, B = gloss (inverted roughness) per the table above.
 - Third-party payload with unknown licence: cite it, do not vendor it into the pack.
 
+### Combining metallic and roughness into one G (added 2026-11-30)
+
+With a metallic map and a roughness map, one working conversion is:
+
+[DESIGN]
+
+```python
+gloss = 1.0 - roughness
+spec  = (base + (0.32 - base) * clip(metal, 0, 1)) * (0.35 + 0.65 * clip(gloss, 0, 1))
+```
+
+where `base` is the surface's dielectric specular level (about 0.03-0.22) and `0.32` is the tool's "metal peak". In the add-on, `gloss = 1.0 - roughness` only when a roughness map is present; with no map it uses the surface gloss when the roughness value counts as default (below), otherwise `1.0 - rough_val`, and a missing metallic map falls back to the socket value if positive, else the surface `metal` constant. Treat it as a starting model, not a calibrated reflectance: it caps metal at 82/255 and multiplies by gloss, so a metal with gloss 0.5 reaches about 55/255, and it cannot represent the 70-100 % reflectance the metallic-to-G rule above assumes. The author's code comment reports matte vanilla weapons at G 0.10-0.18 and polished steel at 0.30-0.50 but cites no measured `_smdi` asset; use the formula only when the closest vanilla asset of the same family measures near it, and remember the sRGB/linear question for G is still open.
+
+- Do not treat a Principled roughness of exactly 0.5 as "unset" unless the importer is known to leave that default on untouched materials. The add-on applies that sentinel only when there is no roughness map, with a tolerance of 1e-4, and also treats a linked-but-unresolved roughness (no float value) as default. A deliberate 0.5 is a valid roughness and silently replacing it with a per-surface gloss makes the output depend on an invisible default; record whether a constant roughness was authored or defaulted, and prefer an explicit marker over 0.5 as the sentinel.
+
+### Resolving PBR siblings next to the albedo (added 2026-11-30)
+
+When the importer does not link the metallic/roughness/AO maps, the add-on derives them from the albedo name: it lower-cases the stem and strips a trailing colour word matching `(base_?colou?r|albedo|diffuse|colou?r|_col|_bc|_co|_d|_basecolor)$`, then looks in the same folder for files that start with the remaining prefix. If no colour word is stripped (the prefix is empty or equals the stem), or the folder does not exist, it finds no siblings.
+
+| Sibling suffix (regex tail) | Channel map |
+| --- | --- |
+| `occlusion_?roughness_?metal(lic\|ness)?`, `_orm`, `_arm` | R = AO, G = roughness, B = metallic |
+| `metal(lic\|ness)?_?roughness`, `_mr` | G = roughness, B = metallic (no AO) |
+| `roughness`, `_rough`, `_r` | grey = roughness |
+| `glossiness`, `_gloss`, `_g` | grey = gloss; **invert** to roughness |
+| `metal(lic\|ness)?`, `_metal`, `_m` | grey = metallic |
+| `ambient_?occlusion`, `occlusion`, `mixed_?ao`, `_ao` | grey = AO |
+
+Grey means the mean of RGB. The add-on accepts a sibling only when the remainder after the prefix is non-empty and at most 32 characters and the extension is an image type (`.png`, `.jpg`, `.jpeg`, `.tga`, `.tif`, `.tiff`, `.bmp`); the first matching file in sorted order wins per channel kind. As an added guard the add-on does not have: a single-letter suffix (`_r`, `_g`, `_m`) is ambiguous, because a red or green mask can look like roughness, gloss or metal, so require a whole-word match on the stem and list the chosen file in the build log. Prefer a linked node in the material graph over any filename guess. `scripts/pbr_siblings.py` is an adaptation with its own colour-word and suffix rules, not this resolver verbatim; check its header before treating its output as the add-on's.
+
+### Resolving maps from a material graph (added 2026-11-30)
+
+Before the folder, read the material graph. For the `Metallic` and `Roughness` Principled inputs (and for the glTF occlusion input below), the add-on walks upstream for at most 10 hops to the first `TEX_IMAGE`. A `Separate Color`/`Separate RGB`/`Separate XYZ` node selects a channel by its output name (`R`/`Red`/`X` = 0, `G`/`Green`/`Y` = 1, `B`/`Blue`/`Z` = 2, `Alpha` = 3); an `Invert` node toggles inversion; `Normal Map` and `Bump` are pass-through for the colour path. At each intermediate node it follows the first linked input named `Color`, `Image`, `Vector` or `Fac` when one exists, otherwise the first linked input, except at an `Invert` node, where it follows the linked input named `Color` in preference to any `Fac` input even when `Fac` appears first. A direct image connection uses the mean of RGB for a scalar map, except an `Alpha` output, which selects alpha.
+
+- glTF imports expose ambient occlusion on a `GROUP` node with an input named `Occlusion`; the add-on reads it there, through the same walk, before falling back to a sibling `_ao`.
+- A linked node wins over a file next to the albedo for metal, roughness and AO. A `_gloss` sibling is gloss, not roughness: invert it, and use it only when no roughness map is present.
+- Base colour and normal do not use that walk in the add-on: a second resolver follows "the last linked input" at each intermediate node until a `TEX_IMAGE`, with no `Separate`/`Invert` handling, so it can pick the wrong branch of a mix or bump chain. Use one resolver for every Principled input instead, refuse to guess when more than one candidate branch is linked, and give base colour and normal the same `Separate`/`Invert` handling as metal, roughness and AO. That single-resolver rule is a correction to the add-on, not its behaviour.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
 ### Packing the `_smdi` from `_Specular` + roughness/gloss (added 2026-10-07)
 
 Strykar's second tool ("DayZ SMDI Channel Packer", DayZ Modders Discord, 2026-10-07; `DayZ_SMDI_Packer.zip`,
@@ -263,6 +337,14 @@ That matches the packing table above. What reading the script shows:
   so on a Q16 build force `-depth 8`. [DESIGN] Not run here (no ImageMagick on this machine). `Pack_SMDI.bat` passes
   no `-depth`, so a 16-bit source run through a Q16 build can give a 16-bit `_SMDI`, depending on the output format.
 - Same licence rule: cite, do not vendor.
+
+### `_smdi`/`_as` are data maps: write them as data, fail loudly (added 2026-11-30)
+
+A `_smdi` or `_as` PNG is data, not colour. Set the image's colour space to `Non-Color` before writing the pixels, or write the bytes with a plain encoder that does not apply a transfer curve. The add-on's writer for these two maps creates a new Blender image and saves it without setting that colour space, so this is a correction to it, not a description of it. Decode the resulting PNG and compare G/B against the intended values; a file that looks plausible can still be gamma-shifted.
+
+Never replace a failed conversion of a present `_smdi` or `_as` map with the map average or a flat white stage. That is what the add-on does: a failed `_smdi` conversion falls back to a procedural stage built from the mean specular and gloss, and a failed `_as` conversion (with AO present) leaves the flat white procedural stage. A mean SMDI keeps the material valid but destroys every per-texel specular/gloss difference, and the build looks successful. Fail the conversion, or keep the previous verified `.paa` explicitly, and report the missing map. (No AO at all is a different case: the add-on's flat white `_as` stage there is its no-AO default, not a failed conversion.) The same do-not-copy rule applies to a missing `_co`, where the add-on substitutes a procedural colour stage: fail rather than substitute it silently.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ### Calibrating against a vanilla asset of the same family (added 2026-11-02)
 
@@ -340,3 +422,100 @@ the close-up of the sawtooth was not looked at again in game (that run's frame w
 - Keep source files (`.png`, `.xcf`, `.psd`, `.blend`, `.sbsar`) outside final game paths or under a clear source/art folder excluded from PBO if needed.
 - When a tool auto-converts by suffix, still verify the resulting `.paa` visually and in-game. Treat community claims about automatic TexView suffix behavior as helpful but not canonical until tested locally.
 
+**A `.png` path inside a shipped `.rvmat` is not proof of a broken reference.** [EXACT] All 1,468 texture references
+in this mod that name a `.png` — for example `texture="moon\data\layers\s_000_000_lco.png"` (Moon:
+data/layers/P_000-000_L02.rvmat:9) — point at a name the add-on does not ship: there are 0 `.png` files in its
+tree. Each of the 968 distinct names has a `.paa` with the same stem beside it, upper case in the file
+(`S_000_000_lco.paa`) against the lower case of the rvmat. The rule above governs what you author; the audit
+consequence is the other half: in a downloaded add-on, a `.png` reference whose `.paa` twin exists is not a missing
+asset, and one without a twin is.
+
+### Resolution: power of two, the 2048 cap, and derived-map size (added 2026-11-30)
+
+Do not round width and height to powers of two independently. Each axis rounded on its own changes the aspect ratio (1000x700 becomes 1024x512), which squashes every UV, and the rounding can upscale a map that was already below the cap (1500 becomes 2048, not 1024). Resize preserving aspect into the largest power-of-two rectangle that fits, then pad (edge padding; transparent only where the map's alpha is meant to be used, and outside the used UV island) or crop. If a non-square atlas is unavoidable, accept the padding, not a non-uniform scale. `ImageToPAA` rejects non-power-of-two input; treat that as a converter limit, not an engine rule (see `SKILL.md`).
+
+A 2048 cap is a pipeline policy, not an engine or `ImageToPAA` limit: 4K is used for large vehicles and buildings. Choose the cap per asset and per texel budget, record the chosen size, and never downscale a 4K source to 2048 silently.
+
+When baking `_smdi` and `_as`, take the output resolution from the largest contributing map (metal, roughness, AO), not from the colour map alone. The add-on does the opposite: it sizes both maps from the colour map alone (power-of-two, capped at 2048), or at 512 squared when there is no colour map. A model with a 2048 roughness map and no `_co` otherwise bakes the SMDI at 512 squared, and a 2048 roughness under a 1024 `_co` is resampled to 1024. If the maps differ in size, record the resampling and check UV alignment after scaling.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+### Sourcing image files and PBR map pairing (added 2026-11-30)
+
+Before declaring a texture missing, retry the same stem with the other source extensions. The add-on's image check tries `.png`, `.jpg`, `.jpeg`, `.tga`, `.tif`, `.bmp` next to the stored path (same folder, same stem); wider extension sets (`.dds`, `.exr`, `.hdr`, `.webp`, `.tiff`) belong to other parts of the add-on, such as its texture-file search, not to this retry. An FBX often stores a `.tga` name for a folder that ships `.png`. An image that already has data (non-zero size, for example a packed image) is usable with no file on disk. If no data is found, the add-on logs the path and skips that map; never bake it as black. For a missing `_co` it instead falls back to a flat procedural colour: do not copy that fallback silently (see §`_smdi`/`_as` are data maps above).
+
+Do not assume every PBR map is attached by filename. In a weapon import, filename matching may identify only the base colour and the normal; metallic, roughness and AO arrive through linked nodes or through a sibling resolver keyed on the albedo name (see §Resolving PBR siblings next to the albedo). If the albedo is missing or does not carry a recognised colour word, there is no prefix to derive the siblings from. List the maps actually found and the ones still missing before building the SMDI.
+
+Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+## Opaque storage props: audit the surface, not the colour name
+
+**Before baking a full map set per paint, compare what each material actually
+references.** A suffix census can both invent missing maps and hide real ones.
+
+### Four Workshop inventory checks (2026-12-12)
+
+Only file names in the specified PBO directories were checked (case-insensitive,
+direct children). These are not observations of bindings, pixels or runtime
+behaviour. Steam item IDs identify the mods; the source map pins the directory
+headers. A colour word is a candidate for inspection, not proof of albedo.
+
+| Item and PBO directory | File names observed | Mistake to avoid |
+| --- | --- | --- |
+| RaG_BaseItems 2878980498, `rag_baseitems_chests.pbo`, `big_chest/data` vs `small_chest/data` | Both have `metal.rvmat` and metal colour, normal and SMDI names. Only the small chest folder has `metal_as.paa`. | A global basename search falsely supplies an AS sibling for the big chest. |
+| MMG Base Storage 3210162677, `MMG_storage.pbo`, `data/fridges/old_fridge` | Body and door each have a base, damaged and destruct RVMAT name, but only one `_nohq`, one `_as` and one `_smdi` name per part. | Do not multiply the bake count by the number of state files. |
+| Paragon Storage 3010267444, `ParagonStorage.pbo`, `fridge/data` | Black and white PAA names lack `_co`; the folder also has deployable, undeployable and glass material names. | A `*_co.paa` filter misses both colour candidates. Keep glass and placement previews separate from opaque paint. |
+| DayZ-Expansion-Personal-Storage 2946236937, `personalstorage_objects.pbo`, `protectorcase/data` | Six `_co.paa` names and no local RVMAT. | Record the binding as unknown until the base object and dependencies have been checked. |
+
+### A control with readable bindings
+
+[EXACT][CLAIM-TEX-PROP-STAGE-DELTA] In the vanilla files under
+`DZ/gear/containers/data/`, `barrel_blue.rvmat` and `barrel_red.rvmat` both name
+`barrel_red_nohq.paa` at Stage1 and use a procedural AS at Stage4. Stage5 names
+a different SMDI per colour. In `barrel_blue_damage.rvmat`, Stage1, 4 and 5
+keep the blue material's inputs; Stage3 changes from a procedural input to
+`generic_damage_mc.paa` (all three files: lines 7, 9-11, 33-35, 45-47, 57-59).
+These are `Super` materials. The vanilla kitchen fridge is a counterexample to
+assuming Stage5: `DZ/structures/furniture/kitchen/fridge/data/fridge.rvmat:7-23`
+uses `NormalMapSpecularDIMap`, a procedural normal and a Stage2 SMDI.
+
+### Apply this to your own prop [DESIGN]
+
+1. Make one row per **part / selection, paint and state** that the model and
+   config actually bind. Record the face colour separately from the full
+   RVMAT path. Keep unresolved rows; do not generate every combination.
+2. Compare the shader and each stage's resolved path or procedural input,
+   UV source and transform. Check material constants too. Reuse an existing
+   map only when the surface, UVs and intended response match. A shared
+   normal does not imply a shared specular map or an interchangeable RVMAT.
+3. **Negative check:** if the body explicitly references a missing AS file,
+   a same-named door file elsewhere must not make the check pass. Resolve the
+   declared path across known dependencies. If the stage is procedural,
+   expect no file; if only the directory is known, report *unverified*.
+4. Preview the two paints under the same grazing light, then change state
+   on one. Check that relief stays aligned, highlights change only as
+   intended, and the wear overlay reaches the intended part. Record this
+   separately from the path audit.
+
+### Comparing a Super material with its preview in game
+
+[DESIGN] When paint looks washed out, try a controlled material swap before rebaking the atlas.
+
+1. Match the deployed PBO hashes to the build. Fix the class, damage state, mesh, atlas, camera, field of view, weather and light. Compare game captures to each other. Use the preview as a visual reference.
+2. Repeat the original through the same override to measure variation. In a separate pass apply an unmistakable colour to the target selection. If it colours other parts or misses the intended faces, fix the binding first.
+3. Swap only the Stage7 environment. Hold Stage6 and the other maps fixed. Try specular strength separately, then compare the Stage1 normal with a flat control. For a colour cast, vary diffuse, ambient and specular RGB one at a time with the same atlas.
+4. Wait for complete parts, sharp textures and stable shadows across successive frames. Measure colour, brightness and highlight spread inside each surface away from edges. Track a background patch too. A change within repeat variation or a shifting background is inconclusive.
+5. If geometry also changed, put the previous mesh under the current materials. Repeat exterior and pilot views separately. A restored outline alone does not identify which LOD was drawn.
+6. Retest the finalists under a second light and at a grazing angle. Restart with the intended class and packaged candidate alone. Repeat the matched views and retain the images, camera settings and hashes. <!-- claim: CLAIM-QUEUE-566-DAYZ-TEXTURE-PIPELINE -->
+
+### Triangular patches after simplifying an atlas mesh
+
+[DESIGN] For an unexpected triangle on a reduced visual LOD, check the UV footprint before changing the material or flipping normals.
+
+1. **Isolate the mesh.** Match deployed PBO hashes to the build. Repeat the same camera, lighting, weather, damage state and LOD. Try the earlier mesh with the current materials. Verify the surface, selection and UV set of each suspect face. Compare shared edges, winding and corner normals with the original component.
+2. **Trace the atlas.** Match points in 3D to the same component before reduction. Interpolate the UVs from each triangle's corners and compare coverage on the original island. A coordinate inside the unit square can still land on the wrong island. Check intentional overlap, reprojection and lettering before treating a difference as a defect.
+3. **Include the edges.** Sample the interior, vertices and edges at several mip levels in the actual decoded colour, normal, gloss and occlusion maps. Compare with the intended surface. A brightness threshold tuned for one paint cannot judge another finish or a logo.
+4. **Preserve the artwork.** If one triangle crosses an intended seam, consider splitting it along that seam. Check the selections of any new point, both neighbouring triangles, UV continuity on each side and the enlarged logo against its source. A correction that removes a letter detail fails even if the dark count reaches zero.
+5. **Wait for two loaded references.** Require a recognisable detail on the part and an independently recognisable background patch in repeated frames. Until both are textured and stable, withhold the visual verdict. A ready bridge, a fresh screenshot or two identical flat frames leave loading unresolved.
+
+In one stationary, undamaged motorcycle comparison in daylight (SP-567), 178 of 408 initial paint samples fell below the chosen green-channel threshold. All 178 lay outside that component's original UV coverage. After an intermediate change, the interior grid on one face found zero dark samples out of 136. A denser grid including edges found 83 of 8,385 on that face at mip zero. Density and edge inclusion both changed. Repeat both controls and inspect the image before accepting a repair. <!-- claim: CLAIM-QUEUE-567-DAYZ-TEXTURE-PIPELINE -->

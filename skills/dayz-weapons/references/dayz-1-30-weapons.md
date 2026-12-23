@@ -4,7 +4,7 @@ Insertion-only companion to `dayz-weapons`. Digest K named this skill; every `[E
 copied from `exp\` after opening the file (digest K reconstructed several paths and signatures — do not
 copy digest snippets). `[VERIFIED-vanilla]` = read on disk in this extract. Anim motion stays with
 `dayz-animation-pipeline`.
-Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
+Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build).
 
 ## W-STAGING1 — scripts without CfgWeapons / `.p3d` on 1.30.164014
 
@@ -184,7 +184,7 @@ Attach is stricter: `FirearmActionAttachMagazine` `ActionCondition` now requires
 ## Weapon_Base — mag detach validates FSM; `EEFired` is client FX
 
 ```
-// [EXACT] exp\scripts\scripts\4_World\Entities\Firearms\Weapon_Base.c:1115
+// [EXACT] exp\scripts\scripts\4_World\Entities\Firearms\Weapon_Base.c:1143
 	override void EEItemDetached(EntityAI item, string slot_name)
 	{
 		super.EEItemDetached(item, slot_name);
@@ -302,12 +302,12 @@ Vanilla caller (`AmmoEffects.c:49-56`) gets `surfaceType` from `SurfaceGetType3D
 		}
 ```
 
-`DayZGame.c:3634-3638` also plays `explosiveEffectData.m_SoundSetName` via `SetStartSoundParams`.
+`DayZGame.c:3635-3639` also plays `explosiveEffectData.m_SoundSetName` via `SetStartSoundParams`.
 `Init()` maps `Hit_Desert_Sand` / `Hit_Sand` (and snow/ice) per ammo; RGD5/M67 sand entries pass
 `"ExplosionDustEffect_SoundSet"` (`AmmoTypes.c:66-72`).
 
 `MagazineTypeToAmmoType` still exists — (up to 1.29: `AmmoTypes.c:14`) (since 1.30: `:26`) because
-`ExplosiveEffectData` was prepended. Vanilla uses it in `Weapon_Base.c:840` (1.29 cited `:848`).
+`ExplosiveEffectData` was prepended. Vanilla uses it in `Weapon_Base.c:868` (1.29 cited `:848`).
 
 `ExplosivesBase`: `[Obsolete("1.30: Handled in AmmoTypes instead")]` on
 `SetParticleExplosion(int particle)` (`ExplosivesBase.c:306-310`), both

@@ -39,9 +39,10 @@ a task touches DayZ infra (build, deploy, server config, terrain).
 
 - **Client and server must be `DayZDiag_x64.exe`**, NOT retail binaries.
   Reason: with `-filePatching` (needed for the engine to read raw `.cpp`/`.c` from
-  source) retail (`DayZ_x64.exe` client and `DayZServer_x64.exe`) hang
-  past-loading-screen. The same `DayZDiag_x64.exe` runs in client or
-  server mode depending on whether you pass `-server` or not.
+  source) the retail client (`DayZ_x64.exe`) hangs past-loading-screen, and a diag client
+  only joins a diag server. The retail server does load with the flag on Windows (1.30.164423;
+  `dayz-test-ingame`, "Headless retail server as parity term"). The same `DayZDiag_x64.exe`
+  runs in client or server mode depending on whether you pass `-server` or not.
 - **DayZ Server install (Steam appid 223350) is NOT needed for iterating** — only
   for initial bootstrap of the mission template (e.g. `dayzOffline.chernarusplus`).
   After copying it to the workspace, it can be uninstalled.
@@ -246,7 +247,7 @@ Standard layout under `<mission>/`:
 ## Tooling realities
 
 - **DayZ does NOT have a unit test runner for Enforce Script.** The quality lever
-  is strict adherence to `enforce-script-reference` (style guide +
+  is strict adherence to `dayz-enforce-script-reference` (style guide +
   pitfalls). Hence R5 (batch in-game tests) — each iteration is expensive
   (rebuild PBO ~30s + connect ~30s + scenario setup 1-3 min).
 - **`shutil.rmtree` on Windows recurses INSIDE junction targets.** If you have

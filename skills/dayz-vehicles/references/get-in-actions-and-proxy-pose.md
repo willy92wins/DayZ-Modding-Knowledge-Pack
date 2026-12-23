@@ -25,7 +25,7 @@ accepts a seat only when all four links pass:
    distance and applies a default 1 m horizontal limit.
 
 (hasta 1.29: the four gates above, with door clearance via `IsAreaAtDoorFree`.)
-(desde 1.30: `ActionGetInTransport.ActionCondition` first rejects when `!transport.CanGetIn()` (`ActionGetInTransport.c:36`; default `true` on `Transport` at `exp\scripts\scripts\3_Game\Vehicles\Transport.c:675-678`). Gate 3 in this build is `IsAreaAtDoorFreeDiag(crewIndex)` combined with `CrewCanGetThrough` (`ActionGetInTransport.c:54`). Gate 4 **is called from script** — see the block after the 1.29 anchors. Motorbikes that inherit `Motorbike_01_ColorBase` additionally require `GetAnimationPhase("SeatDriver") == 0.0` inside `CanGetIn()` (`Motorbike_01.c:89-95`).)
+(desde 1.30: `ActionGetInTransport.ActionCondition` first rejects when `!transport.CanGetIn()` (`ActionGetInTransport.c:36`; default `true` on `Transport` at `exp\scripts\scripts\3_Game\Vehicles\Transport.c:898-901`). Gate 3 in this build is `IsAreaAtDoorFreeDiag(crewIndex)` combined with `CrewCanGetThrough` (`ActionGetInTransport.c:54`). Gate 4 **is called from script** — see the block after the 1.29 anchors. Motorbikes that inherit `Motorbike_01_ColorBase` additionally require `GetAnimationPhase("SeatDriver") == 0.0` inside `CanGetIn()` (`Motorbike_01.c:89-95`).)
 
 Inspect and fix them in that order. Rebuilding `seat_con_*` cannot help while
 the cursor resolves an envelope component, and script changes cannot help while
@@ -34,13 +34,13 @@ the model lacks the final memory point.
 Source anchors (1.30.164200 line numbers; on 1.29.0.163451 the condition was 1.29 `actiongetintransport.c:26-80`):
 
 - `scripts/4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:26-69`
-- `scripts/3_game/vehicles/transport.c:180-182,727-734,853-895`
-- `scripts/4_world/entities/vehicles/carscript.c:2141-2160,2177-2199`
+- `scripts/3_game/vehicles/transport.c:195-197,958-965,1084-1126`
+- `scripts/4_world/entities/vehicles/carscript.c:2037-2056,2073-2095`
 
 (desde 1.30, re-opened 2026-09-17:)
 
 - `exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\ActionGetInTransport.c:26-69`
-- `CanGetIn` default: `exp\scripts\scripts\3_Game\Vehicles\Transport.c:675-678`
+- `CanGetIn` default: `exp\scripts\scripts\3_Game\Vehicles\Transport.c:898-901`
 
 ```c
 // [EXACT] exp\scripts\scripts\4_World\Classes\UserActionsComponent\Actions\Interact\ActionGetInTransport.c:36-37
@@ -73,7 +73,7 @@ each marker identifies the dead link without changing the condition blindly.
 Source anchors:
 
 - `scripts/4_world/classes/useractionscomponent/actionconstructor.c:27-34,297-303`
-- `scripts/4_world/entities/manbase/playerbase.c:1695-1745`
+- `scripts/4_world/entities/manbase/playerbase.c:1694-1741`
 
 ## Multi-LOD submodel instantiated by proxy
 
@@ -104,7 +104,7 @@ claim that every single-LOD engine proxy follows the same path.
 ## The 1 m limit is a signature default, not what the caller passes (added 2026-09-07)
 
 Gate 4 above says `CanReachSeatFromDoors` "applies a default 1 m horizontal limit". That number
-is the **default in the signature** (`carscript.c:2177`), and it is not evidence about what runs:
+is the **default in the signature** (`carscript.c:2073`), and it is not evidence about what runs:
 **no vanilla script calls that method**. The engine invokes it natively, so neither `pDistance`
 nor `pFromPos` are observable from script.
 
@@ -159,13 +159,23 @@ script that iterates both selections shifts them twice unless it deduplicates by
 the Geometry LOD carries only the `proxy:\...` names, so a verifier that looks up `crewdriver`
 there raises `KeyError` instead of reporting a difference.
 
-**Cheap offline check that catches a half-moved anchor**: the Memory-to-ViewGeometry offset must
-match what the model shipped with, and in a healthy model it is **the same for every crew
-position** — LFQuad measures 0.0 / 100.7 / 200.3 mm for driver and codriver alike. Two seats with
-different offsets mean somebody moved one copy and not the others. On LFQuad2 that showed up as
-18.9 mm of X disagreement on the codriver after a centring edit, and the user reported it as the
-camera jumping for an instant on mounting: the engine seats you with one anchor and corrects to
-the other.
+**Cheap offline check that catches a half-moved anchor**: compare each crew position's Memory
+point with its ViewGeometry anchor. Two seats with different offsets mean somebody moved one copy
+and not the others. On LFQuad2 that showed up as 18.9 mm of X disagreement on the codriver after
+a centring edit, and the user reported it as the camera jumping for an instant on mounting: the
+engine seats you with one anchor and corrects to the other.
+
+**The healthy offset is zero, not merely equal across seats**
+(claim: CLAIM-R21-VEHICLE-CREW-ANCHOR-OFFSET). LFQuad shipped 0.0 / 100.7 / 200.3 mm for driver and
+codriver alike, and this check used to cite it as a healthy model. In game (DayZ 1.30.164200,
+server and client, Survivor Animations) its rear seat showed the same one-frame camera jump. An
+A/B on 2026-11-03 that moved only the six ViewGeometry anchor points onto the Memory points
+removed it, and so did LFQuad v1.0.2 (2026-11-19), which moved the two Memory points onto their
+anchors instead and the driver anchor 20 mm forward. The ViewGeometry anchor sets where the body
+sits (section above): moving the anchors onto the Memory points dropped the rider 100 mm and
+moved them 200 mm forward, so to keep a seat where it is, move the Memory point. A zero offset
+does not rule the jump out: Arma2Quad has its anchors within 2 mm of its Memory points and its
+user still reported a jump there (2026-11-02).
 
 ## A model proxy is a HOLE the engine fills from the attached item's `model=` (added 2026-09-07)
 

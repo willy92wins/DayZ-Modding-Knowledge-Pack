@@ -11,8 +11,8 @@ description: >
   action missing, CanBuild/CanBuildPart, RegisterPartForSync, blocked
   dismantle, missing collision or hologram placement. Always invoke before
   authoring/debugging a buildable structure or its persistence. Delegate
-  geometry to dayz-model-pipeline, script APIs to enforce-script-reference,
-  persistence audit to rigorous-data-audit and packaging to dayz-pbo-build.
+  geometry to dayz-model-pipeline, script APIs to dayz-enforce-script-reference,
+  persistence audit to dayz-rigorous-data-audit and packaging to dayz-pbo-build.
   Also 1.30: ConstructionBase/Rebuilding, BuildPartServerEx, bricks/mortar, fence code lock.
   Not terrain holes: dayz-underground.
 ---
@@ -36,6 +36,8 @@ source under `P:\scripts\` (= `<dayz-projects>\scripts\`) and
 `Construction` / `Rebuilding` in `4_World`, plus `ConstructionPartTypeData` on `EntityType`. Full map in
 `references/dayz-1-30-construction-rebuilding.md`.)
 
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line.
+
 ## THE MODEL — kit → deploy → build → upgrade → dismantle
 
 The four-class quartet and who owns what:
@@ -47,7 +49,7 @@ The four-class quartet and who owns what:
 | `ConstructionPart` | runtime record of one part (name, `m_Id` bit index, built/base/gate flags, required parts) | `constructionpart.c:3` |
 | `ConstructionActionData` | per-player scratch state on `PlayerBase`; caches which parts are buildable under the cursor, drives radial action variants | `constructionactiondata.c:1` |
 | `ConstructionBasic` | (since 1.30:) 3_Game stub + `EntityAI` hooks `CreateConstructionComponent()` / `GetConstructionBasic()` | `Construction_Basic.c:2`; `EntityAI.c:3464-3502` |
-| `ConstructionBase : ConstructionBasic` | (since 1.30:) shared 4_World controller; `BuildPartServerEx` / `DismantlePartServerEx` / `IsCollidingEx` | `ConstructionBase.c:30,214,225,1591` |
+| `ConstructionBase : ConstructionBasic` | (since 1.30:) shared 4_World controller; `BuildPartServerEx` / `DismantlePartServerEx` / `IsCollidingEx` | `ConstructionBase.c:30,223,234,1657` |
 | `Rebuilding : ConstructionBase` | (since 1.30:) map-building restoration on `BuildingBase`; ten `m_SyncParts*` ints | `Rebuilding.c:1`; `Building.c:47-50` |
 | `ConstructionPartTypeData` | (since 1.30:) type-level cached `Construction{}` fields; instance `ConstructionPart` holds mutable state | `ConstructionPartTyped.c:2` |
 
@@ -55,10 +57,10 @@ The four-class quartet and who owns what:
 restored from the sync bitmask (see PERSISTENCE). End-to-end flow:
 (until 1.29: `BaseBuildingBase` owned `ref Construction m_Construction` and `ConstructionPart` stored config
 fields per instance). (since 1.30: the field is `protected ref ConstructionBasic m_Construction`
-(`basebuildingbase.c:15`); `CreateConstructionComponent()` does `new Construction(this)` (`:870-874`);
-`GetConstruction()` is `Construction.Cast(m_Construction)` (`:882-885`). Config is cached once per
-`EntityType` in `ConstructionPartTypeData` and attached via `SetPartTypeData` (`ConstructionPart.c:395-401`;
-`ConstructionBase.UpdateConstructionParts` `ConstructionBase.c:575-606`).)
+(`basebuildingbase.c:15`); `CreateConstructionComponent()` does `new Construction(this)` (`:874-878`);
+`GetConstruction()` is `Construction.Cast(m_Construction)` (`:886-889`). Config is cached once per
+`EntityType` in `ConstructionPartTypeData` and attached via `SetPartTypeData` (`ConstructionPart.c:450-456`;
+`ConstructionBase.UpdateConstructionParts` `ConstructionBase.c:584-616`).)
 
 1. **Craft the kit.** A `RecipeBase` (`craftfencekit.c:1`) consumes materials → a `KitBase: ItemBase`
    (`kitbase.c:1`, `IsBasebuildingKit()→true` `:5`).
@@ -69,23 +71,23 @@ fields per instance). (since 1.30: the field is `protected ref ConstructionBasic
    (`actiondeployobject.c:230-234`).
 3. **Base part.** The spawned entity has NO parts built. Player attaches the base material then builds the
    `base` part (`is_base=1`). Building it sets `HasBase()=true`, spawns a construction kit back, and toggles
-   the `"Deployed"` proxy/animation (`OnPartBuiltServer` `basebuildingbase.c:553-559`; `InitVisuals` `:676-690`).
+   the `"Deployed"` proxy/animation (`OnPartBuiltServer` `basebuildingbase.c:553-559`; `InitVisuals` `:680-694`).
 4. **Build part.** `ActionBuildPart` (`actionbuildpart.c:33`) with a tool in hand → `OnFinishProgressServer`
    (`:150-204`) re-checks collision + `CanBuildPart` → `construction.BuildPartServer(...)` (1.29 `construction.c:75-95`):
    reset damage-zone health, `TakeMaterialsServer`, register the part in the sync bitmask, show physics+visual,
    regen navmesh.
    (until 1.29: `BuildPartServer(player, part_name, action_id)`). (since 1.30: `ActionBuildPart` calls
    `BuildPartServerEx` (`actionbuildpart.c:170`); the old method is `[Obsolete("call BuildPartServerEx instead")]`
-   and forwards (`ConstructionBase.c:2346-2352`). Override `BuildPartServerEx`, not the obsolete wrapper.)
+   and forwards (`ConstructionBase.c:2427-2433`). Override `BuildPartServerEx`, not the obsolete wrapper.)
 5. **Upgrade** = building further parts whose `required_parts[]` are satisfied (`HasRequiredPart`
-   `ConstructionBase.c:780-793`) and whose `conflicted_parts[]` are not built (`HasConflictPart` `:809-824`).
+   `ConstructionBase.c:805-818`) and whose `conflicted_parts[]` are not built (`HasConflictPart` `:834-849`).
 6. **Dismantle.** `ActionDismantlePart` (`actiondismantlepart.c:23`) → `DismantlePartServer` (1.29 `construction.c:98-118`)
-   refunds materials. Blocked if the part `HasDependentPart` (`ConstructionBase.c:870-881`). Dismantling the
+   refunds materials. Blocked if the part `HasDependentPart` (`ConstructionBase.c:895-906`). Dismantling the
    **base** part destroys the whole construction (`basebuildingbase.c:614-618`).
-   (until 1.29: `DismantlePartServer`). (since 1.30: `DismantlePartServerEx` (`ConstructionBase.c:225`);
-   obsolete wrapper `:2354-2360`. `HasDependentPart` now lives on `ConstructionBase` `:870`.)
-7. **Fold.** With no base and no attachments (`CanFoldBaseBuildingObject` `basebuildingbase.c:961-969`),
-   `ActionFoldBaseBuildingObject` converts back to a kit in hands (`FoldBaseBuildingObject` `:971-977`).
+   (until 1.29: `DismantlePartServer`). (since 1.30: `DismantlePartServerEx` (`ConstructionBase.c:234`);
+   obsolete wrapper `:2435-2441`. `HasDependentPart` now lives on `ConstructionBase` `:895`.)
+7. **Fold.** With no base and no attachments (`CanFoldBaseBuildingObject` `basebuildingbase.c:978-986`),
+   `ActionFoldBaseBuildingObject` converts back to a kit in hands (`FoldBaseBuildingObject` `:988-994`).
 
 ## THE Construction{} CONFIG BLOCK (the single most-reused artifact)
 
@@ -137,19 +139,31 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
   different stream: ten ints `m_SyncParts1`..`10`, 2 bits per part, `REBUILDING_STORAGE_VERSION = 1`
   (`Rebuilding.c:3,7-16,501-514`). Do not mix the two caps.)
 - **Damage-zone name MUST equal the part name, lowercased.** `EEHealthLevelChanged` lowercases the zone and
-  looks up the part by that name (`ConstructionBase.c:410-426`; 1.29 `basebuildingbase.c:507-517`); a mismatch means damage never destroys the part.
+  looks up the part by that name (`ConstructionBase.c:419-435`; 1.29 `basebuildingbase.c:507-517`); a mismatch means damage never destroys the part.
 - **`Fence.OpenFence()` does not consult the combination lock.** `CanOpenFence()` requires `HasHinges() && !IsOpened() && !IsLocked()` (`fence.c:486-491`). `IsLocked()` is a closed `CombinationLock` or, since 1.30, a locked `DigitalCodeLock` (`fence.c:127-142`). `OpenFence()` skips that check, plays the gate animations and calls `SetOpenedState(true)` (`fence.c:502-520`). A script that calls `OpenFence()` directly opens a locked fence. Test `!IsLocked()` or call `CanOpenFence()` first. `CanCloseFence()` does not require the lock to be open (`fence.c:494-500`). Source-verified 2026-09-28 against `P:\scripts\4_world\entities\itembase\basebuildingbase\fence.c`.
 - **`OnStoreSave`/`OnStoreLoad` order is strict.** Save writes `m_SyncParts01`, `02`, `03`, then `m_HasBase`
   (`basebuildingbase.c:419-429`); load reads them in the same order (`:431-463`). A subclass writes/reads its
   extra fields AFTER calling `super`, in the exact same order both ways (Fence appends gate state after the
   three ints — `fence.c:255-263` / `:265-298`). Reordering silently corrupts every saved base.
 - **Every `part_name` MUST be both an AnimationSource in config AND a selection in the `.p3d`.** Show/hide is
-  `SetAnimationPhase(part_name, 0/1)` (`constructionpart.c:474-483`, phase 0 = visible); the base uses the
+  `SetAnimationPhase(part_name, 0/1)` (`constructionpart.c:584-593`, phase 0 = visible); the base uses the
   `"Deployed"` proxy instead. A missing selection/memory point → the part builds but has no visual or no collision.
+- **A fixed set of interchangeable slots is a selection each plus ONE `user` AnimationSource — not a clip each.**
+  `attachments[]` and `hiddenSelections[]` both list `SeedBase_1..12`; `AnimationSources` then declares one
+  `slotVisible` source with `source = "user"; animPeriod = 0.01; initPhase = 0`, a `slotHidden: slotVisible`
+  variant with `initPhase = 1`, and an empty child per slot name inheriting `slotVisible`, so all twelve are
+  addressed by name and carry no geometry of their own (Moon: core/structures/cultivation_module/config.cpp:42-91).
+  Script only sets the phase of a named selection — the mod hides all twelve with `HideSelection("SeedBase_n")`
+  (Moon: core/scripts/4_World/entities/itembase/cultivation_module.c:340-354) — so adding a slot costs one config
+  class and one texture swap, no bone and no animation clip. The same class carries the placement keys worth
+  copying verbatim: `useEntityHierarchy = "true"`, `slopeTolerance = 0.3`, `alignHologramToTerain = 1` (one "r" in
+  the engine's key — copy the literal) and `yawPitchRollLimit[] = {10,10,10}`, with `GlobalArmor` at `damage = 0`
+  for every projectile/melee/grenade class when the piece must be indestructible (Moon:
+  core/structures/cultivation_module/config.cpp:48-53, :92-120).
 - **Action-type ints** (`_constants.c:6-8`): `AT_BUILD_PART=193`, `AT_DISMANTLE_PART=195`, `AT_DESTROY_PART=209`.
   Passed into `BuildPartServer`/`DismantlePartServer`/`DestroyPartServer` and synced so clients play the right SFX.
   (since 1.30: pass them into `BuildPartServerEx` / `DismantlePartServerEx`. Tool masks now include
-  `EConstructionTools.TOOL_BRICKLAYING = 256` (`ConstructionConstants.c:25`).)
+  `EConstructionTools.TOOL_BRICKLAYING = 256` (`ConstructionConstants.c:26`).)
 - **How much of a material fits in one slot is decided by the SLOT's `stackMax`, NOT by the item's
   `varQuantityMax`.** For a splitable item, `GetTargetQuantityMax` asks `InventorySlots.GetStackMaxForSlotId`
   first and only falls back to `varStackMax`, then to `varQuantityMax` (`itembase.c:3453-3472`). Vanilla
@@ -163,6 +177,15 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
   item. Any design promising a uniform configurable range ("1..100 of each material") is broken before it is
   written. Origin: caught by an independent plan review after the item-class reading had already been written
   into a spec — the item's ceiling exists, it just is not the one that governs.
+
+- **A one-off part can hang off a vanilla slot instead of getting its own `CfgSlots` class.** The cradle is a
+  `Bark_Oak` child that lives in the fire's bark slot: `inventorySlot[] = {"Bark"}` with
+  `varQuantityInit/Min/Max = 1`, `stackedUnit = ""` and `canBeSplit = 0` (Moon: core/items/electro/config.cpp:77-92);
+  the lattice is a `WoodenStick` child with `inventorySlot[] = {}` (it accepts no slot of its own), `varStackMax = 1`
+  and `varQuantityDestroyOnMin = 1` (Moon: core/items/electro/config.cpp:23-39). "One piece only" is quantity 1 plus
+  no stacked unit, not a flag; nothing here is splitable, so the rules above reduce to the quantity being the cap.
+  The cost of borrowing a vanilla slot is that the part also fits every other object that declares `Bark`, and it
+  inherits that slot's icon and ghost — declare `CfgSlots` only when the part needs its own slot identity.
 
 - **The same fallback sets a crop's harvest yield: raising its `varStackMax` changes the vanilla yield** (DayZ 1.30.164014 Exp) [EXACT][CLAIM-HARVEST-YIELD-STACKMAX-130]: `PlantBase.Harvest` creates each crop pile with `SetQuantity(GetQuantityMax())` (`4_World/Entities/GardenBase/PlantBase.c:575-576`), and for a splitable item `GetQuantityMax` resolves to `varStackMax` when the slot declares no stack max (`4_World/Entities/ItemBase.c:3439-3472`). `SetQuantity` clamps to `[min, max]` (`4_World/Entities/ItemBase.c:3356`), so a scripted yield above the stack size was silently clipped until the mod replaced the harvest quantity.
 
@@ -202,7 +225,7 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
   hand you.** (1) The wall normal: neither `RaycastRVProxy.dir` nor `RaycastRV.contactDir` is a face normal for
   object hits — both are the ray direction, so a yaw taken from them faces the camera and the ghost's box
   collides with the wall at any angle. Take it from `DayZPhysics.RayCastBullet` on
-  `PhxInteractionLayers.BUILDING` and keep the fire-geometry ray for identity (`enforce-script-reference`
+  `PhxInteractionLayers.BUILDING` and keep the fire-geometry ray for identity (`dayz-enforce-script-reference`
   SP-LFS-2). (2) The ground: pick the nearest support at or BELOW the aimed point (Y ≤ aimY + 2 mm); a ray
   started 2 m above the point selects sills, ledges and the floor above. (3) The collision box: lift its
   bottom 5 cm like `IsCollidingBBox` (`hologram.c:547,556`) or every building floor blocks placement, and trim
@@ -222,7 +245,7 @@ Part `id` 1..31 → SyncParts01, 32..62 → SyncParts02, 63..93 → SyncParts03.
 
 **R9 gate:** any mod that adds parts, changes the bitmask packing or the `id` ranges, or touches
 `OnStoreSave`/`OnStoreLoad` ordering is modifying player progression — a bug means lost bases after a
-restart. Delegate to `rigorous-data-audit` (R9) BEFORE declaring release-safe. Full detail, the 93-part
+restart. Delegate to `dayz-rigorous-data-audit` (R9) BEFORE declaring release-safe. Full detail, the 93-part
 cap, the version bumps (`GetDamageSystemVersionChange()→111`; Fence gate persistence bumped at v110) and
 the hand-off checklist are in `references/persistence-audit.md`.
 (since 1.30: `BaseBuildingBase` packing is unchanged. `Rebuilding` is a second, versioned stream on
@@ -238,15 +261,15 @@ map buildings — see `references/persistence-audit.md` §8 and `references/dayz
 | **A built part doesn't show (visual missing)** | `part_name` is not an AnimationSource in config or not a selection in the `.p3d` | PREFLIGHT show/hide; `dayz-animation-pipeline`, `dayz-model-pipeline` |
 | **A built part has no collision** | missing per-part proxy memory/selection, or (base) missing `"Deployed"` proxy | `dayz-model-pipeline` (+ `dayz-p3d-audit`) |
 | **Part state corrupts / two parts toggle together** | duplicate or out-of-range `id` in `Construction{}` (bitmask collision) | PREFLIGHT id≤93; `RegisterPartForSync` `basebuildingbase.c:136-163` |
-| **Damage never destroys a part** | damage-zone name ≠ part name lowercased | PREFLIGHT zone==part; `ConstructionBase.c:410-426` |
-| **The build action never appears** | tool's `build_action_type` doesn't AND-match the part's, or `CanBuildPart` fails (missing/ruined material, required part, conflict) | `ConstructionBase.c:641-668, 1506-1543` |
-| **Dismantle is blocked** | the part `HasDependentPart` (something built depends on it) | `ConstructionBase.c:870-881` |
-| **"built but not shown until sync" in single-player** | `ConstructionPart.SetRequestBuiltState` skips the local set in SP and waits for sync | `constructionpart.c:505-512` |
+| **Damage never destroys a part** | damage-zone name ≠ part name lowercased | PREFLIGHT zone==part; `ConstructionBase.c:419-435` |
+| **The build action never appears** | tool's `build_action_type` doesn't AND-match the part's, or `CanBuildPart` fails (missing/ruined material, required part, conflict; since 1.30.164423 also a ruined tool) | `ConstructionBase.c:651-681, 1572-1609` |
+| **Dismantle is blocked** | the part `HasDependentPart` (something built depends on it) | `ConstructionBase.c:895-906` |
+| **"built but not shown until sync" in single-player** | `ConstructionPart.SetRequestBuiltState` skips the local set in SP and waits for sync | `constructionpart.c:615-622` |
 | **Placement / hologram won't confirm** | height check or collision fails on the hologram | `actiondeployobject.c:42-75`; `references/entity-lifecycle.md` |
-| **Perf hitch when building** | `UpdatePhysics()` is a "massive performance hit" per the code's own warning | `basebuildingbase.c:744` — avoid frequent calls |
-| **Override of `BuildPartServer` never runs (1.30)** | vanilla actions now call `BuildPartServerEx` | `actionbuildpart.c:170`; `ConstructionBase.c:2346-2352` |
-| **Compile error on `CreateCollisionTrigger` (1.30)** | methods still exist but are `[Obsolete("no replacement")]`; collision is `IsCollidingEx(CollisionCheckData)` | `ConstructionBase.c:1591,2400-2445` |
-| **Rebuilt house / well part resets** | mixed up `BaseBuildingBase` 3-int save with `Rebuilding` 10-int `HandleStoreSave` | `Rebuilding.c:473-514`; `Building.c:47-69` |
+| **Perf hitch when building** | `UpdatePhysics()` is a "massive performance hit" per the code's own warning | `basebuildingbase.c:748` — avoid frequent calls |
+| **Override of `BuildPartServer` never runs (1.30)** | vanilla actions now call `BuildPartServerEx` | `actionbuildpart.c:170`; `ConstructionBase.c:2427-2433` |
+| **Compile error on `CreateCollisionTrigger` (1.30)** | methods still exist but are `[Obsolete("no replacement")]`; collision is `IsCollidingEx(CollisionCheckData)` | `ConstructionBase.c:1657,2481-2526` |
+| **Rebuilt house / well part resets** | mixed up `BaseBuildingBase` 3-int save with `Rebuilding` 10-int `HandleStoreSave` | `Rebuilding.c:473-514`; `Building.c:47-82` |
 | **Fence code lock ignored** | slot is `Att_CodeLock`; getter is `Fence.GetCodeLock()` | `fence.c:20,26,161-165` |
 | **Powered opener opens a locked fence** | caller used `OpenFence()` and skipped `CanOpenFence()` / `IsLocked()` | `fence.c:127-142,486-542` |
 
@@ -257,8 +280,8 @@ Do NOT build new features on `ActionPlugIntoFence` — it is DEPRECATED (`action
 | Concern | Skill |
 |---|---|
 | `.p3d` selections / memory points / the `Deployed` proxy / LODs / missing-collision or action-target bugs | `dayz-model-pipeline` (+ `dayz-p3d-audit`) |
-| config.cpp + Enforce script — RPC, sync vars, `OnStoreSave/Load`, `modded class`, side checks | `enforce-script-reference` |
-| Persistence / bitmask packing / recovery paths (data-critical, id ranges, save ordering) | `rigorous-data-audit` (R9) |
+| config.cpp + Enforce script — RPC, sync vars, `OnStoreSave/Load`, `modded class`, side checks | `dayz-enforce-script-reference` |
+| Persistence / bitmask packing / recovery paths (data-critical, id ranges, save ordering) | `dayz-rigorous-data-audit` (R9) |
 | Show/hide a part (`SetAnimationPhase`), gate open/close, AnimationSources | `dayz-animation-pipeline` |
 | Build / deploy / launch to test; smoke it in-game | `dayz-pbo-build` + `dayz-test-ingame` (+ `dayz-mcp-verify`) |
 | Terrain holes, underground triggers, `disallowedTypesInUnderground`, bunkers under the terrain | `dayz-underground` |
@@ -301,24 +324,24 @@ Digest J (`work/out2/digest-J-construction-locks-bunker.md` §§1,3–5). Every 
 
 ### What changes
 
-- **Hierarchy.** `EntityAI.CreateConstructionComponent()` (`EntityAI.c:3474`) returns null by default. `BaseBuildingBase` overrides it to `new Construction(this)` (`basebuildingbase.c:870-874`). `BuildingBase` overrides it to `new Rebuilding(this)` (`Building.c:47-50`). Field type on both is `protected ref ConstructionBasic m_Construction`.
-- **Static vs instance.** `ConstructionPartTypeData` caches `Construction{}` on `EntityType` (`ConstructionPartTyped.c:2-70`). `ConstructionPart` keeps `m_PartTypeData`, `m_LocalSyncBitMask`, `m_IsBuilt` (`ConstructionPart.c:9-12`). The old multi-arg constructor is empty (`:14-16`); instances are `ToType().Spawn()` then `SetPartTypeData` (`ConstructionBase.c:589-596`).
-- **`*ServerEx`.** `BuildPartServer` / `DismantlePartServer` / `IsColliding` are `[Obsolete]` wrappers on `ConstructionBase` (`ConstructionBase.c:2346-2398`). Live path: `BuildPartServerEx` / `DismantlePartServerEx` / `IsCollidingEx(CollisionCheckData)` (`:214,225,1591`). Digest J's `IsCollidingEx(string, Object, bool, bool)` signature is **not** in the file.
-- **Collision triggers.** `CreateCollisionTrigger` / `DestroyCollisionTrigger` / `IsTriggerColliding` are **not deleted**. They are `[Obsolete("no replacement")]` (`ConstructionBase.c:2400-2445`). Calling them still compiles; do not build new code on them.
-- **`ConstructionActionData.SetSlotId` / `GetSlotId`.** Not deleted. `[Obsolete("1.30: Unsafe, overridden ActionData used in-system instead")]` (`constructionactiondata.c:617-627`).
-- **Rebuilding (map buildings, not player fences).** `BuildingBase` registers `m_Construction.m_SyncParts1`..`10` (`Building.c:53-69`). Packing: `BIT_INT_SIZE = 32` (`BitArray.c:4`) × 10 ints / `BITWISE_SYNCINFO_SIZE_BASE = 2` (`ConstructionPart.c:6`) = **160 part ids**. Persist via `HandleStoreSave` → `SerializeConstructionData` (`Rebuilding.c:473-514`). Default build mask sets bit 0; `ConstructionPartRebuild` also stores facing in bit 1 (`ConstructionPart.c:1051-1057`). Digest J's 00/01/10 "ruined" table was **not** found in those methods.
-- **Masonry loop.** `PileOfBricks` + `ActionPickUpBricks.YIELD = 3` (`ActionPickUpBricks.c:16-18`). `MortarMix` mixes at water/well (`MortarMix.c:6-7`) into `MortarMix_Opened`. `BrickTrowel` adds `ActionBuildPart` (`BrickTrowel.c:1-7`); build anim `CMD_ACTIONFB_BRICKTROWEL` (`actionbuildpart.c:260-262`). Tool mask enum `TOOL_BRICKLAYING = 256` (`ConstructionConstants.c:25`). `[UNVERIFIED]` `CfgVehicles BrickTrowel build_action_type` — class not in extracted configs.
+- **Hierarchy.** `EntityAI.CreateConstructionComponent()` (`EntityAI.c:3474`) returns null by default. `BaseBuildingBase` overrides it to `new Construction(this)` (`basebuildingbase.c:874-878`). `BuildingBase` overrides it to `new Rebuilding(this)` (`Building.c:47-50`). Field type on both is `protected ref ConstructionBasic m_Construction`.
+- **Static vs instance.** `ConstructionPartTypeData` caches `Construction{}` on `EntityType` (`ConstructionPartTyped.c:2-73`). `ConstructionPart` keeps `m_PartTypeData`, `m_LocalSyncBitMask`, `m_IsBuilt` (`ConstructionPart.c:9-11`). The old multi-arg constructor is empty (`:15-17`); instances are `ToType().Spawn()` then `SetPartTypeData` (`ConstructionBase.c:598-605`).
+- **`*ServerEx`.** `BuildPartServer` / `DismantlePartServer` / `IsColliding` are `[Obsolete]` wrappers on `ConstructionBase` (`ConstructionBase.c:2427-2479`). Live path: `BuildPartServerEx` / `DismantlePartServerEx` / `IsCollidingEx(CollisionCheckData)` (`:223,234,1657`). Digest J's `IsCollidingEx(string, Object, bool, bool)` signature is **not** in the file.
+- **Collision triggers.** `CreateCollisionTrigger` / `DestroyCollisionTrigger` / `IsTriggerColliding` are **not deleted**. They are `[Obsolete("no replacement")]` (`ConstructionBase.c:2481-2526`). Calling them still compiles; do not build new code on them.
+- **`ConstructionActionData.SetSlotId` / `GetSlotId`.** Not deleted. `[Obsolete("1.30: Unsafe, overridden ActionData used in-system instead")]` (`constructionactiondata.c:620-630`).
+- **Rebuilding (map buildings, not player fences).** `BuildingBase` registers `m_Construction.m_SyncParts1`..`10` (`Building.c:66-82`). Packing: `BIT_INT_SIZE = 32` (`BitArray.c:4`) × 10 ints / `BITWISE_SYNCINFO_SIZE_BASE = 2` (`ConstructionPart.c:6`) = **160 part ids**. Persist via `HandleStoreSave` → `SerializeConstructionData` (`Rebuilding.c:473-514`). Default build mask sets bit 0; `ConstructionPartRebuild` also stores facing in bit 1 (`ConstructionPart.c:1209-1215`). Digest J's 00/01/10 "ruined" table was **not** found in those methods.
+- **Masonry loop.** `PileOfBricks` + `ActionPickUpBricks.YIELD = 3` (`ActionPickUpBricks.c:16-18`). `MortarMix` mixes at water/well (`MortarMix.c:6-7`) into `MortarMix_Opened`. `BrickTrowel` adds `ActionBuildPart` (`BrickTrowel.c:1-7`); build anim `CMD_ACTIONFB_BRICKTROWEL` (`actionbuildpart.c:260-262`). Tool mask enum `TOOL_BRICKLAYING = 256` (`ConstructionConstants.c:26`). `[UNVERIFIED]` `CfgVehicles BrickTrowel build_action_type` — class not in extracted configs.
 - **Fence locks.** `Fence` has `ATTACHMENT_CODE_LOCK = "Att_CodeLock"` and `GetCodeLock()` (`fence.c:20,26,161-165`) beside the existing combination lock. Dialing a combo lock no longer unlocks it: `ActionCombinationLockUnlock` (`CombinationLock.c:686`).
 - **Material enum moved.** `ConstructionMaterialType` now lives on `ConstructionBase.c:2-12` and adds `MATERIAL_BRICK = 6`, `MATERIAL_RUBBLE = 7`.
 - **`disableSimulation`.** `[CHANGELOG]` house entities may set `disableSimulation` to skip ticking (`changelog-1.30-exp-modding.md:13`; native `Entity.c:3-6`). Not a `BaseBuildingBase` field.
 - **Activation.** Any `CfgVehicles` class with a `Construction` subclass gets the component at init (`EntityAI.c:248-249`). Rebuilding parts read new keys: per-part decay (`can_part_decay`, `part_decay_threshold`, `part_decay_rate`, global `disableBaseDecay`), `StaticsSupportData`, `EffectsData`, `custom_part_type`, `skipOnRepair`/`skipOnDismantle`. Table with readers: `references/dayz-1-30-construction-rebuilding.md` §9.2.
 - **Rebuildable map buildings were scripts only on 1.30.164014.** The Nasdara houses and `Land_IrrigationTunnel_Entrance_01` had script classes but no configs or models in that install (§9.4). Terrain holes and underground areas: `dayz-underground`.
-- **Rebuildable houses carry attachment slots on the building itself (DayZDiag 1.30.164200)** [EXACT][CLAIM-BB-130-HOUSE-SLOTS]: in that build the configs are there (the line above describes 1.30.164014). A server-side scan of `CfgVehicles` (classes that `IsKindOf "House"`, `scope` ≥ 1, non-empty `attachments[]`) found 32 classes: 22 houses from `Land_House_1M1` to `Land_House_3S2_Dam2`, whose rebuild slots are `RB_LvL<n>_{Log,Plank,Nail,MetalSheet,MetalWire}` plus `RB_LvL<n>_{Brick,MortarMix}` on all but `Land_House_1M1`, `Land_House_1M2` and `Land_House_1S1`, with `<n>` up to 1 on the `1*` houses, 2 on the `2*` and 3 on the `3*`, and lock slots `Att_CombinationLock<n>_{Wood,Metal}` / `Att_CodeLock<n>_{Wood,Metal}` in a number that varies per house; `Land_Bunker_Basement_*` / `Land_Bunker_Shelter_*` with `Att_CodeLock`, `Land_WaterWell_Brick`, `Land_IrrigationTunnel_Entrance_01` (`RB_LvL1/2_{Rope,Stick}`) and `Land_Radio_PanelBig` / `Land_Radio_PanelPAS` (`LargeBattery`). `world_spawn(Land_House_1M1)` on Chernarus answered `declared_slots` with the nine level-1 slots, and `inventory_attach(WoodenPlank, slot RB_LvL1_Plank)` filled one. Moves into and out of those slots reach `ItemBase.EEItemLocationChanged` with the house as the hierarchy root (`enforce-script-reference`, `references/dayz-1-30-enforce-script.md` §3.2). Script class: `Land_House_1M1 : BuildingSuper` (`4_World/Entities/Building/Rebuildable/House_1M1.c:1`); slot rules in `BuildingBase.CanReceiveAttachment` / `CanReleaseAttachment` (`4_World/Entities/Game/Super/Building.c:297`, `:372`). Not measured: the Nasdara map itself, models and rebuild actions on these slots.
+- **Rebuildable houses carry attachment slots on the building itself (DayZDiag 1.30.164200)** [EXACT][CLAIM-BB-130-HOUSE-SLOTS]: in that build the configs are there (the line above describes 1.30.164014). A server-side scan of `CfgVehicles` (classes that `IsKindOf "House"`, `scope` ≥ 1, non-empty `attachments[]`) found 32 classes: 22 houses from `Land_House_1M1` to `Land_House_3S2_Dam2`, whose rebuild slots are `RB_LvL<n>_{Log,Plank,Nail,MetalSheet,MetalWire}` plus `RB_LvL<n>_{Brick,MortarMix}` on all but `Land_House_1M1`, `Land_House_1M2` and `Land_House_1S1`, with `<n>` up to 1 on the `1*` houses, 2 on the `2*` and 3 on the `3*`, and lock slots `Att_CombinationLock<n>_{Wood,Metal}` / `Att_CodeLock<n>_{Wood,Metal}` in a number that varies per house; `Land_Bunker_Basement_*` / `Land_Bunker_Shelter_*` with `Att_CodeLock`, `Land_WaterWell_Brick`, `Land_IrrigationTunnel_Entrance_01` (`RB_LvL1/2_{Rope,Stick}`) and `Land_Radio_PanelBig` / `Land_Radio_PanelPAS` (`LargeBattery`). `world_spawn(Land_House_1M1)` on Chernarus answered `declared_slots` with the nine level-1 slots, and `inventory_attach(WoodenPlank, slot RB_LvL1_Plank)` filled one. Moves into and out of those slots reach `ItemBase.EEItemLocationChanged` with the house as the hierarchy root (`dayz-enforce-script-reference`, `references/dayz-1-30-enforce-script.md` §3.2). Script class: `Land_House_1M1 : BuildingSuper` (`4_World/Entities/Building/Rebuildable/House_1M1.c:1`); slot rules in `BuildingBase.CanReceiveAttachment` / `CanReleaseAttachment` (`4_World/Entities/Game/Super/Building.c:310`, `:385`). Not measured: the Nasdara map itself, models and rebuild actions on these slots.
 
 ### What breaks (1.29 mods)
 
 1. Override of `BuildPartServer` / `DismantlePartServer` is skipped if vanilla calls `*Ex`. Migrate the override.
-2. New code that called `CreateCollisionTrigger` still compiles but is obsolete with **no replacement** — use `IsCollidingEx(CollisionCheckData)` (`ConstructionBase.c:1591,2560-2574`).
+2. New code that called `CreateCollisionTrigger` still compiles but is obsolete with **no replacement** — use `IsCollidingEx(CollisionCheckData)` (`ConstructionBase.c:1657,2641-2655`).
 3. Direct typed access to `m_Construction` as `Construction` fails: field is `ConstructionBasic` and `protected`. Use `GetConstruction()` or `GetConstructionBasic()`.
 4. Instantiating `ConstructionPart` with the old constructor does not fill type data. Spawn + `SetPartTypeData`.
 5. Fence combo-lock automation that assumed "last dial = unlocked" needs `ActionCombinationLockUnlock`.
@@ -342,3 +365,12 @@ Digest J (`work/out2/digest-J-construction-locks-bunker.md` §§1,3–5). Every 
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### Rebuilt doors on persistent map buildings
+
+[DESIGN] Use a real map building and record its door identifier. A scripted copy is useful for interaction tests but cannot stand in for the restart fixture. Run with the required map content installed. Keep the mod set and storage constant.
+
+1. Compare the building origin, attachment transform and the intended door reference on the server and client. A 1.30 server sample reported the building origin for an attached item. Recheck the target after rotating or reversing the door.
+2. Exercise attach, reverse, detach, rebuild and restart. Record the part orientation and the attached visual state at every transition. Test a valid door index and an unresolved one. Defer the interaction until the server resolves a valid target and authorises it.
+3. Observe the saved component, the door's state and a real open attempt separately before and after restart. A restored component alone does not demonstrate that the door has been restored. Repeat after destruction and reconstruction, checking for a stranded attachment or stale state.
+4. Verify the legitimate owner's interaction from both sides with menus closed and with a dialog already active. Ensure rejected requests leave state unchanged. Record the active menu and actor as evidence. Keep private values out of logs. <!-- claim: CLAIM-QUEUE-477-DAYZ-BASEBUILDING -->

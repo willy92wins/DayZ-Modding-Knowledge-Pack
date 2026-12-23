@@ -1,7 +1,9 @@
 # Test suite — rules CANDIDATE-1..7 implemented in top-5; CANDIDATE-8/9/10 added 2026-05-19.
+import io
 import json
 import os
 import pathlib
+import shutil
 import struct
 import sys
 import tempfile
@@ -13,9 +15,12 @@ from unittest import mock
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 FIXTURES = ROOT / "tests" / "fixtures"
+NO_VANILLA_INDEX = FIXTURES / "no_vanilla_index_in_unit_tests.json"
 sys.path.insert(0, str(SCRIPTS))
 
+import build_vanilla_index
 import script_validator
+from shared import vanilla_reference
 from shared import vanilla_tree
 
 
@@ -37,9 +42,14 @@ def setUpModule():
     )
     pdrive.start()
     _MODULE_PATCHES.append(pdrive)
+    # Nor with a scripts/shared/vanilla_index.json left in this checkout: the
+    # rules that read it would judge with it, and VANILLA-INDEX-TREE-MISMATCH
+    # would fire on every fixture tree. Tests that need an index build one.
+    vanilla_reference.set_index_path_for_tests(NO_VANILLA_INDEX)
 
 
 def tearDownModule():
+    vanilla_reference.set_index_path_for_tests(None)
     while _MODULE_PATCHES:
         _MODULE_PATCHES.pop().stop()
 
@@ -418,7 +428,7 @@ class TestEsEmptyIfdef(unittest.TestCase):
         "1.30.164289 a block holding only a comment compiled and ran on server "
         "and client, at file scope, in a class body and in a method body, with "
         "a macro DayZDiag defines and with one nobody defines "
-        "(enforce-script-reference pitfalls-advanced.md, section 5). Not "
+        "(dayz-enforce-script-reference pitfalls-advanced.md, section 5). Not "
         "measured: a block with nothing at all inside, a retail build, DayZ "
         "1.29. Remove the block if it holds no code."
     )
@@ -1969,6 +1979,27 @@ class TestLayoutXmlFormat(unittest.TestCase):
         assert_standard_findings(self, result)
 
 
+    def test_xml_prefix_is_not_always_an_xml_declaration(self):
+        cases = (
+            ('<?xml-stylesheet type="text/xsl" href="layout.xsl"?>\n<root/>', False),
+            ('<?xml-model href="layout.rng"?>\n<root/>', False),
+            ('<?xml version="1.0"?>\n<root/>', True),
+            ('<?XML version="1.0"?>\n<root/>', True),
+            ('<?xml', True),
+            ('<?xml?>', True),
+            ('<GUI>', True),
+        )
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "probe.layout"
+            for source, expected in cases:
+                with self.subTest(source=source):
+                    path.write_text("// fixture\n" + source, encoding="utf-8")
+                    code, result = script_validator.run([str(path)])
+                    errors = [(e["rule_id"], e["line"]) for e in result["errors"]]
+                    self.assertEqual(errors, [("LAYOUT-XML-FORMAT", 2)] if expected else [])
+                    self.assertEqual(code, int(expected))
+
+
 class TestEsLayoutFileMissing(unittest.TestCase):
     def test_present_layout_passes(self):
         addon_root = FIXTURES / "layout_file_missing" / "ok_present"
@@ -2219,7 +2250,7 @@ class TestReservedWordIdentifier(unittest.TestCase):
     sealed: parameter, DayZDiag 1.29.163709, 2026-10-02, "Expected name, not a
     keyword 'sealed'". local: local variable, DayZDiag 1.30.164014 (Exp),
     2026-09-28, "Broken expression (missing ';'?)". owned and out: the same
-    error on a local (enforce-script-reference SKILL.md).
+    error on a local (dayz-enforce-script-reference SKILL.md).
     """
 
     def test_sealed_parameter_fails(self):
@@ -3380,6 +3411,68 @@ class TestModdedEngineClass(unittest.TestCase):
         # `modded class Ammunition_Base`, `modded class ItemBase`, a class
         # extending Magazine, and the names in a comment and a string.
         self.assertEqual([], _errors_of(result, ENGINE_RULE))
+
+    def test_sp568_rejects_each_engine_target(self):
+        for name, hint in (
+            ("EntityAI", "ItemBase"),
+            ("DayZCreatureAI", "ZombieBase"),
+            ("DamageSystem", "caller"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                folder = pathlib.Path(tmp) / "scripts" / "3_Game"
+                folder.mkdir(parents=True)
+                (folder / "probe.c").write_text(
+                    "// SP-568\nmodded class " + name + "\n{\n}\n", encoding="utf-8"
+                )
+                code, result = script_validator.run([tmp])
+                self.assertEqual(1, result["info"]["files_scanned"])
+                self.assertEqual(1, code)
+                self.assertEqual("FAIL", result["status"])
+                self.assertEqual(1, len(result["errors"]))
+                error = result["errors"][0]
+                self.assertEqual(ENGINE_RULE, error["rule_id"])
+                self.assertEqual("FAIL", error["severity"])
+                self.assertEqual("probe.c", pathlib.Path(error["file"]).name)
+                self.assertEqual(2, error["line"])
+                self.assertIn("Engine class '" + name + "' cannot be modded.", error["message"])
+                self.assertIn("Unknown type '" + name + "'", error["message"])
+                self.assertIn(hint, error["message"])
+                assert_standard_findings(self, result)
+
+    def test_sp568_ignores_script_targets_and_inactive_text(self):
+        source = (
+            "modded class ItemBase {}\n"
+            "modded class ZombieBase {}\n"
+            "modded class AnimalBase {}\n"
+            "modded class ComponentsBank {}\n"
+            "modded class EntityAIHelper {}\n"
+            "class FX_Thing extends EntityAI {}\n"
+            "// modded class DamageSystem\n"
+            "/* modded class DayZCreatureAI */\n"
+            'void F() { Print("modded class EntityAI"); }\n'
+            "#define FX_OFF\n#ifndef FX_OFF\nmodded class DamageSystem {}\n#endif\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "controls.c").write_text(source, encoding="utf-8")
+            code, result = script_validator.run([tmp])
+        self.assertEqual(1, result["info"]["files_scanned"])
+        self.assertEqual([], result["errors"])
+        self.assertEqual(0, code)
+
+    def test_sp568_matches_split_declarations_in_optional_mods(self):
+        source = (
+            "#ifdef FX_DEPENDENCY\n"
+            "modded /* comment */ class\n"
+            "    DamageSystem {}\n"
+            "#endif\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / "conditional.c").write_text(source, encoding="utf-8")
+            code, result = script_validator.run([tmp])
+        self.assertEqual(1, code)
+        errors = _errors_of(result, ENGINE_RULE)
+        self.assertEqual([2], [e["line"] for e in errors])
+        self.assertIn("'modded class DamageSystem'", errors[0]["message"])
 
     def test_only_the_whole_class_name_counts(self):
         from detectors.es_modded_engine_class import check_es_modded_engine_class
@@ -5638,13 +5731,16 @@ class TestVanillaRootBuild(unittest.TestCase):
         self.assertEqual(2, build["files"])
 
     def test_another_tree_warns(self):
+        # The game named by DAYZ_GAME_ROOT: a tree of another build stays a
+        # warning (rc 2). An explicit --game-root fails instead (next test).
         changed = dict(self.FILES)
         changed["1_Core/proto/fx_builtin.c"] = b"class Managed\n{\n    int Cross();\n}\n"
         changed["4_World/fx_new.c"] = b"class FX_New\n{\n}\n"
         changed["config.bin"] = b"\x00raP"
         self._install(changed)
 
-        code, result = self._run("--game-root", str(self.game))
+        with mock.patch.dict(os.environ, {"DAYZ_GAME_ROOT": str(self.game)}):
+            code, result = self._run()
 
         self.assertEqual(2, code)
         warnings = self._build_warnings(result)
@@ -5663,10 +5759,40 @@ class TestVanillaRootBuild(unittest.TestCase):
         )
         assert_standard_findings(self, result)
 
+    def test_an_explicit_game_root_fails_on_another_tree(self):
+        # Inbox fb-20261118-190704-5b1f, ask 3: with --game-root on the command
+        # line, a vanilla tree of another build is an error, not a warning that
+        # a long log buries. Red on f4007a9 by design (rc 2, one WARN).
+        changed = dict(self.FILES)
+        changed["1_Core/proto/fx_builtin.c"] = b"class Managed\n{\n    int Cross();\n}\n"
+        changed["4_World/fx_new.c"] = b"class FX_New\n{\n}\n"
+        changed["config.bin"] = b"\x00raP"
+        self._install(changed)
+
+        code, result = self._run("--game-root", str(self.game))
+
+        self.assertEqual(1, code)
+        self.assertEqual("FAIL", result["status"])
+        errors = [e for e in result["errors"] if e["rule_id"] == BUILD_RULE]
+        self.assertEqual(1, len(errors))
+        self.assertEqual("FAIL", errors[0]["severity"])
+        self.assertEqual([], self._build_warnings(result))
+        build = result["info"]["vanilla_build"]
+        self.assertEqual(
+            (3, 1, 1, 0, False),
+            (build["files"], build["differ"], build["missing"], build["extra"],
+             build["matches"]),
+        )
+        lines = script_validator.format_terse(result).split("\n")
+        self.assertTrue(lines[0].startswith("FAIL - 1 error"), lines)
+        self.assertIn(BUILD_RULE, lines[1])
+
     def test_a_tree_with_files_the_game_lacks_warns(self):
+        # The game named by DAYZ_GAME_ROOT, as in test_another_tree_warns.
         self._install({"4_World/fx_world.c": self.FILES["4_World/fx_world.c"]})
 
-        _code, result = self._run("--game-root", str(self.game))
+        with mock.patch.dict(os.environ, {"DAYZ_GAME_ROOT": str(self.game)}):
+            _code, result = self._run()
 
         self.assertEqual(1, len(self._build_warnings(result)))
         self.assertEqual(1, result["info"]["vanilla_build"]["extra"])
@@ -5705,6 +5831,2316 @@ class TestVanillaRootBuild(unittest.TestCase):
             [str(FIXTURES / "empty"), "--game-root", str(self.game)]
         )
         self.assertIn("vanilla tree", self._build_skips(result)[0]["reason"])
+
+    # Inbox 5b1f, review of round 1: an addon with warnings of its own, the
+    # PBO named directly, and the message's tag.
+
+    def _install_another_tree(self):
+        changed = dict(self.FILES)
+        changed["1_Core/proto/fx_builtin.c"] = b"class Managed\n{\n    int Cross();\n}\n"
+        self._install(changed)
+
+    def _build_errors(self, result):
+        return [e for e in result["errors"] if e["rule_id"] == BUILD_RULE]
+
+    def test_an_explicit_game_root_fails_even_when_the_addon_warns(self):
+        # An addon that already has a warning of its own is still compared,
+        # and the explicit mismatch is still an error: FAIL, exit 1, the rule
+        # in errors, the addon's warning still in warnings. Green on c958355 by
+        # design; kills a version that compares only when there is no warning.
+        self._install_another_tree()
+        addon = pathlib.Path(self._tmp.name) / "addon_warn"
+        addon.mkdir()
+        (addon / "fx_warn.c").write_bytes(
+            b"class FX_Warn\n{\n    bool F(int x)\n    {\n        return x < int.MIN;\n    }\n}\n"
+        )
+
+        code, result = script_validator.run(
+            [str(addon), "--vanilla-root", str(self.vanilla), "--game-root", str(self.game)]
+        )
+
+        self.assertEqual(1, code)
+        self.assertEqual("FAIL", result["status"])
+        errors = self._build_errors(result)
+        self.assertEqual(1, len(errors))
+        self.assertEqual("FAIL", errors[0]["severity"])
+        self.assertEqual([], self._build_warnings(result))
+        self.assertIn("ES-INT-MIN-COMPARISON", [w["rule_id"] for w in result["warnings"]])
+        self.assertFalse(result["info"]["vanilla_build"]["matches"])
+
+    def test_an_explicit_pbo_path_fails_on_another_tree(self):
+        # --game-root may name dta/scripts.pbo itself: a mismatch through that
+        # explicit path fails the run as the folder does. Green on c958355 by
+        # design; kills a version that takes only a folder for explicit.
+        self._install_another_tree()
+        pbo = self.game / "dta" / "scripts.pbo"
+
+        code, result = self._run("--game-root", str(pbo))
+
+        self.assertEqual(1, code)
+        self.assertEqual("FAIL", result["status"])
+        errors = self._build_errors(result)
+        self.assertEqual(1, len(errors))
+        self.assertEqual("FAIL", errors[0]["severity"])
+        self.assertEqual([], self._build_warnings(result))
+
+    def test_the_mismatch_message_is_tagged_with_its_severity(self):
+        # The message carries the finding's own severity as its tag, [FAIL]
+        # for an explicit --game-root and [WARN] for DAYZ_GAME_ROOT, and the
+        # rest of the text is the same. Green on c958355 by design; kills a
+        # version that keeps the [WARN] tag on the error.
+        self._install_another_tree()
+
+        _code, explicit = self._run("--game-root", str(self.game))
+        with mock.patch.dict(os.environ, {"DAYZ_GAME_ROOT": str(self.game)}):
+            _code, environment = self._run()
+
+        failed = self._build_errors(explicit)[0]["message"]
+        warned = self._build_warnings(environment)[0]["message"]
+        self.assertTrue(failed.startswith("[FAIL] "), failed)
+        self.assertTrue(warned.startswith("[WARN] "), warned)
+        self.assertEqual(failed[len("[FAIL] "):], warned[len("[WARN] "):])
+
+    # Inbox 5b1f, review of round 2: both sources at once, and the SKIP cases
+    # of an explicit --game-root.
+
+    def test_an_explicit_game_root_wins_over_the_environment(self):
+        # With --game-root and DAYZ_GAME_ROOT both set, the command line names
+        # the game and makes the mismatch an error: a mismatched --game-root
+        # fails although the environment's game matches, and a matching
+        # --game-root passes although the environment's does not. Green on
+        # 9024fc2 by design; kills a version that treats --game-root as
+        # explicit only when DAYZ_GAME_ROOT is unset.
+        self._install_another_tree()
+        matching = pathlib.Path(self._tmp.name) / "DayZ_matching"
+        (matching / "dta").mkdir(parents=True)
+        (matching / "dta" / "scripts.pbo").write_bytes(
+            _pbo_bytes([(name.replace("/", "\\"), data) for name, data in self.FILES.items()])
+        )
+
+        with mock.patch.dict(os.environ, {"DAYZ_GAME_ROOT": str(matching)}):
+            code, result = self._run("--game-root", str(self.game))
+        self.assertEqual(1, code)
+        self.assertEqual("FAIL", result["status"])
+        errors = self._build_errors(result)
+        self.assertEqual(1, len(errors))
+        self.assertEqual("FAIL", errors[0]["severity"])
+        self.assertEqual([], self._build_warnings(result))
+
+        with mock.patch.dict(os.environ, {"DAYZ_GAME_ROOT": str(self.game)}):
+            code, result = self._run("--game-root", str(matching))
+        self.assertEqual(0, code)
+        self.assertEqual("PASS", result["status"])
+        self.assertEqual([], self._build_errors(result))
+        self.assertEqual([], self._build_warnings(result))
+        self.assertTrue(result["info"]["vanilla_build"]["matches"])
+
+    def test_an_explicit_game_root_that_cannot_be_compared_is_a_skip(self):
+        # A PBO that cannot be read, or no vanilla tree to compare, with an
+        # explicit --game-root: a SKIP entry, exit 0, PASS, the rule in neither
+        # errors nor warnings, and no info.vanilla_build. Green on 9024fc2 by
+        # design; kills a version that also reports the unread PBO as a
+        # finding with the explicit severity.
+        self._install({"4_World/fx_world.c": (b"xx", 0x43707273)})
+        _cases = {
+            "compressed_pbo": lambda: self._run("--game-root", str(self.game)),
+            "no_vanilla_tree": lambda: script_validator.run(
+                [str(FIXTURES / "empty"), "--game-root", str(self.game)]
+            ),
+        }
+        for label, call in _cases.items():
+            with self.subTest(label):
+                code, result = call()
+                self.assertEqual(0, code)
+                self.assertEqual("PASS", result["status"])
+                self.assertEqual([], self._build_errors(result))
+                self.assertEqual([], self._build_warnings(result))
+                self.assertEqual(1, len(self._build_skips(result)))
+                self.assertNotIn("vanilla_build", result["info"])
+
+
+INDEX_RULE = "VANILLA-INDEX-TREE-MISMATCH"
+
+
+class TestVanillaIndexTree(unittest.TestCase):
+    """The vanilla index in use against the vanilla tree being read.
+
+    2026-11-18: the default tree moved from DayZ 1.30.164289 to 1.30.164393
+    and the local index stayed. ES-MEMBER-REDECLARE-BASE then gave five false
+    findings on 164393's cctliquidsyntheticcursor.c, a new subclass that
+    takes those members from CCTLiquid; nothing said the index was of another
+    tree.
+    """
+
+    FILES = {
+        "1_core/proto/fx_managed.c": b"class Managed\n{\n}\n",
+        "4_world/fx_liquid.c": (
+            b"class FX_Liquid\n{\n    protected int m_LastHit;\n}\n"
+        ),
+        # Upper case extension: the generator's walk decides whether it
+        # counts, and the comparison walks the same way.
+        "4_world/FX_UPPER.C": b"class FX_Upper\n{\n}\n",
+    }
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = pathlib.Path(self._tmp.name)
+        self.tree = self.base / "scripts"
+        self._write_tree(self.tree)
+        self.index_path = self.base / "index" / "vanilla_index.json"
+        self.addCleanup(
+            vanilla_reference.set_index_path_for_tests, NO_VANILLA_INDEX
+        )
+
+    def _write_tree(self, root):
+        for name, data in self.FILES.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        # Neither a file that is not .c nor a folder named like one counts.
+        (root / "config.cpp").write_text("class CfgPatches\n{\n};\n")
+        (root / "4_world" / "folder.c").mkdir()
+
+    def _index(self, tree=None):
+        """Build the index of a tree (this one by default) and load it."""
+        document = build_vanilla_index.build_index_document(tree or self.tree)
+        build_vanilla_index.write_index(document, self.index_path)
+        vanilla_reference.set_index_path_for_tests(self.index_path)
+        return document
+
+    def _load(self, document):
+        """Load a hand-written index document."""
+        self.index_path.parent.mkdir(parents=True, exist_ok=True)
+        self.index_path.write_text(json.dumps(document), encoding="utf-8")
+        vanilla_reference.set_index_path_for_tests(self.index_path)
+
+    def _run(self, *extra):
+        return script_validator.run(
+            [str(FIXTURES / "empty"), "--vanilla-root", str(self.tree)]
+            + list(extra)
+        )
+
+    def _index_warnings(self, result):
+        return [w for w in result["warnings"] if w["rule_id"] == INDEX_RULE]
+
+    def _index_skips(self, result):
+        return [
+            s for s in result["info"].get("skipped_checks", [])
+            if s["rule_id"] == INDEX_RULE
+        ]
+
+    def _tree_counts(self):
+        # .c in any capitals, as collect_c_files counts on POSIX and Windows.
+        files = [path for path in self.tree.rglob("*") if path.is_file()]
+        files = [path for path in files if path.name.lower().endswith(".c")]
+        return len(files), sum(path.stat().st_size for path in files)
+
+    def test_the_index_of_the_tree_matches(self):
+        document = self._index()
+
+        code, result = self._run()
+
+        self.assertEqual(0, code)
+        self.assertEqual("PASS", result["status"])
+        self.assertEqual([], self._index_warnings(result))
+        self.assertEqual([], self._index_skips(result))
+        # Compared and equal, not merely silent.
+        files, size = self._tree_counts()
+        self.assertEqual(
+            {
+                "index": str(self.index_path),
+                "index_tree": document["vanilla_root"],
+                "index_files": files,
+                "index_bytes": size,
+                "tree_files": files,
+                "tree_bytes": size,
+                "compared": ["file_count", "total_bytes"],
+                "matches": True,
+            },
+            result["info"]["vanilla_index"],
+        )
+        self.assertEqual(document["file_count"], files)
+        self.assertEqual(document["total_bytes"], size)
+
+    def test_an_index_of_another_tree_warns(self):
+        # As 164393 did to 164289: files change and new ones appear.
+        document = self._index()
+        old_files, old_size = self._tree_counts()
+        liquid = self.tree / "4_world" / "fx_liquid.c"
+        liquid.write_bytes(b"class FX_Liquid\n{\n}\n")
+        (self.tree / "4_world" / "fx_liquid_cursor.c").write_bytes(
+            b"class FX_LiquidCursor : FX_Liquid\n{\n"
+            b"    protected int m_LastHit;\n}\n"
+        )
+        new_files, new_size = self._tree_counts()
+
+        code, result = self._run()
+
+        self.assertEqual(2, code)
+        self.assertEqual("WARN", result["status"])
+        warnings = self._index_warnings(result)
+        self.assertEqual(1, len(warnings))
+        warning = warnings[0]
+        self.assertEqual("WARN", warning["severity"])
+        self.assertEqual(INDEX_RULE, warning["check"])
+        self.assertEqual(str(self.index_path), warning["file"])
+        self.assertIsNone(warning["line"])
+        message = warning["message"]
+        # Which tree the index is of, which one is being read, how to rebuild.
+        self.assertIn(str(self.index_path), message)
+        self.assertIn(document["vanilla_root"], message)
+        self.assertIn(document["tree_digest"][:12], message)
+        self.assertIn(
+            "%d .c files and %d bytes" % (old_files, old_size), message
+        )
+        self.assertIn(str(self.tree), message)
+        self.assertIn(
+            "%d .c files and %d bytes" % (new_files, new_size), message
+        )
+        self.assertIn("build_vanilla_index.py", message)
+        self.assertIn('--vanilla-root "%s"' % self.tree, message)
+        self.assertIn('--out "%s"' % self.index_path, message)
+        self.assertEqual(old_files + 1, new_files)
+        info = result["info"]["vanilla_index"]
+        self.assertEqual(
+            (old_files, old_size, new_files, new_size, False),
+            (info["index_files"], info["index_bytes"], info["tree_files"],
+             info["tree_bytes"], info["matches"]),
+        )
+        self.assertEqual([], self._index_skips(result))
+        assert_standard_findings(self, result)
+
+    def test_one_of_the_two_numbers_is_enough_to_warn(self):
+        managed = self.tree / "1_core" / "proto" / "fx_managed.c"
+        data = managed.read_bytes()
+        cases = {
+            # Same file count, other bytes.
+            "bytes": {managed: data + b"// one line more\n"},
+            # Same bytes, one file more: the file split in two.
+            "count": {
+                managed: data[:6],
+                managed.with_name("fx_managed_rest.c"): data[6:],
+            },
+        }
+        for name, writes in cases.items():
+            with self.subTest(name):
+                shutil.rmtree(self.tree)
+                self._write_tree(self.tree)
+                self._index()
+                before = self._tree_counts()
+                for path, content in writes.items():
+                    path.write_bytes(content)
+                after = self._tree_counts()
+                if name == "bytes":
+                    self.assertEqual(before[0], after[0])
+                    self.assertNotEqual(before[1], after[1])
+                else:
+                    self.assertNotEqual(before[0], after[0])
+                    self.assertEqual(before[1], after[1])
+
+                code, result = self._run()
+
+                self.assertEqual(2, code)
+                self.assertEqual(1, len(self._index_warnings(result)))
+                self.assertFalse(result["info"]["vanilla_index"]["matches"])
+
+    def test_the_same_tree_under_another_path_matches(self):
+        # A folder's path is not what is compared: P:\scripts held 164289
+        # one day and 164393 the next, and the generator writes the resolved
+        # path, which a subst drive spells otherwise.
+        copy = self.base / "elsewhere" / "scripts"
+        self._write_tree(copy)
+        document = self._index(copy)
+
+        code, result = self._run()
+
+        self.assertEqual(0, code)
+        info = result["info"]["vanilla_index"]
+        self.assertTrue(info["matches"])
+        self.assertEqual(document["vanilla_root"], info["index_tree"])
+        self.assertNotEqual(str(self.tree), info["index_tree"])
+        self.assertEqual([], self._index_warnings(result))
+
+    def test_files_that_are_not_c_do_not_count(self):
+        self._index()
+        (self.tree / "config.cpp").write_text("class CfgPatches\n{\n    x;\n};\n")
+        (self.tree / "4_world" / "notes.txt").write_text("not a script\n")
+
+        code, result = self._run()
+
+        self.assertEqual(0, code)
+        self.assertTrue(result["info"]["vanilla_index"]["matches"])
+
+    def test_same_count_and_bytes_are_not_told_apart(self):
+        # The limit of comparing two numbers and not the contents: the
+        # digest would see this, at the price of reading every file of the
+        # tree on every run. See the README for the measured cost.
+        self._index()
+        liquid = self.tree / "4_world" / "fx_liquid.c"
+        data = liquid.read_bytes()
+        changed = data.replace(b"m_LastHit", b"m_LastHat")
+        self.assertNotEqual(data, changed)
+        self.assertEqual(len(data), len(changed))
+        liquid.write_bytes(changed)
+
+        code, result = self._run()
+
+        self.assertEqual(0, code)
+        self.assertTrue(result["info"]["vanilla_index"]["matches"])
+        self.assertEqual([], self._index_warnings(result))
+
+    def test_without_an_index_nothing_is_compared(self):
+        code, result = self._run()
+
+        self.assertEqual(0, code)
+        self.assertEqual("PASS", result["status"])
+        self.assertNotIn("vanilla_index", result["info"])
+        self.assertEqual([], self._index_warnings(result))
+        self.assertEqual([], self._index_skips(result))
+
+    def test_an_index_the_loader_rejects_is_no_index(self):
+        for text in ("{not json", json.dumps({"schema_version": 999})):
+            with self.subTest(text):
+                self.index_path.parent.mkdir(parents=True, exist_ok=True)
+                self.index_path.write_text(text, encoding="utf-8")
+                vanilla_reference.set_index_path_for_tests(self.index_path)
+
+                code, result = self._run()
+
+                self.assertEqual(0, code)
+                self.assertNotIn("vanilla_index", result["info"])
+                self.assertEqual([], self._index_warnings(result))
+                self.assertEqual([], self._index_skips(result))
+
+    def test_without_a_vanilla_tree_the_index_is_not_judged(self):
+        self._index()
+
+        code, result = script_validator.run([str(FIXTURES / "empty")])
+
+        # No warning and the same verdict as with no index: a SKIP line only.
+        self.assertEqual(0, code)
+        self.assertEqual("PASS", result["status"])
+        self.assertEqual([], self._index_warnings(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        skips = self._index_skips(result)
+        self.assertEqual(1, len(skips))
+        self.assertEqual("SKIP", skips[0]["status"])
+        self.assertIn("no vanilla tree", skips[0]["reason"])
+        self.assertIn(str(self.index_path), skips[0]["reason"])
+
+    def test_an_index_that_does_not_count_its_tree_is_not_judged(self):
+        document = self._index()
+        for missing in ("file_count", "total_bytes"):
+            with self.subTest(missing):
+                stripped = dict(document)
+                del stripped[missing]
+                self._load(stripped)
+
+                code, result = self._run()
+
+                self.assertEqual(0, code)
+                self.assertEqual([], self._index_warnings(result))
+                self.assertNotIn("vanilla_index", result["info"])
+                skips = self._index_skips(result)
+                self.assertEqual(1, len(skips))
+                self.assertIn("does not record", skips[0]["reason"])
+                self.assertIn("build_vanilla_index.py", skips[0]["reason"])
+        # A count that is not a number is no count either.
+        self._load(dict(document, file_count="3"))
+        _code, result = self._run()
+        self.assertIn("does not record", self._index_skips(result)[0]["reason"])
+        self.assertEqual([], self._index_warnings(result))
+
+    def test_an_index_that_did_not_parse_every_file_is_not_judged(self):
+        # total_bytes then leaves out the files the generator could not
+        # read, so it is not the tree's and equal trees would differ.
+        document = self._index()
+        self._load(
+            dict(
+                document,
+                parsed_file_count=document["file_count"] - 1,
+                total_bytes=document["total_bytes"] - 1,
+            )
+        )
+
+        code, result = self._run()
+
+        self.assertEqual(0, code)
+        self.assertEqual([], self._index_warnings(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        skips = self._index_skips(result)
+        self.assertEqual(1, len(skips))
+        self.assertIn(
+            "parsed %d of the %d"
+            % (document["file_count"] - 1, document["file_count"]),
+            skips[0]["reason"],
+        )
+
+    def test_a_tree_that_cannot_be_read_is_not_judged(self):
+        from shared import vanilla_index_tree
+
+        self._index()
+        with mock.patch.object(
+            vanilla_index_tree, "collect_c_files",
+            side_effect=PermissionError("denied"),
+        ):
+            code, result = self._run()
+
+        self.assertEqual(0, code)
+        self.assertEqual([], self._index_warnings(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        skips = self._index_skips(result)
+        self.assertEqual(1, len(skips))
+        self.assertIn("was not read", skips[0]["reason"])
+        self.assertIn("denied", skips[0]["reason"])
+
+    def test_the_generator_and_the_comparison_walk_one_way(self):
+        from shared import vanilla_index_tree
+
+        self.assertIs(
+            vanilla_index_tree.collect_c_files,
+            build_vanilla_index.collect_c_files,
+        )
+
+    def test_the_terse_report_names_the_rule(self):
+        self._index()
+        (self.tree / "4_world" / "fx_new.c").write_bytes(b"class FX_New\n{\n}\n")
+
+        _code, result = self._run()
+        lines = script_validator.format_terse(result).splitlines()
+
+        self.assertEqual("WARN - 1 warning", lines[0])
+        self.assertTrue(lines[1].startswith("  %s  " % INDEX_RULE))
+
+
+class TestVanillaIndexBesideTheDefault(unittest.TestCase):
+    """Which local index is read: the one built from the tree being read.
+
+    2026-11-18: P:\\scripts went back to DayZ 1.30.164289 and the 1.30.164393
+    Experimental tree stayed beside it, each with its index
+    (vanilla_index.json and vanilla_index.json.164393). An addon tested on
+    Experimental names that tree, and only the default index was read: every
+    run of three such addons warned VANILLA-INDEX-TREE-MISMATCH, and four
+    rules judged them with the members and signatures of the stable build.
+    """
+
+    # The tree the default index is built from...
+    STABLE = {
+        "1_core/proto/fx_managed.c": b"class Managed\n{\n}\n",
+        "4_world/fx_liquid.c": (
+            b"class FX_Liquid\n{\n    protected int m_LastHit;\n}\n"
+        ),
+    }
+    # ...and the one being read. The member moves to a new subclass, as
+    # CCTLiquid's did in 164393.
+    EXPERIMENTAL = {
+        "1_core/proto/fx_managed.c": b"class Managed\n{\n}\n",
+        "4_world/fx_liquid.c": b"class FX_Liquid\n{\n}\n",
+        "4_world/fx_liquid_cursor.c": (
+            b"class FX_LiquidCursor : FX_Liquid\n{\n"
+            b"    protected int m_LastHit;\n}\n"
+        ),
+    }
+    # A third tree, which no index of these tests is built from.
+    NEXT = dict(EXPERIMENTAL, **{"4_world/fx_next.c": b"class FX_Next\n{\n}\n"})
+    # Two trees with the count of the one being read. The twin has its bytes
+    # too: one identifier renamed to another of the same length, so only the
+    # digest the index records tells the two apart. The other has other
+    # bytes. Each one's index judges the addon below otherwise.
+    TWIN = dict(EXPERIMENTAL, **{
+        "4_world/fx_liquid_cursor.c": (
+            EXPERIMENTAL["4_world/fx_liquid_cursor.c"].replace(
+                b"m_LastHit", b"m_LastHat"
+            )
+        ),
+    })
+    SAME_COUNT = dict(
+        EXPERIMENTAL, **{"4_world/fx_liquid.c": STABLE["4_world/fx_liquid.c"]}
+    )
+    # The tree being read with a folder named as a file, so that the order of
+    # the parts (fx_liquid/ before fx_liquid.c) is not that of the strings;
+    # and the same files with the capitals a PBO extraction keeps.
+    ORDERED = dict(
+        EXPERIMENTAL, **{"4_world/fx_liquid/fx_drop.c": b"class FX_Drop\n{\n}\n"}
+    )
+    CAPITALS = {
+        "1_Core/Proto/fx_managed.c": EXPERIMENTAL["1_core/proto/fx_managed.c"],
+        "4_World/FX_Liquid.c": EXPERIMENTAL["4_world/fx_liquid.c"],
+        "4_World/FX_Liquid_Cursor.c": (
+            EXPERIMENTAL["4_world/fx_liquid_cursor.c"]
+        ),
+        "4_World/FX_Liquid/FX_Drop.c": b"class FX_Drop\n{\n}\n",
+    }
+    # An addon the two indexes judge otherwise: each class redeclares a
+    # member that only one of the two trees gives its base.
+    ADDON = {
+        "my_liquid.c": (
+            b"class My_Liquid : FX_Liquid\n{\n    protected int m_LastHit;\n}\n"
+        ),
+        "my_cursor.c": (
+            b"class My_Cursor : FX_LiquidCursor\n{\n"
+            b"    protected int m_LastHit;\n}\n"
+        ),
+    }
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = pathlib.Path(self._tmp.name)
+        self.stable = self._write(self.base / "stable" / "scripts", self.STABLE)
+        self.experimental = self._write(
+            self.base / "experimental" / "scripts", self.EXPERIMENTAL
+        )
+        self.addon = self._write(self.base / "addon", self.ADDON)
+        # The default index and the files beside it are in a folder of this
+        # test, and no index is pinned as setUpModule pins one.
+        self.default = self.base / "shared" / "vanilla_index.json"
+        default_path = mock.patch.object(
+            vanilla_reference, "default_index_path", return_value=self.default
+        )
+        default_path.start()
+        self.addCleanup(default_path.stop)
+        vanilla_reference.set_index_path_for_tests(None)
+        self.addCleanup(
+            vanilla_reference.set_index_path_for_tests, NO_VANILLA_INDEX
+        )
+
+    @staticmethod
+    def _write(root, files):
+        for name, data in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        return root
+
+    def _beside(self, name):
+        return self.default.with_name("%s.%s" % (self.default.name, name))
+
+    def _put(self, document, path=None):
+        """Write an index document: the default index, or a file beside it."""
+        path = path or self.default
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(document, str):
+            path.write_text(document, encoding="utf-8")
+        else:
+            build_vanilla_index.write_index(document, path)
+        # The loader keeps the default index it has read.
+        vanilla_reference.reset_index_cache()
+        return document
+
+    def _index(self, tree, path=None):
+        """Build the index of a tree and write it."""
+        return self._put(build_vanilla_index.build_index_document(tree), path)
+
+    def _run(self, tree, addon=None):
+        return script_validator.run(
+            [str(addon or FIXTURES / "empty"), "--vanilla-root", str(tree)]
+        )
+
+    def _index_warnings(self, result):
+        return [w for w in result["warnings"] if w["rule_id"] == INDEX_RULE]
+
+    def _index_skips(self, result):
+        return [
+            s for s in result["info"].get("skipped_checks", [])
+            if s["rule_id"] == INDEX_RULE
+        ]
+
+    def _redeclared(self, result):
+        """Files of the addon where the rule that tells the indexes apart fired."""
+        return sorted(
+            pathlib.PurePath(error["file"]).name
+            for error in result["errors"]
+            if error["rule_id"] == "ES-MEMBER-REDECLARE-BASE"
+        )
+
+    @staticmethod
+    def _counts(tree):
+        files = [path for path in tree.rglob("*.c") if path.is_file()]
+        return len(files), sum(path.stat().st_size for path in files)
+
+    def _assert_default_index_warns(self, result, index=None):
+        """The outcome before files beside the default index were read."""
+        index = index or self.default
+        warnings = self._index_warnings(result)
+        self.assertEqual(1, len(warnings))
+        self.assertEqual(str(index), warnings[0]["file"])
+        self.assertIn('--out "%s"' % index, warnings[0]["message"])
+        info = result["info"]["vanilla_index"]
+        self.assertEqual(str(index), info["index"])
+        self.assertEqual(
+            self._counts(self.stable) + (False,),
+            (info["index_files"], info["index_bytes"], info["matches"]),
+        )
+        # The stable tree's members, which the tree being read moved.
+        self.assertEqual(["my_liquid.c"], self._redeclared(result))
+        return warnings[0]
+
+    def test_an_index_beside_the_default_built_from_the_tree_is_read(self):
+        self._index(self.stable)
+        beside = self._beside("experimental")
+        document = self._index(self.experimental, beside)
+
+        code, result = self._run(self.experimental)
+
+        self.assertEqual(0, code)
+        self.assertEqual("PASS", result["status"])
+        self.assertEqual([], result["warnings"])
+        self.assertEqual([], self._index_skips(result))
+        files, size = self._counts(self.experimental)
+        self.assertEqual(
+            {
+                "index": str(beside),
+                "index_tree": document["vanilla_root"],
+                "index_files": files,
+                "index_bytes": size,
+                "tree_files": files,
+                "tree_bytes": size,
+                "compared": ["file_count", "total_bytes", "tree_digest"],
+                "matches": True,
+            },
+            result["info"]["vanilla_index"],
+        )
+
+    def test_the_rules_read_the_index_of_the_tree_being_read(self):
+        self._index(self.stable)
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+
+        # One process and one tree after the other: each run reads the
+        # index of its tree, the default one or the one beside it.
+        for tree, index, redeclared in (
+            (self.experimental, beside, ["my_cursor.c"]),
+            (self.stable, self.default, ["my_liquid.c"]),
+            (self.experimental, beside, ["my_cursor.c"]),
+        ):
+            with self.subTest(tree=tree.parent.name):
+                code, result = self._run(tree, self.addon)
+
+                self.assertEqual(1, code)
+                self.assertEqual(redeclared, self._redeclared(result))
+                self.assertEqual([], result["warnings"])
+                info = result["info"]["vanilla_index"]
+                self.assertEqual(str(index), info["index"])
+                self.assertTrue(info["matches"])
+                self.assertEqual(
+                    str(index), str(vanilla_reference.loaded_index_path())
+                )
+
+    def test_without_an_index_of_the_tree_the_default_one_warns(self):
+        self._index(self.stable)
+        next_tree = self._write(self.base / "next" / "scripts", self.NEXT)
+        self._index(next_tree, self._beside("next"))
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        warning = self._assert_default_index_warns(result)
+        self.assertEqual([warning], result["warnings"])
+        # How to keep both: this tree's index beside the default one.
+        self.assertIn('--out "%s.<name>"' % self.default, warning["message"])
+        assert_standard_findings(self, result)
+
+        code, result = self._run(self.experimental)
+
+        self.assertEqual(2, code)
+        self.assertEqual("WARN", result["status"])
+
+    def test_a_file_beside_the_default_that_is_no_index_is_not_read(self):
+        self._index(self.stable)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        text = json.dumps(document)
+        beside = self._beside("experimental")
+        cases = {
+            "broken json": text[:-20],
+            "not an object": json.dumps([document]),
+            "another schema_version": json.dumps(
+                dict(document, schema_version=999)
+            ),
+        }
+        for name, content in cases.items():
+            with self.subTest(name):
+                self._put(content, beside)
+
+                _code, result = self._run(self.experimental, self.addon)
+
+                self._assert_default_index_warns(result)
+        with self.subTest("a folder"):
+            beside.unlink()
+            beside.mkdir()
+
+            _code, result = self._run(self.experimental, self.addon)
+
+            self._assert_default_index_warns(result)
+            beside.rmdir()
+        # The same document as it was built is read: each case above is
+        # turned down for what it changes.
+        self._put(text, beside)
+        _code, result = self._run(self.experimental, self.addon)
+        self.assertEqual([], self._index_warnings(result))
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+
+    def test_an_index_beside_the_default_that_cannot_be_compared_is_not_read(self):
+        # It is not known to be of the tree being read.
+        self._index(self.stable)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        beside = self._beside("experimental")
+        cases = {
+            "no file_count": {
+                k: v for k, v in document.items() if k != "file_count"
+            },
+            "no total_bytes": {
+                k: v for k, v in document.items() if k != "total_bytes"
+            },
+            "a count that is not a number": dict(
+                document, file_count=str(document["file_count"])
+            ),
+            "files it did not parse": dict(
+                document, parsed_file_count=document["file_count"] - 1
+            ),
+        }
+        for name, changed in cases.items():
+            with self.subTest(name):
+                self._put(json.dumps(changed), beside)
+
+                _code, result = self._run(self.experimental, self.addon)
+
+                self._assert_default_index_warns(result)
+                self.assertEqual([], self._index_skips(result))
+
+    def test_a_pinned_index_is_the_only_one_read(self):
+        # set_index_path_for_tests rules: neither the files beside the
+        # default index nor those beside the pinned one take its place.
+        import builtins
+        import io
+
+        self._index(self.stable)
+        default_beside = self._beside("experimental")
+        self._index(self.experimental, default_beside)
+        pinned = self.base / "pinned" / "vanilla_index.json"
+        self._index(self.stable, pinned)
+        pinned_beside = pinned.with_name(pinned.name + ".experimental")
+        self._index(self.experimental, pinned_beside)
+        vanilla_reference.set_index_path_for_tests(pinned)
+
+        real_open = io.open
+        real_path_open = pathlib.Path.open
+        index_dirs = {self.default.parent.resolve(), pinned.parent.resolve()}
+        opened = []
+
+        def record_open(file, *args, **kwargs):
+            if isinstance(file, (str, bytes, os.PathLike)):
+                opened.append(pathlib.Path(os.fsdecode(file)).resolve())
+            return real_open(file, *args, **kwargs)
+
+        def record_path_open(path_self, *args, **kwargs):
+            opened.append(path_self.resolve())
+            return real_path_open(path_self, *args, **kwargs)
+
+        with mock.patch.object(
+            io, "open", side_effect=record_open
+        ), mock.patch.object(
+            builtins, "open", side_effect=record_open
+        ), mock.patch.object(
+            pathlib.Path, "open", new=record_path_open
+        ):
+            code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        warning = self._assert_default_index_warns(result, pinned)
+        self.assertNotIn("<name>", warning["message"])
+        self.assertEqual(str(pinned), str(vanilla_reference.loaded_index_path()))
+        index_reads = [path for path in opened if path.parent in index_dirs]
+        self.assertIn(pinned.resolve(), index_reads)
+        self.assertNotIn(self.default.resolve(), index_reads)
+        self.assertNotIn(default_beside.resolve(), index_reads)
+        self.assertNotIn(pinned_beside.resolve(), index_reads)
+        self.assertEqual({pinned.resolve()}, set(index_reads))
+
+    def test_unpinning_goes_back_to_the_default_index(self):
+        # What the cleanup of a test does: set_index_path_for_tests also
+        # drops the file that was read for the last tree.
+        self._index(self.stable)
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        self._run(self.experimental)
+        self.assertEqual(str(beside), str(vanilla_reference.loaded_index_path()))
+
+        vanilla_reference.set_index_path_for_tests(None)
+
+        self.assertEqual(
+            str(self.default), str(vanilla_reference.loaded_index_path())
+        )
+
+    def test_an_index_beside_of_a_tree_with_the_same_numbers_is_not_read(self):
+        # Review of PR #204, H1: two trees can have the same count and the
+        # same bytes. Read, the twin's index gives the addon no finding.
+        self._index(self.stable)
+        twin = self._write(self.base / "twin" / "scripts", self.TWIN)
+        self.assertEqual(self._counts(self.experimental), self._counts(twin))
+        twin_document = self._index(twin, self._beside("a_twin"))
+        document = build_vanilla_index.build_index_document(self.experimental)
+        self.assertNotEqual(
+            document["tree_digest"], twin_document["tree_digest"]
+        )
+
+        code, result = self._run(self.experimental, self.addon)
+
+        # As before files beside the default index were read.
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+
+        # The tree's own index, after the twin's in name order, is read.
+        beside = self._beside("b_experimental")
+        self._put(document, beside)
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], result["warnings"])
+        info = result["info"]["vanilla_index"]
+        self.assertEqual(str(beside), info["index"])
+        self.assertEqual(
+            ["file_count", "total_bytes", "tree_digest"], info["compared"]
+        )
+        self.assertTrue(info["matches"])
+
+    def test_an_index_beside_of_a_tree_with_the_same_count_is_not_read(self):
+        # Review of PR #204, H4: the count alone does not choose.
+        self._index(self.stable)
+        same_count = self._write(
+            self.base / "same_count" / "scripts", self.SAME_COUNT
+        )
+        files, size = self._counts(self.experimental)
+        self.assertEqual(files, self._counts(same_count)[0])
+        self.assertNotEqual(size, self._counts(same_count)[1])
+        self._index(same_count, self._beside("a_same_count"))
+        beside = self._beside("b_experimental")
+        self._index(self.experimental, beside)
+
+        code, result = self._run(self.experimental, self.addon)
+
+        # Read, the other index flags both classes of the addon.
+        self.assertEqual(1, code)
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], result["warnings"])
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+
+    def test_a_default_index_of_a_tree_with_the_same_count_gives_way(self):
+        # Review of PR #204, H4: nor does it keep the default index.
+        same_count = self._write(
+            self.base / "same_count" / "scripts", self.SAME_COUNT
+        )
+        self._index(same_count)
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], result["warnings"])
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+
+    def test_an_index_beside_that_is_not_whole_is_not_read(self):
+        # Review of PR #204, H2: a file beside the default index is read
+        # only as the generator writes it whole: with the four tables the
+        # rules read, every file of its tree parsed, and its tree_digest.
+        # Each case keeps the tree's count, bytes and digest.
+        self._index(self.stable)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        beside = self._beside("experimental")
+
+        def without(key):
+            return {k: v for k, v in document.items() if k != key}
+
+        cases = {
+            "only the two numbers": {
+                "schema_version": document["schema_version"],
+                "file_count": document["file_count"],
+                "total_bytes": document["total_bytes"],
+                "tree_digest": document["tree_digest"],
+            },
+            "no parsed_file_count": without("parsed_file_count"),
+            "parsed_file_count a string": dict(
+                document, parsed_file_count=str(document["file_count"])
+            ),
+            "parsed_file_count a boolean": dict(
+                document, parsed_file_count=False
+            ),
+            "no tree_digest": without("tree_digest"),
+            "an empty tree_digest": dict(document, tree_digest=""),
+        }
+        for table in (
+            "base_members",
+            "override_params",
+            "global_class_names",
+            "platform_gated_methods",
+        ):
+            cases["no " + table] = without(table)
+            cases[table + " null"] = dict(document, **{table: None})
+        for name, changed in cases.items():
+            with self.subTest(name):
+                self._put(json.dumps(changed), beside)
+
+                code, result = self._run(self.experimental, self.addon)
+
+                self.assertEqual(1, code)
+                self._assert_default_index_warns(result)
+        # The same document as it was built is read.
+        self._put(document, beside)
+        _code, result = self._run(self.experimental, self.addon)
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+
+    def test_a_reset_goes_back_to_the_default_index(self):
+        # Review of PR #204, H3: reset_index_cache also forgets the file
+        # that was read for the last tree.
+        self._index(self.stable)
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        self._run(self.experimental)
+        self.assertEqual(str(beside), str(vanilla_reference.loaded_index_path()))
+
+        vanilla_reference.reset_index_cache()
+
+        self.assertEqual(
+            str(self.default), str(vanilla_reference.loaded_index_path())
+        )
+
+    def test_each_run_reads_the_default_index_again(self):
+        # Not what a run before it in the same process read: moved away,
+        # the default index is no index, and nothing beside it is read.
+        self._index(self.stable)
+        self._index(self.experimental, self._beside("experimental"))
+        _code, result = self._run(self.stable, self.addon)
+        self.assertEqual(
+            str(self.default), result["info"]["vanilla_index"]["index"]
+        )
+        self.default.replace(self._beside("moved"))
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(0, code)
+        self.assertEqual([], self._redeclared(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        self.assertIsNone(vanilla_reference.loaded_index_path())
+
+    def test_the_tree_is_hashed_only_for_a_file_beside_with_its_numbers(self):
+        # Hashing the 164393 tree took about 2 s on the owner's PC, where its
+        # two numbers cost a walk: the digest is read only when they match.
+        # The generator hashes too, so the indexes are written unwatched.
+        from shared import vanilla_index_tree
+
+        def hashes():
+            return mock.patch.object(
+                vanilla_index_tree, "tree_digests",
+                wraps=vanilla_index_tree.tree_digests,
+            )
+
+        next_tree = self._write(self.base / "next" / "scripts", self.NEXT)
+        self._index(self.experimental)
+        self._index(next_tree, self._beside("next"))
+        with hashes() as digest:
+            # The default index is the tree's.
+            self._run(self.experimental)
+        self.assertEqual(0, digest.call_count)
+
+        self._index(self.stable)
+        with hashes() as digest:
+            # Neither the default index nor the file beside it has them.
+            self._run(self.experimental)
+        self.assertEqual(0, digest.call_count)
+
+        twin = self._write(self.base / "twin" / "scripts", self.TWIN)
+        self._index(twin, self._beside("a_twin"))
+        self._index(self.experimental, self._beside("b_experimental"))
+        with hashes() as digest:
+            # Two files have them, and the first is of another tree.
+            _code, result = self._run(self.experimental)
+        self.assertEqual(1, digest.call_count)
+        self.assertEqual(
+            str(self._beside("b_experimental")),
+            result["info"]["vanilla_index"]["index"],
+        )
+
+    def _legacy(self, tree, path):
+        """Write a tree's index as the generator wrote it until 2026-11-19.
+
+        Without the casefolded digest: the owner's indexes are such.
+        """
+        document = build_vanilla_index.build_index_document(tree)
+        document.pop("tree_digest_casefold_v1", None)
+        return self._put(document, path)
+
+    def _trees_in_two_capitals(self):
+        ordered = self._write(self.base / "ordered" / "scripts", self.ORDERED)
+        capitals = self._write(
+            self.base / "capitals" / "scripts", self.CAPITALS
+        )
+        return ordered, capitals
+
+    def _assert_read_beside(self, result, beside):
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], result["warnings"])
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+
+    def test_an_old_index_of_the_lower_case_tree_is_read_for_its_capitals(self):
+        # Review of PR #204, round 2, N1: the same files under paths with
+        # the capitals a PBO extraction keeps are the same tree. An index
+        # written before the casefolded digest, from the tree in lower case
+        # (as the owner's are), is read for both spellings.
+        self._index(self.stable)
+        ordered, capitals = self._trees_in_two_capitals()
+        beside = self._beside("lower")
+        self._legacy(ordered, beside)
+        for tree in (ordered, capitals):
+            with self.subTest(tree=tree.parent.name):
+                code, result = self._run(tree, self.addon)
+
+                self.assertEqual(1, code)
+                self._assert_read_beside(result, beside)
+
+    def test_an_index_of_a_tree_in_capitals_is_read_for_any_capitals(self):
+        # Written now, an index also records its casefolded digest.
+        self._index(self.stable)
+        ordered, capitals = self._trees_in_two_capitals()
+        beside = self._beside("capitals")
+        document = self._index(capitals, beside)
+        self.assertNotEqual(
+            document["tree_digest"], document["tree_digest_casefold_v1"]
+        )
+        for tree in (ordered, capitals):
+            with self.subTest(tree=tree.parent.name):
+                code, result = self._run(tree, self.addon)
+
+                self.assertEqual(1, code)
+                self._assert_read_beside(result, beside)
+
+    def test_an_old_index_of_a_tree_in_capitals_is_read_for_those_only(self):
+        # The limit of an index written before the casefolded digest: its
+        # tree_digest holds its capitals, until it is rebuilt.
+        self._index(self.stable)
+        ordered, capitals = self._trees_in_two_capitals()
+        beside = self._beside("capitals")
+        self._legacy(capitals, beside)
+
+        _code, result = self._run(capitals, self.addon)
+
+        self._assert_read_beside(result, beside)
+
+        _code, result = self._run(ordered, self.addon)
+
+        self._assert_default_index_warns(result)
+
+    def test_the_casefolded_digest_follows_the_parts_of_the_paths(self):
+        # Of a tree in lower case it is the generator's digest, which keeps
+        # the indexes written before it comparable: ordered as the strings,
+        # fx_liquid.c would come before the folder fx_liquid.
+        from shared import vanilla_index_tree
+
+        ordered, capitals = self._trees_in_two_capitals()
+        files = vanilla_index_tree.collect_c_files(ordered)
+        names = [path.relative_to(ordered).as_posix() for path in files]
+        self.assertNotEqual(sorted(names), names)
+        spelt, folded = vanilla_index_tree.tree_digests(files, ordered)
+        self.assertEqual(build_vanilla_index.tree_digest(files, ordered), spelt)
+        self.assertEqual(spelt, folded)
+        files = vanilla_index_tree.collect_c_files(capitals)
+        spelt_capitals, folded_capitals = vanilla_index_tree.tree_digests(
+            files, capitals
+        )
+        self.assertEqual(
+            build_vanilla_index.tree_digest(files, capitals), spelt_capitals
+        )
+        self.assertNotEqual(spelt, spelt_capitals)
+        self.assertEqual(folded, folded_capitals)
+
+    def test_the_generator_takes_both_digests_from_one_read_of_each_file(self):
+        # Review of PR #204, round 3, M1: the generator read each file once
+        # for tree_digest and again for tree_digest_casefold_v1, so a file
+        # changed between the two reads gave an index whose casefolded digest
+        # was of the changed tree and whose tables were of the tree it had
+        # parsed, and that index was read for the changed tree. Here a file
+        # changes, to the same size, right after it is first read as bytes.
+        self._index(self.stable)
+        root = self.experimental.resolve()
+        name = "4_world/fx_liquid_cursor.c"
+        before = build_vanilla_index.build_index_document(self.experimental)
+        real_open = pathlib.Path.open
+        reads = {}
+
+        def open_then_change(path, mode="r", *args, **kwargs):
+            if mode == "rb" and path.is_relative_to(root):
+                relative = path.relative_to(root).as_posix()
+                reads[relative] = reads.get(relative, 0) + 1
+                if relative == name and reads[relative] == 1:
+                    with real_open(path, "rb") as handle:
+                        data = handle.read()
+                    (root / name).write_bytes(self.TWIN[name])
+                    return io.BytesIO(data)
+            return real_open(path, mode, *args, **kwargs)
+
+        with mock.patch.object(pathlib.Path, "open", open_then_change):
+            document = build_vanilla_index.build_index_document(self.experimental)
+
+        self.assertEqual(self.TWIN[name], (root / name).read_bytes())
+        # Both digests are of the tree as that read saw it...
+        self.assertEqual(
+            (before["tree_digest"], before["tree_digest_casefold_v1"]),
+            (document["tree_digest"], document["tree_digest_casefold_v1"]),
+        )
+        self._put(document, self._beside("experimental"))
+
+        code, result = self._run(self.experimental, self.addon)
+
+        # ...so the changed tree is not taken for it.
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+        self.assertEqual(dict.fromkeys(self.EXPERIMENTAL, 1), reads)
+
+    def test_an_index_beside_with_a_digest_not_as_written_is_not_read(self):
+        # Each digest is 64 lower-case hex digits, as the generator writes
+        # them; tree_digest_casefold_v1 may also be null or missing. A file
+        # with either digest otherwise is not whole, even when the other one
+        # is the tree's (round 2's "formats" cases, with the casefolded
+        # digest the generator now writes beside them).
+        self._index(self.stable)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        digest = document["tree_digest"]
+        beside = self._beside("experimental")
+        cases = {
+            "a short tree_digest": dict(document, tree_digest="a"),
+            "tree_digest in capitals": dict(document, tree_digest=digest.upper()),
+            "tree_digest not hex": dict(document, tree_digest="q" * 64),
+            "a short casefolded digest": dict(
+                document, tree_digest_casefold_v1="a"
+            ),
+            "casefolded digest not a string": dict(
+                document, tree_digest_casefold_v1=12
+            ),
+            "casefolded digest in capitals": dict(
+                document, tree_digest_casefold_v1=digest.upper()
+            ),
+        }
+        for name, changed in cases.items():
+            with self.subTest(name):
+                self._put(json.dumps(changed), beside)
+
+                code, result = self._run(self.experimental, self.addon)
+
+                self.assertEqual(1, code)
+                self._assert_default_index_warns(result)
+        for name, value in (("null", None), ("missing", "missing")):
+            with self.subTest("casefolded digest " + name):
+                changed = dict(document, tree_digest_casefold_v1=value)
+                if value == "missing":
+                    del changed["tree_digest_casefold_v1"]
+                self._put(json.dumps(changed), beside)
+
+                _code, result = self._run(self.experimental, self.addon)
+
+                self._assert_read_beside(result, beside)
+
+    def test_paths_that_casefold_alike_give_no_casefolded_digest(self):
+        # Two files on a file system that tells capitals apart, one file
+        # named twice on one that does not: casefolded, they are one path.
+        from shared import vanilla_index_tree
+
+        root = self.base / "twice" / "scripts"
+        first = root / "4_world" / "fx_liquid.c"
+        second = root / "4_World" / "FX_Liquid.c"
+        self._write(root, {"4_world/fx_liquid.c": b"class FX_Liquid\n{\n}\n"})
+        if not second.exists():
+            self._write(root, {"4_World/FX_Liquid.c": b"class FX_Liquid\n{\n}\n"})
+
+        spelt, folded = vanilla_index_tree.tree_digests([first, second], root)
+
+        self.assertIsNotNone(spelt)
+        self.assertIsNone(folded)
+
+    def test_files_that_only_casefold_alike_give_no_casefolded_digest(self):
+        # Review of PR #204, round 3, M2: strasse.c and straße.c are two
+        # files (NTFS does not take ß for ss), and casefolded they are one
+        # path, as STRASSE.c and Straße.c are; lower() keeps them apart. So
+        # the tree has no casefolded digest and is compared as spelt: its
+        # index is read for it, not for those other capitals.
+        from shared import vanilla_index_tree
+
+        self._index(self.stable)
+        cursor = self.EXPERIMENTAL["4_world/fx_liquid_cursor.c"]
+        liquid = self.EXPERIMENTAL["4_world/fx_liquid.c"]
+        root = self._write(
+            self.base / "eszett" / "scripts",
+            {"strasse.c": liquid, "straße.c": cursor},
+        )
+        if (root / "strasse.c").samefile(root / "straße.c"):
+            self.skipTest("this file system takes the two names for one file")
+        other = self._write(
+            self.base / "capitals" / "scripts",
+            {"STRASSE.c": liquid, "Straße.c": cursor},
+        )
+        spelt, folded = vanilla_index_tree.tree_digests(
+            vanilla_index_tree.collect_c_files(root), root
+        )
+        self.assertIsNotNone(spelt)
+        self.assertIsNone(folded)
+        beside = self._beside("eszett")
+        document = self._index(root, beside)
+        self.assertIsNone(document["tree_digest_casefold_v1"])
+
+        _code, result = self._run(root, self.addon)
+
+        self._assert_read_beside(result, beside)
+
+        code, result = self._run(other, self.addon)
+
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+
+    def test_a_path_utf8_cannot_write_is_no_match(self):
+        # Review of PR #204, round 2, N3: NTFS keeps an unpaired surrogate in
+        # a name, which UTF-8 cannot write. The tree is not compared, and
+        # the default index warns, as before files beside it were read.
+        self._index(self.stable)
+        odd = self._write(
+            self.base / "odd" / "scripts",
+            dict(self.EXPERIMENTAL, **{"4_world/odd_a.c": b"// name only\n"}),
+        )
+        self._index(odd, self._beside("odd"))
+        plain = odd / "4_world" / "odd_a.c"
+        try:
+            plain.replace(plain.with_name("odd_\udc80.c"))
+        except (OSError, UnicodeError) as error:
+            self.skipTest("this file system refuses the name: %s" % error)
+
+        code, result = self._run(odd, self.addon)
+
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+
+    def test_a_file_that_cannot_be_read_while_hashing_is_no_match(self):
+        # Review of PR #204, round 2, N6: counted, then not read (another
+        # process holds it without sharing, say). The tree is not compared,
+        # and the default index warns, as before.
+        from shared import vanilla_index_tree
+
+        self._index(self.stable)
+        self._index(self.experimental, self._beside("experimental"))
+        with mock.patch.object(
+            vanilla_index_tree, "_file_sha256",
+            side_effect=PermissionError("held without sharing"),
+        ):
+            code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+
+    def test_without_a_default_index_none_beside_it_is_read(self):
+        # The default file says whether there is an index at all: moving it
+        # away leaves the four rules with their curated tables, and the
+        # vanilla control counts on that. Another name in the same folder
+        # is where a moved index lands.
+        import builtins
+        import io
+
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        real_open = io.open
+        real_path_open = pathlib.Path.open
+        shared_dir = self.default.parent.resolve()
+        for name, content in (("missing", None), ("not an index", "{not json")):
+            with self.subTest(name):
+                if content is not None:
+                    self._put(content)
+                opened = []
+
+                def record_open(file, *args, **kwargs):
+                    if isinstance(file, (str, bytes, os.PathLike)):
+                        opened.append(
+                            pathlib.Path(os.fsdecode(file)).resolve()
+                        )
+                    return real_open(file, *args, **kwargs)
+
+                def record_path_open(path_self, *args, **kwargs):
+                    opened.append(path_self.resolve())
+                    return real_path_open(path_self, *args, **kwargs)
+
+                with mock.patch.object(
+                    io, "open", side_effect=record_open
+                ), mock.patch.object(
+                    builtins, "open", side_effect=record_open
+                ), mock.patch.object(
+                    pathlib.Path, "open", new=record_path_open
+                ):
+                    code, result = self._run(self.experimental, self.addon)
+
+                self.assertEqual(0, code)
+                self.assertEqual([], self._redeclared(result))
+                self.assertNotIn("vanilla_index", result["info"])
+                self.assertEqual([], self._index_warnings(result))
+                self.assertEqual([], self._index_skips(result))
+                self.assertIsNone(vanilla_reference.loaded_index_path())
+                shared_reads = [
+                    path for path in opened if path.parent == shared_dir
+                ]
+                self.assertIn(self.default.resolve(), shared_reads)
+                self.assertNotIn(beside.resolve(), shared_reads)
+                self.assertEqual({self.default.resolve()}, set(shared_reads))
+
+    def test_a_default_index_without_its_four_tables_is_no_index(self):
+        # A default index whose four tables are not the objects the
+        # generator writes is no index, as one that is not JSON. Before,
+        # only a file beside it was checked: with "base_members": null,
+        # base_member_set raised AttributeError and stopped the run.
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        for table in (
+            "base_members",
+            "override_params",
+            "global_class_names",
+            "platform_gated_methods",
+        ):
+            cases = {
+                "no " + table: {
+                    key: value for key, value in document.items()
+                    if key != table
+                },
+                table + " null": dict(document, **{table: None}),
+                table + " a list": dict(document, **{table: []}),
+            }
+            for name, changed in cases.items():
+                with self.subTest(name):
+                    self._put(json.dumps(changed))
+
+                    code, result = self._run(self.experimental, self.addon)
+
+                    self.assertEqual(0, code)
+                    self.assertEqual("PASS", result["status"])
+                    self.assertEqual([], self._redeclared(result))
+                    self.assertNotIn("vanilla_index", result["info"])
+                    self.assertEqual([], self._index_warnings(result))
+                    self.assertEqual([], self._index_skips(result))
+                    self.assertIsNone(vanilla_reference.loaded_index_path())
+
+    def test_a_file_beside_with_an_empty_name_is_not_read(self):
+        # Review of PR #212: POSIX keeps a file named "vanilla_index.json.",
+        # with nothing after the dot, and in name order it came before a
+        # whole index of the tree. Windows drops the final dot of a name
+        # unless the path starts with \\?\, and its glob ignores capitals
+        # (review of PR #248), so the listing and the reads are faked here,
+        # with both files whole indexes of the tree.
+        document = build_vanilla_index.build_index_document(self.experimental)
+        exact = self._beside("exact")
+        for name in ("vanilla_index.json.", "VANILLA_INDEX.JSON."):
+            empty = self.default.with_name(name)
+            with self.subTest(name=name), mock.patch.object(
+                pathlib.Path, "glob", return_value=iter([exact, empty])
+            ), mock.patch.object(
+                vanilla_reference, "_read_index", return_value=document
+            ):
+                chosen = vanilla_reference.use_sibling_index(lambda tree: True)
+
+                self.assertEqual(exact, chosen)
+
+    def test_the_default_index_comes_first_then_the_names_in_order(self):
+        self._index(self.experimental)
+        self._index(self.experimental, self._beside("a"))
+
+        _code, result = self._run(self.experimental)
+
+        self.assertEqual(
+            str(self.default), result["info"]["vanilla_index"]["index"]
+        )
+
+        self._index(self.stable)
+        self._index(self.experimental, self._beside("b"))
+        # The folder lists "b" before "a", so that the name order is the
+        # loader's and not the file system's (review of PR #212).
+        real_glob = pathlib.Path.glob
+
+        def glob_backwards(path_self, pattern, *args, **kwargs):
+            found = real_glob(path_self, pattern, *args, **kwargs)
+            if pattern != vanilla_reference.INDEX_FILENAME + ".*":
+                return found
+            return iter(sorted(found, reverse=True))
+
+        with mock.patch.object(pathlib.Path, "glob", new=glob_backwards):
+            _code, result = self._run(self.experimental)
+
+        self.assertEqual(
+            str(self._beside("a")), result["info"]["vanilla_index"]["index"]
+        )
+
+    def test_an_index_read_for_one_tree_is_not_read_for_the_next(self):
+        self._index(self.stable)
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+        next_tree = self._write(self.base / "next" / "scripts", self.NEXT)
+
+        _code, first = self._run(self.experimental, self.addon)
+        _code, second = self._run(next_tree, self.addon)
+
+        self.assertEqual(str(beside), first["info"]["vanilla_index"]["index"])
+        self.assertEqual(["my_cursor.c"], self._redeclared(first))
+        self._assert_default_index_warns(second)
+
+    def test_a_default_index_that_cannot_be_compared_gives_way(self):
+        document = build_vanilla_index.build_index_document(self.stable)
+        del document["file_count"]
+        self._put(json.dumps(document))
+
+        # Nothing beside it: a SKIP line, as before.
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        self.assertEqual(["my_liquid.c"], self._redeclared(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        self.assertEqual([], self._index_warnings(result))
+        skips = self._index_skips(result)
+        self.assertEqual(1, len(skips))
+        self.assertIn("does not record", skips[0]["reason"])
+        self.assertIn(str(self.default), skips[0]["reason"])
+
+        # An index beside it that was built from the tree is known to be
+        # the tree's, which the default one is not.
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], self._index_skips(result))
+        self.assertEqual([], result["warnings"])
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+
+        # Nor is a default index that says it did not parse every file of
+        # its tree, even with the tree's two numbers.
+        document = build_vanilla_index.build_index_document(self.experimental)
+        document["parsed_file_count"] = document["file_count"] - 1
+        self._put(json.dumps(document))
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], self._index_skips(result))
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+
+    def test_a_tree_that_cannot_be_read_keeps_the_default_index(self):
+        from shared import vanilla_index_tree
+
+        self._index(self.stable)
+        self._index(self.experimental, self._beside("experimental"))
+        with mock.patch.object(
+            vanilla_index_tree, "collect_c_files",
+            side_effect=PermissionError("denied"),
+        ):
+            code, result = self._run(self.experimental)
+
+        self.assertEqual(0, code)
+        self.assertEqual([], self._index_warnings(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        skips = self._index_skips(result)
+        self.assertEqual(1, len(skips))
+        self.assertIn("was not read", skips[0]["reason"])
+        self.assertIn(str(self.default), skips[0]["reason"])
+        self.assertEqual(
+            str(self.default), str(vanilla_reference.loaded_index_path())
+        )
+
+    def test_an_unreadable_subfolder_does_not_match_a_smaller_index(self):
+        # An unreadable folder inside the vanilla tree must not be silently
+        # dropped during the walk: otherwise a sibling index built from the
+        # remaining files matches and turns the run into a false PASS.
+        self._index(self.stable)
+        partial = self._write(
+            self.base / "partial" / "scripts",
+            {
+                "1_core/proto/fx_managed.c": self.EXPERIMENTAL[
+                    "1_core/proto/fx_managed.c"
+                ],
+            },
+        )
+        self._index(partial, self._beside("partial"))
+        blocked = (self.experimental / "4_world").resolve()
+        real_scandir = os.scandir
+
+        def deny_world(path="."):
+            if (
+                isinstance(path, (str, bytes, os.PathLike))
+                and pathlib.Path(os.fsdecode(path)).resolve() == blocked
+            ):
+                raise PermissionError("denied")
+            return real_scandir(path)
+
+        with mock.patch.object(os, "scandir", side_effect=deny_world):
+            code, result = self._run(self.experimental)
+
+        self.assertEqual(0, code)
+        self.assertEqual([], self._index_warnings(result))
+        self.assertNotIn("vanilla_index", result["info"])
+        skips = self._index_skips(result)
+        self.assertEqual(1, len(skips))
+        self.assertIn("was not read", skips[0]["reason"])
+        self.assertIn("denied", skips[0]["reason"])
+        self.assertIn(str(self.default), skips[0]["reason"])
+        self.assertEqual(
+            str(self.default), str(vanilla_reference.loaded_index_path())
+        )
+
+    def test_deeply_nested_broken_json_beside_the_default_is_passed_over(self):
+        # Deeply nested unreadable JSON raises RecursionError in json.loads;
+        # the loader must skip it and move on to the valid sibling after it.
+        self._index(self.stable)
+        self._put(
+            "[" * max(32768, sys.getrecursionlimit() + 1000),
+            self._beside("00"),
+        )
+        beside = self._beside("experimental")
+        self._index(self.experimental, beside)
+
+        code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        self.assertEqual(["my_cursor.c"], self._redeclared(result))
+        self.assertEqual([], self._index_warnings(result))
+        self.assertEqual(str(beside), result["info"]["vanilla_index"]["index"])
+
+    def test_a_non_utf8_filename_in_the_tree_does_not_abort_validation(self):
+        # On POSIX, a filename containing raw non-UTF-8 bytes (such as 0xff)
+        # is decoded with surrogateescape; hashing the tree must not abort
+        # with UnicodeEncodeError when a sibling shares the count and bytes.
+        from shared import vanilla_index_tree
+
+        class _SurrogateFile:
+            def __init__(self, real_path, fake_path):
+                self._real = real_path
+                self._fake = fake_path
+
+            def relative_to(self, other):
+                return self._fake.relative_to(other)
+
+            def stat(self):
+                return self._real.stat()
+
+            def open(self, mode="r", *args, **kwargs):
+                return self._real.open(mode, *args, **kwargs)
+
+        self._index(self.stable)
+        self._index(self.experimental, self._beside("experimental"))
+        real_collect = vanilla_index_tree.collect_c_files
+
+        def collect_with_surrogate(tree_root):
+            files = real_collect(tree_root)
+            target = files[-1]
+            return files[:-1] + [
+                _SurrogateFile(target, target.with_name("fx_nonutf8_\udcff.c"))
+            ]
+
+        with mock.patch.object(
+            vanilla_index_tree,
+            "collect_c_files",
+            side_effect=collect_with_surrogate,
+        ):
+            code, result = self._run(self.experimental, self.addon)
+
+        self.assertEqual(1, code)
+        self._assert_default_index_warns(result)
+        self.assertEqual([], self._index_skips(result))
+
+    def test_boolean_schema_version_beside_the_default_is_passed_over(self):
+        # True == 1 in Python, but schema_version must be the integer
+        # INDEX_SCHEMA_VERSION, not a boolean or float.
+        self._index(self.stable)
+        document = build_vanilla_index.build_index_document(self.experimental)
+        beside = self._beside("experimental")
+        self._put(document, beside)
+        for name, bad_version in (("bool", True), ("float", 1.0)):
+            with self.subTest(name):
+                bad = self._beside("00")
+                self._put(
+                    json.dumps(dict(document, schema_version=bad_version)),
+                    bad,
+                )
+
+                code, result = self._run(self.experimental, self.addon)
+
+                self.assertEqual(1, code)
+                self.assertEqual(["my_cursor.c"], self._redeclared(result))
+                self.assertEqual([], self._index_warnings(result))
+                self.assertEqual(
+                    str(beside), result["info"]["vanilla_index"]["index"]
+                )
+
+    def test_an_old_index_with_capitals_matches_both_posix_and_windows_orders(
+        self,
+    ):
+        # An index written before tree_digest_casefold_v1 sorted files with the
+        # host platform's Path order (Z.c before a.c on POSIX; a.c before Z.c
+        # on Windows). Either order must match the same tree on any platform.
+        self._index(self.stable)
+        mixed = self._write(
+            self.base / "mixed" / "scripts",
+            {
+                "4_world/Z.c": b"class Z_Only\n{\n}\n",
+                "4_world/a.c": b"class A_Only\n{\n}\n",
+            },
+        )
+        posix_order = [mixed / "4_world" / "Z.c", mixed / "4_world" / "a.c"]
+        windows_order = [mixed / "4_world" / "a.c", mixed / "4_world" / "Z.c"]
+        posix_digest = build_vanilla_index.tree_digest(posix_order, mixed)
+        windows_digest = build_vanilla_index.tree_digest(windows_order, mixed)
+        self.assertNotEqual(posix_digest, windows_digest)
+        base_doc = build_vanilla_index.build_index_document(mixed)
+        base_doc.pop("tree_digest_casefold_v1", None)
+        beside = self._beside("mixed")
+        for order_name, digest in (
+            ("posix", posix_digest),
+            ("windows", windows_digest),
+        ):
+            with self.subTest(order=order_name):
+                self._put(dict(base_doc, tree_digest=digest), beside)
+
+                code, result = self._run(mixed)
+
+                self.assertEqual(0, code)
+                self.assertEqual([], result["warnings"])
+                info = result["info"]["vanilla_index"]
+                self.assertEqual(str(beside), info["index"])
+                self.assertTrue(info["matches"])
+
+    def test_uppercase_c_extension_matches_lower_case_index_under_posix_glob(
+        self,
+    ):
+        # Upper-case .C extensions are the same tree up to capitals: even under
+        # case-sensitive (POSIX) glob semantics, collect_c_files must include
+        # them so the lower-case index matches.
+        self._index(self.stable)
+        beside = self._beside("experimental")
+        self._legacy(self.experimental, beside)
+        upper_ext = self._write(
+            self.base / "upper_ext" / "scripts",
+            {
+                "1_Core/Proto/fx_managed.C": self.EXPERIMENTAL[
+                    "1_core/proto/fx_managed.c"
+                ],
+                "4_World/FX_Liquid.C": self.EXPERIMENTAL["4_world/fx_liquid.c"],
+                "4_World/FX_Liquid_Cursor.C": self.EXPERIMENTAL[
+                    "4_world/fx_liquid_cursor.c"
+                ],
+            },
+        )
+        real_rglob = pathlib.Path.rglob
+
+        def posix_rglob(path_self, pattern, *args, **kwargs):
+            if pattern == "*.c" and "case_sensitive" not in kwargs:
+                try:
+                    return real_rglob(
+                        path_self, pattern, *args, case_sensitive=True, **kwargs
+                    )
+                except TypeError:
+                    return (
+                        path
+                        for path in real_rglob(
+                            path_self, pattern, *args, **kwargs
+                        )
+                        if path.name.endswith(".c")
+                    )
+            return real_rglob(path_self, pattern, *args, **kwargs)
+
+        with mock.patch.object(pathlib.Path, "rglob", new=posix_rglob):
+            code, result = self._run(upper_ext)
+
+        self.assertEqual(0, code)
+        self.assertEqual([], result["warnings"])
+        info = result["info"]["vanilla_index"]
+        self.assertEqual(str(beside), info["index"])
+        self.assertEqual(3, info["tree_files"])
+        self.assertTrue(info["matches"])
+
+
+SCRIPT = FIXTURES / "script_argument_downcast"
+SCRIPT_RULE = "ES-SCRIPT-ARGUMENT-DOWNCAST"
+
+
+def _script_findings(
+    source, external=(), vanilla=SCRIPT / "vanilla", path="scripts/5_Mission/x.c"
+):
+    from detectors.es_script_argument_downcast import (
+        check_es_script_argument_downcast,
+    )
+    from stripper import strip_enforce_comments_and_strings
+
+    def strip(text):
+        return strip_enforce_comments_and_strings(text, "x.c")[0]
+
+    return check_es_script_argument_downcast(
+        [(path, strip(source))],
+        [(rel_path, strip(text)) for rel_path, text in external],
+        vanilla,
+    )
+
+
+def _script_lines(
+    source, external=(), vanilla=SCRIPT / "vanilla", path="scripts/5_Mission/x.c"
+):
+    """The lines of the FAILs and WARNs, in order."""
+    errors, warnings = _script_findings(source, external, vanilla, path)
+    return sorted(finding["line"] for finding in errors + warnings)
+
+
+def _lines(*lines):
+    return "\n".join(lines) + "\n"
+
+
+class TestScriptArgumentDowncast(unittest.TestCase):
+    """ES-SCRIPT-ARGUMENT-DOWNCAST: a base-class argument where a script method takes a derived class.
+
+    Inbox fb-20261122-205419-250d, DayZDiag 1.30.164289: a mod's
+    `SubtreeBornInInventory(rec.m_RefEnt)`, with `Object m_RefEnt` and the
+    script method (no proto) taking an EntityAI at argument 0, was refused
+    with "Unsafe down-casting, use 'EntityAI.Cast' for safe down-casting",
+    "Types 'Object' and 'EntityAI' are unrelated" and "Cannot convert
+    'Object' to 'EntityAI' for argument '0' to method
+    'SubtreeBornInInventory'", and the Mission module did not compile.
+    ES-PROTO-ARGUMENT-DOWNCAST judges only protos and said nothing. The two
+    rules share their machinery; a call is judged by one of them at most.
+    """
+
+    EVIDENCE = (
+        "(DayZDiag 1.30.164289, at the script method SubtreeBornInInventory "
+        "of a mod, argument '0', where it also said \"Types 'Object' and "
+        "'EntityAI' are unrelated\")"
+    )
+
+    def test_ticket_repro_fails(self):
+        exit_code, result = script_validator.run(
+            [str(SCRIPT / "bad"), "--vanilla-root", str(SCRIPT / "vanilla")]
+        )
+
+        self.assertEqual(1, exit_code)
+        errors = [
+            e for e in _errors_of(result, SCRIPT_RULE) if "fx_persist.c" in e["file"]
+        ]
+        self.assertEqual(
+            [(20, "FAIL"), (25, "FAIL"), (30, "FAIL")],
+            [(e["line"], e["severity"]) for e in errors],
+        )
+        first = errors[0]["message"]
+        self.assertTrue(first.startswith("[FAIL] "), first)
+        self.assertIn(
+            "line 20: 'FX_SubtreeBorn(': argument 0 (counted from 0), "
+            "'rec.m_RefEnt', is declared as Object, and the script method "
+            "FX_Persist.FX_SubtreeBorn takes EntityAI there",
+            first,
+        )
+        self.assertIn("(EntityAI > Object > IEntity > Managed)", first)
+        self.assertIn(
+            "\"Cannot convert 'Object' to 'EntityAI' for argument '0' to method "
+            "'FX_SubtreeBorn'\"",
+            first,
+        )
+        self.assertIn(self.EVIDENCE, first)
+        self.assertIn("Pass EntityAI.Cast(rec.m_RefEnt)", first)
+        self.assertIn(
+            "line 25: 'this.FX_SubtreeBorn(': argument 0 (counted from 0), "
+            "'rec.m_RefEnt', is declared as Object",
+            errors[1]["message"],
+        )
+        self.assertIn(
+            "line 30: 'census.FX_SubtreeBorn(': argument 0 (counted from 0), "
+            "'obj', is declared as Object",
+            errors[2]["message"],
+        )
+        for error in errors:
+            self.assertEqual(SCRIPT_RULE, error["check"])
+        # A script method: the proto rule says nothing.
+        self.assertEqual([], _errors_of(result, PROTO_RULE))
+        self.assertEqual(
+            [], [w for w in result["warnings"] if w["rule_id"] == PROTO_RULE]
+        )
+        assert_standard_findings(self, result)
+
+    def test_the_fixed_shapes_pass(self):
+        _code, result = script_validator.run(
+            [str(SCRIPT / "ok"), "--vanilla-root", str(SCRIPT / "vanilla")]
+        )
+
+        # EntityAI.Cast, a name narrowed with Class.CastTo, the same type, an
+        # up-cast, null, and the bad call in a comment, a string and #if 0.
+        self.assertEqual([], _errors_of(result, SCRIPT_RULE))
+        self.assertEqual(
+            [], [w for w in result["warnings"] if w["rule_id"] == SCRIPT_RULE]
+        )
+        self.assertEqual([], _errors_of(result, PROTO_RULE))
+
+    def test_without_the_vanilla_tree_nothing_is_judged(self):
+        _code, result = script_validator.run([str(SCRIPT / "bad")])
+
+        self.assertEqual([], _errors_of(result, SCRIPT_RULE))
+        self.assertEqual(
+            [], [w for w in result["warnings"] if w["rule_id"] == SCRIPT_RULE]
+        )
+
+    def test_only_the_measured_pair_fails(self):
+        # An Object where a script method takes an EntityAI is FAIL. An
+        # IEntity or a Managed where it takes an Object, and an IEntity where
+        # it takes an EntityAI, are not measured: WARN.
+        source = _lines(
+            "class FX_U",                                  # 1
+            "{",                                           # 2
+            "    void FX_TakeItem(EntityAI item)",         # 3
+            "    {",                                       # 4
+            "    }",                                       # 5
+            "",                                            # 6
+            "    void FX_TakeObject(Object target)",       # 7
+            "    {",                                       # 8
+            "    }",                                       # 9
+            "",                                            # 10
+            "    void F(Object o, IEntity e, Managed m)",  # 11
+            "    {",                                       # 12
+            "        FX_TakeItem(o);",                     # 13
+            "        FX_TakeObject(e);",                   # 14
+            "        FX_TakeObject(m);",                   # 15
+            "        FX_TakeItem(e);",                     # 16
+            "    }",                                       # 17
+            "}",                                           # 18
+        )
+
+        errors, warnings = _script_findings(source)
+        self.assertEqual(
+            [(13, "FAIL")], [(e["line"], e["severity"]) for e in errors]
+        )
+        self.assertEqual(
+            [(14, "WARN"), (15, "WARN"), (16, "WARN")],
+            [(w["line"], w["severity"]) for w in warnings],
+        )
+        failed = errors[0]["message"]
+        self.assertIn(
+            "'FX_TakeItem(': argument 0 (counted from 0), 'o', is declared as "
+            "Object, and the script method FX_U.FX_TakeItem takes EntityAI there",
+            failed,
+        )
+        self.assertIn(self.EVIDENCE, failed)
+        self.assertIn("Pass EntityAI.Cast(o)", failed)
+        self.assertNotIn("not measured", failed)
+        warned = warnings[0]["message"]
+        self.assertTrue(
+            warned.startswith("[WARN] scripts/5_Mission/x.c line 14: "), warned
+        )
+        self.assertIn(
+            "'FX_TakeObject(': argument 0 (counted from 0), 'e', is declared as "
+            "IEntity, and the script method FX_U.FX_TakeObject takes Object there",
+            warned,
+        )
+        self.assertIn(
+            "refused an Object where a mod's script method took an EntityAI",
+            warned,
+        )
+        self.assertIn(
+            "whether it refuses IEntity where Object is taken is not measured",
+            warned,
+        )
+        self.assertIn("Pass Object.Cast(e)", warned)
+        self.assertNotIn(self.EVIDENCE, warned)
+        self.assertIn(
+            "whether it refuses IEntity where EntityAI is taken is not measured",
+            warnings[2]["message"],
+        )
+        for finding in errors + warnings:
+            self.assertEqual(SCRIPT_RULE, finding["rule_id"])
+        # The validator counts the FAILs as errors and the rest as warnings.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "x.c"
+            path.write_text(source, encoding="utf-8")
+            _code, result = script_validator.run(
+                [str(path), "--vanilla-root", str(SCRIPT / "vanilla")]
+            )
+        self.assertEqual([13], [e["line"] for e in _errors_of(result, SCRIPT_RULE)])
+        self.assertEqual(
+            [14, 15, 16],
+            [w["line"] for w in result["warnings"] if w["rule_id"] == SCRIPT_RULE],
+        )
+
+    def test_each_call_form_is_judged(self):
+        source = _lines(
+            "class FX_Base",                                  # 1
+            "{",                                              # 2
+            "    void FX_Keep(EntityAI item)",                # 3
+            "    {",                                          # 4
+            "    }",                                          # 5
+            "}",                                              # 6
+            "",                                               # 7
+            "class FX_Child : FX_Base",                       # 8
+            "{",                                              # 9
+            "    void F(Object o, FX_Base other, EntityAI self)",  # 10
+            "    {",                                          # 11
+            "        FX_Keep(o);",                            # 12
+            "        this.FX_Keep(o);",                       # 13
+            "        other.FX_Keep(o);",                      # 14
+            "        FX_Util.FX_Store(o);",                   # 15
+            "        self.FX_Hold(o);",                       # 16
+            "    }",                                          # 17
+            "}",                                              # 18
+            "",                                               # 19
+            "modded class FX_Base",                           # 20
+            "{",                                              # 21
+            "    void G(Object o)",                           # 22
+            "    {",                                          # 23
+            "        FX_Keep(o);",                            # 24
+            "    }",                                          # 25
+            "}",                                              # 26
+        )
+
+        errors, warnings = _script_findings(source)
+        self.assertEqual([], warnings)
+        # No receiver (a method the class inherits), this., a variable, a
+        # class name (a static vanilla script method), a vanilla script
+        # method, and no receiver in a modded class.
+        expected = [
+            (12, "'FX_Keep(':", "FX_Base.FX_Keep"),
+            (13, "'this.FX_Keep(':", "FX_Base.FX_Keep"),
+            (14, "'other.FX_Keep(':", "FX_Base.FX_Keep"),
+            (15, "'FX_Util.FX_Store(':", "FX_Util.FX_Store"),
+            (16, "'self.FX_Hold(':", "EntityAI.FX_Hold"),
+            (24, "'FX_Keep(':", "FX_Base.FX_Keep"),
+        ]
+        self.assertEqual([line for line, _c, _o in expected], [e["line"] for e in errors])
+        for error, (line, call, owner) in zip(errors, expected):
+            message = error["message"]
+            self.assertIn("line %d: %s argument 0 (counted from 0), 'o'" % (line, call), message)
+            self.assertIn("the script method %s takes EntityAI there" % owner, message)
+            self.assertEqual("FAIL", error["severity"])
+
+    def test_an_argument_through_a_member_is_resolved(self):
+        source = _lines(
+            "class FX_Rec",                              # 1
+            "{",                                         # 2
+            "    Object m_Ref;",                         # 3
+            "    EntityAI m_Own;",                       # 4
+            "    FX_Rec m_Next;",                        # 5
+            "}",                                         # 6
+            "",                                          # 7
+            "class FX_RecChild : FX_Rec",                # 8
+            "{",                                         # 9
+            "}",                                         # 10
+            "",                                          # 11
+            "class FX_User",                             # 12
+            "{",                                         # 13
+            "    FX_Rec m_Rec;",                         # 14
+            "",                                          # 15
+            "    void FX_Take(EntityAI item)",           # 16
+            "    {",                                     # 17
+            "    }",                                     # 18
+            "",                                          # 19
+            "    void F(FX_Rec rec, FX_RecChild child)",  # 20
+            "    {",                                     # 21
+            "        FX_Take(rec.m_Ref);",               # 22
+            "        FX_Rec held = rec;",                # 23
+            "        FX_Take(held.m_Ref);",              # 24
+            "        FX_Take(m_Rec.m_Ref);",             # 25
+            "        FX_Take(child.m_Ref);",             # 26
+            "        FX_Take(rec.m_Own);",               # 27
+            "        FX_Take(rec.m_Next.m_Ref);",        # 28
+            "        FX_Take(rec.m_Missing);",           # 29
+            "    }",                                     # 30
+            "}",                                         # 31
+        )
+
+        # A parameter's member, a local's, a member's, and one the class of
+        # the name inherits. The same type, two levels and a member nobody
+        # declares are not judged.
+        self.assertEqual([22, 24, 25, 26], _script_lines(source))
+        errors, _warnings = _script_findings(source)
+        self.assertIn(
+            "'FX_Take(': argument 0 (counted from 0), 'rec.m_Ref', is declared "
+            "as Object",
+            errors[0]["message"],
+        )
+        self.assertIn("Pass EntityAI.Cast(rec.m_Ref)", errors[0]["message"])
+
+    def test_a_member_through_this_is_not_the_local_of_that_name(self):
+        source = _lines(
+            "class FX_L",                       # 1
+            "{",                                # 2
+            "    EntityAI m_Thing;",            # 3
+            "",                                 # 4
+            "    void FX_Take(EntityAI item)",  # 5
+            "    {",                            # 6
+            "    }",                            # 7
+            "",                                 # 8
+            "    void F()",                     # 9
+            "    {",                            # 10
+            "        Object m_Thing = null;",   # 11
+            "        FX_Take(this.m_Thing);",   # 12
+            "        FX_Take(m_Thing);",        # 13
+            "    }",                            # 14
+            "}",                                # 15
+        )
+
+        # this.m_Thing is the member, an EntityAI; m_Thing is the local.
+        self.assertEqual([13], _script_lines(source))
+
+    def test_the_first_class_that_declares_the_method_decides(self):
+        external = [(
+            "scripts/4_World/p.c",
+            _lines(
+                "class FX_B",
+                "{",
+                "    void H(EntityAI e)",
+                "    {",
+                "    }",
+                "}",
+                # a derived class that declares H again, with an Object
+                "class FX_D : FX_B",
+                "{",
+                "    void H(Object e)",
+                "    {",
+                "    }",
+                "}",
+                # a proto in one body and a script method in another: neither
+                # rule judges it
+                "class FX_M",
+                "{",
+                "    proto native void H(EntityAI e);",
+                "}",
+                "modded class FX_M",
+                "{",
+                "    void H(EntityAI e)",
+                "    {",
+                "    }",
+                "}",
+                # two parameter lists in one class
+                "class FX_Two",
+                "{",
+                "    void H(EntityAI e)",
+                "    {",
+                "    }",
+                "    void H(EntityAI e, int n)",
+                "    {",
+                "    }",
+                "}",
+            ),
+        )]
+        source = _lines(
+            "void F(FX_B b, FX_D d, FX_M m, FX_Two t, Object o)",  # 1
+            "{",                                                  # 2
+            "    b.H(o);",                                        # 3
+            "    d.H(o);",                                        # 4
+            "    m.H(o);",                                        # 5
+            "    t.H(o);",                                        # 6
+            "}",                                                  # 7
+        )
+
+        self.assertEqual([3], _script_lines(source, external))
+        self.assertEqual([], _proto_lines(source, external, vanilla=SCRIPT / "vanilla"))
+        # Without the vanilla tree Object and EntityAI are unknown.
+        self.assertEqual([], _script_lines(source, external, vanilla=None))
+
+    def test_a_method_with_another_parameter_list_up_the_chain_is_skipped(self):
+        # The real-mod pass of 250d, in DayZ-Expansion: a derived class
+        # declares the method again with a narrower parameter, the base keeps
+        # the wider one, and the compiler takes the base's for a base-typed
+        # argument. An override with the same parameter list is still judged.
+        source = _lines(
+            "class FX_ConfigBase",                          # 1
+            "{",                                            # 2
+            "    void FX_CopyConfig(FX_ConfigBase other)",  # 3
+            "    {",                                        # 4
+            "    }",                                        # 5
+            "    void FX_Take(EntityAI item)",              # 6
+            "    {",                                        # 7
+            "    }",                                        # 8
+            "}",                                            # 9
+            "",                                             # 10
+            "class FX_Config : FX_ConfigBase",              # 11
+            "{",                                            # 12
+            "    void FX_CopyConfig(FX_Config other)",      # 13
+            "    {",                                        # 14
+            "    }",                                        # 15
+            "    override void FX_Take(EntityAI item)",     # 16
+            "    {",                                        # 17
+            "    }",                                        # 18
+            "",                                             # 19
+            "    void F(FX_ConfigBase old, Object o)",      # 20
+            "    {",                                        # 21
+            "        FX_CopyConfig(old);",                  # 22
+            "        this.FX_CopyConfig(old);",             # 23
+            "        FX_Take(o);",                          # 24
+            "    }",                                        # 25
+            "}",                                            # 26
+        )
+
+        self.assertEqual([24], _script_lines(source))
+        # The message names the nearest declaration, the override the call
+        # reaches from FX_Config.
+        errors, _warnings = _script_findings(source)
+        self.assertIn(
+            "the script method FX_Config.FX_Take takes EntityAI there",
+            errors[0]["message"],
+        )
+
+    def test_a_proto_call_goes_to_the_proto_rule_only(self):
+        source = _lines(
+            "void F(EntityAI s, Object o)",  # 1
+            "{",                             # 2
+            "    s.FX_Show(o);",             # 3
+            "    s.FX_Hold(o);",             # 4
+            "}",                             # 5
+        )
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "x.c"
+            path.write_text(source, encoding="utf-8")
+            _code, result = script_validator.run(
+                [str(path), "--vanilla-root", str(SCRIPT / "vanilla")]
+            )
+        # FX_Show is a proto, FX_Hold a script method.
+        self.assertEqual([3], [e["line"] for e in _errors_of(result, PROTO_RULE)])
+        self.assertEqual([4], [e["line"] for e in _errors_of(result, SCRIPT_RULE)])
+        self.assertEqual(
+            [],
+            [
+                w for w in result["warnings"]
+                if w["rule_id"] in (PROTO_RULE, SCRIPT_RULE)
+            ],
+        )
+
+    def test_unjudged_shapes_are_skipped(self):
+        take = ["    void FX_Take(EntityAI item)", "    {", "    }"]
+        cases = [
+            # an explicit cast, a name narrowed with Class.CastTo, and null
+            _lines(
+                "class FX_C", "{", *take,
+                "    void F(Object o)", "    {",
+                "        FX_Take(EntityAI.Cast(o));",
+                "        EntityAI narrowed;",
+                "        if (Class.CastTo(narrowed, o))",
+                "            FX_Take(narrowed);",
+                "        FX_Take(null);",
+                "    }", "}",
+            ),
+            # the same type, and an up-cast where an Object is taken
+            _lines(
+                "class FX_C", "{", *take,
+                "    void FX_Mark(Object target)", "    {", "    }",
+                "    void F(EntityAI e)", "    {",
+                "        FX_Take(e);",
+                "        FX_Mark(e);",
+                "    }", "}",
+            ),
+            # a type nobody declares, and an unrelated class
+            _lines(
+                "class FX_R", "{", "}",
+                "class FX_C", "{", *take,
+                "    void F(FX_Ghost g, FX_R r)", "    {",
+                "        FX_Take(g);",
+                "        FX_Take(r);",
+                "    }", "}",
+            ),
+            # out and inout parameters, an array and a template parameter
+            _lines(
+                "class FX_C", "{",
+                "    void FX_Fill(out EntityAI item)", "    {", "    }",
+                "    void FX_Swap(inout EntityAI item)", "    {", "    }",
+                "    void FX_Pair(EntityAI items[2])", "    {", "    }",
+                "    void FX_All(array<EntityAI> items)", "    {", "    }",
+                "    void F(Object o)", "    {",
+                "        FX_Fill(o);",
+                "        FX_Swap(o);",
+                "        FX_Pair(o);",
+                "        FX_All(o);",
+                "    }", "}",
+            ),
+            # more arguments than parameters
+            _lines(
+                "class FX_C", "{", *take,
+                "    void F(Object o)", "    {",
+                "        FX_Take(o, o);",
+                "    }", "}",
+            ),
+            # super, new, a call's result and an unknown receiver; the
+            # method's own header is no call
+            _lines(
+                "class FX_B", "{", *take,
+                "    void FX_B(EntityAI item)", "    {", "    }",
+                "}",
+                "class FX_C : FX_B", "{",
+                "    override void FX_Take(EntityAI item)", "    {",
+                "        Object o;",
+                "        super.FX_Take(o);",
+                "        FX_B made = new FX_B(o);",
+                "        GetSelf().FX_Take(o);",
+                "        g_Unknown.FX_Take(o);",
+                "    }",
+                "    FX_C GetSelf()", "    {", "        return this;", "    }",
+                "}",
+            ),
+            # a global function, a method that has the name of a global
+            # function, and a call with no receiver outside every class
+            _lines(
+                "void FX_Global(EntityAI item)", "{", "}",
+                "void FX_Take(EntityAI item)", "{", "}",
+                "class FX_C", "{", *take,
+                "    void F(Object o)", "    {",
+                "        FX_Global(o);",
+                "        FX_Take(o);",
+                "    }", "}",
+                "void G(Object o)", "{",
+                "    FX_Global(o);",
+                "}",
+            ),
+            # the call under #if 0
+            _lines(
+                "class FX_C", "{", *take,
+                "    void F(Object o)", "    {",
+                "#if 0",
+                "        FX_Take(o);",
+                "#endif",
+                "    }", "}",
+            ),
+            # calls on lines that never compile: FX_DEAD is defined in the
+            # file, so the #ifndef branch is dead
+            _lines(
+                "#define FX_DEAD",
+                "class FX_C", "{", *take,
+                "    void F(Object o, FX_C other)", "    {",
+                "#ifndef FX_DEAD",
+                "        other.FX_Take(o);",
+                "        int n = 0;",
+                "        FX_Take(o);",
+                "#endif",
+                "    }", "}",
+            ),
+        ]
+        for source in cases:
+            self.assertEqual([], _script_lines(source), source)
+
+    def test_a_call_right_after_a_directive_line_is_judged(self):
+        # The word that ends a directive line is no receiver and no type
+        # before the name: the call starts a statement.
+        source = _lines(
+            "class FX_C",                       # 1
+            "{",                                # 2
+            "    void FX_Take(EntityAI item)",  # 3
+            "    {",                            # 4
+            "    }",                            # 5
+            "",                                 # 6
+            "    void F(Object o)",             # 7
+            "    {",                            # 8
+            "#ifdef FX_SERVER",                 # 9
+            "        FX_Take(o);",              # 10
+            "#endif",                           # 11
+            "        FX_Take(o);",              # 12
+            "    }",                            # 13
+            "}",                                # 14
+        )
+
+        self.assertEqual([10, 12], _script_lines(source))
 
 
 if __name__ == "__main__":

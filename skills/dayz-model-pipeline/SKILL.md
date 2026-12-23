@@ -82,7 +82,7 @@ Before doing anything, read the relevant reference file:
 - **Blender headless pipeline (PRIMARY)** → `references/blender-headless.md`
 - **Procedural texture generation (OpenSimplex)** → `references/procedural-textures.md`
 - **Direct P3D assembly (for LOD packaging)** → `references/py3d-direct-generation.md`
-- **LODs & geometry rules** → `references/lods-and-geometry.md`. A large building or rock with an interior (hundreds of collision pieces, an MLOD of hundreds of MB, `binarize` `OTHER_FAIL` with no capacity line): its section "Collision of a large building with an interior" (SP-453, SP-457, SP-458).
+- **LODs & geometry rules** → `references/lods-and-geometry.md`. If a prop moves or turns when placed, start with [preview vs placed model](references/lods-and-geometry.md#preview-vs-placed-model) before changing collision LODs. A large building or rock with an interior (hundreds of collision pieces, an MLOD of hundreds of MB, `binarize` `OTHER_FAIL` with no capacity line): its section "Collision of a large building with an interior" (SP-453, SP-457, SP-458).
 - **Memory points & named selections** → `references/memory-and-selections.md`
 - **Animations (model.cfg)** → `references/animations.md`
 - **Config.cpp & addon structure** → `references/config-and-packing.md`
@@ -138,7 +138,7 @@ Install: `apt-get install -y blender && pip install opensimplex --break-system-p
 
 **Step 3: Generate Geometry in Blender Headless**
 
-> For imported vehicles, follow the domain profile (`rip-vehicle-import` / `dayz-vehicles`), NOT the generic Smart UV / decimation defaults. Domain profile: measured det=+1 transform; face partition, not decimation; preserve winding with minority repair; UV by sections. Winding preserve-vs-flip is per profile/transform (Rule 12), not a universal constant — generic DCC geometry keeps its face order under a det=-1 map (Rule 12; section "Generic DCC visual-winding profile (SP-071)"). A synthetic-cube A/B measures the collision-raycast mechanism, not a universal flip doctrine; measure a real rip before generalizing, and collision A/B is not the same axis as SP-071 visual culling. *(Aligned 2026-10-03 with Rule 12: this note read "NOT the generic Smart UV / decimation / flip defaults" and "SP-071 remains the generic-DCC visual-cull guide.")*
+> For imported vehicles, follow the domain profile (`dayz-rip-vehicle-import` / `dayz-vehicles`), NOT the generic Smart UV / decimation defaults. Domain profile: measured det=+1 transform; face partition, not decimation; preserve winding with minority repair; UV by sections. Winding preserve-vs-flip is per profile/transform (Rule 12), not a universal constant — generic DCC geometry keeps its face order under a det=-1 map (Rule 12; section "Generic DCC visual-winding profile (SP-071)"). A synthetic-cube A/B measures the collision-raycast mechanism, not a universal flip doctrine; measure a real rip before generalizing, and collision A/B is not the same axis as SP-071 visual culling. *(Aligned 2026-10-03 with Rule 12: this note read "NOT the generic Smart UV / decimation / flip defaults" and "SP-071 remains the generic-DCC visual-cull guide.")*
 - See `references/blender-headless.md` for complete API reference
 - Create geometry using primitives + modifiers (bevel, subdiv, boolean)
 - Apply shade smooth for curved surfaces
@@ -234,7 +234,7 @@ For cases where the user imports a model and needs to tag parts interactively:
 
 19. **Wheel proxy `.p3d` Memory LOD MUST contain the 5 anatomical mem-points** — `ce_center`, `ce_radius`, `boundingbox_min`, `boundingbox_max`, `invview`. PhysX uses them to build the wheel collider; without them the engine defaults to the Geometry LOD of the proxy (typically a cube ~0.20³ on procedural wheels) as the collider. Result: wheel collider the size of the hub cube instead of the wheel diameter → `wheelPresent=N` but `contact=0` permanent → suspension raycast misses ground when body lifts more than ~10 cm → bounce divergente, eventually `Will delete object with !finite or outside world coords`. The 5 mem-points follow Croco-vanilla convention (Y vertical/radial, X axial/width, Z radial with INTENTIONAL min/max inversion) — copy literal and scale, do not normalize Z inversion. Full anatomy + scaling rules in `references/vehicle-structural-parity.md` §"Addendum (2026-05-29) — Wheel proxy `.p3d` Memory anatomy (T1-D)". Bake them with py3d using the 6 quirks in `dayz-animation-pipeline/references/py3d-1.0.0-quirks.md`. This invariant is silent in `dayz-p3d-audit` until 2026-05-29 (Silent Killer #11) — older audits may pass a wheel proxy with only `ce_center` as ALL PASSED. Origin: LFQuad bounce 2026-05-29; LL-057 (process — gap diferido sin gate).
 
-20. **Wheel-slot selection must be consistent across visual LODs, FireGeometry, AND `CfgSlots.<slot>.selection`** - for PhysX to seat a wheel (`WheelCountPresent()>0`), the selection named by `config.cpp > CfgSlots > <wheel-slot>.selection` MUST exist in the body's **FireGeometry LOD** and contain the wheel proxy faces, not only in the visual LODs. A procedural pipeline that generates body+config must use ONE consistent `<name>` for all three roles (visual proxy selection, FireGeometry proxy selection, and `CfgSlots.selection`) and NEVER leave the slot selection absent from FireGeometry. If it lives only in visual LODs the slot binds as inventory but the wheel never simulates: `WheelCountPresent()=0` while `WheelCount()=N`, no traction, no spin (steering still animates), no RPT error - a silent killer. This is Rule 7 specialized to wheel slots, with the wheel-sim consequence. Detection (offline): audit check SP-017 in `dayz-p3d-audit`. Mechanism + additive py3d fix: see the `enforce-script-reference` section "Wheel attachment to simulation: CfgSlots.selection to FireGeometry proxy selection". Origin: LFQuad blocker `wheelPresent=0` (LL-030 applied to wheels; LL-044).
+20. **Wheel-slot selection must be consistent across visual LODs, FireGeometry, AND `CfgSlots.<slot>.selection`** - for PhysX to seat a wheel (`WheelCountPresent()>0`), the selection named by `config.cpp > CfgSlots > <wheel-slot>.selection` MUST exist in the body's **FireGeometry LOD** and contain the wheel proxy faces, not only in the visual LODs. A procedural pipeline that generates body+config must use ONE consistent `<name>` for all three roles (visual proxy selection, FireGeometry proxy selection, and `CfgSlots.selection`) and NEVER leave the slot selection absent from FireGeometry. If it lives only in visual LODs the slot binds as inventory but the wheel never simulates: `WheelCountPresent()=0` while `WheelCount()=N`, no traction, no spin (steering still animates), no RPT error - a silent killer. This is Rule 7 specialized to wheel slots, with the wheel-sim consequence. Detection (offline): audit check SP-017 in `dayz-p3d-audit`. Mechanism + additive py3d fix: see the `dayz-enforce-script-reference` section "Wheel attachment to simulation: CfgSlots.selection to FireGeometry proxy selection". Origin: LFQuad blocker `wheelPresent=0` (LL-030 applied to wheels; LL-044).
 21. **Parts contained between LODs are recomputed per LOD** [DESIGN] — a part derived from a container's geometry (liquid surface, content layer inside a tray) must be recomputed from THAT LOD's simplified container profile, never from the full-detail one: on simplified LOD walls the full-detail-derived part pokes through. Gate: every vertex of the contained part lies inside the LOD's wall at its height, checked with a render of the LOD chain read from the p3d, plus a negative control that reproduces the leak. (SP-432, added 2026-09-26; caught on a tray's liquid and powder at LOD 2-4.)
 
 ## LOD Resolution Values Quick Reference
@@ -462,6 +462,7 @@ LL-079 (LOD bisection isolated the bug), LL-080 (the durable lesson), check adde
 ## Llama Mod Extraction Patterns (rvmat)
 
 Patterns extracted from LM_Planes mod (workshop 3730564764, Llama+Itspete-Here). Aviation-applied but generally reusable.
+The block headed "@Moon rvmat patterns" at the end of the section comes from a second mod and says so where it starts.
 
 ### Toggle rvmat pattern (lights on/off without duplicating material)
 
@@ -594,6 +595,57 @@ For LED screens that need both visible-from-far glow + dynamic light, use this t
 
 <!-- llama-mod-extraction: findings f_055, f_056, f_057, f_059, f_082 | pbo: LM_Planes | pass: 1 | date: 2026-05-23 | source: workshop 3730564764 LM_Tigermoth/data + LM_Catalina/data + LM_Patty_Wagon/data + LM_Z37_Bumblebee/data + LM_Plane_Assets/LM_Hangar1/data -->
 
+### @Moon rvmat patterns: stubs, emissive ramps, layered portals, re-skins
+
+`Moon:` is the @Moon map mod (33 PBOs, read offline 2026-12-08), cited by PBO path and line. Everything
+below is `source_verified` — files read, nothing exercised in game.
+
+**A `.rvmat` with no `class Stage` is not an error: the mod ships 265 of them.** 265 of the extract's
+1339 rvmats declare no `class Stage` at all: only the parameter block (`ambient`, `diffuse`,
+`forcedDiffuse`, `emmisive`, `specular`, `specularPower`) and a shader header — `Normal`/`Basic` in 259 of
+them, `Super` or `Grass` in the other six (Moon: core/data/procedural_co.rvmat:1-8). With no stage to name a
+texture, the albedo can only come from the model's face material — inferred, since nothing in the file can
+set it. 198 of those 265 are exactly the 8-line parameter block a texture import leaves behind, and 108 have
+a `.paa` of the same name in the same folder
+(Moon: core/structures/hab1/t_mainmodule01_enterance01_bc.rvmat:1-8). Their names give away a foreign source
+— `T_` prefixes and `_BC` (BaseColor) suffixes such as `T_MainModule01_Enterance01_BC.paa`, or `_basecolor`,
+sharing a tree with DayZ `_co`/`_nohq`/`_smdi` pairs. Do not rename a `.paa` to match its rvmat by reflex: a
+face can reference a texture and a stageless material by unrelated paths (`moon_smallrock_clutter.p3d` uses
+`c_rocks.rvmat`, which has no stages, next to `c_rocks_co.paa`), and renaming breaks every model that already
+points at the old path. Audit which texture each face is assigned in the model; if you do rename, update those
+references with it. What a stageless material shows in game was not tested.
+
+**Animate a pulse by baking the ramp into N materials and swapping them by index.** 63 rvmats of one folder
+are identical except `emmisive[]`: `portal_plume_core_00..20` runs 0 → 3.0 in 0.15 steps, `..._glow_00..20`
+0 → 2.2 in 0.11, `..._inner_00..20` 0 → 1.6 in 0.08
+(Moon: moonsdc/objects/data/fade/portal_plume_core_00.rvmat:1-14). All keep `ambient`/`diffuse` at
+`{0,0,0,1}`, `specularPower = 1` and `renderFlags[] = {"NoZWrite","NoReceiveShadow","AddBlend"}`
+(Moon: moonsdc/objects/data/fade/portal_plume_core_20.rvmat:1-14). Script then walks the index with
+`SetObjectMaterial`: geometry never changes and no shader parameter is animated. The on/off toggle above is
+the same trick at N=2 (`dayz-vehicles` `references/emissive-leds-and-dynamic-lights.md`: one rvmat per
+state); this is a 21-step ramp where nothing but `emmisive[]` moves.
+
+**A portal is a stack of five layers and no special shader.** `portal_core` is one opaque black `CO` layer
+with no render flags at all; `portal_layer1` is a procedural `CA` layer at alpha 0.7 (the alpha lives in the
+`ambient`/`diffuse` alpha channel); `portal_layer2`/`3` carry `portal_stars_a_ca.paa` /
+`portal_stars_b_ca.paa` with `emmisive[] = {1.4,1.4,1.4,1}`; `portal_layer4` is another procedural `CA` at
+alpha 0.3. The four layers are `Normal`/`Basic` with `specularPower = 1` and `renderFlags[] = {"NoZWrite"}` —
+`NoZWrite` only, no `AddBlend`, so the additive look has to come from the alpha textures, while the
+`AddBlend` flags live in the plume materials above (Moon: moonsdc/graphics/portal/portal_core.rvmat:1-13;
+Moon: moonsdc/graphics/portal/portal_layer2.rvmat:1-14). `Normal`/`Basic` is non-canonical for a normal
+surface (`dayz-vehicles` `references/emissive-leds-and-dynamic-lights.md` reads "engine accepts it … do not
+use"), which is why it fits here: no 7-stage material is being replaced. The five materials are all the
+files show — the geometry behind them was not measured — and the thing animates by layering.
+
+**Re-skin a vanilla object: omit `Stage0`, keep the vanilla normal, change only the stages that carry the
+new look.** 297 of the extract's 329 `Super` rvmats start at `Stage1` or later — the albedo is the model's
+face material, not a stage (Moon: moongear/data/moon_cleaningkit.rvmat:1-90). The worked example there:
+Stage1 = vanilla `cleaning_kit_nohq.paa`, Stage2 = procedural DT, Stage3 = MC
+black, Stage4 = procedural AS, Stage5 = its own `_smdi`, Stage6 = `#(ai,32,128,1)fresnel(1.68,1.02)`,
+Stage7 = `env_land_co.paa`, with `specular[] = {0.441,0.441,0.441,1}` and `specularPower = 70` — so a whole
+item can share vanilla's normal map. Against vanilla `cleaning_kit_wood.rvmat`, the only stage texture that
+changes is Stage5's `_smdi`; the new look comes from that map and the material parameters.
+
 ## In-hands frame gate + build discriminator for runtime-posed assets (added 2026-06-12)
 
 Origin: A6_SR2M E5 cycles 1-2 FAIL (LL-146) — every offline gate passed and the weapon
@@ -692,7 +744,7 @@ keep the face order, negate the normals, and check chirality on an asymmetric fe
 the model of Rule 12's in-game test writes the same bytes as Rule 12's export. Another exporter's frame
 was not measured in game. Reverse the vertices of every **visual** MLOD face only for a source whose own
 lineage was measured to need it: an in-game A/B against the all-visual-faces-flipped variant plus a
-chirality check, as `ai-3d-to-dayz` SP-071 says. Every lineage the Pack records with that reversal under a
+chirality check, as `dayz-ai-3d-to-dayz` SP-071 says. Every lineage the Pack records with that reversal under a
 det=+1 map started from Blender coordinates, where any det=+1 map mirrors the model: SP-071's one
 calibration, the LFHeli OH-1 (2026-07-19: an artist's Blender model exported as OBJ, mapped with
 `x'=x, y'=z, z'=-y` and judged by which side rendered), LFInfectedBig (read mirrored in game:
@@ -929,3 +981,21 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+## Promoted Lessons (2026-11-25)
+
+- **LL-532** — Whenever a new gate fails on a binarized ODOL asset, run the exact same gate against a known-working vanilla/in-game control piece first to rule out parser or convention bugs before changing the model.
+- **LL-547** — Ray-based "inside room" probes are fooled by thin shells and exterior cracks; define interior volume via voxel flood-fill/containment on the exported geometry.
+- **LL-553** — Fan triangulation from the first corner of concave n-gons (such as walls with door cutouts) flips triangles into reverse winding; use ear clipping (`mathutils.geometry.tessellate_polygon`) and match the parent face normal.
+- **LL-554** — A Shadow LOD inherited from an earlier version of a visible skin can enclose the updated visible mesh and cast self-shadow strips across it; sample visible surface points inward against the Shadow LOD volume.
+- **LL-558** — Displacing border vertices on cut meshes opens T-junction wedges where adjacent edges do not share that vertex; re-project edge-supported vertices onto their host edge at the same parameter.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` and `references/dayz-model-tools-harvest-2.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about special LOD resolutions, per-asset-type LOD properties and memory points, `model.cfg`/`config.cpp` templates, item and container setup, building collision voxelisation, Buldozer preview. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Check handedness and projected size before modelling
+
+[DESIGN] For a DayZ view looking along positive Z with Y up, compute camera right as `up × forward`. Normalise the basis and reject parallel inputs. Project a known right-hand marker and a forward marker. Check screen X before flipping the image Y axis for a top-left origin. Include a deliberately mirrored view as a negative control.
+
+Measure a known span in the target view and estimate the pixels occupied by the detail at near and far distances. Keep silhouette changes in geometry. Compare a normal or colour detail for features that become subpixel. Calibrate the view before deriving a pixel budget from a field-of-view setting.

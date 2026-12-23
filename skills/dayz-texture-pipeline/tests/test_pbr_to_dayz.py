@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""Contract tests for scripts/pbr_to_dayz.py (numpy + Pillow).
+
+Run: python -m pytest skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py -q
+"""
+import inspect
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+np = pytest.importorskip("numpy")
+Image = pytest.importorskip("PIL.Image")
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import pbr_to_dayz as pz  # noqa: E402
+
+TOL = 2  # byte tolerance for float->uint8 rounding
+
+
+def _save(img: Image.Image, path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+    return path
+
+
+def _uniform(mode, size, value):
+    return Image.new(mode, size, value)
+
+
+_HAS_CONVENTION = "normal_convention" in inspect.signature(pz.convert).parameters
+
+
+def _convert(tmp_path, **kwargs):
+    kwargs.setdefault("stem", "gun")
+    kwargs.setdefault("surface", "METAL")
+    # Round 2 replaces flip_green with the mandatory normal_convention.
+    # Translate so unrelated round-1 tests keep their pixel assertions
+    # against either signature; the f3 tests call pz.convert directly.
+    convention = kwargs.pop("normal_convention", None)
+    if convention is None:
+        convention = "gl" if kwargs.pop("flip_green", True) else "dx"
+    else:
+        kwargs.pop("flip_green", None)
+    if _HAS_CONVENTION:
+        kwargs["normal_convention"] = convention
+    else:
+        kwargs["flip_green"] = convention == "gl"
+    return pz.convert(**kwargs)
+
+
+def _stage_texture(text, stage):
+    match = re.search(rf"class {stage}\b.*?texture=\"([^\"]*)\"", text, re.S)
+    assert match, text
+    return match.group(1)
+
+
+def _run_blocked(script, tmp_path, *args):
+    blocker = tmp_path / "blockers"
+    (blocker / "PIL").mkdir(parents=True, exist_ok=True)
+    (blocker / "numpy.py").write_text(
+        "raise ImportError('blocked numpy for test')\n", encoding="utf-8")
+    (blocker / "PIL" / "__init__.py").write_text(
+        "raise ImportError('blocked Pillow for test')\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONPATH=str(blocker))
+    return subprocess.run(
+        [sys.executable, "-B", str(script), *args],
+        capture_output=True, text=True, env=env, timeout=30)
+
+
+def _base_files(tmp_path, size=(8, 8)):
+    color = _save(_uniform("RGBA", size, (200, 100, 50, 255)),
+                  tmp_path / "gun_BaseColor.png")
+    normal = _save(_uniform("RGB", size, (10, 200, 30)),
+                   tmp_path / "gun_Normal.png")
+    return color, normal
+
+
+def test_metal_to_specular_formula_endpoints():
+    metal = np.array([[0.0, 1.0]], dtype=np.float64)
+    gloss = np.array([[1.0, 1.0]], dtype=np.float64)
+    out = pz.metal_to_specular(metal, gloss, base=0.10, peak=0.32)
+    assert out[0, 0] == pytest.approx(0.10)   # dielectric at full gloss
+    assert out[0, 1] == pytest.approx(0.32)   # metal peak at full gloss
+    rough = pz.metal_to_specular(metal, np.zeros_like(gloss),
+                                 base=0.10, peak=0.32)
+    assert rough[0, 1] == pytest.approx(0.32 * 0.35)  # gloss floor factor
+    custom = pz.metal_to_specular(metal, gloss, base=0.0, peak=1.0)
+    assert custom[0, 1] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        pz.metal_to_specular(np.zeros((2, 2)), np.zeros((3, 3)))
+
+
+def test_orm_pack_drives_smdi_and_as(tmp_path):
+    color, normal = _base_files(tmp_path)
+    # AO=100 (R), roughness=102/255=0.4 (G), metallic=255 (B)
+    orm = _save(_uniform("RGB", (8, 8), (100, 102, 255)), tmp_path / "gun_ORM.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), orm=str(orm))
+    smdi = np.asarray(Image.open(out["smdi"]).convert("RGB")).astype(int)
+    # gloss = 0.6 -> B = 153; G = (0.10 + 0.22*1) * (0.35 + 0.65*0.6) = 0.2368 -> 60
+    assert smdi[0, 0, 0] == 255
+    assert smdi[0, 0, 1] == pytest.approx(60, abs=TOL)
+    assert smdi[0, 0, 2] == pytest.approx(153, abs=TOL)
+    as_img = np.asarray(Image.open(out["as"]).convert("RGB")).astype(int)
+    assert as_img[0, 0, 0] == 255 and as_img[0, 0, 2] == 255
+    assert as_img[0, 0, 1] == 100  # AO lives in G only
+
+
+def test_mr_pack_and_separate_map_override(tmp_path):
+    color, normal = _base_files(tmp_path)
+    mr = _save(_uniform("RGB", (8, 8), (0, 255, 0)), tmp_path / "gun_MR.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "o1"), mr=str(mr))
+    smdi = np.asarray(Image.open(out["smdi"]).convert("RGB")).astype(int)
+    assert smdi[0, 0, 2] == 0    # roughness 1 -> gloss 0
+    assert smdi[0, 0, 1] == pytest.approx(int(0.10 * 0.35 * 255), abs=TOL)
+    rough = _save(_uniform("L", (8, 8), 0), tmp_path / "gun_Roughness.png")
+    out2 = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                    out_dir=str(tmp_path / "o2"), mr=str(mr),
+                    roughness=str(rough))
+    smdi2 = np.asarray(Image.open(out2["smdi"]).convert("RGB")).astype(int)
+    assert smdi2[0, 0, 2] == 255  # separate roughness overrides the packed G
+
+
+def test_no_maps_uses_surface_defaults_and_flat_as(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    as_img = np.asarray(Image.open(out["as"]).convert("RGB")).astype(int)
+    assert (as_img == 255).all()
+    smdi = np.asarray(Image.open(out["smdi"]).convert("RGB")).astype(int)
+    # METAL preset: metal=1, gloss=0.5 -> G=(0.10+0.22)*(0.35+0.325)=0.216 -> 55
+    assert smdi[0, 0, 1] == pytest.approx(55, abs=TOL)
+    assert smdi[0, 0, 2] == pytest.approx(128, abs=TOL)
+
+
+def test_normal_green_flip_and_opt_out(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "o1"))
+    px = Image.open(out["nohq"]).convert("RGB").getpixel((0, 0))
+    assert px == (10, 55, 30)  # 255 - 200
+    out2 = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                    out_dir=str(tmp_path / "o2"), flip_green=False)
+    assert Image.open(out2["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 200, 30)
+
+
+def test_missing_normal_gives_flat_nohq(tmp_path):
+    color, _ = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=None,
+                   out_dir=str(tmp_path / "out"))
+    assert Image.open(out["nohq"]).convert("RGB").getpixel((0, 0)) == (128, 128, 255)
+
+
+def test_alpha_decides_co_vs_ca(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "o1"))
+    assert Path(out["color"]).name == "gun_co.png"
+    transparent = tmp_path / "gun_BaseColor.png"
+    _uniform("RGBA", (8, 8), (200, 100, 50, 128)).save(transparent)
+    out2 = _convert(tmp_path, base_color=str(transparent), normal=str(normal),
+                    out_dir=str(tmp_path / "o2"))
+    assert Path(out2["color"]).name == "gun_ca.png"
+    assert Image.open(out2["color"]).convert("RGBA").getpixel((0, 0))[3] == 128
+
+
+def test_output_size_comes_from_the_largest_map(tmp_path):
+    color, normal = _base_files(tmp_path, size=(8, 8))
+    big_rough = _save(_uniform("L", (16, 16), 128), tmp_path / "big_Roughness.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), roughness=str(big_rough))
+    for key in ("color", "nohq", "smdi", "as"):
+        assert Image.open(out[key]).size == (16, 16), key
+
+
+def test_rvmat_outputs_and_damage_specular_scaling(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"),
+                   prefix=r"myaddon\data\gun")
+    base = Path(out["rvmat"]).read_text(encoding="utf-8")
+    damage = Path(out["rvmat_damage"]).read_text(encoding="utf-8")
+    destruct = Path(out["rvmat_destruct"]).read_text(encoding="utf-8")
+    assert 'PixelShaderID="Super"' in base
+    assert r"myaddon\data\gun_nohq.paa" in base
+    assert r"myaddon\data\gun_smdi.paa" in base
+    assert "specularPower=100" in base  # METAL preset
+
+    def specular(text):
+        nums = re.search(r"specular\[\]=\{([^}]*)\}", text).group(1)
+        return [float(v) for v in nums.split(",")]
+
+    assert specular(base)[:3] == pytest.approx([0.4, 0.4, 0.4])
+    assert specular(damage)[:3] == pytest.approx([0.28, 0.28, 0.28], abs=1e-4)
+    assert specular(destruct)[:3] == pytest.approx([0.14, 0.14, 0.14], abs=1e-4)
+    assert specular(damage)[3] == pytest.approx(1.0)
+
+
+def test_unknown_surface_and_missing_input_fail(tmp_path):
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(ValueError):
+        _convert(tmp_path, base_color=str(color), normal=str(normal),
+                 out_dir=str(tmp_path / "o"), surface="unobtanium")
+    with pytest.raises(OSError):
+        _convert(tmp_path, base_color=str(tmp_path / "nope.png"),
+                 normal=str(normal), out_dir=str(tmp_path / "o"))
+
+
+def test_pbr_f2_ao_links_generated_as_in_all_three_rvmats(tmp_path):
+    # REVIEW #2: with AO present (here from ORM), Stage4 of every variant
+    # references the generated _as, never the procedural white.
+    color, normal = _base_files(tmp_path)
+    orm = _save(_uniform("RGB", (8, 8), (100, 102, 255)), tmp_path / "gun_ORM.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), orm=str(orm),
+                   prefix=r"kit\data\panel")
+    for key in ("rvmat", "rvmat_damage", "rvmat_destruct"):
+        text = Path(out[key]).read_text(encoding="utf-8")
+        assert _stage_texture(text, "Stage4") == r"kit\data\panel_as.paa", key
+
+
+def test_pbr_f2_without_ao_stage4_stays_procedural_white(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    for key in ("rvmat", "rvmat_damage", "rvmat_destruct"):
+        text = Path(out[key]).read_text(encoding="utf-8")
+        assert _stage_texture(text, "Stage4") == \
+            "#(argb,8,8,3)color(1,1,1,1,AS)", key
+
+
+def test_pbr_mut_explicit_ao_overrides_orm_ao(tmp_path):
+    # Mutation killed: ignoring an explicit --ao keeps the ORM/white AO.
+    color, normal = _base_files(tmp_path)
+    orm = _save(_uniform("RGB", (8, 8), (100, 102, 255)), tmp_path / "gun_ORM.png")
+    ao = _save(_uniform("L", (8, 8), 200), tmp_path / "gun_AO.png")
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), orm=str(orm), ao=str(ao))
+    as_img = np.asarray(Image.open(out["as"]).convert("RGB")).astype(int)
+    assert as_img[0, 0, 1] == 200
+
+
+def test_pbr_f3_convert_without_normal_convention_is_an_error(tmp_path):
+    # REVIEW #3: the API parameter has no default; omitting it while a
+    # normal is given must not silently choose a convention.
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(TypeError):
+        pz.convert(base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"), stem="gun")
+
+
+def test_pbr_f3_gl_inverts_green_and_dx_keeps_it(tmp_path):
+    color, normal = _base_files(tmp_path)  # normal green = 200
+    gl = pz.convert(base_color=str(color), normal=str(normal),
+                    out_dir=str(tmp_path / "gl"), stem="gun",
+                    normal_convention="gl")
+    assert Image.open(gl["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 55, 30)
+    dx = pz.convert(base_color=str(color), normal=str(normal),
+                    out_dir=str(tmp_path / "dx"), stem="gun",
+                    normal_convention="dx")
+    assert Image.open(dx["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 200, 30)
+
+
+def test_pbr_f3_cli_normal_convention_is_mandatory_and_selectable(
+        tmp_path, capsys):
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(SystemExit) as missing:
+        pz.main(["--base-color", str(color), "--normal", str(normal),
+                 "--stem", "gun", "--out", str(tmp_path / "o1")])
+    assert missing.value.code == 2
+    code = pz.main(["--base-color", str(color), "--normal", str(normal),
+                    "--normal-convention", "dx", "--stem", "gun",
+                    "--out", str(tmp_path / "o2")])
+    assert code == 0
+    assert Image.open(tmp_path / "o2" / "gun_nohq.png").convert(
+        "RGB").getpixel((0, 0)) == (10, 200, 30)
+    capsys.readouterr()
+
+
+def test_pbr_f4_sixteen_bit_maps_are_scaled_not_saturated(tmp_path):
+    # REVIEW #4: I;16 values 16384/32768 are 0.25/0.5 of the real range.
+    color = _save(_uniform("RGB", (2, 1), (20, 100, 200)), tmp_path / "c.png")
+    ao16 = Image.new("I;16", (2, 1))
+    ao16.putpixel((0, 0), 16384)
+    ao16.putpixel((1, 0), 32768)
+    ao_path = _save(ao16, tmp_path / "ao16.png")
+    rough_path = _save(ao16.copy(), tmp_path / "rough16.png")
+    out = _convert(tmp_path, base_color=str(color),
+                   out_dir=str(tmp_path / "out"), ao=str(ao_path),
+                   roughness=str(rough_path))
+    as_img = np.asarray(Image.open(out["as"]).convert("RGB")).astype(int)
+    assert as_img[0, 0, 1] == pytest.approx(64, abs=TOL)
+    assert as_img[0, 1, 1] == pytest.approx(128, abs=TOL)
+    smdi = np.asarray(Image.open(out["smdi"]).convert("RGB")).astype(int)
+    assert smdi[0, 0, 2] == pytest.approx(191, abs=TOL)  # gloss 0.75
+    assert smdi[0, 1, 2] == pytest.approx(128, abs=TOL)  # gloss 0.5
+
+
+def test_pbr_f5_glass_surface_is_rejected_and_points_to_glass_template(
+        tmp_path, capsys):
+    color, normal = _base_files(tmp_path)
+    with pytest.raises(ValueError) as exc:
+        _convert(tmp_path, base_color=str(color), normal=str(normal),
+                 out_dir=str(tmp_path / "o1"), surface="glass")
+    assert "rvmat_template.py glass" in str(exc.value)
+    with pytest.raises(SystemExit) as usage:
+        pz.main(["--base-color", str(color), "--normal", str(normal),
+                 "--normal-convention", "dx", "--surface", "glass",
+                 "--stem", "gun", "--out", str(tmp_path / "o2")])
+    assert usage.value.code == 2
+    assert "rvmat_template.py glass" in capsys.readouterr().err
+
+
+def test_pbr_f5_alpha_colour_on_non_glass_gets_nozwrite(tmp_path):
+    # REVIEW #5 (round 2): Super alone ignores _ca alpha; the measured
+    # vanilla remedy is renderFlags[]={"nozwrite"} on every variant.
+    transparent = _save(_uniform("RGBA", (8, 8), (200, 100, 50, 70)),
+                        tmp_path / "gun_BaseColor.png")
+    normal = _save(_uniform("RGB", (8, 8), (10, 200, 30)),
+                   tmp_path / "gun_Normal.png")
+    out = _convert(tmp_path, base_color=str(transparent), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    assert Path(out["color"]).name == "gun_ca.png"
+    for key in ("rvmat", "rvmat_damage", "rvmat_destruct"):
+        text = Path(out[key]).read_text(encoding="utf-8")
+        flags = re.search(r"renderFlags\[\]=\s*\{([^}]*)\}", text)
+        assert flags and "nozwrite" in flags.group(1).lower(), key
+
+
+def test_pbr_f5_opaque_colour_has_no_nozwrite(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out = _convert(tmp_path, base_color=str(color), normal=str(normal),
+                   out_dir=str(tmp_path / "out"))
+    assert Path(out["color"]).name == "gun_co.png"
+    text = Path(out["rvmat"]).read_text(encoding="utf-8")
+    assert "nozwrite" not in text.lower()
+
+
+def test_pbr_p2_15_rerun_with_other_alpha_mode_removes_stale_colour(
+        tmp_path):
+    # REVIEW #15 (round 2): switching alpha mode in the same out_dir must
+    # not leave the previous run's _ca/_co next to the current one.
+    out_dir = tmp_path / "out"
+    alpha = _save(_uniform("RGBA", (8, 8), (200, 100, 50, 70)),
+                  tmp_path / "alpha.png")
+    first = _convert(tmp_path, base_color=str(alpha),
+                     out_dir=str(out_dir))
+    assert Path(first["color"]).name == "gun_ca.png"
+    opaque = _save(_uniform("RGBA", (8, 8), (200, 100, 50, 255)),
+                   tmp_path / "opaque.png")
+    second = _convert(tmp_path, base_color=str(opaque),
+                      out_dir=str(out_dir))
+    assert Path(second["color"]).name == "gun_co.png"
+    assert (out_dir / "gun_co.png").exists()
+    assert not (out_dir / "gun_ca.png").exists()
+
+
+def test_pbr_p2_20_damage_overlay_slashes_are_normalised(tmp_path):
+    # REVIEW #20: the library path (which pbr_to_dayz feeds) must emit
+    # packed backslash paths just like the CLI does.
+    color, normal = _base_files(tmp_path)
+    out = _convert(
+        tmp_path, base_color=str(color), normal=str(normal),
+        out_dir=str(tmp_path / "out"),
+        damage_overlay="dz/characters/data/generic_damage_mc.paa")
+    text = Path(out["rvmat_damage"]).read_text(encoding="utf-8")
+    assert _stage_texture(text, "Stage3") == \
+        r"dz\characters\data\generic_damage_mc.paa"
+
+
+def test_pbr_f19_help_and_clear_error_without_dependencies(tmp_path):
+    # REVIEW #19: --help must work, and real work must fail with a clear
+    # dependency message (no traceback) when numpy/Pillow are absent.
+    script = Path(__file__).resolve().parents[1] / "scripts" / "pbr_to_dayz.py"
+    help_run = _run_blocked(script, tmp_path, "--help")
+    assert help_run.returncode == 0
+    assert "usage" in help_run.stdout.lower()
+    assert "Traceback" not in help_run.stderr
+    work = _run_blocked(script, tmp_path, "--base-color", "x.png",
+                        "--out", "y")
+    assert work.returncode == 1
+    assert "Traceback" not in work.stderr
+    assert "numpy" in work.stderr.lower() or "pillow" in work.stderr.lower()
+
+
+def test_cli_writes_all_outputs(tmp_path):
+    color, normal = _base_files(tmp_path)
+    out_dir = tmp_path / "cli_out"
+    cli_args = ["--base-color", str(color), "--normal", str(normal),
+                "--surface", "METAL", "--stem", "gun",
+                "--out", str(out_dir)]
+    if _HAS_CONVENTION:
+        cli_args += ["--normal-convention", "gl"]
+    code = pz.main(cli_args)
+    assert code == 0
+    for name in ("gun_co.png", "gun_nohq.png", "gun_smdi.png", "gun_as.png",
+                 "gun.rvmat", "gun_damage.rvmat", "gun_destruct.rvmat"):
+        assert (out_dir / name).exists(), name
+    assert pz.main(["--base-color", str(tmp_path / "nope.png"),
+                    "--out", str(tmp_path / "x")]) == 1
+
+
+# --- Round 3: REVIEW 01 / 07 (second review) ----------------------------
+
+def _r3_save(img, path):
+    # Safe on a second call: parent creation tolerates existing dirs.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+    return path
+
+
+def test_pbr_r3_01_base_color_i16_is_scaled_to_its_range(tmp_path):
+    # Row 01 (round 3): I;16 base colour 16384/32768 is grey 64/128, not
+    # saturated white. Helper is exercised twice in this test.
+    def _make():
+        img = Image.new("I;16", (2, 1))
+        img.putpixel((0, 0), 16384)
+        img.putpixel((1, 0), 32768)
+        return img
+
+    color = _r3_save(_make(), tmp_path / "paper16.png")
+    color = _r3_save(_make(), tmp_path / "paper16.png")
+    out = _convert(tmp_path, base_color=str(color),
+                   out_dir=str(tmp_path / "out"))
+    px = Image.open(out["color"]).convert("RGB")
+    assert px.getpixel((0, 0)) == pytest.approx((64, 64, 64), abs=TOL)
+    assert px.getpixel((1, 0)) == pytest.approx((128, 128, 128), abs=TOL)
+
+
+def test_pbr_r3_01_admitted_modes_are_accepted(tmp_path):
+    # Row 01 (round 3): L, LA, RGB, RGBA, P and I;16 are the admitted modes.
+    cases = []
+    cases.append(_r3_save(Image.new("L", (2, 1), 100), tmp_path / "m_l.png"))
+    cases.append(_r3_save(Image.new("LA", (2, 1), (100, 255)),
+                          tmp_path / "m_la.png"))
+    cases.append(_r3_save(Image.new("RGB", (2, 1), (10, 20, 30)),
+                          tmp_path / "m_rgb.png"))
+    cases.append(_r3_save(Image.new("RGBA", (2, 1), (10, 20, 30, 255)),
+                          tmp_path / "m_rgba.png"))
+    pal = Image.new("P", (2, 1), 1)
+    pal.putpalette([0, 0, 0, 10, 20, 30] + [0, 0, 0] * 254)
+    cases.append(_r3_save(pal, tmp_path / "m_p.png"))
+    wide = Image.new("I;16", (2, 1), 32768)
+    cases.append(_r3_save(wide, tmp_path / "m_i16.png"))
+    for index, path in enumerate(cases):
+        out = _convert(tmp_path, base_color=str(path),
+                       out_dir=str(tmp_path / f"o{index}"), stem=f"s{index}")
+        assert Path(out["color"]).exists(), path
+    # The I;16 case must also carry its scaled value, not a saturation.
+    px = Image.open(tmp_path / "o5" / "s5_co.png").convert("RGB")
+    assert px.getpixel((0, 0)) == pytest.approx((128, 128, 128), abs=TOL)
+
+
+def test_pbr_r3_01_float_mode_is_rejected_before_any_output(tmp_path):
+    # Row 01 (round 3): TIFF float (mode F) is outside the contract and is
+    # rejected with a clear message before anything is written, whether it
+    # arrives as a derived map or as the base colour.
+    rgb = _r3_save(Image.new("RGB", (3, 2), (5, 10, 20)), tmp_path / "c.png")
+    floating = Image.new("F", (3, 2), 0.5)
+    floating.putpixel((0, 0), 0.25)
+    float_path = _r3_save(floating, tmp_path / "float.tiff")
+    out_dir = tmp_path / "float-out"
+    with pytest.raises(ValueError) as exc:
+        _convert(tmp_path, base_color=str(rgb), out_dir=str(out_dir),
+                 ao=str(float_path), roughness=str(float_path))
+    assert "F" in str(exc.value) and (
+        "mode" in str(exc.value).lower()
+        or "unsupported" in str(exc.value).lower())
+    assert not out_dir.exists() or not any(out_dir.iterdir())
+    out2 = tmp_path / "float-base-out"
+    with pytest.raises(ValueError):
+        _convert(tmp_path, base_color=str(float_path), out_dir=str(out2))
+    assert not out2.exists() or not any(out2.iterdir())
+
+
+def test_pbr_r3_07_no_normal_needs_no_convention_api(tmp_path):
+    # Row 07 (round 3): --normal-convention is only mandatory with a
+    # normal. Without a normal the API succeeds and emits the flat NOHQ.
+    color = _r3_save(Image.new("RGB", (4, 4), (20, 100, 200)),
+                     tmp_path / "c.png")
+    out = pz.convert(base_color=str(color), out_dir=str(tmp_path / "out"),
+                     stem="gun", surface="METAL")
+    assert set(out) == {"color", "nohq", "smdi", "as", "rvmat",
+                        "rvmat_damage", "rvmat_destruct"}
+    assert Image.open(out["nohq"]).convert("RGB").getpixel((0, 0)) == (
+        128, 128, 255)
+    for path in out.values():
+        assert Path(path).exists()
+
+
+def test_pbr_r3_07_no_normal_needs_no_convention_cli(tmp_path):
+    # Row 07 (round 3): the documented minimum (base colour + out only)
+    # exits 0 via the CLI and writes all seven outputs.
+    color = _r3_save(Image.new("RGB", (4, 4), (20, 100, 200)),
+                     tmp_path / "c.png")
+    out_dir = tmp_path / "cli-out"
+    assert pz.main(["--base-color", str(color), "--out", str(out_dir)]) == 0
+    stem = Path(color).stem
+    for name in (f"{stem}_co.png", f"{stem}_nohq.png", f"{stem}_smdi.png",
+                 f"{stem}_as.png", f"{stem}.rvmat", f"{stem}_damage.rvmat",
+                 f"{stem}_destruct.rvmat"):
+        assert (out_dir / name).exists(), name
+    assert Image.open(out_dir / f"{stem}_nohq.png").convert(
+        "RGB").getpixel((0, 0)) == (128, 128, 255)

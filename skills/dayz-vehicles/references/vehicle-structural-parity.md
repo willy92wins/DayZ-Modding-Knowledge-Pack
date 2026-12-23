@@ -74,7 +74,7 @@ config wires them.
 
 - LFQuad F2 parity audit: `AI/10_Projects/LFQuad/research/2026-05-24-parity-audit-civiliansedan-claude.md`.
 - LL-030 (parity-first), LL-031 (gate by RPT post-deploy).
-- Tools: an external ODOL→MLOD converter (debinarize the reference; not distributed with this pack), skill `enforce-script-reference` (config blocks),
+- Tools: an external ODOL→MLOD converter (debinarize the reference; not distributed with this pack), skill `dayz-enforce-script-reference` (config blocks),
   `dayz-animation-pipeline` (model.cfg / AnimationSources), `dayz-particles` (damage effects).
 
 ---
@@ -475,7 +475,7 @@ Causation caveat (R31, verified in-game 2026-05-27): adding `class=vehicle` did 
 in-game result was unchanged. So treat `class=vehicle` as REQUIRED PARITY (6/6 vanilla carry it; a
 vehicle build must replicate it and it is cheap), NOT as the proven wheel-simulation gate. The
 actual silent wheel-sim gate verified in-game is the `CfgSlots.selection` <-> FireGeometry proxy
-selection consistency rule (see `enforce-script-reference`, wheel attachment / SP-017). Origin:
+selection consistency rule (see `dayz-enforce-script-reference`, wheel attachment / SP-017). Origin:
 SP-012b, LFQuad bug-ledger UPDATE 8/10.
 
 (Merged 2026-07-06 from the `dayz-model-pipeline` fork copy -- LL-110 dedup.)
@@ -614,7 +614,7 @@ host-direct BEFORE committing a plan — reframes scope and is cheap. Origin: Me
     front 0/1, brake 2/3, reverse 4/5, tail 6/7, dashboard 8). A config putting `color/glass/interior` into
     0-2 and lights behind DEVIATES → risk of broken lights.
   - refueling: vanilla loads position only if `MemoryPointExists("refill")` and `GetActionCompNameFuel()`
-    returns `"refill"` (`scripts/3_game/vehicles/transport.c:112-113,462-464`). A p3d with `fuelpoint` (not
+    returns `"refill"` (`scripts/3_game/vehicles/transport.c:121-122,466-468`). A p3d with `fuelpoint` (not
     `refill`) leaves the fuel action without position (falls back to 0,0,0).
 
 ---
@@ -759,7 +759,7 @@ config `class <MOD>: CarScript` with no `.c` runs as bare CarScript whose `CrewC
 
 **Separate, do not conflate with get-in:** (a) the user insists DOORS must open/close first or get-in won't show —
 investigate `CarScript.CrewCanGetThrough`/`IsAreaAtDoorFree` + whether get-in needs CarDoor **attachments** (SUB_BRZ
-has none; doors are baked into body chunks). (b) get-in's `CanReachSeatFromDoors` (`carscript.c:2177`) uses the
+has none; doors are baked into body chunks). (b) get-in's `CanReachSeatFromDoors` (`carscript.c:2073`) uses the
 `seat_con_X_Y` **memory point** + player within 1.0 m, NOT the physical door attachment.
 
 > Origen: SUB_BRZ get-in/actions debug 2026-06-25 s8 (handoff `SUB_BRZ_dev\reviews\2026-06-25-prompt-next-session-proxys-actions-doors.md`). Cross-ref `rip-import.md`.
@@ -795,9 +795,9 @@ that BOTH must pass:
 
 `CrewCanGetThrough` is **NOT overridden by `CarScript` or `Car`** — only by the concrete vanilla car classes
 (`CivilianSedan` etc.). A vehicle running as **bare `CarScript`** falls to the base stub
-`Transport.CrewCanGetThrough` (`scripts/3_game/vehicles/transport.c:727-734`), which returns **false** in the
+`Transport.CrewCanGetThrough` (`scripts/3_game/vehicles/transport.c:958-965`), which returns **false** in the
 normal build (`#ifndef CFGMODS_DEFINE_TEST`) → gate-2 false → get-in never appears, no matter how perfect the
-crew bone is. The same trap hits `GetSeatAnimationType` (`transport.c:685-689` → `Error("not implemented")`) and
+crew bone is. The same trap hits `GetSeatAnimationType` (`transport.c:908-912` → `Error("not implemented")`) and
 `GetAnimInstance` (used in `ActionGetInTransport.Start`), both of which also `Error()`/false in the base.
 
 ### Fix — ship a thin `<MOD>_Base.c` script class (PIPELINE requirement; for an import pipeline add to the config/script phase)
@@ -832,7 +832,7 @@ car; they override `CrewCanGetThrough`/`GetSeatAnimationType`/`GetAnimInstance` 
 `CarScript.CanReachSeatFromDoors` (`scripts/.../carscript.c:2177-2198`) calls
 `GetDoorConditionPointFromSelection` → `if (MemoryPointExists(conPointName))` and only then compares distance
 ≤ 1.0; if the memory point is absent it returns false → action filtered. The base maps `seat_driver`→`seat_con_1_1`,
-`seat_codriver`→`seat_con_2_1` (`carscript.c:2141`), so NO override is needed for the mapping, but the model MUST
+`seat_codriver`→`seat_con_2_1` (`carscript.c:2037`), so NO override is needed for the mapping, but the model MUST
 carry the memory points `seat_con_1_1`/`seat_con_2_1`, positioned so the player is ≤ 1.0 m away when facing the
 door/seat. The `crew` config must expose `seat_driver`/`seat_codriver`.
 
@@ -902,7 +902,7 @@ GENERIC (wire these for any car, not just a rip):
   body-proxy naming, mod token). `--positive-control <CivilianSedan_mlod.p3d>` proves the contract is
   satisfiable; `--self-test` proves non-vacuity. Add a POLICY entry per new car instead of forking a
   `verify_<mod>.py` (the per-car `verify_amglf.py`/`verify_brz.py` are superseded).
-- `visual_gate.py <p3d> <out_dir>` — Blender-headless N-angle render + `blender-visual-review` checklist +
+- `visual_gate.py <p3d> <out_dir>` — Blender-headless N-angle render + `dayz-blender-visual-review` checklist +
   unresolved-proxy inventory. CAVEAT (s20 2026-07-02): it does NOT reproduce the engine cull — the engine
   renders the ANTI-cross side and shades with the STORED MLOD normals, while Blender no-normals + backface
   culling shows the +cross side (the exact opposite); and it does NOT resolve body-split proxy chunks
@@ -938,7 +938,7 @@ The "Get in" radial and the seated player are governed by TWO ViewGeometry struc
 
 ### 1. Get-in appears for driver but NOT codriver (raycast "always driver")
 
-DayZ resolves the seat with **`Transport.CrewPositionIndex(componentIdx)`** (proto native, `P:\scripts\3_game\vehicles\transport.c:182`) over the **collision component the cursor raycast HITS in the ViewGeometry LOD** (`ObjIntersectView`, `dayzphysics.c:88`; consumed at `actiongetintransport.c:45-46`) — NOT by memory-point proximity. So each seat needs its OWN dedicated, clean, closed-convex component:
+DayZ resolves the seat with **`Transport.CrewPositionIndex(componentIdx)`** (proto native, `P:\scripts\3_game\vehicles\transport.c:197`) over the **collision component the cursor raycast HITS in the ViewGeometry LOD** (`ObjIntersectView`, `dayzphysics.c:88`; consumed at `actiongetintransport.c:45-46`) — NOT by memory-point proximity. So each seat needs its OWN dedicated, clean, closed-convex component:
 
 - `seat_driver` = 1 dedicated `ComponentNN` (its own cube); `seat_codriver` = 1 dedicated `ComponentNN`. Dual-tag: the seat selection and its `ComponentNN` share the SAME faces (100% overlap).
 - Seats painted across a multi-component grid -> the raycast never lands cleanly on the 2nd seat -> "always driver". (LFQuad N1.5: `seat_driver/codriver` spread over 88/112 points across ~23 components -> codriver never appeared.)
@@ -958,7 +958,7 @@ Seated position AND orientation come from the **crew-proxy triangle** (`crewdriv
 ### Builder fix (so future cars never hit this)
 source-game/regen builders create crew proxies via `add_proxy(..., scale=0.1)` -> tiny ambiguous triangles, and may paint seats over the collision grid. Change crew-proxy creation to emit the **canonical triangle (edges ~1.0/2.0, 3 distinct angles)** with the model-correct frame, in BOTH ViewGeo and FireGeo, and build seats as **2 dedicated clean cubes** (one ComponentNN each) from the start.
 
-> Origen: LFQuad "Bloque A — Crew" D34 (`30_Sessions/2026-06-05-LFQuad-crew-resuelto-postura.md`, in-game confirmed) + MercedesAMGLF get-in/seated-pose (2026-06-27). Cross-ref: `CrewPositionIndex` transport.c:182, `ActionGetInTransport.ActionCondition` actiongetintransport.c:45-65, `CanReachSeatFromDoors` carscript.c:2177. The earlier "codriver needs crew proxies in FireGeo" diagnosis was REFUTED — the cause is collision-component cleanliness + canonical proxy, not FireGeo presence.
+> Origen: LFQuad "Bloque A — Crew" D34 (`30_Sessions/2026-06-05-LFQuad-crew-resuelto-postura.md`, in-game confirmed) + MercedesAMGLF get-in/seated-pose (2026-06-27). Cross-ref: `CrewPositionIndex` transport.c:197, `ActionGetInTransport.ActionCondition` actiongetintransport.c:45-65, `CanReachSeatFromDoors` carscript.c:2073. The earlier "codriver needs crew proxies in FireGeo" diagnosis was REFUTED — the cause is collision-component cleanliness + canonical proxy, not FireGeo presence.
 
 > **VALUE CORRECTED 2026-08-18 — the flag is `0x0000003F`, not `0x02000000`.**
 > Measured directly on the sealed vanilla control with py3d 1.4.0:
@@ -1038,7 +1038,7 @@ normalizes the triangle, so scale is moot) and the "wheel pattern" (re-center th
 bbox-center + anchor at that center — proves the engine does not use bbox-center either).
 
 Practical guidance: **vanilla does not proxy the car body** — the body is direct geometry under the
-65535 ceiling. Prefer fitting the body under 65535 (decimate with `blender-visual-review`, or split
+65535 ceiling. Prefer fitting the body under 65535 (decimate with `dayz-blender-visual-review`, or split
 into ≤2 sub-objects of direct geometry) over body-proxys of large model-space geometry. If you must
 proxy large geometry, the referenced `.p3d` likely has to be LOCAL-centered with the same LOD set as a
 vanilla wheel (Geometry/Memory/ViewGeo/FireGeo), and the placement reference must be reverse-engineered
@@ -1105,7 +1105,7 @@ comparing the script log's `Module: World; loaded Nx files` line with a run with
 > (telemetry `comp=0 crewIdx=0`, "native mapping works"). Source of truth is **Addendum 2026-06-27
 > "Crew get-in" of `references/vehicle-structural-parity.md`** (VERIFIED in-game LFQuad D34 + MercedesAMGLF). Summary:
 
-`CrewPositionIndex(componentIdx)` (native, transport.c:182) resolves the seat by the **collision component
+`CrewPositionIndex(componentIdx)` (native, transport.c:197) resolves the seat by the **collision component
 hit by cursor raycast in ViewGeo** (`ObjIntersectView`, actiongetintransport.c:45-46) — NOT by
 `GetCrewIndex` nor by memory points. The two real blockers, both geometric:
 - an **occluding solid box** in ViewGeo (e.g., a central "spine") → cursor hits it BEFORE the seat

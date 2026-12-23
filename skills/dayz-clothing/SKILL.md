@@ -313,3 +313,13 @@ Everything above is the Windows workflow and stays valid there. On Linux, the Pr
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+## DayZ Model Tools harvest (third-party leads)
+
+- `references/dayz-model-tools-harvest.md` and `references/dayz-model-tools-harvest-2.md` — what the MIT Blender add-on "DayZ Model Tools" 1.37.2 encodes about auto-fit stages and weight transfer, player rest-pose joint coordinates, per-garment clearances, the clothing config template, LOD sets, ground pose and gear fitting. Read from its source with upstream `path:line` citations; this pack has not verified it against vanilla or in game, so check an item before adopting it.
+
+### Retextures that survive use and conversion
+
+A shirt or armband can look correct while worn and still fail its next use. The vanilla bleaching path takes the type through its first underscore and appends `White` (`4_world/entities/itembase/barrel_colorbase.c:368-373`). For a vanilla-compatible recolour, preserve the expected prefix, verify the resulting class exists and test conversion on a disposable item.
+
+Check ground and worn selections independently. For a print, measure the local UV slope on the worn mesh with an asymmetric marker. Correct the artwork for that island, then compare front, back and ground views. A rotation measured on one shirt is not a universal correction. <!-- claim: CLAIM-QUEUE-519-DAYZ-CLOTHING -->

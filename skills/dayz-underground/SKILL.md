@@ -22,7 +22,7 @@ change the environment, the player's "underground" state, and what Badlands buil
 (radio-announced bunkers, irrigation tunnel entrance).
 
 Citations `exp\scripts\scripts\…` were first read in `dta\scripts.pbo` of 1.30.164014 and compared
-with 1.29. Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Everything marked `source_verified` was opened in those files. **Nothing in
+with 1.29. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Everything marked `source_verified` was opened in those files. **Nothing in
 this skill has been tested in game yet**: §Verification Status states the level
 of each claim and §Before designing with holes, how to raise it.
 
@@ -108,7 +108,7 @@ proto native bool		SurfaceIsHole(float x, float z);
 
 - Buldozer 1.30 brings four new inputs: `UABuldLinkCamToTerrain`,
   `UABuldCopyTileCoord`, `UABuldMarkUnderground`, and `UABuldRemoveUnderground`
-  (`exp\bin\bin\constants.xml:282-285`, cited in `enforce-script-reference`; the last
+  (`exp\bin\bin\constants.xml:282-285`, cited in `dayz-enforce-script-reference`; the last
   two also appear in `DayZDiag_x64.exe` 1.30).
 - Changelog 1.30, Terrain Builder section: the Buldozer camera can be unlinked from
   terrain height to edit below the surface (key 8 by default), and each object
@@ -134,7 +134,7 @@ proto native bool		SurfaceIsHole(float x, float z);
   (`exp\scripts\scripts\3_Game\UndergroundAreaLoader.c:105-125`).
 - Server creates boxes (`UndergroundTriggerCarrier`) on mission startup
   (`5_Mission\mission\missionServer.c:91`) and sends the entire JSON to each client upon
-  connecting (`UndergroundAreaLoader.c:174-177`; `missionServer.c:342,363`). A custom mission
+  connecting (`UndergroundAreaLoader.c:174-177`; `missionServer.c:362,383`). A custom mission
   JSON works without the client having the file.
 - Trigger type (`4_World\Entities\ScriptedEntities\Triggers\UndergroundTrigger.c:97-116`):
   - with `Breadcrumbs` it is `TRANSITIONING` (maximum 32);
@@ -166,19 +166,83 @@ proto native bool		SurfaceIsHole(float x, float z);
   trigger it is in (`:470-475`).
 - [EXACT][CLAIM-UG-PRESENCE-SYNC-130] In 1.30 the client sends it to the server.
   - `SetUnderground` sends `INPUT_UDT_UNDERGROUND_SYNC`
-    (`4_World\Entities\ManBase\PlayerBase.c:2853-2865`).
+    (`4_World\Entities\ManBase\PlayerBase.c:2858-2870`).
   - The server accepts it in `OnInputUserDataProcess` with only a range check
-    (`:6531`, `:6557-6563`).
+    (`:6536`, `:6562-6568`).
   - In 1.29 the value only existed on the client.
 - Consequence: the server now knows presence. Previously, any server-side
   check reading it saw `NONE`.
-- One such check is `CanPlaceItem` (`PlayerBase.c:2834-2846`, called from
+- One such check is `CanPlaceItem` (`PlayerBase.c:2839-2851`, called from
   `Hologram.c:438`): inside a trigger it blocks types from
   `disallowedTypesInUnderground`.
   - By default: `FenceKit`, `TerritoryFlagKit`, and `WatchtowerKit`
     (`3_Game\CfgGameplayDataJson.c:229-232`).
   - Configured in `cfggameplay.json` > `BaseBuildingData` > `HologramData`.
 - The value is decided by the client: the server does not recalculate it.
+- **Without a trigger: depth plus a horizontal radius.** A position test needs no
+  trigger, no JSON and no client state, so it works on the server and survives a relog:
+  inside `ARRIVAL_RADIUS = 400` of a known destination, the player counts as underground
+  when `g_Game.SurfaceY(pos[0], pos[2]) - pos[1] >= 2.0`
+  (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:55-71), with both constants
+  declared side by side (Moon: moonsdc/scripts/4_World/MoonPortalTeleport.c:32-33).
+  Trade-off against `EUndergroundPresence`: that one is trigger-based and computed by the
+  client, this one is stateless but only knows "below the surface near a place I listed",
+  and a respawn somewhere else makes it false again with no event in between.
+
+## Simulated underground: darkness by zone, no geometry (source_verified)
+
+In 1.30 both the darkening and the `EUndergroundPresence` state come from an underground trigger
+(see "Presencia bajo tierra" above, `4_world/classes/undergroundhandlerclient.c:464-475`). A map mod fakes
+the darkness in open field with its own config and three per-player setters, no
+underground trigger anywhere. Every value below is a code read; none was tested in game.
+
+- **Config.** `CfgMoonDarkZones > zone_NN` holds `positionX`, `positionZ`, `radius`,
+  `inner`, `exposure`, `level`, `acco`, `fadeIn`, `fadeOut`. Real values: `exposure = -3.3`,
+  `level = 0`, `acco = 0.7`, `fadeIn = 6`, `fadeOut = 3`, radii 312/425/330 with `inner`
+  203/345/250 (Moon: moonlight/config.cpp:118-155).
+- **Read at runtime.** `ConfigGetChildrenCount("CfgMoonDarkZones")`, then
+  `ConfigGetChildName` and `ConfigGetFloat("CfgMoonDarkZones <child> <key>")` per child;
+  `radius <= 0` is skipped as a disabled zone and the load ends with
+  "N active zone(s) of M defined" (Moon: moonlight/scripts/4_World/MoonDarkness.c:81-130).
+- **Fraction per player.** A ring, not a bool: 1 inside `inner`, 0 outside `radius`,
+  smoothstepped between (`t*t*(3-2*t)`) (Moon: moonlight/scripts/4_World/MoonDarkness.c:13-36);
+  sampled every 0.2 s (`SAMPLE_PERIOD`) and approached by a ramp whose duration is
+  `fadeIn` or `fadeOut`, floored at 0.05 s
+  (Moon: moonlight/scripts/4_World/MoonDarkness.c:196-211).
+- **Apply, only on a change above `EPSILON = 0.002`.** Three setters, one per channel:
+  `GetWorld().SetUserLightingLerp(level)`, `g_Game.SetEVValue(exposure)`, and
+  `SetEyeAccommodation(1 - frac*(1-acco))` on the `PPERUndergroundAcco` requester taken
+  from `PPERequesterBank.REQ_UNDERGROUND`, which is started once and reused
+  (Moon: moonlight/scripts/4_World/MoonDarkness.c:213-244).
+- **Before any of it,** load vanilla's interior lighting table so the engine has one:
+  `GetWorld().LoadUserLightingCfg("dz\data\lighting\lighting_underground.txt", "Underground")`
+  (Moon: moonlight/scripts/4_World/MoonDarkness.c:95).
+
+### Turning the vanilla underground detection off
+
+```c
+modded class PlayerBase
+{
+    override UndergroundHandlerClient GetUndergroundHandler() { return null; }
+}
+```
+
+(Moon: moonlight/scripts/4_World/MoonDarkness.c:255-259)
+
+- With the handler null the trigger path never runs: `UndergroundTrigger` asks the player for the
+  handler and skips when it is null (`4_World\Entities\ScriptedEntities\Triggers\UndergroundTrigger.c:169-173`),
+  so `EUndergroundPresence` stays `NONE` and the trigger-driven interior treatment never starts. That is
+  how a zone can fake depth with lighting alone.
+- It does **not** remove the sandstorm's depth fade. `ApplyUndergroundModifier` calls
+  `ApplySurfaceDistanceModifier` on every player regardless of presence, and that one compares the
+  player's position with `g_Game.SurfaceY(...)` and scales the intensity by the depth below it
+  (`4_World\Systems\SandStorm\ScriptedSandstormController.c:180-211`). A null handler costs the
+  presence/shelter half, not the depth half.
+- Any code that calls `GetUndergroundHandler()` gets null (guard with `if (!handler) return;`); code that
+  reads `GetUndergroundPresence()` gets `NONE`, not null.
+- It is a client-wide switch over every `PlayerBase`, not a per-zone one: real caves stop
+  being detected too.
+- The reusable API underneath (runtime LightingNew reload included): `knowledge/dayz-world-lighting.md`.
 
 ## Badlands in 1.30 scripts
 
@@ -213,6 +277,8 @@ proto native bool		SurfaceIsHole(float x, float z);
 | A config-only mod opens holes in a vanilla map | `unverified` (hypothesis) |
 | `holes.cfg` next to `layers.cfg` and reload on alt-tab | `unverified` (third parties: FTT) |
 | Effect of `ECE_OBJECT_SPAWNER` | `unverified` |
+| Zone darkness (`CfgMoonDarkZones`, `LoadUserLightingCfg`, `SetUserLightingLerp`, `SetEVValue`, `SetEyeAccommodation`) and `GetUndergroundHandler()` to null | `source_verified` (third-party code read; not run) |
+| Position-based underground (`SurfaceY` depth inside a radius, no trigger) | `source_verified` (third-party code read; not run) |
 
 ## Before designing with holes
 
@@ -235,7 +301,7 @@ DayZDiag 1.30 (`dayz-test-ingame`, `dayz-mcp-verify`):
 | Base building parts, reconstruction, locks | `dayz-basebuilding` |
 | Bunker broadcast state file | `dayz-persistence` |
 | Trigger editor within general mod workflow | `dayz-mod-workflow` |
-| Buldozer inputs and Enforce 1.30 API | `enforce-script-reference` |
+| Buldozer inputs and Enforce 1.30 API | `dayz-enforce-script-reference` |
 | Launch game and verify with screenshots | `dayz-test-ingame` + `dayz-mcp-verify` |
 | Sandstorm and heat of Nasdara | `dayz-environment-hazards` |
 

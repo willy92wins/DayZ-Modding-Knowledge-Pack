@@ -12,7 +12,7 @@ description: >
 
 # DayZ Environment Hazards (1.30)
 
-DayZ 1.30 (written on Experimental build 1.30.164014, re-checked on stable 1.30.164200 and 1.30.164289) adds native environmental hazards: hybrid engine+script sandstorm (`Weather.GetSandstorm()`, `exp\scripts\scripts\3_Game\Weather.c:210` and `exp\scripts\scripts\3_Game\Sandstorm.c:6-135`), exposure with shelter fade in `ScriptedSandstormController`, heatstroke via `ThermalBiasHandler` accumulator (high heat no longer kills from `HeatComfortMdfr`), eye irritation and silicosis via `AGT_AIRBOURNE_SOLID`, `OilPitArea` oil pits, dust via `SurfaceInfo`, and sunstroke with `IsInShadow`. The Nasdara world (DLC Badlands, `appId = 3816030`) brings sand weather and solar tables, but on 1.30.164014 `data_nasdara.pbo` was a 6-file stub (what 1.30.164200 installs: "Status in 1.30 stable", item 1).
+DayZ 1.30 (written on Experimental build 1.30.164014, re-checked on stable 1.30.164200, 1.30.164289 and 1.30.164423) adds native environmental hazards: hybrid engine+script sandstorm (`Weather.GetSandstorm()`, `exp\scripts\scripts\3_Game\Weather.c:210` and `exp\scripts\scripts\3_Game\Sandstorm.c:6-135`), exposure with shelter fade in `ScriptedSandstormController`, heatstroke via `ThermalBiasHandler` accumulator (high heat no longer kills from `HeatComfortMdfr`), eye irritation and silicosis via `AGT_AIRBOURNE_SOLID`, `OilPitArea` oil pits, dust via `SurfaceInfo`, and sunstroke with `IsInShadow`. The Nasdara world (DLC Badlands, `appId = 3816030`) brings sand weather and solar tables, but on 1.30.164014 `data_nasdara.pbo` was a 6-file stub (what 1.30.164200 installs: "Status in 1.30 stable", item 1).
 
 All evidence is `source_verified` against extracted text. No behavior is declared `runtime_verified`.
 
@@ -28,8 +28,9 @@ All evidence is `source_verified` against extracted text. No behavior is declare
 | Nasdara / Badlands / mouflon-dog-lizard | **This skill** (map stub) | [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md) |
 | `PlayerBase` + `ThermalBiasHandler` stream | `dayz-persistence` | `ThermalBiasHandler.c:67-78` |
 | `AIParams.sandstormToNoiseMultiplier` | `dayz-ai-patterns` | `exp\dz\DZ\data\aiconfigs\config.cpp:19-27` |
+| PPE requester registration and lifetime (missing or stuck screen effect) | **This skill** | [references/ppe-requester-lifecycle.md](references/ppe-requester-lifecycle.md) |
 
-Recommendation: a new environmental hazard inherits the vanilla pattern (`EffectArea` + synced trigger, or `Weather.GetSandstorm().Start` in `WorldData`). Do not reuse direct damage from `HeatComfortMdfr` for extreme heat: that path no longer exists in 1.30.
+Recommendation: a new environmental hazard inherits the vanilla pattern (`EffectArea` + synced trigger, or `Weather.GetSandstorm().Start` in `WorldData`). Do not reuse direct damage from `HeatComfortMdfr` for extreme heat: that path no longer exists in 1.30. When there is no vanilla pattern to inherit, the three shapes under [Recipes for a hazard with no vanilla pattern](#recipes-for-a-hazard-with-no-vanilla-pattern) cover most cases.
 
 ## Day-0 critical path for sandstorm + heat in a custom world
 
@@ -39,15 +40,15 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
    	proto native Sandstorm GetSandstorm();
    ```
 2. [EXACT] **World config**: `class Sandstorm` block with SoundSets and `particlePath` in `cfgWorlds` (`exp\dz\DZ\data\config.cpp:968-972`).
-3. [EXACT] **JSON frequency**: `"SandstormData": { "sandstormFrequency": 1.0 }` (`CfgGameplayDataJson.c:440-458`). `0` disables weather-triggered storms; `2` doubles probability on Nasdara (`WorldData.c:427-442`, `Nasdara.c:563-575`).
+3. [EXACT] **JSON frequency**: `"SandstormData": { "sandstormFrequency": 1.0 }` (`CfgGameplayDataJson.c:442-460`). `0` disables weather-triggered storms; `2` doubles probability on Nasdara (`WorldData.c:427-442`, `Nasdara.c:563-575`).
 4. [DESIGN] **WorldData**: if you want automatic storms like Nasdara, copy the `CalculateWind` + `StartSandstorm` pattern (`Nasdara.c:318-322, 561-575`). ChernarusPlus does not start sandstorm in its `WeatherOnBeforeChange`.
 5. [EXACT] **Shelter**: intensity per player is `GetIntensity(head)` attenuated over 1.5 s if underground, interior (roof **and** `IsSoundInsideBuilding`) or `Car` (`ScriptedSandstormController.c:15, 142-178, 213-248, 250-282`). Motorbike and boat do **not** count as shelter.
 6. [EXACT] **PPE**: mask `DEF_DUST_PARTICLE_BREATH` against silicosis; eyewear/mask/NVG `DEF_DUST_PARTICLE_EYES` against irritation (`constants.c:545-550`, `PluginTransmissionAgents.c:414-437`).
 7. [EXACT] **Heat**: `HeatComfortMdfr` feeds `ThermalBiasHandler.Add` above comfort thresholds (`HeatComfortMdfr.c:74-112`). The 4 phases of `HeatStroke` read `GetThermalBiasHandler().Get()` (`HeatStroke.c:4, 59-62`).
-8. [DESIGN] **Shadow and sunstroke**: `CheckShadowPresence` every `ENVIRO_TICK_SHADOW_RC_CHECK` (30 s, not 5) (`constants.c:760`, `Environment.c:406-415, 665-720`). The +2/+6/+8 °C table is in `NasdaraData.Init`, not ChernarusPlus.
+8. [DESIGN] **Shadow and sunstroke**: `CheckShadowPresence` every `ENVIRO_TICK_SHADOW_RC_CHECK` (30 s, not 5) (`constants.c:760`, `Environment.c:413-422, 672-727`). The +2/+6/+8 °C table is in `NasdaraData.Init`, not ChernarusPlus.
 9. [DESIGN] **Economy / CE**: register `OilPitArea` zones via `cfgeffectarea.json` like any `EffectArea`. Detail in [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md).
 
-## The ten invariants that break an environmental hazard
+## The eleven invariants that break an environmental hazard
 
 ### 1. Only `Car` (closed) cancels sandstorm; motorbike and boat do not
 - **Symptom**: motorbike rider keeps squinting and accumulating silicosis inside storm.
@@ -62,7 +63,7 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
 ### 3. Lethal heat no longer lives in `HeatComfortMdfr`
 - **Symptom**: a 1.29 mod trimming heat damage in `HeatComfortMdfr` stops doing anything (player still dies from `HeatStrokePhase4`).
 - **Cause**: high heat tick calls `thermalBiasHandler.Add(...)` (`HeatComfortMdfr.c:74-112`). Health damage is in `HeatStrokePhase4Mdfr.OnTick` (`HeatStroke.c:314-316`).
-- **Remedy**: balance `PlayerConstants.THERMAL_BIAS_*` (`PlayerConstants.c:203-210`) or `HeatStroke` phases. Cold still subtracts health in same modifier (`HeatComfortMdfr.c:62-71`).
+- **Remedy**: balance `PlayerConstants.THERMAL_BIAS_*` (`PlayerConstants.c:206-213`) or `HeatStroke` phases. Cold still subtracts health in same modifier (`HeatComfortMdfr.c:62-71`).
 
 ### 4. `HeatStrokePhase1` breaks sickness badge (until 1.30.164200)
 - **Symptom** [CHANGELOG / confirmed in script]: sickness icons do not reappear.
@@ -88,12 +89,53 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
 - **Remedy**: wait for `AddState(EOilPitState.BURNING)` or trigger seems inert.
 
 ### 9. Shadow is not a raycast every 5 s
-- **Cause**: `ENVIRO_TICK_SHADOW_RC_CHECK = 30` (`constants.c:760`). Capsule 50 m × 0.05 m towards `-GetSunOrMoonDirection()` (`Environment.c:679-719`). Interior, roof or `Car` force shadow true (`:667-676`).
+- **Cause**: `ENVIRO_TICK_SHADOW_RC_CHECK = 30` (`constants.c:760`). Capsule 50 m × 0.05 m towards `-GetSunOrMoonDirection()` (`Environment.c:686-726`). Interior, roof or `Car` force shadow true (`:674-683`).
 - **Remedy**: do not copy "5 seconds" from digests; measure with 30 s timer.
 
 ### 10. `Weather.GetNoiseReductionByWeather()` does not govern AI
 - **Causa**: marcado `[Obsolete]`; el nativo usa `AIParams` incluyendo `sandstormToNoiseMultiplier = 10.0` (`Weather.c:407-467`, `aiconfigs\config.cpp:19-27`).
 - **Remedio**: HUD/mods → `GetNoiseReductionByWeatherEx(object)`. Infectados → config `AIParams`. Skill hermana: `dayz-ai-patterns`.
+
+### 11. A pulsing hazard clamps a pool to a floor; it never subtracts
+- **Symptom**: an "atmospheric pressure" pulse knocks someone out, or kills the weakest player, and the event cannot be balanced: the same pulse is harmless at full health and lethal at 30.
+- **Cause**: subtracting shock from every player on every pulse compounds with whatever else is running, so the event's danger depends on the order of the day rather than on its intensity.
+- **Remedy**: compute a floor that follows intensity and clamp to it: while `floor < pb.GetHealth("", "Shock")`, set the pool to the floor, and do nothing otherwise. The mod runs 95 at idle and 27 at peak, and its own comment puts the unconsciousness threshold at 25 (Moon: moonsdc/scripts/5_Mission/MoonSDCEvent.c:25-27, :241-261). Read that threshold as the mod author's figure, not a vanilla constant, and measure it on your build before leaning on it. Keep the floor a few points above the threshold so the event can never be what puts a player under, skip players in the arrival area (`:253-254`), and let shock recover on its own afterwards.
+
+## Recipes for a hazard with no vanilla pattern
+
+The vanilla hazards above are `EffectArea` + trigger or a `WorldData` weather path. When the hazard has no vanilla
+counterpart, one of these three shapes covers most of it.
+
+### A timer and a synced bool: the out-of-bounds box
+
+No trigger and no volume: a gameplay category `Timer` on the player runs every 1.0 s, compares the X/Z position
+against four fixed limits (300..9700 on the mod's world, 1.5 damage per tick) and calls `SetSynchDirty()` **only**
+when the boolean flips; the damage is a flat `AddHealth("", "Health", ...)` on the health route while outside, not
+`ProcessDirectDamage` (Moon: core/scripts/4_World/entities/player/lifesupport.c:150-167, :213-224). The client does
+the visual half in `OnVariablesSynchronized`, starting and stopping a dedicated requester from the synced bool
+(Moon: core/scripts/4_World/entities/player/lifesupport.c:226-246). Copy it for any "forbidden area" that needs a
+warning and a slow bleed rather than an instant consequence.
+
+### A surface-gated action with environmental wear
+
+`player.GetSurfaceType()` returns the name of the `CfgSurfaces` entry under the player, so comparing that name to a
+custom surface turns a vanilla action into a terrain-specific one with no trigger and no target class: the mod
+re-aims the vanilla dig action at a regolith surface (Moon: core/scripts/4_World/actions/actiondigregolith.c:8-24).
+On completion it spawns the tool's yield at `GetCursorHitPos()`, falling back to 0.8 m in front of the player when
+the hit position is `vector.Zero`, places it on the surface, and charges the tool through
+`MiscGameplayFunctions.DealEvinronmentAdjustedDmg(tool, player, 4)` instead of a flat `AddHealth`, so clothing and
+environment buffs apply to the wear (Moon: core/scripts/4_World/actions/actiondigregolith.c:26-48).
+
+### Periodic weather damage, server-side
+
+A hazard that damages on a cadence ticks on a random timer, never per frame: schedule the first tick with
+`CallLater` at `RandomIntInclusive(15000, 25000)`, and let the tick re-schedule itself while the event is active
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:277-305). Per living, unsheltered player it takes 3.27 health,
+queues one heavy-pain symptom through `GetSymptomManager().QueueUpPrimarySymptom`, then walks
+`AttachmentCount()`/`GetAttachmentFromIndex(i)`, casts each to `Clothing` and takes 2.36 from it
+(Moon: moonfall/scripts/5_Mission/MoonfallTrigger.c:321-343, :172-176). Server only, no RPC: the client just sees
+health and symptoms replicate. Queueing the symptom is the cheap way to add pain without touching the damage
+system, and the `IsAlive()` guard comes first — otherwise corpses in the players array keep taking ticks.
 
 ## How to verify
 
@@ -103,7 +145,7 @@ Recommendation: a new environmental hazard inherits the vanilla pattern (`Effect
    - **Shelter**: enter a building with `IsSoundInsideBuilding`; intensity → 0 in 1.5 s. Mount a motorbike: intensity must NOT go to 0. Enter a `Car`: yes.
    - **PPE**: with dust mask, no cough or silicosis; with glasses, no squint.
    - **Heat**: sustained high heatcomfort must raise `ThermalBias` and activate `MDF_HEAT_STROKE1..4`.
-   - **WashHead**: reduces 10 `EYES_IRRITATION` (1.6 from bottle) and applies resistance for 30 s (`ActionWashHeadWettingClothesBase.c:46-63`, `ActionWashHeadItemContinuous.c:41`); since 1.30.164289 a wash while the resistance runs no longer lowers the bias or restarts the 30 s, but it still reduces the irritation and wets the clothes (`ActionWashHeadWettingClothesBase.c:53-62`).
+   - **WashHead**: reduces 10 `EYES_IRRITATION` (16 from a bottle; 1.6 on 1.30.164289) and applies resistance for 30 s (`ActionWashHeadWettingClothesBase.c:46-63`, `ActionWashHeadItemContinuous.c:41`); since 1.30.164289 a wash while the resistance runs no longer lowers the bias or restarts the 30 s, but it still reduces the irritation and wets the clothes (`ActionWashHeadWettingClothesBase.c:53-62`).
    - **Oil pit**: wait 3–10 s; then 20 HeatDamage/s and `OIL_FIRE1`/`OIL_FIRE2` particles.
 3. **RPT** [UNVERIFIED texts]: search for `ThermalBiasHandler`, `Sandstorm`, `Could not get players sandstorm data`.
 
@@ -119,7 +161,7 @@ Work-in-progress aspects first seen in the Experimental code (1.30.164014), re-c
 
 ## Cite-then-verify
 
-Paths relative to `E:\DayZ-Exp-Extract\1.30.164014\` (the `exp\` prefix). Since 2026-11-09 the line numbers are those of stable 1.30.164289; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Open file at the line. Digests I/M shifted dozens of citations (e.g. "5 s" shadow, `PluginTransmissionAgents.c:377`, `PlayerBase.c:941`). NEVER copy an `[EXACT]` block from a digest: open it in `exp\`.
+Paths relative to `E:\DayZ-Exp-Extract\1.30.164014\` (the `exp\` prefix). Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Open file at the line. Digests I/M shifted dozens of citations (e.g. "5 s" shadow, `PluginTransmissionAgents.c:377`, `PlayerBase.c:941`). NEVER copy an `[EXACT]` block from a digest: open it in `exp\`.
 
 ## References index
 
@@ -127,6 +169,7 @@ Paths relative to `E:\DayZ-Exp-Extract\1.30.164014\` (the `exp\` prefix). Since 
 - [references/thermal-heatstroke.md](references/thermal-heatstroke.md): `ThermalBiasHandler`, `HeatComfortMdfr`, 4 phases, WashHead, shadow, motorbike/boat.
 - [references/ppe-agents.md](references/ppe-agents.md): agents, modifiers, symptoms, PPE, cough.
 - [references/dust-oilpit-nasdara.md](references/dust-oilpit-nasdara.md): `SurfaceInfo`, roofs, oil pit, Nasdara stub, animals.
+- [references/ppe-requester-lifecycle.md](references/ppe-requester-lifecycle.md): registering `PPESnowfall` and own requesters, join-in-progress start, stopping a requester that outlives the mission.
 - [references/sources.md](references/sources.md): inventory of reopened files and digest line errors.
 
 ## WHAT THIS DRAFT COULD NOT VERIFY
@@ -142,3 +185,7 @@ FIN-SKILL-DRAFT
 ## Building, testing and publishing the mod
 
 When this work has to end in a mod that builds, loads and ships (`config.cpp`/`CfgMods`, `requiredAddons`, the PBO and its signature, a boot on a local server, the Workshop), follow the loop and the rules every mod task needs in [`dayz-mod-dev`](../dayz-mod-dev/SKILL.md), the Pack's entry point for mod development.
+
+### A spawned area without a running zone
+
+For a scripted fixture, check the trigger and an actual enter event separately from object creation. `ContaminatedArea_Dynamic` schedules startup in `EEOnCECreate`, while `ContaminatedArea_Local` calls `InitZone` during its own setup. Use the local variant as a positive control for a small scripted zone. Check its radius and effects independently. To exercise the dynamic lifecycle, use the economy creation path. A valid object handle alone proves neither activation nor coverage. <!-- claim: CLAIM-QUEUE-533-DAYZ-ENVIRONMENT-HAZARDS -->
