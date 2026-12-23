@@ -4119,10 +4119,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "release-v2.0.0@2026-12-23",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased Added bullet for the frame counter overflow in dayz-server-performance and its triage row in dayz-characters.",
+          "license": "MIT",
+          "source_hash": "9b18eddda572cb47285620275efd1a51b674517232a5bdce7bd1f7da2304f318",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "frame-counter-overflow@2026-12-22",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b2ee3c8cc012b83e55c1cd822100e545950998a4c347006273d7a46d2e94ada2",
+      "output_hash": "9b18eddda572cb47285620275efd1a51b674517232a5bdce7bd1f7da2304f318",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -13062,10 +13072,20 @@
           "source_path": "skills/dayz-characters/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One triage row that routes infected frozen or upright after death on a long-running server to dayz-server-performance, away from rig and config work.",
+          "license": "MIT",
+          "source_hash": "e984eda2d8caef92a4c0668c7acf3915b4527b6ef5a3b8134258697bb66aea4e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-characters/SKILL.md",
+          "source_revision": "frame-counter-overflow@2026-12-22",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "0dbc345cc6778171323571d4b4a0490d4b0e444a068102750f32f5d0424df960",
+      "output_hash": "e984eda2d8caef92a4c0668c7acf3915b4527b6ef5a3b8134258697bb66aea4e",
       "output_path": "skills/dayz-characters/SKILL.md",
       "routing_artifact_id": "skill/dayz-characters",
       "verification_level": "cross_checked"
@@ -32471,10 +32491,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registered CLAIM-SP-FRAME-COUNTER and moved CLAIM-CHAR-NORMALS-INWARD-SKILL one line down after the new triage row.",
+          "license": "MIT",
+          "source_hash": "48d17f9ebfdc762166c61d5159a9ac876e5161c131861420ff52a6973ce9fc02",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "frame-counter-overflow@2026-12-22",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9a47a1723fa85032f9ac5017ae32cc1aaf2c53e97eb838f11a39c9b2173688e8",
+      "output_hash": "48d17f9ebfdc762166c61d5159a9ac876e5161c131861420ff52a6973ce9fc02",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -58680,10 +58710,20 @@
           "source_path": "skills/dayz-server-performance/SKILL.md",
           "source_revision": "dayz-server-performance@2026-12-16",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Trigger words, one fact row and the reference row for the frame counter overflow documented in references/engine-limits.md.",
+          "license": "MIT",
+          "source_hash": "59f010d5bbd664ad29ad68184600f716acf599dc7587a4b318056538c740e7cd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/SKILL.md",
+          "source_revision": "frame-counter-overflow@2026-12-22",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "71aa127bc0a88ee8fa62e41816a1e61665316a96588b6f2140ae0d66e9da7e5e",
+      "output_hash": "59f010d5bbd664ad29ad68184600f716acf599dc7587a4b318056538c740e7cd",
       "output_path": "skills/dayz-server-performance/SKILL.md",
       "routing_artifact_id": "skill/dayz-server-performance",
       "verification_level": "offline_tested"
@@ -58724,10 +58764,20 @@
           "source_path": "skills/dayz-server-performance/references/engine-limits.md",
           "source_revision": "dayz-server-performance@2026-12-16",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Section on the overflow of the signed 32-bit frame counter: symptom, cause in the 1.30.164.484 executable, time table, live and local evidence, the -limitFPS cap and what was not tested. No server name, address or player data.",
+          "license": "MIT",
+          "source_hash": "33178a542551a2bd1c212e4d7c129af9fd74ff540a36e6dde07e6de7378b2c6d",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-server-performance/references/engine-limits.md",
+          "source_revision": "frame-counter-overflow@2026-12-22",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "85c86ea47cc37bed4320c87ce248169793e9a4dbb22d0891bd816eca92ab696a",
+      "output_hash": "33178a542551a2bd1c212e4d7c129af9fd74ff540a36e6dde07e6de7378b2c6d",
       "output_path": "skills/dayz-server-performance/references/engine-limits.md",
       "routing_artifact_id": "skill/dayz-server-performance",
       "verification_level": "offline_tested"
