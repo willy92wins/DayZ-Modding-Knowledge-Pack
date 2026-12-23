@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `packctl install` (`packctl/install.py`, `packctl/router_template.md`) and `validate_router`
-  in `packctl/validation.py`: the pack now installs as one routed skill instead of 45 top-level
+  in `packctl/validation.py`: the pack now installs as one routed skill instead of 47 top-level
   skills plus a `_shared` folder that sat among them like a skill. `python -m packctl install --target DIR
   [--root .] [--name dayz] [--force] [--dry-run]` builds `<DIR>/dayz/` with a generated
   `SKILL.md` (the only description Claude sees: front-matter `name: dayz`, a trigger
@@ -44,11 +44,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the copy install. A failed swap of the old/new bundle (open handles, antivirus, a running
   Claude Code on Windows) rolls back and the CLI prints "close Claude Code ... and retry" with
   exit 1 and no traceback. Docs (README section 2, AGENTS.md, GETTING-STARTED.md, CLAUDE.md)
-  list unzip, checkout and `--link` installs; the Windows commands are untested and the
-  behaviour of non-Claude hosts with the bundle layout is unknown. The
+  list unzip, checkout and `--link` installs; unzip, install, reinstall, a locked folder and a
+  foreign folder were run on Windows 11 (2026-12-23); Codex CLI 0.170.0 lists the nested
+  playbooks one by one, so the bundle saves it nothing, and other hosts were not checked. An existing folder counts as ours only when it is a real folder whose
+  marker is a regular file that names this installer and this bundle, checked again on what the
+  swap moved aside; a link or junction is replaced only with `--force`, and only the link is
+  removed. The ZIP packs the committed files, so ignored files and local CRLF stay out. The
   repository layout under `skills/` is unchanged. The new `router` check in `packctl
   validate` reports `SKILL-ROUTER-RENDER`, `SKILL-ROUTER-DESCRIPTION` (empty or over 1024
-  characters) and `SKILL-ROUTER-MISSING-SKILL`; tests in `tests/packctl/test_install.py`.
+  characters), `SKILL-ROUTER-MISSING-SKILL` (every `skills/dayz-*` folder, with or without a
+  `SKILL.md`) and `SKILL-ROUTER-DEAD-REFERENCE` (a playbook the template names that does not
+  exist); front-matter values that go on over several lines are measured whole; tests in `tests/packctl/test_install.py`.
   Skill-mounted live evals (`packctl/live_evals.py`) now mount the same bundle
   (`.claude/skills/dayz/` via `build_bundle`, so `../_shared/` links resolve);
   `skill_under_test` must exist in it, and `.claude/skills/dayz/...` citations resolve against

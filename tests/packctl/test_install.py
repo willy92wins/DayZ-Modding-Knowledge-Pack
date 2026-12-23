@@ -44,8 +44,23 @@ def mini(tmp_path: Path) -> Path:
     for rel, text in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
     return root
+
+
+def _add_mod_dev(root: Path) -> None:
+    """The router template names dayz-mod-dev, so a complete pack has it."""
+    path = root / "skills/dayz-mod-dev/SKILL.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(skill("dayz-mod-dev", "Use for mod work."), encoding="utf-8")
+
+
+def _dir_link(link: Path, folder: Path) -> None:
+    """A junction on Windows (no privilege needed), a symlink elsewhere."""
+    if os.name == "nt":
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(folder)], check=True, capture_output=True)
+    else:
+        os.symlink(folder, link, target_is_directory=True)
 
 
 def test_render_is_deterministic_sorted_and_complete(mini: Path) -> None:
@@ -146,6 +161,7 @@ def test_cli_install_and_refusal(mini: Path, tmp_path: Path) -> None:
 
 
 def test_validate_router_passes_on_fixture_and_flags_problems(mini: Path, monkeypatch) -> None:
+    _add_mod_dev(mini)
     assert validate_router(mini) == []
     monkeypatch.setattr("packctl.install.DESCRIPTION_LIMIT", 10)
     assert [f["code"] for f in validate_router(mini)] == ["SKILL-ROUTER-DESCRIPTION"]
@@ -366,3 +382,149 @@ def test_cli_prints_install_error_without_traceback(mini: Path, tmp_path: Path, 
     code = cli.main(["install", "--root", str(mini), "--target", str(tmp_path / "t")])
     err = capsys.readouterr().err
     assert code == 1 and "Close Claude Code" in err and "Traceback" not in err
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "",
+        "not json",
+        "[]",
+        json.dumps({"installer": "something else", "name": "dayz"}),
+        json.dumps({"installer": "packctl install", "name": "other"}),
+    ],
+)
+def test_marker_that_does_not_name_this_bundle_is_foreign(mini: Path, tmp_path: Path, marker: str) -> None:
+    target = tmp_path / "t"
+    (target / "dayz").mkdir(parents=True)
+    (target / "dayz" / MARKER).write_text(marker, encoding="utf-8")
+    (target / "dayz/mine.txt").write_text("keep", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        install(mini, target)
+    assert (target / "dayz/mine.txt").read_text(encoding="utf-8") == "keep"
+    assert install(mini, target, force=True)["replaced"] == "foreign"
+
+
+def test_marker_that_is_a_folder_or_a_link_is_foreign(mini: Path, tmp_path: Path) -> None:
+    target = tmp_path / "t"
+    (target / "dayz" / MARKER).mkdir(parents=True)
+    with pytest.raises(FileExistsError):
+        install(mini, target)
+    (target / "dayz" / MARKER).rmdir()
+    if not _symlinks_ok(tmp_path):
+        pytest.skip("symlinks unavailable")
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({"installer": "packctl install", "name": "dayz"}), encoding="utf-8")
+    os.symlink(good, target / "dayz" / MARKER)
+    with pytest.raises(FileExistsError):
+        install(mini, target)
+
+
+def test_destination_link_is_foreign_and_force_removes_only_the_link(mini: Path, tmp_path: Path) -> None:
+    elsewhere = tmp_path / "elsewhere"
+    install(mini, elsewhere)
+    real = elsewhere / "dayz"
+    inner = tmp_path / "inner"
+    inner.mkdir()
+    _dir_link(real / "nested", inner)
+    target = tmp_path / "t"
+    target.mkdir()
+    _dir_link(target / "dayz", real)
+    before = sorted(p.name for p in real.iterdir())
+    with pytest.raises(FileExistsError):
+        install(mini, target)
+    result = install(mini, target, force=True)
+    assert result["replaced"] == "foreign" and result["not_removed"] is None
+    assert sorted(p.name for p in real.iterdir()) == before
+    assert inner.is_dir()
+    assert [p.name for p in target.iterdir()] == ["dayz"]
+    assert (target / "dayz").resolve() != real.resolve()
+
+
+@pytest.mark.parametrize("start", ["none", "bundle"])
+def test_foreign_folder_that_appears_during_the_build_is_kept(
+    mini: Path, tmp_path: Path, monkeypatch, start: str
+) -> None:
+    import packctl.install as module
+
+    target = tmp_path / "t"
+    if start == "bundle":
+        install(mini, target)
+    real = module.build_bundle
+
+    def build_and_race(root, destination, **kwargs):
+        out = real(root, destination, **kwargs)
+        if (target / "dayz").exists():
+            (target / "dayz" / MARKER).unlink()
+        (target / "dayz").mkdir(exist_ok=True)
+        (target / "dayz/mine.txt").write_text("keep", encoding="utf-8")
+        return out
+
+    monkeypatch.setattr(module, "build_bundle", build_and_race)
+    with pytest.raises(FileExistsError):
+        install(mini, target)
+    assert (target / "dayz/mine.txt").read_text(encoding="utf-8") == "keep"
+    assert [p.name for p in target.iterdir()] == ["dayz"]
+
+
+def test_old_bundle_that_cannot_be_removed_is_reported_not_raised(
+    mini: Path, tmp_path: Path, monkeypatch, capsys
+) -> None:
+    import packctl.install as module
+    from packctl import cli
+
+    target = tmp_path / "t"
+    install(mini, target)
+
+    def busy(path, *args, **kwargs):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(module.shutil, "rmtree", busy)
+    assert cli.main(["install", "--root", str(mini), "--target", str(target)]) == 0
+    captured = capsys.readouterr()
+    assert "Installed" in captured.out and ".dayz.old-" in captured.err
+    assert (target / "dayz/SKILL.md").is_file()
+
+
+def test_custom_name_reaches_the_router(mini: Path, tmp_path: Path) -> None:
+    install(mini, tmp_path / "t", name="custom")
+    text = (tmp_path / "t/custom/SKILL.md").read_text(encoding="utf-8")
+    assert text.startswith("---\nname: custom\n") and "{{" not in text
+
+
+def test_bundle_zip_packs_tracked_files_as_committed(mini_git: Path, tmp_path: Path) -> None:
+    (mini_git / ".gitignore").write_text("*.jsonl\n", encoding="utf-8")
+    (mini_git / ".gitattributes").write_text("* text eol=lf\n", encoding="utf-8")
+    _git_commit_all(mini_git, "ignore")
+    write_bundle_zip(mini_git, tmp_path / "a.zip")
+    (mini_git / "skills/dayz-b/scripts/agent_calls.jsonl").write_text("{}\n", encoding="utf-8")
+    ref = mini_git / "skills/dayz-b/references/r.md"
+    ref.write_bytes(b"ref\r\n")
+    subprocess.run(["git", "add", "-A"], cwd=mini_git, check=True, capture_output=True)
+    write_bundle_zip(mini_git, tmp_path / "b.zip")
+    with zipfile.ZipFile(tmp_path / "b.zip") as archive:
+        assert "dayz/dayz-b/scripts/agent_calls.jsonl" not in archive.namelist()
+        assert archive.read("dayz/dayz-b/references/r.md") == b"ref\n"
+    assert _sha(tmp_path / "a.zip") == _sha(tmp_path / "b.zip")
+
+
+def test_validate_router_flags_a_playbook_folder_without_skill_md(mini: Path) -> None:
+    _add_mod_dev(mini)
+    (mini / "skills/dayz-empty").mkdir()
+    found = validate_router(mini)
+    assert [(f["code"], f["evidence"]) for f in found] == [("SKILL-ROUTER-MISSING-SKILL", "dayz-empty")]
+
+
+def test_validate_router_flags_a_template_name_that_does_not_exist(mini: Path) -> None:
+    found = validate_router(mini)
+    assert {(f["code"], f["evidence"]) for f in found} == {("SKILL-ROUTER-DEAD-REFERENCE", "dayz-mod-dev")}
+
+
+@pytest.mark.parametrize(
+    "form",
+    [">+\n  {a}\n  {b}", "|+\n  {a}\n  {b}", ">2-\n  {a}\n  {b}", "{a}\n  {b}", '"{a}\n  {b}"', ">-\n  {a}\n  {b}"],
+)
+def test_multi_line_descriptions_are_measured_whole(form: str) -> None:
+    a, b = "x" * 600, "y" * 600
+    text = "---\nname: dayz\ndescription: " + form.format(a=a, b=b) + "\nother: z\n---\n"
+    assert len(router_description(text)) == 1201

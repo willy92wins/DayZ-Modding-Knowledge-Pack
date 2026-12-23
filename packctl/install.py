@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import datetime as _dt
+import io
 import json
 import os
 import re
 import shutil
+import stat
+import subprocess
+import tarfile
 import tempfile
 import zipfile
 from pathlib import Path
 
 from .common import git_commit, git_is_dirty, git_output
+from .promotion import _path_is_link
+
 
 class InstallError(Exception):
     """An install or bundle step failed in a way the user can act on."""
@@ -21,6 +27,8 @@ MARKER = ".dayz-pack-bundle.json"
 TEMPLATE_PATH = Path(__file__).with_name("router_template.md")
 PLACEHOLDER = "{{ROUTING_TABLE}}"
 COUNT_PLACEHOLDER = "{{SKILL_COUNT}}"
+NAME_PLACEHOLDER = "{{BUNDLE_NAME}}"
+INSTALLER = "packctl install"
 DESCRIPTION_LIMIT = 1024
 SKILL_NAME_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -51,7 +59,7 @@ def skill_folders(root: Path) -> list[Path]:
     )
 
 
-def render_router(root: Path, template_path: Path | None = None) -> str:
+def render_router(root: Path, template_path: Path | None = None, *, name: str = "dayz") -> str:
     """Render the router SKILL.md deterministically from skills/dayz-*/SKILL.md."""
     from .validation import _parse_frontmatter
 
@@ -71,6 +79,7 @@ def render_router(root: Path, template_path: Path | None = None) -> str:
             f"### `{folder.name}`\n\nRead `{folder.name}/SKILL.md`.\n\n{description}\n"
         )
     text = template.replace(COUNT_PLACEHOLDER, str(len(entries)))
+    text = text.replace(NAME_PLACEHOLDER, name)
     text = text.replace(PLACEHOLDER, "\n".join(entries).rstrip("\n"))
     return text.rstrip("\n") + "\n"
 
@@ -140,7 +149,7 @@ def build_link_bundle(root: Path, destination: Path, *, router: str | None = Non
 
 def _marker_text(name: str, skills: list[str], source_commit: str, **extra: object) -> str:
     data = {
-        "installer": "packctl install",
+        "installer": INSTALLER,
         "name": name,
         "source_commit": source_commit,
         "skills": skills,
@@ -149,18 +158,56 @@ def _marker_text(name: str, skills: list[str], source_commit: str, **extra: obje
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
 
 
-def _remove_tree(path: Path) -> None:
-    """Remove a bundle without ever following a symlink into the repo."""
-    if path.is_symlink() or path.is_file():
+def _existing_kind(destination: Path, name: str) -> str:
+    """"none", "bundle" (made by packctl under this name) or "foreign".
+
+    Fails closed: a link or junction, a marker that is not a regular file, or a
+    marker that does not name this installer and this bundle is foreign.
+    """
+    if _path_is_link(destination):
+        return "foreign"
+    if not destination.exists():
+        return "none"
+    marker = destination / MARKER
+    try:
+        if not destination.is_dir() or not stat.S_ISREG(os.lstat(marker).st_mode):
+            return "foreign"
+        data = json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "foreign"
+    if isinstance(data, dict) and data.get("installer") == INSTALLER and data.get("name") == name:
+        return "bundle"
+    return "foreign"
+
+
+def _remove_link(path: Path) -> None:
+    try:
         path.unlink()
-        return
-    for entry in path.iterdir():
-        if entry.is_symlink():
-            try:
-                entry.unlink()
-            except OSError:
-                entry.rmdir()  # Windows directory symlink / junction
-    shutil.rmtree(path, ignore_errors=True)
+    except OSError:
+        path.rmdir()  # Windows directory symlink / junction
+
+
+def _remove_tree(path: Path) -> bool:
+    """Remove a bundle without ever following a link; False when some of it is left."""
+    try:
+        if _path_is_link(path):
+            _remove_link(path)
+        elif path.is_file():
+            path.unlink()
+        else:
+            for entry in path.iterdir():
+                if _path_is_link(entry):
+                    _remove_link(entry)
+            shutil.rmtree(path)
+    except OSError:
+        return False
+    return True
+
+
+def _refused(destination: Path) -> FileExistsError:
+    return FileExistsError(
+        f"{destination} exists and was not created by packctl install; use --force to replace it"
+    )
 
 
 def _busy(action: str, error: OSError) -> InstallError:
@@ -183,21 +230,13 @@ def install(
     target = Path(target)
     if not SKILL_NAME_RE.fullmatch(name) or len(name) > 64:
         raise ValueError(f"invalid bundle name: {name!r}")
-    router = render_router(root)
+    router = render_router(root, name=name)
     folders = skill_folders(root)
     skill_names = [f.name for f in folders]
     destination = target / name
-    previous = "none"
-    if destination.exists() or destination.is_symlink():
-        marker = destination / MARKER
-        if marker.is_file():
-            previous = "bundle"
-        elif force:
-            previous = "foreign"
-        else:
-            raise FileExistsError(
-                f"{destination} exists and was not created by packctl install; use --force to replace it"
-            )
+    previous = _existing_kind(destination, name)
+    if previous == "foreign" and not force:
+        raise _refused(destination)
     result: dict[str, object] = {
         "destination": str(destination),
         "skills": skill_names,
@@ -206,6 +245,7 @@ def install(
         "dry_run": dry_run,
         "mode": "link" if link else "copy",
         "leftovers": _leftovers(target, name, skill_names),
+        "not_removed": None,
     }
     if dry_run:
         return result
@@ -225,13 +265,25 @@ def install(
             encoding="utf-8",
             newline="\n",
         )
-        if destination.exists() or destination.is_symlink():
+        if _existing_kind(destination, name) != "none":
             old = Path(tempfile.mkdtemp(prefix=f".{name}.old-", dir=target))
             old.rmdir()
             try:
                 destination.rename(old)
             except OSError as error:
                 raise _busy(f"move the existing {destination} aside", error) from error
+            # Judge what was really moved: the folder may have changed since the first check.
+            previous = _existing_kind(old, name)
+            if previous == "foreign" and not force:
+                try:
+                    old.rename(destination)
+                except OSError as error:
+                    raise InstallError(
+                        f"{destination} was not created by packctl install and could not be put"
+                        f" back; it is at {old}. Rename it back."
+                    ) from error
+                raise _refused(destination)
+            result["replaced"] = previous
             try:
                 staging.rename(destination)
             except OSError as error:
@@ -244,7 +296,8 @@ def install(
                         " folder, then rename it back."
                     ) from error
                 raise _busy(f"move the new bundle to {destination}", error) from error
-            _remove_tree(old)
+            if not _remove_tree(old):
+                result["not_removed"] = str(old)
         else:
             try:
                 staging.rename(destination)
@@ -269,13 +322,37 @@ def _executable_paths(root: Path) -> set[str]:
     return paths
 
 
+def _export_skills(root: Path, destination: Path) -> None:
+    """Write HEAD's skills/ into destination: no ignored files, no local line endings."""
+    try:
+        data = subprocess.run(
+            ["git", "-c", "core.autocrlf=false", "archive", "--format=tar", "HEAD", "skills"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise InstallError(f"git archive could not read the committed skills/: {error}") from error
+    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+        for member in archive:
+            path = destination / member.name
+            if member.isdir():
+                path.mkdir(parents=True, exist_ok=True)
+            elif member.isfile():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(archive.extractfile(member).read())
+            else:
+                raise InstallError(f"the bundle packs regular files only: {member.name}")
+
+
 def write_bundle_zip(root: Path, output: Path, *, name: str = "dayz") -> dict[str, object]:
     """Write a reproducible ZIP holding exactly the bundle tree under <name>/.
 
     Same inputs, same bytes: members sorted, fixed timestamps, stored (no
     compression), mode 0644 (0755 where git records the executable bit), no
-    timestamp in the marker. Requires a clean worktree, like `packctl build`;
-    the working tree is LF (`.gitattributes`: `* text eol=lf`).
+    timestamp in the marker. Requires a clean worktree, like `packctl build`,
+    and packs the committed files, so an ignored file or a local CRLF never
+    reaches the ZIP.
     """
     root = Path(root).resolve()
     output = Path(output).resolve()
@@ -290,10 +367,14 @@ def write_bundle_zip(root: Path, output: Path, *, name: str = "dayz") -> dict[st
     else:
         raise InstallError(f"the bundle output must be outside the source tree: {output}")
     executable = _executable_paths(root)
-    scratch = Path(tempfile.mkdtemp(prefix="dayz-bundle-"))
+    work = Path(tempfile.mkdtemp(prefix="dayz-bundle-"))
+    scratch = work / "bundle"
     temporary: Path | None = None
     try:
-        skills = build_bundle(root, scratch)
+        scratch.mkdir()
+        _export_skills(root, work / "source")
+        source = work / "source"
+        skills = build_bundle(source, scratch, router=render_router(source, name=name))
         (scratch / MARKER).write_bytes(
             _marker_text(name, skills, git_commit(root), mode="copy").encode("utf-8")
         )
@@ -320,5 +401,5 @@ def write_bundle_zip(root: Path, output: Path, *, name: str = "dayz") -> dict[st
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-        shutil.rmtree(scratch, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
     return {"output": str(output), "members": len(members), "skills": skills}

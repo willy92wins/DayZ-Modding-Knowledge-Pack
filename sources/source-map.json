@@ -1720,7 +1720,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "de4a901675591d6c21e750af71abaf5f00ab5246d75573c2e8ff361cb6ab69f6",
+      "output_hash": "28a8214dba54ab3761b47f3002b96c63b47ff196a01b6ebc6568c49a3b8be7c5",
       "output_path": "AGENTS.md",
       "routing_artifact_id": "root/agents",
       "verification_level": "cross_checked"
@@ -4052,7 +4052,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "868bb5922c78ae053dbb7d7a5ca8a195a6a60f6cbd7e51d60cb6fbe0aed60d51",
+      "output_hash": "efdd6a25f1db53a72fdbe77c6c513a95eb7aa8685564db2e49a33e672a98c7b4",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4290,7 +4290,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "36d635b6b9507b0606e33a96d29225cb9b4957fe10b53849df3671f64112d57c",
+      "output_hash": "3a9d7337722ae2246ba8500a248f03771d158ad36afe94d2f1c073fc9c6914f3",
       "output_path": "GETTING-STARTED.md",
       "routing_artifact_id": "root/getting-started",
       "verification_level": "cross_checked"
@@ -4536,7 +4536,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "4efbfae02bbacf6f55f10fa1d25bcb86e0625478fd3dedc61030ddab139f2a34",
+      "output_hash": "b8de01a2ea6519ea5054a1fba7da9a49c97facc41108c1070c23291428b965b8",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -6973,7 +6973,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "55786c5dbb3238e19f39bcc77232a00529acb1835e94a28c5a583279186ebf14",
+      "output_hash": "b5a3ed24b4156a54d5b3ded35380a132d002e4cf7f8e4c7a9a9f31005271f8d1",
       "output_path": "packctl/cli.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -7284,7 +7284,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "873d2dae727e3139d2ee55b71ba5902e540523ce75a3f599d73d784023614659",
+      "output_hash": "a8fe191000ed28e0fe7f5c9d4a1b7ce3c3819d5d7b0bb7fa7c281225ba2af0d1",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -32497,7 +32497,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "07984c0bce720be48d2cd032676c61c34f51caa900a0309a5311d2c4a7015874",
+      "output_hash": "585dc250f2c575112b8955619b82c225650868ee86840bfddbcba4f29433930e",
       "output_path": "tests/packctl/test_gate.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -56773,7 +56773,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "511109967597d7307cb75bda5d5ab64e11b829a26455f9e48576a399711e8576",
+      "output_hash": "636285e3c57b066ee7c0cba27b0a530fa93b6d4a7524ef5fdf4682fd2ba9dc3d",
       "output_path": "packctl/install.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -56806,7 +56806,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "90c082623d352c82565be7e4d8fbab44f1439b0f04a99a63e363c23c2bc63fd9",
+      "output_hash": "f08d434771bf1f7c3ed9107c50c4cac4f0e03bac05958582f637cb6ec0c05d8c",
       "output_path": "tests/packctl/test_install.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -56829,7 +56829,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "147e48a870bef0550af3679984fb0babecb5d9899692665b73f3f4b5b0fc7aa7",
+      "output_hash": "3bb5162970f6c6d0a6f00d72e8ca5c5ba2a5615744e0c361bdb21ee05fcb8256",
       "output_path": "packctl/router_template.md",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"

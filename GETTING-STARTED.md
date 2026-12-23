@@ -71,8 +71,9 @@ On Claude Code, the easiest route is the release zip: unzip `dayz-skill-<version
 checkout instead, run `python3 -m packctl install --target ~/.claude/skills` (Windows:
 `py -m packctl install --target "$env:USERPROFILE\.claude\skills"`; `pip install -e .` is
 optional); maintainers add `--link`. Either way you get one skill, `dayz/`, invoked as
-`/dayz`, with the playbooks and `_shared/` inside it. The Windows commands are untested, and
-non-Claude hosts keep using the repo in place: follow [`AGENTS.md`](AGENTS.md).
+`/dayz`, with the playbooks and `_shared/` inside it. Coming from v1.7.0 or
+older, remove the old `dayz-*`, unprefixed and `_shared/` folders first ([`README.md`](README.md)
+§2). Non-Claude hosts keep using the repo in place: follow [`AGENTS.md`](AGENTS.md).
 
 Tell the agent to route from front-matter (`name` + `description`) and to
 open a `references/` file only when the playbook names it. Dumping the whole

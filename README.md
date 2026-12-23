@@ -159,7 +159,10 @@ Expand-Archive -Path dayz-skill-<version>.zip -DestinationPath "$env:USERPROFILE
 ```
 
 To update: delete the `dayz` folder, unzip the new one. (Project-scoped: use
-`<your-project>/.claude/skills` instead.)
+`<your-project>/.claude/skills` instead.) **Coming from v1.7.0 or older**, when each skill was its
+own folder: also remove the pack's old `dayz-*` folders, its unprefixed ones (`ai-3d-to-dayz`,
+`enforce-script-reference`, ...) and `_shared/` from that directory, or Claude Code lists both
+layouts. Unzipping does not warn about them; `packctl install --dry-run` lists them.
 
 **b. From a checkout** (run from the repo root):
 
@@ -180,8 +183,9 @@ about folders from an older install, remove them yourself; it never deletes them
 Mode for symlinks). The router is generated, so rerun the command after changing any skill
 description.
 
-The Windows commands above are untested (no Windows machine was available). How non-Claude
-hosts (Codex, Gemini, Cursor, ...) treat this bundle layout is unknown; they should keep using
+The unzip and checkout commands were run on Windows 11 (PowerShell 5.1) on 2026-12-23. Codex
+CLI 0.170.0 does list the nested playbooks one by one (checked the same day), so the bundle saves it
+nothing; Gemini, Cursor and other hosts were not checked. Hosts other than Claude Code should keep using
 the repo in place, routed by [`AGENTS.md`](AGENTS.md).
 
 ### If your assistant is a different LLM / agent

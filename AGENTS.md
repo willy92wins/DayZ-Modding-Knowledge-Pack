@@ -159,7 +159,8 @@ unzip dayz-skill-<version>.zip -d ~/.claude/skills            # Linux / macOS
 Expand-Archive -Path dayz-skill-<version>.zip -DestinationPath "$env:USERPROFILE\.claude\skills"
 ```
 
-Update: delete the `dayz` folder, unzip the new one.
+Update: delete the `dayz` folder, unzip the new one. Coming from v1.7.0 or older, also remove the
+old top-level skill folders and `_shared/` (see the end of this section): unzip does not warn.
 
 *b. From a checkout*, at the repo root:
 
@@ -183,8 +184,9 @@ each `skills/dayz-*`. Skill edits show at once; rerun after changing any skill d
 because the router is generated. Windows needs Developer Mode (or an elevated shell) for
 symlinks; without it `--link` fails and the copy install works.
 
-The Windows commands are untested (no Windows machine available). How non-Claude hosts
-(Codex, Gemini, Cursor, ...) behave with the bundle layout is unknown: they keep using the
+The unzip and checkout commands were run on Windows 11 on 2026-12-23. Codex CLI 0.170.0
+lists the nested playbooks one by one (checked the same day), so the bundle saves it nothing;
+Gemini, Cursor and other hosts were not checked. Hosts other than Claude Code keep using the
 repo in place, routed per the Routing section above.
 
 The result is `dayz/SKILL.md` (`name: dayz`, the only description Claude lists), `_shared/`

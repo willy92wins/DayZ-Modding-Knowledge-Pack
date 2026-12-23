@@ -166,6 +166,11 @@ def _run_install(args: argparse.Namespace) -> int:
             "Linked to this checkout: skill edits show up at once, but the router SKILL.md is"
             " generated; rerun `packctl install --link` after changing any skill description.\n"
         )
+    if result["not_removed"]:
+        sys.stderr.write(
+            f"warning: the new bundle is installed, but the old one could not be removed:"
+            f" {result['not_removed']}\nClose any program using it, then delete that folder.\n"
+        )
     leftovers = result["leftovers"]
     if leftovers:
         sys.stderr.write(

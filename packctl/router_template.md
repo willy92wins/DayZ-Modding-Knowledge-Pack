@@ -1,5 +1,5 @@
 ---
-name: dayz
+name: {{BUNDLE_NAME}}
 description: Use for ANY DayZ, Enfusion or Enforce Script modding work, even when the user does not say "skill". Mods, config.cpp, types.xml, model.cfg, .p3d/.paa/.rvmat models and textures, PBO build and signing, Steam Workshop, local DayZ server and in-game testing, vehicles, aircraft, weapons, clothing, base building, AI, UI layouts, animations, sound, particles, persistence, Blender and DayZ Tools pipelines, 1.30 porting. Routes to {{SKILL_COUNT}} specialised playbooks in the sibling folders; read the matching `<name>/SKILL.md` before acting. Start with `dayz-mod-dev` for mod work as a whole.
 ---
 
