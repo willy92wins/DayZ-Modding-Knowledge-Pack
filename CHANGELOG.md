@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
+The pack installs as one skill, `dayz`, from a ZIP or with `packctl install`; 13 skills gained the
+`dayz-` prefix. Most of what is new for users comes from @bzed: the single skill (#228), Linux and
+Proton support (#161), `dayz-mod-dev` and the Linux test harness (#183), `dayzmake` 3.1.0 (#195) and
+`dayzmake mcp` (#196), and the reports behind the skill names (#214) and routing hints (#215). Also
+new: the skills `dayz-server-performance` and `dayz-playersdb`, the tool `dayz-auto-remesh`, more
+script validator rules, texture, animation and Workshop references, and the vanilla citations moved
+to DayZ 1.30.164423 stable. Coming from v1.7.0 or older, remove the pack's old skill folders first.
+
 ### Skill maintenance
 
 - Fixed `ES-MODDED-ENGINE-CLASS` for `EntityAI`, `DayZCreatureAI` and `DamageSystem`. The Enforce reference now explains the two compiler messages and lists tested alternatives for items, infected and animals.
