@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   functions, other types and two calls in one argument list are not judged. No finding on vanilla 1.30.164423.
   `dayz-enforce-script-reference`, `references/pitfalls-advanced.md`: the failure, what was measured and the safe
   form, which keeps either text in a variable before the sum.
+- `dayz-server-performance`: `references/engine-limits.md` gains the overflow of the engine's 32-bit frame
+  counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
+  not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
+  the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
 
 ## [2.0.0] - 2026-12-23
 
