@@ -133,10 +133,13 @@ def tokenize(text: str, source: str = "") -> list[Token]:
             continue
 
         if char.isspace():
-            start = i
             while i < length and text[i].isspace():
+                if text[i] == "\n":
+                    line = line + 1
+                    column = 1
+                else:
+                    column = column + 1
                 i = i + 1
-            advance(text[start:i])
             continue
 
         if text.startswith("//", i):
