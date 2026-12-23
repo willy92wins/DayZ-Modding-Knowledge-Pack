@@ -4112,9 +4112,19 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-23 release v2.0.0, version chosen by the owner on 2026-12-23, who was shown the release notes before choosing: [Unreleased] renamed [2.0.0] - 2026-12-23 with a summary paragraph, and an empty [Unreleased] kept above it. Its entries come from the pull requests merged after v1.7.0 and are unchanged. The summary was written by Claude (Anthropic) from the entries.",
+          "license": "MIT",
+          "source_hash": "b2ee3c8cc012b83e55c1cd822100e545950998a4c347006273d7a46d2e94ada2",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "release-v2.0.0@2026-12-23",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "An Unreleased Added entry for ES-CONCAT-RESULT-OVERWRITTEN and the new section of the Enforce reference, with what is FAIL, what is WARN and what is not judged.",
           "license": "MIT",
-          "source_hash": "1c98a194c6610fbbe97fce032d600b3259f4ba503d3e1bfeee0a3d98e4876431",
+          "source_hash": "ba764afecb1ef27031d5d756cc6610884b109bdbdbc7649ca1a5e2278869ca90",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
@@ -4122,7 +4132,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "1c98a194c6610fbbe97fce032d600b3259f4ba503d3e1bfeee0a3d98e4876431",
+      "output_hash": "ba764afecb1ef27031d5d756cc6610884b109bdbdbc7649ca1a5e2278869ca90",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"

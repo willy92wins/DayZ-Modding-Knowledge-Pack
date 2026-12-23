@@ -5,14 +5,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Skill maintenance
-
-- Fixed `ES-MODDED-ENGINE-CLASS` for `EntityAI`, `DayZCreatureAI` and `DamageSystem`. The Enforce reference now explains the two compiler messages and lists tested alternatives for items, infected and animals.
-- Verified ground placement for six vanilla containers and wrecks on a dedicated DayZDiag server. The guide separates the vertical model offset from the placement flags.
-- Added diagnostic controls for scripted motion, inventory identity, save recovery, input bindings, server capacity and loading screens. Reconciled local observations about mission loading and preview widget bindings.
-- Added comparisons for GLB import, material colour, seam overlap and camera handedness. Documented how to separate historical observations from tests on a new build.
-- Corrected the installation route for the existing `dayz-playersdb` skill. All five shipped files now follow the same route as the other domain skills.
-
 ### Added
 
 - `dayz-script-validator`: `ES-CONCAT-RESULT-OVERWRITTEN` (FAIL or WARN), for `F(a) + G(b)` where `G` calls `F`
@@ -24,6 +16,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   functions, other types and two calls in one argument list are not judged. No finding on vanilla 1.30.164423.
   `dayz-enforce-script-reference`, `references/pitfalls-advanced.md`: the failure, what was measured and the safe
   form, which keeps either text in a variable before the sum.
+
+## [2.0.0] - 2026-12-23
+
+The pack installs as one skill, `dayz`, from a ZIP or with `packctl install`; 13 skills gained the
+`dayz-` prefix. Most of what is new for users comes from @bzed: the single skill (#228), Linux and
+Proton support (#161), `dayz-mod-dev` and the Linux test harness (#183), `dayzmake` 3.1.0 (#195) and
+`dayzmake mcp` (#196), and the reports behind the skill names (#214) and routing hints (#215). Also
+new: the skills `dayz-server-performance` and `dayz-playersdb`, the tool `dayz-auto-remesh`, more
+script validator rules, texture, animation and Workshop references, and the vanilla citations moved
+to DayZ 1.30.164423 stable. Coming from v1.7.0 or older, remove the pack's old skill folders first.
+
+### Skill maintenance
+
+- Fixed `ES-MODDED-ENGINE-CLASS` for `EntityAI`, `DayZCreatureAI` and `DamageSystem`. The Enforce reference now explains the two compiler messages and lists tested alternatives for items, infected and animals.
+- Verified ground placement for six vanilla containers and wrecks on a dedicated DayZDiag server. The guide separates the vertical model offset from the placement flags.
+- Added diagnostic controls for scripted motion, inventory identity, save recovery, input bindings, server capacity and loading screens. Reconciled local observations about mission loading and preview widget bindings.
+- Added comparisons for GLB import, material colour, seam overlap and camera handedness. Documented how to separate historical observations from tests on a new build.
+- Corrected the installation route for the existing `dayz-playersdb` skill. All five shipped files now follow the same route as the other domain skills.
+
+### Added
+
 - `packctl install` (`packctl/install.py`, `packctl/router_template.md`) and `validate_router`
   in `packctl/validation.py`: the pack now installs as one routed skill instead of 47 top-level
   skills plus a `_shared` folder that sat among them like a skill. `python -m packctl install --target DIR
