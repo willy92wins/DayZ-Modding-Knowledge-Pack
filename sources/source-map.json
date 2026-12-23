@@ -7957,10 +7957,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "release-v2.0.0-receipt@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 13b050f advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "85f6e03680a42349afb77b3c283004129996a89585524020fdeb8cada9d72e7f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "hologram-placing-receipt@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "72a11634ff4fc1c121cd1ecaa9b094a7f1ead161b4ef708e8a713ae246c164ef",
+      "output_hash": "85f6e03680a42349afb77b3c283004129996a89585524020fdeb8cada9d72e7f",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -58999,6 +59009,29 @@
       ],
       "output_hash": "755f51fb45586251ed18819cc59e3ffc3b2391729fa4b267ab0cfe7c049a98b9",
       "output_path": "promotions/receipts/960670dec959d752c349168c.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/e9c2fd62ff3eb58c53ccfd0a.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 13b050f (dayz-basebuilding, placement hologram). Receipt e9c2fd62ff3eb58c53ccfd0a completed at 2026-12-23T22:48:45.990753+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "3fc85d1dd3634cc81bc55a66053ce17714613c55167e30aca7e0eff7741ad9e6",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/e9c2fd62ff3eb58c53ccfd0a.json",
+          "source_revision": "hologram-placing-receipt@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "3fc85d1dd3634cc81bc55a66053ce17714613c55167e30aca7e0eff7741ad9e6",
+      "output_path": "promotions/receipts/e9c2fd62ff3eb58c53ccfd0a.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
