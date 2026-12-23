@@ -22,6 +22,38 @@ mutating hop runs through a `*Server` method gated by `g_Game.IsServer()`; the c
    `ECE_PLACE_ON_SURFACE`, sets pos/orient, `HideAllSelections()`.
 5. The kit self-deletes on `OnEndServer` if it was placed (`actiondeployobject.c:230-234`).
 
+### The ghost is its own `<Kit>Placing` class with its own model, not the placed object
+
+Vanilla builds the ghost from a separate class. For a base-building kit `GetProjectionName` returns
+`item.GetType() + "Placing"` (`4_World/classes/hologram.c:236-239`), and `FenceKitPlacing: FenceKit` points to
+`fence_kit_placing.p3d` with `hiddenSelections[] = {"placing"}` (`DZ/gear/camping/config.cpp:3095-3121`). Copy that
+pattern. `projectionTypename` set to the placed object skips it, and the ghost then takes that object's origin and
+materials.
+
+What went wrong with a vanilla workbench (`workbench_DZ.p3d`) used as the ghost, and what fixed it (DayZDiag
+1.30.164484, 2026-12-23):
+
+| Symptom | Cause | Fix in the `Placing` model or config |
+|---|---|---|
+| The ghost is sunk to half its height | The model is auto-centred: its origin is 0.475 m above the legs, and `SetProjectionPosition` puts the origin on the ground (`hologram.c:1396-1404`) | Origin at the base, `autocenter = 0` on the Geometry LOD |
+| It never becomes placeable | Consistent with `IsInTerrain`, which casts up from the bottom corners plus 0.3 m (`:940-1026`); the failing check was not logged. An absent `slopeTolerance` also refuses everything: it stays 0 and `IsBaseFlat` needs a difference below it (`:837-855`) | The same origin fix, and `slopeTolerance = 0.3` as in `FenceKitPlacing` |
+| It keeps its normal colours | The model exposes no hidden selection, so the swap in `RefreshVisual` has nothing to act on | Every face in the selection `placing`, listed in `sections[]` of `model.cfg` and in `hiddenSelections[]` |
+
+- **Colour is automatic.** `RefreshVisual` picks `_deployable.rvmat` or `_undeployable.rvmat` from `IsColliding()` and
+  `IsFloating()` each frame (`:1546-1596`). `hologramMaterial = "tent_medium"` with
+  `hologramMaterialPath = "dz\gear\camping\data"` gives opaque white when it can be placed and see-through when it
+  cannot. It is not green and red. No script is needed.
+- **Collision box.** `IsCollidingBBox` assumes the origin is at the bottom (`:549-558`). Add the memory points
+  `box_placing_min` and `box_placing_max`: `GetProjectionCollisionBox` reads them when the model has no collision box
+  (`:1067-1076`).
+- **The placed object keeps its own origin.** The position in `OnPlacementComplete` is the ground. For an auto-centred
+  model add `GetBoundingCenter()[1]` to its height, or the object ends up half buried.
+- **Prefer this to a modded `Hologram`.** The correct model removes the need for height offsets in script.
+
+In-game check: aim at clear ground (opaque, the place prompt shows), then put a barrel inside the ghost (see-through,
+no prompt, `is_colliding_bbox`), remove it, place it, and compare the legs with the ground. Wait for textures before
+judging the colour: a white object can be one whose texture has not loaded, so spawn a vanilla object beside it.
+
 ### A kit that deploys a different classname overrides six `Hologram` hops
 
 `ProjectionBasedOnParent()` (the classname the ghost is built from) and `GetProjectionName(item)` are the two that

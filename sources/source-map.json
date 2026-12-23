@@ -4139,10 +4139,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Placement ghost entry for dayz-basebuilding; in claims.json only the line ranges below the inserted text moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "06ed6d33d43d9a36936ea03990143421f0a9f3d4703fb6e43c4b86aed99230a1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "hologram-placing@2026-12-23",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "03edf855bfe3206bb1418f5faeac25e1f2576d93c9944b56a5297003d3219f92",
+      "output_hash": "06ed6d33d43d9a36936ea03990143421f0a9f3d4703fb6e43c4b86aed99230a1",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -12482,10 +12492,20 @@
           "source_path": "skills/dayz-basebuilding/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Placement ghost as its own <Kit>Placing class and model. Citations read in vanilla hologram.c and DZ/gear/camping/config.cpp; failure and fix seen in game on DayZDiag 1.30.164484. The check that refused the reused model was not logged and is labelled so. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a9c589df20be33bab6512cd912912334889ff152fb2679390701cdd4f85ce948",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/SKILL.md",
+          "source_revision": "hologram-placing@2026-12-23",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c6be4a96592d5f4718ab52b4a98f4f50fdb7ade956eef8c2e64d1a6d4a2d3a3f",
+      "output_hash": "a9c589df20be33bab6512cd912912334889ff152fb2679390701cdd4f85ce948",
       "output_path": "skills/dayz-basebuilding/SKILL.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -12686,10 +12706,20 @@
           "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
           "source_revision": "moon-sol-r2@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Placement ghost as its own <Kit>Placing class and model. Citations read in vanilla hologram.c and DZ/gear/camping/config.cpp; failure and fix seen in game on DayZDiag 1.30.164484. The check that refused the reused model was not logged and is labelled so. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ff8fe29bb81f7c80960c4fc06b83da258e10d0165ee469f69df0b968a2b1383a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
+          "source_revision": "hologram-placing@2026-12-23",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d4ba139df21639a3cb8de098a438640d7063eb0effdb2531a2e5302ef5072081",
+      "output_hash": "ff8fe29bb81f7c80960c4fc06b83da258e10d0165ee469f69df0b968a2b1383a",
       "output_path": "skills/dayz-basebuilding/references/entity-lifecycle.md",
       "routing_artifact_id": "skill/dayz-basebuilding",
       "verification_level": "cross_checked"
@@ -32561,10 +32591,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Placement ghost entry for dayz-basebuilding; in claims.json only the line ranges below the inserted text moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "309eeaacfe4881fb9cf9aea9f4b16047f3a67a8b42755379b97b25883092b79f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "hologram-placing@2026-12-23",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "59c29577199f06d6fbb58a0143842b689f8a9970388c40f057a21776635a6157",
+      "output_hash": "309eeaacfe4881fb9cf9aea9f4b16047f3a67a8b42755379b97b25883092b79f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
