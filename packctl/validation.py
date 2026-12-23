@@ -491,7 +491,13 @@ def validate_source_map(root: Path) -> list[dict[str, object]]:
 
 
 def _parse_frontmatter(path: Path) -> tuple[dict[str, object], int, str | None]:
-    text = path.read_text(encoding="utf-8")
+    return _parse_frontmatter_text(path.read_text(encoding="utf-8"))
+
+
+_BLOCK_SCALAR_PATTERN = re.compile(r"[>|](?:[1-9][+-]?|[+-][1-9]?)?")
+
+
+def _parse_frontmatter_text(text: str) -> tuple[dict[str, object], int, str | None]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
         return {}, 1, "missing opening delimiter"
@@ -510,7 +516,7 @@ def _parse_frontmatter(path: Path) -> tuple[dict[str, object], int, str | None]:
         key, raw = line.split(":", 1)
         key = key.strip()
         raw = raw.strip()
-        if raw in {">", ">-", "|", "|-"}:
+        if _BLOCK_SCALAR_PATTERN.fullmatch(raw):
             chunks: list[str] = []
             index += 1
             while index < closing and (not lines[index] or lines[index].startswith((" ", "\t"))):
@@ -518,10 +524,17 @@ def _parse_frontmatter(path: Path) -> tuple[dict[str, object], int, str | None]:
                 index += 1
             values[key] = (" " if raw.startswith(">") else "\n").join(chunks).strip()
             continue
+        index += 1
+        if raw:
+            # A plain or quoted value may go on over indented lines.
+            while index < closing and lines[index].startswith((" ", "\t")):
+                more = lines[index].strip()
+                if more and not more.startswith("#"):
+                    raw += " " + more
+                index += 1
         if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in {"'", '"'}:
             raw = raw[1:-1]
         values[key] = raw
-        index += 1
     return values, 1, None
 
 
@@ -1409,11 +1422,78 @@ def validate_conflict_markers(root: Path) -> list[dict[str, object]]:
     return sort_findings(findings)
 
 
+def validate_router(root: Path) -> list[dict[str, object]]:
+    """The generated install router renders, fits its description cap, lists every skill."""
+    from .install import DESCRIPTION_LIMIT, TEMPLATE_PATH, render_router, router_description
+
+    root = Path(root).resolve()
+    if not (root / "skills").is_dir():
+        return []
+    path = "packctl/router_template.md"
+    try:
+        rendered = render_router(root)
+        description = router_description(rendered)
+    except (OSError, UnicodeError, ValueError) as error:
+        return [
+            finding(
+                "SKILL-ROUTER-RENDER",
+                path=path,
+                line=0,
+                message="The install router could not be rendered.",
+                evidence=str(error),
+            )
+        ]
+    findings: list[dict[str, object]] = []
+    if not description or len(description) > DESCRIPTION_LIMIT:
+        findings.append(
+            finding(
+                "SKILL-ROUTER-DESCRIPTION",
+                path=path,
+                line=1,
+                message="The router description must be 1-1024 characters.",
+                evidence=f"length={len(description)} limit={DESCRIPTION_LIMIT}",
+            )
+        )
+    # Read skills/ here instead of asking skill_folders, which the router is built from:
+    # a playbook folder it skips has to show up as missing.
+    folders = sorted(
+        entry.name
+        for entry in (root / "skills").iterdir()
+        if entry.is_dir() and entry.name.startswith("dayz-")
+    )
+    for name in folders:
+        if f"Read `{name}/SKILL.md`" not in rendered:
+            findings.append(
+                finding(
+                    "SKILL-ROUTER-MISSING-SKILL",
+                    path=path,
+                    line=0,
+                    message="The rendered router does not list a skill folder.",
+                    evidence=name,
+                )
+            )
+    template = TEMPLATE_PATH.read_text(encoding="utf-8")
+    named = set(re.findall(r"`/?(dayz-[a-z0-9-]+)(?:/SKILL\.md)?`", template)) - {"dayz-x"}
+    for name in sorted(named):
+        if not (root / "skills" / name / "SKILL.md").is_file():
+            findings.append(
+                finding(
+                    "SKILL-ROUTER-DEAD-REFERENCE",
+                    path=path,
+                    line=0,
+                    message="The router template names a playbook that does not exist.",
+                    evidence=name,
+                )
+            )
+    return sort_findings(findings)
+
+
 def validate_repo(root: Path) -> dict[str, object]:
     root = Path(root).resolve()
     checks = {
         "source_map": validate_source_map(root),
         "skills": validate_skills(root),
+        "router": validate_router(root),
         "moved_exact": validate_moved_exact(root),
         "generated": validate_generated(root),
         "conflict_markers": validate_conflict_markers(root),
