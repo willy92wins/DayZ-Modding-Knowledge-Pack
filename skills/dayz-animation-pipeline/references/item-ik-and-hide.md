@@ -191,3 +191,20 @@ State is controlled via `player.SetSurrenderState(bool)` (`PlayerBase.c:2121`) a
 ### Unregistered carried items and animation switches
 
 [DESIGN] Before moving the mesh, trace the item's class and ancestors through the hand profile registrations. A large object may inherit the generic one-handed fruit pose. Compare it with a stock object using the intended profile and measure both wrist targets in the same item frame. Confirm the result in game. During a command or animation instance switch, test empty hands and a carried item separately. Record the active instance, the pose after the transition and whether the correct pose returns on exit. <!-- claim: CLAIM-QUEUE-465-DAYZ-ANIMATION-PIPELINE -->
+
+## A clip of your own right after an item's draw, with no pause
+
+[EXACT][CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130] A flourish or a check that follows an item's draw leaves a visible pause if the script waits until the hands are idle. Start it from inside the draw clip:
+
+1. In a child `.asi` registered as the item's hands profile, point the show line at your own clip (for a knife, `WeaponChange.ErcCro.KnifeSlotShow` and `WeaponChange.ErcCro.InventorySlotShow`) and the action line at the clip that follows (`ActionOnce.BatonExtendErc.Once` and its `Cro` twin).
+2. In the show clip, add a `Sound` event with a user string of your own at the frame of `Weapon_Change_Show`, when the item is out.
+3. In a modded player class, override `OnSoundEvent(string pEventType, string pUserString, int pUserInt)` (`4_World/Entities/DayZPlayerImplement.c:3484`). When the string is yours, set a flag and return; otherwise call `super`.
+4. In `OnCommandHandlerTick` (`4_World/Entities/ManBase/PlayerBase.c:3038`), once the flag is set, call `AddCommandModifier_Action(DayZPlayerConstants.CMD_ACTIONMOD_BATONEXTEND, MyCallback)` (`3_Game/human.c:1597`, `3_Game/dayzplayer.c:781`) on the server and on the owning client.
+
+The action cuts what is left of the show clip, since `ActionMaster` has `InterruptOthers 1` in the player graph (`player_main/Locomotion.agf:3617-3623`). The item change still finishes by itself.
+
+Measured on DayZDiag 1.30.164484 on 2026-12-24, one server and one client, in five draws: from a belt standing (twice), crouched and jogging, and from a jacket standing. The event arrived on both sides every time. The action started 0.37 s into the draw (0.1 s from the jacket) with the hands still busy, the hands were idle 0.3 s later and the 1.4 s clip played to its end. The previous build, which waited for idle hands, showed the pause.
+
+The clips are vanilla `.anm` files rewritten in Python by the mod's own generator, with the event added to their `EVNT` chunk. The DayZ Animation Studio writer refuses clips with events (`anm-direct-set6.md`).
+
+**Not measured.** What other players see, prone, vehicles, firearms and other hands profiles.

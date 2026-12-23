@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-enforce-script-reference`: `references/pitfalls-advanced.md` gains the second melee hit that does nothing. Damage
+  dealt right after `super.EvaluateHit_Common` has no effect; dealt right before it, it kills and the server log names the
+  attacker, which a kill by `SetHealth` does not. Measured on DayZDiag 1.30.164484 (2026-12-24).
+- `dayz-animation-pipeline`: `references/item-ik-and-hide.md` gains how to play a clip of your own right after an item's
+  draw with no pause: a `Sound` event in the show clip starts the action from script. Measured on DayZDiag 1.30.164484
+  (2026-12-24), on the server and the owning client.
 - `dayz-basebuilding`: the placement ghost is its own `<Kit>Placing` class and model, as in vanilla. Covers what goes
   wrong when the placed object is reused (half height, never placeable, fixed colours), the model and config that fix
   it, and an in-game check. Seen and fixed on DayZDiag 1.30.164484 (2026-12-23).
