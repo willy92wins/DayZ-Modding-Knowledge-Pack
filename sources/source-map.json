@@ -4109,10 +4109,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "kp-update 2026-12-23 release v2.0.0, version chosen by the owner on 2026-12-23, who was shown the release notes before choosing: [Unreleased] renamed [2.0.0] - 2026-12-23 with a summary paragraph, and an empty [Unreleased] kept above it. Its entries come from the pull requests merged after v1.7.0 and are unchanged. The summary was written by Claude (Anthropic) from the entries.",
+          "license": "MIT",
+          "source_hash": "b2ee3c8cc012b83e55c1cd822100e545950998a4c347006273d7a46d2e94ada2",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "release-v2.0.0@2026-12-23",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "cbfaf67eac9bb0c23abc919fd25a951d1c21b9ecac3d27f4c8a2e607ba960520",
+      "output_hash": "b2ee3c8cc012b83e55c1cd822100e545950998a4c347006273d7a46d2e94ada2",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
