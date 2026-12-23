@@ -49,7 +49,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   playbooks one by one, so the bundle saves it nothing, and other hosts were not checked. An existing folder counts as ours only when it is a real folder whose
   marker is a regular file that names this installer and this bundle, checked again on what the
   swap moved aside; a link or junction is replaced only with `--force`, and only the link is
-  removed. The ZIP packs the committed files, so ignored files and local CRLF stay out. The
+  removed. The marker records the SHA-256 of every file, and a reinstall refuses, naming them, when
+  files were added or changed inside the bundle; `--force` discards them. The ZIP packs the committed files, so ignored files and local CRLF stay out. The
   repository layout under `skills/` is unchanged. The new `router` check in `packctl
   validate` reports `SKILL-ROUTER-RENDER`, `SKILL-ROUTER-DESCRIPTION` (empty or over 1024
   characters), `SKILL-ROUTER-MISSING-SKILL` (every `skills/dayz-*` folder, with or without a

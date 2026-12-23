@@ -128,12 +128,12 @@ def test_refuses_foreign_dir_without_force(mini: Path, tmp_path: Path) -> None:
 def test_replaces_previous_bundle_and_leaves_no_temp_dirs(mini: Path, tmp_path: Path) -> None:
     target = tmp_path / "t"
     install(mini, target)
-    (target / "dayz/stale.txt").write_text("old", encoding="utf-8")
+    (mini / "skills/dayz-b/references/r.md").unlink()
     (mini / "skills/dayz-c").mkdir()
     (mini / "skills/dayz-c/SKILL.md").write_text(skill("dayz-c", "C."), encoding="utf-8")
     result = install(mini, target)
     assert result["replaced"] == "bundle"
-    assert not (target / "dayz/stale.txt").exists()
+    assert not (target / "dayz/dayz-b/references/r.md").exists()
     assert (target / "dayz/dayz-c/SKILL.md").is_file()
     assert [p.name for p in target.iterdir()] == ["dayz"]
 
@@ -356,7 +356,7 @@ def test_rename_permission_error_rolls_back_with_clear_message(mini: Path, tmp_p
 
     monkeypatch.setattr(Path, "rename", fail_move_aside)
     with pytest.raises(InstallError, match="Close Claude Code"):
-        install(mini, target)
+        install(mini, target, force=True)
     assert (target / "dayz/keep.txt").is_file()
     assert [p.name for p in target.iterdir()] == ["dayz"]
 
@@ -367,7 +367,7 @@ def test_rename_permission_error_rolls_back_with_clear_message(mini: Path, tmp_p
 
     monkeypatch.setattr(Path, "rename", fail_move_in)
     with pytest.raises(InstallError, match="Close Claude Code"):
-        install(mini, target)
+        install(mini, target, force=True)
     assert (target / "dayz/keep.txt").read_text(encoding="utf-8") == "old"
     assert [p.name for p in target.iterdir()] == ["dayz"]
 
@@ -528,3 +528,43 @@ def test_multi_line_descriptions_are_measured_whole(form: str) -> None:
     a, b = "x" * 600, "y" * 600
     text = "---\nname: dayz\ndescription: " + form.format(a=a, b=b) + "\nother: z\n---\n"
     assert len(router_description(text)) == 1201
+
+
+@pytest.mark.parametrize("rel", ["mine.txt", "dayz-b/references/notes.md", "dayz-b/scripts/m.py"])
+@pytest.mark.parametrize("moment", ["before", "during"])
+def test_reinstall_keeps_files_the_user_added_or_changed(
+    mini: Path, tmp_path: Path, monkeypatch, rel: str, moment: str
+) -> None:
+    import packctl.install as module
+
+    target = tmp_path / "t"
+    install(mini, target)
+    mine = target / "dayz" / rel
+    if moment == "before":
+        mine.write_text("mine", encoding="utf-8")
+    else:
+        real = module.build_bundle
+
+        def build_and_edit(root, destination, **kwargs):
+            out = real(root, destination, **kwargs)
+            mine.write_text("mine", encoding="utf-8")
+            return out
+
+        monkeypatch.setattr(module, "build_bundle", build_and_edit)
+    with pytest.raises(FileExistsError, match=rel):
+        install(mini, target)
+    assert mine.read_text(encoding="utf-8") == "mine"
+    assert [p.name for p in target.iterdir()] == ["dayz"]
+    monkeypatch.undo()
+    assert install(mini, target, force=True)["replaced"] == "bundle"
+    assert not mine.exists() or mine.read_text(encoding="utf-8") != "mine"
+
+
+def test_reinstall_ignores_bytecode_and_deleted_files(mini: Path, tmp_path: Path) -> None:
+    target = tmp_path / "t"
+    install(mini, target)
+    cache = target / "dayz/dayz-b/scripts/__pycache__"
+    cache.mkdir()
+    (cache / "m.cpython-314.pyc").write_bytes(b"x")
+    (target / "dayz/dayz-b/references/r.md").unlink()
+    assert install(mini, target)["replaced"] == "bundle"

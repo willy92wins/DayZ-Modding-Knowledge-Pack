@@ -178,7 +178,8 @@ py -m packctl install --target "$env:USERPROFILE\.claude\skills"   # Windows, Po
 
 `pip install -e .` is optional: without it `python -m packctl` resolves only while the shell
 stands in the repository root; with it, `packctl` is importable from anywhere. Rerun after
-pulling; it replaces the previous bundle. If the replace fails with an access error on
+pulling; it replaces the previous bundle, unless you added or changed files inside it: then it
+names them and stops, and `--force` discards them. If the replace fails with an access error on
 Windows, close Claude Code and anything else holding the folder, then retry.
 
 *c. Maintainers*: `python3 -m packctl install --link --target ~/.claude/skills` makes `dayz/`

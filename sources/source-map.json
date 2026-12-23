@@ -1760,7 +1760,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3f72c405c16bddcdeb3644e25e3589c31c8764330c0263effbbcb4c902014ede",
+      "output_hash": "1b57c7f429cb7d62c7af79ba535a6a76316b1d025d5abd1645c51c0688b8f1a5",
       "output_path": "AGENTS.md",
       "routing_artifact_id": "root/agents",
       "verification_level": "cross_checked"
@@ -4112,7 +4112,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "88fcfa9f45d9b440f22a5f63e25286d9aa9463b14b93bfdd42724ca93d82ae15",
+      "output_hash": "cbfaf67eac9bb0c23abc919fd25a951d1c21b9ecac3d27f4c8a2e607ba960520",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -57345,7 +57345,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "636285e3c57b066ee7c0cba27b0a530fa93b6d4a7524ef5fdf4682fd2ba9dc3d",
+      "output_hash": "11a2726c4a2e94df4096cbd440a286e36564066fba343461920040f5c5e1d9d0",
       "output_path": "packctl/install.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -57378,7 +57378,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "f08d434771bf1f7c3ed9107c50c4cac4f0e03bac05958582f637cb6ec0c05d8c",
+      "output_hash": "d75a601cc219257caf7a826a4822b4b2dd91ba0df1dffb251464ac3ece8beddd",
       "output_path": "tests/packctl/test_install.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"

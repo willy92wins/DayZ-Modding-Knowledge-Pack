@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import hashlib
 import io
 import json
 import os
@@ -147,12 +148,41 @@ def build_link_bundle(root: Path, destination: Path, *, router: str | None = Non
     return [f.name for f in folders]
 
 
-def _marker_text(name: str, skills: list[str], source_commit: str, **extra: object) -> str:
+def _file_hashes(bundle: Path) -> dict[str, str]:
+    """SHA-256 of every file of a bundle but the marker; a link is recorded, never followed."""
+    hashes: dict[str, str] = {}
+    pending = [bundle]
+    while pending:
+        for entry in pending.pop().iterdir():
+            rel = entry.relative_to(bundle).as_posix()
+            if entry.name == "__pycache__" or entry.name.endswith(".pyc") or rel == MARKER:
+                continue
+            if _path_is_link(entry):
+                hashes[rel] = "link"
+            elif entry.is_dir():
+                pending.append(entry)
+            else:
+                hashes[rel] = hashlib.sha256(entry.read_bytes()).hexdigest()
+    return hashes
+
+
+def _local_changes(bundle: Path) -> list[str]:
+    """Files added to or edited in an installed bundle since packctl wrote it."""
+    recorded = json.loads((bundle / MARKER).read_text(encoding="utf-8")).get("files")
+    if not isinstance(recorded, dict):
+        recorded = {}  # a marker without hashes proves nothing about the files
+    return sorted(rel for rel, digest in _file_hashes(bundle).items() if recorded.get(rel) != digest)
+
+
+def _marker_text(
+    name: str, skills: list[str], source_commit: str, files: dict[str, str], **extra: object
+) -> str:
     data = {
         "installer": INSTALLER,
         "name": name,
         "source_commit": source_commit,
         "skills": skills,
+        "files": files,
         **extra,
     }
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
@@ -204,9 +234,20 @@ def _remove_tree(path: Path) -> bool:
     return True
 
 
-def _refused(destination: Path) -> FileExistsError:
+def _refusal(folder: Path, name: str, destination: Path) -> FileExistsError | None:
+    """Why the folder must not be replaced without --force, or None."""
+    kind = _existing_kind(folder, name)
+    if kind == "foreign":
+        return FileExistsError(
+            f"{destination} exists and was not created by packctl install; use --force to replace it"
+        )
+    changes = _local_changes(folder) if kind == "bundle" else []
+    if not changes:
+        return None
+    shown = ", ".join(changes[:10]) + (f" and {len(changes) - 10} more" if len(changes) > 10 else "")
     return FileExistsError(
-        f"{destination} exists and was not created by packctl install; use --force to replace it"
+        f"{destination} holds files added or changed since it was installed: {shown}."
+        " Move them elsewhere, or use --force to discard them"
     )
 
 
@@ -235,8 +276,9 @@ def install(
     skill_names = [f.name for f in folders]
     destination = target / name
     previous = _existing_kind(destination, name)
-    if previous == "foreign" and not force:
-        raise _refused(destination)
+    refusal = None if force else _refusal(destination, name, destination)
+    if refusal is not None:
+        raise refusal
     result: dict[str, object] = {
         "destination": str(destination),
         "skills": skill_names,
@@ -259,6 +301,7 @@ def install(
                 name,
                 skill_names,
                 git_commit(root),
+                _file_hashes(staging),
                 installed_at=_dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 mode="link" if link else "copy",
             ),
@@ -274,15 +317,15 @@ def install(
                 raise _busy(f"move the existing {destination} aside", error) from error
             # Judge what was really moved: the folder may have changed since the first check.
             previous = _existing_kind(old, name)
-            if previous == "foreign" and not force:
+            refusal = None if force else _refusal(old, name, destination)
+            if refusal is not None:
                 try:
                     old.rename(destination)
                 except OSError as error:
                     raise InstallError(
-                        f"{destination} was not created by packctl install and could not be put"
-                        f" back; it is at {old}. Rename it back."
+                        f"{refusal}. It could not be put back and is at {old}: rename it back."
                     ) from error
-                raise _refused(destination)
+                raise refusal
             result["replaced"] = previous
             try:
                 staging.rename(destination)
@@ -335,6 +378,8 @@ def _export_skills(root: Path, destination: Path) -> None:
         raise InstallError(f"git archive could not read the committed skills/: {error}") from error
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         for member in archive:
+            if "\\" in member.name:  # a separator on Windows
+                raise InstallError(f"a committed file name holds a backslash: {member.name}")
             path = destination / member.name
             if member.isdir():
                 path.mkdir(parents=True, exist_ok=True)
@@ -376,7 +421,7 @@ def write_bundle_zip(root: Path, output: Path, *, name: str = "dayz") -> dict[st
         source = work / "source"
         skills = build_bundle(source, scratch, router=render_router(source, name=name))
         (scratch / MARKER).write_bytes(
-            _marker_text(name, skills, git_commit(root), mode="copy").encode("utf-8")
+            _marker_text(name, skills, git_commit(root), _file_hashes(scratch), mode="copy").encode("utf-8")
         )
         members = sorted(
             p.relative_to(scratch).as_posix() for p in scratch.rglob("*") if p.is_file()
