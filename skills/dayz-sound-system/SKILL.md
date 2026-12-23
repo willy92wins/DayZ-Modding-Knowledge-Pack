@@ -103,6 +103,8 @@ class CfgSoundSets
     };
 };
 ```
+
+**Silent custom gunshots: `"DZ_Sounds_Effects"` MUST be in `requiredAddons[]` (not only `"DZ_Sounds_Weapons"`).** `[VERIFIED-vanilla & LFV_Arsenal 2026-12-23]` Base weapon sound classes such as `AR_Shot_Base_SoundSet` (`P:\DZ\sounds\hpp\config.cpp:301857`) and `new_closeShotRifle_SoundShader` (`:16690`) are defined in `class DZ_Sounds_Effects` (`P:\DZ\sounds\hpp\config.cpp:3`), NOT `DZ_Sounds_Weapons`. Listing only `"DZ_Sounds_Weapons"` in `CfgPatches.<Mod>.requiredAddons[]` allows the mod config to merge before `DZ_Sounds_Effects`, leaving forward-declared vanilla bases empty so every custom shot plays completely silent with zero compile error. Also verify that no non-silencer barrel or muzzle device inherits `ItemSuppressor` (`AK_Suppressor`), or DayZ routes unsuppressed shots to `soundSetShotExt[]` (see `dayz-weapons` W-SUPP1).
 SoundSet properties beyond `soundShaders[]` (`sound3DProcessingType`, `distanceFilter`, `volumeCurve`,
 `spatial`, `frequencyFactor`, `delay`, `playTrigger`…) do exist on vanilla bases, and their literal values
 are readable in an override pack: the Moon footstep sets write `character3DProcessingType` +

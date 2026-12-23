@@ -288,6 +288,15 @@ The pure-geometry section above already says the path carries no `.p3d` (a doubl
   are written without a leading backslash; the room's own interior kit is written with one
   (`proxy:` + `\moon\mooncomplex\mc_round_1_proxy.001`), the addon-root form of the same
   rule as `model` (dayz-p3d-audit, PART 2).
+- **Never put hyphens (`-`) in an attachment proxy `.p3d` filename stem (`Proxy<stem>` lookup).** `[VERIFIED-in-game, LFV_Arsenal 2026-12-23]`
+  For slot-swapped attachment proxies, Enfusion strips directory, `.p3d`, and `.NNN` from
+  `proxy:\...\<stem>.001` and looks up `CfgNonAIVehicles` class `Proxy<stem>`. Because `-` is
+  illegal in a config class identifier (authors write `Proxyscope_all_eotech_xps3_0` with `_`),
+  a proxy path whose stem contains `-` (e.g. `scope_all_eotech_xps3-0.001`) NEVER matches its
+  `CfgNonAIVehicles` proxy class: Enfusion fails to treat it as a slot proxy and renders the
+  referenced `.p3d` permanently as static geometry on every host mesh (producing phantom
+  double attachments even when the slot is empty). Keep every proxy `.p3d` stem strictly
+  identifier-safe (`[A-Za-z0-9_]`).
 
 **Two layers: shell and interior kit.** Each `mc_round_N.p3d` room shell proxies a
 matching `mc_round_N_proxy.p3d` — 0.87 to 1.24 MB of pure geometry with no proxies of its

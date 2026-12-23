@@ -110,6 +110,21 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
     `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` means only the shooter's own shot
     changes: it is the row the other clients play when a suppressor is fitted (see
     `cfgweapons-contract.md` § fire modes for the row layout).
+11. **W-SUPP1 — NEVER inherit `AK_Suppressor` (`ItemSuppressor`) for non-suppressor barrels, flash hiders,
+    brakes, compensators or adapters.** `[VERIFIED-vanilla & LFV_Arsenal 2026-12-23]`
+    `Weapon.GetAttachedSuppressor()` (`P:\scripts\4_world\entities\core\inherited\weapon.c:407`) returns
+    ANY attached `ItemSuppressor` subclass; `WeaponParticlesBase.OnActivate()`
+    (`P:\scripts\4_world\entities\weaponparticles.c:37-38,176`) then suppresses every muzzle particle with
+    `ignoreIfSuppressed = 1` (killing `MuzzleFlash` / `MuzzleFlashStar` completely) and routes firing audio
+    to `soundSetShotExt[]`. Modular barrels, thread adapters, flash hiders and muzzle brakes MUST inherit
+    `Inventory_Base` — reserve `AK_Suppressor` / `ItemSuppressor` strictly for genuine sound suppressors.
+12. **W-OPT1 — use `ItemOptics_Base` (forward-declared in `CfgVehicles`) instead of `PSO11Optic` for
+    generic/1× optics.** `[VERIFIED-in-game, LFV_Arsenal 2026-12-23]` Inheriting `PSO11Optic` forces 4×
+    magnification onto red-dots/holos. Forward-declare `class ItemOptics_Base;` in `CfgVehicles` of
+    `config.cpp` (without it `CfgConvert` fails with `Undefined base class`); give 1× sights
+    `modelOptics = "-"` + 1× FOV (`0.5236`) + transparent lens glass (`lensglass_ca.paa`) + glowing reticle
+    quad in LOD0 and `ViewPilot` (`1100.0`), and give magnified scopes `useModelOptics = 1` + a 2D
+    `modelOptics` reticle.
 
 **Memory-point sanity** (each was a real AI-mesh bug on MK47): `usti hlavne`/`konec hlavne` share Y and
 Z (level bore); `bolt_axis` parallel to bore; eject direction within ~25° of the reference; `eye` height
@@ -144,6 +159,8 @@ or another packed peer. On 1.30.164200 their own models are in `weapons_nasdara.
 | New magazine hangs below the magwell or sinks into the receiver | W-MAG1 — the `.p3d` is not in the vanilla magazine's frame | W-MAG1 above |
 | Test quick reload refused with a script-given magazine | W-MAG2 — the magazine is empty; `GetPreparedMagazine` skips it | W-MAG2 above |
 | Optics / attachment slot won't accept X | `attachments[]` slot name vs the attachment's `inventorySlot`; mount-gated optics | `cfgweapons-contract.md` §attachments |
+| No muzzle flash / suppressed sound with NO silencer | W-SUPP1 — a barrel or non-silencer muzzle inherits `AK_Suppressor` (`ItemSuppressor`), tripping `ignoreIfSuppressed=1` (`weaponparticles.c:176`) | W-SUPP1 above |
+| 1× red-dot zooms 4× or shows opaque metal in ADS | W-OPT1 — inherits `PSO11Optic`, lacks `ViewPilot` (`1100.0`), opaque `_lente.rvmat`, or missing reticle quad | W-OPT1 above |
 | **Grip / hands / ADS / rider pose wrong** | NOT this skill — anim | `dayz-animation-pipeline` → `weapon-in-hands.md` |
 | **Bolt-slide / reload / fire / jam-unjam MOTION** | NOT this skill — anim (`.anm`/`.asi` authoring) | `dayz-animation-pipeline` → `weapon-anim-*` |
 | Spawn/class missing for SCARL/Luger/LeeEnfield/MP18 (1.30.164014) | W-STAGING1 — script+IK present, no CfgWeapons / `.p3d` in that build's weapon PBOs; 1.30.164200 ships them in `weapons_nasdara.pbo` | `dayz-1-30-weapons.md` |
