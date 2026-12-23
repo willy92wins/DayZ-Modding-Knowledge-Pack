@@ -1369,6 +1369,7 @@ For a mod whose actions all disappear, check the [input preset structure and cli
 ### Where to start with a misleading trace
 
 - [Expression controls](references/pitfalls-advanced.md#expressions-that-need-a-control-case) for vectors, repeated formatters, long strings and interpolation. The same file covers [camera handback](references/pitfalls-advanced.md#returning-a-scripted-camera-to-the-player).
+- [Losing the first text in a sum of two calls](references/pitfalls-advanced.md#losing-the-first-text-in-a-sum-of-two-calls) for a line that is missing one field and repeats another: `F(a) + G(b)` where `G` calls `F` inside.
 - [HTTP and JSON checks](references/networking.md#separating-request-response-and-json-failures) for empty responses and shortened fields.
 - [Restored identity](references/production-patterns.md#restored-identity-and-attachment-slots) for startup registration, stale network IDs and nested slots.
 - [Time and query controls](references/timers-performance.md#timing-and-spatial-queries) for missed callbacks, same-millisecond frames and cold lookups.

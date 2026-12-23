@@ -4109,10 +4109,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "An Unreleased Added entry for ES-CONCAT-RESULT-OVERWRITTEN and the new section of the Enforce reference, with what is FAIL, what is WARN and what is not judged.",
+          "license": "MIT",
+          "source_hash": "1c98a194c6610fbbe97fce032d600b3259f4ba503d3e1bfeee0a3d98e4876431",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "cbfaf67eac9bb0c23abc919fd25a951d1c21b9ecac3d27f4c8a2e607ba960520",
+      "output_hash": "1c98a194c6610fbbe97fce032d600b3259f4ba503d3e1bfeee0a3d98e4876431",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -27776,10 +27786,20 @@
           "source_path": "skills/enforce-script-reference/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A pointer to the new section of pitfalls-advanced.md in \"Where to start with a misleading trace\", for a line that is missing one field and repeats another.",
+          "license": "MIT",
+          "source_hash": "361675edbd7ac06252f29e59e5c491afeb99b7ed6d5be45e11105c17facf6dc2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "57242faa8cdc3f7b12d7e101ca865334442dc09e1a95fff49b6322353d7e6a35",
+      "output_hash": "361675edbd7ac06252f29e59e5c491afeb99b7ed6d5be45e11105c17facf6dc2",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28308,10 +28328,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A section on the first text lost in a sum of two calls: the failure, the six sums measured on DayZDiag 1.30.164484, the safe form, what is not measured and the validator rule. See CLAIM-ENFORCE-CONCAT-TWO-CALLS-130. The note on two strings in one call links to it.",
+          "license": "MIT",
+          "source_hash": "df98eb7304a6581a20dc824f2b59ee740249ad1229c223a60bd5cc556a428387",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "829d7f86edb35b4c5248ab4c2b8ae77c88d2ed75da5d625dd832c467cc071085",
+      "output_hash": "df98eb7304a6581a20dc824f2b59ee740249ad1229c223a60bd5cc556a428387",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32451,10 +32481,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registers CLAIM-ENFORCE-CONCAT-RESULT-OVERWRITTEN for es_concat_result_overwritten.py and CLAIM-ENFORCE-CONCAT-TWO-CALLS-130 for pitfalls-advanced.md, and moves the three claims of the validator README by the lines it gained above them.",
+          "license": "MIT",
+          "source_hash": "473b8c0ca3eaf72d3a433dd280f1e8dfa2517f63caaa5b532ddebc965f6a8c1d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9a47a1723fa85032f9ac5017ae32cc1aaf2c53e97eb838f11a39c9b2173688e8",
+      "output_hash": "473b8c0ca3eaf72d3a433dd280f1e8dfa2517f63caaa5b532ddebc965f6a8c1d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -36146,10 +36186,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A bullet for ES-CONCAT-RESULT-OVERWRITTEN right after the ES-SCRIPT-ARGUMENT-DOWNCAST one: the failure, what was measured, the fix, what is FAIL, what is WARN, what is skipped and the result on vanilla.",
+          "license": "MIT",
+          "source_hash": "3a0ed9fa12220422604a5cfe2b8f32469870493770ceb83cb1873516bebc198a",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c9881ed06948f96f181c01d605f11ff146ff41d0aa13e03acace694609029819",
+      "output_hash": "3a0ed9fa12220422604a5cfe2b8f32469870493770ceb83cb1873516bebc198a",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37196,10 +37246,20 @@
           "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
           "source_revision": "kp-update-250d@2026-11-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "validate_addon runs ES-CONCAT-RESULT-OVERWRITTEN right after ES-SCRIPT-ARGUMENT-DOWNCAST, over the addon with the --external-scripts roots and the vanilla tree.",
+          "license": "MIT",
+          "source_hash": "01029580226bc103e2b4aac10071b5c75cbca8196a96e112f03884635c5eff89",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2c47c2bf0f3b51a92e31325280d438eebd6c0039f95ce37e4765144556bb07f6",
+      "output_hash": "01029580226bc103e2b4aac10071b5c75cbca8196a96e112f03884635c5eff89",
       "output_path": "tools/dayz-script-validator/scripts/script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -41456,10 +41516,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "sp568-engine-classes@2026-12-15",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "TestConcatResultOverwritten, seventeen tests. The sums measured wrong fail and the ones measured right pass; written before the rule, when the validator gave exit 0 on the bad fixture. Each of 48 single-condition breaks of the rule turns at least one of them red.",
+          "license": "MIT",
+          "source_hash": "2f192914e223fbd4846113261f6df8eb8bceeba3ba3c1271bef094bb0434a961",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f3085d8baa71b40a11cb6010780cc892b588dafe806245cd3b42cadf209e6697",
+      "output_hash": "2f192914e223fbd4846113261f6df8eb8bceeba3ba3c1271bef094bb0434a961",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -53048,6 +53118,160 @@
       "license": "MIT",
       "output_hash": "0d0868272714db4b643992d455a5c045afa3776b8f55301b1cb9e2984b7104ae",
       "output_path": "tools/dayz-script-validator/tests/fixtures/script_argument_downcast/vanilla/3_game/fx_entities.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/scripts/detectors/es_concat_result_overwritten.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. Rule ES-CONCAT-RESULT-OVERWRITTEN for dayz-script-validator: F(a) + G(b) where G calls F again inside loses the text of the first call. FAIL for the shape measured on DayZDiag 1.30.164484, WARN for its unmeasured neighbours. Resolves the calls with the machinery of ES-SCRIPT-ARGUMENT-DOWNCAST. See CLAIM-ENFORCE-CONCAT-RESULT-OVERWRITTEN.",
+          "license": "MIT",
+          "source_hash": "08c0036e7d6f76d36ef3c40e6359d896af94afbfc6838c5d6cb42ab636cd83c4",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/detectors/es_concat_result_overwritten.py",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "08c0036e7d6f76d36ef3c40e6359d896af94afbfc6838c5d6cb42ab636cd83c4",
+      "output_path": "tools/dayz-script-validator/scripts/detectors/es_concat_result_overwritten.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/config.cpp",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. Config of the bad fixture of ES-CONCAT-RESULT-OVERWRITTEN.",
+          "license": "MIT",
+          "source_hash": "864abcdd347b30ff9818f3b7396fb91d78ae666e955b6675e6cd75b47642ecbc",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/config.cpp",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "864abcdd347b30ff9818f3b7396fb91d78ae666e955b6675e6cd75b47642ecbc",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/config.cpp",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/scripts/5_Mission/fx_text.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. The two sums measured wrong on DayZDiag 1.30.164484: FAIL on lines 26 and 28.",
+          "license": "MIT",
+          "source_hash": "6f2d6d8ef240560e29a93ce30138cab87b57af25a54f99f545ad1c4fab2b5f2a",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/scripts/5_Mission/fx_text.c",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "6f2d6d8ef240560e29a93ce30138cab87b57af25a54f99f545ad1c4fab2b5f2a",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/scripts/5_Mission/fx_text.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/scripts/4_World/fx_event_log.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. The shape of the event log the failure was found in: FAIL on line 17.",
+          "license": "MIT",
+          "source_hash": "e52099e3866025274e3b0f6b9aa39f85323274743e7c677e51eede6a56a34f8c",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/scripts/4_World/fx_event_log.c",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "e52099e3866025274e3b0f6b9aa39f85323274743e7c677e51eede6a56a34f8c",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/bad/scripts/4_World/fx_event_log.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/ok/config.cpp",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. Config of the ok fixture of ES-CONCAT-RESULT-OVERWRITTEN.",
+          "license": "MIT",
+          "source_hash": "2dbb8c67fcf211561ae9a7397ff0912a7342526cf18673b781bd06e5cf39b959",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/ok/config.cpp",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "2dbb8c67fcf211561ae9a7397ff0912a7342526cf18673b781bd06e5cf39b959",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/ok/config.cpp",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/ok/scripts/5_Mission/fx_text.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. The four sums measured right on DayZDiag 1.30.164484, and the bad one in a comment and a string: no finding.",
+          "license": "MIT",
+          "source_hash": "eb9971808c1504eb850c28f3a965213dea56830636d3470f943a299bc37cf246",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/ok/scripts/5_Mission/fx_text.c",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "eb9971808c1504eb850c28f3a965213dea56830636d3470f943a299bc37cf246",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/ok/scripts/5_Mission/fx_text.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/vanilla/1_core/fx_core.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-23. A stand-in for the vanilla tree that has the shape only: a static function, one that calls it, a proto and a global function.",
+          "license": "MIT",
+          "source_hash": "79ad8db490db19b278a9a13bee83b917848821d38efb2be052b0da2c660f4f34",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/vanilla/1_core/fx_core.c",
+          "source_revision": "enforce-concat-reentrant-call@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "79ad8db490db19b278a9a13bee83b917848821d38efb2be052b0da2c660f4f34",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/concat_result_overwritten/vanilla/1_core/fx_core.c",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },

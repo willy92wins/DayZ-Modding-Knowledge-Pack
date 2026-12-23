@@ -15,6 +15,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-script-validator`: `ES-CONCAT-RESULT-OVERWRITTEN` (FAIL or WARN), for `F(a) + G(b)` where `G` calls `F`
+  again inside: the text of the first `F` is lost and another one comes out in its place, with nothing reported.
+  Found in a mod's event log and measured on a DayZDiag 1.30.164484 server (2026-12-22), with static script functions
+  that return a `string`: `One("a") + SameInside("b")` gave `[b][b][z]` where `[a][b][z]` was due. The shape that
+  failed is FAIL. The same sum returned, in an argument list or followed by more text, an `F` that is not static or
+  takes no parameters, and an `F` reached through a third function are WARN, because nobody measured them. Engine
+  functions, other types and two calls in one argument list are not judged. No finding on vanilla 1.30.164423.
+  `dayz-enforce-script-reference`, `references/pitfalls-advanced.md`: the failure, what was measured and the safe
+  form, which keeps either text in a variable before the sum.
 - `packctl install` (`packctl/install.py`, `packctl/router_template.md`) and `validate_router`
   in `packctl/validation.py`: the pack now installs as one routed skill instead of 47 top-level
   skills plus a `_shared` folder that sat among them like a skill. `python -m packctl install --target DIR

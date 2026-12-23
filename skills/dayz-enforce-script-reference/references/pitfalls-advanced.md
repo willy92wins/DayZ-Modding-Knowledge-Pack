@@ -718,7 +718,7 @@ Verification: static trace through the vanilla script tree (TransferZ audit, 202
 These are diagnostic checks for 1.30. Reproduce the smallest expression on the target build before attributing it to the compiler.
 
 - **Vector sums.** Evaluate each operand in its own local before adding. With `(0,1,2)` constructed inline and a helper returning `(10,0,0)`, the combined expression yielded `(20,0,0)` on both peers in a 1.30.164289 probe. Use distinct components so losing one operand is visible.
-- **Two strings in one call.** Store each formatter result separately, including indirect calls through another helper. In a persistence trace, two distinct IDs became identical in the same argument list. Compare with separate statements and known distinct IDs. Reuse of a return temporary is a hypothesis.
+- **Two strings in one call.** Store each formatter result separately, including indirect calls through another helper. In a persistence trace, two distinct IDs became identical in the same argument list. Compare with separate statements and known distinct IDs. Reuse of a return temporary is a hypothesis. For a sum of two calls, which is measured, see [losing the first text](#losing-the-first-text-in-a-sum-of-two-calls).
 - **Long strings.** Check lengths and a tail sentinel before and after `Replace`. A 3,730-byte JSON sample shrank to 1,443 bytes in a diagnostic run. Test reconstruction from slices and verify the complete decoded payload. This sample establishes no general size limit.
 - **File state.** `FileHandle` is a typedef of `int[]` (`1_core/proto/ensystem.c:390`). Track open state separately. A comparison with zero compiling does not make assigning zero valid.
 - **Settings extensions.** Before extending a settings class, inspect generic loaders instantiated on that class that accept the current instance as an output. Compile with the actual dependency. If the binding fails, operate on the loaded settings through a supported hook.
@@ -757,3 +757,35 @@ DayZ 1.30 declares these APIs and flags in `3_game/global/game.c:449,680,703–7
 **Scope of the test.** On 2026-12-15 the server compiled and called a new method on each of `ComponentsBank` (3_Game), `ItemBase`, `ZombieBase` and `AnimalBase` (4_World). The control proves those four declarations work. Check the callback and its visibility separately. For example, `DayZCreatureAI.ProcessStepEvent` is private (`3_game/entities/dayzanimal.c:372`).
 
 Run `tools/dayz-script-validator/scripts/script_validator.py` on the addon. `ES-MODDED-ENGINE-CLASS` checks exact targets the engine has rejected. These tests establish no general rule based on native methods or inheritance. Test a new target in isolation before adding it to the rule.
+
+## Losing the first text in a sum of two calls
+
+[EXACT][CLAIM-ENFORCE-CONCAT-TWO-CALLS-130] In `F(a) + G(b)`, when `G` calls `F` again inside, the text that the first `F` returned is lost and another one comes out in its place. It compiles, and neither the compiler nor the script log reports it: only the text is wrong. Look for this when a line is missing one field and repeats another.
+
+```c
+// WRONG: GroupFields() calls TextField() too. The line loses "uid" and has "group" twice.
+string fields = TextField("uid", uid) + GroupFields(groupID, uid);
+
+// RIGHT: keep the text of either call in a variable before the sum.
+string tail = GroupFields(groupID, uid);
+string fields = TextField("uid", uid) + tail;
+```
+
+Measured on a DayZDiag 1.30.164484 server on 2026-12-22, with the same results in three more starts the next day. The functions are static script functions that return a `string`: `One(text)` returns `"[" + text + "]"` and `Two(text)` returns `"<" + text + ">"`.
+
+| Sum | What the second function does | Result |
+|---|---|---|
+| `got = One("a") + One("b");` | Calls nothing | `[a][b]`, right |
+| `got = One("a") + OtherInside("b");` | Returns `Two(text) + Two("z")` | `[a]<b><z>`, right |
+| `got = One("a") + SameInside("b");` | Returns `One(text) + One("z")` | `[b][b][z]`, **wrong** |
+| `got = One("a") + SplitInside("b");` | Keeps `One(text)` and `One("z")` in variables and returns their sum | `[z][b][z]`, **wrong** |
+| `got = One("a");` then `got = got + SameInside("b");` | As above | `[a][b][z]`, right |
+| `tail = SameInside("b");` then `got = One("a") + tail;` | As above | `[a][b][z]`, right |
+
+The variable belongs in the function that adds the two texts. Variables inside `G` do not help, as `SplitInside` shows.
+
+**Not measured.** Engine functions such as `ToString`, other return types, several calls in one argument list, a sum that is returned or passed as an argument, functions that are not static, an `F` without parameters, an `F` reached through a third function, and retail builds. The safe form costs one variable, so use it there too. Why the text is lost is not known.
+
+**One sum that kept its text.** Vanilla adds `"[wpnfsm] " + Object.GetDebugName(...) + " warning ..." + e.DumpToString()` (`4_world/systems/inventory/dayzplayerinventory.c:319`), and `DumpToString` calls `Object.GetDebugName` twice (`4_world/entities/firearms/fsm/events.c:62-68`). The first text was right in every log line read. That sum starts with a literal and has another one between the calls. It is one observation, not a form to rely on.
+
+**Check it offline.** `tools/dayz-script-validator/scripts/script_validator.py` reports it as `ES-CONCAT-RESULT-OVERWRITTEN`: FAIL for the shape that was measured, WARN for the unmeasured ones it can resolve. It does not judge engine functions, other types or several calls in one argument list, so its silence says nothing about them.
