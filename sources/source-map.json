@@ -24290,10 +24290,20 @@
           "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
           "source_revision": "540d7de34d6c6d76898f6415b9cd1684a94c4c11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored UI localization audit guidance (2026-12-23), drafted by local DeepSeek and edited by Dot. Source-verified example: willy92wins/Nexo-Deathmatch at ea3e7248d9b9bea09117548a2bee1efd69202cf7, dev/F1-REPORT.md:75 and NexoDM/stringtable.csv:2,5; literal search of current addon scripts/layouts finds neither cited key. Design recommendation only; no new API or engine claim, runtime check or third-party payload.",
+          "license": "MIT",
+          "source_hash": "1a6272d84f036b4f942151c1e9234776c03d8eb1195c8824f4ad477bd86c9588",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
+          "source_revision": "dot-ui-localization-audit@2026-12-23",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "360494dc5bca92e715c87891374cd1c4e2da230e3abd39e143d0bd32f426ec51",
+      "output_hash": "1a6272d84f036b4f942151c1e9234776c03d8eb1195c8824f4ad477bd86c9588",
       "output_path": "skills/dayz-ui-development/references/plan-to-implementation.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"

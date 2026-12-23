@@ -352,6 +352,23 @@ typo-likely / 2 WARN verify; `--json` for machine output). It cross-checks the w
 6. Every `Binding_Name` / `Relay_Command` matches a controller property/method exactly (still manual —
    grep both sides).
 
+#### Translation coverage is a separate gate
+
+[DESIGN] A literal key found in the addon's stringtable is not proof of translation
+coverage. Prioritize keys used by current layouts and scripts; record dynamic
+references separately for review, rather than assuming unreferenced keys are dead.
+Check the intended languages and preserve placeholders and key identities. A value
+identical to English is a review candidate, not an automatic failure: names,
+standard gaming terminology, abbreviations and deliberate fallbacks can be valid.
+Use the [native check for localized table headings](../SKILL.md#native-check-for-localized-table-headings)
+for client-language selection and rendered fit.
+
+For example, Nexo Deathmatch's pinned [F1 report, line 75](https://github.com/willy92wins/Nexo-Deathmatch/blob/ea3e7248d9b9bea09117548a2bee1efd69202cf7/dev/F1-REPORT.md#L75)
+documents retained unused keys, while the [same revision's stringtable, lines 2 and 5](https://github.com/willy92wins/Nexo-Deathmatch/blob/ea3e7248d9b9bea09117548a2bee1efd69202cf7/NexoDM/stringtable.csv#L2-L5)
+contains English fallbacks for `STR_NEXODM_GAME_FULL` and `STR_NEXODM_ROLE_PARTICIPANT`.
+Their presence is not evidence of a current player-visible translation gap; do not
+remove keys solely because a literal-reference search finds none.
+
 #### Split object menus
 
 [DESIGN] A cabinet opens but its item count is missing. **Trace the interaction before
