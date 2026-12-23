@@ -42,6 +42,12 @@ SKIP_AND_FAIL = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _no_router_check(monkeypatch) -> None:
+    """These fixture packs hold bare test folders, not playbooks the router could list."""
+    monkeypatch.setattr("packctl.validation.validate_router", lambda root: [])
+
+
 def test_gate_runs_validation_and_two_reproducible_builds(
     repo_factory,
     tmp_path: Path,

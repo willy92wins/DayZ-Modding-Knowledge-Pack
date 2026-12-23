@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `dayz-server-performance`: `references/engine-limits.md` gains the overflow of the engine's 32-bit frame
+  counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
+  not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
+  the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
+
+## [2.0.0] - 2026-12-23
+
+The pack installs as one skill, `dayz`, from a ZIP or with `packctl install`; 13 skills gained the
+`dayz-` prefix. Most of what is new for users comes from @bzed: the single skill (#228), Linux and
+Proton support (#161), `dayz-mod-dev` and the Linux test harness (#183), `dayzmake` 3.1.0 (#195) and
+`dayzmake mcp` (#196), and the reports behind the skill names (#214) and routing hints (#215). Also
+new: the skills `dayz-server-performance` and `dayz-playersdb`, the tool `dayz-auto-remesh`, more
+script validator rules, texture, animation and Workshop references, and the vanilla citations moved
+to DayZ 1.30.164423 stable. Coming from v1.7.0 or older, remove the pack's old skill folders first.
+
 ### Skill maintenance
 
 - Fixed `ES-MODDED-ENGINE-CLASS` for `EntityAI`, `DayZCreatureAI` and `DamageSystem`. The Enforce reference now explains the two compiler messages and lists tested alternatives for items, infected and animals.
@@ -15,10 +32,51 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `dayz-server-performance`: `references/engine-limits.md` gains the overflow of the engine's 32-bit frame
-  counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
-  not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
-  the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
+- `packctl install` (`packctl/install.py`, `packctl/router_template.md`) and `validate_router`
+  in `packctl/validation.py`: the pack now installs as one routed skill instead of 47 top-level
+  skills plus a `_shared` folder that sat among them like a skill. `python -m packctl install --target DIR
+  [--root .] [--name dayz] [--force] [--dry-run]` builds `<DIR>/dayz/` with a generated
+  `SKILL.md` (the only description Claude sees: front-matter `name: dayz`, a trigger
+  description under 1024 characters, usage rules, the four rules, and the full description of
+  every `skills/dayz-*` playbook, sorted) plus `_shared/` and every `dayz-*/` folder copied
+  as-is, so `../_shared/` and `../dayz-mod-dev/` links keep resolving. Claude Code does not
+  discover `SKILL.md` files nested in another skill folder, so the playbooks stay out of the
+  listing until the router points at them. `__pycache__`, `*.pyc` and the maintainer-only
+  `tests/` folders are not copied. A `.dayz-pack-bundle.json` marker (source commit, skill
+  list) lets a reinstall replace a previous bundle (built in a sibling temp folder, then
+  swapped); a `<name>` folder without the marker is refused unless `--force`. After the
+  install the target is scanned for folders of the old shape (any `dayz-*` name, `_shared`,
+  the pre-#214 unprefixed names) and they are listed in a warning, never deleted.
+  `packctl bundle --output FILE.zip [--root .] [--name dayz]` writes the same tree as a
+  reproducible ZIP (one top-level `dayz/` folder, sorted members, fixed 1980 timestamps, stored,
+  mode 0644 or 0755 where git records the executable bit, LF as committed, forward slashes) with
+  a timestamp-free marker (source commit, skill list), so an unzipped bundle is replaced by a
+  later `packctl install` without `--force`; two runs from one commit are byte-identical (test),
+  and a dirty tree is refused as in `packctl build`. Releases attach `dayz-skill-<version>.zip`
+  from this command; `packctl build` is unchanged and does not emit it, so the release archive
+  and the gate's reproducibility check are untouched. `packctl install --link` (developer mode)
+  writes the router and marker as real files and `_shared`/`dayz-*` as absolute symlinks into
+  `skills/`; replacing a linked bundle unlinks the symlinks and never descends into the repo
+  (tested); a symlink failure (Windows without Developer Mode) stops with a message suggesting
+  the copy install. A failed swap of the old/new bundle (open handles, antivirus, a running
+  Claude Code on Windows) rolls back and the CLI prints "close Claude Code ... and retry" with
+  exit 1 and no traceback. Docs (README section 2, AGENTS.md, GETTING-STARTED.md, CLAUDE.md)
+  list unzip, checkout and `--link` installs; unzip, install, reinstall, a locked folder and a
+  foreign folder were run on Windows 11 (2026-12-23); Codex CLI 0.170.0 lists the nested
+  playbooks one by one, so the bundle saves it nothing, and other hosts were not checked. An existing folder counts as ours only when it is a real folder whose
+  marker is a regular file that names this installer and this bundle, checked again on what the
+  swap moved aside; a link or junction is replaced only with `--force`, and only the link is
+  removed. The marker records the SHA-256 of every file, and a reinstall refuses, naming them, when
+  files were added or changed inside the bundle; `--force` discards them. The ZIP packs the committed files, so ignored files and local CRLF stay out. The
+  repository layout under `skills/` is unchanged. The new `router` check in `packctl
+  validate` reports `SKILL-ROUTER-RENDER`, `SKILL-ROUTER-DESCRIPTION` (empty or over 1024
+  characters), `SKILL-ROUTER-MISSING-SKILL` (every `skills/dayz-*` folder, with or without a
+  `SKILL.md`) and `SKILL-ROUTER-DEAD-REFERENCE` (a playbook the template names that does not
+  exist); front-matter values that go on over several lines are measured whole; tests in `tests/packctl/test_install.py`.
+  Skill-mounted live evals (`packctl/live_evals.py`) now mount the same bundle
+  (`.claude/skills/dayz/` via `build_bundle`, so `../_shared/` links resolve);
+  `skill_under_test` must exist in it, and `.claude/skills/dayz/...` citations resolve against
+  the mounted tree. The baseline arm still mounts nothing.
 - `dayz-animation-pipeline`: `references/anm-direct-set6.md`, the first route in the skill that writes and
   reads a survivor `.anm` directly, through the third-party DayZ Animation Studio 0.9.5 kit (MIT, cited, not
   vendored): event-free clips only for writing, any survivor clip with its `EVNT` events for reading. Its
