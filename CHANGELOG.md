@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-basebuilding`: the placement ghost is its own `<Kit>Placing` class and model, as in vanilla. Covers what goes
+  wrong when the placed object is reused (half height, never placeable, fixed colours), the model and config that fix
+  it, and an in-game check. Seen and fixed on DayZDiag 1.30.164484 (2026-12-23).
 - `dayz-script-validator`: `ES-CONCAT-RESULT-OVERWRITTEN` (FAIL or WARN), for `F(a) + G(b)` where `G` calls `F`
   again inside: the text of the first `F` is lost and another one comes out in its place, with nothing reported.
   Found in a mod's event log and measured on a DayZDiag 1.30.164484 server (2026-12-22), with static script functions

@@ -189,7 +189,10 @@ base-building entity done, verify ALL of these — each is a silent-corruption s
 
 - **The same fallback sets a crop's harvest yield: raising its `varStackMax` changes the vanilla yield** (DayZ 1.30.164014 Exp) [EXACT][CLAIM-HARVEST-YIELD-STACKMAX-130]: `PlantBase.Harvest` creates each crop pile with `SetQuantity(GetQuantityMax())` (`4_World/Entities/GardenBase/PlantBase.c:575-576`), and for a splitable item `GetQuantityMax` resolves to `varStackMax` when the slot declares no stack max (`4_World/Entities/ItemBase.c:3439-3472`). `SetQuantity` clamps to `[min, max]` (`4_World/Entities/ItemBase.c:3356`), so a scripted yield above the stack size was silently clipped until the mod replaced the harvest quantity.
 
-- **A green/red placement hologram needs TWO declarations, and neither is the one the name
+- **Give the ghost its own `<Kit>Placing` class and model; do not reuse the placed object.** A reused model can
+  sit at half height, never become placeable and keep its normal colours. The vanilla pattern, the symptom table and
+  the in-game check are in `references/entity-lifecycle.md`, "The ghost is its own `<Kit>Placing` class".
+- **A placement hologram that changes with validity needs TWO declarations, and neither is the one the name
   suggests.** `Hologram.RefreshVisual` tints by calling `SetObjectTexture`/`SetObjectMaterial` on a
   **hidden-selection index** (`hologram.c:1546-1565`). That index comes from `GetHiddenSelection`,
   which **falls back to 0 when the name is absent** (`:1523-1531`) — so a model with no
