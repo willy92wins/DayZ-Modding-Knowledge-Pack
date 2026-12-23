@@ -182,6 +182,9 @@ from detectors.es_proto_argument_downcast import (
 from detectors.es_script_argument_downcast import (
     check_es_script_argument_downcast,
 )
+from detectors.es_concat_result_overwritten import (
+    check_es_concat_result_overwritten,
+)
 from detectors.es_undeclared_static_member import (
     check_es_undeclared_static_member,
 )
@@ -514,6 +517,11 @@ def validate_addon(addon_root, external_roots=None, vanilla_root=None,
     )
     errors.extend(script_downcast_errors)
     warnings.extend(script_downcast_warnings)
+    concat_errors, concat_warnings = check_es_concat_result_overwritten(
+        addon_sources, external_sources, vanilla_root
+    )
+    errors.extend(concat_errors)
+    warnings.extend(concat_warnings)
     errors.extend(
         check_es_undeclared_static_member(
             addon_sources, external_sources, vanilla_root

@@ -8143,6 +8143,663 @@ class TestScriptArgumentDowncast(unittest.TestCase):
         self.assertEqual([10, 12], _script_lines(source))
 
 
+CONCAT = FIXTURES / "concat_result_overwritten"
+CONCAT_RULE = "ES-CONCAT-RESULT-OVERWRITTEN"
+
+
+def _concat_findings(source, external=(), vanilla=None, path="scripts/4_World/x.c"):
+    from detectors.es_concat_result_overwritten import (
+        check_es_concat_result_overwritten,
+    )
+    from stripper import strip_enforce_comments_and_strings
+
+    def strip(text):
+        return strip_enforce_comments_and_strings(text, "x.c")[0]
+
+    return check_es_concat_result_overwritten(
+        [(path, strip(source))],
+        [(rel_path, strip(text)) for rel_path, text in external],
+        vanilla,
+    )
+
+
+def _concat_lines(source, external=(), vanilla=None):
+    """(line, severity) of every finding, in order."""
+    errors, warnings = _concat_findings(source, external, vanilla)
+    return sorted((f["line"], f["severity"]) for f in errors + warnings)
+
+
+class TestConcatResultOverwritten(unittest.TestCase):
+    """ES-CONCAT-RESULT-OVERWRITTEN: `F(a) + G(b)` where G calls F again inside.
+
+    DayZDiag 1.30.164484, 2026-12-22, static script functions that return a
+    string, One(t) giving "[t]": One(a) + SameInside(b), which returns
+    One(b) + One(z), gave [b][b][z], and One(a) + SplitInside(b), which keeps
+    both in variables first, gave [z][b][z]. One(a) + One(b), a second
+    function that never calls One, and either text kept in a variable before
+    the sum came out right. Nothing was reported in any of them.
+    """
+
+    MEASURED = (
+        "(DayZDiag 1.30.164484: One(a) + SameInside(b), which returns One(b) + "
+        "One(z), gave [b][b][z] where [a][b][z] was due)"
+    )
+
+    def _run(self, folder, *options):
+        """The exit code, and the rule's (file, line, severity) in the report."""
+        exit_code, result = script_validator.run([str(folder), *options])
+        assert_standard_findings(self, result)
+        found = [
+            (pathlib.PurePath(f["file"]).name, f["line"], f["severity"], where)
+            for where in ("errors", "warnings")
+            for f in result[where] if f["rule_id"] == CONCAT_RULE
+        ]
+        return exit_code, found, result
+
+    def test_the_measured_bad_sums_fail(self):
+        exit_code, found, result = self._run(CONCAT / "bad")
+
+        self.assertEqual(1, exit_code)
+        self.assertEqual(
+            [
+                ("fx_event_log.c", 17, "FAIL", "errors"),
+                ("fx_text.c", 26, "FAIL", "errors"),
+                ("fx_text.c", 28, "FAIL", "errors"),
+            ],
+            sorted(found),
+        )
+        messages = {
+            (pathlib.PurePath(e["file"]).name, e["line"]): e["message"]
+            for e in _errors_of(result, CONCAT_RULE)
+        }
+        first = messages["fx_text.c", 26]
+        self.assertTrue(first.startswith("[FAIL] "), first)
+        self.assertIn(
+            "line 26: 'One(...) + SameInside(...)': FX_Text.SameInside calls "
+            "FX_Text.One again inside. The text of the first One(...) is then lost",
+            first,
+        )
+        self.assertIn(self.MEASURED, first)
+        self.assertIn("'string tail = SameInside(...);'", first)
+        self.assertIn("'One(...) + tail'", first)
+        self.assertNotIn("not measured", first)
+        self.assertIn(
+            "line 17: 'TextField(...) + GroupFields(...)': "
+            "FX_EventLog.GroupFields calls FX_EventLog.TextField again inside",
+            messages["fx_event_log.c", 17],
+        )
+
+    def test_the_measured_good_sums_pass(self):
+        exit_code, found, result = self._run(CONCAT / "ok")
+
+        self.assertEqual([], found)
+        self.assertEqual((0, "PASS"), (exit_code, result["status"]))
+
+    def test_the_sum_is_judged_wherever_it_stands(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    static string F(string t) { return t; }",            # 3
+            "    static string G(string t) { return F(t) + t; }",     # 4
+            "    static void Take(string t, string u) { }",           # 5
+            "",                                                       # 6
+            "    static string Run(string s, map<string, int> m)",    # 7
+            "    {",                                                  # 8
+            "        string v = F(\"a\") + G(\"b\");",                # 9
+            "        s += F(\"a\") + G(\"b\");",                      # 10
+            "        Take(F(\"a\") + G(\"b\"), s);",                  # 11
+            "        Take(s, F(\"a\") + G(\"b\"));",                  # 12
+            "        s = s + (F(\"a\") + G(\"b\"));",                 # 13
+            "        s = F(\"a\") + G(\"b\") + \"x\" + s;",           # 14
+            "        if (s == \"x\" && F(\"a\") + G(\"b\") == s)",    # 15
+            "            m[F(\"a\") + G(\"b\")] = 1;",                # 16
+            "        s = F(\"a\") // the first text",                 # 17
+            "            + G(\"b\");",                                # 18
+            "        array<string> l = {F(\"a\") + G(\"b\")};",       # 19
+            "        bool c = s == \"x\" || F(\"a\") + G(\"b\") == s;",  # 20
+            "        l[0] = F(\"a\") + G(\"b\");",                    # 21
+            "        c = s == F(\"a\") + G(\"b\");",                  # 22
+            "        return F(\"a\")+G(\"b\");",                      # 23
+            "        s =",                                            # 24
+            "            F(\"a\") + G(\"b\") ;",                      # 25
+            "    }",                                                  # 26
+            "}",                                                      # 27
+        )
+
+        # Only the whole value of an assignment is measured.
+
+        self.assertEqual(
+            [
+                (n, "FAIL" if n in (9, 17, 21, 25) else "WARN")
+                for n in (9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25)
+            ],
+            _concat_lines(source),
+        )
+
+    def test_a_sum_in_a_method_that_returns_a_template_is_judged(self):
+        # shared/method_recognition.py reads no such method; the class around
+        # the call is all that a call without a receiver needs.
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    static string F(string t) { return t; }",            # 3
+            "    static string G(string t) { return F(t); }",         # 4
+            "    ref FX_C other;",                                    # 5
+            "    array<string> Run(FX_D other)",                      # 6
+            "    {",                                                  # 7
+            "        array<string> l = new array<string>;",           # 8
+            "        string s = F(\"a\") + G(\"b\");",                # 9
+            "        s = F(\"a\") + other.G(\"b\");",                 # 10
+            "        return l;",                                      # 11
+            "    }",                                                  # 12
+            "}",                                                      # 13
+            "class FX_D",                                             # 14
+            "{",                                                      # 15
+            "    string G(string t) { return t; }",                   # 16
+            "}",                                                      # 17
+        )
+
+        # `other` is the parameter there, not the member, and no parameter of
+        # that method is read.
+        self.assertEqual([(9, "FAIL")], _concat_lines(source))
+
+    def test_only_two_calls_that_start_their_sum_are_judged(self):
+        silent = [
+            # Text or a value between the calls, or before the first one.
+            "s = F(\"a\") + \"x\" + G(\"b\");",
+            "s = F(\"a\") + v + G(\"b\");",
+            "s = \"x\" + F(\"a\") + G(\"b\");",
+            "s = v + F(\"a\") + G(\"b\");",
+            "s = \"x\" + F(\"a\") + \"y\" + G(\"b\");",
+            "s = F(\"a\") + F(\"b\") + G(\"c\");",
+            # One of them is in an argument, in parentheses or not.
+            "s = F(\"a\") + H(G(\"b\"));",
+            "s = H(F(\"a\")) + G(\"b\");",
+            "Take(F(\"a\"), G(\"b\"));",
+            "s = (F(\"a\")) + G(\"b\");",
+            "s = F(\"a\") + (G(\"b\"));",
+            # What is added is not what the call returned.
+            "s = F(\"a\") + G(\"b\").Substring(0, 1);",
+            "s = F(\"a\").Substring(0, 1) + G(\"b\");",
+            "s = F(\"a\") + G(\"b\")[0];",
+            # The second text is not added after the first.
+            "s = G(\"b\") + F(\"a\");",
+            "s = F(\"a\"); s = s + G(\"b\");",
+            "string t = G(\"b\"); s = F(\"a\") + t;",
+            # No binary plus.
+            "i = F(\"a\").Length(); i++; s = G(\"b\");",
+        ]
+        for statement in silent:
+            source = _lines(
+                "class FX_C",
+                "{",
+                "    static string F(string t) { return t; }",
+                "    static string G(string t) { return F(t); }",
+                "    static string H(string t) { return t; }",
+                "    static void Take(string t, string u) { }",
+                "    static void Run(string s, string v, int i)",
+                "    {",
+                "        " + statement,
+                "    }",
+                "}",
+            )
+            self.assertEqual([], _concat_lines(source), statement)
+
+    def test_what_nobody_measured_warns(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    static string F(string t) { return t; }",            # 3
+            "    static string Near(string t) { return F(t); }",      # 4
+            "    static string Far(string t) { return Near(t); }",    # 5
+            "    string I(string t) { return t; }",                   # 6
+            "    string NearI(string t) { return I(t); }",            # 7
+            "    string FarI(string t) { return NearI(t); }",         # 8
+            "",                                                       # 9
+            "    void Run()",                                         # 10
+            "    {",                                                  # 11
+            "        string s = F(\"a\") + Near(\"b\");",             # 12
+            "        s = F(\"a\") + Far(\"b\");",                     # 13
+            "        s = I(\"a\") + NearI(\"b\");",                   # 14
+            "        s = I(\"a\") + FarI(\"b\");",                    # 15
+            "        s = N() + NearN();",                             # 16
+            "        Print(NI() + FarNI());",                         # 17
+            "        Print(F(\"a\") + Near(\"b\"));",                 # 18
+            "    }",                                                  # 19
+            "    static string N( ) { return \"n\"; }",               # 20
+            "    static string NearN() { return N(); }",              # 21
+            "    string NI() { return \"n\"; }",                      # 22
+            "    string NearNI() { return NI(); }",                   # 23
+            "    string FarNI() { return NearNI(); }",                # 24
+            "}",                                                      # 25
+        )
+
+        errors, warnings = _concat_findings(source)
+        self.assertEqual([(12, "FAIL")], [(e["line"], e["severity"]) for e in errors])
+        self.assertEqual(
+            [(line, "WARN") for line in (13, 14, 15, 16, 17, 18)],
+            [(w["line"], w["severity"]) for w in warnings],
+        )
+        for finding in errors + warnings:
+            self.assertEqual(CONCAT_RULE, finding["rule_id"])
+            self.assertEqual(CONCAT_RULE, finding["check"])
+        messages = [w["message"] for w in warnings]
+        far, instance, both = messages[:3]
+        self.assertTrue(
+            far.startswith("[WARN] scripts/4_World/x.c line 13: "), far
+        )
+        self.assertIn(
+            "'F(...) + Far(...)': FX_C.Far reaches FX_C.F again inside, through "
+            "FX_C.Near.",
+            far,
+        )
+        self.assertIn(
+            "'I(...) + NearI(...)': FX_C.NearI calls FX_C.I again inside.", instance
+        )
+        self.assertIn(
+            "'I(...) + FarI(...)': FX_C.FarI reaches FX_C.I again inside, "
+            "through FX_C.NearI.",
+            both,
+        )
+        # Each one says what it was measured without.
+        place = "a sum that is not the whole value of an assignment"
+        static = "a function that is not static"
+        bare = "a function without parameters"
+        through = "a call through another function"
+        for message, missing in zip(messages, (
+            [through], [static], [static, through], [bare],
+            [place, static, bare, through], [place],
+        )):
+            self.assertIn(
+                "this is not measured: " + ", ".join(missing) + ". Keep the text",
+                message,
+            )
+            self.assertIn(self.MEASURED, message)
+            self.assertIn("(...) + tail'", message)
+            self.assertNotIn("is then lost", message)
+        # The validator counts the FAIL as an error and the rest as warnings,
+        # and warnings alone exit 2.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "x.c"
+            path.write_text(source, encoding="utf-8")
+            exit_code, found, _result = self._run(path)
+            self.assertEqual(1, exit_code)
+            self.assertEqual(
+                [(12, "errors")] + [(n, "warnings") for n in (13, 14, 15, 16, 17, 18)],
+                [(line, where) for _file, line, _severity, where in found],
+            )
+            path.write_text(
+                source.replace("string s = F(\"a\") + Near(\"b\")", "string s"),
+                encoding="utf-8",
+            )
+            exit_code, found, _result = self._run(path)
+            self.assertEqual((2, 6), (exit_code, len(found)))
+
+    def test_only_script_functions_that_return_a_string_are_judged(self):
+        pairs = [
+            ("static int F(string t) { return 1; }", "static string G(string t) { F(t); return t; }"),
+            ("static vector F(string t) { return \"0 0 0\"; }", "static string G(string t) { F(t); return t; }"),
+            ("static array<string> F(string t) { return null; }", "static string G(string t) { F(t); return t; }"),
+            ("static string F(string t) { return t; }", "static int G(string t) { F(t); return 1; }"),
+            ("static string F(string t) { return t; }", "static ref array<string> G(string t) { F(t); return null; }"),
+            # Functions of the engine have no body to read, and no measurement.
+            ("static proto string F(string t);", "static string G(string t) { return F(t); }"),
+            ("static string F(string t) { return t; }", "static proto string G(string t);"),
+        ]
+        for first, second in pairs:
+            source = _lines(
+                "class FX_C", "{",
+                "    " + first,
+                "    " + second,
+                "    static void Run(string s) { s = F(\"a\") + G(\"b\"); }",
+                "}",
+            )
+            self.assertEqual([], _concat_lines(source), (first, second))
+        # Attributes and modifiers around `string` change nothing.
+        source = _lines(
+            "class FX_C", "{",
+            "    [Obsolete(\"no\")]",
+            "    protected static",
+            "        string F(string t) { return t; }",
+            "    override protected string G(string t) { return F(t); }",
+            "    void Run(string s) { s = F(\"a\") + G(\"b\"); }",
+            "}",
+        )
+        self.assertEqual([(7, "FAIL")], _concat_lines(source))
+
+    def test_each_receiver_is_resolved(self):
+        source = _lines(
+            "class FX_Base",                                          # 1
+            "{",                                                      # 2
+            "    static string F(string t) { return t; }",            # 3
+            "    string G(string t) { return this.F(t); }",           # 4
+            "}",                                                      # 5
+            "",                                                       # 6
+            "class FX_Child : FX_Base",                               # 7
+            "{",                                                      # 8
+            "    ref FX_Base m_Base;",                                # 9
+            "    FX_Base Get() { return m_Base; }",                   # 10
+            "",                                                       # 11
+            "    void Run(FX_Base given, array<ref FX_Base> many)",   # 12
+            "    {",                                                  # 13
+            "        FX_Child local = this;",                         # 14
+            "        string s = F(\"a\") + G(\"b\");",                # 15
+            "        s = this.F(\"a\") + this.G(\"b\");",             # 16
+            "        s = FX_Base.F(\"a\") + given.G(\"b\");",         # 17
+            "        s = FX_Child.F(\"a\") + local . G(\"b\");",      # 18
+            "        s = FX_Base . F(\"a\") + m_Base.G(\"b\");",      # 19
+            "        s = F(\"a\") + unknown.G(\"b\");",               # 20
+            "        s = F(\"a\") + Get().G(\"b\");",                 # 21
+            "        s = F(\"a\") + local.m_Base.G(\"b\");",          # 22
+            "        s = F(\"a\") + many[0].G(\"b\");",               # 23
+            "        s = super.F(\"a\") + G(\"b\");",                 # 24
+            "        s = F(\"a\") + super.G(\"b\");",                 # 25
+            "        s = FX_Missing.F(\"a\") + G(\"b\");",            # 26
+            "    }",                                                  # 27
+            "}",                                                      # 28
+            "",                                                       # 29
+            "modded class FX_Child",                                  # 30
+            "{",                                                      # 31
+            "    void More(string s) { s = F(\"a\") + G(\"b\"); }",   # 32
+            "}",                                                      # 33
+        )
+
+        # From line 20 to 26, what the receiver is is not known.
+        self.assertEqual(
+            [(line, "FAIL") for line in (15, 16, 17, 18, 19, 32)],
+            _concat_lines(source),
+        )
+        errors, _warnings = _concat_findings(source)
+        self.assertIn(
+            "'FX_Base.F(...) + given.G(...)': FX_Base.G calls FX_Base.F again inside",
+            errors[2]["message"],
+        )
+
+    def test_the_call_inside_is_resolved_too(self):
+        # A function of the same name in another class is another function.
+        source = _lines(
+            "class FX_A",                                             # 1
+            "{",                                                      # 2
+            "    static string F(string t) { return t; }",            # 3
+            "}",                                                      # 4
+            "class FX_B",                                             # 5
+            "{",                                                      # 6
+            "    static string F(string t) { return t; }",            # 7
+            "    static string G(string t) { return F(t); }",         # 8
+            "    static string ViaA(string t) { return FX_A.F(t); }",  # 9
+            "    static string New(string t)",                        # 10
+            "    {",                                                  # 11
+            "        F item = new F(t);",                             # 12
+            "        return t;",                                      # 13
+            "    }",                                                  # 14
+            "}",                                                      # 15
+            "class FX_D : FX_B",                                      # 16
+            "{",                                                      # 17
+            "    static override string F(string t) { return t; }",   # 18
+            "    static string Up(string t) { return super.F(t); }",  # 19
+            "}",                                                      # 20
+            "class FX_User",                                          # 21
+            "{",                                                      # 22
+            "    void Run(string s)",                                 # 23
+            "    {",                                                  # 24
+            "        s = FX_A.F(\"a\") + FX_B.G(\"b\");",             # 25
+            "        s = FX_B.F(\"a\") + FX_B.G(\"b\");",             # 26
+            "        s = FX_A.F(\"a\") + FX_B.ViaA(\"b\");",          # 27
+            "        s = FX_B.F(\"a\") + FX_B.ViaA(\"b\");",          # 28
+            "        s = FX_B.F(\"a\") + FX_B.New(\"b\");",           # 29
+            "        s = FX_D.F(\"a\") + FX_D.G(\"b\");",             # 30
+            "        s = FX_D.F(\"a\") + FX_D.Up(\"b\");",            # 31
+            "    }",                                                  # 32
+            "}",                                                      # 33
+        )
+
+        self.assertEqual([(26, "FAIL"), (27, "FAIL")], _concat_lines(source))
+
+    def test_a_function_that_may_be_another_one_is_skipped(self):
+        run = "    void Run(string s) { s = F(\"a\") + G(\"b\"); }"
+        f = "    static string F(string t) { return t; }"
+        g = "    static string G(string t) { return F(t); }"
+        control = _lines("class FX_C", "{", f, g, run, "}")
+        self.assertEqual([(5, "FAIL")], _concat_lines(control))
+        cases = {
+            "two parameter lists": _lines(
+                "class FX_C", "{", f, g,
+                "    static string F(string t, int n) { return t; }", run, "}",
+            ),
+            "another parameter list up the chain": _lines(
+                "class FX_P", "{",
+                "    static string F(int n) { return \"\"; }", "}",
+                "class FX_C : FX_P", "{", f, g, run, "}",
+            ),
+            "also a global function": control + _lines(
+                "string F(string t) { return t; }"
+            ),
+            "a global function": _lines(
+                "string F(string t) { return t; }",
+                "string G(string t) { return F(t); }",
+                "class FX_C", "{", run, "}",
+            ),
+            "a sum in a global function": _lines(
+                "class FX_C", "{", f, g, "}",
+                "void Run(string s) { s = F(\"a\") + G(\"b\"); }",
+            ),
+            "a parent nobody declares": _lines(
+                "class FX_C : FX_Missing", "{", g, run, "}",
+            ),
+            "a chain that comes back": _lines(
+                "class FX_C : FX_P", "{", g, run, "}",
+                "class FX_P : FX_C", "{", "}",
+            ),
+            "a class whose braces never close": _lines(
+                "class FX_C", "{", f, g, run, "    void Open() {", "}",
+            ),
+            "another body whose braces never close": control + _lines(
+                "modded class FX_C", "{", "    void Open() {", "}",
+            ),
+        }
+        for name, source in cases.items():
+            self.assertEqual([], _concat_lines(source), name)
+        # The global function of another root counts as well.
+        self.assertEqual(
+            [],
+            _concat_lines(
+                control,
+                external=[("scripts/3_Game/g.c", "string G(string t) { return t; }\n")],
+            ),
+        )
+
+    def test_a_class_above_that_cannot_be_followed_changes_nothing(self):
+        # DayZ declares Man more than once, so no chain through it resolves,
+        # and every mod of PlayerBase is below it.
+        source = _lines(
+            "class FX_Top {}",                                        # 1
+            "class FX_Other {}",                                      # 2
+            "class FX_Man : FX_Top {}",                               # 3
+            "class FX_Man : FX_Other {}",                             # 4
+            "class FX_Player : FX_Man",                               # 5
+            "{",                                                      # 6
+            "    static string F(string t) { return t; }",            # 7
+            "}",                                                      # 8
+            "modded class FX_Player",                                 # 9
+            "{",                                                      # 10
+            "    string G(string t) { return F(t); }",                # 11
+            "    void Run(string s) { s = F(\"a\") + G(\"b\"); }",    # 12
+            "}",                                                      # 13
+        )
+
+        self.assertEqual([(12, "FAIL")], _concat_lines(source))
+
+    def test_every_body_of_a_function_has_to_call(self):
+        # The last modded body is the one that runs, and it may not call F.
+        def source(body):
+            return _lines(
+                "class FX_C",                                         # 1
+                "{",                                                  # 2
+                "    static string F(string t) { return t; }",        # 3
+                "    string G(string t) { return F(t); }",            # 4
+                "}",                                                  # 5
+                "modded class FX_C",                                  # 6
+                "{",                                                  # 7
+                "    override string G(string t) { %s }" % body,      # 8
+                "    void Run(string s) { s = F(\"a\") + G(\"b\"); }",  # 9
+                "}",                                                  # 10
+            )
+
+        self.assertEqual([], _concat_lines(source("return t;")))
+        self.assertEqual(
+            [(9, "FAIL")], _concat_lines(source("return super.G(t) + F(\"z\");"))
+        )
+
+    def test_functions_that_call_each_other_end(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    static string F(string t)",                          # 3
+            "    {",                                                  # 4
+            "        if (t == \"\")",                                 # 5
+            "            return F(\"x\");",                           # 6
+            "        return t;",                                      # 7
+            "    }",                                                  # 8
+            "    static string Ping(string t) { return Pong(t); }",   # 9
+            "    static string Pong(string t) { return Ping(t); }",   # 10
+            "    static string Loop(string t) { return Back(t); }",   # 11
+            "    static string Back(string t) { return Loop(t) + F(t); }",  # 12
+            "    void Run(string s)",                                 # 13
+            "    {",                                                  # 14
+            "        s = F(\"a\") + F(\"b\");",                       # 15
+            "        s = F(\"a\") + Ping(\"b\");",                    # 16
+            "        s = F(\"a\") + Loop(\"b\");",                    # 17
+            "    }",                                                  # 18
+            "}",                                                      # 19
+        )
+
+        # A function that calls itself, added twice, is not measured either.
+        self.assertEqual([(17, "WARN")], _concat_lines(source))
+
+    def test_only_lines_that_compile_together_are_judged(self):
+        def source(inside, around):
+            return _lines(
+                "class FX_C",                                         # 1
+                "{",                                                  # 2
+                "    static string F(string t) { return t; }",        # 3
+                "    static string G(string t)",                      # 4
+                "    {",                                              # 5
+                inside,                                               # 6
+                "        t = F(t);",                                  # 7
+                "#endif",                                             # 8
+                "        return t;",                                  # 9
+                "    }",                                              # 10
+                "    static void Run(string s)",                      # 11
+                "    {",                                              # 12
+                around,                                               # 13
+                "        s = F(\"a\") + G(\"b\");",                   # 14
+                "#endif",                                             # 15
+                "    }",                                              # 16
+                "}",                                                  # 17
+            )
+
+        self.assertEqual([], _concat_lines(source("#if 0", "#ifdef FX_X")))
+        self.assertEqual([], _concat_lines(source("#ifdef FX_X", "#if 0")))
+        self.assertEqual([], _concat_lines(source("#ifdef FX_X", "#ifndef FX_X")))
+        self.assertEqual([], _concat_lines(source("#ifndef FX_X", "#ifdef FX_X")))
+        for inside, around in (
+            ("#ifdef FX_X", "#ifdef FX_X"), ("#ifdef FX_X", "#ifdef FX_Y"),
+        ):
+            self.assertEqual(
+                [(14, "FAIL")], _concat_lines(source(inside, around)), (inside, around)
+            )
+
+    def test_only_declarations_that_compile_with_the_sum_count(self):
+        run = "    void %s(string s) { s = F(\"a\") + G(\"b\"); }"
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "#if 0",                                                  # 3
+            "    static string F(int n) { return \"\"; }",            # 4
+            "#endif",                                                 # 5
+            "    static string F(string t) { return t; }",            # 6
+            "#ifdef FX_X",                                            # 7
+            "    static string G(string t) { return F(t); }",         # 8
+            run % "One",                                              # 9
+            "#else",                                                  # 10
+            "    static string G(string t) { return t; }",            # 11
+            run % "Two",                                              # 12
+            "#endif",                                                 # 13
+            run % "Both",                                             # 14
+            "}",                                                      # 15
+        )
+
+        # Outside the block either G may be the one that runs.
+        self.assertEqual([(9, "FAIL")], _concat_lines(source))
+
+    def test_a_directive_beside_the_plus_leaves_the_sum_unread(self):
+        head = (
+            "class FX_C", "{",
+            "    static string F(string t) { return t; }",
+            "    static string G(string t) { return F(t); }",
+            "    static void Run(string s)", "    {",
+        )
+        for lines in (
+            ("        s = F(\"a\") +", "#ifdef FX_X", "            G(\"b\");",
+             "#else", "            s;", "#endif"),
+            ("        s = F(\"a\")", "#ifdef FX_X", "            + G(\"b\")",
+             "#endif", "            ;"),
+            ("        s = s +", "#ifdef FX_X", "            F(\"a\") + G(\"b\");",
+             "#else", "            s;", "#endif"),
+        ):
+            source = _lines(*head, *lines, "    }", "}")
+            self.assertEqual([], _concat_lines(source), lines)
+
+    def test_functions_of_the_other_trees_are_read(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    static string G(string t) { return FX_Names.Of(t); }",  # 3
+            "    static void Run(FX_Names names, string s)",          # 4
+            "    {",                                                  # 5
+            "        s = FX_Names.Of(\"a\") + names.Dump();",         # 6
+            "        s = FX_Names.Of(\"a\") + G(\"b\");",             # 7
+            "        s = FX_Names.Native(\"a\") + G(\"b\");",         # 8
+            "    }",                                                  # 9
+            "}",                                                      # 10
+        )
+        vanilla = CONCAT / "vanilla"
+        names = (vanilla / "1_core" / "fx_core.c").read_text(encoding="utf-8")
+
+        expected = [(6, "FAIL"), (7, "FAIL")]
+        self.assertEqual(expected, _concat_lines(source, vanilla=vanilla))
+        self.assertEqual(
+            expected,
+            _concat_lines(source, external=[("scripts/3_Game/names.c", names)]),
+        )
+        self.assertEqual([], _concat_lines(source))
+        # The name of a global function of the vanilla tree, without a receiver.
+        taken = _lines(
+            "class FX_C", "{",
+            "    static string FX_Global(string t) { return t; }",
+            "    static string G(string t) { return FX_C.FX_Global(t); }",
+            "    void Run(string s) { s = FX_Global(\"a\") + G(\"b\"); }",
+            "}",
+        )
+        self.assertEqual([(5, "FAIL")], _concat_lines(taken))
+        self.assertEqual([], _concat_lines(taken, vanilla=vanilla))
+        # A bad sum of another tree is not the addon's.
+        self.assertEqual(
+            [],
+            _concat_lines(
+                "class FX_E {}\n", external=[("scripts/3_Game/c.c", names + source)]
+            ),
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "scripts" / "4_World" / "x.c"
+            path.parent.mkdir(parents=True)
+            path.write_text(source, encoding="utf-8")
+            _code, found, _result = self._run(
+                pathlib.Path(temp_dir), "--vanilla-root", str(vanilla)
+            )
+        self.assertEqual([6, 7], [line for _file, line, _s, _w in found])
+
+
 if __name__ == "__main__":
     unittest.main()
 

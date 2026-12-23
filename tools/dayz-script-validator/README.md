@@ -257,6 +257,36 @@ were not measured again.
   a directive, and one with more arguments than parameters. Script methods
   are read from the addon, the `--external-scripts` roots and the vanilla
   tree, so without a vanilla tree no vanilla script method is judged.
+- `ES-CONCAT-RESULT-OVERWRITTEN` (FAIL or WARN): `F(a) + G(b)` where `G`
+  calls `F` again inside. The text that the first `F` returned is lost and
+  another one comes out in its place. It compiles, and nothing is reported
+  when it runs: only the text is wrong. A mod's event log lost the `uid` of
+  its lines that way. Measured on a DayZDiag 1.30.164484 server, with static
+  script functions that return a `string` and `One("a")` giving `[a]`:
+  `One("a") + SameInside("b")`, which returns `One(b) + One("z")`, gave
+  `[b][b][z]` where `[a][b][z]` was due, and `One("a") + SplitInside("b")`,
+  which keeps those two texts in variables and returns their sum, gave
+  `[z][b][z]`. `One("a") + One("b")`, the same sum with a function that calls
+  only another one, and either text kept in a variable before the sum came
+  out right. That last one is the fix: `string tail = G(b);`, and then
+  `F(a) + tail`. FAIL is the shape that failed: the sum is the whole value of
+  an assignment, `F` is static and takes parameters, and `G` calls it
+  directly. WARN is the same sum anywhere else in a statement (returned,
+  compared, in an argument list, with more added after it), with an `F` that
+  is not static or takes no parameters, or with a `G` that reaches `F` only
+  through other functions: none of those is measured, and the message names
+  the ones that apply. Judged only when everything is known: each operand is
+  one call, `F(`, `this.F(`, `Class.F(` or `name.F(`, resolved as in
+  `ES-SCRIPT-ARGUMENT-DOWNCAST`; both functions are script methods of a class,
+  declared `string`, with one parameter list along the chain; and every body
+  of `G` that compiles with the sum calls `F`, or a function that does.
+  Skipped, because it is not measured: an engine function (`proto`,
+  `ToString` among them), any other return type, two calls in one argument
+  list, a call inside an argument of `F` or `G`, and a sum with anything
+  before `F` or between the two calls. Skipped too: `super.F(`, a receiver of
+  unknown type and global functions. Functions are read from the addon, the
+  `--external-scripts` roots and the vanilla tree. It finds nothing on vanilla
+  1.30.164423, which holds 40 sums of this form, one of them of texts.
 - `ES-UNDEFINED-BUILTIN-METHOD` (FAIL): a call to a method that the vanilla
   tree's class of a built-in type does not declare. `vector gU =
   gF.Cross(gR);`, with `gF` and `gR` vector locals, made a DayZ 1.30.164200
