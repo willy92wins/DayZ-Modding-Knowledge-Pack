@@ -7927,10 +7927,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "skill-queue-h2r-receipt@2026-12-15",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 923b283 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "72a11634ff4fc1c121cd1ecaa9b094a7f1ead161b4ef708e8a713ae246c164ef",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "release-v2.0.0-receipt@2026-12-23",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c1e0af0eec248220aa17eeb60f54428b4bd006309a31d61dea671a8e2f0ca932",
+      "output_hash": "72a11634ff4fc1c121cd1ecaa9b094a7f1ead161b4ef708e8a713ae246c164ef",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -58662,6 +58672,29 @@
       ],
       "output_hash": "7946414f5d6df732b85228f46150062464cd9782c293fe8075240b2dcf182c3b",
       "output_path": "promotions/receipts/d741b86e329f94f2694830e0.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/960670dec959d752c349168c.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 923b283 (release v2.0.0). Receipt 960670dec959d752c349168c completed at 2026-12-23T02:35:37.484409+00:00. PASS. All 145 operations re-read after the apply: every destination digest equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "755f51fb45586251ed18819cc59e3ffc3b2391729fa4b267ab0cfe7c049a98b9",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/960670dec959d752c349168c.json",
+          "source_revision": "release-v2.0.0-receipt@2026-12-23",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "755f51fb45586251ed18819cc59e3ffc3b2391729fa4b267ab0cfe7c049a98b9",
+      "output_path": "promotions/receipts/960670dec959d752c349168c.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
