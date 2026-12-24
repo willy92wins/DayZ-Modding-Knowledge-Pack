@@ -41917,7 +41917,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 3 creates the dayz-ui-scenario-v1 contract: a versioned schema, a stdlib validator that fails closed on unsupported keywords, a shell-subview-collection composer with viewport-independent widget identity, and first-party positive and negative fixtures.",
           "license": "MIT",
-          "source_hash": "8bdee6038dcf0f17c19ab1b3c4388a2bd0d7058beae5c5e37b7956090716e7bf",
+          "source_hash": "c89f403e16cec1c12a7391a3e86abe5a3fea97dc39862033c15c7f09bdd9a35a",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -41925,7 +41925,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8bdee6038dcf0f17c19ab1b3c4388a2bd0d7058beae5c5e37b7956090716e7bf",
+      "output_hash": "c89f403e16cec1c12a7391a3e86abe5a3fea97dc39862033c15c7f09bdd9a35a",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42625,7 +42625,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 3 creates the dayz-ui-scenario-v1 contract: a versioned schema, a stdlib validator that fails closed on unsupported keywords, a shell-subview-collection composer with viewport-independent widget identity, and first-party positive and negative fixtures.",
           "license": "MIT",
-          "source_hash": "1dbb2853585a78ae4e9b56b7aa83b7789bf36aacc5e8a9285de9f6ebe8bc8115",
+          "source_hash": "35bfa8ccc0823400d49a1a63cdcc2b4fa17e4e3ffef4be4cce2c5b5b8dacfcbe",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42633,7 +42633,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "1dbb2853585a78ae4e9b56b7aa83b7789bf36aacc5e8a9285de9f6ebe8bc8115",
+      "output_hash": "35bfa8ccc0823400d49a1a63cdcc2b4fa17e4e3ffef4be4cce2c5b5b8dacfcbe",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
