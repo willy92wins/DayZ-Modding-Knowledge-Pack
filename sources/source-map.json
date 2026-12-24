@@ -41878,10 +41878,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "dot-ui-whitespace-pass@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "d23e244c653515e50eb1058eea689b3a85a26e084b5a5ab73dfd95dbd61f9a15",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-collection-token-reuse@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "48c32f4d607936b1b33dc38b107e3c1eed8739aae4e6203b8e6e2d6efe493839",
+      "output_hash": "d23e244c653515e50eb1058eea689b3a85a26e084b5a5ab73dfd95dbd61f9a15",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -41922,10 +41932,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "73437f52f1fa91eb09f635c3b3b8ea0fe41116b9d29f60ba588f35d3570622ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "dot-collection-token-reuse@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c89f403e16cec1c12a7391a3e86abe5a3fea97dc39862033c15c7f09bdd9a35a",
+      "output_hash": "73437f52f1fa91eb09f635c3b3b8ea0fe41116b9d29f60ba588f35d3570622ed",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42630,10 +42650,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "4a097bb9b50872efe13b90e70261c256fd1343bb91a4f260987ff801bbc23278",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "dot-collection-token-reuse@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "35bfa8ccc0823400d49a1a63cdcc2b4fa17e4e3ffef4be4cce2c5b5b8dacfcbe",
+      "output_hash": "4a097bb9b50872efe13b90e70261c256fd1343bb91a4f260987ff801bbc23278",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
