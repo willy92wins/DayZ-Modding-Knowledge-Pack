@@ -125,6 +125,34 @@ FrameWidgetClass Other {
         }
         self.assertEqual(actual, expected)
 
+    def test_plain_quoted_strings_preserve_value_and_coordinates(self) -> None:
+        for text, value, length in (('"plain"', "plain", 7), ('""', "", 2),
+                                    ('"a b π🌲"', "a b π🌲", 8),
+                                    ('"a\r\u2028b"', "a\r\u2028b", 6)):
+            with self.subTest(text=text):
+                self.assertEqual([parse.Token("STR", value, 1, 1, 0),
+                                  parse.Token("EOF", None, 1, length + 1, length)],
+                                 parse.tokenize(text))
+
+    def test_plain_string_fast_path_matches_legacy_and_complex_cases(self) -> None:
+        class LegacyLayout(str):
+            pass
+        for text in ('"" "normal"', '"escaped \\" quote"', '"slash \\\\"',
+                     '"escaped\\nvalue"', '"actual\nnewline"', '"joined"\\\n"next"',
+                     '"x" // comment\n"y"', '"\r\u2028"'):
+            with self.subTest(text=text):
+                self.assertEqual(parse.tokenize(LegacyLayout(text), "fixture"),
+                                 parse.tokenize(text, "fixture"))
+        for text in ('"unterminated', '"unterminated escape\\', '"x"\\ ', '"escaped \\q"'):
+            with self.subTest(text=text):
+                errors = []
+                for value in (LegacyLayout(text), text):
+                    with self.assertRaises(parse.LayoutSyntaxError) as raised:
+                        parse.tokenize(value, "fixture")
+                    err = raised.exception
+                    errors.append((str(err), err.token))
+                self.assertEqual(errors[0], errors[1])
+
     def test_line_comment_stops_before_physical_lf_and_preserves_positions(self) -> None:
         cases = [
             ("//", [("EOF", None, 1, 3, 2)]),

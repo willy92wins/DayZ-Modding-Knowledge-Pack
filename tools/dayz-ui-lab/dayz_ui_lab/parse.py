@@ -184,6 +184,16 @@ def tokenize(text: str, source: str = "") -> list[Token]:
             continue
 
         if char == '"':
+            if type(text) is str:
+                end = text.find('"', i + 1)
+                # Ordinary single-segment strings need no per-character decoding.
+                if (end != -1 and text.find("\\", i + 1, end) == -1
+                        and text.find("\n", i + 1, end) == -1
+                        and (end + 1 == length or text[end + 1] != "\\")):
+                    tokens.append(Token("STR", text[i + 1:end], line, column, i))
+                    column += end + 1 - i
+                    i = end + 1
+                    continue
             token_line = line
             token_column = column
             token_index = i
