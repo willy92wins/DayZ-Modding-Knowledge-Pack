@@ -144,11 +144,19 @@ def tokenize(text: str, source: str = "") -> list[Token]:
             continue
 
         if text.startswith("//", i):
-            start = i
-            i = i + 2
-            while i < length and text[i] != "\n":
-                i = i + 1
-            advance(text[start:i])
+            if type(text) is str:
+                # The comment ends before LF; no newline is consumed here.
+                end = text.find("\n", i + 2)
+                if end == -1:
+                    end = length
+                column += end - i
+                i = end
+            else:
+                start = i
+                i = i + 2
+                while i < length and text[i] != "\n":
+                    i = i + 1
+                advance(text[start:i])
             continue
 
         if text.startswith("/*", i):
