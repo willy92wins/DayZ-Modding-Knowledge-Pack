@@ -41836,10 +41836,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "994e015ac9064f6b841b4e2719ec58434588b331e003bdc0bf8172a203d70fb4",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "dot-wide-overlap-edges@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e8ef4d65b3a7ceab3449b724b392ecba35838f43d3d828c02e7c691b5fa273c1",
+      "output_hash": "994e015ac9064f6b841b4e2719ec58434588b331e003bdc0bf8172a203d70fb4",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42552,10 +42562,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "82f9c98dddefaf7834fadf0ca23b98a34bfad088984b25126498a95f723daaf9",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "dot-wide-overlap-edges@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d03de3206f60807470a7fa7bad7e5362f7c8f8c8f7084b6340d861997bcf4747",
+      "output_hash": "82f9c98dddefaf7834fadf0ca23b98a34bfad088984b25126498a95f723daaf9",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
