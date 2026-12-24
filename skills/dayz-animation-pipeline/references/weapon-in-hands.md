@@ -244,3 +244,16 @@ Reusable for ANY engine-IK-resolved pose (vehicle rider, heavy-item carry, hide-
 ## (added 2026-07-05) Cross-ref: an ikpose keys synthetic IK-targets; the viewer authors curl + parity
 
 A real ikpose keys 8 IK bones -- LeftHandIKTarget, RightHandIKTarget, LeftHandOrigin, RightHandOrigin, LeftForeArmDirection, RightForeArmDirection plus their Origin -- alongside all fingers and _Dummy. Verified by extracting A6_AnimRTTest\animations\sr2m_grip.seanim (43 bones). It does NOT key the raw Arm-ForeArm-Hand bones; the hand is placed by the IKTarget, the elbow by the ForeArmDirection. The weapon-anim viewer rig ("No IK Bones") lacks those 8, so a native ikpose export must SYNTHESIZE them -- non-trivial; prefer a vanilla ikpose plus geometric parity. Full model and grip-authoring flow: references\weapon-anim-authoring-viewer.md (section added 2026-07-05) and WeaponAnimPipeline_dev\reviews\2026-07-05-flujo-agarre-con-visor.md.
+
+## The weapon jumps when it fires: the fire clip and the `ikpose` place the hands differently (added 2026-12-24)
+
+[EXACT][CLAIM-ANIM-FIRE-CLIP-IKPOSE-130] The weapon sits well in idle and ADS, shifts or tilts on the trigger, with a round or on an empty click, and goes back when the clip ends. The clip is the `WeaponOperations.ErcRas.Fire`, `FireCocked` or `FireEmptyAutomatic` line of the weapon's `.asi`, or its `#parent`'s when the `.asi` has no such line. Two cases of A6_SR2M, in game:
+
+- **A fire clip from another weapon** (2026-06-24): with the `pm73_ik` pose and the vanilla `player_main_ak74u.asi`, whose `Fire` is `p_erc_fire_AKS74U_ras.anm`, the gun jumped on every click, even without ammo. With a child `.asi` whose `Fire` is `p_erc_fire_PM73_ras.anm` it did not. `weaponStateAnim` is not the cause: changing it left the jump and broke the first-person camera.
+- **A pose of your own with inherited clips** (2026-12-18, DayZDiag 1.30.164484): on an empty click the gun took the hand anchors and the fingers of the PM73's empty clip. Relative to the gun, the wrists moved 40.90 mm (left) and 34.57 mm (right): the difference between the anchors of the pose and those of the clip, within 0.1 mm over 12 clicks. The gun went back afterwards and the fingers did not. In the fixed build, which has empty clips of its own, the wrists moved less than 0.02 mm.
+
+So take the `Fire*` lines and the `ikpose` from the same weapon, or write the fire and empty clips on your own pose.
+
+LFV_Arsenal had the same symptom (2026-12-23) and its cause was not isolated: 77 `FireEmptyAutomatic` lines named imported clips that key 12 arm bones and neither `RightHand_Dummy` nor the IK targets, and three revolvers paired the Deagle's `ikpose` with a child of `player_main_magnum.asi`. The next build dropped those lines, so the parent's clip plays, and moved the revolvers to `player_main_deagle.asi` (`{E8F8448A4BEE7620}`, `player_main.aw:113`). It was played twice and the jump was not reported again.
+
+If the jump stays after the fix, look inside the PBO: AddonBuilder drops `.asi` and `.anm` files without a word when its `-include` list lacks `*.asi;*.anm` (A6_SR2M).

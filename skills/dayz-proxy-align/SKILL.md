@@ -288,6 +288,16 @@ The pure-geometry section above already says the path carries no `.p3d` (a doubl
   are written without a leading backslash; the room's own interior kit is written with one
   (`proxy:` + `\moon\mooncomplex\mc_round_1_proxy.001`), the addon-root form of the same
   rule as `model` (dayz-p3d-audit, PART 2).
+- **No hyphen in the file name of an attachment proxy's model.** [EXACT][CLAIM-PROXY-STEM-HYPHEN]
+  The config class that ties the proxy to its slot is named `Proxy` + that file name
+  (`dayz-rip-vehicle-import`, `cookbooks/family-b/attach-invisible.md`), and a class name cannot
+  hold a `-`: CfgConvert stops at `class Proxyoptic_x-1: ProxyAttachment` with
+  `'-' encountered instead of '{'` and takes `Proxyoptic_x_1`, which is not the name of
+  `optic_x-1.p3d`. So no class can match that proxy. In LFV_Arsenal (2026-12-23) a handguard
+  carried one: with the optic on another slot of the weapon, a second one showed on the handguard.
+  The next build used a model without hyphen and also changed slots; it was played and the second
+  optic was not reported again. That an unmatched proxy is always drawn, even with its slot empty,
+  is a reading of that case, not a measurement. Use letters, digits and `_` only.
 
 **Two layers: shell and interior kit.** Each `mc_round_N.p3d` room shell proxies a
 matching `mc_round_N_proxy.p3d` — 0.87 to 1.24 MB of pure geometry with no proxies of its
