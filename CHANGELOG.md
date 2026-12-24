@@ -7,6 +7,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-pbo-build`, `dayz-model-pipeline`, `dayz-vehicles`, `dayz-enforce-script-reference`,
+  `dayz-animation-pipeline`: six facts from rebuilding a helicopter (`CarScript`, 13 seats), read
+  from the sources and the game's scripts and computed offline, none seen in the game (2026-12-24).
+  The reader of the external ODOL converter, extended on 2026-12-10, reads the 29 ODOL v56 models
+  of the package with no LOD error (168 LODs, 164 material
+  entries, none empty), while the strict adapter and the ODOL->MLOD converter still stop before v56. A
+  seat is chosen by the ViewGeometry component under the cursor (`CrewPositionIndex`), and one seat
+  selection can hold two blocks, each in its own `componentNN` (seen in vanilla `Van_01`, `Truck_02`,
+  `Truck_01_Chassis`, `Truck_01_Covered` and `TransitBus`). One cargo grid per entity, extra groups are
+  attachments in fixed slots, and a `GUIInventoryAttachmentsProps` category without `selection` is
+  reachable from outside and from a seat. A look clip is additive only if every track is (the
+  author's word), and the look nodes read `LookDirX`/`LookDirY` from fixed tables whatever
+  `SetLookLimits` says. Seats that face sideways or sit in a wide hull need get-out clips of their
+  own (the author's report). And the travel of a mounted gun is cut
+  to what a clear view around the sight allows: a window post blocked it beyond 27 degrees towards the
+  tail; 33/27 and 12/30 degrees, with an 8-degree margin at 420 positions.
 - `dayz-weapons`: W-SUPP1, a barrel, brake or adapter that inherits a suppressor counts as one: the gun loses the muzzle flash
   marked `ignoreIfSuppressed`, with how vanilla declares its compensators. W-OPT1, an optic that inherits a finished scope
   keeps its zoom, with the forward declaration `ItemOptics_Base` needs. Read in the 1.30.164484 scripts and config; both come

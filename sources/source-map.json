@@ -4179,10 +4179,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "lfv-weapon-lessons@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased: one entry for the six facts of the 2026-12-24 helicopter work (v56 models read back, the seat the cursor gives, cargo groups, additive look clips, get-out clips, the gunner's clear view), summarising the claims and sections added below. The opener says the facts were read from the sources and the game's scripts and computed offline, none seen in the game; the look-clip rule is marked as the author's word and the get-out clips as the author's report.",
+          "license": "MIT",
+          "source_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "0895bf1022308afb70ac62668faa9f2444f8376f0cbc913642a882174c801269",
+      "output_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -11330,10 +11340,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One bullet after CLAIM-ANIM-OWN-GETOUT-END-130: seats that face sideways, and seats inside a wide hull, need get-out clips of their own through a child .asi, because the sedan's get-out clips leave the player inside such a hull. Reported by the author, not measured.",
+          "license": "MIT",
+          "source_hash": "d8835bc064b3466b26d7a8a7934770d96d4948e80989aa3dd1928c2d7ac97595",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "unverified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51a77642600bd1c1858ebf22a0386543b0848c706e23eff766458a26fb7a4bb6",
+      "output_hash": "d8835bc064b3466b26d7a8a7934770d96d4948e80989aa3dd1928c2d7ac97595",
       "output_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -16270,10 +16290,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Quick Reference, ODOL v56 item: half a sentence pointing to the rule 5 bullet of dayz-pbo-build for reading a v56 model back, because no v56-capable reader ships in this pack.",
+          "license": "MIT",
+          "source_hash": "a308b89b66d8a02d70aea2845e72a187d53311d8a6f5176eb753644ac762ca8a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6376b1234bb069e0c33e30b3718add858222b9a6165d2f887da8c15a7b424ba0",
+      "output_hash": "a308b89b66d8a02d70aea2845e72a187d53311d8a6f5176eb753644ac762ca8a",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -19058,10 +19088,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rule 5, last bullet rewritten: the external converter's odol_reader.py was extended on 2026-12-10 and opens ODOL v56 (LODs, selections, materials, skeleton, mass, bounds); the old scan-fallback failure is kept as history, now saying only that the reader did not read v56 before 2026-12-10 (no claim about which version it stopped at); the reader is not in this pack because its backend source has no licence to redistribute; the strict adapter still reads v53-v55 and the ODOL->MLOD converter v54 only; dayzmake inspect (references/dayzmake-linux.md:60) lists v56 and its material fields were not checked against an empty material; strings stays for who has neither; read back on 2026-12-24: 29 v56 models, 168 LODs, 164 material entries, 7 names, none empty (139 with a stage texture, 25 with a .bisurf surface), 17 MLOD files and one v54 proxy outside the v56 set and not read.",
+          "license": "MIT",
+          "source_hash": "c79a621f645480fc75cb4fd42833e23b6b2173e5419e4788c5a2b949ea6bf2f1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "39bca9c3977a786b55bc85c1af1705537fdbe070fb3ed1c5b116e454c110996f",
+      "output_hash": "c79a621f645480fc75cb4fd42833e23b6b2173e5419e4788c5a2b949ea6bf2f1",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -25446,10 +25486,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "INVARIANTS item 36: a vehicle has one cargo grid, a second group with cargo of its own is an attachment in a fixed slot, and a GUIInventoryAttachmentsProps category without selection is reachable from outside and from a seat; points to dayz-1-30-enforce-script.md section 6. Read in the 1.30.164423 scripts, not measured.",
+          "license": "MIT",
+          "source_hash": "e0f46b22bf09ee8789c5a3e722f8f0939c61d942fae1d87c375d4603881ec375",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "aeaf965248294a0de7a3cabfe6a4c6497e28f9bba4681f9e816fcb5da4f52930",
+      "output_hash": "e0f46b22bf09ee8789c5a3e722f8f0939c61d942fae1d87c375d4603881ec375",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26112,10 +26162,20 @@
           "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section after the four ordered gates: how ActionGetInTransport goes from the cursor's ViewGeometry component to the crew position (scoped cite 3_game/vehicles/transport.c:195-197, 4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:45-48) and the two distances that apply (2.0 m cursor reach, 1.0 m door point); a check on vanilla ODOL v56 cars of the installed 1.30 game (Van_01, Truck_02, Truck_01_Chassis, Truck_01_Covered and TransitBus hold a seat selection in two componentNN blocks; CivilianSedan and four others one block per seat); the author's measured figures (12/75 %, 54/9 %) and the recipe with its heights, standing places and ray counts.",
+          "license": "MIT",
+          "source_hash": "4e0f9517113d8c2817f0882cfad571e3e5bf720e7284b4ce35e7f41803b4ea03",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e264d60979ca0bb49ef7aeee7ba24ae61e06881e896fa18a10fe491ce2745e40",
+      "output_hash": "4e0f9517113d8c2817f0882cfad571e3e5bf720e7284b4ce35e7f41803b4ea03",
       "output_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26164,10 +26224,20 @@
           "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: before fixing the travel of a mounted gun, compute the clear view around the sight at every yaw and pitch against the hull; in the measured case a window post blocked the sight beyond 27 degrees towards the tail and a straight-ahead drawing did not show it; travel cut to 33/27 degrees yaw and 12/30 degrees pitch, 8-degree margin at 420 positions, eye slide of 0.20/0.30 m; how to repeat the check: 7 rays (centre, +-m and +-m/2 horizontally, +m up, 0.6*m down, with m the margin in degrees), a direction kept only when all 7 hit nothing within 3 m. From the author's notes and offline programs, computed offline on one hull, not seen in the game.",
+          "license": "MIT",
+          "source_hash": "62c3054d60d3fcd7f905a8e2ef26d88f3f05f7ab82290b489ee66a7b6a23a140",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e0e221ca96b03d777b1a0663f6f5f19bfc6c6c4090027d45bd48f8843cdcef3f",
+      "output_hash": "62c3054d60d3fcd7f905a8e2ef26d88f3f05f7ab82290b489ee66a7b6a23a140",
       "output_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -28128,10 +28198,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Item 9 (GUIInventoryAttachmentsProps): selection is optional, a category without it is reachable from outside and from a seat, and one entity has one class Cargo grid with extra groups as attached items; points to dayz-1-30-enforce-script.md section 6.",
+          "license": "MIT",
+          "source_hash": "a6ef5628b2e7a5f338cf022bf8a3247a395c07add137aa1ca6837f3102cf7738",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "73e5d67cbc82a35d11b89022a00a774576fc960174f33d079534ecc357e6d610",
+      "output_hash": "a6ef5628b2e7a5f338cf022bf8a3247a395c07add137aa1ca6837f3102cf7738",
       "output_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32831,10 +32911,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "lfv-weapon-lessons@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: one claim edited (CLAIM-ODOL-V56-READER, evidence and observed_at 2026-12-24) and four new claims (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-INV-CARGO-GROUPS-130, CLAIM-ANIM-LOOK-CLIP-ADDITIVE-130, CLAIM-VEH-GUNNER-CLEAR-VIEW-130), with the line ranges moved by the rewritten text. The line ranges of CLAIM-R21-VEHICLE-WORLD-ACTION and CLAIM-R21-VEHICLE-PROXY-AUTOCENTER, already off before, now start at their own mark.",
+          "license": "MIT",
+          "source_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "606dd0e519dd1293eb7372a63600b5cccb6b2ffd64b3570650ed5c72bdf95b5f",
+      "output_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -50887,10 +50977,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Section 6: new block (CLAIM-INV-CARGO-GROUPS-130) on one cargo grid per entity (entityai.c:1825-1828, inventory.c:139), groups as attached items with their own cargo (entityai.c:1834-1837, containerwithcargoandattachments.c:151, attachmentcategoriesrow.c:704-716), selection optional in TypeAttachmentGroupData (typeattachmentgroupdata.c:33-39,46,53-54), and category reach (attachmentcategoriesrow.c:727,764-786; attachmentsoutofreach.c:7-13,34-45): IsCategoryReachable tests the player's position against a 1.5 m dome around the selection's memory point, returns true with no such memory point and never checks player.IsInVehicle(), and the || skips IsAttachmentReachable when it is true, so a category with selection is still offered to a seated player inside the dome or when the memory point is missing. Read in the 1.30.164423 scripts, not measured in the game.",
+          "license": "MIT",
+          "source_hash": "53f3ee740d168b6c9ef5ae3beb5519dc78a32b158c4aeb354f28a6a293b3f322",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "be113fd835dfaf9357453779e1ed5b4b3a994356ba0509d1d2441aa66f74799f",
+      "output_hash": "53f3ee740d168b6c9ef5ae3beb5519dc78a32b158c4aeb354f28a6a293b3f322",
       "output_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "historical"
@@ -58165,10 +58265,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
           "source_revision": "anim-dzas-anm-direct@2026-12-17",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: a look clip written straight to .anm as SET6 (the author's writer; the SET6 entry layout is the one in dayz-model-tools-harvest.md) sets the additive flag on every track and writes the Pelvis position track additive too; the per-track flag is the ninth and last field of the 56-byte SET5 entry (16-bit flags at offset +54, after name, pb, pm, rb, rm, frames, tc, rc) and one byte at offset +32 of the SET6 entry, after the six floats and the four 16-bit counts; the vanilla look clips in anims_anm_player.pbo (p_movelook.anm 9 frames, 3 tracks all flag 1; p_cro_look/p_erc_look 45 of 46 tracks flag 1, keyless Scene_Root flag 6); and MoveLookPose in player_main/Locomotion.agf (anims_workspaces.pbo) reads LookDirX and LookDirY over a table at -90/0/+90 (the nodes of the Look clips have five LookDirX columns, -180 to +180), so frames of a clip for a narrower travel are extrapolated to 90 (the author's solver variant B). The 'only if every track' rule is the author's word, not measured in the game.",
+          "license": "MIT",
+          "source_hash": "968862fcebef411338d105bbd3a33bb71add4850c695cf868d6f3ba1f9867408",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "69993b8c419d4ea9c47b698cb3dded0fc3c5c1f1dcc9eb7e9d43a40103847fd5",
+      "output_hash": "968862fcebef411338d105bbd3a33bb71add4850c695cf868d6f3ba1f9867408",
       "output_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "runtime_verified"

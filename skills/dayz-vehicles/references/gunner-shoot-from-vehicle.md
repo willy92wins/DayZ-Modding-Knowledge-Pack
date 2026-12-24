@@ -131,6 +131,31 @@ contract). Config is script-side (`CfgMods` + `CfgPatches`), no `config.bin`.
   the rider off — that's why the leash exists. Consider a defensive re-link on `EOnContact`, or turn it
   into a feature (thrown-off ragdoll above an impact-speed threshold).
 
+## A mounted gun's travel: measure the clear view around the sight first (added 2026-12-24)
+
+Before fixing the travel of a mounted gun, compute the clear view around the sight at every yaw
+and pitch against the hull, not only straight ahead. [EXACT][CLAIM-VEH-GUNNER-CLEAR-VIEW-130] In
+one measured case (a helicopter `CarScript`, 13 seats, two window guns; computed offline on one
+hull, 2026-12-24, not seen in the game):
+
+- A window post came between the eye and the sight beyond 27 degrees towards the tail. A drawing of
+  the gun pointing straight ahead did not show it: the obstacle was not in front, it was at the
+  side of the arc.
+- The travel was cut to what is clear: 33 degrees towards the nose and 27 degrees towards the tail
+  for each gun (before: 36 degrees each side), 12 degrees up and 30 degrees down.
+- The author reports the sight clear with an 8-degree margin at 420 positions of the two guns: 21
+  yaws every 3 degrees, from -27 to +33 for the left gun and from -33 to +27 for the right one, by
+  10 pitches from 12 down to -30 degrees (the author's programs walk that grid, give the free
+  degrees to each side of the sight at one angle, and take the margin in degrees).
+- The eye also slides forward along the sight line: up to 0.20 m with the gun pointing 30 degrees
+  down, and up to 0.30 m as `|yaw|` rises from 9 to 27 degrees, the larger of the two.
+
+How to check it: from the eye position, cast a ray along the sight line and 6 more around it — m
+degrees left and right, m up, `0.6 * m` down (0.6 times the margin, in degrees), and m/2 to each
+side — against the hull triangles, and keep a (yaw, pitch) direction only when all 7 rays hit
+nothing within 3 m. Do that at every yaw and pitch of the intended
+arc, for each gun, in the hull frame.
+
 ## Cross-references
 
 - `vehicle-weapon-system.md` (vault `DayZ_Vehicle_Skill/patterns`) — the fixed-turret sibling pattern.

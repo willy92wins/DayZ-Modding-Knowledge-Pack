@@ -51,6 +51,83 @@ Source anchors (1.30.164200 line numbers; on 1.29.0.163451 the condition was 1.2
 The envelope-component failure was cross-checked in a custom vehicle; vanilla
 source establishes the component-to-seat and subsequent condition order.
 
+## Which seat the cursor gives: ViewGeometry component, then crew position (added 2026-12-24)
+
+[EXACT][CLAIM-VEH-SEAT-PICK-VIEWGEO-130] `ActionGetInTransport` goes from what the cursor
+touches to a seat in three steps, read in the 1.30.164423 scripts: the hit component of the View
+geometry, that component's crew position, and the door distance.
+
+- The target is `CCTCursorNoRuinCheck`, whose reach defaults to `UAMaxDistances.DEFAULT`, `2.0`
+  m (`4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:13`;
+  `4_world/classes/useractionscomponent/actions/actionconstants.c:114`). On the client it accepts
+  a cursor hit within 2.0 m of the player's position or of the player's head
+  (`4_world/classes/useractionscomponent/targetconditionscomponents/cctcursornoruincheck.c:11-15,40-43`);
+  on the server it compares the object's position plus its collision radius (`:29-33`). The
+  cursor's raycast reads the View geometry (`3_game/global/dayzphysics.c:88`).
+- `target.GetComponentIndex()` is the component of that View geometry where the cursor hit. The
+  action asks the transport for the crew index of that component and refuses the seat when it is
+  negative: `int componentIndex = target.GetComponentIndex(); int crewIndex =
+  transport.CrewPositionIndex(componentIndex); if (crewIndex < 0) return false;`
+  (`4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:45-48`).
+  `CrewPositionIndex` is native; its comment says it returns `-1` when no crew position
+  corresponds to the component index (`3_game/vehicles/transport.c:195-197`). A component that
+  no seat's selection covers, such as an envelope box in front of the seats, ends the action here.
+- The action then takes the selection names of that component
+  (`transport.GetActionComponentNameList(componentIndex, selections)`,
+  `4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:57-58`; native
+  `3_game/entities/object.c:192`) and accepts the seat when one of them passes
+  `transport.CanReachSeatFromDoors(selections[i], playerPosition, 1.0)`
+  (`4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:62-66`).
+  `CarScript` maps `seat_driver`, `seat_codriver`, `seat_cargo1` and `seat_cargo2` to the memory
+  points `seat_con_1_1`, `seat_con_2_1`, `seat_con_1_2` and `seat_con_2_2`, ignores the height and
+  compares the horizontal distance with the `1.0` m it was given
+  (`4_world/entities/vehicles/carscript.c:2037-2056,2073-2095`).
+
+Two distances apply: 2.0 m from the cursor hit to the player's position or head, and 1.0 m from
+the player to the door memory point of the seat selection found on that component.
+
+### A seat selection can hold several blocks, each in its own `ComponentNN`
+
+Checked offline on the installed 1.30 game's models (`Addons/vehicles_wheeled.pbo`, ODOL v56, read
+2026-12-24; computed offline, not seen in the game): a `seat_*` selection of the View geometry may
+hold more than one block, each one a connected piece of faces in its own `ComponentNN`.
+
+| Model | Seat selection | Blocks |
+|---|---|---|
+| `Van_01` | `seat_driver` | 2: `component01` (28 faces), `component02` (16 faces) |
+| `Truck_02` | `seat_driver` | 2: `component04` (60 faces), `component05` (60 faces) |
+| `Truck_01_Chassis` | `seat_driver`, `seat_codriver` | 2 each: one 12-face block per component, in `component25`+`component26` and `component27`+`component28` |
+| `Truck_01_Covered` | `seat_driver`, `seat_codriver` | 2 each: one 12-face block per component, in `component22`+`component23` and `component24`+`component25` |
+| `TransitBus`, `TransitBus_big` | `seat_driver` | 2: 12 faces in `component20`, 12 in `component25` |
+
+`Van_01` holds two blocks for `seat_codriver` too (`component03`, `component04`) and for
+`seat_cargo1` to `seat_cargo3`. Other models give each seat one block of 8 points and 12 faces in
+one component (`CivilianSedan` `seat_driver` = `component31`, and the same for `Hatchback_02`,
+`Offroad_02`, `Sedan_02` and `OffroadHatchback`), and `OffroadHatchback` adds separate
+`seatback_driver` and `seatback_codriver` blocks. Vanilla cars do both.
+
+### What was measured on one hull
+
+The author reports (2026-12-24, one hull, computed offline, not seen in the game):
+
+- With one tall block per seat, 12 % of the looks from outside gave the seat looked at and 75 %
+  gave another one.
+- With cushion and backrest as two blocks per seat and a zone of its own for each seat, 54 % gave
+  the seat looked at and 9 % another one; the rest were farther than 2 m, where the action does
+  not reach.
+
+Recipe, short enough to repeat (the author's offline ray program; a second one of his aims the same
+rays at random points inside each seat's box): stand the player at eye height 1.60 m beside the
+hull — 1.75, 2.05 and 2.4 m to the left and right of the centre line, at 25 stations along the
+hull every 0.2 m from z = -3.5 m to z = 1.3 m, minus the places with no room to stand (114
+standing places). From each, 153 rays in a fan towards the hull (17 azimuths from -56 to 56
+degrees, 9 elevations from -38 to 10 degrees): 17,442 rays. The first visible front face of the
+interior is the seat the player sees; the seat the game gives is the first View geometry block
+along the same ray, counted only when its hit point is within 2.0 m of the head or of the feet,
+as `CCTCursorNoRuinCheck` does. The second program uses 126 standing places (three distances on
+each side, every 0.235 m from z = -3.4 m to z = 1.3 m), 5 random points inside each seat's box per
+place, and drops a ray when a hull triangle is hit before its target.
+
 ## Cursor-targeted world action: two registrations, not the entity list
 
 [EXACT][CLAIM-R21-VEHICLE-WORLD-ACTION] A custom `ActionInteractBase` offered
