@@ -41941,7 +41941,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 5 closes SC-009: a structural diff that pairs widgets by stable id plus offline defect overlays for reference-missing, clipping, overlap, overflow and missing state, with a first-party negative fixture producing exactly the four expected findings and the positive control producing zero.",
           "license": "MIT",
-          "source_hash": "1e754720f79d0a45808d5846c9d7cf4a8533700dcd35a8872a665bdac29b36ae",
+          "source_hash": "f43bc1f351f2afb83eb75ebd47f0b1e82760dbbefcdd09193b38b8d6e21bac5f",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -41949,7 +41949,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "1e754720f79d0a45808d5846c9d7cf4a8533700dcd35a8872a665bdac29b36ae",
+      "output_hash": "f43bc1f351f2afb83eb75ebd47f0b1e82760dbbefcdd09193b38b8d6e21bac5f",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42005,7 +42005,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 4 creates the dayz-ui-render-v1 contract and closes SC-006: a normalized render document that is byte-identical across clean processes, carries no timestamp or private path, preserves the compositor widget ids for the Task 6 comparison, and marks raster output as non-canonical because the raster profile is unresolved.",
           "license": "MIT",
-          "source_hash": "7549b7108ebb4b7113bbdf705c245e5e3a57db2c3bc3ae01654b6b3c026a8193",
+          "source_hash": "02e112284986f342e9f18fdd018dd456d014c6e67728cd3c6463aee768fce61c",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42013,7 +42013,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "7549b7108ebb4b7113bbdf705c245e5e3a57db2c3bc3ae01654b6b3c026a8193",
+      "output_hash": "02e112284986f342e9f18fdd018dd456d014c6e67728cd3c6463aee768fce61c",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42627,7 +42627,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 5 closes SC-009: a structural diff that pairs widgets by stable id plus offline defect overlays for reference-missing, clipping, overlap, overflow and missing state, with a first-party negative fixture producing exactly the four expected findings and the positive control producing zero.",
           "license": "MIT",
-          "source_hash": "2c7a0fff6eff7858982e13f0e27a482730af756331597f9dcb9dc5567dcd6bd0",
+          "source_hash": "f02b4ab280b20152ba2ca927f9360029fc003af388ad4a0238b61adfac5717a3",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42635,7 +42635,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2c7a0fff6eff7858982e13f0e27a482730af756331597f9dcb9dc5567dcd6bd0",
+      "output_hash": "f02b4ab280b20152ba2ca927f9360029fc003af388ad4a0238b61adfac5717a3",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42713,7 +42713,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 4 creates the dayz-ui-render-v1 contract and closes SC-006: a normalized render document that is byte-identical across clean processes, carries no timestamp or private path, preserves the compositor widget ids for the Task 6 comparison, and marks raster output as non-canonical because the raster profile is unresolved.",
           "license": "MIT",
-          "source_hash": "75df36f85e93bfe0ee9e904dfdaa60ddc750620905d4919db20862247d708109",
+          "source_hash": "ae5651bf5aca9b3f909516b426718f673aaad54da104f195f08ff33e665be2fd",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_render.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42721,7 +42721,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "75df36f85e93bfe0ee9e904dfdaa60ddc750620905d4919db20862247d708109",
+      "output_hash": "ae5651bf5aca9b3f909516b426718f673aaad54da104f195f08ff33e665be2fd",
       "output_path": "tools/dayz-ui-lab/tests/test_render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

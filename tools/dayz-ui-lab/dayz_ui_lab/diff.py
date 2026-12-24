@@ -145,6 +145,8 @@ def _finding(
     property_name: str,
     expected: Any,
     observed: Any,
+    *,
+    source_location: str | None = None,
 ) -> dict[str, Any]:
     return {
         "code": code,
@@ -153,7 +155,7 @@ def _finding(
         "observed": observed,
         "property": property_name,
         "scenario": scenario,
-        "source": _source(widget),
+        "source": _source(widget) if source_location is None else source_location,
         "widget_id": widget["id"],
     }
 
@@ -273,10 +275,11 @@ def compare_documents(
         except RecursionError:
             # This shortcut is optional; the original walker remains authoritative.
             pass
-        for property_name, expected_value, observed_value in _property_changes(
-            expected_comparable,
-            observed_comparable,
-        ):
+        property_changes = _property_changes(expected_comparable, observed_comparable)
+        if not property_changes:
+            continue
+        source_location = _source(observed_widget)
+        for property_name, expected_value, observed_value in property_changes:
             findings.append(
                 _finding(
                     "DIFF-PROPERTY-CHANGED",
@@ -285,6 +288,7 @@ def compare_documents(
                     property_name,
                     expected_value,
                     observed_value,
+                    source_location=source_location,
                 )
             )
 

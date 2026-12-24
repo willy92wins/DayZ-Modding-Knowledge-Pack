@@ -122,6 +122,46 @@ class RenderSchemaTests(unittest.TestCase):
             module.validate_render_document(mutated)
         self.assertEqual(raised.exception.code, "RENDER-SCHEMA-INVALID")
 
+    def test_float_traversal_preserves_order_and_types(self) -> None:
+        import math
+
+        module = require_render(self)
+
+        class FloatSubclass(float):
+            pass
+
+        subclass = FloatSubclass(2.5)
+        document = {"b": [1.5, {"z": subclass, "a": [-0.0, 3.5]}],
+                    "a": {"nested": 4.5, "ignored": 1}, "c": 5.5,
+                    "nonfloats": [True, False, None, "1.5", {}, [], 0]}
+        values = list(module._iter_floats(document))
+        self.assertEqual([4.5, 1.5, -0.0, 3.5, subclass, 5.5], values)
+        self.assertIs(values[4], subclass)
+        self.assertLess(math.copysign(1.0, values[2]), 0)
+
+    def test_fixture_float_traversal_matches_legacy_filter(self) -> None:
+        module = require_render(self)
+        document = module.render_document(THREE_CARDS, state_name="populated")
+        expected = [value for value in iter_values(document) if isinstance(value, float)]
+        self.assertTrue(expected)
+        self.assertEqual(expected, list(module._iter_floats(document)))
+
+    def test_float_diagnostics_keep_first_sorted_state_error(self) -> None:
+        module = require_render(self)
+        for first, last, expected in (
+            (float("nan"), -0.0, "float nan exceeds the declared precision"),
+            (float("inf"), -0.0, "float inf exceeds the declared precision"),
+            (float("-inf"), -0.0, "float -inf exceeds the declared precision"),
+            (-0.0, float("nan"), "negative zero is not canonical"),
+        ):
+            with self.subTest(expected=expected):
+                document = module.render_document(THREE_CARDS, state_name="populated")
+                document["widgets"][0]["state"].append({"name": "probe", "value": {"z": last, "a": first}})
+                with self.assertRaises(module.RenderError) as raised:
+                    module.validate_render_document(document)
+                self.assertEqual("RENDER-SCHEMA-INVALID", raised.exception.code)
+                self.assertEqual(expected, raised.exception.message)
+
     def test_absolute_source_path_fails_closed(self) -> None:
         module = require_render(self)
         document = module.render_document(
