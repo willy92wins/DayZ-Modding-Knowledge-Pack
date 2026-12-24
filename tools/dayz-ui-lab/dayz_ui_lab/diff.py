@@ -265,9 +265,13 @@ def compare_documents(
     for widget_id in sorted(set(expected_widgets) & set(observed_widgets)):
         expected_widget = expected_widgets[widget_id]
         observed_widget = observed_widgets[widget_id]
+        expected_comparable = _comparable_widget(expected_widget)
+        observed_comparable = _comparable_widget(observed_widget)
+        if expected_comparable == observed_comparable:
+            continue
         for property_name, expected_value, observed_value in _property_changes(
-            _comparable_widget(expected_widget),
-            _comparable_widget(observed_widget),
+            expected_comparable,
+            observed_comparable,
         ):
             findings.append(
                 _finding(
