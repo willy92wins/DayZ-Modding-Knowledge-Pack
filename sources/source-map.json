@@ -41831,7 +41831,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 5 closes SC-009: a structural diff that pairs widgets by stable id plus offline defect overlays for reference-missing, clipping, overlap, overflow and missing state, with a first-party negative fixture producing exactly the four expected findings and the positive control producing zero.",
           "license": "MIT",
-          "source_hash": "58206d98725708eb970ae122ed78f2d4702ca4c1b11234a2210b68d0af760867",
+          "source_hash": "1e754720f79d0a45808d5846c9d7cf4a8533700dcd35a8872a665bdac29b36ae",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -41839,7 +41839,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "58206d98725708eb970ae122ed78f2d4702ca4c1b11234a2210b68d0af760867",
+      "output_hash": "1e754720f79d0a45808d5846c9d7cf4a8533700dcd35a8872a665bdac29b36ae",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42517,7 +42517,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 5 closes SC-009: a structural diff that pairs widgets by stable id plus offline defect overlays for reference-missing, clipping, overlap, overflow and missing state, with a first-party negative fixture producing exactly the four expected findings and the positive control producing zero.",
           "license": "MIT",
-          "source_hash": "62d116d02d503c9c6ba36c30d6f9e146e094109524f73a04895709f4e5531ad4",
+          "source_hash": "2c7a0fff6eff7858982e13f0e27a482730af756331597f9dcb9dc5567dcd6bd0",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42525,7 +42525,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "62d116d02d503c9c6ba36c30d6f9e146e094109524f73a04895709f4e5531ad4",
+      "output_hash": "2c7a0fff6eff7858982e13f0e27a482730af756331597f9dcb9dc5567dcd6bd0",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

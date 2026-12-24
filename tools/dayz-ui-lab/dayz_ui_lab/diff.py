@@ -267,8 +267,12 @@ def compare_documents(
         observed_widget = observed_widgets[widget_id]
         expected_comparable = _comparable_widget(expected_widget)
         observed_comparable = _comparable_widget(observed_widget)
-        if expected_comparable == observed_comparable:
-            continue
+        try:
+            if expected_comparable == observed_comparable:
+                continue
+        except RecursionError:
+            # This shortcut is optional; the original walker remains authoritative.
+            pass
         for property_name, expected_value, observed_value in _property_changes(
             expected_comparable,
             observed_comparable,

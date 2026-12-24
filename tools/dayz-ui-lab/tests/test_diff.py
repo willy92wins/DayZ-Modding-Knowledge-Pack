@@ -117,6 +117,57 @@ class DiffTests(unittest.TestCase):
             (item["property"], item["expected"], item["observed"]) for item in findings
         ])
 
+    def _assert_speculative_equality_fallback(self, expected, observed) -> None:
+        from unittest.mock import patch
+
+        expected_findings = self.diff.compare_documents(expected, observed)
+        state = [True]
+        comparable = self.diff._comparable_widget
+
+        class RaiseOnceOnEquality(dict):
+            def __eq__(self, other):
+                if state[0]:
+                    state[0] = False
+                    raise RecursionError("synthetic equality exception")
+                return dict.__eq__(self, other)
+
+        before_expected, before_observed = copy.deepcopy(expected), copy.deepcopy(observed)
+        with patch.object(self.diff, "_comparable_widget", side_effect=lambda w: RaiseOnceOnEquality(comparable(w))):
+            findings = self.diff.compare_documents(expected, observed)
+        self.assertFalse(state[0])
+        self.assertEqual(expected_findings, findings)
+        self.assertEqual(before_expected, expected)
+        self.assertEqual(before_observed, observed)
+
+    def test_speculative_equality_exception_unchanged(self) -> None:
+        expected = self.positive_document()
+        expected["widgets"][0]["state"].append({"name": "probe", "value": {"nested": [1, 2, 3]}})
+        observed = copy.deepcopy(expected)
+        self.assertEqual([], self.diff.compare_documents(expected, observed))
+        self._assert_speculative_equality_fallback(expected, observed)
+
+    def test_speculative_equality_exception_changed(self) -> None:
+        expected = self.positive_document()
+        expected["widgets"][0]["state"].append({"name": "probe", "value": {"nested": [1, 2, 3]}})
+        observed = copy.deepcopy(expected)
+        observed["widgets"][0]["state"][-1]["value"] = {"nested": [1, 2, 4]}
+        findings = self.diff.compare_documents(expected, observed)
+        self.assertEqual([("state.probe.nested", [1, 2, 3], [1, 2, 4])], [
+            (item["property"], item["expected"], item["observed"]) for item in findings
+        ])
+        self._assert_speculative_equality_fallback(expected, observed)
+
+    def test_original_property_walk_exception_propagates(self) -> None:
+        from unittest.mock import patch
+
+        expected = self.positive_document()
+        observed = copy.deepcopy(expected)
+        changed = observed["widgets"][0]["geometry"]
+        changed["visible"] = not changed["visible"]
+        with patch.object(self.diff, "_property_changes", side_effect=RecursionError("original helper")):
+            with self.assertRaisesRegex(RecursionError, "original helper"):
+                self.diff.compare_documents(expected, observed)
+
     def test_sc009_negative_fixture_has_exactly_four_expected_findings(self) -> None:
         findings = self.diff.analyze_document(self.defect_document(), DEFECT_SCENARIO)
         self.assertEqual(4, len(findings))
