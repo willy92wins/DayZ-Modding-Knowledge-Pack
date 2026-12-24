@@ -207,6 +207,65 @@ class DiffTests(unittest.TestCase):
             with patch.object(self.diff, "_source", side_effect=AssertionError("unexpected source lookup")):
                 self.assertEqual([], self.diff.compare_documents(expected, observed))
 
+    def test_existing_state_targets_do_not_compute_fallback(self) -> None:
+        from unittest.mock import patch
+
+        for document, path in (
+            (self.positive_document(), THREE_CARDS),
+            (self.render.render_document(THREE_CARDS, "empty"), THREE_CARDS),
+            (self.defect_document(), DEFECT_SCENARIO),
+        ):
+            with self.subTest(state=document["state"]):
+                with patch.object(self.diff, "_fallback_widget", side_effect=AssertionError("unused fallback")):
+                    findings = self.diff.analyze_document(document, path)
+                expected_codes = {"populated": set(), "empty": {"DIFF-OVERLAP"}, "defective": EXPECTED_SC009_CODES}[document["state"]]
+                self.assertEqual(expected_codes, self.codes(findings))
+
+    def test_absent_state_target_preserves_fallback_attribution(self) -> None:
+        from unittest.mock import patch
+
+        document = self.positive_document()
+        widgets = self.diff._widget_map(document)
+        scenario = self.render.scenario.load_scenario(THREE_CARDS)
+        selected = next(s for s in scenario["states"] if s["name"] == document["state"])
+        selected["bindings"][0]["widget"] = "SyntheticAbsentControl"
+        fallback = self.diff._fallback_widget(widgets)
+        with patch.object(self.diff, "_fallback_widget", wraps=self.diff._fallback_widget) as resolve:
+            findings = self.diff._state_findings(document, widgets, scenario)
+        resolve.assert_called_once_with(widgets)
+        self.assertEqual([{
+            "code": "DIFF-STATE-MISSING",
+            "evidence": "offline",
+            "expected": "Available Cards",
+            "observed": {"missing_widget": "SyntheticAbsentControl"},
+            "property": "state.bindings.text",
+            "scenario": "three-cards",
+            "source": self.diff._source(fallback),
+            "widget_id": fallback["id"],
+        }], findings)
+
+    def test_unknown_selected_state_preserves_fallback(self) -> None:
+        from unittest.mock import patch
+
+        document = self.positive_document()
+        document["state"] = "Unknown"
+        widgets = self.diff._widget_map(document)
+        scenario = self.render.scenario.load_scenario(THREE_CARDS)
+        fallback = self.diff._fallback_widget(widgets)
+        with patch.object(self.diff, "_fallback_widget", wraps=self.diff._fallback_widget) as resolve:
+            findings = self.diff._state_findings(document, widgets, scenario)
+        resolve.assert_called_once_with(widgets)
+        self.assertEqual([{
+            "code": "DIFF-STATE-MISSING",
+            "evidence": "offline",
+            "expected": {"declared": ["empty", "populated"]},
+            "observed": "Unknown",
+            "property": "state",
+            "scenario": "three-cards",
+            "source": self.diff._source(fallback),
+            "widget_id": fallback["id"],
+        }], findings)
+
     def test_sc009_negative_fixture_has_exactly_four_expected_findings(self) -> None:
         findings = self.diff.analyze_document(self.defect_document(), DEFECT_SCENARIO)
         self.assertEqual(4, len(findings))

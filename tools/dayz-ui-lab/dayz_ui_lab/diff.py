@@ -575,13 +575,14 @@ def _state_findings(
         expected: Any,
         nested_key: str | None = None,
     ) -> None:
-        widget = by_name.get(widget_name, [_fallback_widget(widgets)])[0]
+        matches = by_name.get(widget_name)
+        widget = matches[0] if matches is not None else _fallback_widget(widgets)
         observed = (
             _nested_state_value(widget, state_key, nested_key)
             if nested_key is not None
             else _state_value(widget, state_key)
         )
-        if widget_name not in by_name:
+        if matches is None:
             observed = {"missing_widget": widget_name}
         if observed != expected:
             findings.append(
