@@ -454,6 +454,62 @@ def _intersection(
     }
 
 
+_OVERLAP_WIDE_GROUP_THRESHOLD = 64
+
+
+def _wide_overlap_findings(
+    scenario: str,
+    ordered: list[dict[str, Any]],
+) -> list[dict[str, Any]] | None:
+    prepared = []
+    for widget in ordered:
+        geometry = widget["geometry"]
+        position = geometry["position"]
+        size = geometry["size"]
+        x, y = position["x"], position["y"]
+        width, height = size["width"], size["height"]
+        if not all(type(value) in (int, float) for value in (x, y, width, height)):
+            return None
+        try:
+            right, bottom = x + width, y + height
+        except OverflowError:
+            # Preserve the original pairwise error order on unusual numeric inputs.
+            return None
+        prepared.append((widget, x, y, right, bottom))
+
+    findings = []
+    for first_index in range(len(prepared) - 1):
+        first, first_x, first_y, first_right, first_bottom = prepared[first_index]
+        first_id = first["id"]
+        for second_index in range(first_index + 1, len(prepared)):
+            second, second_x, second_y, second_right, second_bottom = prepared[second_index]
+            left = max(first_x, second_x)
+            top = max(first_y, second_y)
+            right = min(first_right, second_right)
+            bottom = min(first_bottom, second_bottom)
+            if right <= left or bottom <= top:
+                continue
+            findings.append(
+                _finding(
+                    "DIFF-OVERLAP",
+                    scenario,
+                    second,
+                    "geometry.bounds",
+                    {"sibling_overlaps": []},
+                    {
+                        "intersection": {
+                            "height": bottom - top,
+                            "width": right - left,
+                            "x": left,
+                            "y": top,
+                        },
+                        "sibling_widget_id": first_id,
+                    },
+                )
+            )
+    return findings
+
+
 def _overlap_findings(
     document: dict[str, Any],
     widgets: dict[str, dict[str, Any]],
@@ -474,6 +530,11 @@ def _overlap_findings(
     findings: list[dict[str, Any]] = []
     for parent_id in sorted(siblings, key=lambda value: value or ""):
         ordered = sorted(siblings[parent_id], key=_source_key)
+        if len(ordered) >= _OVERLAP_WIDE_GROUP_THRESHOLD:
+            wide = _wide_overlap_findings(scenario, ordered)
+            if wide is not None:
+                findings.extend(wide)
+                continue
         for first_index, first in enumerate(ordered):
             for second in ordered[first_index + 1 :]:
                 intersection = _intersection(first, second)
