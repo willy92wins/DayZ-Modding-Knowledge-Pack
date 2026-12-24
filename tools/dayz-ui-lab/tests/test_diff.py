@@ -61,6 +61,113 @@ class DiffTests(unittest.TestCase):
     def codes(findings: list[dict]) -> set[str]:
         return {finding["code"] for finding in findings}
 
+    def test_equal_widgets_skip_property_walk(self) -> None:
+        from unittest.mock import patch
+
+        expected = self.positive_document()
+        observed = copy.deepcopy(expected)
+        observed["widgets"].reverse()
+        for widget in observed["widgets"]:
+            widget["attributes"].reverse()
+            widget["state"].reverse()
+        with patch.object(self.diff, "_property_changes", side_effect=AssertionError("equal widget walked")):
+            self.assertEqual([], self.diff.compare_documents(expected, observed))
+
+    def test_changed_widget_keeps_nested_paths_and_exact_order(self) -> None:
+        expected = self.positive_document()
+        observed = copy.deepcopy(expected)
+        e = find_widget(expected, "HeaderTitle")
+        o = find_widget(observed, "HeaderTitle")
+        e["state"].extend([{"name": "probe", "value": {"gone": 1, "same": [1, 2], "payload": {"k": 1}}}])
+        o["state"].extend([{"name": "probe", "value": {"same": [1, 2], "new": "z", "payload": [1, 2]}}])
+        findings = self.diff.compare_documents(expected, observed)
+        observed_changes = [(item["property"], item["expected"], item["observed"]) for item in findings]
+        missing = self.diff.MISSING_VALUE
+        self.assertEqual([
+            ("state.probe.gone", 1, missing), ("state.probe.new", missing, "z"),
+            ("state.probe.payload", {"k": 1}, [1, 2]),
+        ], observed_changes)
+
+    def test_deep_finite_state_equal_and_changed(self) -> None:
+        from unittest.mock import patch
+
+        def deep(leaf):
+            for _ in range(32):
+                leaf = {"n": leaf}
+            return leaf
+
+        expected = self.positive_document()
+        find_widget(expected, "HeaderTitle")["state"].append({"name": "probe", "value": deep(1)})
+        observed = copy.deepcopy(expected)
+        with patch.object(self.diff, "_property_changes", side_effect=AssertionError("equal widget walked")):
+            self.assertEqual([], self.diff.compare_documents(expected, observed))
+        find_widget(observed, "HeaderTitle")["state"][-1]["value"] = deep(2)
+        findings = self.diff.compare_documents(expected, observed)
+        self.assertEqual([("state.probe" + ".n" * 32, 1, 2)], [
+            (item["property"], item["expected"], item["observed"]) for item in findings
+        ])
+
+    def test_reordered_list_is_not_skipped(self) -> None:
+        expected = self.positive_document()
+        observed = copy.deepcopy(expected)
+        find_widget(expected, "HeaderTitle")["state"].append({"name": "probe", "value": [1, 2]})
+        find_widget(observed, "HeaderTitle")["state"].append({"name": "probe", "value": [2, 1]})
+        findings = self.diff.compare_documents(expected, observed)
+        self.assertEqual([("state.probe", [1, 2], [2, 1])], [
+            (item["property"], item["expected"], item["observed"]) for item in findings
+        ])
+
+    def _assert_speculative_equality_fallback(self, expected, observed) -> None:
+        from unittest.mock import patch
+
+        expected_findings = self.diff.compare_documents(expected, observed)
+        state = [True]
+        comparable = self.diff._comparable_widget
+
+        class RaiseOnceOnEquality(dict):
+            def __eq__(self, other):
+                if state[0]:
+                    state[0] = False
+                    raise RecursionError("synthetic equality exception")
+                return dict.__eq__(self, other)
+
+        before_expected, before_observed = copy.deepcopy(expected), copy.deepcopy(observed)
+        with patch.object(self.diff, "_comparable_widget", side_effect=lambda w: RaiseOnceOnEquality(comparable(w))):
+            findings = self.diff.compare_documents(expected, observed)
+        self.assertFalse(state[0])
+        self.assertEqual(expected_findings, findings)
+        self.assertEqual(before_expected, expected)
+        self.assertEqual(before_observed, observed)
+
+    def test_speculative_equality_exception_unchanged(self) -> None:
+        expected = self.positive_document()
+        expected["widgets"][0]["state"].append({"name": "probe", "value": {"nested": [1, 2, 3]}})
+        observed = copy.deepcopy(expected)
+        self.assertEqual([], self.diff.compare_documents(expected, observed))
+        self._assert_speculative_equality_fallback(expected, observed)
+
+    def test_speculative_equality_exception_changed(self) -> None:
+        expected = self.positive_document()
+        expected["widgets"][0]["state"].append({"name": "probe", "value": {"nested": [1, 2, 3]}})
+        observed = copy.deepcopy(expected)
+        observed["widgets"][0]["state"][-1]["value"] = {"nested": [1, 2, 4]}
+        findings = self.diff.compare_documents(expected, observed)
+        self.assertEqual([("state.probe.nested", [1, 2, 3], [1, 2, 4])], [
+            (item["property"], item["expected"], item["observed"]) for item in findings
+        ])
+        self._assert_speculative_equality_fallback(expected, observed)
+
+    def test_original_property_walk_exception_propagates(self) -> None:
+        from unittest.mock import patch
+
+        expected = self.positive_document()
+        observed = copy.deepcopy(expected)
+        changed = observed["widgets"][0]["geometry"]
+        changed["visible"] = not changed["visible"]
+        with patch.object(self.diff, "_property_changes", side_effect=RecursionError("original helper")):
+            with self.assertRaisesRegex(RecursionError, "original helper"):
+                self.diff.compare_documents(expected, observed)
+
     def test_sc009_negative_fixture_has_exactly_four_expected_findings(self) -> None:
         findings = self.diff.analyze_document(self.defect_document(), DEFECT_SCENARIO)
         self.assertEqual(4, len(findings))
