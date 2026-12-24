@@ -198,6 +198,45 @@ class CollectionTokenCacheTests(unittest.TestCase):
         self.assertIsNone(cache.get((Path("other"), "a", "")))
 
 
+class CompositionTreeCountsTests(unittest.TestCase):
+    def test_empty_and_nested_counts_preserve_both_truthy_rule(self):
+        self.assertEqual((0, 0), scenario._count_tree([]))
+        nodes = [
+            {"collection_id": "c", "item_key": "item", "children": [
+                {"collection_id": "c", "children": []},
+                {"item_key": "item", "children": []},
+                {"collection_id": "", "item_key": "item", "children": []},
+                {"collection_id": "c", "item_key": "", "children": [
+                    {"collection_id": "nested", "item_key": "item", "children": []}
+                ]},
+            ]},
+            {"children": []},
+        ]
+        self.assertEqual((7, 2), scenario._count_tree(nodes))
+
+    def test_count_tree_visits_children_once_and_handles_large_collections(self):
+        class CountedNode(dict):
+            child_reads = 0
+            def __getitem__(self, key):
+                if key == "children":
+                    self.child_reads += 1
+                return super().__getitem__(key)
+        for count in (32, 128, 1024):
+            with self.subTest(count=count):
+                children = [CountedNode(children=[]) for _ in range(count)]
+                nodes = [CountedNode(collection_id="c", item_key=str(i), children=[child])
+                         for i, child in enumerate(children)]
+                self.assertEqual((count * 2, count), scenario._count_tree(nodes))
+                self.assertTrue(all(node.child_reads == 1 for node in nodes + children))
+
+    def test_actual_populated_and_empty_composition_stats(self):
+        for state, widgets, items in (("populated", 17, 3), ("empty", 11, 0)):
+            with self.subTest(state=state):
+                result = scenario.compose_scenario(THREE_CARDS, state)
+                self.assertEqual({"widget_count": widgets, "collection_item_count": items},
+                                 result["stats"])
+
+
 class ApplyStateLookupTests(unittest.TestCase):
     @staticmethod
     def nodes(count):

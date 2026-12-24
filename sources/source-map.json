@@ -41942,10 +41942,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: combine two private serialized-tree statistics traversals into one, preserving widget and collection-item count semantics. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "dot-composition-tree-counts@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "73437f52f1fa91eb09f635c3b3b8ea0fe41116b9d29f60ba588f35d3570622ed",
+      "output_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42660,10 +42670,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: combine two private serialized-tree statistics traversals into one, preserving widget and collection-item count semantics. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "dot-composition-tree-counts@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ee1e8b187ce63b78b4b84a8869f691f226b715a17049e1d5696aef5268e6ff3",
+      "output_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
