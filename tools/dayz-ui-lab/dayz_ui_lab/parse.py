@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -490,7 +491,7 @@ ATTRIBUTE_ARITY: dict[str, int] = {
 class Parser:
     def __init__(
         self,
-        tokens: list[Token],
+        tokens: Sequence[Token],
         source: str = "",
     ):
         self.tokens = tokens
@@ -621,13 +622,12 @@ class Parser:
         return values
 
 
-def parse_text(
-    text: str,
-    source_path: str = "<memory>",
-    canvas_width: int = DEFAULT_CANVAS_WIDTH,
-    canvas_height: int = DEFAULT_CANVAS_HEIGHT,
+def _document_from_tokens(
+    tokens: Sequence[Token],
+    source_path: str,
+    canvas_width: int,
+    canvas_height: int,
 ) -> LayoutDoc:
-    tokens = tokenize(text, source_path)
     parser = Parser(tokens, source_path)
     roots = parser.parse_layout()
     return LayoutDoc(
@@ -637,6 +637,15 @@ def parse_text(
         canvas_height=canvas_height,
         diagnostics=parser.diagnostics,
     )
+
+
+def parse_text(
+    text: str,
+    source_path: str = "<memory>",
+    canvas_width: int = DEFAULT_CANVAS_WIDTH,
+    canvas_height: int = DEFAULT_CANVAS_HEIGHT,
+) -> LayoutDoc:
+    return _document_from_tokens(tokenize(text, source_path), source_path, canvas_width, canvas_height)
 
 
 def parse_file(

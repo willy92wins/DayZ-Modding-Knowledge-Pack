@@ -357,20 +357,45 @@ def _resolve_layout(layout_ref: str, scenario_dir: Path) -> Path:
         ) from error
 
 
+class _TokenCache:
+    """One recent immutable token stream, scoped to one collection composition."""
+
+    def __init__(self) -> None:
+        self._entry: tuple[tuple[Path, str, str], tuple[parse.Token, ...]] | None = None
+
+    def get(self, key: tuple[Path, str, str]) -> tuple[parse.Token, ...] | None:
+        entry = self._entry
+        return entry[1] if entry is not None and entry[0] == key else None
+
+    def put(self, key: tuple[Path, str, str], tokens: tuple[parse.Token, ...]) -> None:
+        self._entry = (key, tokens)
+
+
 def _parse_layout(
     layout_ref: str,
     scenario_dir: Path,
     viewport: tuple[int, int],
+    *,
+    token_cache: _TokenCache | None = None,
 ) -> tuple[Path, list[ComposedNode]]:
     path = _resolve_layout(layout_ref, scenario_dir)
     source = _display_path(path)
     try:
-        document = parse.parse_file(
-            path,
-            canvas_width=viewport[0],
-            canvas_height=viewport[1],
-            source_path_override=source,
-        )
+        if token_cache is None:
+            document = parse.parse_file(
+                path,
+                canvas_width=viewport[0],
+                canvas_height=viewport[1],
+                source_path_override=source,
+            )
+        else:
+            text = path.read_text(encoding="utf-8-sig")
+            key = (path, source, text)
+            tokens = token_cache.get(key)
+            if tokens is None:
+                tokens = tuple(parse.tokenize(text, source))
+                token_cache.put(key, tokens)
+            document = parse._document_from_tokens(tokens, source, viewport[0], viewport[1])
     except FileNotFoundError as error:
         raise ScenarioError(
             "SCENARIO-LAYOUT-MISSING",
@@ -500,13 +525,14 @@ def _compose_collections(
     scenario_source: str,
     viewport: tuple[int, int],
 ) -> None:
+    token_cache = _TokenCache()
     for selection in state.get("collections", []):
         collection = collections[selection["collection"]]
         mount = _find_mount(roots, collection["mount"], scenario_source)
         items = {item["key"]: item for item in collection["items"]}
         for item_key in selection["items"]:
             item = items[item_key]
-            _, item_roots = _parse_layout(item["layout"], scenario_dir, viewport)
+            _, item_roots = _parse_layout(item["layout"], scenario_dir, viewport, token_cache=token_cache)
             if len(item_roots) != 1:
                 raise ScenarioError(
                     "SCENARIO-SCHEMA-INVALID",
