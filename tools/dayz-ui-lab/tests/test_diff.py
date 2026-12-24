@@ -168,6 +168,45 @@ class DiffTests(unittest.TestCase):
             with self.assertRaisesRegex(RecursionError, "original helper"):
                 self.diff.compare_documents(expected, observed)
 
+    def test_property_findings_resolve_each_changed_widget_source_once(self) -> None:
+        from unittest.mock import patch
+
+        populated = self.positive_document()
+        empty = self.render.render_document(THREE_CARDS, "empty")
+        for expected, observed in ((populated, empty), (empty, populated)):
+            with self.subTest(state=observed["state"]):
+                with patch.object(self.diff, "_source", wraps=self.diff._source) as source:
+                    findings = self.diff.compare_documents(expected, observed)
+                properties = [f for f in findings if f["code"] == "DIFF-PROPERTY-CHANGED"]
+                ids = {f["widget_id"] for f in properties}
+                self.assertEqual(15, len(properties))
+                self.assertEqual(8, len(ids))
+                self.assertEqual(21, len(findings))
+                self.assertEqual(14, source.call_count)
+                for widget_id in ids:
+                    widget = widget_by_id(observed, widget_id)
+                    self.assertEqual(1, sum(call.args[0]["id"] == widget_id for call in source.call_args_list))
+                    self.assertTrue(all(f["source"] == self.diff._source(widget) for f in properties if f["widget_id"] == widget_id))
+                self.assertEqual([], self.diff.compare_documents(expected, expected))
+        with patch.object(self.diff, "_source", side_effect=AssertionError("unexpected source lookup")):
+            self.assertEqual([], self.diff.compare_documents(populated, copy.deepcopy(populated)))
+
+    def test_no_property_findings_skip_source_even_when_equality_shortcut_falls_back(self) -> None:
+        from unittest.mock import patch
+
+        expected = self.positive_document()
+        observed = copy.deepcopy(expected)
+        self._assert_speculative_equality_fallback(expected, observed)
+        comparable = self.diff._comparable_widget
+
+        class Fallback(dict):
+            def __eq__(self, other):
+                raise RecursionError("synthetic equality exception")
+
+        with patch.object(self.diff, "_comparable_widget", side_effect=lambda w: Fallback(comparable(w))):
+            with patch.object(self.diff, "_source", side_effect=AssertionError("unexpected source lookup")):
+                self.assertEqual([], self.diff.compare_documents(expected, observed))
+
     def test_sc009_negative_fixture_has_exactly_four_expected_findings(self) -> None:
         findings = self.diff.analyze_document(self.defect_document(), DEFECT_SCENARIO)
         self.assertEqual(4, len(findings))
