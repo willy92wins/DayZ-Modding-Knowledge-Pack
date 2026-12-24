@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -181,7 +182,12 @@ def _validate_value(
     if expected is not None and not _instance_matches_type(value, expected):
         raise _schema_failure(source, location, f"expected {expected}, got {type(value).__name__}")
     if expected in {"integer", "number"} and isinstance(value, float):
-        if value != value or value in (float("inf"), float("-inf")):
+        if type(value) is float:
+            nonfinite = not math.isfinite(value)
+        else:
+            # Preserve the existing comparison semantics for float subclasses.
+            nonfinite = value != value or value in (float("inf"), float("-inf"))
+        if nonfinite:
             raise _schema_failure(source, location, "number must be finite")
 
     if "enum" in schema and value not in schema["enum"]:
