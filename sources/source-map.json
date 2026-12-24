@@ -28503,7 +28503,7 @@
           "decision": "merge",
           "decision_evidence": "A section right after SP-317: a method named like a class, the call builds an object, with a WRONG/RIGHT example, the symptom, what is not measured and the validator rule.",
           "license": "MIT",
-          "source_hash": "75a14eb094ecbbbf96ad0582112685778e54293771cd517307f3c7ff9b6e3b32",
+          "source_hash": "e8383ec64c233ca653f43a3c2ba0cd16f54198938e5ac581340e0fe8183b1ba2",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -28511,7 +28511,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "75a14eb094ecbbbf96ad0582112685778e54293771cd517307f3c7ff9b6e3b32",
+      "output_hash": "e8383ec64c233ca653f43a3c2ba0cd16f54198938e5ac581340e0fe8183b1ba2",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32686,7 +32686,7 @@
           "decision": "merge",
           "decision_evidence": "Sealed: CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS, CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, CLAIM-VEH-CONTACT-COEF-NATIVE-130 and CLAIM-ANIM-OWN-GETOUT-END-130, the two binarize claims edited with the measurement of 2026-12-24, and the line ranges of the claims below the new text.",
           "license": "MIT",
-          "source_hash": "2f8e74cc718627f0de04f29cdb4e7e8f3f909f63e45b6905490833f0baf2bcd7",
+          "source_hash": "d86b68734ab5f625dee849cfd7c8d9d0a2b8011a94ee88244bcce8dde48a9526",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -32694,7 +32694,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2f8e74cc718627f0de04f29cdb4e7e8f3f909f63e45b6905490833f0baf2bcd7",
+      "output_hash": "d86b68734ab5f625dee849cfd7c8d9d0a2b8011a94ee88244bcce8dde48a9526",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -41749,9 +41749,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Nineteen tests of ES-METHOD-CALL-BUILDS-CLASS after TestConcatResultOverwritten: the measured shape through the validator, each WARN, each shape not judged, the module of the class, dead lines, the addon, an external root, modded classes and no vanilla tree.",
+          "decision_evidence": "Twenty-two tests of ES-METHOD-CALL-BUILDS-CLASS after TestConcatResultOverwritten: the measured shape through the validator, each WARN, each shape not judged, the module of the class, dead lines, the addon, an external root, modded classes and no vanilla tree; an argument that holds a bracket, a destructor beside a constructor, and a ternary, a for head, a do body and case and default labels.",
           "license": "MIT",
-          "source_hash": "c493e8a2cb677fdfc4e415f0ad19937b71371da705383d1c46ca38f462269c31",
+          "source_hash": "e27c0c5c81682231cacc6d29c53d657c08c9c93778d8d559c65c4812394542ab",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -41759,7 +41759,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c493e8a2cb677fdfc4e415f0ad19937b71371da705383d1c46ca38f462269c31",
+      "output_hash": "e27c0c5c81682231cacc6d29c53d657c08c9c93778d8d559c65c4812394542ab",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -54992,9 +54992,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "New rule ES-METHOD-CALL-BUILDS-CLASS: a call Name(args) with no receiver when Name is a script method of the class and also a class, FAIL for the shape measured on DayZDiag 1.30.164484 and WARN for its unmeasured neighbours. See CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS.",
+          "decision_evidence": "New rule ES-METHOD-CALL-BUILDS-CLASS: a call Name(args) with no receiver when Name is a script method of the class and also a class, FAIL for the shape measured on DayZDiag 1.30.164484 and WARN for its unmeasured neighbours. A destructor is no constructor, an argument that holds a bracket counts as one, and a call after a case or default label, a statement end or a do is a whole statement. See CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS.",
           "license": "MIT",
-          "source_hash": "f6fb69ad2f6734e836d2f92a69daf1bc88f00b9efe49f04567f1ed593c6dd604",
+          "source_hash": "559b0ce02badcdaaf1685c9a595be8cb6941647a544b861a78bc3feea6b8b751",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -55002,7 +55002,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "f6fb69ad2f6734e836d2f92a69daf1bc88f00b9efe49f04567f1ed593c6dd604",
+      "output_hash": "559b0ce02badcdaaf1685c9a595be8cb6941647a544b861a78bc3feea6b8b751",
       "output_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55102,9 +55102,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Stand-in for the vanilla tree: the shape of the game's Step and the classes the fixtures name.",
+          "decision_evidence": "Stand-in for the vanilla tree: the shape of the game's Step and the classes the fixtures name, and a class with a constructor and a destructor (FX_Owned).",
           "license": "MIT",
-          "source_hash": "9d9e5ed0d2e9b0718b085e0692684f1a5810108fc96849d2a96f62a2e2bc968b",
+          "source_hash": "bb80a14ae038ff296a7a05938cad6ba103dbf763b92853cfc9227dbc3c4f5be3",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -55112,7 +55112,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "9d9e5ed0d2e9b0718b085e0692684f1a5810108fc96849d2a96f62a2e2bc968b",
+      "output_hash": "bb80a14ae038ff296a7a05938cad6ba103dbf763b92853cfc9227dbc3c4f5be3",
       "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

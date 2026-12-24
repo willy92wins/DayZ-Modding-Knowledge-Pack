@@ -52,3 +52,17 @@ class FX_Bare
 class FX_Box<Class T>
 {
 }
+
+// A class whose destructor sits beside its constructor, as ParticleProperties
+// of the game (3_game/particles/particlemanager/particlesource.c:68-86 of
+// 1.30.164423): the destructor is no constructor.
+class FX_Owned
+{
+    void FX_Owned(int a, int b = 2)
+    {
+    }
+
+    void ~FX_Owned()
+    {
+    }
+}

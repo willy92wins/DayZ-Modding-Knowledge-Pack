@@ -2,7 +2,11 @@ import functools
 import pathlib
 import re
 
-from detectors.es_cast_unrelated_types import FileScopes, Hierarchy
+from detectors.es_cast_unrelated_types import (
+    FileScopes,
+    Hierarchy,
+    _after_a_label,
+)
 from detectors.es_proto_argument_downcast import (
     ClassBodies,
     _STRING_RE,
@@ -153,6 +157,36 @@ def _vanilla_class_lines(vanilla_key):
     return classes
 
 
+def _inside_parentheses(text, at):
+    """True when the `;` at `at` lies between a `(` and its `)`: it
+    separates the clauses of a `for` head and starts no statement."""
+    depth = 0
+    index = at - 1
+    while index >= 0:
+        char = text[index]
+        if char == ")":
+            depth += 1
+        elif char == "(":
+            if depth == 0:
+                return True
+            depth -= 1
+        elif depth == 0 and char in ";{}":
+            return False
+        index -= 1
+    return False
+
+
+def _after_do(text, at):
+    """True when the bare call at `at` is the body of a `do`."""
+    index = at - 1
+    while index >= 0 and text[index] in " \t\r\n":
+        index -= 1
+    end = index + 1
+    while index >= 0 and _WORD_TAIL_RE.match(text[index]):
+        index -= 1
+    return text[index + 1:end] == "do"
+
+
 def _starts_a_statement(text, at):
     """True when nothing before the name at `at` makes it part of a larger
     expression: it starts a statement (or the body of a control statement)."""
@@ -164,7 +198,11 @@ def _starts_a_statement(text, at):
         index -= 1
     if index < 0:
         return True
-    if text[index] in ";{}:":
+    if text[index] == ":":
+        return _after_a_label(text, index)
+    if text[index] == ";":
+        return not _inside_parentheses(text, index)
+    if text[index] in "{}":
         return True
     if text[index] == ")":
         depth = 0
@@ -190,7 +228,7 @@ def _starts_a_statement(text, at):
     end = index + 1
     while index >= 0 and _WORD_TAIL_RE.match(text[index]):
         index -= 1
-    if text[index + 1:end] == "else":
+    if text[index + 1:end] in ("else", "do"):
         return True
     if crossed_newline:
         line_start = max(
@@ -251,6 +289,8 @@ def _constructors(bodies, name):
         if methods is None:
             return None
         for _proto, _parameters, start, at in methods.get(name, ()):
+            if "~" in lines.text[start:at]:
+                continue  # a destructor, no constructor
             if lines.blocks(at) is None:
                 continue
             if not lines.plain(start, at):
@@ -364,7 +404,9 @@ def check_es_method_call_builds_class(addon_sources, external_sources, vanilla_r
             line = scopes.line(match.start())
             if line in scopes.dead or scopes.method(line) is None:
                 continue
-            if _preceded_by_a_name(stripped, match.start()):
+            if _preceded_by_a_name(stripped, match.start()) and not _after_do(
+                stripped, match.start()
+            ):
                 continue
             if name in global_names:
                 continue
@@ -402,7 +444,12 @@ def check_es_method_call_builds_class(addon_sources, external_sources, vanilla_r
             takes = _constructors(bodies, name)
             if takes is None:
                 continue
-            count = 0 if arguments == [""] else len(arguments)
+            # _arguments() reads an argument that holds a bracket as "", so
+            # the count comes from the text of the argument list.
+            count = (
+                0 if not stripped[open_at + 1:close_at].strip()
+                else len(arguments)
+            )
             unmeasured = []
             if not (
                 stripped[close_at + 1:].lstrip().startswith(";")

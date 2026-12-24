@@ -9573,6 +9573,132 @@ class TestMethodCallBuildsClass(unittest.TestCase):
             _method_call_lines(source, vanilla=self.VANILLA),
         )
 
+    def test_an_argument_that_holds_a_bracket_is_still_an_argument(self):
+        # _arguments() reads an argument that holds a bracket as "", the
+        # same text a call with no arguments gives: the count is that of
+        # the argument list of the call, not that of the pieces.
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void FX_Pair(float dt) { }",                         # 3
+            "    void FX_Zero(float dt) { }",                         # 4
+            "    float GetDt() { return 0; }",                        # 5
+            "    array<float> m_Values;",                             # 6
+            "    void Run(float dt)",                                 # 7
+            "    {",                                                  # 8
+            "        FX_Pair(GetDt());",                              # 9
+            "        FX_Pair(m_Values[0]);",                          # 10
+            "        FX_Pair((0.1));",                                # 11
+            "        FX_Pair(GetDt(), 0);",                           # 12
+            "        FX_Zero(GetDt());",                              # 13
+            "    }",                                                  # 14
+            "}",                                                      # 15
+            "class FX_Zero",                                          # 16
+            "{",                                                      # 17
+            "    void FX_Zero() { }",                                 # 18
+            "}",                                                      # 19
+        )
+
+        errors, warnings = _method_call_findings(source, vanilla=self.VANILLA)
+        self.assertEqual(
+            [9, 10, 11, 12], [e["line"] for e in errors]
+        )
+        self.assertEqual([13], [w["line"] for w in warnings])
+        self.assertIn(
+            "the class FX_Zero has no constructor that takes 1 argument",
+            warnings[0]["message"],
+        )
+
+    def test_a_destructor_is_not_a_constructor(self):
+        source = _lines(
+            "class FX_DtorOnly",                                      # 1
+            "{",                                                      # 2
+            "    void ~FX_DtorOnly() { }",                            # 3
+            "}",                                                      # 4
+            "class FX_Both",                                          # 5
+            "{",                                                      # 6
+            "    void FX_Both(float dt) { }",                         # 7
+            "    void ~FX_Both() { }",                                # 8
+            "}",                                                      # 9
+            "class FX_Blocked",                                       # 10
+            "{",                                                      # 11
+            "    void FX_Blocked(float dt) { }",                      # 12
+            "#ifdef FX_DTOR",                                         # 13
+            "    void ~FX_Blocked() { }",                             # 14
+            "#endif",                                                 # 15
+            "}",                                                      # 16
+            "class FX_C",                                             # 17
+            "{",                                                      # 18
+            "    void FX_DtorOnly(float dt) { }",                     # 19
+            "    void FX_Both(float dt) { }",                         # 20
+            "    void FX_Blocked(float dt) { }",                      # 21
+            "    void FX_Owned(float dt) { }",                        # 22
+            "    void Run(float dt)",                                 # 23
+            "    {",                                                  # 24
+            "        FX_DtorOnly();",                                 # 25
+            "        FX_Both();",                                     # 26
+            "        FX_Both(dt);",                                   # 27
+            "        FX_Blocked(dt);",                                # 28
+            "        FX_Owned();",                                    # 29
+            "        FX_Owned(dt);",                                  # 30
+            "    }",                                                  # 31
+            "}",                                                      # 32
+        )
+
+        errors, warnings = _method_call_findings(source, vanilla=self.VANILLA)
+        self.assertEqual([27, 28, 30], [e["line"] for e in errors])
+        self.assertEqual([25, 26, 29], [w["line"] for w in warnings])
+        messages = {w["line"]: w["message"] for w in warnings}
+        self.assertIn(
+            "the class FX_DtorOnly has no constructor that takes 0 arguments",
+            messages[25],
+        )
+        self.assertIn(
+            "the class FX_Both has no constructor that takes 0 arguments",
+            messages[26],
+        )
+        self.assertIn(
+            "the class FX_Owned has no constructor that takes 0 arguments",
+            messages[29],
+        )
+
+    def test_only_a_statement_end_starts_a_statement(self):
+        # A `:` that closes a `case` or `default` label and a `;` outside
+        # parentheses start a statement; a `:` of a ternary and a `;` of a
+        # `for` head do not. `do Name(...); while (b);` is a whole statement.
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    int FX_Pair(float dt) { return 0; }",                # 3
+            "    void Run(float dt, bool b, int k)",                  # 4
+            "    {",                                                  # 5
+            "        int i = b ? 0 : FX_Pair(dt);",                   # 6
+            "        for (int j = 0; FX_Pair(dt); j++) { }",          # 7
+            "        for (int j = 0; j < 3; j++) FX_Pair(dt);",       # 8
+            "        do FX_Pair(dt); while (b);",                     # 9
+            "        switch (k)",                                     # 10
+            "        {",                                              # 11
+            "            case 1:",                                    # 12
+            "                FX_Pair(dt);",                           # 13
+            "                break;",                                 # 14
+            "            default:",                                   # 15
+            "                FX_Pair(dt);",                           # 16
+            "                break;",                                 # 17
+            "        }",                                              # 18
+            "    }",                                                  # 19
+            "}",                                                      # 20
+        )
+
+        errors, warnings = _method_call_findings(source, vanilla=self.VANILLA)
+        self.assertEqual(
+            [8, 9, 13, 16], [e["line"] for e in errors]
+        )
+        self.assertEqual([6, 7], [w["line"] for w in warnings])
+        for warning in warnings:
+            self.assertIn(
+                "the value of the call is used", warning["message"]
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

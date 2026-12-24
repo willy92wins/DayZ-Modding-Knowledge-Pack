@@ -291,7 +291,7 @@ void Tick(float dt)
 
 **Not measured:** `this.Step(...)` (whether it calls the method is unknown, so it is no fix to offer), a call whose value is used, an inherited method, and retail builds.
 
-**Check it offline.** `tools/dayz-script-validator/scripts/script_validator.py` reports it as `ES-METHOD-CALL-BUILDS-CLASS`: FAIL for the shape above, WARN for the unmeasured neighbours it can resolve. `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS` judges the declaration against a curated table instead.
+**Check it offline.** `tools/dayz-script-validator/scripts/script_validator.py` reports it as `ES-METHOD-CALL-BUILDS-CLASS`: FAIL for the shape above, WARN for the unmeasured neighbours it can resolve. `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS` judges the declaration against a curated table and the local vanilla index instead.
 
 ### Detecting Other Mods
 
