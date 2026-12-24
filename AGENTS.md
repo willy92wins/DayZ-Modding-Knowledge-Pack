@@ -6,7 +6,7 @@ This is the canonical agent file; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and
 
 ## What this repository is
 
-A knowledge pack for **DayZ (Enfusion) modding**: 47 domain playbooks, thirteen
+A knowledge pack for **DayZ (Enfusion) modding**: 48 domain playbooks, thirteen
 Python tools, and verified reference notes, assembled from shipped mods. It is
 written to be handed to a coding agent, not read cover to cover by a human.
 
@@ -71,6 +71,7 @@ and limits: [`TOOLS.md`](TOOLS.md).
 | A change looks right in Blender but wrong in game | the in-game bridge — `knowledge/dayz-mcp-bridge-protocol.md` | The engine's opinion, which is the only one that counts |
 | You are about to parse or emit a `.p3d` by hand | `py3d` | Do not write a bespoke codec; this one fails closed and verifies its own writes |
 | Unsure whether a class, method or enum exists in the installed build | dayzmake's MCP tools `api_class` / `api_find` / `api_source` (`skills/_shared/dayzmake-mcp.md`) | The declaration and its file and line, from the installed `scripts.pbo` and, with `mods`, the installed mods |
+| Which vanilla or mod object fits, what it looks like, how big it is, or why it floats or sinks | dayzmake's `model_find` / `model_render` / `model_info` (`skills/dayz-object-placement/SKILL.md`) | A picture with a metre grid, the size and the height to place it at, without launching DayZ |
 | A PBO loads wrong, or a signature is rejected | dayzmake's `pbo_inspect` / `pbo_cat` / `pbo_verify` | The stored prefix and entries, the shipped `config.bin`, and whether the signature matches the PBO's recomputed checksum |
 
 ### By task — what is in play before you start
@@ -88,6 +89,7 @@ and limits: [`TOOLS.md`](TOOLS.md).
 | Building, signing, inspecting or converting with dayzmake, or looking up the script API | `dayzmake mcp`, dayzmake's MCP server | The one way an agent talks to dayzmake: `skills/_shared/dayzmake-mcp.md` (register, tools ↔ CLI, absolute paths); the CLI is the fallback. Not the in-game bridge |
 | Verifying anything in-game | the MCP bridge | Wiring example in `.mcp.example.json`, deliberately not auto-started |
 | Rebuilding or patching a PBO | `dayz-pbo-diff` | Payload SHA-256 per entry; between two builds a different `.p3d` entry proves nothing by itself |
+| Generating a terrain's navmesh | dayzmake's `navmesh_probe` / `navmesh_generate` / `navmesh_info` | Needs a running `DayZDiag_x64.exe`: `skills/dayz-ai-patterns/references/navmesh-generate.md` |
 | Regenerating a terrain's navmesh | `dayz-navmesh-compare` | Structure, not bytes; verified only for one 12 288 m world in 12.5, 25 or 50 m tiles |
 | Driving Terrain Builder without the desktop | `dayz-terrain-builder-runner` | EXPERIMENTAL, Windows only: menus and file dialogs verified; Generate Layers, imports and WRP export not; a disposable instance only |
 | Working on Linux (DayZ Tools, DayZDiag, `P:`) | `skills/_shared/scripts/dayz-proton.sh` | Runs BI's tools under Proton in private prefixes; native dayzmake / `workshop` first. Guide and measured matrix: `skills/_shared/linux-proton.md` |
@@ -136,7 +138,7 @@ Obsidian's.
 
 | Path | What it is |
 |---|---|
-| `skills/` | 47 playbooks + `_shared/`. The primary content. |
+| `skills/` | 48 playbooks + `_shared/`. The primary content. |
 | `tools/` | Thirteen Python tools. See [`TOOLS.md`](TOOLS.md). |
 | `examples/` | Worked examples that chain the tools on synthetic inputs. |
 | `knowledge/` | Verified reference notes: engine facts, infra, topic syntheses. |
@@ -194,7 +196,7 @@ Gemini, Cursor and other hosts were not checked. Hosts other than Claude Code ke
 repo in place, routed per the Routing section above.
 
 The result is `dayz/SKILL.md` (`name: dayz`, the only description Claude lists), `_shared/`
-(a support folder, not a skill) and the 47 `dayz-*/` playbook folders as siblings. Claude Code
+(a support folder, not a skill) and the 48 `dayz-*/` playbook folders as siblings. Claude Code
 does not discover `SKILL.md` files nested in another folder, so the router points at each
 playbook, which the agent reads on demand. Invoke with `/dayz` (for example `/dayz vehicles`)
 or let the description trigger. `install` options: `--name` (default `dayz`), `--force`

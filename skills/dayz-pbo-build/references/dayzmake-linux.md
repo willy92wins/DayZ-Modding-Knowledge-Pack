@@ -19,7 +19,7 @@ V3 file hash omits `*.c` files** (dayzmake's includes them; a changed script als
 DayZ configs (`MP:16-20`). The fork keeps moving away from upstream on purpose, with functions only DayZ
 needs or needs differently from Arma; what it adds so far is listed in `_shared/linux-proton.md`, section 1.
 
-**Use dayzmake >= `v3.1.0`, pinned to `v3.1.0`.** The 3.0 releases fix a lot of security and file-handling issues
+**Use dayzmake >= `v3.1.0`, pinned to `v3.3.1`.** The 3.0 releases fix a lot of security and file-handling issues
 of the earlier ones, and 3.1.0 adds what the Pack's own extraction and index scripts did (below) and fixes a number of
 config-parsing bugs, so do not stay on an older build, not even for your own mod. The fixes, from the release notes
 in dayzmake's `README.md` (sections 3.0.0 to 3.1.0; issue numbers are `bzed/dayzmake` issues):
@@ -65,6 +65,14 @@ in dayzmake's `README.md` (sections 3.0.0 to 3.1.0; issue numbers are `bzed/dayz
     1 MiB stack again (#108). PAA reads ARGB4444, ARGB1555 and AI88 (#83). Writing and signing keep the raw bytes of
     windows-1252 names (#92). The release's own download check rejects expired and revoked keys (below).
 
+- **`v3.2.0` to `v3.3.1`**, the reason for the pin; `v3.1.0` stays the minimum for packing and signing:
+  - `navmesh probe|generate|info` (3.2.0) builds a terrain's `.nm`: `dayz-ai-patterns/references/navmesh-generate.md`.
+  - `model find|info|render` (3.3.0) searches, measures and draws every model: `dayz-object-placement`.
+  - `inspect` lists ODOL v53 to v56, before only v56 (3.3.0).
+  - `api config` (3.3.0) and `extract` (3.3.1) read the maps' own `addons` folders, such as `sakhal/addons`; before,
+    their classes and files were missing without a message (#157, #158). A tree extracted with an older build lacks
+    them: extract it again. Workshop items inside a server folder no longer count as the game (3.3.1, #166).
+
 Behaviour changes to expect when coming from 1.x or 2.x: a missing absolute `#include` is no longer searched for below
 the working directory (pass `-i <folder>`, #66); `cat` of an entry that is not in the PBO exits 1; `verify` and `sign`
 fail with "checksum mismatch" on a PBO whose trailer does not match (repack it). From 3.0.x to 3.1.0: `x = 1.5`
@@ -86,7 +94,7 @@ https://bzed.github.io/dayzmake/release-key.asc. Do not install a binary whose c
 
 ```sh
 set -eu   # run it as one script: every failed step stops it before the install
-v=v3.1.0 f=dayzmake-v3.1.0-debian-trixie-x86_64.tar.gz
+v=v3.3.1 f=dayzmake-v3.3.1-debian-trixie-x86_64.tar.gz
 FPR=662441B36A5785AD18FB8667DF753D99D064EB7E KEYID=DF753D99D064EB7E
 bad() { echo "BAD SIGNATURE: do not install" >&2; exit 1; }
 d=$(mktemp -d /var/tmp/dayzmake.XXXXXX)
@@ -120,14 +128,14 @@ uses) fails when the archive is not listed at all. Interactive `gpg --verify` wa
 with a trusted signature; the warning is expected, the fingerprint is what counts. On macOS use
 `shasum -a 256 -c -`.
 
-Run 2026-11-17 on Debian (GnuPG, GNU coreutils), the snippet as printed against the `v3.1.0` release: `signature ok`,
-`OK`, `dayzmake --version` `v3.1.0`. Negative controls with throwaway keys, the check unchanged but for the
+Run 2026-12-24 on Debian (GnuPG, GNU coreutils), the snippet against the `v3.3.1` release (only the install target
+changed): `signature ok`, `OK`, `dayzmake --version` `v3.3.1`. Negative controls (2026-11-17, with `v3.1.0`) with throwaway keys, the check unchanged but for the
 fingerprint: a changed `SHA256SUMS`, a signature by another key, a good signature next to a second one by another
 key, an expired key (gpg `--faked-system-time`; plain `gpg --verify` exits 0 and prints `EXPKEYSIG` and `VALIDSIG`)
 and a revoked key (`REVKEYSIG` and `VALIDSIG`, exit 0) were all refused with `BAD SIGNATURE`; a failing `mktemp`
 stops the script.
 
-On Windows (`dayzmake-v3.1.0-windows-x86_64.zip`), dayzmake's `README.md` (*Verifying downloads*) gives the
+On Windows (`dayzmake-v3.3.1-windows-x86_64.zip`), dayzmake's `README.md` (*Verifying downloads*) gives the
 PowerShell route with [Gpg4win](https://www.gpg4win.org/) (not run here): the same status-line check over
 `gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS` with `Select-String` (one `NEWSIG`, `GOODSIG DF753D99D064EB7E`,
 `VALIDSIG` with the fingerprint above, none of `EXPSIG|EXPKEYSIG|REVKEYSIG|BADSIG|ERRSIG`; it must print `True`),
@@ -135,7 +143,7 @@ then `(Get-FileHash -Algorithm SHA256 <zip>).Hash` compared with the zip's line 
 `Good signature` text. What dayzmake is useful for on
 Windows next to AddonBuilder (not tested): `dayz-pbo-build`, "On Windows: dayzmake beside AddonBuilder".
 
-From source instead of a binary: `cargo install --locked --git https://github.com/bzed/dayzmake --tag v3.1.0` (no
+From source instead of a binary: `cargo install --locked --git https://github.com/bzed/dayzmake --tag v3.3.1` (no
 system libraries needed since `v3.0.0`).
 
 ```sh
@@ -151,7 +159,7 @@ both ways and `cmp` the results (`MP:45-49`). `dayz-mod-pack.sh` runs the same c
 
 An agent talks to dayzmake through its MCP server: `pbo_build`, `pbo_pack`, `key_generate`, `pbo_sign`,
 `pbo_verify`, `pbo_inspect`, `pbo_cat`, `pbo_unpack`, `extract`, `config_*`, `paa_to_image`/`image_to_paa`, `binarize` and the
-`api_*` look-ups (with `api_grep` and `api_config` since `v3.1.0`) take the arguments of the commands below (`proton_binarize` for `--proton-binarize`). Registering it,
+`api_*` look-ups (with `api_grep` and `api_config` since `v3.1.0`, `model_*` since `v3.3.0`) take the arguments of the commands below (`proton_binarize` for `--proton-binarize`). Registering it,
 the tool list, absolute paths and the version caveat: `_shared/dayzmake-mcp.md`. `dayz-mod-pack.sh` stays on the
 CLI; it handles the project around the PBOs.
 
@@ -195,6 +203,10 @@ It copies every `.p3d`/`.rtm` into a temporary sandbox and Wine prefix (your sou
 `binarize.exe` under Proton from a `P:` root with the addon mapped, builds, signs and deletes the sandbox. It finds DayZ
 Tools and Proton under the Steam root (`STEAM_ROOT`, `DAYZ_TOOLS`, `PROTON` override) and fails with the binarize log
 if a model does not convert (`MP:161-166`).
+
+- **`dayzmake binarize` (one model) guesses the prefix:** it takes the folder of the model as the addon and its name as
+  the prefix. That is right only for a model in the root of an addon with a one-part prefix. For a model in `data\` or a
+  prefix like `my\mod`, use `build --proton-binarize`, which reads `$PBOPREFIX$`. (dayzmake v3.3.1, `reference/binarize.md`.)
 
 - **Texture alpha.** binarize resolves face texture paths relative to its current directory. Fork builds before
   `0a0ce3b` ran it from the `Binarize` folder, so no texture was found and nothing was printed: the ODOL lost the

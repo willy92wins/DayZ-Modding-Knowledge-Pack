@@ -95,7 +95,7 @@ Stock sections (`MISSION/cfggameplay.json`; `version` is 123):
   and the swimming, ladder, melee, obstacle and hold-breath modifiers at 1.0); `ShockHandlingData`
   (`shockRefillSpeedConscious` 5, `shockRefillSpeedUnconscious` 1, `allowRefillSpeedModifier`);
   `MovementData`; `DrowningData`; `WeaponObstructionData` (`staticMode`, `dynamicMode`).
-- `WorldsData` (54-61, note the plural): `lightingConfig`, `objectSpawnersArr`, `environmentMinTemps` /
+- `WorldsData` (54-61, note the plural): `lightingConfig`, `objectSpawnersArr` (the files it names, their units and how to compute positions: `dayz-object-placement`), `environmentMinTemps` /
   `environmentMaxTemps` (twelve monthly values), `wetnessWeightModifiers`.
 - `BaseBuildingData` (62-88): `HologramData` with the `disable...Check` switches (`disableIsCollidingBBoxCheck`,
   `disableIsCollidingPlayerCheck`, `disableIsClippingRoofCheck`, `disableIsBaseViableCheck`,

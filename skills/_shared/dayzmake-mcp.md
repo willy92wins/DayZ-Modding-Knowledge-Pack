@@ -1,18 +1,18 @@
 # Talking to dayzmake through `dayzmake mcp`
 
-dayzmake (https://github.com/bzed/dayzmake, >= `v3.1.0`) ships an MCP server, `dayzmake mcp`, that serves its
-script-API index and all of its file commands as tools. **For an agent it is the one way to talk to dayzmake**:
-look-ups, PBOs, configs, keys, signatures, textures and binarizing go through the same server, on Linux and
-Windows alike. The CLI stays the fallback and the interface for scripts. Installing and verifying the binary:
+dayzmake (https://github.com/bzed/dayzmake, >= `v3.3.1`) ships an MCP server, `dayzmake mcp`, that serves its
+script-API index, a searchable catalogue of every model with pictures, and all of its file commands as tools. **For an agent it is the one way to talk to dayzmake**:
+look-ups, models, PBOs, configs, keys, signatures, textures, navmeshes and binarizing go through the same server, on
+Linux and Windows alike. The CLI stays the fallback and the interface for scripts. Installing and verifying the binary:
 `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake".
 
 Do not confuse it with **dayz-mcp** (https://github.com/willy92wins/dayz-mcp, tools `mcp__dayz-mcp__*`, skill
 `dayz-mcp-verify`), the bridge into a running game. dayzmake's server never starts DayZ: it reads and writes
 files.
 
-Source of the facts below: dayzmake v3.1.0 (tag `v3.1.0`, commit `83320f1`), `README.md` "MCP server",
-`docs/book/src/reference/mcp.md` and `docs/book/src/guides/mcp.md`, and the tool list the v3.1.0 server returned
-on 2026-11-17 (`tools/list`, 26 tools); the v3.0.2 server was measured the day before (23 tools). What was run is under "Measured".
+Source of the facts below: dayzmake v3.3.1 (tag `v3.3.1`, commit `b671e54`), `docs/book/src/reference/mcp.md`,
+`model.md` and `navmesh.md`, and the tool list the v3.3.1 server returned on 2026-12-24 (`tools/list`, 32 tools);
+earlier: v3.1.0 (26 tools, 2026-11-17) and v3.0.2 (23 tools). What was run is under "Measured".
 
 ## 1. Why the server and not the shell
 
@@ -25,6 +25,7 @@ on 2026-11-17 (`tools/list`, 26 tools); the v3.0.2 server was measured the day b
 - **Bounded output.** A reply is capped at 200 000 bytes and ends with
   `[truncated: showing bytes A-B of N; call again with offset=B]`; `pbo_cat` and `api_source` take `offset` and
   `length` to fetch the rest.
+- **Pictures.** `model_render` returns the picture itself, so an agent that can see images can look at a model.
 - **No silent overwrite.** No tool overwrites a file unless `force` is true.
 - **Same code as the CLI.** Each file tool takes the arguments of its CLI command, so everything the skills say
   about a dayzmake command (`dayz-pbo-build`, `dayz-pbo-reverse-engineering`) holds for its tool.
@@ -45,8 +46,8 @@ client need not show that to the agent). `dayzmake --version` checks the binary 
 can be older: a client keeps the server process it started, so after an upgrade the old binary keeps answering
 until the client restarts the server (in Claude Code: `/mcp` and reconnect it, or a new session). When the
 version matters (it does for `pbo_unpack` of third-party PBOs and `pbo_verify`, see `dayz-pbo-build`), ask for that
-restart after an upgrade. One check needs no version number: `api_grep`, `api_config` and `extract` are new in
-`v3.1.0`, so a server that lists them is `v3.1.0` or later, and one that lists the other tools without them is older.
+restart after an upgrade. The tool list tells the version without a number: `model_find`, `model_info` and `model_render` came with `v3.3.0`,
+`navmesh_*` with `v3.2.0`, `api_grep`, `api_config` and `extract` with `v3.1.0`; a server without them is older.
 
 ## 3. Register it
 
@@ -55,7 +56,7 @@ Register the binary you verified (`dayz-pbo-build/references/dayzmake-linux.md` 
 `PATH`, which can hold another, older build. Check that binary first. Claude Code, for every project of this user:
 
 ```sh
-"$HOME/.local/bin/dayzmake" --version      # must print v3.1.0 or later
+"$HOME/.local/bin/dayzmake" --version      # must print v3.3.1 or later
 claude mcp add -s user dayzmake -- "$HOME/.local/bin/dayzmake" mcp
 ```
 
@@ -90,7 +91,7 @@ warnings per name in each call.
 
 ## 5. Tools and their CLI commands
 
-[EXACT][CLAIM-DAYZMAKE-MCP-TOOLS] Argument names as the v3.1.0 server lists them; **bold** marks a required argument. Every tool that writes a file
+[EXACT][CLAIM-DAYZMAKE-MCP-TOOLS] Argument names as the v3.3.1 server lists them; **bold** marks a required argument. Every tool that writes a file
 also takes `force`.
 
 | Tool | CLI | Arguments |
@@ -102,14 +103,17 @@ also takes `force`.
 | `api_chain` | `dayzmake api chain` | **`name`** |
 | `api_source` | `dayzmake api src` | **`name`**, `context` (n lines around each declaration), `lines` (`"a-b"`), `cat`, `target` (only with `cat`), `offset`, `length`; `cat`, `context` and `lines` exclude each other |
 | `api_grep` | `dayzmake api grep` | **`regex`**, `ignore_case` (every `.c` line of vanilla and the selected mods, read from the PBOs; no `refresh`) |
-| `api_config` | `dayzmake api config` | **`path`** (`CfgVehicles/Hatchback_02`: chain, resolved properties tagged with their class, subclasses, defining PBOs) |
+| `api_config` | `dayzmake api config` | **`path`** (`CfgVehicles/Hatchback_02`: chain, resolved properties tagged with their class, subclasses, defining PBOs; `Base changed:` when a mod cuts a class off from its base) |
 | `api_defines` | `dayzmake api defines` | `regex` |
 | `api_update` | `dayzmake api update` | (rebuilds the caches; with `mods=all` it warms them) |
 | `api_mods` | `dayzmake api mods` | (installed mods: workshop id, name, folder, whether they have scripts) |
-| `pbo_inspect` | `dayzmake inspect` | **`path`** (a PBO, or a P3D model: MLOD and ODOL v56), `json` (PBOs: the header with each name's raw bytes in hex) |
+| `model_find` | `dayzmake model find` | `words`, `regex`, `min_size`, `max_size` (`WxHxL` in metres, `x1.5x`), `source`, `all` (also classes with `scope` 0); at least words, a regex or a size |
+| `model_info` | `dayzmake model info` | **`name`** (class, `CfgWeapons/M4A1`, model path or a `.p3d` file): size, ground, height to place it at, memory points, animations, proxies |
+| `model_render` | `dayzmake model render` | **`name`**, `view` (`front`, `side`, `top`, `angled`; all four without it), `size` (64 to 4096, default 1024), `target` (the picture is in the answer without it) |
+| `pbo_inspect` | `dayzmake inspect` | **`path`** (a PBO, or a P3D model: MLOD and ODOL v53 to v56), `json` (PBOs: the header with each name's raw bytes in hex) |
 | `pbo_cat` | `dayzmake cat` | **`pbo`**, **`file`**, `target`, `offset`, `length` |
 | `pbo_unpack` | `dayzmake unpack` | **`pbo`**, **`target`**, `use_prefix`, `only`, `exclude` (glob arrays; `exclude` wins) |
-| `extract` | `dayzmake extract` | **`source`** (install, mod folder or one PBO), **`target`**, `derapify`, `only`, `exclude` (every PBO of `dta/` and `addons/` into `<target>/<prefix>/`, plus `pbo-map.tsv`; staged and swapped in) |
+| `extract` | `dayzmake extract` | **`source`** (install, mod folder or one PBO), **`target`**, `derapify`, `only`, `exclude` (every PBO of `dta/`, `addons/` and, since `v3.3.1`, the maps' `addons/` such as `sakhal/addons` into `<target>/<prefix>/`, plus `pbo-map.tsv`; staged and swapped in) |
 | `pbo_pack` | `dayzmake pack` | **`source`**, **`target`**, `exclude`, `headerext`, `key` |
 | `pbo_build` | `dayzmake build` | **`source`**, **`target`**, `exclude`, `headerext`, `include`, `key`, `proton_binarize` |
 | `config_rapify` | `dayzmake rapify` | **`source`**, **`target`**, `include` |
@@ -120,7 +124,10 @@ also takes `force`.
 | `key_generate` | `dayzmake keygen` | **`name`** (writes `<name>.biprivatekey` and `<name>.bikey`) |
 | `pbo_sign` | `dayzmake sign` | **`pbo`**, **`private_key`**, `signature`, `v2` |
 | `pbo_verify` | `dayzmake verify` | **`pbo`**, **`public_key`**, `signature` |
-| `binarize` | `dayzmake binarize` | **`source`**, **`target`** (Windows; on Linux through Proton) |
+| `binarize` | `dayzmake binarize` | **`source`**, **`target`** (Windows; on Linux through Proton). Only for a model in the root of an addon with a one-part prefix; else `pbo_build` with `proton_binarize` |
+| `navmesh_probe` | `dayzmake navmesh probe` | `server`, `tile` (`"x,z"`), `json` (asks the data server of a running `DayZDiag_x64.exe`) |
+| `navmesh_generate` | `dayzmake navmesh generate` | **`target`**, `server` (array), `capture`, `record`, `range`, `base`, `skip_existing`, `checkpoint`, `threads`, `connections`, `doors`, `sea_level`, `seed`, `no_links`, `no_island_filter` |
+| `navmesh_info` | `dayzmake navmesh info` | **`source`** (a `.nm` file), `tiles`, `json` |
 
 The `api_*` tools also take `mods`, `experimental`, `dayz` (a DayZ client or server folder instead of the Steam
 install) and, all but `api_grep` and `api_mods`, `refresh`; the queries take `json`, and all but `api_chain` take `max` (default 120). **Without `mods`
@@ -128,6 +135,11 @@ only vanilla is queried**: pass `mods=cf`, `expansion`, a workshop id, a mod nam
 first `mods=all` run indexes every installed mod and can take a while. `key` on `pbo_build`/`pbo_pack` signs the
 PBO after packing with that `.biprivatekey`; `include` folders are searched, the working directory is only checked
 directly. `exclude` and `headerext` are arrays (`["*.bak"]`, `["product=dayz"]`).
+
+The `model_*` tools take `mods`, `experimental`, `dayz` and `refresh` like the queries; `model_find` and `model_info`
+also `json` and `max`. The first call of each reads every model and config and builds a cache; `api_update` does not
+warm it. How to read the pictures and use the heights: `dayz-object-placement`. Navmeshes, from the data server to the
+mod: `dayz-ai-patterns/references/navmesh-generate.md`.
 
 ## 6. What stays on the CLI or with the Pack's scripts
 
@@ -141,6 +153,14 @@ directly. `exclude` and `headerext` are arrays (`["*.bak"]`, `["product=dayz"]`)
 - Install, upgrade and `dayzmake --version`.
 
 ## Measured
+
+2026-12-24, Debian, dayzmake v3.3.1 release binary (verified as in `dayzmake-linux.md`), by hand over stdin:
+`initialize` answered `3.3.1`, `tools/list` the 32 tools of section 5 with the arguments listed there. `model_render`
+of `Land_Wall_Gate_Wood1` and `OffroadHatchback` answered a text and an `image/png` item; an unknown `view`, an unknown
+class and an empty `model_find` answered `isError: true` with the reason. `model_info` and `model_render` read an MLOD file
+and `model_info` and `pbo_inspect` an ODOL v54 file from disk. `navmesh_info` summarised Livonia's `navmesh.nm`
+(256 x 256 tiles, 2396908 polygons); `navmesh_probe` without a server failed after 5 attempts and said how to start it.
+`navmesh_generate` was not run.
 
 2026-11-17, Debian, dayzmake v3.1.0 release binary (verified as in `dayzmake-linux.md`), by hand over stdin:
 `initialize` answered `serverInfo` `dayzmake` `3.1.0`; `tools/list` returned the 26 tools of section 5 with the
