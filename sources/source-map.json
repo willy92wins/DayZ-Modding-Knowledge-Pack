@@ -41841,7 +41841,7 @@
           "decision": "merge",
           "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
           "license": "MIT",
-          "source_hash": "877c492687eccada1f8c6b724c367b149f6d597999c3b8eb96db3f3e4b622141",
+          "source_hash": "994e015ac9064f6b841b4e2719ec58434588b331e003bdc0bf8172a203d70fb4",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "dot-wide-overlap-edges@2026-12-24",
@@ -41849,7 +41849,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "877c492687eccada1f8c6b724c367b149f6d597999c3b8eb96db3f3e4b622141",
+      "output_hash": "994e015ac9064f6b841b4e2719ec58434588b331e003bdc0bf8172a203d70fb4",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42557,7 +42557,7 @@
           "decision": "merge",
           "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
           "license": "MIT",
-          "source_hash": "64055a29ec947b7c344c6a20cb574bafd9934947c072e36558f5d180fc5266ef",
+          "source_hash": "82f9c98dddefaf7834fadf0ca23b98a34bfad088984b25126498a95f723daaf9",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "dot-wide-overlap-edges@2026-12-24",
@@ -42565,7 +42565,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "64055a29ec947b7c344c6a20cb574bafd9934947c072e36558f5d180fc5266ef",
+      "output_hash": "82f9c98dddefaf7834fadf0ca23b98a34bfad088984b25126498a95f723daaf9",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

@@ -468,7 +468,7 @@ def _wide_overlap_findings(
         size = geometry["size"]
         x, y = position["x"], position["y"]
         width, height = size["width"], size["height"]
-        if not all(type(value) in (int, float) for value in (x, y, width, height)):
+        if not all(type(value) is int or type(value) is float for value in (x, y, width, height)):
             return None
         try:
             right, bottom = x + width, y + height

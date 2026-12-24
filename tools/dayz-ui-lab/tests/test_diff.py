@@ -441,12 +441,21 @@ class DiffTests(unittest.TestCase):
         from unittest.mock import patch
         class Scalar(float):
             pass
-        widgets = self._overlap_widgets(64)
-        widgets["synthetic-0000"]["geometry"]["position"]["x"] = Scalar(0.0)
-        self._assert_overlap_parity(widgets)
-        with patch.object(self.diff, "_intersection", wraps=self.diff._intersection) as original:
-            self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
-        self.assertEqual(64 * 63 // 2, original.call_count)
+        class EqualPlainType(type):
+            def __eq__(cls, other):
+                return other is int or other is float
+            __hash__ = type.__hash__
+        class EqualScalar(float, metaclass=EqualPlainType):
+            pass
+        self.assertIn(EqualScalar, (int, float))
+        for scalar in (Scalar, EqualScalar):
+            with self.subTest(scalar=scalar.__name__):
+                widgets = self._overlap_widgets(64)
+                widgets["synthetic-0000"]["geometry"]["position"]["x"] = scalar(0.0)
+                self._assert_overlap_parity(widgets)
+                with patch.object(self.diff, "_intersection", wraps=self.diff._intersection) as original:
+                    self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
+                self.assertEqual(64 * 63 // 2, original.call_count)
 
     def test_wide_overlap_arithmetic_error_replays_pairwise_path(self) -> None:
         from unittest.mock import patch
