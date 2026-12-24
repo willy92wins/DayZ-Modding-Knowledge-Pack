@@ -119,16 +119,8 @@ def _normalize_value(value: Any) -> Any:
         return _round_float(value)
     if value_type is list:
         return [_normalize_value(item) for item in value]
-    if value_type is dict:
-        # Keep key validation ahead of value normalization. Unusual key types
-        # use the original path, including any string-subclass behavior.
-        for key in value:
-            if type(key) is not str:
-                break
-        else:
-            return {key: _normalize_value(value[key]) for key in sorted(value)}
-
-    # Inline the original fallback to avoid an extra recursion frame.
+    # Keep the original dictionary validation, including its generator
+    # frame at the interpreter recursion boundary, and subclass fallback.
     if value is None or isinstance(value, (bool, str, int)):
         return value
     if isinstance(value, float):

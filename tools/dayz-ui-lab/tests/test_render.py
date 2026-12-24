@@ -169,6 +169,29 @@ class NormalizationParityTests(unittest.TestCase):
         for value in (Text("same"), Number(3)):
             self.assertIs(render._normalize_value(value), value)
 
+    def test_recursion_boundary_parity(self) -> None:
+        class Number(int):
+            pass
+
+        # The old dictionary key validator enters a generator even for
+        # empty dicts. Preserve success/failure around the boundary.
+        for leaf in ({}, {"a": 1}, [], 1, Number(1)):
+            for depth in range(max(0, sys.getrecursionlimit() - 24),
+                               sys.getrecursionlimit() + 2):
+                value = leaf
+                for _ in range(depth):
+                    value = [value]
+                outcomes = []
+                for normalize in (_reference_normalize, render._normalize_value):
+                    try:
+                        normalize(value)
+                    except RecursionError:
+                        outcomes.append(False)
+                    else:
+                        outcomes.append(True)
+                self.assertEqual(outcomes[0], outcomes[1],
+                                 (type(leaf).__name__, depth))
+
     def test_errors_and_order(self) -> None:
         for value in [
             ("unsupported",), [1, ("unsupported",), float("nan")],
