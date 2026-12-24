@@ -80,14 +80,17 @@ in the game:
   `p_erc_look.anm`, the `Locomotion.<stance>.Look` poses, have 46 tracks, 45 of them flag 1 and a
   keyless `Scene_Root` with flag 6. That a look clip with any track left absolute stops being
   additive is the author's word: not measured in the game.
-- **The look nodes read `LookDirX` and `LookDirY` over ±90 degrees, whatever `SetLookLimits` says.**
+- **The look nodes read `LookDirX` and `LookDirY` from a fixed table, whatever `SetLookLimits` says.**
   In the installed 1.30 game's player graph (`player/player_main/Locomotion.agf` in
   `anims_workspaces.pbo`), `MoveLookPose` is an `AnimSrcNodePose2` with `Source "Locomotion.MoveLook"`,
   `ValueX "LookDirX"`, `ValueY "LookDirY"` and a 3 x 3 table: rows `Y(-90)`, `Y(0)`, `Y(90)`, columns
-  `X(-90)`, `X(0)`, `X(90)`. The node picks the clip's frame from those two angles over the ±90
-  range, and `SetLookLimits` only limits how far the player can turn; a travel narrower than 90
-  degrees does not rescale the table. So the frames of a look clip for a narrower travel are still
-  laid out at ±90 degrees, extrapolated from poses solved at the real ends of the arc: the author's
+  `X(-90)`, `X(0)`, `X(90)`. `MoveHeadLookPose` and the `*RestrainedLook` nodes have the same table.
+  The nodes of the `Look` clips (`ErcLookPose`, `CroLookPose`, `PneLookPose`, `IdleLookPose`) have 15
+  frames: the same rows by five columns, from `X(-180)` to `X(180)` every 90 degrees. `SpineLookPose`
+  has those columns and the rows `Y(-180)`, `Y(0)`, `Y(180)`. The node picks the clip's frame from
+  those two angles, and `SetLookLimits` only limits how far the player can turn: a narrower travel
+  does not rescale the table. So the frames of a `MoveLook` clip for a travel of less than 90 degrees
+  are still laid out at ±90 degrees, extrapolated from poses solved at the real ends of the arc: the author's
   solver lays nine frames at LookDirX -90, 0, +90 by LookDirY -90, 0, +90 (variant B, the one the
   final clip uses) and blends them with weights yaw/90 and pitch/90.
 

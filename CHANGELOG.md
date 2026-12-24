@@ -18,7 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `Truck_01_Chassis`, `Truck_01_Covered` and `TransitBus`). One cargo grid per entity, extra groups are
   attachments in fixed slots, and a `GUIInventoryAttachmentsProps` category without `selection` is
   reachable from outside and from a seat. A look clip is additive only if every track is (the
-  author's word), and the look nodes read `LookDirX`/`LookDirY` over ±90 degrees whatever
+  author's word), and the look nodes read `LookDirX`/`LookDirY` from fixed tables whatever
   `SetLookLimits` says. Seats that face sideways or sit in a wide hull need get-out clips of their
   own (the author's report). And the travel of a mounted gun is cut
   to what a clear view around the sight allows: a window post blocked it beyond 27 degrees towards the

@@ -4184,7 +4184,7 @@
           "decision": "merge",
           "decision_evidence": "Unreleased: one entry for the six facts of the 2026-12-24 helicopter work (v56 models read back, the seat the cursor gives, cargo groups, additive look clips, get-out clips, the gunner's clear view), summarising the claims and sections added below. The opener says the facts were read from the sources and the game's scripts and computed offline, none seen in the game; the look-clip rule is marked as the author's word and the get-out clips as the author's report.",
           "license": "MIT",
-          "source_hash": "24ade3541cc9b1b83250a2dc213fed8ca61062ced317d6a021e2069b8eefa431",
+          "source_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
@@ -4192,7 +4192,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "24ade3541cc9b1b83250a2dc213fed8ca61062ced317d6a021e2069b8eefa431",
+      "output_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -32914,9 +32914,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Sealed: one claim edited (CLAIM-ODOL-V56-READER, evidence and observed_at 2026-12-24) and four new claims (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-INV-CARGO-GROUPS-130, CLAIM-ANIM-LOOK-CLIP-ADDITIVE-130, CLAIM-VEH-GUNNER-CLEAR-VIEW-130), with the line ranges moved by the rewritten text.",
+          "decision_evidence": "Sealed: one claim edited (CLAIM-ODOL-V56-READER, evidence and observed_at 2026-12-24) and four new claims (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-INV-CARGO-GROUPS-130, CLAIM-ANIM-LOOK-CLIP-ADDITIVE-130, CLAIM-VEH-GUNNER-CLEAR-VIEW-130), with the line ranges moved by the rewritten text. The line ranges of CLAIM-R21-VEHICLE-WORLD-ACTION and CLAIM-R21-VEHICLE-PROXY-AUTOCENTER, already off before, now start at their own mark.",
           "license": "MIT",
-          "source_hash": "25e955d73210af9027752e695182f00a3cc3c12581914cdfdff0529f1a4dbce6",
+          "source_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
@@ -32924,7 +32924,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "25e955d73210af9027752e695182f00a3cc3c12581914cdfdff0529f1a4dbce6",
+      "output_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -58268,9 +58268,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "New section: a look clip written straight to .anm as SET6 (the author's writer; the SET6 entry layout is the one in dayz-model-tools-harvest.md) sets the additive flag on every track and writes the Pelvis position track additive too; the per-track flag is the ninth and last field of the 56-byte SET5 entry (16-bit flags at offset +54, after name, pb, pm, rb, rm, frames, tc, rc) and one byte at offset +32 of the SET6 entry, after the six floats and the four 16-bit counts; the vanilla look clips in anims_anm_player.pbo (p_movelook.anm 9 frames, 3 tracks all flag 1; p_cro_look/p_erc_look 45 of 46 tracks flag 1, keyless Scene_Root flag 6); and MoveLookPose in player_main/Locomotion.agf (anims_workspaces.pbo) reads LookDirX and LookDirY over a table at -90/0/+90, so frames of a clip for a narrower travel are extrapolated to 90 (the author's solver variant B). The 'only if every track' rule is the author's word, not measured in the game.",
+          "decision_evidence": "New section: a look clip written straight to .anm as SET6 (the author's writer; the SET6 entry layout is the one in dayz-model-tools-harvest.md) sets the additive flag on every track and writes the Pelvis position track additive too; the per-track flag is the ninth and last field of the 56-byte SET5 entry (16-bit flags at offset +54, after name, pb, pm, rb, rm, frames, tc, rc) and one byte at offset +32 of the SET6 entry, after the six floats and the four 16-bit counts; the vanilla look clips in anims_anm_player.pbo (p_movelook.anm 9 frames, 3 tracks all flag 1; p_cro_look/p_erc_look 45 of 46 tracks flag 1, keyless Scene_Root flag 6); and MoveLookPose in player_main/Locomotion.agf (anims_workspaces.pbo) reads LookDirX and LookDirY over a table at -90/0/+90 (the nodes of the Look clips have five LookDirX columns, -180 to +180), so frames of a clip for a narrower travel are extrapolated to 90 (the author's solver variant B). The 'only if every track' rule is the author's word, not measured in the game.",
           "license": "MIT",
-          "source_hash": "6ba34e8efb8adc465b667082f9c025c773343a7ce90431c3d9960712c4908632",
+          "source_hash": "968862fcebef411338d105bbd3a33bb71add4850c695cf868d6f3ba1f9867408",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
@@ -58278,7 +58278,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6ba34e8efb8adc465b667082f9c025c773343a7ce90431c3d9960712c4908632",
+      "output_hash": "968862fcebef411338d105bbd3a33bb71add4850c695cf868d6f3ba1f9867408",
       "output_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "runtime_verified"
