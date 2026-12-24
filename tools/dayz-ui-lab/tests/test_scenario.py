@@ -51,6 +51,87 @@ def run_cli(fixture: str) -> tuple[int, dict[str, object]]:
     return exit_code, report
 
 
+class ApplyStateLookupTests(unittest.TestCase):
+    @staticmethod
+    def nodes(count):
+        from types import SimpleNamespace
+        return [
+            scenario.ComposedNode(
+                node=SimpleNamespace(name=f"w{i}", attrs={}),
+                source_path="toy",
+            )
+            for i in range(count)
+        ]
+
+    def test_zero_one_two_rules_preserve_linear_lookup(self):
+        for count in (0, 1, 2):
+            with self.subTest(count=count):
+                roots = self.nodes(17)
+                state = {"visibility": [{"widget": f"w{i}", "visible": False} for i in range(count)]}
+                with mock.patch.object(scenario, "_find_binding_target", wraps=scenario._find_binding_target) as lookup:
+                    scenario._apply_state(roots, state, "toy")
+                self.assertEqual(count, lookup.call_count)
+                for i, node in enumerate(roots):
+                    self.assertEqual({"visible": False} if i < count else {}, node.runtime_state)
+                    self.assertEqual({"visible": [0]} if i < count else {}, node.node.attrs)
+
+    def test_repeated_target_preserves_all_rule_groups_and_mutation_order(self):
+        roots = self.nodes(2)
+        target = roots[0]
+        state = {
+            "bindings": [{"widget": "w0", "property": "text", "value": "a"},
+                         {"widget": "w0", "property": "text", "value": "b"}],
+            "visibility": [{"widget": "w0", "visible": True}],
+            "colors": [{"widget": "w0", "color": [1, 2, 3], "alpha": 0.5}],
+            "positions": [{"widget": "w0", "x": 1, "y": 2, "width": 3, "height": 4}],
+            "tabs": [{"widget": "w0", "active": True}],
+            "controls": [{"widget": "w0", "enabled": False}],
+            "modal": [{"widget": "w0", "visible": False}],
+            "pointer": [{"widget": "w0", "state": "hover"}],
+        }
+        with mock.patch.object(scenario, "_find_binding_target", wraps=scenario._find_binding_target) as lookup:
+            scenario._apply_state(roots, state, "toy")
+        self.assertEqual(2, lookup.call_count)
+        self.assertEqual({"text": ["b"], "visible": [0], "color": [1, 2, 3],
+                          "alpha": [0.5], "position": [1, 2], "size": [3, 4]}, target.node.attrs)
+        self.assertEqual({"bindings": {"text": "b"}, "visible": True, "color": [1, 2, 3],
+                          "alpha": 0.5, "position": {"x": 1, "y": 2, "width": 3, "height": 4},
+                          "tab_active": True, "enabled": False, "modal_visible": False,
+                          "pointer": "hover"}, target.runtime_state)
+        self.assertEqual({}, roots[1].runtime_state)
+
+    def test_missing_and_duplicate_targets_keep_first_error_and_earlier_mutations(self):
+        for name, count in (("absent", 0), ("dup", 2)):
+            with self.subTest(name=name):
+                roots = self.nodes(4)
+                roots[2].node.name = roots[3].node.name = "dup"
+                state = {"visibility": [{"widget": "w0", "visible": False},
+                                        {"widget": "w1", "visible": True},
+                                        {"widget": name, "visible": False},
+                                        {"widget": "w0", "visible": True}]}
+                with self.assertRaises(scenario.ScenarioError) as raised:
+                    scenario._apply_state(roots, state, "toy")
+                self.assertEqual("SCENARIO-BINDING-MISSING", raised.exception.code)
+                self.assertEqual(f"widget {name!r} must resolve to exactly one binding target; found {count}", raised.exception.message)
+                self.assertEqual("toy", raised.exception.source)
+                self.assertEqual([{"visible": False}, {"visible": True}, {}, {}],
+                                 [node.runtime_state for node in roots])
+
+    def test_large_state_walks_at_most_three_times_and_no_cache_between_calls(self):
+        roots = self.nodes(1024)
+        state = {"visibility": [{"widget": f"w{i}", "visible": bool(i % 2)} for i in range(128)]}
+        with mock.patch.object(scenario, "_find_binding_target", wraps=scenario._find_binding_target) as lookup:
+            with mock.patch.object(scenario, "_walk", wraps=scenario._walk) as walk:
+                scenario._apply_state(roots, state, "toy")
+            self.assertEqual(2, lookup.call_count)
+            self.assertEqual(3, sum(call.args[0] is roots for call in walk.call_args_list))
+        self.assertEqual([{"visible": bool(i % 2)} for i in range(128)],
+                         [n.runtime_state for n in roots[:128]])
+        roots[127].node.name = "changed"
+        with self.assertRaisesRegex(scenario.ScenarioError, "found 0"):
+            scenario._apply_state(roots, state, "toy")
+
+
 class ScenarioSchemaTests(unittest.TestCase):
     def test_schema_is_versioned_and_declares_every_task3_capability(self) -> None:
         document = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
