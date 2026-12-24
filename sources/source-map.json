@@ -55398,7 +55398,7 @@
           "decision": "adopt",
           "decision_evidence": "Gap of commit 66306aa, step 3, chosen by the owner on 2026-11-10. widget_ids.py gives the widget IDs of a DayZ 1.30 layout variant: 00000000 and a CRC-32 (polynomial 0x04C11DB7, MSB first, not augmented, init and final XOR 0xFFFFFFFF) of the widget's name and its ancestors' names below the root (CLAIM-UI-VARIANT-IDS-NAME-HASH-CHECK); it reads the stored ID and the Prefab through parse.py and gives derive, scan and collide, with exit codes 0, 1 and 2. tests/test_widget_ids.py: 17 passed, and tools/dayz-ui-lab/tests: 94 passed, on Python 3.14.3 (Windows) and 3.13 (Linux). scan over the vanilla gui/layouts trees: files=216 stored=0 on 1.29; files=227 stored=1147 derived_match=1104 upper32_nonzero=9 on 1.30.164014; files=227 stored=1438 derived_match=1395 upper32_nonzero=9 on 1.30.164200 and 1.30.164289; no parse error; the totals of the investigation's independent walker. Two scans of 1.30.164200 give the same bytes. collide on xbox/day_z_ingamemenu_xbox.layout prints 00000000CDEFDF47 232:top; 667:top and exits 1. Written by DeepSeek V4.1 Flash, run locally through OpenCode, from a plan and tests written by Claude; reviewed by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "2c66e2edaca289bb001d9f2c0eb3b51810854308a93a776955ada08e1dd33304",
+          "source_hash": "dff37dbb819f81b94a9e9417d914a5e79cbcdbfe9921d4e958726de6410bec77",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
           "source_revision": "gap-66306aa-step3@2026-11-10",
@@ -55406,7 +55406,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2c66e2edaca289bb001d9f2c0eb3b51810854308a93a776955ada08e1dd33304",
+      "output_hash": "dff37dbb819f81b94a9e9417d914a5e79cbcdbfe9921d4e958726de6410bec77",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55420,7 +55420,7 @@
           "decision": "adopt",
           "decision_evidence": "Gap of commit 66306aa, step 3: the contract of widget_ids.py, written before the module: the CRC check value; 26 positive and 7 negative vanilla name chains, with zlib.crc32 and reversed-chain controls that miss every positive; derive on name-keyed, ID-keyed and variant layouts, as TSV and JSON; collide with and without a shared ID; scan totals, a parse error (exit 1) and a missing root (exit 2); derive and collide on a broken or missing file (exit 2). 17 tests pass on Python 3.14.3 and 3.13. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "028ecf40d9bc885b0185dd120a16a3251d5b0f4689b084361956184463d2ef09",
+          "source_hash": "654e6ee9e833171fbc44ecc93a681eab2ed0e71cfc08f462c57db200b2ee62a5",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
           "source_revision": "gap-66306aa-step3@2026-11-10",
@@ -55428,7 +55428,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "028ecf40d9bc885b0185dd120a16a3251d5b0f4689b084361956184463d2ef09",
+      "output_hash": "654e6ee9e833171fbc44ecc93a681eab2ed0e71cfc08f462c57db200b2ee62a5",
       "output_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

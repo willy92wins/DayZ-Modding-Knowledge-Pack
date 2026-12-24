@@ -32,9 +32,34 @@ def _load_parse() -> Any:
 parse = _load_parse()
 
 
+def _make_crc_table() -> tuple[int, ...]:
+    table = []
+    for top_byte in range(256):
+        reg = top_byte << 24
+        for _ in range(8):
+            if reg & 0x80000000:
+                reg = ((reg << 1) ^ 0x04C11DB7) & 0xFFFFFFFF
+            else:
+                reg = (reg << 1) & 0xFFFFFFFF
+        table.append(reg)
+    return tuple(table)
+
+
+_CRC_TABLE = _make_crc_table()
+
+
 def widget_crc(data: bytes) -> int:
     """CRC-32 with polynomial 0x04C11DB7, MSB first, not augmented."""
     reg = 0xFFFFFFFF
+    if type(data) is bytes:
+        # The next eight feedback bits depend only on the previous top byte.
+        # Input bits enter from the low end rather than being XORed at the top.
+        table = _CRC_TABLE
+        for byte in data:
+            reg = ((reg << 8) & 0xFFFFFFFF) ^ table[reg >> 24] ^ byte
+        return reg ^ 0xFFFFFFFF
+
+    # Preserve the original behavior for other iterables and subclasses.
     for byte in data:
         for shift in range(7, -1, -1):
             bit = (byte >> shift) & 1

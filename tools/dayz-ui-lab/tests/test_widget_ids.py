@@ -54,6 +54,48 @@ class CrcTests(unittest.TestCase):
         self.assertNotEqual(widget_ids.widget_crc(b"123456789"), zlib.crc32(b"123456789"))
 
 
+def _bitwise_crc(data) -> int:
+    # Reference implementation, independent of the production lookup table.
+    reg = 0xFFFFFFFF
+    for byte in data:
+        for shift in range(7, -1, -1):
+            bit = (byte >> shift) & 1
+            top = (reg >> 31) & 1
+            reg = ((reg << 1) | bit) & 0xFFFFFFFF
+            if top:
+                reg ^= 0x04C11DB7
+    return reg ^ 0xFFFFFFFF
+
+
+class CrcTableParityTests(unittest.TestCase):
+    def test_all_single_bytes(self) -> None:
+        for value in range(256):
+            data = bytes((value,))
+            with self.subTest(value=value):
+                self.assertEqual(widget_ids.widget_crc(data), _bitwise_crc(data))
+
+    def test_varied_lengths_and_unicode(self) -> None:
+        for length in (0, 1, 2, 7, 8, 9, 15, 16, 31, 32, 63, 64, 127,
+                       128, 255, 256, 257, 1024):
+            data = bytes((i * 197 + 0x80) & 0xFF for i in range(length))
+            with self.subTest(length=length):
+                self.assertEqual(widget_ids.widget_crc(data), _bitwise_crc(data))
+        names = ["Widget", "\u0422\u0435\u043a\u0441\u0442", "\u4e2d\u6587",
+                 "emoji-\U0001f600", "\u00dcnicode"]
+        expected = "00000000%08X" % _bitwise_crc("".join(names).encode("utf-8"))
+        self.assertEqual(widget_ids.chain_id(names), expected)
+
+    def test_nonexact_bytes_keep_bitwise_behavior(self) -> None:
+        class BytesSubclass(bytes):
+            def __iter__(self):
+                return iter((-1, 0x100, 0x1FF, 0x80))
+
+        for data in (BytesSubclass(b"abc"), bytearray(b"abc"),
+                     memoryview(b"\x80\xff").cast("b"), [0x100, -1, 42]):
+            with self.subTest(data=type(data).__name__):
+                self.assertEqual(widget_ids.widget_crc(data), _bitwise_crc(data))
+
+
 class VanillaCaseTests(unittest.TestCase):
     def test_positive_cases(self) -> None:
         self.assertEqual(len(CASES["positive"]), 26)
