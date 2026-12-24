@@ -83,6 +83,63 @@ class ScenarioSchemaTests(unittest.TestCase):
         document = scenario.load_scenario(THREE_CARDS)
         self.assertEqual(document["schema_version"], "dayz-ui-scenario-v1")
 
+    def test_number_schema_accepts_finite_builtin_floats(self) -> None:
+        for value in (0.0, -0.0, 1.5, -2.25, 1e308, -1e308, 5e-324, 17.0):
+            with self.subTest(value=value):
+                scenario.validate_against_schema(value, {"type": "number"}, "numeric.schema.json")
+
+    def test_numeric_schema_preserves_integer_and_boolean_type_rules(self) -> None:
+        for expected in ("integer", "number"):
+            for value in (0, 1, -7, 10**30):
+                with self.subTest(expected=expected, value=value):
+                    scenario.validate_against_schema(value, {"type": expected}, "numeric.schema.json")
+            for value in (True, False, "3", None):
+                with self.subTest(expected=expected, value=value), self.assertRaises(scenario.ScenarioError) as raised:
+                    scenario.validate_against_schema(value, {"type": expected}, "numeric.schema.json")
+                self.assertIn(f"expected {expected}, got {type(value).__name__}", str(raised.exception))
+                self.assertNotIn("number must be finite", str(raised.exception))
+        for value in (1.0, 1.5, float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(scenario.ScenarioError) as raised:
+                scenario.validate_against_schema(value, {"type": "integer"}, "numeric.schema.json")
+            self.assertIn("expected integer, got float", str(raised.exception))
+
+    def test_nonfinite_number_keeps_original_diagnostic(self) -> None:
+        schema = {"type": "object", "properties": {"amount": {"type": "number"}}, "required": ["amount"]}
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(scenario.ScenarioError) as raised:
+                scenario.validate_against_schema({"amount": value}, schema, "numeric.schema.json")
+            self.assertEqual("SCENARIO-SCHEMA-INVALID", raised.exception.code)
+            self.assertIn("$.amount", str(raised.exception))
+            self.assertIn("number must be finite", str(raised.exception))
+
+    def test_float_subclass_keeps_existing_equality_semantics(self) -> None:
+        class LegacyNonfinite(float):
+            def __ne__(self, other):
+                return True
+
+        schema = {"type": "number"}
+        scenario.validate_against_schema(type("OrdinaryFloat", (float,), {})(1.0), schema, "numeric.schema.json")
+        with self.assertRaisesRegex(scenario.ScenarioError, "number must be finite"):
+            scenario.validate_against_schema(LegacyNonfinite(1.0), schema, "numeric.schema.json")
+
+    def test_float_subclass_comparison_truth_is_evaluated_once(self) -> None:
+        calls = []
+
+        class ComparisonResult:
+            def __bool__(self):
+                calls.append(True)
+                return len(calls) == 1
+
+        class StatefulFloat(float):
+            def __ne__(self, other):
+                return ComparisonResult()
+
+        with self.assertRaises(scenario.ScenarioError) as raised:
+            scenario.validate_against_schema(StatefulFloat(1.0), {"type": "number"}, "numeric.schema.json")
+        self.assertEqual("SCENARIO-SCHEMA-INVALID", raised.exception.code)
+        self.assertIn("number must be finite", str(raised.exception))
+        self.assertEqual([True], calls)
+
     def test_validator_fails_closed_on_an_unsupported_schema_keyword(self) -> None:
         with self.assertRaises(scenario.ScenarioError) as raised:
             scenario.validate_against_schema(
