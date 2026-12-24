@@ -7,6 +7,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-script-validator`: `ES-METHOD-CALL-BUILDS-CLASS` (FAIL or WARN), for a call `Name(args)` with no receiver when `Name`
+  is a script method of the class and also a class: the compiler reads it as a constructor, builds an object of that class and
+  the method never runs. Measured on a DayZDiag 1.30.164484 client (2026-12-23): a class declared `protected void Step(float dt)`
+  and called `Step(dt);` compiled without a word, the method never ran, and the script log said `Leaked 'Step' script instance
+  (6990x)!` when the client closed; `class Step` is a class of the game (`2_gamelib/tests/testingframework.c:125`). The shape
+  that failed is FAIL; a call whose value is used, an inherited method, one without parameters and a class with no such
+  constructor are WARN. `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS` stays as it is. No finding on vanilla 1.30.164423.
+  `dayz-enforce-script-reference`, `references/pitfalls-advanced.md`: the failure, its symptom and what is not measured, with
+  a pointer from its `SKILL.md`.
+- `dayz-vehicles`: `references/dayz-1-30-vehicles.md` section 12, the engine's contact damage is native and reads the script
+  override of `GetContactDamageCoef()`. Measured on a DayZDiag 1.30.164484 dedicated server (2026-12-24): a 15,100 kg
+  `CarScript` with its wheels as solid components had 207 of 1000 Engine health on a 0.3-degree slope with the 0.058
+  coefficient of `CarScript` and kept 1000 with 0.0055, with the same contacts. `dayz-physics-engine` points to it.
+- `dayz-animation-pipeline`: `references/vehicle-rider-ik-pose.md`, the end of a get-out clip of our own decides where the
+  player stands: the player stays where the clip's `EntityPosition` ends, added to the seat. Measured on DayZDiag 1.30.164484,
+  dedicated server and owning client (2026-12-24), four seats of a helicopter: change only x and z of `EntityPosition` and keep
+  the height of the game's clip, or the player stays 25 to 32 cm above the height it had after walking off.
 - `dayz-enforce-script-reference`: `references/pitfalls-advanced.md` gains the second melee hit that does nothing. Damage
   dealt right after `super.EvaluateHit_Common` has no effect; dealt right before it, it kills and the server log names the
   attacker, which a kill by `SetHealth` does not. Measured on DayZDiag 1.30.164484 (2026-12-24).
@@ -29,6 +46,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
   not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
   the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
+
+### Changed
+
+- `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
+  Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
+  `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note
+  that a source under `P:\` was not timed is gone.
 
 ## [2.0.0] - 2026-12-23
 

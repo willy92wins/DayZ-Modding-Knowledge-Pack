@@ -4159,10 +4159,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "karambit-draw-chain-melee@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased entries: ES-METHOD-CALL-BUILDS-CLASS with its Enforce section, the contact damage section of the vehicle reference, the end of a get-out clip, and a Changed note that the binarize stall is not about the drive.",
+          "license": "MIT",
+          "source_hash": "dbc8fc956583cc67d5f786b800b9db3ae3c456cece715b2d255b337b36631b94",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d6ccdafcd49f624354e0582fb64cb12aa978749dadfbea339a3409f18410630d",
+      "output_hash": "dbc8fc956583cc67d5f786b800b9db3ae3c456cece715b2d255b337b36631b94",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -11280,10 +11290,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New bullet before Still open: the end of a get-out clip of our own decides where the player stands; change only x and z of EntityPosition and keep the height of the game's clip. Still open keeps get-in clips only. See CLAIM-ANIM-OWN-GETOUT-END-130.",
+          "license": "MIT",
+          "source_hash": "51a77642600bd1c1858ebf22a0386543b0848c706e23eff766458a26fb7a4bb6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0467433c84fe2a80604e630abc116dd20db0e114f462b38eeef8112087f861ac",
+      "output_hash": "51a77642600bd1c1858ebf22a0386543b0848c706e23eff766458a26fb7a4bb6",
       "output_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -18988,10 +19008,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The parenthesis of the direct binarize.exe call says that a source under P:\\ stalls too, with the measurement of 2026-12-24 on binarize.exe of 1.30.164484.",
+          "license": "MIT",
+          "source_hash": "39bca9c3977a786b55bc85c1af1705537fdbe070fb3ed1c5b116e454c110996f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ae74fae98ce6d967324526f831553435f7d8f721f9a686aa780c2c8603d39ff2",
+      "output_hash": "39bca9c3977a786b55bc85c1af1705537fdbe070fb3ed1c5b116e454c110996f",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -19910,10 +19940,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One sentence after `OnContact` only logs that points to section 12 of the vehicle reference for the script override of GetContactDamageCoef().",
+          "license": "MIT",
+          "source_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "13c9b01f9070e20a38cc0e804fe75ce8123ffa0523ecc5e0238d25f1447488da",
+      "output_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -25526,10 +25566,20 @@
           "source_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The clause that said the stall was seen only with the source outside P:\\ is replaced: a source under P:\\temp stalls too, and with -addon the call ends in 5 s (binarize.exe of 1.30.164484, 2026-12-24). The sentence about the HH-60G copy says its script stops on a source outside P:\\.",
+          "license": "MIT",
+          "source_hash": "ac9119bb06025b71651e753dd79659666c48f3e214b3e0fadd4a471000a02cc1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "804a7a52e3ecebff37fc7697d4692c0cef351e4a9c8e93ad54312dbdbc8a498e",
+      "output_hash": "ac9119bb06025b71651e753dd79659666c48f3e214b3e0fadd4a471000a02cc1",
       "output_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -27936,10 +27986,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "karambit-draw-chain-melee@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A line in 'Where to start with a misleading trace' that points to the new section, for a method that never runs with nothing in the log.",
+          "license": "MIT",
+          "source_hash": "5de01a23cf5bb1b233a56b0bd999ab11c5024e6daf5ee9adacb655be6715e0c5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "eeb8ae2e8b85828273a88fa85b214d8a6993c4d8215df4685ab1a746cdf988ed",
+      "output_hash": "5de01a23cf5bb1b233a56b0bd999ab11c5024e6daf5ee9adacb655be6715e0c5",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28488,10 +28548,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "karambit-draw-chain-melee@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A section right after SP-317: a method named like a class, the call builds an object, with a WRONG/RIGHT example, the symptom, what is not measured and the validator rule.",
+          "license": "MIT",
+          "source_hash": "14cbbe1e5219e8db77e76cc3ce1f95a3e64f257e9847e8842aa66965df4c8d23",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f496fae8a12ae81fc5db609f8ec7df5b77c17071c34fa207be94935e931e5399",
+      "output_hash": "14cbbe1e5219e8db77e76cc3ce1f95a3e64f257e9847e8842aa66965df4c8d23",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32671,10 +32741,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "karambit-draw-chain-melee@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS, CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, CLAIM-VEH-CONTACT-COEF-NATIVE-130 and CLAIM-ANIM-OWN-GETOUT-END-130, the two binarize claims edited with the measurement of 2026-12-24, and the line ranges of the claims below the new text.",
+          "license": "MIT",
+          "source_hash": "caaa5ad913fdcbc667b769f757e13332afd52c98a8eb5dd793b2489929906f6d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ccb520f9cbc056286ef1f6fda9f7324ca83789ff8a134fe94528b088ca4f005c",
+      "output_hash": "caaa5ad913fdcbc667b769f757e13332afd52c98a8eb5dd793b2489929906f6d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -36376,10 +36456,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A bullet for ES-METHOD-CALL-BUILDS-CLASS right after the ES-CONCAT-RESULT-OVERWRITTEN one: the failure, what was measured, FAIL and WARN, what is skipped, how it differs from ES-METHOD-NAME-COLLIDES-VANILLA-CLASS and the result on vanilla. The Skipped list says that a method only a later module declares, a class of a later module and a class the call sees only as `class Name;` are skipped.",
+          "license": "MIT",
+          "source_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3a0ed9fa12220422604a5cfe2b8f32469870493770ceb83cb1873516bebc198a",
+      "output_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37436,10 +37526,20 @@
           "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "validate_addon runs ES-METHOD-CALL-BUILDS-CLASS right after ES-CONCAT-RESULT-OVERWRITTEN, over the addon with the --external-scripts roots and the vanilla tree, and passes it the text of each addon file as it was read, which the rule needs to tell an argument that is only a text from no argument.",
+          "license": "MIT",
+          "source_hash": "6c61a8724a6b4a52a09ed10437763fea15e70b5d09ade27a1d54bc33ff79805d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "01029580226bc103e2b4aac10071b5c75cbca8196a96e112f03884635c5eff89",
+      "output_hash": "6c61a8724a6b4a52a09ed10437763fea15e70b5d09ade27a1d54bc33ff79805d",
       "output_path": "tools/dayz-script-validator/scripts/script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -41706,10 +41806,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Twenty-eight tests of ES-METHOD-CALL-BUILDS-CLASS after TestConcatResultOverwritten: the measured shape through the validator, each WARN, each shape not judged, the module of the class, dead lines, the addon, an external root, modded classes and no vanilla tree; an argument that holds a bracket, a destructor beside a constructor, and a ternary, a for head, a do body and case and default labels; an argument that is only a text or only a comment; a default value with a shift, a nested template and a lone <; a directive inside the constructor parameters; a method or a constructor of a later module; a forward declaration `class Name;`; and a call after a directive line. The test of the receivers uses a class that is not the class of the call and checks a bare call in it as the control.",
+          "license": "MIT",
+          "source_hash": "5690b8a52d26a536c13385e26e21a216f19cc6ed28773940973e203d9954959d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2f192914e223fbd4846113261f6df8eb8bceeba3ba3c1271bef094bb0434a961",
+      "output_hash": "5690b8a52d26a536c13385e26e21a216f19cc6ed28773940973e203d9954959d",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -50489,10 +50599,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section 12: the engine's contact damage is native and reads the script override of GetContactDamageCoef(), with the measured table, and a row in the What 1.30 changes table that points to it. See CLAIM-VEH-CONTACT-COEF-NATIVE-130.",
+          "license": "MIT",
+          "source_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51da56af584644fbe4234a28af4b1fe3e4f81960effb43683916ab12781aa6bb",
+      "output_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -55032,6 +55152,160 @@
       "license": "MIT",
       "output_hash": "899eafc5f88eed3eb373940dd6c65e22f47a24f4e799863e86fd2a5eadc13d73",
       "output_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New rule ES-METHOD-CALL-BUILDS-CLASS: a call Name(args) with no receiver when Name is a script method of the class and also a class, FAIL for the shape measured on DayZDiag 1.30.164484 and WARN for its unmeasured neighbours. A destructor is no constructor, an argument that holds a bracket counts as one, and an argument is read from the text as it was read without its comments, so a text alone is one argument and a comment alone is none. A default value reads <<, >>, <= and >= as operators and a lone < or > leaves the count unknown; a directive inside the parameter list and a forward declaration `class Name;` leave the call unjudged; the method and the constructors are read only from the bodies the call sees; whole directive lines before the call are skipped when it is decided whether the call starts a statement. See CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS.",
+          "license": "MIT",
+          "source_hash": "eafdc6ed1f63730564d720b66aeade9bcf8dd49ab18c1049033cec87626e853c",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "eafdc6ed1f63730564d720b66aeade9bcf8dd49ab18c1049033cec87626e853c",
+      "output_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/config.cpp",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Config of the bad fixture of ES-METHOD-CALL-BUILDS-CLASS.",
+          "license": "MIT",
+          "source_hash": "7020635d2f3a535ba796ecae7fbf1f82649785997ff53bb589ec70e6985ed096",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/config.cpp",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7020635d2f3a535ba796ecae7fbf1f82649785997ff53bb589ec70e6985ed096",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/config.cpp",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/scripts/5_mission/fx_autopilot.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "The shape that failed: a method named like a class of the vanilla stand-in, called without a receiver as a whole statement.",
+          "license": "MIT",
+          "source_hash": "f0211b907d62e443169e6c51e0ee664ffb096bcf4101b32cee2ea7c269d99c15",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/scripts/5_Mission/fx_autopilot.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "f0211b907d62e443169e6c51e0ee664ffb096bcf4101b32cee2ea7c269d99c15",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/scripts/5_Mission/fx_autopilot.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/config.cpp",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Config of the ok fixture of ES-METHOD-CALL-BUILDS-CLASS.",
+          "license": "MIT",
+          "source_hash": "cde334a50487e9d87b49d946823a998ebfa981195b4319c504a07b344743c6bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/config.cpp",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "cde334a50487e9d87b49d946823a998ebfa981195b4319c504a07b344743c6bd",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/config.cpp",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/scripts/4_world/fx_pilot.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Calls the rule must not report: with a receiver, to a class only 5_Mission declares, and to a method the class does not have.",
+          "license": "MIT",
+          "source_hash": "30c6a1b7dc15f59d8b2c39984db1c804358defd013d0336388346f01d5135944",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/scripts/4_World/fx_pilot.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "30c6a1b7dc15f59d8b2c39984db1c804358defd013d0336388346f01d5135944",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/scripts/4_World/fx_pilot.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Stand-in for the vanilla tree: the shape of the game's Step and the classes the fixtures name, and a class with a constructor and a destructor (FX_Owned).",
+          "license": "MIT",
+          "source_hash": "bb80a14ae038ff296a7a05938cad6ba103dbf763b92853cfc9227dbc3c4f5be3",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "bb80a14ae038ff296a7a05938cad6ba103dbf763b92853cfc9227dbc3c4f5be3",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/5_mission/fx_mission.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Stand-in for a class that only the 5_Mission module declares.",
+          "license": "MIT",
+          "source_hash": "8bdc69299de99ed339538a2b1cda1bac6a6db39e9345e01f61a959ae3691d7c9",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/5_mission/fx_mission.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "8bdc69299de99ed339538a2b1cda1bac6a6db39e9345e01f61a959ae3691d7c9",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/5_mission/fx_mission.c",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },

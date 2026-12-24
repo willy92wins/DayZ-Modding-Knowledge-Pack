@@ -180,7 +180,7 @@ which moves every other value up by one. Overlap callback: `CollisionOverlapCall
 throttled 0.33 s) — not with `Impulse`. `OnContact` "Can be called very frequently in
 one frame", as vanilla warns (1.29 `4_world/entities/vehicles/carscript.c:1453`; on 1.30 above `BoatScript.OnContact`,
 `4_world/entities/vehicles/boatscript.c:413`): buffer contacts, process once per tick (1.30.164289 vanilla cached the first
-contact in `Transport.OnContact`, 1.30.164289 `3_game/vehicles/transport.c:318-346`, and consumed it in `EOnPostSimulate`; since 1.30.164423 the engine processes vehicle contact damage natively and `OnContact` only logs, `transport.c:337-350`).
+contact in `Transport.OnContact`, 1.30.164289 `3_game/vehicles/transport.c:318-346`, and consumed it in `EOnPostSimulate`; since 1.30.164423 the engine processes vehicle contact damage natively and `OnContact` only logs, `transport.c:337-350`). That damage reads the script override of `GetContactDamageCoef()` (`transport.c:701-704`; `dayz-vehicles` `references/dayz-1-30-vehicles.md` section 12).
 
 ### Native dynamic-item path (drop/throw)
 

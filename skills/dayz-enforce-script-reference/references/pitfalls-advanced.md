@@ -258,6 +258,41 @@ boots, never enters, and dies on its own; the server writes it clearly in
 `scripts\5_Mission\LFVehicleUI\lfvui_spike.c:155` (2026-08-22). That probe
 would never have compiled even if packed.
 
+### A method named like a class: the call builds an object
+
+[EXACT][CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130] A method whose name is also a class of the game can be called without a receiver, compile, and never run: the call builds an object of that class instead of calling the method. `class Step` is a class of the game (`2_gamelib/tests/testingframework.c:125-133`), with the constructor `void Step(EStage stage = EStage.Main)` at `:129`. Measured on a DayZDiag 1.30.164484 client, 2026-12-23, in a helicopter project: its autopilot stayed 161 s in its first phase and the script log held no line of the method that changes phase; the same method, renamed, wrote 68 of those lines on 2026-12-24.
+
+```c
+// WRONG: Step is also a class of the game. Step(dt) compiles and builds a
+// Step object; the method never runs.
+protected void Step(float dt)
+{
+    m_PhaseTime = m_PhaseTime + dt;
+}
+
+void Tick(float dt)
+{
+    Step(dt);
+}
+
+// RIGHT: rename the method. RunPhase(dt) calls it.
+protected void RunPhase(float dt)
+{
+    m_PhaseTime = m_PhaseTime + dt;
+}
+
+void Tick(float dt)
+{
+    RunPhase(dt);
+}
+```
+
+**Symptom.** A method that never runs, with nothing in the script log while the code compiles and starts. When the game closes, the script log says `Leaked 'Step' script instance (6990x)!`.
+
+**Not measured:** `this.Step(...)` (whether it calls the method is unknown, so it is no fix to offer), a call whose value is used, an inherited method, and retail builds.
+
+**Check it offline.** `tools/dayz-script-validator/scripts/script_validator.py` reports it as `ES-METHOD-CALL-BUILDS-CLASS`: FAIL for the shape above, WARN for the unmeasured neighbours it can resolve. `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS` judges the declaration against a curated table and the local vanilla index instead.
+
 ### Detecting Other Mods
 
 ```
