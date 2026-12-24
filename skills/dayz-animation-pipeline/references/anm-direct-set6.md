@@ -57,6 +57,35 @@ The client's RPT logged `ANIMATION (E): Can't load <mod>/Anims/cfg/skeletons.ani
 loaded mod, the kit's, the probe's and two mods unrelated to it alike, none of which ships that
 file; it is logged for every mod and is not a symptom of the kit.
 
+## Look clips written straight to `.anm` (added 2026-12-24)
+
+[EXACT][CLAIM-ANIM-LOOK-CLIP-ADDITIVE-130] A look clip — the additive pose layered on locomotion as
+the head and torso follow `LookDirX` and `LookDirY` — can be written straight to `.anm` as SET6
+(the author's own writer, built on the layout this page describes). Two things to get right; read
+from the game's files and the author's programs, not measured in the game:
+
+- **Additive only if every track carries the additive flag.** The flag is per track: the author's
+  reader takes it from the track table (fourth field of the SET5 entry, one byte after the counts
+  in SET6), and `dayz-model-tools-harvest.md` reads `flags > 0` as additive. The author's writer
+  gives every track of the look clip flag `1` (23 bones, 9 frames), and the `Pelvis` also gets a
+  9-key position track under the same flag `1`: the pelvis moves with the look, and its position
+  track is additive too, not absolute. Vanilla, in
+  `anims_anm_player.pbo`: `p_movelook.anm`, the clip behind `Locomotion.<stance>.MoveLook`, has 9
+  frames and 3 tracks (`Neck`, `Neck1`, `Head`), all with flag 1; `p_cro_look.anm` and
+  `p_erc_look.anm`, the `Locomotion.<stance>.Look` poses, have 46 tracks, 45 of them flag 1 and a
+  keyless `Scene_Root` with flag 6. That a look clip with any track left absolute stops being
+  additive is the author's word: not measured in the game.
+- **The look nodes read `LookDirX` and `LookDirY` over ±90 degrees, whatever `SetLookLimits` says.**
+  In the installed 1.30 game's player graph (`player/player_main/Locomotion.agf` in
+  `anims_workspaces.pbo`), `MoveLookPose` is an `AnimSrcNodePose2` with `Source "Locomotion.MoveLook"`,
+  `ValueX "LookDirX"`, `ValueY "LookDirY"` and a 3 x 3 table: rows `Y(-90)`, `Y(0)`, `Y(90)`, columns
+  `X(-90)`, `X(0)`, `X(90)`. The node picks the clip's frame from those two angles over the ±90
+  range, and `SetLookLimits` only limits how far the player can turn; a travel narrower than 90
+  degrees does not rescale the table. So the frames of a look clip for a narrower travel are still
+  laid out at ±90 degrees, extrapolated from poses solved at the real ends of the arc: the author's
+  solver lays nine frames at LookDirX -90, 0, +90 by LookDirY -90, 0, +90 (variant B, the one the
+  final clip uses) and blends them with weights yaw/90 and pitch/90.
+
 ## Which route to take
 
 | The clip | Route |

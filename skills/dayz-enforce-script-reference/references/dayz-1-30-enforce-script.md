@@ -205,6 +205,37 @@ Same `m_IsRemote` test at `:325` and `:351`. New guard `HandGuardIsNotSurrendere
 
 Category reach is a 1.5 m dome, vertical leeway `-range/5` (`AttachmentCategoriesRow.c:764`, default `range = 1.5` → −0.3 m).
 
+[EXACT][CLAIM-INV-CARGO-GROUPS-130] **One cargo grid per entity; a group with its own cargo is an
+attachment in a fixed slot.** Read in the 1.30.164423 scripts, not measured in the game:
+
+- An entity's own cargo is one grid: `CanDisplayCargo()` asks `GetInventory().GetCargo() != null`
+  (`3_game/entities/entityai.c:1825-1828`), a single `CargoBase` per inventory
+  (`3_game/systems/inventory/inventory.c:139`), and the config declares it once, as `class Cargo
+  { itemsCargoSize[] = {w, h}; }`. A second group with cargo of its own is an attached item in a
+  fixed slot: that item is a separate entity with its own `class Cargo` and its own `GetCargo()`.
+  `CanDisplayAttachmentCargo(EntityAI attachment)` (`3_game/entities/entityai.c:1834-1837`) is asked
+  per attachment (`5_mission/gui/inventorynew/inherited/containerwithcargoandattachments.c:151`),
+  and an attachment whose inventory has cargo is drawn with a container of its own
+  (`5_mission/gui/inventorynew/inherited/attachmentcategoriesrow.c:704-716`).
+- The `selection` key of a `GUIInventoryAttachmentsProps` category is optional. Only
+  `attachmentSlots` is required for the group to be valid
+  (`3_game/entities/typeattachmentgroupdata.c:33-39`); `selection` is read when the key exists and
+  left as `""` when it does not (`:46,53-54`).
+- For each attachment icon the inventory panel asks whether the player can reach it:
+  `in_vicinity_condition = IsCategoryReachable(m_Entity, GetCategoryIdentifier()) ||
+  AttachmentsOutOfReach.IsAttachmentReachable(m_Entity, slotName, -1, UAMaxDistances.DEFAULT)`
+  (`5_mission/gui/inventorynew/inherited/attachmentcategoriesrow.c:727`). `IsCategoryReachable`
+  takes the category's `selection` name and, only when the entity has a memory point of that name,
+  tests a 1.5 m dome around it; with no such memory point it returns `true` (`:764-786`).
+  `IsAttachmentReachable` returns `false` while the player is in a vehicle
+  (`4_world/systems/inventory/attachmentsoutofreach.c:7-13`); a walking player passes it only
+  inside the range of the slot's own position (`:34-45`).
+
+So a category **without** `selection` is reachable from outside (no memory point, so no distance
+test) and also from a seat (nothing to be out of range, and the slot test that refuses a seated
+player is never needed). A category **with** `selection` is reachable only inside its dome, so not
+from a seat. This is a reading of the scripts, not a measurement in the game.
+
 `ItemBaseType` (`typedef ItemBaseType Inventory_BaseType`, `ItemBaseType.c:1-4`) caches type config. Keys re-opened: `varWetMax` `:71`, `headSelectionsToHide` `:105-108`, `hideSelectionsByinventorySlot` `:111-113`, `quickBarBonus` `:115`, `itemModelLength` / `itemAttachOffset` `:86-92`, `temperaturePerQuantityWeight` `:117-119`, `EnvironmentWetnessIncrements` Soaking/Drying `:121-137`, `compatibleLocks` / `lockType` `:96-99`. Rebuilding slots `Slot_RB_LvL*` from `exp\scripts\scripts\config.cpp:2915` (`Slot_RB_LvL1_Log`, `stackMax = 15`).
 
 ---
