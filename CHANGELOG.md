@@ -7,6 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-script-validator`: `ES-METHOD-CALL-BUILDS-CLASS` (FAIL or WARN), for a call `Name(args)` with no receiver when `Name`
+  is a script method of the class and also a class: the compiler reads it as a constructor, builds an object of that class and
+  the method never runs. Measured on a DayZDiag 1.30.164484 client (2026-12-23): a class declared `protected void Step(float dt)`
+  and called `Step(dt);` compiled without a word, the method never ran, and the script log said `Leaked 'Step' script instance
+  (6990x)!` when the client closed; `class Step` is a class of the game (`2_gamelib/tests/testingframework.c:125`). The shape
+  that failed is FAIL; a call whose value is used, an inherited method, one without parameters and a class with no such
+  constructor are WARN. `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS` stays as it is. No finding on vanilla 1.30.164423.
+  `dayz-enforce-script-reference`, `references/pitfalls-advanced.md`: the failure, its symptom and what is not measured, with
+  a pointer from its `SKILL.md`.
 - `dayz-basebuilding`: the placement ghost is its own `<Kit>Placing` class and model, as in vanilla. Covers what goes
   wrong when the placed object is reused (half height, never placeable, fixed colours), the model and config that fix
   it, and an in-game check. Seen and fixed on DayZDiag 1.30.164484 (2026-12-23).

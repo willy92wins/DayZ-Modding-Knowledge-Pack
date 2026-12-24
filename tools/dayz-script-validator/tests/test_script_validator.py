@@ -8800,6 +8800,780 @@ class TestConcatResultOverwritten(unittest.TestCase):
         self.assertEqual([6, 7], [line for _file, line, _s, _w in found])
 
 
+METHOD_CALL = FIXTURES / "method_call_builds_class"
+METHOD_CALL_RULE = "ES-METHOD-CALL-BUILDS-CLASS"
+
+
+def _method_call_findings(
+    source, external=(), vanilla=None, path="scripts/4_World/x.c"
+):
+    from detectors.es_method_call_builds_class import (
+        check_es_method_call_builds_class,
+    )
+    from stripper import strip_enforce_comments_and_strings
+
+    def strip(text):
+        return strip_enforce_comments_and_strings(text, "x.c")[0]
+
+    return check_es_method_call_builds_class(
+        [(path, strip(source))],
+        [(rel_path, strip(text)) for rel_path, text in external],
+        vanilla,
+    )
+
+
+def _method_call_lines(source, external=(), vanilla=None, path="scripts/4_World/x.c"):
+    """(line, severity) of every finding, in order."""
+    errors, warnings = _method_call_findings(source, external, vanilla, path)
+    return sorted((f["line"], f["severity"]) for f in errors + warnings)
+
+
+class TestMethodCallBuildsClass(unittest.TestCase):
+    """ES-METHOD-CALL-BUILDS-CLASS: a method named like a class, called with
+    no receiver.
+
+    DayZDiag 1.30.164484, 2026-12-23, a helicopter project: a class declared
+    `protected void Step(float dt)` and called it from another method as a
+    whole statement, `Step(dt);`. It compiled with no error or warning, the
+    method never ran, and the script log said `Leaked 'Step' script instance
+    (6990x)!` when the client closed.
+    """
+
+    VANILLA = METHOD_CALL / "vanilla"
+
+    def _run(self, folder, *options):
+        """The exit code, and the rule's (file, line, severity) in the report."""
+        exit_code, result = script_validator.run([str(folder), *options])
+        assert_standard_findings(self, result)
+        found = [
+            (pathlib.PurePath(f["file"]).name, f["line"], f["severity"], where)
+            for where in ("errors", "warnings")
+            for f in result[where] if f["rule_id"] == METHOD_CALL_RULE
+        ]
+        return exit_code, found, result
+
+    def test_the_measured_shape_fails(self):
+        exit_code, found, result = self._run(
+            METHOD_CALL / "bad", "--vanilla-root", str(self.VANILLA)
+        )
+
+        self.assertEqual(1, exit_code)
+        self.assertEqual(
+            [("fx_autopilot.c", 15, "FAIL", "errors")], sorted(found)
+        )
+        message = _errors_of(result, METHOD_CALL_RULE)[0]["message"]
+        self.assertTrue(message.startswith("[FAIL] "), message)
+        self.assertIn("line 15: 'FX_Step(...)'", message)
+        self.assertIn(
+            "FX_Autopilot declares the script method FX_Autopilot.FX_Step",
+            message,
+        )
+        self.assertIn(
+            "FX_Step is also a class (2_gamelib/fx_testingframework.c:", message
+        )
+        self.assertIn("builds an object of class FX_Step", message)
+        self.assertIn("the method never runs", message)
+        self.assertIn("Leaked 'FX_Step' script instance", message)
+        self.assertIn("DayZDiag 1.30.164484, 2026-12-23", message)
+        self.assertIn("Rename the method", message)
+        # Without a vanilla tree the class of the game is not known.
+        exit_code, found, result = self._run(METHOD_CALL / "bad")
+        self.assertEqual([], found)
+        self.assertEqual((0, "PASS"), (exit_code, result["status"]))
+
+    def test_the_calls_that_are_not_judged_pass(self):
+        exit_code, found, result = self._run(
+            METHOD_CALL / "ok", "--vanilla-root", str(self.VANILLA)
+        )
+
+        self.assertEqual([], found)
+        self.assertEqual((0, "PASS"), (exit_code, result["status"]))
+
+    def test_the_call_must_be_a_statement_of_its_own(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    protected void FX_Step(float dt) { }",               # 3
+            "    protected int FX_Pair(float dt) { return 0; }",      # 4
+            "    static void Take(int n) { }",                        # 5
+            "    void A(float dt, bool b, int i)",                    # 6
+            "    {",                                                  # 7
+            "        FX_Step(dt);",                                   # 8
+            "        i = 1;",                                         # 9
+            "        FX_Step(dt);",                                   # 10
+            "        if (b) FX_Step(dt);",                            # 11
+            "        if (b)",                                         # 12
+            "            FX_Step(dt);",                               # 13
+            "        else",                                           # 14
+            "            FX_Step(dt);",                               # 15
+            "        while (b)",                                      # 16
+            "            FX_Step(dt);",                               # 17
+            "        {",                                              # 18
+            "            FX_Step(dt);",                               # 19
+            "        }",                                              # 20
+            "        i = FX_Pair(dt);",                               # 21
+            "        i = 1 + FX_Pair(dt);",                           # 22
+            "        Take(FX_Pair(dt));",                             # 23
+            "        i = (FX_Pair(dt));",                             # 24
+            "        if (FX_Pair(dt) > 0)",                           # 25
+            "            i = 2;",                                     # 26
+            "        i = b ? FX_Pair(dt) : 0;",                       # 27
+            "    }",                                                  # 28
+            "    int B(float dt)",                                    # 29
+            "    {",                                                  # 30
+            "        return FX_Pair(dt);",                            # 31
+            "    }",                                                  # 32
+            "}",                                                      # 33
+        )
+
+        # The call is a statement of its own: it stands alone, after another
+        # statement or as the body of an `if`, an `else` or a `while`.
+        self.assertEqual(
+            [(8, "FAIL"), (10, "FAIL"), (11, "FAIL"), (13, "FAIL"),
+             (15, "FAIL"), (17, "FAIL"), (19, "FAIL")]
+            + [(n, "WARN") for n in (21, 22, 23, 24, 25, 27, 31)],
+            _method_call_lines(source, vanilla=self.VANILLA),
+        )
+        errors, warnings = _method_call_findings(source, vanilla=self.VANILLA)
+        for finding in errors + warnings:
+            self.assertEqual(METHOD_CALL_RULE, finding["rule_id"])
+            self.assertEqual(METHOD_CALL_RULE, finding["check"])
+        self.assertNotIn("not measured", errors[0]["message"])
+        for finding in warnings:
+            self.assertIn(
+                "This one is not measured: the value of the call is used.",
+                finding["message"],
+            )
+        # The validator counts the FAILs as errors and the rest as warnings,
+        # and warnings alone exit 2.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "scripts" / "4_World" / "x.c"
+            path.parent.mkdir(parents=True)
+            path.write_text(source, encoding="utf-8")
+            exit_code, found, _result = self._run(
+                pathlib.Path(temp_dir), "--vanilla-root", str(self.VANILLA)
+            )
+            self.assertEqual(1, exit_code)
+            self.assertEqual(
+                [8, 10, 11, 13, 15, 17, 19],
+                [line for _file, line, severity, _where in found
+                 if severity == "FAIL"],
+            )
+            self.assertEqual(7, len([1 for f in found if f[2] == "WARN"]))
+            only_warnings = _lines(
+                "class FX_C",
+                "{",
+                "    protected int FX_Pair(float dt) { return 0; }",
+                "    void A(float dt, int i)",
+                "    {",
+                "        i = FX_Pair(dt);",
+                "    }",
+                "    int B(float dt) { return FX_Pair(dt); }",
+                "}",
+            )
+            path.write_text(only_warnings, encoding="utf-8")
+            exit_code, found, _result = self._run(
+                pathlib.Path(temp_dir), "--vanilla-root", str(self.VANILLA)
+            )
+            self.assertEqual((2, 2), (exit_code, len(found)))
+
+    def test_what_nobody_measured_warns(self):
+        source = _lines(
+            "class FX_Value",                                         # 1
+            "{",                                                      # 2
+            "    int FX_Pair(float dt) { return 0; }",                # 3
+            "    void Run(float dt)",                                 # 4
+            "    {",                                                  # 5
+            "        int n = FX_Pair(dt);",                           # 6
+            "        Print(n);",                                      # 7
+            "    }",                                                  # 8
+            "}",                                                      # 9
+            "class FX_Base",                                          # 10
+            "{",                                                      # 11
+            "    int FX_Step(float dt) { return 0; }",                # 12
+            "}",                                                      # 13
+            "class FX_Child : FX_Base",                               # 14
+            "{",                                                      # 15
+            "    void Run(float dt)",                                 # 16
+            "    {",                                                  # 17
+            "        FX_Step(dt);",                                   # 18
+            "    }",                                                  # 19
+            "}",                                                      # 20
+            "class FX_Empty",                                         # 21
+            "{",                                                      # 22
+            "    void FX_Step() { }",                                 # 23
+            "    void Run()",                                         # 24
+            "    {",                                                  # 25
+            "        FX_Step();",                                     # 26
+            "    }",                                                  # 27
+            "}",                                                      # 28
+            "class FX_Many",                                          # 29
+            "{",                                                      # 30
+            "    void FX_Step(float dt, int n) { }",                  # 31
+            "    void FX_Bare(int n) { }",                            # 32
+            "    void Run(float dt, int n)",                          # 33
+            "    {",                                                  # 34
+            "        FX_Step(dt, n);",                                # 35
+            "        FX_Bare(n);",                                    # 36
+            "    }",                                                  # 37
+            "}",                                                      # 38
+            "class FX_Both : FX_Base",                                # 39
+            "{",                                                      # 40
+            "    void Run(float dt)",                                 # 41
+            "    {",                                                  # 42
+            "        int n = FX_Step(dt);",                           # 43
+            "        Print(n);",                                      # 44
+            "    }",                                                  # 45
+            "}",                                                      # 46
+        )
+
+        errors, warnings = _method_call_findings(source, vanilla=self.VANILLA)
+        self.assertEqual([], errors)
+        self.assertEqual(
+            [6, 18, 26, 35, 36, 43], [w["line"] for w in warnings]
+        )
+        messages = {w["line"]: w["message"] for w in warnings}
+        for line, message in messages.items():
+            self.assertTrue(message.startswith("[WARN] "), message)
+            self.assertIn("line %d: " % line, message)
+            self.assertIn("Rename the method", message)
+            self.assertNotIn("[FAIL]", message)
+        used = "This one is not measured: the value of the call is used."
+        inherited = "This one is not measured: the method is inherited."
+        self.assertIn(used, messages[6])
+        self.assertNotIn("inherited", messages[6])
+        self.assertIn(inherited, messages[18])
+        self.assertNotIn("value of the call", messages[18])
+        self.assertIn(
+            "This one is not measured: the method takes no parameters.",
+            messages[26],
+        )
+        self.assertIn(
+            "This one is not measured: the class FX_Step has no constructor "
+            "that takes 2 arguments: for a class of the game the build can "
+            "stop with \"Too many parameters for 'FX_Step' method\".",
+            messages[35],
+        )
+        self.assertIn(
+            "the class FX_Bare has no constructor that takes 1 argument: for "
+            "a class of the game the build can stop with \"Too many "
+            "parameters for 'FX_Bare' method\".",
+            messages[36],
+        )
+        self.assertIn(
+            "This one is not measured: the value of the call is used, the "
+            "method is inherited.",
+            messages[43],
+        )
+        # The method with its class, the class of the game with its file.
+        self.assertIn(
+            "line 18: 'FX_Step(...)': FX_Base.FX_Step is a script method and "
+            "FX_Step is also a class (2_gamelib/fx_testingframework.c:27)",
+            messages[18],
+        )
+        self.assertIn(
+            "it may build an object of class FX_Step and FX_Base.FX_Step "
+            "may never run",
+            messages[18],
+        )
+
+    def test_the_constructor_must_take_that_many_arguments(self):
+        def lines_of(method, call):
+            return _method_call_lines(
+                _lines(
+                    "class FX_C",
+                    "{",
+                    "    " + method,
+                    "    void Run(float dt, int n, int k) { " + call + " }",
+                    "}",
+                ),
+                vanilla=self.VANILLA,
+            )
+
+        # The constructor of FX_Step takes one parameter with a default, and
+        # that of FX_Pair two, the second with a default.
+        for method, call, severity in (
+            ("void FX_Step(float dt) { }", "FX_Step(dt);", "FAIL"),
+            ("void FX_Step(float dt) { }", "FX_Step();", "FAIL"),
+            ("void FX_Pair(float dt) { }", "FX_Pair(dt);", "FAIL"),
+            ("void FX_Pair(float dt, int n) { }", "FX_Pair(dt, n);", "FAIL"),
+            ("void FX_Pair(float dt, int n, int k) { }", "FX_Pair(dt, n, k);", "WARN"),
+            ("void FX_Bare(float dt) { }", "FX_Bare(dt);", "WARN"),
+            ("void FX_Step() { }", "FX_Step();", "WARN"),
+        ):
+            self.assertEqual(
+                [(4, severity)], lines_of(method, call), (method, call)
+            )
+
+    def test_only_calls_without_a_receiver_are_judged(self):
+        for statement in (
+            "this.FX_Step(dt);",
+            "FX_Step.FX_Step(dt);",
+            "other.FX_Step(dt);",
+            "new FX_Step(dt);",
+            "thread FX_Step(dt);",
+        ):
+            source = _lines(
+                "class FX_Other",                                     # 1
+                "{",                                                  # 2
+                "    void FX_Step(float dt) { }",                     # 3
+                "}",                                                  # 4
+                "class FX_Step",                                      # 5
+                "{",                                                  # 6
+                "    FX_Other other;",                                # 7
+                "    void FX_Step(float dt) { }",                     # 8
+                "    void Run(float dt)",                             # 9
+                "    {",                                              # 10
+                "        " + statement,                               # 11
+                "    }",                                              # 12
+                "}",                                                  # 13
+            )
+            self.assertEqual(
+                [], _method_call_lines(source, vanilla=self.VANILLA), statement
+            )
+        source = _lines(
+            "class FX_Base", "{",
+            "    void FX_Step(float dt) { }",
+            "}",
+            "class FX_Child : FX_Base", "{",
+            "    void Run(float dt)",
+            "    {",
+            "        super.FX_Step(dt);",
+            "    }",
+            "}",
+        )
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+
+    def test_a_method_the_class_does_not_have_is_not_judged(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void Run(float dt)",                                 # 3
+            "    {",                                                  # 4
+            "        FX_Step(dt);",                                   # 5
+            "    }",                                                  # 6
+            "}",                                                      # 7
+        )
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+
+    def test_a_name_that_is_also_a_global_function_is_not_judged(self):
+        source = _lines(
+            "void FX_Step(float dt) { }",                             # 1
+            "class FX_C",                                             # 2
+            "{",                                                      # 3
+            "    void FX_Step(float dt) { }",                         # 4
+            "    void Run(float dt)",                                 # 5
+            "    {",                                                  # 6
+            "        FX_Step(dt);",                                   # 7
+            "    }",                                                  # 8
+            "}",                                                      # 9
+        )
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+        # The global function of another tree counts as well.
+        self.assertEqual(
+            [],
+            _method_call_lines(
+                _lines(
+                    "class FX_C", "{" ,
+                    "    void FX_Step(float dt) { }",
+                    "    void Run(float dt) { FX_Step(dt); }",
+                    "}",
+                ),
+                external=[(
+                    "scripts/3_Game/fx_global.c", "void FX_Step(float dt) { }\n"
+                )],
+                vanilla=self.VANILLA,
+            ),
+        )
+
+    def test_an_attribute_is_not_a_call(self):
+        for lines in (
+            ("    [FX_Step(EFX_Stage.Setup)]", "    void Run() { }"),
+            ("    [FX_Step(EFX_Stage.Setup)] void Run() { }",),
+        ):
+            source = _lines(
+                "class FX_C",                                         # 1
+                "{",                                                  # 2
+                "    void FX_Step(float dt) { }",                     # 3
+                *lines,                                               # 4
+                "}",                                                  # 5
+            )
+            self.assertEqual(
+                [], _method_call_lines(source, vanilla=self.VANILLA), lines
+            )
+        # An index is no attribute: the value of the call is used there.
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    int FX_Pair(float dt) { return 0; }",                # 3
+            "    array<int> m_Values;",                               # 4
+            "    void Run(float dt)",                                 # 5
+            "    {",                                                  # 6
+            "        int n = m_Values[FX_Pair(dt)];",                 # 7
+            "        Print(n);",                                      # 8
+            "    }",                                                  # 9
+            "}",                                                      # 10
+        )
+        self.assertEqual(
+            [(7, "WARN")], _method_call_lines(source, vanilla=self.VANILLA)
+        )
+
+    def test_the_class_comes_from_the_addon_an_external_root_or_vanilla(self):
+        vanilla = self.VANILLA
+        # From the vanilla tree.
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void FX_Step(float dt) { }",                         # 3
+            "    void Run(float dt)",                                 # 4
+            "    {",                                                  # 5
+            "        FX_Step(dt);",                                   # 6
+            "    }",                                                  # 7
+            "}",                                                      # 8
+        )
+        self.assertEqual([(6, "FAIL")], _method_call_lines(source, vanilla=vanilla))
+        self.assertEqual([], _method_call_lines(source))
+        # From the addon.
+        own = _lines(
+            "class FX_Step",                                          # 1
+            "{",                                                      # 2
+            "    void FX_Step(float dt) { }",                         # 3
+            "}",                                                      # 4
+        ) + source
+        errors, _warnings = _method_call_findings(own)
+        self.assertEqual([(10, "FAIL")], [(e["line"], e["severity"]) for e in errors])
+        self.assertIn(
+            "FX_Step is also a class (scripts/4_World/x.c:1)", errors[0]["message"]
+        )
+        # From an --external-scripts root.
+        external = [("scripts/3_Game/fx_step.c", _lines(
+            "class FX_Step", "{", "    void FX_Step(float dt) { }", "}"
+        ))]
+        errors, _warnings = _method_call_findings(
+            source, external=external, path="scripts/4_World/x.c"
+        )
+        self.assertEqual([(6, "FAIL")], [(e["line"], e["severity"]) for e in errors])
+        self.assertIn(
+            "FX_Step is also a class (scripts/3_Game/fx_step.c:1)",
+            errors[0]["message"],
+        )
+        # A file of the addon in no module sees the classes of 1_Core only.
+        external = [("scripts/1_Core/fx_step.c", _lines(
+            "class FX_Step", "{", "    void FX_Step(float dt) { }", "}"
+        ))]
+        self.assertEqual(
+            [(6, "FAIL")],
+            _method_call_lines(source, external=external, path="scripts/x.c"),
+        )
+        external = [("scripts/3_Game/fx_step.c", _lines(
+            "class FX_Step", "{", "    void FX_Step(float dt) { }", "}"
+        ))]
+        self.assertEqual(
+            [],
+            _method_call_lines(source, external=external, path="scripts/x.c"),
+        )
+
+    def test_a_class_of_a_later_module_is_not_judged(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void FX_LateClass(int n) { }",                       # 3
+            "    void Run(int n)",                                    # 4
+            "    {",                                                  # 5
+            "        FX_LateClass(n);",                               # 6
+            "    }",                                                  # 7
+            "}",                                                      # 8
+        )
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+        self.assertEqual(
+            [(6, "FAIL")],
+            _method_call_lines(
+                source, vanilla=self.VANILLA, path="scripts/5_Mission/x.c"
+            ),
+        )
+
+    def test_a_class_on_a_line_that_never_compiles_is_not_judged(self):
+        calling = _lines(
+            "class FX_C",
+            "{",
+            "    void FX_Step(float dt) { }",
+            "    void Run(float dt) { FX_Step(dt); }",
+            "}",
+        )
+        dead = _lines(
+            "#if 0",
+            "class FX_Step { void FX_Step(float dt) { } }",
+            "#endif",
+        )
+        self.assertEqual([], _method_call_lines(dead + calling))
+        # Two branches of one block never compile together.
+        apart = _lines(
+            "#ifdef FX_X",
+            "class FX_Step { void FX_Step(float dt) { } }",
+            "#else",
+            "class FX_C",
+            "{",
+            "    void FX_Step(float dt) { }",
+            "    void Run(float dt) { FX_Step(dt); }",
+            "}",
+            "#endif",
+        )
+        self.assertEqual([], _method_call_lines(apart))
+        # A class of the same file declared after the call, with no block
+        # around it, is seen.
+        after = _lines(
+            "class FX_C",
+            "{",
+            "    void FX_Step(float dt) { }",
+            "    void Run(float dt) { FX_Step(dt); }",
+            "}",
+            "class FX_Step { void FX_Step(float dt) { } }",
+        )
+        self.assertEqual([(4, "FAIL")], _method_call_lines(after))
+
+    def test_a_constructor_under_a_block_leaves_the_count_unknown(self):
+        plain = _lines(
+            "class FX_C",
+            "{",
+            "    void FX_Step(float dt) { }",
+            "    void Run(float dt) { FX_Step(dt); }",
+            "}",
+        )
+        source = plain + _lines(
+            "class FX_Step",
+            "{",
+            "#ifdef FX_X",
+            "    void FX_Step(float dt) { }",
+            "#endif",
+            "}",
+        )
+        self.assertEqual([(4, "FAIL")], _method_call_lines(plain, vanilla=self.VANILLA))
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+        self.assertEqual([], _method_call_lines(source))
+        # The class of the vanilla tree with a constructor under a block.
+        self.assertEqual(
+            [],
+            _method_call_lines(
+                plain,
+                external=[("scripts/3_Game/fx_step.c", _lines(
+                    "#ifdef FX_X",
+                    "class FX_Step { void FX_Step(float dt) { } }",
+                    "#endif",
+                ))],
+            ),
+        )
+
+    def test_only_lines_that_compile_are_judged(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void FX_Step(float dt) { }",                         # 3
+            "    void Run(float dt)",                                 # 4
+            "    {",                                                  # 5
+            "#if 0",                                                  # 6
+            "        FX_Step(dt);",                                   # 7
+            "#endif",                                                 # 8
+            "#ifdef FX_X",                                            # 9
+            "        FX_Step(dt);",                                   # 10
+            "#else",                                                  # 11
+            "        FX_Step(dt);",                                   # 12
+            "#endif",                                                 # 13
+            "    }",                                                  # 14
+            "}",                                                      # 15
+        )
+        self.assertEqual(
+            [(10, "FAIL"), (12, "FAIL")],
+            _method_call_lines(source, vanilla=self.VANILLA),
+        )
+
+    def test_a_modded_class_declares_the_method_too(self):
+        source = _lines(
+            "class FX_Autopilot",                                     # 1
+            "{",                                                      # 2
+            "    void Tick(float dt) { }",                            # 3
+            "}",                                                      # 4
+            "modded class FX_Autopilot",                              # 5
+            "{",                                                      # 6
+            "    protected void FX_Step(float dt) { }",               # 7
+            "    void Run(float dt) { FX_Step(dt); }",                # 8
+            "}",                                                      # 9
+        )
+        self.assertEqual(
+            [(8, "FAIL")], _method_call_lines(source, vanilla=self.VANILLA)
+        )
+
+    def test_names_that_are_no_plain_class_are_not_judged(self):
+        cases = {
+            # An enum, a typedef and a template of the vanilla tree.
+            "EFX_Stage": "void EFX_Stage(int n) { }",
+            "TFX_List": "void TFX_List(int n) { }",
+            "FX_Box": "void FX_Box(int n) { }",
+        }
+        for name, method in cases.items():
+            source = _lines(
+                "class FX_C",
+                "{",
+                "    " + method,
+                "    void Run(int n) { %s(n); }" % name,
+                "}",
+            )
+            self.assertEqual(
+                [], _method_call_lines(source, vanilla=self.VANILLA), name
+            )
+        # A template parameter of that name.
+        source = _lines(
+            "class FX_Wrap<Class FX_Step>",                           # 1
+            "{",                                                      # 2
+            "}",                                                      # 3
+            "class FX_C",                                             # 4
+            "{",                                                      # 5
+            "    void FX_Step(float dt) { }",                         # 6
+            "    void Run(float dt) { FX_Step(dt); }",                # 7
+            "}",                                                      # 8
+        )
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+        # A name that only a comment of the vanilla tree spells.
+        source = _lines(
+            "class FX_C",
+            "{",
+            "    void FX_Hidden(int n) { }",
+            "    void Run(int n) { FX_Hidden(n); }",
+            "}",
+        )
+        self.assertEqual([], _method_call_lines(source, vanilla=self.VANILLA))
+
+    def test_a_method_the_neighbour_rule_reports_gets_no_second_finding(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void LogManager(int a) { }",                         # 3
+            "    void Run(int a)",                                    # 4
+            "    {",                                                  # 5
+            "        LogManager(a);",                                 # 6
+            "    }",                                                  # 7
+            "}",                                                      # 8
+        )
+        manager = _lines(
+            "class LogManager", "{", "    void LogManager(int a) { }", "}"
+        )
+        # The neighbouring rule reports the declaration: this one says nothing.
+        self.assertEqual(
+            [],
+            _method_call_lines(
+                source, external=[("scripts/3_Game/logmanager.c", manager)]
+            ),
+        )
+        # The same call under a name that rule does not know is judged.
+        renamed = source.replace("LogManager", "FX_Manager")
+        self.assertEqual(
+            [(6, "FAIL")],
+            _method_call_lines(
+                renamed,
+                external=[(
+                    "scripts/3_Game/fx_manager.c",
+                    manager.replace("LogManager", "FX_Manager"),
+                )],
+            ),
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "scripts" / "4_World" / "x.c"
+            path.parent.mkdir(parents=True)
+            path.write_text(source, encoding="utf-8")
+            _code, found, result = self._run(pathlib.Path(temp_dir))
+        self.assertEqual([], found)
+        self.assertEqual(
+            [(3, "ES-METHOD-NAME-COLLIDES-VANILLA-CLASS")],
+            [
+                (e["line"], e["rule_id"])
+                for e in result["errors"]
+                if e["rule_id"] == "ES-METHOD-NAME-COLLIDES-VANILLA-CLASS"
+            ],
+        )
+
+    def test_a_method_that_cannot_be_resolved_is_skipped(self):
+        run = "    void Run(float dt) { FX_Step(dt); }"
+        method = "    void FX_Step(float dt) { }"
+        control = _lines("class FX_C", "{", method, run, "}")
+        self.assertEqual(
+            [(4, "FAIL")], _method_call_lines(control, vanilla=self.VANILLA)
+        )
+        cases = {
+            "a proto": _lines(
+                "class FX_C", "{",
+                "    proto native void FX_Step(float dt);", run, "}",
+            ),
+            "two parameter lists": _lines(
+                "class FX_C", "{", method,
+                "    void FX_Step(float dt, int n) { }", run, "}",
+            ),
+            "another parameter list up the chain": _lines(
+                "class FX_P", "{", "    void FX_Step(int n) { }", "}",
+                "class FX_C : FX_P", "{", method, run, "}",
+            ),
+            "a method declared under a block": _lines(
+                "class FX_C", "{",
+                "#ifdef FX_X",
+                method,
+                "#endif",
+                run, "}",
+            ),
+            "a class whose braces never close": _lines(
+                "class FX_C", "{", method, run, "    void Open() {", "}",
+            ),
+            "another body whose braces never close": control + _lines(
+                "modded class FX_C", "{", "    void Open() {", "}",
+            ),
+            "a chain that comes back": _lines(
+                "class FX_C : FX_P", "{", method, run, "}",
+                "class FX_P : FX_C", "{", "}",
+            ),
+            "a parent nobody declares": _lines(
+                "class FX_C : FX_Missing", "{", method, run, "}",
+            ),
+        }
+        for name, source in cases.items():
+            self.assertEqual(
+                [], _method_call_lines(source, vanilla=self.VANILLA), name
+            )
+        # The constructor of the class under a block leaves the count unknown.
+        blocked = _lines(
+            "class FX_Step",
+            "{",
+            "#ifdef FX_X",
+            "    void FX_Step(float dt) { }",
+            "#endif",
+            "}",
+        ) + control
+        self.assertEqual(
+            [],
+            _method_call_lines(
+                blocked,
+                external=[
+                    ("scripts/3_Game/fx_step.c", "class FX_Step { }\n")
+                ],
+            ),
+        )
+
+    def test_the_call_after_a_directive_line_is_a_statement(self):
+        source = _lines(
+            "class FX_C",                                             # 1
+            "{",                                                      # 2
+            "    void FX_Step(float dt) { }",                         # 3
+            "    void Run(float dt)",                                 # 4
+            "    {",                                                  # 5
+            "#ifdef FX_SERVER",                                       # 6
+            "        FX_Step(dt);",                                   # 7
+            "#endif",                                                 # 8
+            "        FX_Step(dt);",                                   # 9
+            "    }",                                                  # 10
+            "}",                                                      # 11
+        )
+        self.assertEqual(
+            [(7, "FAIL"), (9, "FAIL")],
+            _method_call_lines(source, vanilla=self.VANILLA),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
 

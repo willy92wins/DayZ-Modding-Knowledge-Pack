@@ -287,6 +287,34 @@ were not measured again.
   unknown type and global functions. Functions are read from the addon, the
   `--external-scripts` roots and the vanilla tree. It finds nothing on vanilla
   1.30.164423, which holds 40 sums of this form, one of them of texts.
+- `ES-METHOD-CALL-BUILDS-CLASS` (FAIL or WARN): a call `Name(args)` with no
+  receiver inside a method of class C, when `Name` is a script method that C
+  or a class above it declares and `Name` is also a class of the vanilla
+  tree, of an `--external-scripts` root or of the addon. The compiler reads
+  it as a constructor: it builds an object of that class and the method
+  never runs, and nothing is reported when it compiles or when it runs.
+  Measured on a DayZDiag 1.30.164484 client (2026-12-23), a helicopter
+  project: a class declared `protected void Step(float dt)` and called
+  `Step(dt);` compiled without a word, the method never ran, and the script
+  log said `Leaked 'Step' script instance (6990x)!` when the client closed.
+  `Step` is a class of the game (`2_gamelib/tests/testingframework.c:125`).
+  FAIL is the shape that failed: the call is a whole statement, C itself
+  declares the method, it takes parameters, and the class has a constructor
+  that takes that number of arguments (a parameter with a default may be
+  missing). WARN is its unmeasured neighbours: the value of the call is
+  used, the method is inherited, it takes no parameters, or the class has no
+  constructor that takes that number of arguments, and the build can then
+  stop with `Too many parameters for 'Name' method`, as for a class of the
+  game. Skipped: `this.Name(`, `super.Name(`, `x.Name(`, `new Name(`, a name
+  after a type or `thread`, an attribute such as `[Step(EStage.Setup)]`, a
+  global function of that name, a method that C does not have, a class of a
+  later module or of a line that never compiles, a name that is no plain
+  class, and anything that cannot be resolved. `ES-METHOD-NAME-COLLIDES-
+  VANILLA-CLASS` judges the declaration against a curated table and the
+  vanilla index, which leaves out every class with a constructor; this rule
+  judges the call against the class's own declaration, and a method that
+  rule reports gets no second finding. It finds nothing on vanilla
+  1.30.164423.
 - `ES-UNDEFINED-BUILTIN-METHOD` (FAIL): a call to a method that the vanilla
   tree's class of a built-in type does not declare. `vector gU =
   gF.Cross(gR);`, with `gF` and `gR` vector locals, made a DayZ 1.30.164200
