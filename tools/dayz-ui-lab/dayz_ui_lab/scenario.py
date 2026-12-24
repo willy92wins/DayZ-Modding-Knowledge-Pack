@@ -533,24 +533,47 @@ def _apply_state(
     state: dict[str, Any],
     scenario_source: str,
 ) -> None:
+    # State rules mutate attributes/state, not names or the widget tree.
+    # Retain linear lookup for tiny states; index only for repeated lookups.
+    index: dict[str, list[ComposedNode]] | None = None
+    lookups = 0
+
+    def find_target(name: str) -> ComposedNode:
+        nonlocal index, lookups
+        lookups += 1
+        if lookups <= 2:
+            return _find_binding_target(roots, name, scenario_source)
+        if index is None:
+            index = {}
+            for node in _walk(roots):
+                index.setdefault(node.node.name, []).append(node)
+        matches = index.get(name, [])
+        if len(matches) != 1:
+            raise ScenarioError(
+                "SCENARIO-BINDING-MISSING",
+                f"widget {name!r} must resolve to exactly one binding target; found {len(matches)}",
+                scenario_source,
+            )
+        return matches[0]
+
     for binding in state.get("bindings", []):
-        target = _find_binding_target(roots, binding["widget"], scenario_source)
+        target = find_target(binding["widget"])
         _set_binding(target, binding)
 
     for rule in state.get("visibility", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.node.attrs["visible"] = [1 if rule["visible"] else 0]
         target.runtime_state["visible"] = rule["visible"]
 
     for rule in state.get("colors", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.node.attrs["color"] = list(rule["color"])
         target.node.attrs["alpha"] = [rule["alpha"]]
         target.runtime_state["color"] = list(rule["color"])
         target.runtime_state["alpha"] = rule["alpha"]
 
     for rule in state.get("positions", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.node.attrs["position"] = [rule["x"], rule["y"]]
         target.node.attrs["size"] = [rule["width"], rule["height"]]
         target.runtime_state["position"] = {
@@ -561,20 +584,20 @@ def _apply_state(
         }
 
     for rule in state.get("tabs", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.runtime_state["tab_active"] = rule["active"]
 
     for rule in state.get("controls", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.runtime_state["enabled"] = rule["enabled"]
 
     for rule in state.get("modal", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.node.attrs["visible"] = [1 if rule["visible"] else 0]
         target.runtime_state["modal_visible"] = rule["visible"]
 
     for rule in state.get("pointer", []):
-        target = _find_binding_target(roots, rule["widget"], scenario_source)
+        target = find_target(rule["widget"])
         target.runtime_state["pointer"] = rule["state"]
 
 
