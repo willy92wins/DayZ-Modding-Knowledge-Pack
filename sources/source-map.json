@@ -32686,7 +32686,7 @@
           "decision": "merge",
           "decision_evidence": "Sealed: CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS, CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, CLAIM-VEH-CONTACT-COEF-NATIVE-130 and CLAIM-ANIM-OWN-GETOUT-END-130, the two binarize claims edited with the measurement of 2026-12-24, and the line ranges of the claims below the new text.",
           "license": "MIT",
-          "source_hash": "d86b68734ab5f625dee849cfd7c8d9d0a2b8011a94ee88244bcce8dde48a9526",
+          "source_hash": "165a10ad7dc1cbdb73ab830c69c9ad5e0b53ef230ddad2dc2ad2447622eeab7d",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -32694,7 +32694,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d86b68734ab5f625dee849cfd7c8d9d0a2b8011a94ee88244bcce8dde48a9526",
+      "output_hash": "165a10ad7dc1cbdb73ab830c69c9ad5e0b53ef230ddad2dc2ad2447622eeab7d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -36399,9 +36399,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "A bullet for ES-METHOD-CALL-BUILDS-CLASS right after the ES-CONCAT-RESULT-OVERWRITTEN one: the failure, what was measured, FAIL and WARN, what is skipped, how it differs from ES-METHOD-NAME-COLLIDES-VANILLA-CLASS and the result on vanilla.",
+          "decision_evidence": "A bullet for ES-METHOD-CALL-BUILDS-CLASS right after the ES-CONCAT-RESULT-OVERWRITTEN one: the failure, what was measured, FAIL and WARN, what is skipped, how it differs from ES-METHOD-NAME-COLLIDES-VANILLA-CLASS and the result on vanilla. The Skipped list says that a method only a later module declares, a class of a later module and a class the call sees only as `class Name;` are skipped.",
           "license": "MIT",
-          "source_hash": "cfc3b8549143c20498c19c4d46142e5285b38d1bc547f1684302416e3662ac53",
+          "source_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -36409,7 +36409,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "cfc3b8549143c20498c19c4d46142e5285b38d1bc547f1684302416e3662ac53",
+      "output_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37469,9 +37469,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "validate_addon runs ES-METHOD-CALL-BUILDS-CLASS right after ES-CONCAT-RESULT-OVERWRITTEN, over the addon with the --external-scripts roots and the vanilla tree.",
+          "decision_evidence": "validate_addon runs ES-METHOD-CALL-BUILDS-CLASS right after ES-CONCAT-RESULT-OVERWRITTEN, over the addon with the --external-scripts roots and the vanilla tree, and passes it the text of each addon file as it was read, which the rule needs to tell an argument that is only a text from no argument.",
           "license": "MIT",
-          "source_hash": "eb065a9b57bc4add4f30d844a9f34e238f3a7aa5d9ec3a8d2abd215952527922",
+          "source_hash": "6c61a8724a6b4a52a09ed10437763fea15e70b5d09ade27a1d54bc33ff79805d",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -37479,7 +37479,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "eb065a9b57bc4add4f30d844a9f34e238f3a7aa5d9ec3a8d2abd215952527922",
+      "output_hash": "6c61a8724a6b4a52a09ed10437763fea15e70b5d09ade27a1d54bc33ff79805d",
       "output_path": "tools/dayz-script-validator/scripts/script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -41749,9 +41749,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Twenty-two tests of ES-METHOD-CALL-BUILDS-CLASS after TestConcatResultOverwritten: the measured shape through the validator, each WARN, each shape not judged, the module of the class, dead lines, the addon, an external root, modded classes and no vanilla tree; an argument that holds a bracket, a destructor beside a constructor, and a ternary, a for head, a do body and case and default labels.",
+          "decision_evidence": "Twenty-eight tests of ES-METHOD-CALL-BUILDS-CLASS after TestConcatResultOverwritten: the measured shape through the validator, each WARN, each shape not judged, the module of the class, dead lines, the addon, an external root, modded classes and no vanilla tree; an argument that holds a bracket, a destructor beside a constructor, and a ternary, a for head, a do body and case and default labels; an argument that is only a text or only a comment; a default value with a shift, a nested template and a lone <; a directive inside the constructor parameters; a method or a constructor of a later module; a forward declaration `class Name;`; and a call after a directive line. The test of the receivers uses a class that is not the class of the call and checks a bare call in it as the control.",
           "license": "MIT",
-          "source_hash": "e27c0c5c81682231cacc6d29c53d657c08c9c93778d8d559c65c4812394542ab",
+          "source_hash": "5690b8a52d26a536c13385e26e21a216f19cc6ed28773940973e203d9954959d",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -41759,7 +41759,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e27c0c5c81682231cacc6d29c53d657c08c9c93778d8d559c65c4812394542ab",
+      "output_hash": "5690b8a52d26a536c13385e26e21a216f19cc6ed28773940973e203d9954959d",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -54992,9 +54992,9 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "New rule ES-METHOD-CALL-BUILDS-CLASS: a call Name(args) with no receiver when Name is a script method of the class and also a class, FAIL for the shape measured on DayZDiag 1.30.164484 and WARN for its unmeasured neighbours. A destructor is no constructor, an argument that holds a bracket counts as one, and a call after a case or default label, a statement end or a do is a whole statement. See CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS.",
+          "decision_evidence": "New rule ES-METHOD-CALL-BUILDS-CLASS: a call Name(args) with no receiver when Name is a script method of the class and also a class, FAIL for the shape measured on DayZDiag 1.30.164484 and WARN for its unmeasured neighbours. A destructor is no constructor, an argument that holds a bracket counts as one, and an argument is read from the text as it was read without its comments, so a text alone is one argument and a comment alone is none. A default value reads <<, >>, <= and >= as operators and a lone < or > leaves the count unknown; a directive inside the parameter list and a forward declaration `class Name;` leave the call unjudged; the method and the constructors are read only from the bodies the call sees; whole directive lines before the call are skipped when it is decided whether the call starts a statement. See CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS.",
           "license": "MIT",
-          "source_hash": "559b0ce02badcdaaf1685c9a595be8cb6941647a544b861a78bc3feea6b8b751",
+          "source_hash": "eafdc6ed1f63730564d720b66aeade9bcf8dd49ab18c1049033cec87626e853c",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -55002,7 +55002,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "559b0ce02badcdaaf1685c9a595be8cb6941647a544b861a78bc3feea6b8b751",
+      "output_hash": "eafdc6ed1f63730564d720b66aeade9bcf8dd49ab18c1049033cec87626e853c",
       "output_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

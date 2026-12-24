@@ -8807,6 +8807,7 @@ METHOD_CALL_RULE = "ES-METHOD-CALL-BUILDS-CLASS"
 def _method_call_findings(
     source, external=(), vanilla=None, path="scripts/4_World/x.c"
 ):
+    """source: the text of one addon file, or {rel_path: text} for several."""
     from detectors.es_method_call_builds_class import (
         check_es_method_call_builds_class,
     )
@@ -8815,10 +8816,12 @@ def _method_call_findings(
     def strip(text):
         return strip_enforce_comments_and_strings(text, "x.c")[0]
 
+    files = {path: source} if isinstance(source, str) else source
     return check_es_method_call_builds_class(
-        [(path, strip(source))],
+        [(rel_path, strip(text)) for rel_path, text in files.items()],
         [(rel_path, strip(text)) for rel_path, text in external],
         vanilla,
+        {rel_path: text for rel_path, text in files.items()},
     )
 
 
@@ -9106,19 +9109,13 @@ class TestMethodCallBuildsClass(unittest.TestCase):
             )
 
     def test_only_calls_without_a_receiver_are_judged(self):
-        for statement in (
-            "this.FX_Step(dt);",
-            "FX_Step.FX_Step(dt);",
-            "other.FX_Step(dt);",
-            "new FX_Step(dt);",
-            "thread FX_Step(dt);",
-        ):
-            source = _lines(
+        def source(statement):
+            return _lines(
                 "class FX_Other",                                     # 1
                 "{",                                                  # 2
                 "    void FX_Step(float dt) { }",                     # 3
                 "}",                                                  # 4
-                "class FX_Step",                                      # 5
+                "class FX_Caller",                                    # 5
                 "{",                                                  # 6
                 "    FX_Other other;",                                # 7
                 "    void FX_Step(float dt) { }",                     # 8
@@ -9128,9 +9125,24 @@ class TestMethodCallBuildsClass(unittest.TestCase):
                 "    }",                                              # 12
                 "}",                                                  # 13
             )
+
+        for statement in (
+            "this.FX_Step(dt);",
+            "FX_Step.FX_Step(dt);",
+            "other.FX_Step(dt);",
+            "new FX_Step(dt);",
+            "thread FX_Step(dt);",
+        ):
             self.assertEqual(
-                [], _method_call_lines(source, vanilla=self.VANILLA), statement
+                [],
+                _method_call_lines(source(statement), vanilla=self.VANILLA),
+                statement,
             )
+        # The control: in that same class a bare call is judged.
+        self.assertEqual(
+            [(11, "FAIL")],
+            _method_call_lines(source("FX_Step(dt);"), vanilla=self.VANILLA),
+        )
         source = _lines(
             "class FX_Base", "{",
             "    void FX_Step(float dt) { }",
@@ -9698,6 +9710,299 @@ class TestMethodCallBuildsClass(unittest.TestCase):
             self.assertIn(
                 "the value of the call is used", warning["message"]
             )
+
+    def test_a_text_argument_counts_as_an_argument(self):
+        def pair(name, constructor, declared, call):
+            return _lines(
+                "class " + name,
+                "{",
+                "    void %s(%s) { }" % (name, constructor),
+                "}",
+                "class FX_C",
+                "{",
+                "    void %s(%s) { }" % (name, declared),
+                "    void Run()",
+                "    {",
+                "        " + call,
+                "    }",
+                "}",
+            )
+
+        # The stripper blanks texts, so `Name("hello")` reads like `Name()`:
+        # the count of arguments comes from the text as it was read.
+        for name, constructor, declared, call, severity, says in (
+            ("FX_Zero", "", "string s", 'FX_Zero("hello");', "WARN",
+             "the class FX_Zero has no constructor that takes 1 argument"),
+            ("FX_Msg", "string s", "string s", 'FX_Msg("hello");', "FAIL", ""),
+            ("FX_Msg", "string s", "string s", 'FX_Msg("");', "FAIL", ""),
+            ("FX_Msg", "string s, int a", "string s, int a",
+             'FX_Msg("a, b", 1);', "FAIL", ""),
+            ("FX_None", "", "int a = 0", "FX_None(/* no text */);", "FAIL", ""),
+            ("FX_None", "", "int a = 0", 'FX_None(/* "no" */);', "FAIL", ""),
+            ("FX_Msg", "string s", "string s",
+             'FX_Msg(/* a */ "b" /* c */);', "FAIL", ""),
+            ("FX_Msg", "string s", "string s",
+             'FX_Msg(\n            "b"\n        );', "FAIL", ""),
+            ("FX_Msg", "string s", 'string s = "x"', "FX_Msg();", "WARN",
+             "the class FX_Msg has no constructor that takes 0 arguments"),
+        ):
+            errors, warnings = _method_call_findings(
+                pair(name, constructor, declared, call), vanilla=self.VANILLA
+            )
+            found = errors + warnings
+            self.assertEqual(
+                [(10, severity)],
+                [(f["line"], f["severity"]) for f in found],
+                call,
+            )
+            if says:
+                self.assertIn(says, found[0]["message"])
+        # Through the validator: the text as it was read reaches the rule.
+        source = pair("FX_Msg", "string s", "string s", 'FX_Msg("hello");')
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "scripts" / "4_World" / "x.c"
+            path.parent.mkdir(parents=True)
+            path.write_text(source, encoding="utf-8")
+            exit_code, found, result = self._run(
+                pathlib.Path(temp_dir), "--vanilla-root", str(self.VANILLA)
+            )
+        self.assertEqual(1, exit_code)
+        self.assertEqual([("x.c", 10, "FAIL", "errors")], sorted(found))
+
+    def test_a_default_value_with_a_shift_is_read(self):
+        def source(name, constructor):
+            return _lines(
+                "class " + name,
+                "{",
+                "    void %s(%s) { }" % (name, constructor),
+                "}",
+                "class FX_C",
+                "{",
+                "    void %s(int a, int b) { }" % name,
+                "    void Run(int a, int b)",
+                "    {",
+                "        %s(a, b);" % name,
+                "    }",
+                "}",
+            )
+
+        for name, constructor, severity in (
+            ("FX_Flags", "int flags = 1 << 2, int mode = 0", "FAIL"),
+            ("FX_Flags", "int flags = (1 << 2), int mode = 0", "FAIL"),
+            ("FX_Map", "array<ref array<int>> a, int mode = 0", "FAIL"),
+            ("FX_Odd", "bool flag = 1 < 2, int mode = 0", None),
+        ):
+            expected = [] if severity is None else [(10, severity)]
+            self.assertEqual(
+                expected,
+                _method_call_lines(source(name, constructor), vanilla=self.VANILLA),
+                (name, constructor),
+            )
+
+    def test_a_directive_inside_the_constructor_parameters_is_not_judged(self):
+        source = _lines(
+            "class FX_Cond",                                   # 1
+            "{",                                               # 2
+            "    void FX_Cond(int a",                          # 3
+            "#ifdef FX_OPT",                                   # 4
+            ", int b = 1",                                     # 5
+            "#endif",                                          # 6
+            ")",                                               # 7
+            "    {",                                           # 8
+            "    }",                                           # 9
+            "}",                                               # 10
+            "class FX_C",                                      # 11
+            "{",                                               # 12
+            "    void FX_Cond(int a, int b) { }",              # 13
+            "    void Run(int a, int b)",                      # 14
+            "    {",                                           # 15
+            "        FX_Cond(a, b);",                          # 16
+            "    }",                                           # 17
+            "}",                                               # 18
+        )
+        self.assertEqual(
+            [], _method_call_lines(source, vanilla=self.VANILLA)
+        )
+
+    def test_a_method_or_constructor_of_a_later_module_is_not_judged(self):
+        call = _lines(
+            "class FX_C",                                      # 1
+            "{",                                               # 2
+            "    void Run(float dt)",                          # 3
+            "    {",                                           # 4
+            "        FX_Step(dt);",                            # 5
+            "    }",                                           # 6
+            "}",                                               # 7
+        )
+        method = _lines(
+            "class FX_C",                                      # 1
+            "{",                                               # 2
+            "    void FX_Step(float dt) { }",                  # 3
+            "}",                                               # 4
+        )
+        # A method only a later module declares.
+        files = {
+            "scripts/3_Game/a.c": call,
+            "scripts/5_Mission/b.c": _lines(
+                "modded class FX_C",
+                "{",
+                "    void FX_Step(float dt) { }",
+                "}",
+            ),
+        }
+        self.assertEqual(
+            [], _method_call_lines(files, vanilla=self.VANILLA)
+        )
+        # The control: a method of an earlier module.
+        files = {
+            "scripts/3_Game/a.c": method,
+            "scripts/5_Mission/b.c": _lines(
+                "modded class FX_C",
+                "{",
+                "    void Run(float dt)",
+                "    {",
+                "        FX_Step(dt);",
+                "    }",
+                "}",
+            ),
+        }
+        self.assertEqual(
+            [(5, "FAIL")], _method_call_lines(files, vanilla=self.VANILLA)
+        )
+        # The control: a method of another file of the module.
+        files = {
+            "scripts/4_World/a.c": call,
+            "scripts/4_World/b.c": _lines(
+                "modded class FX_C",
+                "{",
+                "    void FX_Step(float dt) { }",
+                "}",
+            ),
+        }
+        self.assertEqual(
+            [(5, "FAIL")], _method_call_lines(files, vanilla=self.VANILLA)
+        )
+        # A constructor only a later module declares.
+        files = {
+            "scripts/3_Game/f.c": _lines(
+                "class FX_Late",
+                "{",
+                "    void FX_Late(int a) { }",
+                "}",
+            ),
+            "scripts/4_World/x.c": _lines(
+                "class FX_C",
+                "{",
+                "    void FX_Late(int a, int b) { }",
+                "    void Run(int a, int b)",
+                "    {",
+                "        FX_Late(a, b);",
+                "    }",
+                "}",
+            ),
+            "scripts/5_Mission/i.c": _lines(
+                "modded class FX_Late",
+                "{",
+                "    void FX_Late(int a, int b) { }",
+                "}",
+            ),
+        }
+        errors, warnings = _method_call_findings(files, vanilla=self.VANILLA)
+        self.assertEqual([], errors)
+        self.assertEqual(
+            [(6, "WARN")], [(w["line"], w["severity"]) for w in warnings]
+        )
+        self.assertIn(
+            "the class FX_Late has no constructor that takes 2 arguments",
+            warnings[0]["message"],
+        )
+
+    def test_a_forward_declaration_is_not_a_class(self):
+        call = _lines(
+            "class FX_C",                                      # 1
+            "{",                                               # 2
+            "    void FX_Fwd(int a) { }",                      # 3
+            "    void Run(int a)",                             # 4
+            "    {",                                           # 5
+            "        FX_Fwd(a);",                              # 6
+            "    }",                                           # 7
+            "}",                                               # 8
+        )
+        forward = "class FX_Fwd;\n"
+        real = _lines(
+            "class FX_Fwd",
+            "{",
+            "    void FX_Fwd(int a) { }",
+            "}",
+        )
+        # The class is only in a later module: the forward declaration
+        # declares nothing.
+        files = {
+            "scripts/3_Game/f.c": forward,
+            "scripts/4_World/x.c": call,
+            "scripts/5_Mission/i.c": real,
+        }
+        self.assertEqual(
+            [], _method_call_lines(files, vanilla=self.VANILLA)
+        )
+        # The control: the class is declared in a module the call sees.
+        files = {
+            "scripts/3_Game/f.c": forward,
+            "scripts/4_World/i.c": real,
+            "scripts/4_World/x.c": call,
+        }
+        self.assertEqual(
+            [(6, "FAIL")], _method_call_lines(files, vanilla=self.VANILLA)
+        )
+        # The control: only a forward declaration.
+        files = {
+            "scripts/3_Game/f.c": forward,
+            "scripts/4_World/x.c": call,
+        }
+        self.assertEqual(
+            [], _method_call_lines(files, vanilla=self.VANILLA)
+        )
+
+    def test_a_call_after_a_directive_follows_the_code_before_it(self):
+        def source(before, tail=""):
+            return _lines(
+                "class FX_Pair",                               # 1
+                "{",                                           # 2
+                "    void FX_Pair(float a) { }",               # 3
+                "}",                                           # 4
+                "class FX_C",                                  # 5
+                "{",                                           # 6
+                "    int FX_Pair(float a) { return 1; }",      # 7
+                "    void Run(float dt)",                      # 8
+                "    {",                                       # 9
+                before + "        FX_Pair(dt);" + tail,
+                "    }",
+                "}",
+            )
+
+        used = "the value of the call is used"
+        for before, tail, expected, says in (
+            ("        int i =\n#ifdef FX_X\n", "\n#else\n        0;\n#endif",
+             [(12, "WARN")], used),
+            ("        #define FX_VAL (1)\n        ", "", [(11, "FAIL")], ""),
+            ("        #define FX_VAL\n        ", "", [(11, "FAIL")], ""),
+            ("        int i = 0;\n#ifdef FX_X\n", "\n#endif",
+             [(12, "FAIL")], ""),
+            ("#ifdef FX_X\n", "\n#endif", [(11, "FAIL")], ""),
+            ("        ", "", [(10, "FAIL")], ""),
+            ("        int i = ", "", [(10, "WARN")], used),
+        ):
+            errors, warnings = _method_call_findings(
+                source(before, tail), vanilla=self.VANILLA
+            )
+            self.assertEqual(
+                expected,
+                sorted((f["line"], f["severity"]) for f in errors + warnings),
+                (before, tail),
+            )
+            if says:
+                self.assertEqual(1, len(warnings))
+                self.assertIn(says, warnings[0]["message"])
 
 
 if __name__ == "__main__":

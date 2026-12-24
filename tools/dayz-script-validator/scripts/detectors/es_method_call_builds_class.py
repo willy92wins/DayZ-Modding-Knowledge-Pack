@@ -27,6 +27,7 @@ from detectors.es_script_argument_downcast import (
 from detectors.es_variable_named_as_type import (
     _RAW_TOKEN_RE,
     _visible,
+    _without_comments,
     declared_type_names,
     module_rank,
     usable_vanilla_key,
@@ -75,16 +76,19 @@ ES_METHOD_CALL_BUILDS_CLASS_RULE_ID = "ES-METHOD-CALL-BUILDS-CLASS"
 # Not judged, without a word: `this.Name(`, `super.Name(`, `x.Name(`,
 # `new Name(`, a name after a type or `thread`, an attribute such as
 # `[Step(EStage.Setup)]` outside a body, a name that is also a global
-# function, a method that the class does not have, a class of a later
-# module or declared on a line that never compiles, a name that is no
-# plain class (an enum, a typedef, a template, a template parameter), a
-# method that ES-METHOD-NAME-COLLIDES-VANILLA-CLASS already reports, and
-# anything that cannot be resolved. Whether `this.Name(...)` calls the
-# method was not measured: it is not offered as a fix.
+# function, a method that the class does not have, a method or a
+# constructor that only a later module declares, a class of a later module,
+# a class that the call sees only as `class Name;` or on a line that never
+# compiles, a name that is no plain class (an enum, a typedef, a template, a
+# template parameter), a constructor whose parameter list carries a
+# directive or a lone `<` or `>` in a default value, a method that
+# ES-METHOD-NAME-COLLIDES-VANILLA-CLASS already reports, and anything that
+# cannot be resolved. Whether `this.Name(...)` calls the method was not
+# measured: it is not offered as a fix.
 
 _CONTROL_WORDS = frozenset({"if", "while", "for", "foreach"})
-_OPENERS = "([{<"
-_CLOSERS = ")]}>"
+_AFTER_CALL_RE = re.compile(r"\s*;")
+_FORWARD_DECL_RE = re.compile(r"\bclass\s+[A-Za-z_]\w*\s*;")
 
 ES_METHOD_CALL_BUILDS_CLASS_MESSAGE = (
     "[FAIL] {rel_path} line {line}: '{name}(...)': {cls} declares the script "
@@ -119,6 +123,8 @@ def _compiled_class_lines(stripped):
             continue
         if tests and not tests_agree(tests[number], tests[number]):
             continue
+        # `class Name;` is a forward declaration, no class.
+        line = _FORWARD_DECL_RE.sub(lambda m: " " * len(m.group(0)), line)
         for name in declared_type_names(line):
             declared.setdefault(name, []).append(
                 (number, branches.get(number, ()), tests.get(number) or frozenset())
@@ -192,12 +198,25 @@ def _starts_a_statement(text, at):
     expression: it starts a statement (or the body of a control statement)."""
     index = at - 1
     crossed_newline = False
-    while index >= 0 and text[index] in " \t\r\n":
-        if text[index] in "\r\n":
-            crossed_newline = True
-        index -= 1
-    if index < 0:
-        return True
+    while True:
+        while index >= 0 and text[index] in " \t\r\n":
+            if text[index] in "\r\n":
+                crossed_newline = True
+            index -= 1
+        if index < 0:
+            return True
+        if not crossed_newline:
+            break
+        line_start = max(
+            text.rfind("\n", 0, index + 1), text.rfind("\r", 0, index + 1)
+        ) + 1
+        first = line_start
+        while first <= index and text[first] in " \t":
+            first += 1
+        if text[first] != "#":
+            break
+        # A directive line holds no statement: look before it.
+        index = line_start - 1
     if text[index] == ":":
         return _after_a_label(text, index)
     if text[index] == ";":
@@ -228,18 +247,7 @@ def _starts_a_statement(text, at):
     end = index + 1
     while index >= 0 and _WORD_TAIL_RE.match(text[index]):
         index -= 1
-    if text[index + 1:end] in ("else", "do"):
-        return True
-    if crossed_newline:
-        line_start = max(
-            text.rfind("\n", 0, index + 1), text.rfind("\r", 0, index + 1)
-        ) + 1
-        first = line_start
-        while first <= index and text[first] in " \t":
-            first += 1
-        if first <= index and text[first] == "#":
-            return True
-    return False
+    return text[index + 1:end] in ("else", "do")
 
 
 def _attribute(text, bracket_at):
@@ -256,29 +264,73 @@ def _attribute(text, bracket_at):
 def _constructor_takes(text, open_at):
     """(fewest, most) arguments the parameter list whose `(` is at open_at
     takes, a parameter with a default being optional; None if it never
-    closes."""
+    closes, or if a default value holds a `<` or `>` that is no operator."""
     close_at = _closing(text, open_at, "(", ")")
     if close_at is None:
         return None
     body = text[open_at + 1:close_at]
     if not body.strip():
         return 0, 0
-    pieces = []
-    depth = start = 0
-    for index, char in enumerate(body):
-        if char in _OPENERS:
-            depth += 1
-        elif char in _CLOSERS:
-            depth -= 1
-        elif char == "," and depth == 0:
-            pieces.append(body[start:index])
-            start = index + 1
-    pieces.append(body[start:])
+    pieces = 1
     fewest = 0
-    for position, piece in enumerate(pieces, start=1):
-        if "=" not in piece:
-            fewest = position
-    return fewest, len(pieces)
+    depth = 0
+    in_default = False
+    has_default = False
+    index = 0
+    while index < len(body):
+        char = body[index]
+        if in_default:
+            # After the `=`, `<` and `>` are operators: `<<`, `>>`, `<=` and
+            # `>=` are skipped, and a lone one cannot be read.
+            if char in "([{":
+                depth += 1
+            elif char in ")]}":
+                depth -= 1
+            elif depth == 0 and char == ",":
+                if not has_default:
+                    fewest = pieces
+                pieces += 1
+                in_default = False
+                has_default = False
+            elif char in "<>":
+                if body[index:index + 2] not in ("<<", ">>", "<=", ">="):
+                    return None
+                index += 1
+        else:
+            if char in "([{<":
+                depth += 1
+            elif char in ")]}>":
+                depth -= 1
+            elif depth == 0 and char == "=":
+                in_default = True
+                has_default = True
+            elif depth == 0 and char == ",":
+                if not has_default:
+                    fewest = pieces
+                pieces += 1
+                has_default = False
+        index += 1
+    if not has_default:
+        fewest = pieces
+    return fewest, pieces
+
+
+class _SeenBodies:
+    """The bodies of the named classes that a call sees: those of its own
+    file and those of a module that _visible() gives as seen.
+
+    Only `.bodies` is read, as from a ClassBodies.
+    """
+
+    def __init__(self, bodies, names, rank, text, rel_path):
+        self.bodies = {}
+        for name in names:
+            for entry in bodies.bodies.get(name, ()):
+                body_rank, lines = entry[0], entry[1]
+                if lines.text is text or _visible(
+                    body_rank, None, rank, rel_path
+                ):
+                    self.bodies.setdefault(name, []).append(entry)
 
 
 def _constructors(bodies, name):
@@ -293,7 +345,8 @@ def _constructors(bodies, name):
                 continue  # a destructor, no constructor
             if lines.blocks(at) is None:
                 continue
-            if not lines.plain(start, at):
+            close_at = _closing(lines.text, at, "(", ")")
+            if close_at is None or not lines.plain(start, close_at):
                 return None
             takes = _constructor_takes(lines.text, at)
             if takes is None:
@@ -335,8 +388,12 @@ def _class_declared(declarations, rank, rel_path, around, tests, line):
     return None
 
 
-def check_es_method_call_builds_class(addon_sources, external_sources, vanilla_root):
+def check_es_method_call_builds_class(
+    addon_sources, external_sources, vanilla_root, addon_texts
+):
     """addon_sources / external_sources: lists of (rel_path, stripped_source).
+    addon_texts: {rel_path: the text of the file as it was read}, to tell an
+    argument that is only a text from no argument at all.
 
     Returns (errors, warnings).
     """
@@ -437,28 +494,32 @@ def check_es_method_call_builds_class(addon_sources, external_sources, vanilla_r
             )
             if where is None:
                 continue
-            found = _script_method(bodies, chain, name)
+            seen = _SeenBodies(
+                bodies, set(chain) | {name}, rank, stripped, rel_path
+            )
+            found = _script_method(seen, chain, name)
             if found is None:
                 continue
             owner, parameters = found
-            takes = _constructors(bodies, name)
+            takes = _constructors(seen, name)
             if takes is None:
                 continue
-            # _arguments() reads an argument that holds a bracket as "", so
-            # the count comes from the text of the argument list.
+            # The stripper blanks texts, so `Name("x")` reads like `Name()`:
+            # an argument is there when the text as it was read, without its
+            # comments, holds anything between the parentheses.
+            original = addon_texts[rel_path][open_at + 1:close_at]
             count = (
-                0 if not stripped[open_at + 1:close_at].strip()
-                else len(arguments)
+                len(arguments) if _without_comments(original).strip() else 0
             )
             unmeasured = []
             if not (
-                stripped[close_at + 1:].lstrip().startswith(";")
+                _AFTER_CALL_RE.match(stripped, close_at + 1)
                 and _starts_a_statement(stripped, match.start())
             ):
                 unmeasured.append("the value of the call is used")
             if owner != cls:
                 unmeasured.append("the method is inherited")
-            if not parameters or _takes_no_parameters(bodies, owner, name):
+            if not parameters or _takes_no_parameters(seen, owner, name):
                 unmeasured.append("the method takes no parameters")
             if not any(fewest <= count <= most for fewest, most in takes):
                 unmeasured.append(

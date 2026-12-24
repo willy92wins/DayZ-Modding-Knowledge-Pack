@@ -307,9 +307,10 @@ were not measured again.
   stop with `Too many parameters for 'Name' method`, as for a class of the
   game. Skipped: `this.Name(`, `super.Name(`, `x.Name(`, `new Name(`, a name
   after a type or `thread`, an attribute such as `[Step(EStage.Setup)]`, a
-  global function of that name, a method that C does not have, a class of a
-  later module or of a line that never compiles, a name that is no plain
-  class, and anything that cannot be resolved. `ES-METHOD-NAME-COLLIDES-
+  global function of that name, a method that C does not have or that only
+  a later module declares, a class of a later module, a class the call sees
+  only as `class Name;` or of a line that never compiles, a name that is no
+  plain class, and anything that cannot be resolved. `ES-METHOD-NAME-COLLIDES-
   VANILLA-CLASS` judges the declaration against a curated table and the
   vanilla index, which leaves out every class with a constructor; this rule
   judges the call against the class's own declaration, and a method that

@@ -360,6 +360,7 @@ def validate_addon(addon_root, external_roots=None, vanilla_root=None,
     hook_registrations = []
     module_files = []
     addon_sources = []
+    addon_texts = {}
     addon_configs = []
     pboprefix = parse_pboprefix(addon_root)
     inputs_xml_present = detect_inputs_xml(relative_root)
@@ -380,6 +381,7 @@ def validate_addon(addon_root, external_roots=None, vanilla_root=None,
             warnings.extend(stripper_warnings)
             module_files.append((rel_path, module_of_rel_path(rel_path), stripped))
             addon_sources.append((rel_path, stripped))
+            addon_texts[rel_path] = source
             empty_ifdef_errors, empty_ifdef_warnings = check_es_empty_ifdef(
                 stripped, rel_path
             )
@@ -526,7 +528,7 @@ def validate_addon(addon_root, external_roots=None, vanilla_root=None,
     errors.extend(concat_errors)
     warnings.extend(concat_warnings)
     builds_errors, builds_warnings = check_es_method_call_builds_class(
-        addon_sources, external_sources, vanilla_root
+        addon_sources, external_sources, vanilla_root, addon_texts
     )
     errors.extend(builds_errors)
     warnings.extend(builds_warnings)
