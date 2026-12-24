@@ -41898,10 +41898,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: locate physical LF for line comments in exact str without scanning twice, preserve legacy subclass scan. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "c2e1932a33ec287dfd838eefc8efebcc7167cdfc526a9edc607ef4b696fc752d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-line-comment-scan@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d23e244c653515e50eb1058eea689b3a85a26e084b5a5ab73dfd95dbd61f9a15",
+      "output_hash": "c2e1932a33ec287dfd838eefc8efebcc7167cdfc526a9edc607ef4b696fc752d",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42614,10 +42624,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "dot-ui-whitespace-pass@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: locate physical LF for line comments in exact str without scanning twice, preserve legacy subclass scan. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "786b0931698013ccf45a9aed3ba0e49fc943869652dada845ae12ff9e79c9b0a",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "dot-line-comment-scan@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5c5d99fbbd9655ab78aac5ec45989aa6f1c95adce10594e5fea428fa9fe324f2",
+      "output_hash": "786b0931698013ccf45a9aed3ba0e49fc943869652dada845ae12ff9e79c9b0a",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

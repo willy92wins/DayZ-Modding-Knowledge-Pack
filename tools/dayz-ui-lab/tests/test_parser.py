@@ -125,6 +125,31 @@ FrameWidgetClass Other {
         }
         self.assertEqual(actual, expected)
 
+    def test_line_comment_stops_before_physical_lf_and_preserves_positions(self) -> None:
+        cases = [
+            ("//", [("EOF", None, 1, 3, 2)]),
+            ("// a", [("EOF", None, 1, 5, 4)]),
+            ("//a\r\nX", [("IDENT", "X", 2, 1, 5), ("EOF", None, 2, 2, 6)]),
+            ("//a\rX\u2028Y\nZ", [("IDENT", "Z", 2, 1, 8), ("EOF", None, 2, 2, 9)]),
+            ("//a\n//b\n{}", [("LBRACE", "{", 3, 1, 8), ("RBRACE", "}", 3, 2, 9),
+                                ("EOF", None, 3, 3, 10)]),
+            ('text "https://example" //c\n}', [("IDENT", "text", 1, 1, 0),
+                ("STR", "https://example", 1, 6, 5), ("RBRACE", "}", 2, 1, 27),
+                ("EOF", None, 2, 2, 28)]),
+            ("/*x*/ //end", [("EOF", None, 1, 12, 11)]),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual([parse.Token(*item) for item in expected],
+                                 parse.tokenize(text))
+
+    def test_line_comment_preserves_subclass_scan_path(self) -> None:
+        class LayoutText(str):
+            def find(self, *args, **kwargs):
+                raise AssertionError("line comments previously did not call find()")
+        text = LayoutText("// ordinary comment\r\nWidget")
+        self.assertEqual(parse.tokenize(str(text)), parse.tokenize(text))
+
     def test_whitespace_token_locations(self) -> None:
         text = " \ta\r\n  b\u00a0\u2003c\n"
         tokens = parse.tokenize(text, "ws.layout")
