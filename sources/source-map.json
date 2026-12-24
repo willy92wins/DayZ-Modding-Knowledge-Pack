@@ -8007,10 +8007,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "lfv-weapon-lessons@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of eb527bf advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "797b709934f2d7f59a77ea219c49bcc9077c0e312e3ed999d8c6cbf118097da3",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "lfv-weapon-lessons-receipt@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a18be3919ccc703f17326c0832700c84f941e99a2b33f68a626fb92ffe76a937",
+      "output_hash": "797b709934f2d7f59a77ea219c49bcc9077c0e312e3ed999d8c6cbf118097da3",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -59546,6 +59556,29 @@
       ],
       "output_hash": "3fc85d1dd3634cc81bc55a66053ce17714613c55167e30aca7e0eff7741ad9e6",
       "output_path": "promotions/receipts/e9c2fd62ff3eb58c53ccfd0a.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/968957c3aa69c93c1706cc7f.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of eb527bf (dayz-animation-pipeline, dayz-enforce-script-reference, dayz-pbo-build, dayz-physics-engine, dayz-proxy-align, dayz-sound-system, dayz-vehicles, dayz-weapons). Receipt 968957c3aa69c93c1706cc7f completed at 2026-12-24T16:40:45.904627+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "ba2e5bde76796d7ad500afa4b8fb466c066ef1556f1c763859695c031780209c",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/968957c3aa69c93c1706cc7f.json",
+          "source_revision": "lfv-weapon-lessons-receipt@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "ba2e5bde76796d7ad500afa4b8fb466c066ef1556f1c763859695c031780209c",
+      "output_path": "promotions/receipts/968957c3aa69c93c1706cc7f.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
