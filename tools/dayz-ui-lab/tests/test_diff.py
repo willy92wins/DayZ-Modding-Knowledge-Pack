@@ -448,6 +448,21 @@ class DiffTests(unittest.TestCase):
             self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
         self.assertEqual(64 * 63 // 2, original.call_count)
 
+    def test_wide_overlap_arithmetic_error_replays_pairwise_path(self) -> None:
+        from unittest.mock import patch
+        widgets = self._overlap_widgets(64)
+        # A Python int too large for mixed float arithmetic, without allocating a large tree.
+        widgets["synthetic-0002"]["geometry"]["position"]["x"] = 10 ** 400
+        document = {"scenario_id": "synthetic"}
+        with patch.object(self.diff, "_OVERLAP_WIDE_GROUP_THRESHOLD", 65):
+            with self.assertRaises(OverflowError) as baseline:
+                self.diff._overlap_findings(document, widgets, {})
+        with patch.object(self.diff, "_intersection", wraps=self.diff._intersection) as original:
+            with self.assertRaises(OverflowError) as candidate:
+                self.diff._overlap_findings(document, widgets, {})
+        self.assertEqual(str(baseline.exception), str(candidate.exception))
+        self.assertGreater(original.call_count, 0)
+
     def test_overlap_detector_red_and_green(self) -> None:
         green = self.positive_document()
         self.assertNotIn("DIFF-OVERLAP", self.codes(

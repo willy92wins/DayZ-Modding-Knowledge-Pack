@@ -42557,7 +42557,7 @@
           "decision": "merge",
           "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
           "license": "MIT",
-          "source_hash": "61a0672052d443bb2e624d1648710a22d6698655d2297aa039a3319703d46e46",
+          "source_hash": "64055a29ec947b7c344c6a20cb574bafd9934947c072e36558f5d180fc5266ef",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "dot-wide-overlap-edges@2026-12-24",
@@ -42565,7 +42565,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "61a0672052d443bb2e624d1648710a22d6698655d2297aa039a3319703d46e46",
+      "output_hash": "64055a29ec947b7c344c6a20cb574bafd9934947c072e36558f5d180fc5266ef",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
