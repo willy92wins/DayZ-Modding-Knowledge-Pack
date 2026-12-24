@@ -4152,9 +4152,19 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Unreleased Added bullets for the second melee hit and the draw chaining. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d6ccdafcd49f624354e0582fb64cb12aa978749dadfbea339a3409f18410630d",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Unreleased entries: ES-METHOD-CALL-BUILDS-CLASS with its Enforce section, the contact damage section of the vehicle reference, the end of a get-out clip, and a Changed note that the binarize stall is not about the drive.",
           "license": "MIT",
-          "source_hash": "d359166425790b9951e19776db2d4b22e502c3321ecf890cbea5d880893a87c1",
+          "source_hash": "dbc8fc956583cc67d5f786b800b9db3ae3c456cece715b2d255b337b36631b94",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -4162,7 +4172,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d359166425790b9951e19776db2d4b22e502c3321ecf890cbea5d880893a87c1",
+      "output_hash": "dbc8fc956583cc67d5f786b800b9db3ae3c456cece715b2d255b337b36631b94",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -10552,10 +10562,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "anim-dzas-anm-direct@2026-12-17",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One routing row for the draw-chaining section; in claims.json only the line ranges below it moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "13e2591d1a5251def607b8a98ad66b5434e44eaa92412326a509f586cf9fec19",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "45587c9bdf50c2dea76da3b12912ed7343595c47040050b3926cb6b4b2d47f21",
+      "output_hash": "13e2591d1a5251def607b8a98ad66b5434e44eaa92412326a509f586cf9fec19",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11004,10 +11024,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A section on chaining a clip to an item's draw through a Sound event of the clip, measured on DayZDiag 1.30.164484. See CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cec04d567e1363e063586063fdd0f012f49ded50a5e55925afa7f072afbb0257",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4bcfe273ce21cbf01d196da5b8b07a1c32ef0509736a0af50e47c9ea0cbf00a1",
+      "output_hash": "cec04d567e1363e063586063fdd0f012f49ded50a5e55925afa7f072afbb0257",
       "output_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -27949,9 +27979,19 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "One bullet that routes to the second-hit section; in claims.json only the line ranges below it moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "eeb8ae2e8b85828273a88fa85b214d8a6993c4d8215df4685ab1a746cdf988ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "A line in 'Where to start with a misleading trace' that points to the new section, for a method that never runs with nothing in the log.",
           "license": "MIT",
-          "source_hash": "5a55b4a943413b045eb9babc176bb620b623be7e0f7e85ff576c7b209ac11d96",
+          "source_hash": "5de01a23cf5bb1b233a56b0bd999ab11c5024e6daf5ee9adacb655be6715e0c5",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -27959,7 +27999,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "5a55b4a943413b045eb9babc176bb620b623be7e0f7e85ff576c7b209ac11d96",
+      "output_hash": "5de01a23cf5bb1b233a56b0bd999ab11c5024e6daf5ee9adacb655be6715e0c5",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28501,9 +28541,19 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "A section on the second hit after vanilla's melee hit: the six calls measured on DayZDiag 1.30.164484, what the death log writes for each and the order that works. See CLAIM-ENF-MELEE-SECOND-HIT-130. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f496fae8a12ae81fc5db609f8ec7df5b77c17071c34fa207be94935e931e5399",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "A section right after SP-317: a method named like a class, the call builds an object, with a WRONG/RIGHT example, the symptom, what is not measured and the validator rule.",
           "license": "MIT",
-          "source_hash": "e8383ec64c233ca653f43a3c2ba0cd16f54198938e5ac581340e0fe8183b1ba2",
+          "source_hash": "14cbbe1e5219e8db77e76cc3ce1f95a3e64f257e9847e8842aa66965df4c8d23",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -28511,7 +28561,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e8383ec64c233ca653f43a3c2ba0cd16f54198938e5ac581340e0fe8183b1ba2",
+      "output_hash": "14cbbe1e5219e8db77e76cc3ce1f95a3e64f257e9847e8842aa66965df4c8d23",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32684,9 +32734,19 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Two new claims, CLAIM-ENF-MELEE-SECOND-HIT-130 and CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130, and the line ranges moved by the row added to dayz-animation-pipeline/SKILL.md. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ccb520f9cbc056286ef1f6fda9f7324ca83789ff8a134fe94528b088ca4f005c",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Sealed: CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS, CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, CLAIM-VEH-CONTACT-COEF-NATIVE-130 and CLAIM-ANIM-OWN-GETOUT-END-130, the two binarize claims edited with the measurement of 2026-12-24, and the line ranges of the claims below the new text.",
           "license": "MIT",
-          "source_hash": "165a10ad7dc1cbdb73ab830c69c9ad5e0b53ef230ddad2dc2ad2447622eeab7d",
+          "source_hash": "caaa5ad913fdcbc667b769f757e13332afd52c98a8eb5dd793b2489929906f6d",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -32694,7 +32754,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "165a10ad7dc1cbdb73ab830c69c9ad5e0b53ef230ddad2dc2ad2447622eeab7d",
+      "output_hash": "caaa5ad913fdcbc667b769f757e13332afd52c98a8eb5dd793b2489929906f6d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -41946,10 +42006,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "994e015ac9064f6b841b4e2719ec58434588b331e003bdc0bf8172a203d70fb4",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "dot-wide-overlap-edges@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e8ef4d65b3a7ceab3449b724b392ecba35838f43d3d828c02e7c691b5fa273c1",
+      "output_hash": "994e015ac9064f6b841b4e2719ec58434588b331e003bdc0bf8172a203d70fb4",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -41998,10 +42068,30 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: locate physical LF for line comments in exact str without scanning twice, preserve legacy subclass scan. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "c2e1932a33ec287dfd838eefc8efebcc7167cdfc526a9edc607ef4b696fc752d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-line-comment-scan@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: fast scan for plain quoted single segments in exact str, unchanged legacy path for escape, LF, continuation or subclass. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "10b08a92b6b9586b57f8a712fbc2771d0b426702f05c7bac8381177c13eb8582",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-plain-quoted-string@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d23e244c653515e50eb1058eea689b3a85a26e084b5a5ab73dfd95dbd61f9a15",
+      "output_hash": "10b08a92b6b9586b57f8a712fbc2771d0b426702f05c7bac8381177c13eb8582",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42052,10 +42142,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: combine two private serialized-tree statistics traversals into one, preserving widget and collection-item count semantics. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "dot-composition-tree-counts@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "73437f52f1fa91eb09f635c3b3b8ea0fe41116b9d29f60ba588f35d3570622ed",
+      "output_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42652,10 +42752,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "82f9c98dddefaf7834fadf0ca23b98a34bfad088984b25126498a95f723daaf9",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "dot-wide-overlap-edges@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d03de3206f60807470a7fa7bad7e5362f7c8f8c8f7084b6340d861997bcf4747",
+      "output_hash": "82f9c98dddefaf7834fadf0ca23b98a34bfad088984b25126498a95f723daaf9",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42694,10 +42804,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "dot-ui-whitespace-pass@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: locate physical LF for line comments in exact str without scanning twice, preserve legacy subclass scan. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "786b0931698013ccf45a9aed3ba0e49fc943869652dada845ae12ff9e79c9b0a",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "dot-line-comment-scan@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: fast scan for plain quoted single segments in exact str, unchanged legacy path for escape, LF, continuation or subclass. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "dot-plain-quoted-string@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5c5d99fbbd9655ab78aac5ec45989aa6f1c95adce10594e5fea428fa9fe324f2",
+      "output_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42770,10 +42900,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: combine two private serialized-tree statistics traversals into one, preserving widget and collection-item count semantics. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "dot-composition-tree-counts@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ee1e8b187ce63b78b4b84a8869f691f226b715a17049e1d5696aef5268e6ff3",
+      "output_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

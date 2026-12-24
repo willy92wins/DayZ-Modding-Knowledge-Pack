@@ -824,3 +824,47 @@ The variable belongs in the function that adds the two texts. Variables inside `
 **One sum that kept its text.** Vanilla adds `"[wpnfsm] " + Object.GetDebugName(...) + " warning ..." + e.DumpToString()` (`4_world/systems/inventory/dayzplayerinventory.c:319`), and `DumpToString` calls `Object.GetDebugName` twice (`4_world/entities/firearms/fsm/events.c:62-68`). The first text was right in every log line read. That sum starts with a literal and has another one between the calls. It is one observation, not a form to rely on.
 
 **Check it offline.** `tools/dayz-script-validator/scripts/script_validator.py` reports it as `ES-CONCAT-RESULT-OVERWRITTEN`: FAIL for the shape that was measured, WARN for the unmeasured ones it can resolve. It does not judge engine functions, other types or several calls in one argument list, so its silence says nothing about them.
+
+## A second hit right after vanilla's melee hit
+
+[EXACT][CLAIM-ENF-MELEE-SECOND-HIT-130] Damage dealt to the target right after `super.EvaluateHit_Common` had no effect. The same call made right before `super` kills, and the server log names the attacker. Look for this when a modded melee weapon deals no more than vanilla's damage, or when it kills but the log names no killer.
+
+```c
+modded class DayZPlayerMeleeFightLogic_LightHeavy
+{
+	override protected void EvaluateHit_Common(InventoryItem weapon, Object target, bool forcedDummy = false, int forcedWeaponMode = -1)
+	{
+		// RIGHT: before super. The same block after super does nothing.
+		EntityAI victim = EntityAI.Cast(target);
+		int component = m_MeleeCombat.GetHitZoneIdx();
+		if (g_Game.IsServer() && !forcedDummy && component >= 0 && victim && victim.IsAlive() && MyKnife.Cast(weapon))
+		{
+			string zone = victim.GetDamageZoneNameByComponentIndex(component);
+			victim.ProcessDirectDamage(DamageType.CLOSE_COMBAT, weapon, zone, "MyLethalAmmo", vector.Zero, 1.0, ProcessDirectDamageFlags.NO_ATTACHMENT_TRANSFER);
+		}
+
+		super.EvaluateHit_Common(weapon, target, forcedDummy, forcedWeaponMode);
+	}
+}
+```
+
+Measured on a DayZDiag 1.30.164484 server on 2026-12-23 and 2026-12-24, with a knife derived from `CombatKnife` and an ammo type that deals 1,000,000 Health damage. The victim is a survivor with 100 health, hit on the torso; in the fifth row, on the head, by animated swings:
+
+| What the server called | Health | Killer passed to `EEKilled` | Death log (`.ADM`) |
+|---|---|---|---|
+| `ProcessDirectDamage` with the knife as source, alone | 100 → 0 before the call returns | The knife | `killed by Player … with <knife>` |
+| `DamageSystem.CloseCombatDamage` with the knife as source, alone | 100 → 0 before the call returns | The knife | `killed by Player … with <knife>` |
+| `super`, then `CloseCombatDamage` | 100 → 78, alive 0.3 s later | None | None |
+| `super`, then the same `ProcessDirectDamage`, then `SetHealth("", "Health", 0)` if it is still alive | 100 → 0 | The victim itself | `died.` |
+| The same `ProcessDirectDamage`, then `super` | 100 → 0 | The knife | `killed by Player … with <knife>` |
+| `SetHealth("", "Health", 0)`, alone | 100 → 0 | The victim itself | `died.` |
+
+The third row repeated on the other body zones and on every infected and animal that vanilla's hit does not kill by itself: a cow stayed at 423 of 500 and a wolf at 156 of 200.
+
+**A kill by `SetHealth` has no attacker.** `EEKilled` receives the victim as its own killer, and `PluginAdminLog.PlayerKilled` takes its `player == source` branch, the one for starvation (`4_World/Plugins/PluginBase/PluginAdminLog.c:137-155`). Health alone cannot tell it from a proper kill: check the killer or the `.ADM`.
+
+**Vanilla's hit still does its part after yours.** With the lethal hit first, the client still got the effect of vanilla's hit (`DayZGame.CloseCombatEffects`, with vanilla's ammo type), and the knife lost the same 0.35 health as in a hit without it.
+
+**Keep the `forcedDummy` check.** It is true when a player blocks a light hit from the front. With it, that hit left the blocker at 100, and a heavy one, which vanilla lowers to light, killed.
+
+**Not measured.** What other clients see, the killer that infected and animals receive, and why the second call does nothing. One reading is that the engine takes only the first damage on a victim in a tick.
