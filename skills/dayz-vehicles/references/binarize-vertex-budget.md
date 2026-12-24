@@ -24,13 +24,17 @@ bisection from ~6 min per variant into ~90 s per batch.
 [DESIGN] Give the call `-addon=<bench>` as well, `<bench>` being a dedicated folder that holds the
 source dir (binarize parses every `config.cpp` under `-addon`: `dayz-pbo-build` SP-155 rule 1).
 The validation above ran without it, and so does the HH-60G project's copy of the bench named
-under Tool (read 2026-10-24), which also stops on a source outside `P:\`. In the H2R import
+under Tool (read 2026-10-24), whose script also stops on a source outside `P:\`. In the H2R import
 (2026-10), a call of that form with its source outside `P:\` and no `-addon` waited about 5 min
 before loading its first model, and three days later, other processes busy, gave no ODOL in
 30 min; with `-addon` the first model loaded within a second, all 8 read `PASS` as they had
 without it, and the kits built from them spawned in game. No `CAPACITY_FAIL` has been run with
-`-addon`, and the stall was seen only with the source outside `P:\` (a source under `P:\` was not
-timed). The `Material not loaded` lines listed under "Noise that does NOT discriminate" are
+`-addon`, and the stall is not about the drive: on 2026-12-24, binarize.exe of DayZ Tools
+1.30.164484, on one 6.8 KB MLOD in a folder under `P:\temp`, wrote nothing after 100 s with
+`-always <src> <out>` (another run, after 56 s, held 1 read and 701,034 other operations) and
+nothing after 55 s with `-binPath=P:\` and no `-addon` (530,415 operations); with
+`-addon=<source folder>` it ended in 5 s with exit code 0 and a 2,004-byte ODOL (753 operations),
+with `-binPath` and without. The `Material not loaded` lines listed under "Noise that does NOT discriminate" are
 noise for the verdict, not for the ODOL: every material entry of the H2R bench's 8 ODOLs came
 out empty, with `-addon` and without (`dayz-pbo-build` SP-155 rule 5), so run rule 5's control
 before shipping a bench ODOL (claim: CLAIM-BINARIZE-DIRECT-ADDON-STALL-REF).

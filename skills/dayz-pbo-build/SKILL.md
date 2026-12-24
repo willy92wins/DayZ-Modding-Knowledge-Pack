@@ -555,7 +555,9 @@ and 5 extended 2026-10-24, SP-468):**
      without them failed (6 failures).
    - Not measured: what an empty material does in game.
    - **A direct `binarize.exe` call needs a dedicated `-addon` folder too** (SP-468, the H2R
-     import, 2026-10, source outside `P:\`; claim: CLAIM-BINARIZE-DIRECT-ADDON-STALL), as the
+     import, 2026-10, source outside `P:\`; a source under `P:\` stalls too: 2026-12-24,
+     binarize.exe of 1.30.164484 on a 6.8 KB MLOD under `P:\temp`, nothing after 100 s without
+     `-addon` and 5 s with it; claim: CLAIM-BINARIZE-DIRECT-ADDON-STALL), as the
      pack's direct-call templates have it (`dayz-model-pipeline` SKILL.md and
      `references/py3d-direct-generation.md`, `dayz-p3d-audit` `references/vehicle-killers.md`).
      Without it (BINARIZE 1.30.164078.38) the first model loaded about 5 min after launch on

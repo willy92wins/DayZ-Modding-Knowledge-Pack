@@ -4152,9 +4152,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "An Unreleased Added entry for ES-METHOD-CALL-BUILDS-CLASS and the new section of the Enforce reference.",
+          "decision_evidence": "Unreleased entries: ES-METHOD-CALL-BUILDS-CLASS with its Enforce section, the contact damage section of the vehicle reference, the end of a get-out clip, and a Changed note that the binarize stall is not about the drive.",
           "license": "MIT",
-          "source_hash": "033336e46fbb2c53fe773751cf381fb5c4d9c7cff8ef071597f6427db7e530c7",
+          "source_hash": "d359166425790b9951e19776db2d4b22e502c3321ecf890cbea5d880893a87c1",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -4162,7 +4162,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "033336e46fbb2c53fe773751cf381fb5c4d9c7cff8ef071597f6427db7e530c7",
+      "output_hash": "d359166425790b9951e19776db2d4b22e502c3321ecf890cbea5d880893a87c1",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -11260,10 +11260,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New bullet before Still open: the end of a get-out clip of our own decides where the player stands; change only x and z of EntityPosition and keep the height of the game's clip. Still open keeps get-in clips only. See CLAIM-ANIM-OWN-GETOUT-END-130.",
+          "license": "MIT",
+          "source_hash": "51a77642600bd1c1858ebf22a0386543b0848c706e23eff766458a26fb7a4bb6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0467433c84fe2a80604e630abc116dd20db0e114f462b38eeef8112087f861ac",
+      "output_hash": "51a77642600bd1c1858ebf22a0386543b0848c706e23eff766458a26fb7a4bb6",
       "output_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -18968,10 +18978,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The parenthesis of the direct binarize.exe call says that a source under P:\\ stalls too, with the measurement of 2026-12-24 on binarize.exe of 1.30.164484.",
+          "license": "MIT",
+          "source_hash": "39bca9c3977a786b55bc85c1af1705537fdbe070fb3ed1c5b116e454c110996f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ae74fae98ce6d967324526f831553435f7d8f721f9a686aa780c2c8603d39ff2",
+      "output_hash": "39bca9c3977a786b55bc85c1af1705537fdbe070fb3ed1c5b116e454c110996f",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -19890,10 +19910,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One sentence after `OnContact` only logs that points to section 12 of the vehicle reference for the script override of GetContactDamageCoef().",
+          "license": "MIT",
+          "source_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "13c9b01f9070e20a38cc0e804fe75ce8123ffa0523ecc5e0238d25f1447488da",
+      "output_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -25506,10 +25536,20 @@
           "source_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The clause that said the stall was seen only with the source outside P:\\ is replaced: a source under P:\\temp stalls too, and with -addon the call ends in 5 s (binarize.exe of 1.30.164484, 2026-12-24). The sentence about the HH-60G copy says its script stops on a source outside P:\\.",
+          "license": "MIT",
+          "source_hash": "ac9119bb06025b71651e753dd79659666c48f3e214b3e0fadd4a471000a02cc1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "804a7a52e3ecebff37fc7697d4692c0cef351e4a9c8e93ad54312dbdbc8a498e",
+      "output_hash": "ac9119bb06025b71651e753dd79659666c48f3e214b3e0fadd4a471000a02cc1",
       "output_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -32644,9 +32684,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Claims CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS and CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, both runtime_verified, and the line ranges of the claims below the new text.",
+          "decision_evidence": "Sealed: CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS, CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, CLAIM-VEH-CONTACT-COEF-NATIVE-130 and CLAIM-ANIM-OWN-GETOUT-END-130, the two binarize claims edited with the measurement of 2026-12-24, and the line ranges of the claims below the new text.",
           "license": "MIT",
-          "source_hash": "2e1e5306fe3dce360fb3c9ab351997566a0be405fb72b5b317b4f27a7c5a1bd9",
+          "source_hash": "2f8e74cc718627f0de04f29cdb4e7e8f3f909f63e45b6905490833f0baf2bcd7",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "method-named-like-class@2026-12-24",
@@ -32654,7 +32694,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2e1e5306fe3dce360fb3c9ab351997566a0be405fb72b5b317b4f27a7c5a1bd9",
+      "output_hash": "2f8e74cc718627f0de04f29cdb4e7e8f3f909f63e45b6905490833f0baf2bcd7",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -50389,10 +50429,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section 12: the engine's contact damage is native and reads the script override of GetContactDamageCoef(), with the measured table, and a row in the What 1.30 changes table that points to it. See CLAIM-VEH-CONTACT-COEF-NATIVE-130.",
+          "license": "MIT",
+          "source_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51da56af584644fbe4234a28af4b1fe3e4f81960effb43683916ab12781aa6bb",
+      "output_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
