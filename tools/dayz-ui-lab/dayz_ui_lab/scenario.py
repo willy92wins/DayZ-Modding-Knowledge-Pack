@@ -186,7 +186,7 @@ def _validate_value(
             nonfinite = not math.isfinite(value)
         else:
             # Preserve the existing comparison semantics for float subclasses.
-            nonfinite = value != value or value in (float("inf"), float("-inf"))
+            nonfinite = bool(value != value) or value in (float("inf"), float("-inf"))
         if nonfinite:
             raise _schema_failure(source, location, "number must be finite")
 

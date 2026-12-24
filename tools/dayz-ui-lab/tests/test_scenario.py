@@ -122,6 +122,24 @@ class ScenarioSchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(scenario.ScenarioError, "number must be finite"):
             scenario.validate_against_schema(LegacyNonfinite(1.0), schema, "numeric.schema.json")
 
+    def test_float_subclass_comparison_truth_is_evaluated_once(self) -> None:
+        calls = []
+
+        class ComparisonResult:
+            def __bool__(self):
+                calls.append(True)
+                return len(calls) == 1
+
+        class StatefulFloat(float):
+            def __ne__(self, other):
+                return ComparisonResult()
+
+        with self.assertRaises(scenario.ScenarioError) as raised:
+            scenario.validate_against_schema(StatefulFloat(1.0), {"type": "number"}, "numeric.schema.json")
+        self.assertEqual("SCENARIO-SCHEMA-INVALID", raised.exception.code)
+        self.assertIn("number must be finite", str(raised.exception))
+        self.assertEqual([True], calls)
+
     def test_validator_fails_closed_on_an_unsupported_schema_keyword(self) -> None:
         with self.assertRaises(scenario.ScenarioError) as raised:
             scenario.validate_against_schema(
