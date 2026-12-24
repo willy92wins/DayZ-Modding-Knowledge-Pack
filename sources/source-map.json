@@ -41895,7 +41895,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 4 creates the dayz-ui-render-v1 contract and closes SC-006: a normalized render document that is byte-identical across clean processes, carries no timestamp or private path, preserves the compositor widget ids for the Task 6 comparison, and marks raster output as non-canonical because the raster profile is unresolved.",
           "license": "MIT",
-          "source_hash": "7549b7108ebb4b7113bbdf705c245e5e3a57db2c3bc3ae01654b6b3c026a8193",
+          "source_hash": "02e112284986f342e9f18fdd018dd456d014c6e67728cd3c6463aee768fce61c",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -41903,7 +41903,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "7549b7108ebb4b7113bbdf705c245e5e3a57db2c3bc3ae01654b6b3c026a8193",
+      "output_hash": "02e112284986f342e9f18fdd018dd456d014c6e67728cd3c6463aee768fce61c",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42603,7 +42603,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 4 creates the dayz-ui-render-v1 contract and closes SC-006: a normalized render document that is byte-identical across clean processes, carries no timestamp or private path, preserves the compositor widget ids for the Task 6 comparison, and marks raster output as non-canonical because the raster profile is unresolved.",
           "license": "MIT",
-          "source_hash": "75df36f85e93bfe0ee9e904dfdaa60ddc750620905d4919db20862247d708109",
+          "source_hash": "ae5651bf5aca9b3f909516b426718f673aaad54da104f195f08ff33e665be2fd",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_render.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42611,7 +42611,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "75df36f85e93bfe0ee9e904dfdaa60ddc750620905d4919db20862247d708109",
+      "output_hash": "ae5651bf5aca9b3f909516b426718f673aaad54da104f195f08ff33e665be2fd",
       "output_path": "tools/dayz-ui-lab/tests/test_render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

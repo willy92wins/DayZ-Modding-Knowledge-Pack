@@ -258,14 +258,15 @@ def normalize_composition(composition: dict[str, Any]) -> dict[str, Any]:
     return document
 
 
-def _iter_values(value: Any):
-    yield value
-    if isinstance(value, dict):
+def _iter_floats(value: Any):
+    if isinstance(value, float):
+        yield value
+    elif isinstance(value, dict):
         for key in sorted(value):
-            yield from _iter_values(value[key])
+            yield from _iter_floats(value[key])
     elif isinstance(value, list):
         for item in value:
-            yield from _iter_values(item)
+            yield from _iter_floats(item)
 
 
 def validate_render_document(document: dict[str, Any]) -> None:
@@ -280,9 +281,7 @@ def validate_render_document(document: dict[str, Any]) -> None:
             error.source,
         ) from error
 
-    for value in _iter_values(document):
-        if not isinstance(value, float):
-            continue
+    for value in _iter_floats(document):
         if not math.isfinite(value) or value != round(value, FLOAT_DECIMAL_PLACES):
             raise RenderError(
                 "RENDER-SCHEMA-INVALID",
