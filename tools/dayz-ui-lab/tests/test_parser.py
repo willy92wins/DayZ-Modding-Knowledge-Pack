@@ -127,7 +127,7 @@ FrameWidgetClass Other {
 
     def test_plain_quoted_strings_preserve_value_and_coordinates(self) -> None:
         for text, value, length in (('"plain"', "plain", 7), ('""', "", 2),
-                                    ('"a b π🌲"', "a b π🌲", 8),
+                                    ('"a b \u03c0\U0001f332"', "a b \u03c0\U0001f332", 8),
                                     ('"a\r\u2028b"', "a\r\u2028b", 6)):
             with self.subTest(text=text):
                 self.assertEqual([parse.Token("STR", value, 1, 1, 0),

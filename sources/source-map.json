@@ -42649,7 +42649,7 @@
           "decision": "merge",
           "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: fast scan for plain quoted single segments in exact str, unchanged legacy path for escape, LF, continuation or subclass. Offline measurements only.",
           "license": "MIT",
-          "source_hash": "3c010be27bda7716a4f13348d6d3bb1c51d5a0f8a74abf574a717aad06e7e1cd",
+          "source_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "dot-plain-quoted-string@2026-12-24",
@@ -42657,7 +42657,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3c010be27bda7716a4f13348d6d3bb1c51d5a0f8a74abf574a717aad06e7e1cd",
+      "output_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
