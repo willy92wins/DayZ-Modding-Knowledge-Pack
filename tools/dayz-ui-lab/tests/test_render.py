@@ -173,24 +173,40 @@ class NormalizationParityTests(unittest.TestCase):
         class Number(int):
             pass
 
-        # The old dictionary key validator enters a generator even for
-        # empty dicts. Preserve success/failure around the boundary.
+        def nested(leaf: Any, depth: int) -> Any:
+            value = leaf
+            for _ in range(depth):
+                value = [value]
+            return value
+
+        def succeeds(normalize: Any, value: Any) -> bool:
+            try:
+                normalize(value)
+            except RecursionError:
+                return False
+            return True
+
+        # Locate the boundary dynamically: older CPython versions may use
+        # two Python frames per list level. Require success and failure.
         for leaf in ({}, {"a": 1}, [], 1, Number(1)):
-            for depth in range(max(0, sys.getrecursionlimit() - 24),
-                               sys.getrecursionlimit() + 2):
-                value = leaf
-                for _ in range(depth):
-                    value = [value]
-                outcomes = []
-                for normalize in (_reference_normalize, render._normalize_value):
-                    try:
-                        normalize(value)
-                    except RecursionError:
-                        outcomes.append(False)
-                    else:
-                        outcomes.append(True)
-                self.assertEqual(outcomes[0], outcomes[1],
-                                 (type(leaf).__name__, depth))
+            low, high = 0, sys.getrecursionlimit() + 2
+            self.assertTrue(succeeds(_reference_normalize, nested(leaf, low)))
+            self.assertFalse(succeeds(_reference_normalize, nested(leaf, high)))
+            while high - low > 1:
+                mid = (low + high) // 2
+                if succeeds(_reference_normalize, nested(leaf, mid)):
+                    low = mid
+                else:
+                    high = mid
+            errors = []
+            for depth in range(max(0, low - 3), high + 4):
+                value = nested(leaf, depth)
+                expected = succeeds(_reference_normalize, value)
+                actual = succeeds(render._normalize_value, value)
+                errors.append(expected)
+                self.assertEqual(actual, expected, (type(leaf).__name__, depth))
+            self.assertIn(True, errors)
+            self.assertIn(False, errors)
 
     def test_errors_and_order(self) -> None:
         for value in [

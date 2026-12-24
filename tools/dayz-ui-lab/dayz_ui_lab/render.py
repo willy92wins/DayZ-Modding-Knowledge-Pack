@@ -111,17 +111,11 @@ def _round_float(value: float) -> float:
     return 0.0 if rounded == 0 else rounded
 
 
+_NORMALIZE_SCALAR_TYPES = (bool, str, int)
+
+
 def _normalize_value(value: Any) -> Any:
-    value_type = type(value)
-    if value is None or value_type is bool or value_type is str or value_type is int:
-        return value
-    if value_type is float:
-        return _round_float(value)
-    if value_type is list:
-        return [_normalize_value(item) for item in value]
-    # Keep the original dictionary validation, including its generator
-    # frame at the interpreter recursion boundary, and subclass fallback.
-    if value is None or isinstance(value, (bool, str, int)):
+    if value is None or isinstance(value, _NORMALIZE_SCALAR_TYPES):
         return value
     if isinstance(value, float):
         return _round_float(value)
