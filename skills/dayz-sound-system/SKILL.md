@@ -103,6 +103,17 @@ class CfgSoundSets
     };
 };
 ```
+
+**The vanilla shot bases live in `DZ_Sounds_Effects`, not in `DZ_Sounds_Weapons`.**
+[EXACT][CLAIM-SOUND-SHOT-BASES-PATCH-130] `AR_Shot_Base_SoundSet` (`P:\DZ\sounds\hpp\config.cpp:301857`) and
+`new_closeShotRifle_SoundShader` (`:16690`) belong to that patch (`:3`). `DZ_Sounds_Weapons`
+(`P:\DZ\sounds\weapons\config.cpp:3`) holds only `CfgActionSounds` and `CfgSounds`, and neither it nor
+`DZ_Weapons_Firearms` requires `DZ_Sounds_Effects`: a mod whose shots inherit those bases names it in its own
+`requiredAddons[]`. A missing entry is not known to silence the shots. On DayZDiag 1.30.164446 (2026-12-14) an
+addon with an empty `requiredAddons[]` still read `sound3DProcessingType` through its own child of
+`AR_Shot_Base_SoundSet`, so the base was not empty there. When custom shots are not heard, check first whether a
+barrel or a brake counts as a suppressor (`dayz-weapons`, W-SUPP1).
+
 SoundSet properties beyond `soundShaders[]` (`sound3DProcessingType`, `distanceFilter`, `volumeCurve`,
 `spatial`, `frequencyFactor`, `delay`, `playTrigger`…) do exist on vanilla bases, and their literal values
 are readable in an override pack: the Moon footstep sets write `character3DProcessingType` +

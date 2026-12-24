@@ -7,6 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-weapons`: W-SUPP1, a barrel, brake or adapter that inherits a suppressor counts as one: the gun loses the muzzle flash
+  marked `ignoreIfSuppressed`, with how vanilla declares its compensators. W-OPT1, an optic that inherits a finished scope
+  keeps its zoom, with the forward declaration `ItemOptics_Base` needs. Read in the 1.30.164484 scripts and config; both come
+  from faults seen in LFV_Arsenal (2026-12-23). Two rows in the quick triage.
+- `dayz-sound-system`: the vanilla shot bases belong to `DZ_Sounds_Effects`, not to `DZ_Sounds_Weapons`. A missing
+  `requiredAddons[]` entry is not known to silence a shot: an addon without it still read the vanilla base in game.
+- `dayz-proxy-align`: no hyphen in the file name of an attachment proxy's model, because no config class can take that name
+  (CfgConvert, 2026-12-24).
+- `dayz-animation-pipeline`: `references/weapon-in-hands.md`, the weapon jumps when it fires if the fire clip and the `ikpose`
+  place the hands differently. On A6_SR2M, in game (2026-12-18), the jump measured the same as the difference between the two
+  sets of hand anchors.
 - `dayz-script-validator`: `ES-METHOD-CALL-BUILDS-CLASS` (FAIL or WARN), for a call `Name(args)` with no receiver when `Name`
   is a script method of the class and also a class: the compiler reads it as a constructor, builds an object of that class and
   the method never runs. Measured on a DayZDiag 1.30.164484 client (2026-12-23): a class declared `protected void Step(float dt)`

@@ -110,6 +110,29 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
     `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` means only the shooter's own shot
     changes: it is the row the other clients play when a suppressor is fitted (see
     `cfgweapons-contract.md` § fire modes for the row layout).
+11. **W-SUPP1 — a barrel, brake or adapter that inherits a suppressor is a suppressor for the game.**
+    `[source_verified]` 1.30.164484. On each shot `Weapon_Base.EEFired` asks `GetAttachedSuppressor()`
+    (`P:\scripts\4_world\entities\firearms\weapon_base.c:347`), and while it returns one that is not ruined the
+    weapon's particles marked `ignoreIfSuppressed=1` are skipped (`P:\scripts\4_world\entities\weaponparticles.c:176`).
+    The AKM's `MuzzleFlash` is one of them (`DZ\weapons\firearms\akm\config.cpp:221-227`). A gun also keeps its silenced
+    shots apart, in `soundSetShotExt[]`: first row the suppressor's, second the home-made one's
+    (`DZ\weapons\firearms\mp5\config.cpp:91-105`). In LFV_Arsenal 80 barrels and muzzle parts inherited
+    `AK_Suppressor`: in game the gun showed no flash and no shot was heard. The next build moved them to
+    `Inventory_Base` and also changed other sound config, and neither fault was reported again. For a part that does
+    not silence use `Inventory_Base`, or do as vanilla with its compensators: `ItemSuppressor` with `soundIndex=0`
+    and a `MuzzleFlash` of its own under `Particles > OnFire` (`DZ\weapons\attachments\muzzle\config.cpp:623-709`,
+    `:715-760`). Suppressors have `soundIndex=1` and `ImprovisedSuppressor` has 2; that this number picks the row is
+    a reading of the config, not a measurement. claim: CLAIM-WPN-FALSE-SUPPRESSOR-130
+12. **W-OPT1 — an optic that inherits a finished scope keeps that scope's `OpticsInfo`.** `[source_verified]`
+    1.30.164484. In LFV_Arsenal 102 optics inherited `PSO11Optic` with no `OpticsInfo` of their own, so its red dots
+    carried that scope's zoom (`opticsZoomMin="0.3926/4*5/4"`,
+    `DZ\weapons\attachments\optics\config.cpp:2176-2178`). Inherit `ItemOptics_Base` (`:18`) and write the whole
+    `OpticsInfo`. Declare `class ItemOptics_Base;` above it: without that line CfgConvert stops with
+    `Undefined base class 'ItemOptics_Base'`. The vanilla 1× sights have `modelOptics="-"` and a zoom of 0.5236
+    (`M68Optic` `:336-342`, `KobraOptic` `:2527-2537`). The magnified ones have `modelOptics="-"` too
+    (`ACOGOptic` `:813-819`), or `useModelOptics=1` with a 2D `opticview_*.p3d` (`LongrangeOptic` `:1270-1282`).
+    Dot, lens glass and 2D eyepiece: `dayz-texture-pipeline`, `references/optics-reticles.md`.
+    claim: CLAIM-WPN-OPTIC-BASE-130
 
 **Memory-point sanity** (each was a real AI-mesh bug on MK47): `usti hlavne`/`konec hlavne` share Y and
 Z (level bore); `bolt_axis` parallel to bore; eject direction within ~25° of the reference; `eye` height
@@ -144,6 +167,8 @@ or another packed peer. On 1.30.164200 their own models are in `weapons_nasdara.
 | New magazine hangs below the magwell or sinks into the receiver | W-MAG1 — the `.p3d` is not in the vanilla magazine's frame | W-MAG1 above |
 | Test quick reload refused with a script-given magazine | W-MAG2 — the magazine is empty; `GetPreparedMagazine` skips it | W-MAG2 above |
 | Optics / attachment slot won't accept X | `attachments[]` slot name vs the attachment's `inventorySlot`; mount-gated optics | `cfgweapons-contract.md` §attachments |
+| No muzzle flash, or the shot sounds silenced or is not heard, with no suppressor fitted | W-SUPP1 — a barrel, brake or adapter inherits `ItemSuppressor` / `AK_Suppressor` | W-SUPP1 above |
+| A 1× sight zooms in | W-OPT1 — it inherits a finished scope (`PSO11Optic`) and has no `OpticsInfo` of its own | W-OPT1 above |
 | **Grip / hands / ADS / rider pose wrong** | NOT this skill — anim | `dayz-animation-pipeline` → `weapon-in-hands.md` |
 | **Bolt-slide / reload / fire / jam-unjam MOTION** | NOT this skill — anim (`.anm`/`.asi` authoring) | `dayz-animation-pipeline` → `weapon-anim-*` |
 | Spawn/class missing for SCARL/Luger/LeeEnfield/MP18 (1.30.164014) | W-STAGING1 — script+IK present, no CfgWeapons / `.p3d` in that build's weapon PBOs; 1.30.164200 ships them in `weapons_nasdara.pbo` | `dayz-1-30-weapons.md` |

@@ -4169,10 +4169,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased entries: W-SUPP1 and W-OPT1, the patch of the vanilla shot bases, the hyphen in a proxy's model name and the weapon that jumps when it fires.",
+          "license": "MIT",
+          "source_hash": "0895bf1022308afb70ac62668faa9f2444f8376f0cbc913642a882174c801269",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "dbc8fc956583cc67d5f786b800b9db3ae3c456cece715b2d255b337b36631b94",
+      "output_hash": "0895bf1022308afb70ac62668faa9f2444f8376f0cbc913642a882174c801269",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7987,10 +7997,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "hologram-placing-receipt@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Eight targets (dayz-animation-pipeline, dayz-proxy-align, dayz-sound-system and dayz-weapons in both skill targets) re-adjudicated to the digest of the installed trees, edited by hand after receipt e9c2fd62; no entry added or removed.",
+          "license": "MIT",
+          "source_hash": "a18be3919ccc703f17326c0832700c84f941e99a2b33f68a626fb92ffe76a937",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "85f6e03680a42349afb77b3c283004129996a89585524020fdeb8cada9d72e7f",
+      "output_hash": "a18be3919ccc703f17326c0832700c84f941e99a2b33f68a626fb92ffe76a937",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -11476,10 +11496,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: the weapon jumps when it fires because the fire clip and the ikpose place the hands differently, measured in game on A6_SR2M; the LFV_Arsenal case kept as not isolated. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2e74f7a0d3ccd37a71053413e64757d46373ee7eeeed0be0405f1419a012486d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6d80df3e380ae5e997e16b40b88760fb95f8adb33043a3a1be8e2ab2b0432a80",
+      "output_hash": "2e74f7a0d3ccd37a71053413e64757d46373ee7eeeed0be0405f1419a012486d",
       "output_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -20502,10 +20532,20 @@
           "source_path": "skills/dayz-proxy-align/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New bullet: no hyphen in the file name of an attachment proxy's model; config name tested with CfgConvert, what it looked like in game marked as a reading. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "226e416452658504fa40570d43b94f29687d164a3f6a5f1e62199332e52d16e2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ad68eff6935d0965f310765cd640700a7ece6083d77ac822592011d1614a0e91",
+      "output_hash": "226e416452658504fa40570d43b94f29687d164a3f6a5f1e62199332e52d16e2",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -21378,10 +21418,20 @@
           "source_path": "skills/dayz-sound-system/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New paragraph: the vanilla shot bases belong to DZ_Sounds_Effects; the draft said a missing dependency silences the shots, and an in-game probe read the base without it. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d32e13c6439c7daa5f0c57b120784ffa944be2630e33959a6ec0050e21d39fcf",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/SKILL.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "13ea36c09048b5bea0f29d6b3c8871c27e372ca48e0d46848bb4d935029db9ac",
+      "output_hash": "d32e13c6439c7daa5f0c57b120784ffa944be2630e33959a6ec0050e21d39fcf",
       "output_path": "skills/dayz-sound-system/SKILL.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -27336,10 +27386,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "W-SUPP1 and W-OPT1 with two triage rows, read in the 1.30.164484 scripts and config; the draft forbade ItemSuppressor for every muzzle part, and vanilla uses it for its compensators. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b1a97a6e43decfa7f65baf580d0b03da879f0a28f258ed22ff75e407dc7e786e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6d29ae4be32570dfdc4d45a53794ecdc7898b9fe71084f5b28e3f5a9695bcdce",
+      "output_hash": "b1a97a6e43decfa7f65baf580d0b03da879f0a28f258ed22ff75e407dc7e786e",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -32751,10 +32811,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: CLAIM-ANIM-FIRE-CLIP-IKPOSE-130, CLAIM-PROXY-STEM-HYPHEN, CLAIM-SOUND-SHOT-BASES-PATCH-130, CLAIM-WPN-FALSE-SUPPRESSOR-130 and CLAIM-WPN-OPTIC-BASE-130, and the line ranges of the claims below the new text.",
+          "license": "MIT",
+          "source_hash": "606dd0e519dd1293eb7372a63600b5cccb6b2ffd64b3570650ed5c72bdf95b5f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "caaa5ad913fdcbc667b769f757e13332afd52c98a8eb5dd793b2489929906f6d",
+      "output_hash": "606dd0e519dd1293eb7372a63600b5cccb6b2ffd64b3570650ed5c72bdf95b5f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
