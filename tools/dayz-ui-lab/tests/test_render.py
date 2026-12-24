@@ -166,13 +166,14 @@ class NormalizationParityTests(unittest.TestCase):
                 self.assert_same_value(
                     render._normalize_value(value), _reference_normalize(value)
                 )
-        self.assertIs(render._normalize_value(cases[9]), cases[9])
+        for value in (Text("same"), Number(3)):
+            self.assertIs(render._normalize_value(value), value)
 
     def test_errors_and_order(self) -> None:
         for value in [
             ("unsupported",), [1, ("unsupported",), float("nan")],
             {"ok": ("unsupported",), 1: "bad"}, {1: float("nan")},
-            [float("inf")], {"x": [-float("inf")]},
+            [float("nan")], [float("inf")], {"x": [-float("inf")]},
             {"b": float("nan"), "a": ("first",)},
         ]:
             with self.subTest(value_type=type(value).__name__):

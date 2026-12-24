@@ -111,26 +111,6 @@ def _round_float(value: float) -> float:
     return 0.0 if rounded == 0 else rounded
 
 
-def _normalize_value_fallback(value: Any) -> Any:
-    if value is None or isinstance(value, (bool, str, int)):
-        return value
-    if isinstance(value, float):
-        return _round_float(value)
-    if isinstance(value, list):
-        return [_normalize_value_fallback(item) for item in value]
-    if isinstance(value, dict):
-        if any(not isinstance(key, str) for key in value):
-            raise RenderError(
-                "RENDER-NORMALIZATION-INVALID",
-                "render object keys must be strings",
-            )
-        return {key: _normalize_value_fallback(value[key]) for key in sorted(value)}
-    raise RenderError(
-        "RENDER-NORMALIZATION-INVALID",
-        f"unsupported render value type {type(value).__name__!r}",
-    )
-
-
 def _normalize_value(value: Any) -> Any:
     value_type = type(value)
     if value is None or value_type is bool or value_type is str or value_type is int:
@@ -144,9 +124,28 @@ def _normalize_value(value: Any) -> Any:
         # use the original path, including any string-subclass behavior.
         for key in value:
             if type(key) is not str:
-                return _normalize_value_fallback(value)
+                break
+        else:
+            return {key: _normalize_value(value[key]) for key in sorted(value)}
+
+    # Inline the original fallback to avoid an extra recursion frame.
+    if value is None or isinstance(value, (bool, str, int)):
+        return value
+    if isinstance(value, float):
+        return _round_float(value)
+    if isinstance(value, list):
+        return [_normalize_value(item) for item in value]
+    if isinstance(value, dict):
+        if any(not isinstance(key, str) for key in value):
+            raise RenderError(
+                "RENDER-NORMALIZATION-INVALID",
+                "render object keys must be strings",
+            )
         return {key: _normalize_value(value[key]) for key in sorted(value)}
-    return _normalize_value_fallback(value)
+    raise RenderError(
+        "RENDER-NORMALIZATION-INVALID",
+        f"unsupported render value type {type(value).__name__!r}",
+    )
 
 
 def _normalize_path(value: str) -> str:
