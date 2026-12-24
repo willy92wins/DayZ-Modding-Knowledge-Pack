@@ -4149,10 +4149,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "hologram-placing@2026-12-23",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased Added bullets for the second melee hit and the draw chaining. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d6ccdafcd49f624354e0582fb64cb12aa978749dadfbea339a3409f18410630d",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "06ed6d33d43d9a36936ea03990143421f0a9f3d4703fb6e43c4b86aed99230a1",
+      "output_hash": "d6ccdafcd49f624354e0582fb64cb12aa978749dadfbea339a3409f18410630d",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -10542,10 +10552,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "anim-dzas-anm-direct@2026-12-17",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One routing row for the draw-chaining section; in claims.json only the line ranges below it moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "13e2591d1a5251def607b8a98ad66b5434e44eaa92412326a509f586cf9fec19",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "45587c9bdf50c2dea76da3b12912ed7343595c47040050b3926cb6b4b2d47f21",
+      "output_hash": "13e2591d1a5251def607b8a98ad66b5434e44eaa92412326a509f586cf9fec19",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -10994,10 +11014,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A section on chaining a clip to an item's draw through a Sound event of the clip, measured on DayZDiag 1.30.164484. See CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cec04d567e1363e063586063fdd0f012f49ded50a5e55925afa7f072afbb0257",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4bcfe273ce21cbf01d196da5b8b07a1c32ef0509736a0af50e47c9ea0cbf00a1",
+      "output_hash": "cec04d567e1363e063586063fdd0f012f49ded50a5e55925afa7f072afbb0257",
       "output_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -27896,10 +27926,20 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One bullet that routes to the second-hit section; in claims.json only the line ranges below it moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "eeb8ae2e8b85828273a88fa85b214d8a6993c4d8215df4685ab1a746cdf988ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "361675edbd7ac06252f29e59e5c491afeb99b7ed6d5be45e11105c17facf6dc2",
+      "output_hash": "eeb8ae2e8b85828273a88fa85b214d8a6993c4d8215df4685ab1a746cdf988ed",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28438,10 +28478,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A section on the second hit after vanilla's melee hit: the six calls measured on DayZDiag 1.30.164484, what the death log writes for each and the order that works. See CLAIM-ENF-MELEE-SECOND-HIT-130. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f496fae8a12ae81fc5db609f8ec7df5b77c17071c34fa207be94935e931e5399",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "df98eb7304a6581a20dc824f2b59ee740249ad1229c223a60bd5cc556a428387",
+      "output_hash": "f496fae8a12ae81fc5db609f8ec7df5b77c17071c34fa207be94935e931e5399",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32611,10 +32661,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "hologram-placing@2026-12-23",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Two new claims, CLAIM-ENF-MELEE-SECOND-HIT-130 and CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130, and the line ranges moved by the row added to dayz-animation-pipeline/SKILL.md. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ccb520f9cbc056286ef1f6fda9f7324ca83789ff8a134fe94528b088ca4f005c",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "309eeaacfe4881fb9cf9aea9f4b16047f3a67a8b42755379b97b25883092b79f",
+      "output_hash": "ccb520f9cbc056286ef1f6fda9f7324ca83789ff8a134fe94528b088ca4f005c",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
