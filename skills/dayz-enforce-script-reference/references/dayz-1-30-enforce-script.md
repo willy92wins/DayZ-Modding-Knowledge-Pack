@@ -226,15 +226,23 @@ attachment in a fixed slot.** Read in the 1.30.164423 scripts, not measured in t
   AttachmentsOutOfReach.IsAttachmentReachable(m_Entity, slotName, -1, UAMaxDistances.DEFAULT)`
   (`5_mission/gui/inventorynew/inherited/attachmentcategoriesrow.c:727`). `IsCategoryReachable`
   takes the category's `selection` name and, only when the entity has a memory point of that name,
-  tests a 1.5 m dome around it; with no such memory point it returns `true` (`:764-786`).
-  `IsAttachmentReachable` returns `false` while the player is in a vehicle
-  (`4_world/systems/inventory/attachmentsoutofreach.c:7-13`); a walking player passes it only
-  inside the range of the slot's own position (`:34-45`).
+  tests the player's position against a 1.5 m dome around it (1.5 m horizontally, from `-0.3 m` to
+  `+1.5 m` vertically); with no such memory point it returns `true`, and it never asks whether the
+  player is in a vehicle (`:764-786`). `IsAttachmentReachable` returns `false` while the player is
+  in a vehicle (`4_world/systems/inventory/attachmentsoutofreach.c:7-13`); a walking player passes
+  it only inside the range of the slot's own position (`:34-45`). The `||` means a `true` from
+  `IsCategoryReachable` is enough on its own and `IsAttachmentReachable` is not asked.
 
-So a category **without** `selection` is reachable from outside (no memory point, so no distance
-test) and also from a seat (nothing to be out of range, and the slot test that refuses a seated
-player is never needed). A category **with** `selection` is reachable only inside its dome, so not
-from a seat. This is a reading of the scripts, not a measurement in the game.
+So a category **without** `selection` has no memory point of that name, and `IsCategoryReachable`
+returns `true` before any distance test: it is reachable from outside and also from a seat. A
+category **with** `selection` is not shut to a seated player by that alone: `IsCategoryReachable`
+never checks whether the player is in a vehicle, so a seated player is offered the category
+whenever the player's position lies inside the dome around that memory point (a seat inside it
+is), and whenever the entity has no memory point of that name (`IsCategoryReachable` returns
+`true` at `:785`). Only when the memory point exists and the player's position lies outside its
+dome does a seated player lose it: then `IsCategoryReachable` is false, and
+`IsAttachmentReachable` refuses the seated player. A `selection` without a memory point of that
+name in the model blocks nobody. This is a reading of the scripts, not a measurement in the game.
 
 `ItemBaseType` (`typedef ItemBaseType Inventory_BaseType`, `ItemBaseType.c:1-4`) caches type config. Keys re-opened: `varWetMax` `:71`, `headSelectionsToHide` `:105-108`, `hideSelectionsByinventorySlot` `:111-113`, `quickBarBonus` `:115`, `itemModelLength` / `itemAttachOffset` `:86-92`, `temperaturePerQuantityWeight` `:117-119`, `EnvironmentWetnessIncrements` Soaking/Drying `:121-137`, `compatibleLocks` / `lockType` `:96-99`. Rebuilding slots `Slot_RB_LvL*` from `exp\scripts\scripts\config.cpp:2915` (`Slot_RB_LvL1_Log`, `stackMax = 15`).
 

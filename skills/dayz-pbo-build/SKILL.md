@@ -669,7 +669,7 @@ and 5 extended 2026-10-24, SP-468):**
      (Mag6L31, 2026-11-23, AddonBuilder of DayZ Tools 1.30; claim: CLAIM-ODOL-V56-READER). The ODOL
      it wrote is version 56 (`ODOL` + `38 00 00 00`), like the 1.30 vanilla models (`dayz-vehicles`
      `references/dayz-1-30-vehicles.md`, CLAIM-ODOL-V56-130). History: until 2026-12-10 the external
-     converter's reader knew up to v54 and stopped on a v56 file with `scan fallback: LOD address table
+     converter's reader did not read v56 and stopped on a v56 file with `scan fallback: LOD address table
      not found`, so the "after" control could not run. That reader (`odol_reader.py`, `ODOL.from_file`
      and `ODOL.from_bytes`) was extended on 2026-12-10: it opens v56 and gives LODs, named selections,
      materials, skeleton, mass and bounds. It is not part of this pack: it is the ODOL reader of the
@@ -677,7 +677,7 @@ and 5 extended 2026-10-24, SP-468):**
      from publishes no licence to redistribute (`tools/dayz-odol-strict/README.md`, "Why the backend
      is external"). The strict adapter of this
      pack (`tools/dayz-odol-strict`) still reads v53 to v55 only, and the ODOL->MLOD converter still
-     reads v54 only. The public program that lists a v56 model is `dayzmake inspect --json`
+     reads v54 only. The public program that lists a v56 model is `dayzmake inspect`
      (`references/dayzmake-linux.md:60`); nobody has checked whether what it prints of a material is
      enough to tell an empty one from a resolved one. The names `strings` finds stay as the way for who
      has neither: a material binarize resolved still leaves its stage textures and its `.bisurf` in the
@@ -690,7 +690,7 @@ and 5 extended 2026-10-24, SP-468):**
      error, 168 LODs, 164 material entries and 7 distinct material names; none is empty: 139 entries
      have a stage texture, and 25 (the vanilla `penetration\glass.rvmat` and `metalplate.rvmat` of
      collision LODs) have a `.bisurf` surface file and no texture. The same package also holds 17 MLOD
-     files and one v54 proxy, which the reader did not read. The control without the staged files was
+     files and one v54 proxy, outside the v56 set and not read. The control without the staged files was
      not run (INCONCLUSIVE).
 
 The orchestrated build path (temp wipe + deploy + launch) lives in dayz-test-ingame's

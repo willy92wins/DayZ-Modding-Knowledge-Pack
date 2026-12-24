@@ -150,9 +150,10 @@ hull, 2026-12-24, not seen in the game):
 - The eye also slides forward along the sight line: up to 0.20 m with the gun pointing 30 degrees
   down, and up to 0.30 m as `|yaw|` rises from 9 to 27 degrees, the larger of the two.
 
-How to check it: from the eye position, cast a ray along the sight line and rays around it — m
-degrees left and right, m up, 0.6 m down, and m/2 to each side — against the hull triangles, and
-keep the directions that hit nothing within 3 m. Do that at every yaw and pitch of the intended
+How to check it: from the eye position, cast a ray along the sight line and 6 more around it — m
+degrees left and right, m up, `0.6 * m` down (0.6 times the margin, in degrees), and m/2 to each
+side — against the hull triangles, and keep a (yaw, pitch) direction only when all 7 rays hit
+nothing within 3 m. Do that at every yaw and pitch of the intended
 arc, for each gun, in the hull frame.
 
 ## Cross-references

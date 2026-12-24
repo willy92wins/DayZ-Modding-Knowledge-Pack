@@ -61,15 +61,20 @@ file; it is logged for every mod and is not a symptom of the kit.
 
 [EXACT][CLAIM-ANIM-LOOK-CLIP-ADDITIVE-130] A look clip — the additive pose layered on locomotion as
 the head and torso follow `LookDirX` and `LookDirY` — can be written straight to `.anm` as SET6
-(the author's own writer, built on the layout this page describes). Two things to get right; read
-from the game's files and the author's programs, not measured in the game:
+(the author's own writer, which lays its entries out as `dayz-model-tools-harvest.md` describes
+them). Two things to get right; read from the game's files and the author's programs, not measured
+in the game:
 
 - **Additive only if every track carries the additive flag.** The flag is per track: the author's
-  reader takes it from the track table (fourth field of the SET5 entry, one byte after the counts
-  in SET6), and `dayz-model-tools-harvest.md` reads `flags > 0` as additive. The author's writer
-  gives every track of the look clip flag `1` (23 bones, 9 frames), and the `Pelvis` also gets a
-  9-key position track under the same flag `1`: the pelvis moves with the look, and its position
-  track is additive too, not absolute. Vanilla, in
+  reader takes it from the track table. In the 56-byte SET5 entry it is the ninth and last field:
+  `name` (32 bytes), `pb`, `pm`, `rb`, `rm` (four floats), then `frames`, `tc`, `rc`, `flags` as
+  four 16-bit integers, so `flags` sits at offset +54 (the fourth field of the entry is `rb`,
+  rotation bias). In the SET6 entry it is one byte at offset +32, right after the six floats and
+  the four 16-bit counts (`frames`, `tc`, `rc`, `sc`) and before the name length. This is the
+  layout `dayz-model-tools-harvest.md` describes, where `flags > 0` is read as additive. The
+  author's writer gives every track of the look clip flag `1` (23 bones, 9 frames), and the
+  `Pelvis` also gets a 9-key position track under the same flag `1`: the pelvis moves with the
+  look, and its position track is additive too, not absolute. Vanilla, in
   `anims_anm_player.pbo`: `p_movelook.anm`, the clip behind `Locomotion.<stance>.MoveLook`, has 9
   frames and 3 tracks (`Neck`, `Neck1`, `Head`), all with flag 1; `p_cro_look.anm` and
   `p_erc_look.anm`, the `Locomotion.<stance>.Look` poses, have 46 tracks, 45 of them flag 1 and a
