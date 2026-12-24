@@ -127,6 +127,67 @@ class CollectionTokenCacheTests(unittest.TestCase):
                 self.assertEqual(errors[0], errors[1])
                 self.assertEqual(errors[0], errors[2])
 
+    def test_cached_parse_matches_plain_and_bom_decoding(self):
+        fixture = THREE_CARDS.parent / "layouts" / "card.layout"
+        plain = fixture.read_bytes()
+        bom = b"\xef\xbb\xbf"
+        if plain.startswith(bom):
+            plain = plain[len(bom):]
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            item = root / "card.layout"
+            cache = scenario._TokenCache()
+            outputs = []
+            for payload in (plain, bom + plain, plain):
+                item.write_bytes(payload)
+                uncached = scenario._parse_layout("card.layout", root, (1920, 1080))
+                cached = scenario._parse_layout("card.layout", root, (1920, 1080), token_cache=cache)
+                self.assertEqual(uncached, cached)
+                outputs.append(cached)
+                resolved = cached[0]
+                source = scenario._display_path(resolved)
+                text = resolved.read_text(encoding="utf-8-sig")
+                self.assertFalse(text.startswith("\ufeff"))
+                self.assertEqual(tuple(scenario.parse.tokenize(text, source)),
+                                 cache.get((resolved, source, text)))
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(outputs[1], outputs[2])
+
+    def test_invalid_utf8_never_returns_populated_cache(self):
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            item = root / "card.layout"
+            raw = b"FrameWidgetClass root { }"
+            item.write_bytes(raw)
+            cache = scenario._TokenCache()
+            _, roots = scenario._parse_layout("card.layout", root, (1920, 1080), token_cache=cache)
+            self.assertTrue(roots)
+            item.write_bytes(raw + b"\xff")
+            details = []
+            for cached in (None, scenario._TokenCache(), cache):
+                with self.assertRaises(UnicodeDecodeError) as raised:
+                    scenario._parse_layout("card.layout", root, (1920, 1080), token_cache=cached)
+                err = raised.exception
+                details.append((type(err), err.encoding, err.start, err.end, err.reason))
+            self.assertEqual((UnicodeDecodeError, "utf-8", len(raw), len(raw) + 1,
+                              "invalid start byte"), details[0])
+            self.assertEqual(details[0], details[1])
+            self.assertEqual(details[0], details[2])
+
+    def test_cached_tokens_are_frozen_scalar_values(self):
+        from dataclasses import FrozenInstanceError
+        text = (THREE_CARDS.parent / "layouts" / "card.layout").read_text(encoding="utf-8-sig")
+        tokens = tuple(scenario.parse.tokenize(text, "fixture"))
+        self.assertTrue(tokens)
+        self.assertTrue(scenario.parse.Token.__dataclass_params__.frozen)
+        for token in tokens:
+            self.assertIsInstance(token, scenario.parse.Token)
+            self.assertIn(type(token.value), (int, float, str, type(None)))
+        for field in ("kind", "value", "line", "column", "index"):
+            with self.subTest(field=field):
+                with self.assertRaises(FrozenInstanceError):
+                    setattr(tokens[0], field, getattr(tokens[0], field))
+
     def test_same_text_different_source_never_hits(self):
         path = Path("toy")
         cache = scenario._TokenCache()

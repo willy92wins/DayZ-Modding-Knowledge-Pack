@@ -42655,7 +42655,7 @@
           "decision": "merge",
           "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
           "license": "MIT",
-          "source_hash": "4a097bb9b50872efe13b90e70261c256fd1343bb91a4f260987ff801bbc23278",
+          "source_hash": "9ee1e8b187ce63b78b4b84a8869f691f226b715a17049e1d5696aef5268e6ff3",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "dot-collection-token-reuse@2026-12-24",
@@ -42663,7 +42663,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "4a097bb9b50872efe13b90e70261c256fd1343bb91a4f260987ff801bbc23278",
+      "output_hash": "9ee1e8b187ce63b78b4b84a8869f691f226b715a17049e1d5696aef5268e6ff3",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
