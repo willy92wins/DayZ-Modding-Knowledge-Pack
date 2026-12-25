@@ -583,5 +583,140 @@ class TestMethodFastPath(unittest.TestCase):
         )
         self.assertEqual({"SAMPLE_MACRO": 1}, dict(scanned["macros"]))
 
+
+class TestClassHeaderFastPath(unittest.TestCase):
+    SAMPLE = (
+        "// class CommentOnly\n"
+        "/* class BlockCommentOnly */\n"
+        "string label = \"class StringOnly\";\n"
+        "class Alpha\n"
+        "{\n"
+        "    protected int m_AlphaMember;\n"
+        "    void AlphaMethod()\n"
+        "    {\n"
+        "    }\n"
+        "    class Nested\n"
+        "    {\n"
+        "        protected int m_NestedMember;\n"
+        "        void NestedMethod()\n"
+        "        {\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+        "modded class Beta extends Alpha\n"
+        "{\n"
+        "    protected int m_BetaMember;\n"
+        "}\n"
+        "sealed class Gamma\n"
+        "{\n"
+        "}\n"
+        "Class WrongCase\n"
+        "{\n"
+        "}\n"
+        "CLASS ALSO_WRONG\n"
+        "{\n"
+        "}\n"
+        "myclass SubstringNotDecl\n"
+        "{\n"
+        "}\n"
+        "subclass inherits Nothing\n"
+        "{\n"
+        "}\n"
+        "[Attribute]\n"
+        "class Delta\n"
+        "{\n"
+        "    protected int m_DeltaMember;\n"
+        "    void DeltaMethod()\n"
+        "    {\n"
+        "    }\n"
+        "}\n"
+        "class\n"
+        "{\n"
+        "}\n"
+        "class Epsilon\n"
+        "{\n"
+        "    protected int m_EpsilonMember;\n"
+        "}\n"
+        "proto class Zeta\n"
+        "{\n"
+        "}\n"
+    )
+
+    @staticmethod
+    def scan_text(text):
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "sample.c"
+            path.write_text(text, encoding="utf-8")
+            return build_vanilla_index.scan_file(path, "sample.c")
+
+    def test_plain_file_never_calls_class_header_regex(self):
+        text = "string value = \"plain\";\nvoid Func()\n{\n}\n"
+        matcher = _CountingMatcher(build_vanilla_index.CLASS_HEADER_RE)
+        with mock.patch.object(build_vanilla_index, "CLASS_HEADER_RE", matcher):
+            scanned = self.scan_text(text)
+        self.assertEqual([], matcher.inputs)
+        self.assertEqual([], scanned["classes"])
+
+    def test_lines_without_class_skip_class_header_regex(self):
+        sanitized, _warnings = build_vanilla_index.strip_enforce_comments_and_strings(
+            self.SAMPLE, "sample.c"
+        )
+        lines = sanitized.splitlines()
+        expected = [line for line in lines if "class" in line]
+        matcher = _CountingMatcher(build_vanilla_index.CLASS_HEADER_RE)
+        with mock.patch.object(build_vanilla_index, "CLASS_HEADER_RE", matcher):
+            self.scan_text(self.SAMPLE)
+        self.assertEqual(expected, matcher.inputs)
+        self.assertLess(len(expected), len(lines))
+        self.assertTrue(any(item.strip() == "class" for item in matcher.inputs))
+        self.assertTrue(any("myclass" in item for item in matcher.inputs))
+        self.assertTrue(any("subclass" in item for item in matcher.inputs))
+        self.assertFalse(any("WrongCase" in item for item in matcher.inputs))
+        self.assertFalse(any("ALSO_WRONG" in item for item in matcher.inputs))
+        self.assertFalse(any("CommentOnly" in item for item in matcher.inputs))
+
+    def test_reports_preserved_for_declarations_and_misleading_text(self):
+        scanned = self.scan_text(self.SAMPLE)
+        self.assertEqual(
+            [
+                ("Alpha", "", True, 4),
+                ("Nested", "", False, 10),
+                ("Beta", "Alpha", True, 18),
+                ("Gamma", "", True, 22),
+                ("Delta", "", True, 38),
+                ("Epsilon", "", True, 48),
+                ("Zeta", "", True, 52),
+            ],
+            [
+                (item["name"], item["base"], item["global"], item["line"])
+                for item in scanned["classes"]
+            ],
+        )
+        self.assertEqual(
+            [
+                ("AlphaMethod", "Alpha", (), 7),
+                ("NestedMethod", "Nested", (), 13),
+                ("DeltaMethod", "Delta", (), 41),
+            ],
+            [
+                (item["name"], item["owner"], item["params"], item["line"])
+                for item in scanned["methods"]
+            ],
+        )
+        self.assertEqual(
+            [
+                ("m_AlphaMember", "Alpha", 6),
+                ("m_NestedMember", "Nested", 12),
+                ("m_BetaMember", "Beta", 20),
+                ("m_DeltaMember", "Delta", 40),
+                ("m_EpsilonMember", "Epsilon", 50),
+            ],
+            [
+                (item["name"], item["owner"], item["line"])
+                for item in scanned["members"]
+            ],
+        )
+        self.assertEqual({}, dict(scanned["macros"]))
+
 if __name__ == "__main__":
     unittest.main()
