@@ -1,6 +1,8 @@
 """Offline CLI checks for the optional DayZ stringtable placeholder linter."""
 import codecs
+from collections import Counter
 import hashlib
+import importlib.util
 from pathlib import Path
 import subprocess
 import sys
@@ -133,6 +135,96 @@ class PlaceholderCliTests(unittest.TestCase):
                 self.assertEqual(r.returncode, 2)
                 self.assertEqual(r.stdout, "")
 
+
+
+class PlaceholderCheckTests(unittest.TestCase):
+    def load_tool(self):
+        spec = importlib.util.spec_from_file_location("placeholder_check_tests", TOOL)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    @staticmethod
+    def diagnostic(tool, line, key, locale, got, want):
+        return (f"line {line}: key={key!r} locale={locale!r} "
+                f"actual={tool.fmt(got)} expected={tool.fmt(want)} "
+                f"missing={tool.fmt(want - got)} extra={tool.fmt(got - want)} "
+                "reference='English'")
+
+    def test_exact_counts_diagnostics_duplicates_and_literals(self):
+        tool = self.load_tool()
+        header = ["Language", "English", "French", "German", "Spanish", "Italian"]
+        rows = [
+            (2, ["STR_DUP", "%1 %1", "%1", "%1 %1 %1", "", "50% off"]),
+            (3, ["STR_MISS", "", "plain", "%1", "", "%z"]),
+            (4, ["STR_UNCHECKED", "", "plain", "%z", "", "100%"]),
+            (5, ["STR_MATCH", "%2 %1 %1", "%1 %2 %1", "%1 %1 %2", "", ""]),
+        ]
+        out, errors, checked, blank, unchecked = tool.check(header, rows)
+        want = Counter({"%1": 2})
+        self.assertEqual(out, [
+            self.diagnostic(tool, 2, "STR_DUP", locale, got, want)
+            for locale, got in zip(("French", "German", "Italian"),
+                                   (Counter({"%1": 1}), Counter({"%1": 3}), Counter()))
+        ])
+        self.assertEqual(errors, [
+            "line 3: key='STR_MISS' missing-reference: English and Original "
+            "are blank but locale(s) ['German'] contain numbered tokens"
+        ])
+        self.assertEqual((checked, blank, unchecked), (5, 5, 1))
+
+    def test_str_subclass_is_not_skipped(self):
+        tool = self.load_tool()
+
+        class MaskedToken(str):
+            def __contains__(self, item):
+                return False
+
+        self.assertEqual(tool.check(
+            ["Language", "English", "French"],
+            [(7, ["STR_SUB", "plain", MaskedToken("%1")])],
+        ), ([self.diagnostic(tool, 7, "STR_SUB", "French",
+                              Counter({"%1": 1}), Counter())], [], 1, 0, 0))
+
+    def test_work_count_only_skips_exact_plain_target_with_empty_reference(self):
+        tool = self.load_tool()
+        real_token = tool.TOKEN
+
+        class TrackingToken:
+            def __init__(self):
+                self.calls = []
+
+            def findall(self, value):
+                self.calls.append(value)
+                return real_token.findall(value)
+
+            def search(self, value):
+                return real_token.search(value)
+
+        class PlainSub(str):
+            pass
+
+        tracker = TrackingToken()
+        tool.TOKEN = tracker
+        rows = [
+            (2, ["STR_PLAIN_EMPTY", "plain", "plain", "100%", ""]),
+            (3, ["STR_SUB_EMPTY", "plain", PlainSub("plain"), "", ""]),
+            (4, ["STR_WANT_TOKEN", "%1", "plain", "%1", "%2"]),
+        ]
+        out, errors, checked, blank, unchecked = tool.check(
+            ["Language", "English", "French", "German", "Spanish"], rows)
+        self.assertEqual(len(tracker.calls), 8)
+        self.assertEqual(tracker.calls[:2], ["plain", "100%"])
+        self.assertIs(type(tracker.calls[2]), str)
+        self.assertIsInstance(tracker.calls[3], PlainSub)
+        self.assertEqual(tracker.calls[4:], ["%1", "plain", "%1", "%2"])
+        want = Counter({"%1": 1})
+        self.assertEqual(out, [
+            self.diagnostic(tool, 4, "STR_WANT_TOKEN", "French", Counter(), want),
+            self.diagnostic(tool, 4, "STR_WANT_TOKEN", "Spanish", Counter({"%2": 1}), want),
+        ])
+        self.assertEqual(errors, [])
+        self.assertEqual((checked, blank, unchecked), (6, 3, 0))
 
 if __name__ == "__main__":
     unittest.main()
