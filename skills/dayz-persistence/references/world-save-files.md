@@ -117,3 +117,25 @@ be converted to load without the mod. Nothing has to be installed again. Done of
 8. With the server stopped and its folder copied, replace the files. At the next start, before anyone joins, look
    for the stamp and the number of items you expect in each file, and for 0 lines of
    `Scripted variables corrupted upon` in the script log.
+
+## Items kept outside `storage_1/data`
+
+[EXACT][CLAIM-PERS-REMOVED-MOD-SIDE-FILES] Some mods put items away in files of their own and keep there everything
+`OnStoreSave` wrote, with the removed mod's bytes inside. Converting the world does not touch those files, and
+neither does a start in uninstall mode while the items stay put away. What the bytes do depends on the format.
+(offline_tested, 2026-12-25)
+
+- **One file per item.** Bytes at the end of the file do no harm if the reader stops after `OnStoreLoad`. Virtual
+  Storage Module 1.0.3 does (`VSMStoreComponent.OnRestore`). It keeps each item in
+  `storage_1/virtual/<class>_<id>/ctx/<number>.vsm`: the storage version and then what `OnStoreSave` wrote. In the
+  six files of one server the text of the removed mod was the last thing. In a weapon, a magazine or a grenade it
+  would be in the middle, because the subclass writes after it.
+- **Many items in one stream.** Everything after the first cut point shifts. A garage mod had one file per vehicle:
+  273 files with 13,075 vehicles and items, each with the text in the middle. The same cut converted them offline,
+  with every item of the file's own list found. **No game has loaded the result.**
+
+To find such files, look in the profile and mission folders for binary files that hold the
+[CF frame](cf-modstorage.md#framing) of an item. Convert them before anyone takes the items out.
+
+`<id>` in the folder name is the record's 16-byte id read as four little-endian `i32`, written one after another
+without the minus signs. With it you can check that every folder still has its container in the world.

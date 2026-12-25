@@ -6294,6 +6294,19 @@
       "verification_level": "offline_tested"
     },
     {
+      "artifact_id": "file/skills/dayz-persistence/references/world-save-files.md",
+      "claim_id": "CLAIM-PERS-REMOVED-MOD-SIDE-FILES",
+      "evidence_locator": "Private copy of a live 1.30.164.484 server's files, 2026-12-25, after the removal of an addon that wrote one string after super.OnStoreSave(ctx) in ItemBase, CarScript and BoatScript. Virtual Storage Module (Workshop 3462234878, mod.cpp version 1.0.3): Scripts/4_World/Classes/Components/Components/StoreComponent.c:17-26 writes SaveVersion() and OnStoreSave to one file per item, :39-61 reads them and returns; ItemBase.c:630-655 builds the folder id from GetPersistentID; 6 of 6 item files end with the string, 19 of 19 folders matched by id and class to a container in the world. Garage mod, by its data only: 273 of 273 files walked by their own item list, 13,116 entries, 41 without saved data, 13,075 cuts, 17 different skin names found at the cut points, originals identical after putting the bytes back. Not tested: taking a vehicle or an item out in a game.",
+      "license": "MIT",
+      "line_end": 126,
+      "line_start": 123,
+      "observed_at": "2026-12-25",
+      "promotion_artifact_id": "skill/dayz-persistence",
+      "source_id": "pack-r21-authored",
+      "source_revision": "removed-mod-side-files@2026-12-25",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/skills/dayz-rigorous-data-audit/skill.md",
       "claim_id": "CLAIM-QUEUE-340-DAYZ-RIGOROUS-DATA-AUDIT",
       "evidence_locator": "SP-340 SP-461 SP-538 SP-557 SP-564. Fresh/invalid/alternate profile controls, 2026-12-03. DayZServer 1.30 admin log dated 2026-12-04, header and file close time in Europe/Madrid. The clock of other log types was not measured.",

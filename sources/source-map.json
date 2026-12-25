@@ -4199,10 +4199,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "world-save-files@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The Unreleased bullet of the world save files also names items kept in other mods' files.",
+          "license": "MIT",
+          "source_hash": "5c339a8fa5edfe0c0127e8f8078179a33f7ca05a35dca2a0236edad1eb4d52dd",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "removed-mod-side-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "513858c499827d7c1a15b417a5c86d0b92b3a3ce473835cbccabe962dd59f5ef",
+      "output_hash": "5c339a8fa5edfe0c0127e8f8078179a33f7ca05a35dca2a0236edad1eb4d52dd",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -19778,10 +19788,20 @@
           "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
           "source_revision": "world-save-files@2026-12-25",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One more step before removing a mod that appends to a base class: look for items kept in other mods' files. The id is pointed to where its place in the record is described.",
+          "license": "MIT",
+          "source_hash": "e79e92d684c218af1ada536016c58b9c188c798fe9a93f86c07be0c6b1598e9c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
+          "source_revision": "removed-mod-side-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "98b3edcbb153ad860cc64a8f44d0c6368c70d041917601d26a01fee47dedd9fd",
+      "output_hash": "e79e92d684c218af1ada536016c58b9c188c798fe9a93f86c07be0c6b1598e9c",
       "output_path": "skills/dayz-persistence/references/vanilla-stream.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -19800,10 +19820,20 @@
           "source_path": "skills/dayz-persistence/references/world-save-files.md",
           "source_revision": "world-save-files@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Section on items kept outside storage_1/data: one file per item and many items in one stream, read from a private copy of a live server's files. No server name, address, player data or third-party code.",
+          "license": "MIT",
+          "source_hash": "88a2c14567c42e3aea9ca3d38dbf422dda8c08c7cc8520c894a7ebf469f035b7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/world-save-files.md",
+          "source_revision": "removed-mod-side-files@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3f2b3a0839b9c77ba4ed844a613a35cff63f059576b805d053ba32a75599592d",
+      "output_hash": "88a2c14567c42e3aea9ca3d38dbf422dda8c08c7cc8520c894a7ebf469f035b7",
       "output_path": "skills/dayz-persistence/references/world-save-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "offline_tested"
@@ -32993,10 +33023,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "world-save-files@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registered CLAIM-PERS-REMOVED-MOD-SIDE-FILES; moved the ranges of the dayz-persistence claims below the edited text.",
+          "license": "MIT",
+          "source_hash": "a1116fc728f8bcd49bd76360fcc4d59c56e14e222f4d066cd6c705b1a0fa8c6f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "removed-mod-side-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d64b3f49026c842fc71f11edb00884d860a5b67db225e8b20074e116a3a0cfaa",
+      "output_hash": "a1116fc728f8bcd49bd76360fcc4d59c56e14e222f4d066cd6c705b1a0fa8c6f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

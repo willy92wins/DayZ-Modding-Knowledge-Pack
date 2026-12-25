@@ -12,7 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   without the game, and how to convert an earlier save when a mod that wrote in a base class is gone. Read offline from
   3,666 files of 1.29 and 1.30 worlds and from a live 1.30.164.484 server (2026-12-25). No game has loaded a converted save
   yet. `references/vanilla-stream.md` gains how to remove such a mod and what its removal broke on that server: 20,936
-  objects loaded wrong, and the next save kept the wrong values (SP-579). `dayz-rigorous-data-audit` points to the layout.
+  objects loaded wrong, and the next save kept the wrong values (SP-579). It also covers items that garages and
+  virtual storages keep in their own files, where the removed mod's data stays. `dayz-rigorous-data-audit` points to the layout.
 - `dayz-pbo-build`, `dayz-model-pipeline`, `dayz-vehicles`, `dayz-enforce-script-reference`,
   `dayz-animation-pipeline`: six facts from rebuilding a helicopter (`CarScript`, 13 seats), read
   from the sources and the game's scripts and computed offline, none seen in the game (2026-12-24).

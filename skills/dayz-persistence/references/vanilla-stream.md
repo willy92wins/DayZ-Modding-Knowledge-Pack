@@ -135,18 +135,21 @@ To remove such a mod:
 2. Start the server once with the mod in its uninstall mode, in which it reads and no longer writes,
    and let a full save finish. Remove it after that. If it has no such mode, a small
    addon that does the same can take its place for that start.
-3. Remember the characters. Each one is rewritten in `players.db` only when its player
+3. Look for mods that keep items in their own files, such as garages and virtual storages. What is put away
+   there is not saved again:
+   [items kept outside storage_1/data](world-save-files.md#items-kept-outside-storage_1data).
+4. Remember the characters. Each one is rewritten in `players.db` only when its player
    joins, so those who stay away keep the old format.
-4. Restore the save and the mod list together. An old save needs the mods it was
+5. Restore the save and the mod list together. An old save needs the mods it was
    written with.
-5. Count the `Scripted variables corrupted upon` lines of the first start without the
+6. Count the `Scripted variables corrupted upon` lines of the first start without the
    mod before letting anyone in, and compare them with the start before.
 
 If the mod is already gone and the items loaded wrong, copy `storage_1` before the
 server saves again. A save from before the removal can be converted to load without
 the mod: [world-save-files.md](world-save-files.md#take-a-removed-mods-data-out-of-a-good-save).
-To compare two saves, pair the objects by the 16-byte id at the end of each record. The
-class is stored as a number: `hash = hash * 37 + lower-case byte`.
+To compare two saves, pair the objects by the 16-byte id
+([where it is](world-save-files.md#layout-of-dynamic_nnn-and-vehicles)). The class is stored as a number: `hash = hash * 37 + lower-case byte`.
 
 ## Verification checklist
 
