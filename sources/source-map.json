@@ -34384,10 +34384,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/p3d_to_gltf.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh vertex and material lookup optimization and parity tests; local DeepSeek proposal independently validated offline by Dot, GLB bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "d9d19e955a81aec26fc278cd5cbd69296a5f82e5019aa1670a1775ce6a40ccfc",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/p3d_to_gltf.py",
+          "source_revision": "6fc9be5af80d5702c708600649de0ce236a2503e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b87acd93639657bd6daea64a7d5a663adfe4c08276f16519d255b4619f7b749b",
+      "output_hash": "d9d19e955a81aec26fc278cd5cbd69296a5f82e5019aa1670a1775ce6a40ccfc",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/p3d_to_gltf.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34674,10 +34684,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_p3d_to_glb.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh vertex and material lookup optimization and parity tests; local DeepSeek proposal independently validated offline by Dot, GLB bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "1a70cbbf25996d2599bc0f1c19a9b203630589834a8e0bb9690e88cb90a2c8d4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_p3d_to_glb.py",
+          "source_revision": "6fc9be5af80d5702c708600649de0ce236a2503e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "90a31c49633009e82de318bf948ca6cbdf23839c4b6f3f8bc3f86769b15210b5",
+      "output_hash": "1a70cbbf25996d2599bc0f1c19a9b203630589834a8e0bb9690e88cb90a2c8d4",
       "output_path": "tools/dayz-3d-viewer/tests/test_p3d_to_glb.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
