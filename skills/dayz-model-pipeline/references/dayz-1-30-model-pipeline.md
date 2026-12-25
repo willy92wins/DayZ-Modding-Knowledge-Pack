@@ -29,6 +29,77 @@ fallback, not a substitute for visual proxies.
 There is no Enforce Script call-site in this extract that names the LOD
 fallback — it is engine C++. Do not invent an API for it.
 
+## A proxy model with an inventory slot in the collision levels of a building without inventory closes the client
+
+**Rule:** in a building or any other static object without inventory, no proxy
+whose model has a `CfgNonAIVehicles` class `Proxy<model name>` with
+`inventorySlot` goes in Geometry, View Geometry or Fire Geometry. The section
+above puts attachment proxies in View Geometry; that is only for an object that
+has that slot. In an object without inventory the same proxy closes the client.
+
+[EXACT][CLAIM-SLOT-PROXY-BUILDING-CLOSE-130] Symptom, as somebody would search
+for it: `Access violation. Illegal read ... at 0x0`, instruction
+`DayZDiag_x64.exe+0xb459f6` (DayZDiag 1.30.164484), script stack `OnStepEvent`,
+`4_World/entities/dayzplayerimplement.c:3396`. The client closed twice
+(2026-12-23 and 2026-12-25), client and server on one PC, when the player walked
+next to a mod building. That line is the vegetation sound of the footsteps:
+every third step event (`m_StepCounterVegetation` incremented at
+`4_World/entities/dayzplayerimplement.c:3383`, tested `>= 3` at line 3385) it
+calls `g_Game.IsBoxCollidingGeometry(position, orientation, edgeLength,
+ObjIntersectView, ObjIntersectNone, ...)` with `edgeLength = Vector(0.75, 2.5,
+0.75)` (`4_World/entities/dayzplayerimplement.c:3391`). So the query runs
+against the View Geometry of whatever is near any walking player, with nobody
+aiming or using anything. The building was static, without inventory, and cited
+`dz\gear\books\book_kniga.p3d` as a proxy in its collision levels, to decorate a
+room. The game has a class for that model, `CfgNonAIVehicles/ProxyBook_kniga :
+ProxyAttachment`, with `inventorySlot[] = {"Book"}`
+(`DZ/gear/cooking/config.cpp:2077`). The reading of the two dumps: for such a
+piece the engine asks the building's inventory for that slot, and the pointer to
+the inventory is null. A piece without such a class has slot -1 and the engine
+skips that step. In both dumps the piece is the book: same position matrix, same
+slot number (5120167). Read from the dumps and the files; the engine step itself
+was not run again.
+
+The usual models are the ones that can be picked up or attached. The game's
+configs give 253 models with a `CfgNonAIVehicles` class `Proxy<model name>` with
+`inventorySlot`; examples: `book_kniga` ("Book"), `cookingpot`
+("CookingEquipment"), `alarmclock` ("TriggerAlarmClock"), `bp_rope` ("Rope",
+"Material_FPole_Rope"), `battery_car` ("CarBattery", "LargeBattery"),
+`battery_truck` ("TruckBattery", "LargeBattery") and `tomato_seeds` ("SeedBase_1"
+to "SeedBase_13"). The installed packages name 339 `Proxy*` classes.
+
+Check before packing: list the proxy names of the Geometry, View Geometry and
+Fire Geometry levels with `python -m py3d info model.p3d`. `lod.N.kind` names the
+level and `lod.N.selections` lists each proxy as `proxy:...\model.p3d.NNN` (py3d
+reads MLOD only, not ODOL). Compare the model file name without extension with
+the game's `CfgNonAIVehicles` classes: a class `Proxy<model name>` with
+`inventorySlot` marks a model that must stay out of those three levels on an
+object without inventory.
+
+[EXACT][CLAIM-SLOT-PROXY-CENSUS-130] What the game's own models do: of the 3,562
+models under `dz\structures` in the installed `structures*.pbo` (DayZ 1.30, ODOL
+v56; 2,642 in `dz\structures` and 920 in `dz\structures_bliss`), all read, none
+unreadable, the only ones that cite a model with a slot in Geometry, View
+Geometry or Fire Geometry are `garden_plot` (proxy `tomato_seeds`, slots
+`SeedBase_1` to `SeedBase_13`) and `radio_panelbig`, `radio_panelpas` (proxy
+`battery_car`, slots `CarBattery`, `LargeBattery`); those three are objects with
+an inventory. `wreck_truck01_aban1_command` and `wreck_truck01_aban1_firetruck`
+cite `replacement_headlight` (slots `Reflector_1_1`, `Reflector_2_1`) only in
+the visual levels. No model of `dz\structures` cites any of the 86 names the
+installed packages carry as `Proxy*` without a slot class in the unpacked configs.
+
+What to do instead: keep the slot model out of Geometry, View Geometry and Fire
+Geometry of an object without inventory. Two of the game's `wreck_truck01*`
+models (`wreck_truck01_aban1_command`, `wreck_truck01_aban1_firetruck`) keep
+`replacement_headlight` only in the visual levels. [DESIGN] A copy of the mesh in
+the mod's own `.p3d`, under a name that no `Proxy*` class has, would have slot -1
+and the engine would skip that step: this is an inference from the slot check
+above, not tried in game.
+
+Not tried: walking next to the corrected building in the game; whether the engine
+draws such a proxy when it is only in the visual levels of a building; a retail
+client; a dedicated server.
+
 ## `-cacheP3D=0/1` and `.p3dcache` next to unbinarized meshes
 
 (since 1.30 [CHANGELOG], `work\changelog-1.30-exp-modding.md:11`):

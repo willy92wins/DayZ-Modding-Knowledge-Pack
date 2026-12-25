@@ -4269,10 +4269,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One [Unreleased] Added entry for the slot proxy in the collision levels of a building without inventory and the three skills updated.",
+          "license": "MIT",
+          "source_hash": "b8b35218f1a6349c2743507119ded2a904314c7cc5a99f3ad7e188cf6efed130",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a9cf53b5d032c1437a753df8d0fd54a8d814364268753db98278e17276f551e7",
+      "output_hash": "b8b35218f1a6349c2743507119ded2a904314c7cc5a99f3ad7e188cf6efed130",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -14576,10 +14586,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "House-furniture proxy paragraph: sentence for whoever furnishes a house by adding proxies (no slot proxy in Geometry, ViewGeometry or FireGeometry of a building without inventory), with a link.",
+          "license": "MIT",
+          "source_hash": "d9facdf41cad62041b0f2e5b29f9fc247a59efbe8e4e5ce078074af49c9bb82a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5c4c4675b8e2e0e0a920fa7033d52c4a5bca91220012cc22afdedd870154ac52",
+      "output_hash": "d9facdf41cad62041b0f2e5b29f9fc247a59efbe8e4e5ce078074af49c9bb82a",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -16660,10 +16680,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rule 14: sentence that the ViewGeometry proxy duplication is only for an object that has the slot (a building without inventory closes the client), with a link to the new reference section, and a symptom-table row for the crash.",
+          "license": "MIT",
+          "source_hash": "5003c6e83efb6bd7150bf1382cc0987db32e9479344d3484d2edd3c69578cc9b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c4ab6483cf5f8b4fb205fc002f151e51aaa1d94e29c4401c97eabf84c991f593",
+      "output_hash": "5003c6e83efb6bd7150bf1382cc0987db32e9479344d3484d2edd3c69578cc9b",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -17878,10 +17908,20 @@
           "source_path": "skills/dayz-p3d-audit/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Diagnostic decision tree step 5: new check for a slot proxy in Geometry, ViewGeometry or FireGeometry of an object without inventory, with the py3d info command that lists the proxy names of each level and a link to the reference section.",
+          "license": "MIT",
+          "source_hash": "2ffb494e45e275b1d2a568e5716e841bc6574ac581114893d5dde486bae1c3d8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/SKILL.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "20b9edcc615550e8a90b001a51377bca64251f9f917864a402b338d58a5a2a6e",
+      "output_hash": "2ffb494e45e275b1d2a568e5716e841bc6574ac581114893d5dde486bae1c3d8",
       "output_path": "skills/dayz-p3d-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -33561,10 +33601,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registers CLAIM-SLOT-PROXY-BUILDING-CLOSE-130 and CLAIM-SLOT-PROXY-CENSUS-130 and moves with the diff the line ranges of the existing claims after the new lines.",
+          "license": "MIT",
+          "source_hash": "74a73512a2d8d45d1ca036fc41756e227e892becad5242e50bbe55b3ce6b435a",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3eb1199a8be13a6a05a15678ba26952d67407ae92b3fca1dd6df67e47e3130a7",
+      "output_hash": "74a73512a2d8d45d1ca036fc41756e227e892becad5242e50bbe55b3ce6b435a",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -50527,10 +50577,20 @@
           "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section after the View Geometry inventory-attachment section: in a building or other static object without inventory no proxy whose model has a CfgNonAIVehicles Proxy<model name> class with inventorySlot goes in Geometry, View Geometry or Fire Geometry; symptom, cause, slot model names, check before packing, census of the installed structures*.pbo and what is not tried.",
+          "license": "MIT",
+          "source_hash": "101e46e86610faca73b024b8905a8dd8608e374ee92761a370e92633fa92f17d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2bac121705a034466b435595592864264176cf922b923c903eea76042e3b8782",
+      "output_hash": "101e46e86610faca73b024b8905a8dd8608e374ee92761a370e92633fa92f17d",
       "output_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "historical"
