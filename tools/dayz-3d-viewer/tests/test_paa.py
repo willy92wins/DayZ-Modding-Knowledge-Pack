@@ -1,10 +1,12 @@
 from dayz_3d_viewer import PAAFile, convert_paa_to_png
-from dayz_3d_viewer.paa_to_png import PAA_RGBA8888, decode_rgba8888
+from dayz_3d_viewer.paa_to_png import PAA_RGBA8888, decode_rgba8888, lzss_decode
 
-from _support import write_dxt1_paa, write_rgba8888_paa
+from _support import lzss_literals, write_dxt1_paa, write_rgba8888_paa
 
 
 def test_rgba8888_round_trip_pixels(tmp_path):
+    from PIL import Image
+
     pixels = []
     for index in range(16):
         pixels.append((index * 16, 32, 64, 255))
@@ -21,6 +23,11 @@ def test_rgba8888_round_trip_pixels(tmp_path):
     convert_paa_to_png(str(paa_path), str(png))
     assert png.is_file()
     assert png.stat().st_size > 0
+    with Image.open(png) as decoded:
+        assert decoded.mode == "RGBA"
+        assert decoded.size == (4, 4)
+        for index, expected in enumerate(pixels):
+            assert decoded.getpixel((index % 4, index // 4)) == expected
 
 
 def test_decode_rgba8888_exact_data_preserves_rows_and_alpha():
@@ -139,3 +146,68 @@ def test_swiz_tag_is_recorded_and_not_applied(tmp_path):
     source = inspect.getsource(paa_to_png.PAAFile.decode_mipmap)
     assert "SWIZ" not in source
     assert "tags" not in source
+
+
+def test_lzss_decode_mixed_literal_groups_and_backreferences():
+    stream = b"\xFF" + b"abcdefgh" + b"\x0F" + b"ijkl" + bytes((8, 2))
+    assert lzss_decode(stream, 17) == b"abcdefghijklefghi"
+
+
+def test_lzss_decode_literal_group_wraps_ring_buffer():
+    initial = bytes(index & 0xFF for index in range(4080))
+    stream = (
+        lzss_literals(initial)
+        + b"\x7F"
+        + b"abcdefg"
+        + bytes((7, 0))
+        + b"\xFF"
+        + b"12345678"
+        + b"\x00"
+        + bytes((8, 5))
+    )
+    expected = initial + b"abcdefg" + b"abc" + b"12345678" + b"12345678"
+    assert lzss_decode(stream, len(expected)) == expected
+
+
+def test_lzss_decode_literal_group_output_and_input_limits():
+    stream = b"\xFF" + b"abcdefgh"
+    assert lzss_decode(stream, 0) == b""
+    assert lzss_decode(stream, 5) == b"abcde"
+    assert lzss_decode(stream, 8) == b"abcdefgh"
+    assert lzss_decode(b"", 8) == b""
+    assert lzss_decode(b"\xFF", 8) == b""
+    assert lzss_decode(b"\xFF" + b"abc", 8) == b"abc"
+
+
+def test_lzss_decode_bytes_subclass_falls_back_to_python_indexing():
+    class ReversedBytes(bytes):
+        def __getitem__(self, index):
+            value = super().__getitem__(index)
+            return 255 - value if isinstance(index, int) else value
+
+    desired = b"abcdefgh"
+    data = ReversedBytes(bytes((0,)) + bytes(255 - value for value in desired))
+    assert lzss_decode(data, len(desired)) == desired
+
+
+def test_lzss_decode_bulk_output_only_for_exact_full_literal_group(monkeypatch):
+    from dayz_3d_viewer import paa_to_png
+
+    calls = []
+
+    class CountedBuffer(bytearray):
+        def append(self, value):
+            calls.append(("append", 1))
+            return super().append(value)
+
+        def extend(self, values):
+            calls.append(("extend", len(values)))
+            return super().extend(values)
+
+    monkeypatch.setattr(paa_to_png, "bytearray", CountedBuffer, raising=False)
+    packed = b"\xFFabcdefgh"
+    assert lzss_decode(packed, 8) == b"abcdefgh"
+    assert calls == [("extend", 8)]
+    calls.clear()
+    assert lzss_decode(bytearray(packed), 8) == b"abcdefgh"
+    assert calls == [("append", 1)] * 8
