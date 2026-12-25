@@ -442,5 +442,146 @@ class TestPreprocessorFastPath(unittest.TestCase):
                          [("m_ConsoleMember", "ConsoleOnly"),
                           ("m_UnknownMember", "UnknownClass"), ("m_PlainMember", "Plain")])
 
+
+class _CountingMatcher:
+    def __init__(self, pattern):
+        self.pattern = pattern
+        self.inputs = []
+
+    def match(self, text):
+        self.inputs.append(text)
+        return self.pattern.match(text)
+
+
+class TestMethodFastPath(unittest.TestCase):
+    SAMPLE = (
+        "class Alpha\n"
+        "{\n"
+        "    protected int m_AlphaMember;\n"
+        "    int literal = (1 + 2);\n"
+        "    void NotAMethod;\n"
+        "    void PlainMethod()\n"
+        "    {\n"
+        "    }\n"
+        "    void MultiLine(\n"
+        "        int first,\n"
+        "        int second\n"
+        "    )\n"
+        "    {\n"
+        "    }\n"
+        "    if (ready)\n"
+        "    void ~Alpha()\n"
+        "    weird (\n"
+        "        stuff\n"
+        "    )\n"
+        "    void AfterMalformed()\n"
+        "    {\n"
+        "    }\n"
+        "}\n"
+        "#ifdef SAMPLE_MACRO\n"
+        "class ConsoleOnly\n"
+        "{\n"
+        "    protected int m_ConsoleMember;\n"
+        "    void ConsoleMethod()\n"
+        "    {\n"
+        "    }\n"
+        "}\n"
+        "#endif\n"
+    )
+
+    @staticmethod
+    def scan_text(text):
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "sample.c"
+            path.write_text(text, encoding="utf-8")
+            return build_vanilla_index.scan_file(path, "sample.c")
+
+    def test_no_parentheses_lines_skip_method_matchers(self):
+        # Red before the guard: every line called both collect_method_signature
+        # and METHOD_PATTERN. Green: only lines carrying "(" reach them.
+        original_collect = build_vanilla_index.collect_method_signature
+        collected = []
+
+        def counting_collect(lines, index):
+            collected.append(index)
+            return original_collect(lines, index)
+
+        matcher = _CountingMatcher(build_vanilla_index.METHOD_PATTERN)
+        with mock.patch.multiple(
+            build_vanilla_index,
+            collect_method_signature=counting_collect,
+            METHOD_PATTERN=matcher,
+        ):
+            scanned = self.scan_text(self.SAMPLE)
+
+        expected = [
+            index
+            for index, line in enumerate(self.SAMPLE.splitlines())
+            if "(" in line
+        ]
+        self.assertEqual(expected, collected)
+        self.assertEqual(len(expected), len(matcher.inputs))
+        self.assertEqual(
+            ["PlainMethod", "MultiLine", "AfterMalformed", "ConsoleMethod"],
+            [item["name"] for item in scanned["methods"]],
+        )
+
+    def test_declaration_lines_and_macro_counts_unchanged(self):
+        scanned = self.scan_text(self.SAMPLE)
+        self.assertEqual(
+            [
+                (
+                    "Alpha",
+                    1,
+                    frozenset(),
+                    frozenset(),
+                    False,
+                    False,
+                ),
+                (
+                    "ConsoleOnly",
+                    25,
+                    frozenset({"SAMPLE_MACRO"}),
+                    frozenset(),
+                    False,
+                    False,
+                ),
+            ],
+            [
+                (
+                    item["name"],
+                    item["line"],
+                    item["required_defined"],
+                    item["required_undefined"],
+                    item["unknown_pp"],
+                    item["never_compiled"],
+                )
+                for item in scanned["classes"]
+            ],
+        )
+        self.assertEqual(
+            [
+                ("PlainMethod", "Alpha", (), 6),
+                ("MultiLine", "Alpha", ("first", "second"), 9),
+                ("AfterMalformed", "Alpha", (), 20),
+                ("ConsoleMethod", "ConsoleOnly", (), 28),
+            ],
+            [
+                (item["name"], item["owner"], item["params"], item["line"])
+                for item in scanned["methods"]
+            ],
+        )
+        self.assertEqual(
+            [
+                ("m_AlphaMember", "Alpha", 3),
+                ("m_ConsoleMember", "ConsoleOnly", 27),
+            ],
+            [
+                (item["name"], item["owner"], item["line"])
+                for item in scanned["members"]
+            ],
+        )
+        self.assertEqual({"SAMPLE_MACRO": 1}, dict(scanned["macros"]))
+
 if __name__ == "__main__":
     unittest.main()
