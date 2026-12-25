@@ -286,6 +286,64 @@ class TestStripperCodeRuns(unittest.TestCase):
                                   + " " * 6 + " end\n", []))
         self.assertEqual(starts, [0, 15, 24, 38])
 
+
+class TestStripperLineComments(unittest.TestCase):
+    def test_line_comment_lf_crlf_eof_and_short_comments(self):
+        import stripper
+
+        strip = stripper.strip_enforce_comments_and_strings
+        for source, expected in (
+                ("int a; // note\nint b;", "int a;" + " " * 8 + "\nint b;"),
+                ("int a; // note\r\nint b;", "int a;" + " " * 9 + "\nint b;"),
+                ("int a; // no newline", "int a;" + " " * 14),
+                ("//", "  "), ("//x", "   "), ("//x\n", "   \n")):
+            with self.subTest(source=source):
+                self.assertEqual(strip(source), (expected, []))
+
+    def test_line_comment_lf_restores_state_and_line_number(self):
+        import stripper
+
+        masked, warnings = stripper.strip_enforce_comments_and_strings("//a\n//b\n/*")
+        self.assertEqual(masked, "   \n   \n  ")
+        self.assertEqual([(w["rule_id"], w["line"]) for w in warnings],
+                         [(stripper.UNTERMINATED_BLOCK_COMMENT_RULE_ID, 3)])
+
+    def test_line_comment_mixed_with_escaped_string_and_block(self):
+        import stripper
+
+        source = 'var s = "a\\"//b"; // c "d"\nvar t = 1; /* x // y */'
+        expected = ("var s = " + " " * 8 + "; " + " " * 8 + "\n"
+                    + "var t = 1; " + " " * 12)
+        self.assertEqual(stripper.strip_enforce_comments_and_strings(source),
+                         (expected, []))
+
+    def test_non_str_and_subclass_fallback_parity(self):
+        import stripper
+
+        class SubStr(str):
+            pass
+
+        source = 'a //bc\r\n"open'
+        for candidate in (source, SubStr(source), list(source), iter(source)):
+            masked, warnings = stripper.strip_enforce_comments_and_strings(candidate)
+            self.assertEqual(masked, "a" + " " * 6 + "\n" + " " * 5)
+            self.assertEqual([(w["rule_id"], w["line"]) for w in warnings],
+                             [(stripper.UNTERMINATED_STRING_RULE_ID, 2)])
+
+    def test_ordinary_comment_body_is_masked_in_one_slice(self):
+        import stripper
+
+        writes = []
+        class TrackingList(list):
+            def __setitem__(self, key, value):
+                writes.append(key)
+                super().__setitem__(key, value)
+
+        with mock.patch.object(stripper, "list", TrackingList, create=True):
+            result = stripper.strip_enforce_comments_and_strings("//ordinary\n")
+        self.assertEqual(result, (" " * 10 + "\n", []))
+        self.assertEqual(writes, [0, 1, slice(2, 10)])
+
 class TestRvmat(unittest.TestCase):
     def test_super_shader_passes(self):
         exit_code, result = script_validator.run(
