@@ -42508,10 +42508,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "dot-plain-quoted-string@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored draft ordinary UI layout parser optimization and tests from local DeepSeek; offline normal-input tests pass, independent custom hook compatibility regression reproduced and pending correction. Draft only, no merge or runtime change.",
+          "license": "MIT",
+          "source_hash": "2655298dd223dca1d2e33bdc127657fc005b44c6600bb940cd3f01b9071ddebd",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "37f268ef8cd31702a394f18eee7427dfcc4f16ed",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "10b08a92b6b9586b57f8a712fbc2771d0b426702f05c7bac8381177c13eb8582",
+      "output_hash": "2655298dd223dca1d2e33bdc127657fc005b44c6600bb940cd3f01b9071ddebd",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -43244,10 +43254,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "dot-plain-quoted-string@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored draft ordinary UI layout parser optimization and tests from local DeepSeek; offline normal-input tests pass, independent custom hook compatibility regression reproduced and pending correction. Draft only, no merge or runtime change.",
+          "license": "MIT",
+          "source_hash": "1e0a86e99ea63d8c4b82f1d897c3bfbcd5bd28d2c081a9d402152906527f1477",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "37f268ef8cd31702a394f18eee7427dfcc4f16ed",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
+      "output_hash": "1e0a86e99ea63d8c4b82f1d897c3bfbcd5bd28d2c081a9d402152906527f1477",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
