@@ -50,6 +50,12 @@ and sliced-payload hashes, container offset, version, declared resolutions,
 backend identity and per-LOD boundaries/hashes/anatomy counts. A strict error
 returns exit `2` with stable `code`, `message` and optional byte `offset`.
 
+One caveat of the pinned backend: for v54 and v55 it leaves out the 16,384 bytes that the
+standard LZO1X long match adds to its distance, so a decoded table of more than 16 KB can
+be wrong from its first long match on (skin weights, normals, positions); what `inspect`
+prints (boundaries, hashes, counts and names) does not depend on it, and the
+`dayz-pbo-build` skill gives the check for a weight table.
+
 ## Diff
 
 ```powershell
