@@ -7,7 +7,7 @@ description: "Use when: física DayZ, dBody, collision layers, player walks thro
 
 Engine-truth reference for rigid-body work in DayZ mods. Every API claim below was verified against
 the decompiled vanilla v1.24 scripts and re-checked on 1.30.164200 (2026-10-28), 1.30.164289
-(2026-11-09) and 1.30.164423 (2026-12-05); citations are `path:line` on 1.30.164423 relative to the script root, unless labelled 1.29 (treat
+(2026-11-09), 1.30.164423 (2026-12-05) and 1.30.164484 (2026-12-25); citations are `path:line` on 1.30.164484 relative to the script root, unless labelled 1.29 (treat
 line numbers as ±3 — minor drift between builds). When something common-sounding is missing here,
 check section "What does NOT exist" before assuming it exists.
 
@@ -366,8 +366,8 @@ Gameplay physics cannot leave the authority; only cosmetic physics can.
 
 - **No out-of-process channel for per-tick work.** Vanilla scripts expose no native-extension call
   (0 matches for `callExtension`, `LoadLibrary`, `DllImport` in the 1.29 and 1.30 Exp trees). The only
-  network exit is `RestApi`: asynchronous with a callback (`3_game/http/restapi.c:103,123`) or
-  thread-blocking `GET_now`/`POST_now` (`:106-108`, `:126-128`). Fine for slow, latency-tolerant work;
+  network exit is `RestApi`: asynchronous with a callback (`3_game/http/restapi.c:103,125`) or
+  thread-blocking `GET_now`/`POST_now` (`:106-108`, `:128-130`). Fine for slow, latency-tolerant work;
   never for a physics step.
 - **Owner prediction does not remove server work.** The authority consumes and replays the owner's move
   (`3_game/entities/pawn.c:80-81`, `ConsumeMove` `:270-274`), and a native comparison runs as well, with
