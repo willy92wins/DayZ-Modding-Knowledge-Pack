@@ -36774,10 +36774,20 @@
           "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
           "source_revision": "kp-fix-vanilla-index-one-read@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored preprocessor literal-prefix optimization or focused index generator regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or classification policy change.",
+          "license": "MIT",
+          "source_hash": "4dc08139dbeb5ba4e79877eae3e8ef9562b435519bbada6c56dfa4a6eb5ce96f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
+          "source_revision": "cd30e2590145351819f1d952b48b045d218754a1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ac202745aef74e91b25402bbb18aab4ed94ee0f2d044ccea1c1675d3fa31c009",
+      "output_hash": "4dc08139dbeb5ba4e79877eae3e8ef9562b435519bbada6c56dfa4a6eb5ce96f",
       "output_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42130,10 +42140,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored preprocessor literal-prefix optimization or focused index generator regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or classification policy change.",
+          "license": "MIT",
+          "source_hash": "0209a7c9c4a5403f01251a25ecd19db83dc8ffed50e81d2fbc13417e6caa1658",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
+          "source_revision": "cd30e2590145351819f1d952b48b045d218754a1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e45fa44143bb3260b71e242a9bdb1ccc92880efa4538bf6f9a2e5f3ef8cebf42",
+      "output_hash": "0209a7c9c4a5403f01251a25ecd19db83dc8ffed50e81d2fbc13417e6caa1658",
       "output_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
