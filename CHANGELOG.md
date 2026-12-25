@@ -10,7 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-object-placement`: new playbook to find, look at, measure and place game and mod objects with dayzmake's
   `model_find`, `model_render` and `model_info` (>= 3.3.0). `scripts/place_object.py` computes position and angles for a
   class name or a model path, with yaw and scale, and object spawner entries. The rules (centre offset, degrees by class
-  name and radians by model path) were measured on a native Linux DayZServer 1.30.164484 (2026-12-24).
+  class name and radians by model path) were measured on a native Linux DayZServer 1.30.164484 (2026-12-24).
+  `place_object.py` reads UTF-8 (a BOM is accepted) on Windows, from files, standard input and `dayzmake`.
 - `dayz-ai-patterns`: `references/navmesh-generate.md`, how to build a terrain's `.nm` with dayzmake's `navmesh_*` tools.
 - `_shared/dayzmake-mcp.md`: the 32 tools of the dayzmake v3.3.1 server (new: `model_*`, `navmesh_*`). The dayzmake
   release to install is now `v3.3.1` everywhere; `v3.1.0` stays the minimum for packing and signing. `dayz-3d-viewer`,
@@ -18,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-animation-pipeline`: when a `hide` animation hides (`t >= hideValue`, never with swapped limits) and which
   `AnimationSources` class gives the start value. Settles three `[TBD-verify]` notes; `config-driven-animation.md` had the
   comparison the wrong way round, and the "inverse logic" example in `dayz-model-pipeline` did not invert. Measured by the
-  author of dayzmake on 1.30.164484.
+  author of dayzmake on 1.30.164484; the game's `EntityAI.HideSelection` and `ShowSelection` confirm the direction.
 - From the dayzmake v3.3.1 documentation: models that follow the slope (`dayz-model-pipeline`), a mod that cuts a config
   class off from its base (`dayz-enforce-script-reference`), turned classes in world files and the limits of
   `GetCollisionBox` (`dayz-object-placement`), how far the generated navmesh matches the shipped one (`dayz-ai-patterns`),

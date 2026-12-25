@@ -4239,10 +4239,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Half a line in the existing dayz-object-placement entry (UTF-8 input on Windows) and half a line in the existing dayz-animation-pipeline entry (game scripts confirm the hide direction).",
+          "license": "MIT",
+          "source_hash": "09a1d27df914a1ba22e59747dc00ad381edc4d8f95358248ca16144bd4365aed",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b7f47e87a7b5342c1c06512b0ea677f3199a4025599882eee5676a1080a6a99d",
+      "output_hash": "09a1d27df914a1ba22e59747dc00ad381edc4d8f95358248ca16144bd4365aed",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -11048,10 +11058,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds one sentence to 'When a part is hidden, and how it starts': the game's EntityAI.HideSelection and ShowSelection (entityai.c:3355-3371, DayZ 1.30.164484) confirm the hide direction for limits 0..1, and what that does not prove.",
+          "license": "MIT",
+          "source_hash": "2c8b906b90b69526502b1395b7fd7e6259865b3db0fd351cedca1d551f51f929",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "1e2326d362cb50c507dd0eb102131906fd0ca2fa77cb1f9fbe0225d264ec351e",
+      "output_hash": "2c8b906b90b69526502b1395b7fd7e6259865b3db0fd351cedca1d551f51f929",
       "output_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -33331,10 +33351,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "CLAIM-ANIM-HIDE-THRESHOLD gets the game-script observation in its evidence and a new observed_at; its range moves with the added line; no level change.",
+          "license": "MIT",
+          "source_hash": "512e635c70b4233d2b6b0a0ebfc1cffd151a98ef60a0ff7ba9d6be6024608eaa",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "bb3af19bfeaeda4fbe4704c4d81f11d62c1a2c32171871d9fa55d7b1a038330d",
+      "output_hash": "512e635c70b4233d2b6b0a0ebfc1cffd151a98ef60a0ff7ba9d6be6024608eaa",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -60654,10 +60684,20 @@
           "source_path": "skills/dayz-object-placement/scripts/place_object.py",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "load() reads UTF-8 regardless of the Windows code page: --json files and standard input are read as bytes and decoded with utf-8-sig (BOM accepted), dayzmake's output is decoded with encoding='utf-8', and a decode error ends as one error line with exit code 1 instead of a traceback.",
+          "license": "MIT",
+          "source_hash": "9d0270e299afde82c7d7476e91305bb6392b7578c56c74350b1340d8e4ad9d92",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-object-placement/scripts/place_object.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d27c3ade61999ab7701cbb510f181e5dc6b9fc80de3085b5c658c1a3aa16bae8",
+      "output_hash": "9d0270e299afde82c7d7476e91305bb6392b7578c56c74350b1340d8e4ad9d92",
       "output_path": "skills/dayz-object-placement/scripts/place_object.py",
       "routing_artifact_id": "skill/dayz-object-placement",
       "verification_level": "offline_tested"
@@ -60676,10 +60716,20 @@
           "source_path": "skills/dayz-object-placement/tests/test_place_object.py",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Tests for the Windows input paths (BOM in standard input and in a file, a name outside cp1252 through standard input and through a stubbed dayzmake that checks the encoding argument, a UTF-16 file ending in one error line), plus with_parts without a box and over='middle' without a box.",
+          "license": "MIT",
+          "source_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-object-placement/tests/test_place_object.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0f471fa6d1c9dadbcb725f6f66c4a743c405e250574575e7cf6dd7a2bd89a740",
+      "output_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
       "output_path": "skills/dayz-object-placement/tests/test_place_object.py",
       "routing_artifact_id": "skill/dayz-object-placement",
       "verification_level": "offline_tested"

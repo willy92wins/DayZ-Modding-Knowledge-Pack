@@ -68,6 +68,7 @@ class AnimationSources
 Measured by the author of dayzmake on a DayZ 1.30.164484 Linux server with own models (18 combinations of limits,
 `hideValue` and `sourceAddress` at 41 values each; 24 models for the start value), not repeated by this Pack. Source:
 dayzmake v3.3.1, `docs/book/src/reference/model.md`, "The start state", and the design notes named in the claims ledger.
+Confirmed in the game's scripts for limits 0..1: `EntityAI.HideSelection` and `ShowSelection` (`3_game/entities/entityai.c:3355-3371`, DayZ 1.30.164484) set the phase to 1 and to 0, and their comment says `1 = hide, 0 = unhide!`. That proves the direction only: not the exact threshold, not swapped limits, not the start value.
 
 [EXACT][CLAIM-ANIM-HIDE-THRESHOLD] **Hidden or not.** The source has a value `v`:
 

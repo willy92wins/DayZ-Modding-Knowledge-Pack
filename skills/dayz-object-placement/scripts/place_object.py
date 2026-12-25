@@ -19,6 +19,7 @@ import math
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 # 3_Game/ObjectSpawner.c, VALID_PATHS: matched with Contains, so case counts.
 SPAWNER_PATHS = ("DZ\\plants", "DZ\\rocks", "DZ/plants", "DZ/rocks")
@@ -121,12 +122,13 @@ def spawner_item(result):
 
 def load(args):
     if args.json:
-        text = sys.stdin.read() if args.json == "-" else open(args.json, encoding="utf-8").read()
+        data = sys.stdin.buffer.read() if args.json == "-" else Path(args.json).read_bytes()
+        text = data.decode("utf-8-sig")
     else:
         command = [os.environ.get("DAYZMAKE") or "dayzmake", "model", "info", "--json"]
         if args.mods:
             command += ["-m", args.mods]
-        run = subprocess.run(command + [args.name], capture_output=True, text=True, check=False)
+        run = subprocess.run(command + [args.name], capture_output=True, text=True, encoding="utf-8", check=False)
         if run.returncode:
             raise PlacementError(run.stderr.strip() or "dayzmake model info failed")
         text = run.stdout
@@ -156,7 +158,7 @@ def main(argv=None):
         for warning in result["warnings"]:
             print(f"warning: {warning}", file=sys.stderr)
         print(json.dumps(spawner_item(result) if args.spawner else result, indent=2))
-    except (PlacementError, OSError, json.JSONDecodeError) as error:
+    except (PlacementError, OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     return 0

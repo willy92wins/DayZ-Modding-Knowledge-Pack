@@ -5,6 +5,7 @@ GATE and CAR hold values that `dayzmake model info --json` (v3.3.1) gave for Day
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import subprocess
@@ -97,6 +98,28 @@ def test_fixed_parts_win_over_the_own_mesh():
     assert any("not measured" in w for w in result["warnings"])
 
 
+def test_parts_without_a_box_use_the_own_mesh():
+    entry = copy.deepcopy(GATE)
+    entry["with_parts"] = {"left_out": [], "cut": False}
+    assert po.place(entry, AT, on_ground="lowest-point")["position"][1] == pytest.approx(51.1779, abs=1e-4)
+    entry["box"] = None
+    with pytest.raises(po.PlacementError, match="no visible mesh"):
+        po.place(entry, AT, on_ground="lowest-point")
+
+
+@pytest.mark.parametrize("entry", [GATE, by_path(GATE)], ids=["class", "path"])
+def test_middle_without_lowest_point(entry):
+    box = po.place(entry, AT, 30, 2, over="middle")["world_box"]
+    assert (box["min"][0] + box["max"][0]) / 2 == pytest.approx(1000, abs=2e-3)
+    assert (box["min"][2] + box["max"][2]) / 2 == pytest.approx(2000, abs=2e-3)
+
+
+@pytest.mark.parametrize("entry", [GATE, by_path(GATE)], ids=["class", "path"])
+def test_middle_without_a_box_is_refused(entry):
+    with pytest.raises(po.PlacementError, match="no visible mesh"):
+        po.place({**entry, "box": None}, AT, over="middle")
+
+
 def test_spawner_entry_and_its_path_rule():
     rock = by_path(GATE, "DZ\\rocks\\snow_rocks\\snow_stone1.p3d")
     item = po.spawner_item(po.place(rock, AT, 45))
@@ -123,7 +146,7 @@ def test_refuses_a_bad_scale(scale):
 
 def run(text, *args):
     command = [sys.executable, str(SCRIPT), "--json", "-", "--at", "1000", "50", "2000", *args]
-    return subprocess.run(command, input=text, capture_output=True, text=True, check=False)
+    return subprocess.run(command, input=text.encode("utf-8"), capture_output=True, check=False)
 
 
 def test_command_line():
@@ -132,3 +155,51 @@ def test_command_line():
     assert json.loads(done.stdout)["ypr"] == [90.0, 0.0, 0.0]
     assert run('{"entries": []}').returncode == 1
     assert run("not json").returncode == 1
+
+
+ODD = "Land_Łódź_Żółć"  # letters outside cp1252
+
+
+def test_a_name_outside_cp1252_through_standard_input():
+    entry = {**GATE, "class": "CfgVehicles/" + ODD}
+    done = run(json.dumps({"schema": 1, "entries": [entry]}, ensure_ascii=False))
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["name"] == ODD
+
+
+def test_a_byte_order_mark_is_accepted(tmp_path):
+    text = json.dumps({"schema": 1, "entries": [GATE]})
+    done = run("\ufeff" + text)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["position"][1] == pytest.approx(50.1779, abs=1e-4)
+    path = tmp_path / "rock.json"
+    path.write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
+    command = [sys.executable, str(SCRIPT), "--json", str(path), "--at", "1000", "50", "2000"]
+    done = subprocess.run(command, capture_output=True, check=False)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["position"][1] == pytest.approx(50.1779, abs=1e-4)
+
+
+def test_a_utf16_file_ends_with_one_error_line(tmp_path):
+    path = tmp_path / "rock.json"
+    path.write_text(json.dumps({"schema": 1, "entries": [GATE]}), encoding="utf-16")
+    command = [sys.executable, str(SCRIPT), "--json", str(path), "--at", "1000", "50", "2000"]
+    done = subprocess.run(command, capture_output=True, check=False)
+    assert done.returncode == 1
+    lines = done.stderr.decode("utf-8").splitlines()
+    assert len(lines) == 1 and lines[0].startswith("error: ")
+
+
+def test_dayzmake_output_is_read_as_utf8(monkeypatch):
+    seen = {}
+    payload = json.dumps({"schema": 1, "entries": [{**GATE, "class": "CfgVehicles/" + ODD}]}, ensure_ascii=False)
+
+    def fake_run(command, **kwargs):
+        seen["command"], seen["kwargs"] = command, kwargs
+        return subprocess.CompletedProcess(command, 0, stdout=payload, stderr="")
+
+    monkeypatch.setattr(po.subprocess, "run", fake_run)
+    entry = po.load(argparse.Namespace(json=None, mods=None, name=ODD))
+    assert seen["kwargs"]["encoding"] == "utf-8"
+    assert seen["command"][-1] == ODD
+    assert entry["class"] == "CfgVehicles/" + ODD
