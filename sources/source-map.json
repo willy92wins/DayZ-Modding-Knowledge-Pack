@@ -33336,10 +33336,20 @@
           "source_path": "tests/packctl/test_api_index.py",
           "source_revision": "287d5b7dc044f582799e27ccc673cc5c332d9ec4",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored focused regression coverage strengthened after independent Sol feedback; exact non-str slice fallback; no runtime or policy change.",
+          "license": "MIT",
+          "source_hash": "fd277b3ee24a9d21c24b4dbee55453b456878acb9cf81db553c004f223b7ad33",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "f2aac843d78983401bcec9cdfcedbf62a9a175e2",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3d18b529705ca6c35f110b64fe777ed9401949c28cc23fc61561f8c6ec7f1aa8",
+      "output_hash": "fd277b3ee24a9d21c24b4dbee55453b456878acb9cf81db553c004f223b7ad33",
       "output_path": "tests/packctl/test_api_index.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
