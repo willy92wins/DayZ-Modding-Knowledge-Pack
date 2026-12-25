@@ -21,7 +21,7 @@ Three files, names must match exactly across all three:
 | `rotationX` / `rotationY` / `rotationZ` | rotate locked to model X/Y/Z axis |
 | `translation` | linear motion along an axis |
 | `translationX` / `translationY` / `translationZ` | translation locked to X/Y/Z |
-| `hide` | hide/show the selection at a phase threshold | [VERIFIED against working mod kt_roadkill_scum `config_main.cpp:862-885`; uses `hideValue`. Confirm against a vanilla door/container config for the exact threshold semantics — not in the PMC wiki type table.] |
+| `hide` | hide the selection and its child bones from a threshold on, `hideValue` | [VERIFIED: working mod kt_roadkill_scum `config_main.cpp:862-885`; exact rule in "When a part is hidden, and how it starts" below.] |
 | `translationModelX/Y/Z`, `direct` | [TBD-verify: referenced in some community contexts, not confirmed in any primary source. Do not emit unless verified against vanilla.] |
 
 ## Properties of an `Animations` entry [VERIFIED]
@@ -34,12 +34,12 @@ Three files, names must match exactly across all three:
 
 > The `.p3d` side here — adding the `selection` you animate, or the two memory points that define the `axis`/`begin`+`end` — is sandbox work, not Object Builder-only. Use `dayz-p3d-inspector` (extract → Recipe → edit points/selections → rebuild) or `dayz-model-pipeline` (py3d), an external ODOL→MLOD converter first if the `.p3d` is binarized, `dayz-p3d-audit` to verify. Don't tell the user to open Object Builder for a memory point or a selection — offer to do it.
 - `minValue` / `maxValue` — controller input range mapped to phase 0 and phase 1.
-- `minPhase` / `maxPhase` — inverse mapping (phase at controller min/max).
+- `minPhase` / `maxPhase` — inverse mapping (phase at controller min/max). They play no part in a `hide`.
 - `sourceAddress` — `"clamp"` (default), `"loop"`, or `"mirror"` — what happens past the range.
 - `animPeriod` — seconds for one cycle; used by custom (`user`) sources, not engine sources.
 - `angle0` / `angle1` — start/end angle in radians (rotation types).
 - `offset0` / `offset1` — start/end offset (translation types).
-- `hideValue` — phase threshold at/under which the selection is hidden (`hide` type). [VERIFIED via working mod; confirm exact comparison direction against vanilla.]
+- `hideValue` — the selection is hidden when the phase is at or **above** it (`hide` type). Rule and traps: "When a part is hidden, and how it starts" below. *(Corrected 2026-12-24: this line said "at/under".)*
 - **Rotation sign and chained segments** (measured in game, DayZDiag 1.29.163709) [EXACT]: a positive angle rotates right-handed around the P1->P2 axis, memory points taken in index order in model coordinates (axis toward +Z: +X moves toward +Y). Several `minValue`/`maxValue` segments over one clamped source chain a whole sequence, played back in reverse when it closes. A child rotation hung on a parent rotation via `skeletonBones` composes correctly (a leaf folding over another folding part). Measured with rays: blade tips cut at x = ±3.15 against ±3.21 predicted.
 
 ## `class AnimationSources` (in `config.cpp`, under your CfgVehicles class) [VERIFIED]
@@ -60,8 +60,43 @@ class AnimationSources
 
 - `source = "user"` — script controls the phase via `SetAnimationPhase`.
 - `animPeriod` — transition speed in seconds (engine interpolates between phases).
-- `initPhase` — starting phase at spawn. [TBD-verify: the 0=closed/1=open convention is per-object, decided by your `angle0/angle1` or `hideValue`, not a global rule. In kt_roadkill, hide uses `initPhase=1` to start hidden. Verify your own mapping.]
+- `initPhase` — start value of the source at spawn, if the engine reads it at all: see "When a part is hidden, and how it starts". Which value means closed or hidden is decided by your `angle0/angle1` or `hideValue`, not by a global rule.
 - The class name (`Door1`) MUST equal the `source` string in the matching `class Animations` entry, and is the name you pass to `SetAnimationPhase`.
+
+## When a part is hidden, and how it starts
+
+Measured by the author of dayzmake on a DayZ 1.30.164484 Linux server with own models (18 combinations of limits,
+`hideValue` and `sourceAddress` at 41 values each; 24 models for the start value), not repeated by this Pack. Source:
+dayzmake v3.3.1, `docs/book/src/reference/model.md`, "The start state", and the design notes named in the claims ledger.
+Confirmed in the game's scripts for limits 0..1: `EntityAI.HideSelection` and `ShowSelection` (`3_game/entities/entityai.c:3355-3371`, DayZ 1.30.164484) set the phase to 1 and to 0, and their comment says `1 = hide, 0 = unhide!`. That proves the direction only: not the exact threshold, not swapped limits, not the start value.
+
+[EXACT][CLAIM-ANIM-HIDE-THRESHOLD] **Hidden or not.** The source has a value `v`:
+
+1. `sourceAddress` brings `v` into `minValue..maxValue` (`clamp`, `loop` or `mirror`).
+2. `t = (v - minValue) / (maxValue - minValue)`.
+3. The bone and its child bones are hidden when `t >= hideValue`.
+
+- With `minValue = 0; maxValue = 1; hideValue = 0.5`, value 1 hides and value 0 shows. To hide at 1, any `hideValue`
+  above 0 and up to 1 will do; it only decides when the switch happens during `animPeriod`.
+- **Do not swap the limits to invert it.** When `maxValue` is not larger than `minValue`, `t` is always 0, so the part
+  never reacts: always shown, or always hidden when `hideValue <= 0`.
+- To invert (shown at 1, hidden at 0): `minValue = -1; maxValue = 0; sourceAddress = "mirror"; hideValue = 0.5;`. Value
+  0 gives `t = 1`; value 1 is mirrored to -1 and gives `t = 0`.
+
+[EXACT][CLAIM-ANIM-START-VALUE] **Start value of a new object.** The animation in the model has a name `N` and a source
+`S`. Look in `AnimationSources` of the config class, ignoring case, and stop at the first line that fits:
+
+1. There is a class `S`: its `initPhase` counts only when its own `source` is `"user"`. With another `source`, or
+   none, the start value is 0, even when there is also a class `N`.
+2. There is no class `S`, and `S` is `"user"` or empty: the `initPhase` of the class `N`, whatever its `source` is;
+   without a class `N`, 0.
+3. Otherwise 0. An `initPhase` in a class `N` is ignored when `S` is some other name.
+
+So for "starts hidden", write `initPhase = 1` in the class named after the animation's **source**, with
+`source = "user"`. When `initPhase = 1` seems to do nothing, check for case 1 or 3 first.
+
+Check without starting the game (dayzmake >= 3.3.0): `model_info` or `model_render` with the class name applies these
+rules to the binarized model and leaves out the parts that start hidden; with the model path it takes every part.
 
 ## Engine-provided `source` values [VERIFIED list from PMC wiki]
 

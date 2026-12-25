@@ -134,18 +134,28 @@ class hide_cover {
 - When `source < hideValue` → selection is visible.
 - No intermediate states: binary on/off.
 
+The comparison uses the source value after `sourceAddress` and after scaling `minValue..maxValue` to 0..1; the child
+bones are hidden too. Rule, start state and evidence: `dayz-animation-pipeline/references/config-driven-animation.md`,
+"When a part is hidden, and how it starts".
+
 **Variant: Hide with Inverse Logic**
 ```cpp
-class hide_battery_missing {
+class show_battery {
     type = "hide";
     source = "battery_installed";
+    selection = "battery";
+    sourceAddress = "mirror";
+    minValue = -1;
+    maxValue = 0;
     hideValue = 0.5;
-    minValue = 0;
-    maxValue = 1;
-    // Hidden when source >= 0.5 (battery NOT installed = source 0)
-    // Visible when source < 0.5 (battery installed = source 1)
+    // source 0 (not installed) -> hidden
+    // source 1 (installed), mirrored to -1 -> visible
 };
 ```
+Swapped limits (`minValue = 1; maxValue = 0`) do not invert: the part then never reacts to the source.
+
+*(Corrected 2026-12-24: the variant had the same values as the normal form, so it was not inverted, and its comments
+contradicted each other.)*
 
 ---
 
@@ -217,7 +227,7 @@ class CfgVehicles {
 | Property | Purpose |
 |----------|---------|
 | `source = "user"` | Script controls animation via SetAnimationPhase() |
-| `initPhase = X` | Starting value (0.0 = minValue, 1.0 = maxValue) |
+| `initPhase = X` | Start value of the source, on the scale of `minValue..maxValue`. Counts only when this class is named after the animation's `source` and has `source = "user"`, or, for an animation whose `source` is `user` or empty, when it is named after the animation |
 | `animPeriod = X` | Time in seconds to complete full animation (0→1 range) |
 | `sound = "..."` | Sound event hash (optional) |
 
@@ -772,6 +782,8 @@ void SetLEDActive(bool active) {
 | Animation doesn't work (no error) | Axis points not in Memory LOD | Add axis memory points to Memory LOD in editor |
 | Silent failure, no animation | Selection name mismatch (p3d vs model.cfg) | Verify selection name matches exactly (case-sensitive) |
 | Crash on load | Missing bone in skeleton | Add bone to `skeletonBones[]` for every animated selection |
+| `hide` part never changes | `maxValue` not larger than `minValue` | Keep `minValue < maxValue`; to invert, use the mirrored variant in section 2 |
+| `initPhase` has no effect | The class is not named after the animation's `source`, or its own `source` is not `user` | See the `initPhase` row in section 3 |
 | Animation jittery/twitchy | `isDiscrete = 0` on mechanical object | Set `isDiscrete = 1` for mechanical parts |
 | Animation plays instantly | `animPeriod = 0` | Set `animPeriod` to > 0 (e.g., 0.5 seconds) |
 | Animation doesn't reach maxValue | Axis vector is zero | Ensure axis P1 ≠ P2 (non-zero vector) |

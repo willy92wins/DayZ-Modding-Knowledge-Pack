@@ -44,8 +44,8 @@ import json
 import sys
 
 # Animation types this generator will emit without complaint. Verified against
-# PMC wiki. 'hide' is verified against a working mod (kt_roadkill); confirm the
-# hideValue comparison direction against a vanilla door config if it matters.
+# PMC wiki. 'hide' hides from hideValue upwards and needs minValue < maxValue:
+# references/config-driven-animation.md, "When a part is hidden".
 VERIFIED_TYPES = {
     "rotation", "rotationX", "rotationY", "rotationZ",
     "translation", "translationX", "translationY", "translationZ",

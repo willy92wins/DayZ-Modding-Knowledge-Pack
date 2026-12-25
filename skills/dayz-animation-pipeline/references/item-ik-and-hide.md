@@ -59,10 +59,10 @@ class AnimationSources
 
 `model.cfg` `class Animations`:
 ```cpp
-class hide_barrel1 { type="hide"; source="hide_barrel1"; selection="barrel_1"; minValue=0; maxValue=1; hideValue=0.5; }; // hideValue: [TBD-verify], see note
+class hide_barrel1 { type="hide"; source="hide_barrel1"; selection="barrel_1"; minValue=0; maxValue=1; hideValue=0.5; }; // hidden when phase >= hideValue
 ```
 
-> **`hideValue` is [TBD-verify], not a settled constant.** The `0.5` above is the working default observed in kt_roadkill, but the exact threshold and the comparison direction (selection hidden when phase ≥ or ≤ `hideValue`) are not in the PMC wiki type table. Whenever you emit a `hideValue` in output, label it `[TBD-verify]` and tell the user to confirm it against a vanilla `hide` config on `P:\` before shipping — do not present the number as verified just to make the block look complete. This is anchor 2 applied to the one key most easily copied as if it were fact.
+> **`hideValue`:** the selection is hidden when the phase is at or above it, so with limits 0..1 and `0.5`, phase 1 hides and phase 0 shows. `initPhase = 1` counts here because the `AnimationSources` class is named after the animation's `source` and is itself `source = "user"`. Do not swap `minValue` and `maxValue` to invert it: the part then stops reacting. Full rules, the working inversion and the evidence: `config-driven-animation.md`, "When a part is hidden, and how it starts". *(Was `[TBD-verify]` until 2026-12-24.)*
 
 script `4_World/MyVehicle.c`:
 ```c
@@ -127,8 +127,8 @@ override void OnWasDetached(EntityAI parent, int slot_id)
 ```
 Source: community technique (YouTube "How to change the model of a proxy attachment",
 RXIFoFo5stY, 2026); author credits the vanilla flag (folded/opened) as the reference. The
-script APIs are verified; the exact `AnimationSource`/`initPhase` wiring is `[verify]`
-against the vanilla flag config before shipping. Selections must exist in Resolution + View
+script APIs are verified. For the `AnimationSource`/`initPhase` wiring apply the start value rule of
+`config-driven-animation.md`; the vanilla flag's own config was not read for this. Selections must exist in Resolution + View
 Geometry (and Geometry if the attached model needs collision).
 
 ## Pattern D — Dynamic Animation Instance Switching (DayZ 1.30) [EXACT]
