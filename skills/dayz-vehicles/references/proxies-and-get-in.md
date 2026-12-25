@@ -279,7 +279,7 @@ Checklist BEFORE suspecting model/proxies/config for a get-in regression:
 1. Check the previous run's client profiles for a 'crash_*.log' - a crash while seated is the
    phantom's birth certificate.
 2. With dayz-mcp available: 'query_get_in_condition' returning 'first_block=already_in_vehicle'
-   with the player standing in the open = phantom confirmed; 'vehicle_get_in_client' (owner-side
+   with the player standing in the open = phantom confirmed; 'vehicle_enter(pos, authority="client")' ('vehicle_get_in_client' in dayz-mcp 1.6; owner-side
    direct, skips the action gates) seating fine = seat contract and model are healthy.
 3. The phantom clears on a clean logout cycle. "It fixed itself next session" is the signature
    of THIS bug, not of a flaky model.

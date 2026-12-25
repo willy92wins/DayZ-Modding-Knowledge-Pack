@@ -22,8 +22,12 @@ on top of it; this note is the contract underneath.
 
 ## Tool surface
 
-39 tools are registered; **38 are advertised by default** — `exec_enforce` is an
-escape hatch behind an off-by-default flag and an exact-match allowlist.
+This is the surface the note was written against, in August 2026: 39 tools registered,
+**38 advertised by default** — `exec_enforce` is an escape hatch behind an off-by-default
+flag and an exact-match allowlist. The server has grown since, and builds after release 1.6
+no longer have five of these names (`session_acquire`, `session_wait`, `session_cancel`,
+`vehicle_get_in_client`, `vehicle_release`): `dayz-mcp-verify`, "Tool names before and after
+dayz-mcp 1.6", gives the current ones.
 
 | Group | Tools |
 |---|---|
@@ -38,8 +42,9 @@ escape hatch behind an off-by-default flag and an exact-match allowlist.
 
 The split that matters is not by group but by **peer**: some verbs run on the
 server peer and some on the client peer, and the difference is not cosmetic.
-`vehicle_enter` seats a player server-side; `vehicle_get_in_client` makes the
-*client* take ownership. Only the second one lets you drive. See §Engine facts.
+`vehicle_enter` seats a player server-side; `vehicle_get_in_client`, now
+`vehicle_enter(authority="client")`, makes the *client* take ownership. Only the second
+one lets you drive. See §Engine facts.
 
 ## Design invariants worth copying
 

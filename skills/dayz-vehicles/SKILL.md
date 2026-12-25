@@ -91,8 +91,8 @@ MapWidget `GetScale()` defaults to 0.85; at 0.05–0.6 it draws line-work only (
 urban/forest fill) — pick the zoom with the user's eye gate. If the hooked vehicle leaves the client
 streaming bubble its `GetPosition()` reads `<0,0,0>` and the map recenters to the map corner:
 production code must re-resolve the vehicle every tick, never cache the entity reference. MCP test
-flow that actually seats and starts: `vehicle_get_in_client` (ownership get-in; `vehicle_enter`
-answers seated:1 without sticking) → `engine_set`. Recipe, captures and gotchas:
+flow that actually seats and starts: `vehicle_enter(pos, authority="client")` (`vehicle_get_in_client` in
+dayz-mcp 1.6; ownership get-in, the default server seat answers seated:1 without sticking) → `engine_set`. Recipe, captures and gotchas:
 `LFVehicleUI_dev\HANDOFF.md` snapshot 2026-08-19.
 **Closed 2026-08-19b — RT unusable for a live GPS:** the RT freezes the FIRST composed frame
 (later `SetScale`/`SetMapPos`/vehicle movement never recompose it), and a MapWidget child only ever
@@ -954,14 +954,14 @@ and require approximately zero residual before trusting any product comparison.
      too and replication is never the explanation for a light material that fails to apply.
 
 15e. **Through dayz-mcp, a client-side get-in is not enough for any action the SERVER
-     validates (measured 2026-09-10).** `vehicle_get_in_client` establishes the client
+     validates (measured 2026-09-10).** `vehicle_enter(pos, authority="client")` (`vehicle_get_in_client` in dayz-mcp 1.6) establishes the client
      ownership that `engine_set`, `vehicle_control` and `vehicle_trace` need, but
      `ActionSwitchLights` checks `car.CrewMemberIndex(player) == VEHICLESEAT_DRIVER` in
      `ActionCondition` on the server
      (`scripts/4_world/classes/useractionscomponent/actions/interact/vehicles/actionswitchlights.c`),
      so it was rejected silently: `action_use` kept answering `started: 1` and nothing lit, three
-     times. Calling `vehicle_enter` (server-side seat) as well made the very next identical
-     `action_use` work. Rule: for a server-validated action use BOTH verbs, and never read
+     times. Calling `vehicle_enter(pos, uid)` (server-side seat) as well made the very next identical
+     `action_use` work. Rule: for a server-validated action use BOTH seats, and never read
      `started: 1` as evidence - verify the effect. Two related bounds cost a round trip each:
      `engine_set` takes `start`/`stop`, not `on`/`off`, and `vehicle_control.hold_ttl_s` is
      capped low (900 and 120 rejected, 30 accepted), so a vehicle parked on a slope starts
@@ -989,8 +989,8 @@ and require approximately zero residual before trusting any product comparison.
      `vehicle_enter`, without taking them out first, desynchronises client and server - the client
      draws them seated while the server has them on foot with no vehicle within 40 m, and holding
      the get-out key does nothing because the prompt is client-side and the action is validated
-     server-side. And once a player is bound to a vehicle, `vehicle_get_in_client` on ANOTHER one
-     answers `not_seated`; neither `vehicle_release` nor `player_teleport` nor
+     server-side. And once a player is bound to a vehicle, that client get-in on ANOTHER one
+     answers `not_seated`; neither releasing the control nor `player_teleport` nor
      `ActionGetOutTransport` frees them. Only deleting the vehicle does. That makes "measure ours,
      then measure a vanilla control in the same session" impossible without a relaunch.
 
@@ -1984,7 +1984,8 @@ Measured 2026-09-13 in DayZDiag: NWAF concrete, standing start at full throttle 
 drive controller, one config field changed per variant on `CivilianSedan` / `CivSedanWheel`,
 `vehicle_trace` at 19-20 Hz. The samples are small and the n is given per result: these are
 measurements, not general law. The controller of that build skipped gears above ~33 km/h
-(`dayz-mcp-verify`, SP-423), so the launch figures stop there.
+(`dayz-mcp-verify`, SP-423), so the launch figures stop there. The DayZ build was not recorded: it was
+almost certainly 1.29, and nothing here has been repeated on 1.30, so take a new baseline before comparing.
 
 - **Torque drives the launch almost proportionally.** Acceleration over the first 3 s scales as
   torque^0.93-0.95 (torque ×0.7 → ×0.72, n = 1; ×1.3 with clutch 520 → ×1.28, n = 3; baseline

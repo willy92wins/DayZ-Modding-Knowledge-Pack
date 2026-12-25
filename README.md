@@ -363,8 +363,9 @@ the **pipeline inbox**, and **lifecycle**: `dayz_test_run` builds a mod, starts 
 and client with it loaded, and waits for readiness.
 
 The detail that shows it was built against the engine and not against a wish: the split is not
-by tool group, it is **by peer**. `vehicle_enter` seats a player server-side; only
-`vehicle_get_in_client`, which makes the *client* take ownership, lets you actually drive.
+by tool group, it is **by peer**. `vehicle_enter` seats a player server-side by default; only
+`authority="client"`, which makes the *client* take ownership, lets you actually drive (in release 1.6
+that is a tool of its own, `vehicle_get_in_client`).
 Facts of that shape — `SetThrottle` setting *future* input that `CarScript.OnInput` then
 overwrites, `DEVELOPER` not being defined in DayZDiag while `DIAG_DEVELOPER` is, freecam
 freezing the simulation you are trying to measure — cost in-game cycles to learn and are
