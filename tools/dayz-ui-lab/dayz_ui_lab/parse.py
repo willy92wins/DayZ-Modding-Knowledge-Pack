@@ -523,6 +523,8 @@ class Parser:
             return self.tokens[idx]
         return self.tokens[-1]
 
+    _ORIGINAL_PEEK = peek
+
     def consume(self) -> Token:
         token = self.peek()
         if token.kind != "EOF":
@@ -621,37 +623,23 @@ class Parser:
         """
         values: list[Scalar] = []
         arity = ATTRIBUTE_ARITY.get(key)
-        # Custom parsers, token sequences, and instance peek overrides must keep
-        # the original duplicate guard-peek call sequence.
-        if (
+        # Reuse the guard peek only for the stock Parser, a plain list, and an
+        # untouched class/instance peek. All hooks keep the original sequence.
+        fast = (
             type(self) is Parser
             and type(self.tokens) is list
             and "peek" not in self.__dict__
-        ):
+            and Parser.peek is Parser._ORIGINAL_PEEK
+        )
+        while True:
             token = self.peek()
-            while token.kind in ("NUM", "STR", "IDENT"):
-                token_is_key = (
-                    token.kind in ("IDENT", "STR")
-                    and str(token.value) in ATTRIBUTE_ARITY
-                )
-                if arity is not None:
-                    if len(values) >= arity:
-                        break
-                    if token_is_key and not (arity == 1 and len(values) == 0):
-                        break
-                else:
-                    if token.line != line:
-                        break
-                    if token_is_key and len(values) > 0:
-                        break
-                values.append(self.consume().value)  # type: ignore[arg-type]
+            if token.kind not in ("NUM", "STR", "IDENT"):
+                break
+            if not fast:
                 token = self.peek()
-            return values
-
-        while self.peek().kind in ("NUM", "STR", "IDENT"):
-            token = self.peek()
             token_is_key = (
-                token.kind in ("IDENT", "STR") and str(token.value) in ATTRIBUTE_ARITY
+                token.kind in ("IDENT", "STR")
+                and str(token.value) in ATTRIBUTE_ARITY
             )
             if arity is not None:
                 if len(values) >= arity:

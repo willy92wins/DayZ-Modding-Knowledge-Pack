@@ -544,6 +544,54 @@ class ParseValuesLoopTests(unittest.TestCase):
         self.assertEqual(parser.calls, 2)
 
 
+
+    def test_class_peek_hook_preserves_original_value_boundary(self) -> None:
+        original_peek = parse.Parser.peek
+        calls = 0
+
+        def changing_peek(parser, offset: int = 0):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                return parse.Token("IDENT", "size", 1, 1, 0)
+            return original_peek(parser, offset)
+
+        setattr(parse.Parser, "peek", changing_peek)
+        try:
+            parser = parse.Parser(
+                [
+                    parse.Token("NUM", 0, 1, 1, 0),
+                    parse.Token("EOF", None, 1, 2, 1),
+                ]
+            )
+            self.assertEqual(parser.parse_values("position", 1), [])
+            self.assertEqual(parser.index, 0)
+            self.assertEqual(calls, 2)
+        finally:
+            setattr(parse.Parser, "peek", original_peek)
+
+    def test_instance_peek_hook_preserves_original_value_boundary(self) -> None:
+        parser = parse.Parser(
+            [
+                parse.Token("NUM", 0, 1, 1, 0),
+                parse.Token("EOF", None, 1, 2, 1),
+            ]
+        )
+        original_peek = parser.peek
+        calls = 0
+
+        def changing_peek(offset: int = 0):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                return parse.Token("IDENT", "size", 1, 1, 0)
+            return original_peek(offset)
+
+        setattr(parser, "peek", changing_peek)
+        self.assertEqual(parser.parse_values("position", 1), [])
+        self.assertEqual(parser.index, 0)
+        self.assertEqual(calls, 2)
+
 class Phase1ParserPathTests(unittest.TestCase):
     def test_out_dir_preserves_layout_root_relative_path(self) -> None:
         root = Path("C:/layouts")
