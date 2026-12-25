@@ -34754,10 +34754,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/p3d_to_gltf.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh vertex and material lookup optimization and parity tests; local DeepSeek proposal independently validated offline by Dot, GLB bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "d9d19e955a81aec26fc278cd5cbd69296a5f82e5019aa1670a1775ce6a40ccfc",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/p3d_to_gltf.py",
+          "source_revision": "6fc9be5af80d5702c708600649de0ce236a2503e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b87acd93639657bd6daea64a7d5a663adfe4c08276f16519d255b4619f7b749b",
+      "output_hash": "d9d19e955a81aec26fc278cd5cbd69296a5f82e5019aa1670a1775ce6a40ccfc",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/p3d_to_gltf.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34786,10 +34796,30 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary complete RGBA8888 texture optimization and regression tests; local DeepSeek proposal independently validated offline by Dot, PNG bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "bb288cd4446f023847f60c82ce05a1b4270b42955f8f4bf8f87179472fdce263",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "51542785c08dfb77e7a71b4f8b4a6fbf7456bf47",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary LZSS complete literal-group optimization and parity tests; local DeepSeek proposal independently validated offline by Dot, PNG bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "f13217b2d4d3d9868d19915de5e6485eb755b6984d39b70a10daf43371ebeef0",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "32f17924ed6c9e3bde0df1a528235f3f45f37932",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0c59c372b21b62cb7c0d7318e8a195e7bd84e3af15558944b41bd5ac05ad812b",
+      "output_hash": "f13217b2d4d3d9868d19915de5e6485eb755b6984d39b70a10daf43371ebeef0",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35034,10 +35064,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_p3d_to_glb.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh vertex and material lookup optimization and parity tests; local DeepSeek proposal independently validated offline by Dot, GLB bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "1a70cbbf25996d2599bc0f1c19a9b203630589834a8e0bb9690e88cb90a2c8d4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_p3d_to_glb.py",
+          "source_revision": "6fc9be5af80d5702c708600649de0ce236a2503e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "90a31c49633009e82de318bf948ca6cbdf23839c4b6f3f8bc3f86769b15210b5",
+      "output_hash": "1a70cbbf25996d2599bc0f1c19a9b203630589834a8e0bb9690e88cb90a2c8d4",
       "output_path": "tools/dayz-3d-viewer/tests/test_p3d_to_glb.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35056,10 +35096,30 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary complete RGBA8888 texture optimization and regression tests; local DeepSeek proposal independently validated offline by Dot, PNG bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "410888e99362e16fc37df459546b1023f67f53a4e859aadbec9425228976b8ae",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "51542785c08dfb77e7a71b4f8b4a6fbf7456bf47",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary LZSS complete literal-group optimization and parity tests; local DeepSeek proposal independently validated offline by Dot, PNG bytes unchanged.",
+          "license": "MIT",
+          "source_hash": "51b2e63a51b8f651cf95a28b8f4a74c0fb55b63dbf9c7aad1e126aa952ef6425",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "32f17924ed6c9e3bde0df1a528235f3f45f37932",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "cb15bd78135c5a81427ef8f777ecb9ec25cd7aeda56bd4f4446883287053126d",
+      "output_hash": "51b2e63a51b8f651cf95a28b8f4a74c0fb55b63dbf9c7aad1e126aa952ef6425",
       "output_path": "tools/dayz-3d-viewer/tests/test_paa.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55039,10 +55099,20 @@
           "source_path": "tools/dayz-navmesh-compare/compare_navmesh.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline comparison allocation optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "b2b2c744242fd04a9f1f93530431c746e76fb0289b181c75ec9e167073756011",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/compare_navmesh.py",
+          "source_revision": "248662eab1a85bef706df5cd62ee21cf421de5ac",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8bcd1cf3fc159c73056fd40882491346b04020f14bf181d9bd2aa3a51167bb6",
+      "output_hash": "b2b2c744242fd04a9f1f93530431c746e76fb0289b181c75ec9e167073756011",
       "output_path": "tools/dayz-navmesh-compare/compare_navmesh.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55127,10 +55197,20 @@
           "source_path": "tools/dayz-navmesh-compare/tests/test_compare_navmesh.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline comparison allocation optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "4bce9777eff5544f9d5ee5c84ae008f48c239425ad90701ad1f5b1c055580590",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/tests/test_compare_navmesh.py",
+          "source_revision": "248662eab1a85bef706df5cd62ee21cf421de5ac",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d7047a46d0e386dd528f693b984d7fe66378b5748aff17800e8c5a8defaa78aa",
+      "output_hash": "4bce9777eff5544f9d5ee5c84ae008f48c239425ad90701ad1f5b1c055580590",
       "output_path": "tools/dayz-navmesh-compare/tests/test_compare_navmesh.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
