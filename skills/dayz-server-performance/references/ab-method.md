@@ -34,6 +34,16 @@ and CSV mechanics work; it is not a performance result (an idle 1.30 server alre
   exist on an empty map; populate the scenario that exercises the code path. If the scenario does not
   reach the path, or the change fits inside the histogram bucket resolution, the result is
   **inconclusive**.
+- **A bench without real players does not exercise per-player switches.** `PlayerBase::OnScheduledTick`
+  returns at once unless the player is selected (`VANILLA/4_world/entities/manbase/playerbase.c:3012`),
+  so script-spawned `PlayerBase` bots need `OnSelectPlayer()` and an `OnTick()` cadence of five per
+  frame. Bots without identity still exercise neither networking nor HUD RPCs.
+- **Do not pack the load around the bots.** `Environment::GatherTemperatureSources` scans a box of 20 m
+  around each player (`VANILLA/3_game/constants.c:833`). With 16,000 infected inside a 100 m radius it
+  checked about 830 entities per query and took 62 % of `OnTick`: a bench artifact, not a hot spot.
+- **Measure the noise first.** Three identical 10 min retail runs per variant differed by up to 4.5 ms
+  per frame on a laptop, more than any variant differed from the baseline. Compare ms per frame, not
+  FPS, and check that a gain fits inside the cost of the functions the switch touches.
 - **Profiler runs:** when using `EnProfiler`, enable the diag profiler in both passes with identical
   settings and window length (for example 30 s every 300 s), and remember `EnProfiler` is a
   developer/diag-only facility. Compare profiler output on diag separately; do not mix a diag profile
