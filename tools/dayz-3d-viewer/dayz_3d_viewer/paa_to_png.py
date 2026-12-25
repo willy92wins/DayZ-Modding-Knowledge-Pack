@@ -74,6 +74,23 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
                 break
             flags = data_in[pi] | 0xFF00
             pi += 1
+            if (
+                type(data_in) is bytes
+                and type(expected_out_size) is int
+                and flags == 0xFFFF
+            ):
+                count = min(8, sz_in - pi, expected_out_size - len(out))
+                chunk = data_in[pi : pi + count]
+                out.extend(chunk)
+                first = min(count, 0x1000 - r)
+                buf[r : r + first] = chunk[:first]
+                if count > first:
+                    buf[: count - first] = chunk[first:]
+                r = (r + count) & 0xFFF
+                pi += count
+                # Eight literals used all flag bits; next loop shifts and loads a fresh flag.
+                flags = 0x1FF
+                continue
 
         if flags & 1:
             if pi >= sz_in or len(out) >= expected_out_size:
