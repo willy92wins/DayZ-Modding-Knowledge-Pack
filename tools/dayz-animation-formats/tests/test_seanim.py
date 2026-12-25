@@ -294,3 +294,80 @@ def test_float32_writer_overflow_is_stable_format_error():
     with pytest.raises(AnimationFormatError) as raised:
         write_seanim_bytes(document)
     assert raised.value.code == "ANIM_VALUE_INVALID"
+
+
+_NAME_TABLE_OFFSET = (
+    len(b"SEAnim")
+    + struct.calcsize("<hH")
+    + struct.calcsize("<6BfII4BI")
+)
+
+
+def _named_empty_channel_bytes(names):
+    payload = struct.pack(
+        "<6BfII4BI",
+        AnimType.RELATIVE,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30.0,
+        1,
+        len(names),
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
+    encoded_names = b"".join(name.encode("utf-8") + b"\0" for name in names)
+    return (
+        b"SEAnim"
+        + struct.pack("<hH", 1, 28)
+        + payload
+        + encoded_names
+        + b"\0" * len(names)
+    )
+
+
+def _expected_name_offset(names, index):
+    return _NAME_TABLE_OFFSET + sum(
+        len(name.encode("utf-8")) + 1 for name in names[:index]
+    )
+
+
+def test_seanim_bone_names_preserve_order_and_unicode():
+    names = ["Róot", "骨", "🦴joint", "plain"]
+    data = _named_empty_channel_bytes(names)
+    animation = read_seanim_bytes(data)
+    serialized = write_seanim_bytes(animation)
+    assert serialized[_NAME_TABLE_OFFSET:] == data[_NAME_TABLE_OFFSET:]
+
+
+@pytest.mark.parametrize(
+    ("names", "bad_index"),
+    [
+        (["Róot", "骨", "Róot"], 2),
+        (["alpha", "beta", "gamma", "beta"], 3),
+        (["alpha", ""], 1),
+    ],
+)
+def test_seanim_bone_name_errors_report_exact_offset_and_message(
+    names, bad_index
+):
+    expected_offset = _expected_name_offset(names, bad_index)
+    with pytest.raises(AnimationFormatError) as exc_info:
+        read_seanim_bytes(_named_empty_channel_bytes(names))
+    error = exc_info.value
+    assert error.code == "SEANIM_BONE_NAME"
+    assert error.message == "bone names must be non-empty and unique"
+    assert error.offset == expected_offset
+
+
+def test_seanim_many_unique_bone_names_round_trip_unchanged():
+    names = [f"joint_{index:04d}" for index in range(2048)]
+    data = _named_empty_channel_bytes(names)
+    animation = read_seanim_bytes(data)
+    serialized = write_seanim_bytes(animation)
+    assert serialized[_NAME_TABLE_OFFSET:] == data[_NAME_TABLE_OFFSET:]
