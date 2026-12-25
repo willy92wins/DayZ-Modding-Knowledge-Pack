@@ -92,7 +92,61 @@ width that 1.29 did not have. Bodies:
   the subclass prefix changes the wire contract.
 - The stream belongs to the entity. If the mod that appended bytes disappears,
   no remaining handler understands or re-emits those bytes. Use CF ModStorage
-  when uninstall/reinstall survival is a requirement.
+  when uninstall/reinstall survival is a requirement. If the mod wrote in a base
+  class, the vanilla values after its bytes break too: next section.
+
+## Removing a mod that appends to a base class
+
+[EXACT][CLAIM-PERS-MOD-REMOVAL-SHIFT] A mod that writes from a `modded class` of
+`ItemBase`, `CarScript` or `BoatScript` leaves its bytes between what the base
+class writes and what each subclass writes. Without the mod, the subclass reads its
+first value from the mod's bytes, its second from the place of the first, and so on
+to the end. The shift stays inside each object, because the file stores where its
+script data ends. The engine keeps the objects and prints one
+`Scripted variables corrupted upon` line for each. The next save then stores the
+wrong values. After that, a restart brings back only what the game works out again
+when it loads the object.
+
+Measured on a live retail server, 1.30.164.484 (2026-12-24), after removing a
+server-side addon that wrote one empty string, four zero bytes, in every object:
+
+- 20,936 of those lines at the next start, and 0 in the four starts before it.
+- In the save made 2.5 minutes later, 18,688 of 18,688 paired objects were exactly
+  four bytes shorter.
+- 691 of 691 weapons had `m_isJammed` true, 135 of 135 grenades had `m_Pinned`
+  false, and a `DigitalCodeLock` had lost its code and its owner.
+
+What each value does afterwards, read in the code and not seen in the game:
+
+- `m_isJammed` is set again on the next clean load, when the weapon enters its saved
+  state (`VANILLA/4_world/entities/firearms/weaponfsm.c:342-359`;
+  `VANILLA/4_world/entities/firearms/fsm/states/weaponstablestate.c:72-83`).
+- `m_Pinned` stays false, and the grenade is activated as soon as it moves anywhere
+  but the hands (`VANILLA/4_world/entities/itembase/grenade_base.c:273-282`). `Pin()`
+  puts the pin back only in a pinnable grenade (`:44-50`), and smoke grenades are not
+  (`VANILLA/4_world/entities/grenade_base/smokegrenadebase.c:279`).
+- A code, an owner or a quantity does not come back.
+
+To remove such a mod:
+
+1. Find out first whether it writes in `OnStoreSave`. A text search in a compressed
+   PBO finds nothing. If it is someone else's mod, look in its documentation for an
+   uninstall mode, or ask its author.
+2. Start the server once with the mod in its uninstall mode, in which it reads and no longer writes,
+   and let a full save finish. Remove it after that. If it has no such mode, a small
+   addon that does the same can take its place for that start.
+3. Remember the characters. Each one is rewritten in `players.db` only when its player
+   joins, so those who stay away keep the old format.
+4. Restore the save and the mod list together. An old save needs the mods it was
+   written with.
+5. Count the `Scripted variables corrupted upon` lines of the first start without the
+   mod before letting anyone in, and compare them with the start before.
+
+If the mod is already gone and the items loaded wrong, copy `storage_1` before the
+server saves again. A save from before the removal can be converted to load without
+the mod: [world-save-files.md](world-save-files.md#take-a-removed-mods-data-out-of-a-good-save).
+To compare two saves, pair the objects by the 16-byte id at the end of each record. The
+class is stored as a number: `hash = hash * 37 + lower-case byte`.
 
 ## Verification checklist
 
@@ -102,7 +156,8 @@ width that 1.29 did not have. Bodies:
 - State mutation happens only after the complete read succeeds.
 - Both optional-component widths are exercised.
 - The hook build version is not presented as the mod's format version.
-- Uninstall behavior is declared rather than implied.
+- Uninstall behavior is declared rather than implied. A mod that writes in a base
+  class ships an uninstall mode that reads and stops writing.
 - (desde 1.30) Construction-present and construction-absent EntityAI
   prefixes are both exercised; PlayerBase thermal float is present on 1.30 MP
   saves; CombinationLock `version >= 143` is exercised against a 142 fixture.

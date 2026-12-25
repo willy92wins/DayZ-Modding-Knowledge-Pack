@@ -4189,10 +4189,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased Added bullet for the world save files, the removal of a mod that writes in a base class (SP-579) and the pointer in dayz-rigorous-data-audit.",
+          "license": "MIT",
+          "source_hash": "513858c499827d7c1a15b417a5c86d0b92b3a3ce473835cbccabe962dd59f5ef",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
+      "output_hash": "513858c499827d7c1a15b417a5c86d0b92b3a3ce473835cbccabe962dd59f5ef",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -19590,10 +19600,20 @@
           "source_path": "skills/dayz-persistence/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-579: the next save after a failed load is now measured; links to the removal procedure and to references/world-save-files.md; trigger words in the description; the byte-grep rule says why it finds nothing. No other text changed.",
+          "license": "MIT",
+          "source_hash": "47fc8dae4f1fb579787721405f558d1f606025e5da7d06d73af3196ffea8a8bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/SKILL.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7898cb06e1a7d1e0736adca6169aa2d3b7e0987afbd73be79e68ef95c07da0a8",
+      "output_hash": "47fc8dae4f1fb579787721405f558d1f606025e5da7d06d73af3196ffea8a8bd",
       "output_path": "skills/dayz-persistence/SKILL.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -19748,13 +19768,45 @@
           "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-579: section on removing a mod that appends to a base class (mechanism, what it broke on a live 1.30.164.484 server, procedure). No server name, address, player data or third-party code.",
+          "license": "MIT",
+          "source_hash": "98b3edcbb153ad860cc64a8f44d0c6368c70d041917601d26a01fee47dedd9fd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "56d6294af136d29144f3cdda232a5418aed978221976baa561ae6f925a3c180e",
+      "output_hash": "98b3edcbb153ad860cc64a8f44d0c6368c70d041917601d26a01fee47dedd9fd",
       "output_path": "skills/dayz-persistence/references/vanilla-stream.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-persistence/references/world-save-files.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored reference: start log, layout, census and offline repair of the world files, read from local test worlds and a private copy of a live server's save. No save, server name, address, player data or third-party code is included.",
+          "license": "MIT",
+          "source_hash": "3f2b3a0839b9c77ba4ed844a613a35cff63f059576b805d053ba32a75599592d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/world-save-files.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "3f2b3a0839b9c77ba4ed844a613a35cff63f059576b805d053ba32a75599592d",
+      "output_path": "skills/dayz-persistence/references/world-save-files.md",
+      "routing_artifact_id": "skill/dayz-persistence",
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-physics-engine/skill.md",
@@ -29470,10 +29522,20 @@
           "source_path": "skills/dayz-rigorous-data-audit/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-447 item 3: why a class-name search in the world files finds nothing, and a pointer to the layout in dayz-persistence.",
+          "license": "MIT",
+          "source_hash": "445678a901e5b4e1fafaa5a09d4cf144f17b972b5f43626b8e6dca0ab208a998",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-rigorous-data-audit/SKILL.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "83541d5ce152603ac9aaed214f064c1a36c2667d8a7d9ba6c0f16ba4b7beae20",
+      "output_hash": "445678a901e5b4e1fafaa5a09d4cf144f17b972b5f43626b8e6dca0ab208a998",
       "output_path": "skills/dayz-rigorous-data-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-rigorous-data-audit",
       "verification_level": "cross_checked"
@@ -32921,10 +32983,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registered CLAIM-PERS-MOD-REMOVAL-SHIFT, CLAIM-PERS-WORLD-SAVE-LOAD, CLAIM-PERS-WORLD-SAVE-LAYOUT and CLAIM-PERS-WORLD-SAVE-REPAIR; moved the ranges of the dayz-persistence claims below the edited text.",
+          "license": "MIT",
+          "source_hash": "d64b3f49026c842fc71f11edb00884d860a5b67db225e8b20074e116a3a0cfaa",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
+      "output_hash": "d64b3f49026c842fc71f11edb00884d860a5b67db225e8b20074e116a3a0cfaa",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
