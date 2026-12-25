@@ -1477,10 +1477,20 @@
           "source_path": ".github/copilot-instructions.md",
           "source_revision": "dayz-server-performance@2026-12-16",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "e3754d74a96c50ab00ba05323b486547de15fc090e1f4c0ee48e4dbd8bfa1251",
+          "source_id": "pack-r22-authored",
+          "source_path": ".github/copilot-instructions.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e4aebe231db197a312edc852f8a8c1abd6549518c50f816af6b418d654cbaaa3",
+      "output_hash": "e3754d74a96c50ab00ba05323b486547de15fc090e1f4c0ee48e4dbd8bfa1251",
       "output_path": ".github/copilot-instructions.md",
       "routing_artifact_id": "root/copilot-instructions",
       "verification_level": "cross_checked"
@@ -1615,10 +1625,20 @@
           "source_path": ".mcp.example.json",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "e6ad733b982d474b8edb1356b78ec5fe8adec3e065e9e8652e8f269ece352dbf",
+          "source_id": "pack-r22-authored",
+          "source_path": ".mcp.example.json",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b1a30a41a3da3e8db2d406957883b09c66180fd4b73830d6a8a62e8cd83bdd33",
+      "output_hash": "e6ad733b982d474b8edb1356b78ec5fe8adec3e065e9e8652e8f269ece352dbf",
       "output_path": ".mcp.example.json",
       "routing_artifact_id": "root/mcp-example",
       "verification_level": "cross_checked"
@@ -1757,10 +1777,20 @@
           "source_path": "AGENTS.md",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "c718ac567ab4b4416e6d8de1dde79286e63b5022ffc2a7f04ca199c2b39d485c",
+          "source_id": "pack-r22-authored",
+          "source_path": "AGENTS.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "1b57c7f429cb7d62c7af79ba535a6a76316b1d025d5abd1645c51c0688b8f1a5",
+      "output_hash": "c718ac567ab4b4416e6d8de1dde79286e63b5022ffc2a7f04ca199c2b39d485c",
       "output_path": "AGENTS.md",
       "routing_artifact_id": "root/agents",
       "verification_level": "cross_checked"
@@ -4199,10 +4229,30 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entries for dayz-object-placement, navmesh-generate and dayzmake v3.3.1. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "bba3a26b507d46b7666a27718c4b457a73b3fe81c883252737e17948098a0d2b",
+          "source_id": "pack-r22-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Half a line in the existing dayz-object-placement entry (UTF-8 input on Windows) and half a line in the existing dayz-animation-pipeline entry (game scripts confirm the hide direction).",
+          "license": "MIT",
+          "source_hash": "09a1d27df914a1ba22e59747dc00ad381edc4d8f95358248ca16144bd4365aed",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "447ae38865344591ff27ea52f8935a57c66c7bf615238698b8e238284ea8ca9e",
+      "output_hash": "09a1d27df914a1ba22e59747dc00ad381edc4d8f95358248ca16144bd4365aed",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4703,10 +4753,20 @@
           "source_path": "README.md",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "8013b43bde63679691064d40e11abc67ec3a1f46c8cec46c33aed76bdc6eea40",
+          "source_id": "pack-r22-authored",
+          "source_path": "README.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "66321c2b329b5172e18facd042f0c8229cad096502633c8065f39c9325d1d601",
+      "output_hash": "8013b43bde63679691064d40e11abc67ec3a1f46c8cec46c33aed76bdc6eea40",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -4907,10 +4967,20 @@
           "source_path": "TOOLS.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "f369efed61a7867c15df410d4949b117d336b0f65d8abaccc559c852a10b5b1a",
+          "source_id": "pack-r22-authored",
+          "source_path": "TOOLS.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8e1e417c53c61d7587343799ce6cb9897bc355b86c73df47915ade6d127c009f",
+      "output_hash": "f369efed61a7867c15df410d4949b117d336b0f65d8abaccc559c852a10b5b1a",
       "output_path": "TOOLS.md",
       "routing_artifact_id": "root/tools-index",
       "verification_level": "cross_checked"
@@ -8203,10 +8273,20 @@
           "source_path": "promotions/promotion-map.json",
           "source_revision": "dayz-server-performance@2026-12-16",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Artifact skill/dayz-object-placement. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "28efa1bb978026389ceabd9f27a9ef99fe808bba3b47e051080a7350ffecc9ed",
+          "source_id": "pack-r22-authored",
+          "source_path": "promotions/promotion-map.json",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "28254e48038a698f11a081c920d4916992ec99196e2845ce030911e537f8e905",
+      "output_hash": "28efa1bb978026389ceabd9f27a9ef99fe808bba3b47e051080a7350ffecc9ed",
       "output_path": "promotions/promotion-map.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -9024,10 +9104,20 @@
           "source_path": "skills/ai-3d-to-dayz/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "3f8b743264ebb4477baed8d72a0cc9db6b087e035c2bc1bc2a978e7270ca5016",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ai-3d-to-dayz/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "fdbfeb342af5caac40b8e429d7b03472c6e5f3999ec4151477f0872966c58d28",
+      "output_hash": "3f8b743264ebb4477baed8d72a0cc9db6b087e035c2bc1bc2a978e7270ca5016",
       "output_path": "skills/dayz-ai-3d-to-dayz/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-3d-to-dayz",
       "verification_level": "cross_checked"
@@ -10098,10 +10188,20 @@
           "source_path": "skills/dayz-3d-viewer/SKILL.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "de97e142c0450fbdee0c1c389c9e87cb34811d6c54ad99202534afdabc2d220e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-3d-viewer/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "744e9e748da639ba2a1b7aefdc59f0471ebfefcd66539d48c6ece092f668d0df",
+      "output_hash": "de97e142c0450fbdee0c1c389c9e87cb34811d6c54ad99202534afdabc2d220e",
       "output_path": "skills/dayz-3d-viewer/SKILL.md",
       "routing_artifact_id": "skill/dayz-3d-viewer",
       "verification_level": "cross_checked"
@@ -10276,10 +10376,20 @@
           "source_path": "skills/dayz-ai-patterns/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "e3da450d79d81396ccce4ba484676b9e9f730e1b3b18d691fbe44c720b2dba81",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ai-patterns/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "30033a8401842bc460263ae139bbff5b724999ee1ffa8498cd0c7ba209dfa4e7",
+      "output_hash": "e3da450d79d81396ccce4ba484676b9e9f730e1b3b18d691fbe44c720b2dba81",
       "output_path": "skills/dayz-ai-patterns/SKILL.md",
       "routing_artifact_id": "skill/dayz-ai-patterns",
       "verification_level": "cross_checked"
@@ -10642,10 +10752,20 @@
           "source_path": "skills/dayz-animation-pipeline/SKILL.md",
           "source_revision": "karambit-draw-chain-melee@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "889c4d67f0ed53586a42d3c6190771b2671046a1733e11295f8dc4f9c4c7f4ae",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "13e2591d1a5251def607b8a98ad66b5434e44eaa92412326a509f586cf9fec19",
+      "output_hash": "c6e411a79dded642909d81eb6726b0b15e2f10badb61b81378aa2be12808b2e3",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -10948,10 +11068,30 @@
           "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: hide threshold and start value; the reversed comparison corrected. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "1e2326d362cb50c507dd0eb102131906fd0ca2fa77cb1f9fbe0225d264ec351e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds one sentence to 'When a part is hidden, and how it starts': the game's EntityAI.HideSelection and ShowSelection (entityai.c:3355-3371, DayZ 1.30.164484) confirm the hide direction for limits 0..1, and what that does not prove.",
+          "license": "MIT",
+          "source_hash": "2c8b906b90b69526502b1395b7fd7e6259865b3db0fd351cedca1d551f51f929",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "822a8de1c6aea0148d090bec7d52e59120349f5504574a92ff2f9fd32916ed9d",
+      "output_hash": "2c8b906b90b69526502b1395b7fd7e6259865b3db0fd351cedca1d551f51f929",
       "output_path": "skills/dayz-animation-pipeline/references/config-driven-animation.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11104,10 +11244,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
           "source_revision": "karambit-draw-chain-melee@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: hideValue note settled. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "8c1fc986d345b7295e3a4e67a86f3b9be62a5cd9de56890ebdde4e5d858d70ff",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "cec04d567e1363e063586063fdd0f012f49ded50a5e55925afa7f072afbb0257",
+      "output_hash": "c37f03f561fcbdeac70e3ddf23af7449aba92eb29c5b7f86b40daa1f74ba1c22",
       "output_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11696,10 +11846,20 @@
           "source_path": "dayz-animation-pipeline/scripts/gen_model_cfg.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Comment on hideValue only. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "37341fdbc568d53f576f1402d346a1d0bfe8ae05da8bdf3da38bae68459f3306",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-animation-pipeline/scripts/gen_model_cfg.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d8fa726f3f832588ca2344d15e4f9187e7993c1c057558b82f4c12fe782bffd5",
+      "output_hash": "37341fdbc568d53f576f1402d346a1d0bfe8ae05da8bdf3da38bae68459f3306",
       "output_path": "skills/dayz-animation-pipeline/scripts/gen_model_cfg.py",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -12066,10 +12226,20 @@
           "source_path": "skills/dayz-aviation/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "0b65719892f0bb61e741b7eb827a5b8715ebacaf1bfc8d772051f9c5c182fa5f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-aviation/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c1a48ce196c985c7c64b531f4d64747b7d95dd522a0d30f142f3c57a4ac49ec5",
+      "output_hash": "0b65719892f0bb61e741b7eb827a5b8715ebacaf1bfc8d772051f9c5c182fa5f",
       "output_path": "skills/dayz-aviation/SKILL.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -13272,10 +13442,20 @@
           "source_path": "skills/dayz-characters/SKILL.md",
           "source_revision": "frame-counter-overflow@2026-12-22",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "f8f906e9b60b24e9ca23454be7cced1dc83814d5b51d343ea4a72d6429646558",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-characters/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e984eda2d8caef92a4c0668c7acf3915b4527b6ef5a3b8134258697bb66aea4e",
+      "output_hash": "f8f906e9b60b24e9ca23454be7cced1dc83814d5b51d343ea4a72d6429646558",
       "output_path": "skills/dayz-characters/SKILL.md",
       "routing_artifact_id": "skill/dayz-characters",
       "verification_level": "cross_checked"
@@ -13750,10 +13930,20 @@
           "source_path": "skills/dayz-clothing/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "d5f420be0bcbfd1dd345a786b39566e39e62d2d24bce1a8dfcc37cf8efff1d1f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-clothing/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e11b248c7d2777c62ba055857e2cdca5cb1c8e573acc84bc5e48dca633481e8b",
+      "output_hash": "d5f420be0bcbfd1dd345a786b39566e39e62d2d24bce1a8dfcc37cf8efff1d1f",
       "output_path": "skills/dayz-clothing/SKILL.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "runtime_verified"
@@ -14296,10 +14486,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "5c4c4675b8e2e0e0a920fa7033d52c4a5bca91220012cc22afdedd870154ac52",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a850806d04354922d69dbbb9db966c49656a2678ac9f05d991fb344b36b66634",
+      "output_hash": "5c4c4675b8e2e0e0a920fa7033d52c4a5bca91220012cc22afdedd870154ac52",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -15782,10 +15982,20 @@
           "source_path": "skills/dayz-mod-workflow/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "124602ef0f50cd5d885a0ab8acf9b4dd6f79636457d444e15489a08d266af20d",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mod-workflow/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "15d0877d9af9264cd0405c48ede0f1543e3b5e4e0bb43fb2b26ba2e407e0c96d",
+      "output_hash": "124602ef0f50cd5d885a0ab8acf9b4dd6f79636457d444e15489a08d266af20d",
       "output_path": "skills/dayz-mod-workflow/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -16340,10 +16550,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "8f6c0ede9245cdcbd68c9b728d764b8bca2ddd36fcc56e1bf7ce2cacab4db84d",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "872d5f9a6669e5e142f74b171fb63adc5969575250a6b2036ade63b45acc7e34",
+      "output_hash": "c4ab6483cf5f8b4fb205fc002f151e51aaa1d94e29c4401c97eabf84c991f593",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -16372,10 +16592,20 @@
           "source_path": "skills/dayz-model-pipeline/references/animations.md",
           "source_revision": "kp-update-inba-translation@2026-10-03",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: inverse hide example, initPhase. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "80bea0ab05bb84aaab522c3be30c25844de60ef605ea2f505cb137bfbc8d71c3",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-model-pipeline/references/animations.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "965364efcfee28a4b247f6971a6c14261855756933a96ba9a9e7382ec90e41ee",
+      "output_hash": "80bea0ab05bb84aaab522c3be30c25844de60ef605ea2f505cb137bfbc8d71c3",
       "output_path": "skills/dayz-model-pipeline/references/animations.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -16796,10 +17026,20 @@
           "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: placement property. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "2b953ebf831764c30f07efaa0397eb7aba623ae51a3ab1f7b4ed1087c370b917",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a9a496969732de6342676978e6f3ddd806f224e72faf141fe8c75140638f259d",
+      "output_hash": "2b953ebf831764c30f07efaa0397eb7aba623ae51a3ab1f7b4ed1087c370b917",
       "output_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -17528,10 +17768,20 @@
           "source_path": "skills/dayz-p3d-audit/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "20b9edcc615550e8a90b001a51377bca64251f9f917864a402b338d58a5a2a6e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-p3d-audit/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c4fc4ee559b76a07cbfc2cd52d78342050307026751dcd71ef75d4a420044ca2",
+      "output_hash": "20b9edcc615550e8a90b001a51377bca64251f9f917864a402b338d58a5a2a6e",
       "output_path": "skills/dayz-p3d-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -18070,10 +18320,20 @@
           "source_path": "skills/dayz-p3d-inspector/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "ffa95b3886050ea8f29ad49f0f46e466df0660824b750c93ebf4948ed495fa72",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-p3d-inspector/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e1a7d72120bf934a5862f7312dd50bab690bff664d1b042334e0db89edf5070f",
+      "output_hash": "ffa95b3886050ea8f29ad49f0f46e466df0660824b750c93ebf4948ed495fa72",
       "output_path": "skills/dayz-p3d-inspector/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-inspector",
       "verification_level": "cross_checked"
@@ -19148,10 +19408,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "ff961051b9eda78dc4a2bc739b7752e132ae804eb53f6d7ee2260dd9bb86bdcf",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e43921e0eac73c9f442d4bc62ee680c4bb1cd0375572411db18dae7e4e7f31a5",
+      "output_hash": "382a4f91a8df38766d80cb001fe18d395839f3918f08aedfdb339f8c133c0a36",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -19488,10 +19758,20 @@
           "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release v3.3.1 where named; link to the ODOL v53 to v56 and Multi material notes. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "06b3018c4b1c76f0022045a9ccc56b4f97a2e0f96574abcc0f0ad331b0e7d572",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "82baf1a1311e2e41dd292074ab3feb84c2a53a5ca498fd2b35fa0b3217f1f40c",
+      "output_hash": "06b3018c4b1c76f0022045a9ccc56b4f97a2e0f96574abcc0f0ad331b0e7d572",
       "output_path": "skills/dayz-pbo-reverse-engineering/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-reverse-engineering",
       "verification_level": "cross_checked"
@@ -20642,10 +20922,20 @@
           "source_path": "skills/dayz-proxy-align/SKILL.md",
           "source_revision": "lfv-weapon-lessons@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "32b5b874e50a1f222123bc8b717c88d1564a3b08d303d60ec0ca0f13fb36ecbd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "226e416452658504fa40570d43b94f29687d164a3f6a5f1e62199332e52d16e2",
+      "output_hash": "1fa38ed06ce53d8c6cec245bb52b9ec486ddabbbaf39d3c4da178ba4d3e77e68",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -21528,10 +21818,20 @@
           "source_path": "skills/dayz-sound-system/SKILL.md",
           "source_revision": "lfv-weapon-lessons@2026-12-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "b01a25084daef814d843004cfe4f2ec9c3e802ac4ca6a968cf639d0995e945fa",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-sound-system/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d32e13c6439c7daa5f0c57b120784ffa944be2630e33959a6ec0050e21d39fcf",
+      "output_hash": "c6819a521df975e633dfc2dee407b1d01a637bf479f986fe3a2a3541eda16e03",
       "output_path": "skills/dayz-sound-system/SKILL.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -25556,10 +25856,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "8d44ba400871a7d7458cf332cd37379a07a53d69799217063fcf1e5f46b7b81d",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "40dabee1446cb56480620e3a7b20c06fa56ac4e96063c0f1e915b15f0a78a975",
+      "output_hash": "96b5dab3d69211246df61d24ad158c77de34e4fac353c68efe1983c585a5638d",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -27556,10 +27866,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "lfv-weapon-lessons@2026-12-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "91f80dd3de162669ed8018d63433ea6d4d48987190a4df72d37706a325252b4e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b1a97a6e43decfa7f65baf580d0b03da879f0a28f258ed22ff75e407dc7e786e",
+      "output_hash": "9b835642bea42f8ef047a77d53a251877cd2927aa436926a82c50850552975a9",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -28288,10 +28608,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: class redefined without its base. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "bbe516eda4e0aefc89a4f169a8ca2f4ca6df2547a4bca6ebef79231494ac9edd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a6ef5628b2e7a5f338cf022bf8a3247a395c07add137aa1ca6837f3102cf7738",
+      "output_hash": "7d2d99ec8168d5631f4f48da04b257ba5b7b28e02cc57b2433371bf991d7c995",
       "output_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28788,10 +29118,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "3e2c783ba41bb8c9508d6ce431dfc98ac3e7a6e23d2d4cc2440e5aef8fba4af2",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "14cbbe1e5219e8db77e76cc3ce1f95a3e64f257e9847e8842aa66965df4c8d23",
+      "output_hash": "b4d1cfaa6a3fe74905c0bf7572480f245d5ccc828ae9d30628cb80c736a52daa",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -30334,10 +30674,20 @@
           "source_path": "skills/rip-vehicle-import/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "9c24afbf3c9a2a71b393022612e942f8f902b764d3da495bf710a5beef3d444e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-rip-vehicle-import/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c08f5c3dfb3877da24a079000bd7a3196364f097c2732f0e198925049f86e4f0",
+      "output_hash": "9c24afbf3c9a2a71b393022612e942f8f902b764d3da495bf710a5beef3d444e",
       "output_path": "skills/dayz-rip-vehicle-import/SKILL.md",
       "routing_artifact_id": "skill/dayz-rip-vehicle-import",
       "verification_level": "cross_checked"
@@ -33011,10 +33361,30 @@
           "source_path": "sources/claims.json",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Two placement and two hide animation claims, the refreshed MCP tool claim; other line ranges only moved. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "f68d5804dd4ecde08aa8e1507d7a4c74f4b3092bae85d313e1ea33583f9ba2e3",
+          "source_id": "pack-r22-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "CLAIM-ANIM-HIDE-THRESHOLD gets the game-script observation in its evidence and a new observed_at; its range moves with the added line; no level change.",
+          "license": "MIT",
+          "source_hash": "512e635c70b4233d2b6b0a0ebfc1cffd151a98ef60a0ff7ba9d6be6024608eaa",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9628907bf4a16956d25c8f2eadc3a0627992f6833e37f670b691117cbace815d",
+      "output_hash": "512e635c70b4233d2b6b0a0ebfc1cffd151a98ef60a0ff7ba9d6be6024608eaa",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -50133,10 +50503,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "edbc596a6283133ddce7380285723c7a9f93ec09649d715070c622599ed7efc0",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "2e0790bb4fbf13dd8ebb96ea0188bef9115c206b1292c982206c5f3adcbcdb4b",
+      "output_hash": "edbc596a6283133ddce7380285723c7a9f93ec09649d715070c622599ed7efc0",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -57253,10 +57633,20 @@
           "source_path": "skills/_shared/linux-proton.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "6644d705bdd94db4c603f6763a39dccbf329a72e81b922eb5b080d7b4fe134a7",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/_shared/linux-proton.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "be56672183a7f3c1d44d3db623510235c772f2175fb6bcdaf1f4e308c5671a88",
+      "output_hash": "6644d705bdd94db4c603f6763a39dccbf329a72e81b922eb5b080d7b4fe134a7",
       "output_path": "skills/_shared/linux-proton.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -57925,10 +58315,20 @@
           "source_path": "skills/dayz-pbo-build/references/dayzmake-linux.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned release v3.3.1; what v3.2.0 to v3.3.1 add; download snippet run against v3.3.1 on 2026-12-24. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "b24135202e6f6609a8c84a5181dc8ecf99bc2051994bf70e5c6af859be3dbb2c",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-pbo-build/references/dayzmake-linux.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "5443fe2655780bc78343355f3fb56c0b0d30014fc1f62657da705a12b896d508",
+      "output_hash": "b24135202e6f6609a8c84a5181dc8ecf99bc2051994bf70e5c6af859be3dbb2c",
       "output_path": "skills/dayz-pbo-build/references/dayzmake-linux.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -58435,10 +58835,20 @@
           "source_path": "skills/dayz-test-ingame/references/server-and-mission-config.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "7b068513ce727086f8a87c9ddd9e7e21ea28f015b0ece7bfb606591ee5967c3f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-test-ingame/references/server-and-mission-config.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a4ac6c2d84c56068bc8df49b00f329a48d0588ae78e3ec73445ac212179a5631",
+      "output_hash": "7b068513ce727086f8a87c9ddd9e7e21ea28f015b0ece7bfb606591ee5967c3f",
       "output_path": "skills/dayz-test-ingame/references/server-and-mission-config.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "source_verified"
@@ -58547,10 +58957,20 @@
           "source_path": "skills/dayz-mod-dev/SKILL.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "90801a4c47cc6a7a584411595ecb5988904f203bc54debccbb183eaf28ee180f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mod-dev/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "3f0f4d4d16308e23913df8f45193b7adb1a55569705415cc3d4abdd3715e85c5",
+      "output_hash": "90801a4c47cc6a7a584411595ecb5988904f203bc54debccbb183eaf28ee180f",
       "output_path": "skills/dayz-mod-dev/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-dev",
       "verification_level": "cross_checked"
@@ -58579,10 +58999,20 @@
           "source_path": "skills/_shared/dayzmake-mcp.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "dayzmake v3.3.1 server: 32 tools (model_*, navmesh_*), version check by tool list, measured by hand over stdin on 2026-12-24. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "588fc26262193dcf1319942beb10e493cf843e9e691a3360a608710c99f63d68",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/_shared/dayzmake-mcp.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "732a15e83438b5fe17b1ca7ea4594e01a09d93eebe3a6112f4c03b7a98b40616",
+      "output_hash": "588fc26262193dcf1319942beb10e493cf843e9e691a3360a608710c99f63d68",
       "output_path": "skills/_shared/dayzmake-mcp.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -58753,10 +59183,20 @@
           "source_path": "tests/packctl/test_install.py",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "6237eb9744d78cf2cfd5e947b59b5a841282e3ace69d9e1de355b16221d649fa",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_install.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d75a601cc219257caf7a826a4822b4b2dd91ba0df1dffb251464ac3ece8beddd",
+      "output_hash": "6237eb9744d78cf2cfd5e947b59b5a841282e3ace69d9e1de355b16221d649fa",
       "output_path": "tests/packctl/test_install.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -60352,6 +60792,136 @@
       "output_hash": "88152f2a5badc21a5f7489076df36fb377edff619dbc08ca80c1d01f406ae613",
       "output_path": "skills/dayz-server-performance/tests/fixtures/negative/missing_frontmatter.md",
       "routing_artifact_id": "skill/dayz-server-performance",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ai-patterns/references/navmesh-generate.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New reference: generating a terrain's .nm with dayzmake navmesh_*, summarised from the dayzmake v3.3.1 guide; the comparison with the shipped mesh is the author's; only navmesh_info and a refused navmesh_probe were run here. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "5647aff99e2c709d87f93edc308e8ebcc5e29b28c9cbf4f697ee18f32f4130ed",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ai-patterns/references/navmesh-generate.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "5647aff99e2c709d87f93edc308e8ebcc5e29b28c9cbf4f697ee18f32f4130ed",
+      "output_path": "skills/dayz-ai-patterns/references/navmesh-generate.md",
+      "routing_artifact_id": "skill/dayz-ai-patterns",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-object-placement/skill.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New playbook to find, view, measure and place objects with dayzmake model_find/model_render/model_info; calculator script with tests; rules measured on DayZServer 1.30.164484 on 2026-12-24. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "d0f4a38095d096398171a786c090c90acd31b2bf2b2460d4225224e6a650daf5",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-object-placement/SKILL.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "d0f4a38095d096398171a786c090c90acd31b2bf2b2460d4225224e6a650daf5",
+      "output_path": "skills/dayz-object-placement/SKILL.md",
+      "routing_artifact_id": "skill/dayz-object-placement",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-object-placement/references/placement-rules.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New playbook to find, view, measure and place objects with dayzmake model_find/model_render/model_info; calculator script with tests; rules measured on DayZServer 1.30.164484 on 2026-12-24. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "3e255c064b6fea1038c0916cbeb262eb2e75382c8ee58efcc93b562a4f29074a",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-object-placement/references/placement-rules.md",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "3e255c064b6fea1038c0916cbeb262eb2e75382c8ee58efcc93b562a4f29074a",
+      "output_path": "skills/dayz-object-placement/references/placement-rules.md",
+      "routing_artifact_id": "skill/dayz-object-placement",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-object-placement/scripts/place_object.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New playbook to find, view, measure and place objects with dayzmake model_find/model_render/model_info; calculator script with tests; rules measured on DayZServer 1.30.164484 on 2026-12-24. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "d27c3ade61999ab7701cbb510f181e5dc6b9fc80de3085b5c658c1a3aa16bae8",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-object-placement/scripts/place_object.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "load() reads UTF-8 regardless of the Windows code page: --json files and standard input are read as bytes and decoded with utf-8-sig (BOM accepted), dayzmake's output is decoded with encoding='utf-8', and a decode error ends as one error line with exit code 1 instead of a traceback.",
+          "license": "MIT",
+          "source_hash": "9d0270e299afde82c7d7476e91305bb6392b7578c56c74350b1340d8e4ad9d92",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-object-placement/scripts/place_object.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "9d0270e299afde82c7d7476e91305bb6392b7578c56c74350b1340d8e4ad9d92",
+      "output_path": "skills/dayz-object-placement/scripts/place_object.py",
+      "routing_artifact_id": "skill/dayz-object-placement",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-object-placement/tests/test_place_object.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New playbook to find, view, measure and place objects with dayzmake model_find/model_render/model_info; calculator script with tests; rules measured on DayZServer 1.30.164484 on 2026-12-24. Written by Claude (Anthropic) for bzed.",
+          "license": "MIT",
+          "source_hash": "0f471fa6d1c9dadbcb725f6f66c4a743c405e250574575e7cf6dd7a2bd89a740",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-object-placement/tests/test_place_object.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Tests for the Windows input paths (BOM in standard input and in a file, a name outside cp1252 through standard input and through a stubbed dayzmake that checks the encoding argument, a UTF-16 file ending in one error line), plus with_parts without a box and over='middle' without a box.",
+          "license": "MIT",
+          "source_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-object-placement/tests/test_place_object.py",
+          "source_revision": "dayzmake-3.3-models@2026-12-25",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
+      "output_path": "skills/dayz-object-placement/tests/test_place_object.py",
+      "routing_artifact_id": "skill/dayz-object-placement",
       "verification_level": "offline_tested"
     }
   ]

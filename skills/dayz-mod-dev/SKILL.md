@@ -87,6 +87,9 @@ In this order:
 3. **Online**: `https://diff.yadz.app/api/classes/<Name>.json` (latest build, one class as JSON) and
    BohemiaInteractive/DayZ-Script-Diff for exact bodies. Remote mirrors can lag a release; the local index cannot.
 
+For a **model** rather than a name in code (does it exist, what does it look like, how big is it, which memory points
+does it have), use `model_find`, `model_render` and `model_info` of the same server (>= 3.3.0): `dayz-object-placement`.
+
 CF and Expansion classes: the `api_*` tools with `mods=cf` or `mods=expansion` when they are installed from the
 Workshop, or read their public sources at a pinned commit (Arkensor/DayZ-CommunityFramework,
 salutesh/DayZ-Expansion-Scripts).
@@ -108,6 +111,8 @@ Match the request, read that skill first; read more than one when the request sp
 | Cars, trucks, boats / motorbikes (read both) / aircraft | `dayz-vehicles` / `dayz-motorbikes` + `dayz-vehicles` / `dayz-aviation` |
 | Firearms / clothing / doors and locks / base building | `dayz-weapons` / `dayz-clothing` / `dayz-doors` / `dayz-basebuilding` |
 | Characters and infected / AI (Expansion eAI) | `dayz-characters` / `dayz-ai-patterns` |
+| Finding, viewing, measuring or placing objects: map edits, `init.c`, object spawner JSON, `.dze`; an object floats, sinks or faces the wrong way | `dayz-object-placement` |
+| Navmesh of a custom terrain | `dayz-ai-patterns` (`references/navmesh-generate.md`) |
 | Physics, collisions, ragdoll / sound / particles | `dayz-physics-engine` / `dayz-sound-system` / `dayz-particles` |
 | Sandstorm, heat, oil pits / terrain holes, bunkers | `dayz-environment-hazards` / `dayz-underground` |
 | Models `.p3d`, LODs, memory points / textures `.paa`, `.rvmat` / animations | `dayz-model-pipeline`, `dayz-p3d-audit`, `dayz-p3d-inspector` / `dayz-texture-pipeline` / `dayz-animation-pipeline` |
