@@ -192,7 +192,7 @@ Filters encode behavioral preferences, not just include/exclude flags. A cost of
 
 Full detail: `references/eai-pathfinding-groups.md` — PC-16.
 
-The `.nm` binary one 1.30 map mod's terrain ships (TESM v9 / VAND v12, read from the bytes): `knowledge/dayz-navmesh-format.md`.
+The `.nm` binary one 1.30 map mod's terrain ships (TESM v9 / VAND v12, read from the bytes): `knowledge/dayz-navmesh-format.md`. Building one for a custom terrain with dayzmake: `references/navmesh-generate.md`.
 
 ---
 
@@ -289,7 +289,7 @@ What changes, what breaks, and the migration checklist. `[EXACT]` blocks: `refer
 - [ ] To change how rain/snow/fog/wind/sandstorm dampen zombie hearing: edit `class AIParams` in `DZ\data\aiconfigs\config.cpp` (`rainToNoiseMultiplier`, `snowfallToNoiseMultiplier`, `sandstormToNoiseMultiplier`, …).
 - [ ] Call `AddNoise(entity, params)` without folding climate into `external_strenght_multiplier`.
 - [ ] If you spawn custom infected, keep `m_MindState` sync range covering `MINDSTATE_COWER` (5).
-- [ ] Custom maps: regenerate navmesh. Copy/inherit `DZMouflonGroupBeh` / `DZDogGroupBeh` if you want those packs.
+- [ ] Custom maps: regenerate navmesh (`references/navmesh-generate.md`). Copy/inherit `DZMouflonGroupBeh` / `DZDogGroupBeh` if you want those packs.
 - [ ] Expansion eAI PC-5..PC-18 in this extract were **not** re-verified (Expansion scripts are not in `exp\`). Treat those cites as 1.29 Expansion research.
 
 ## Building, testing and publishing the mod

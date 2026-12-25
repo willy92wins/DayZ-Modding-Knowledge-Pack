@@ -127,6 +127,25 @@ class CfgVehicles
 2. **`units[]`** — The addon's own vehicles/objects, listed for tooling and public class lists. It is **not** the load gate: classes defined under `CfgVehicles` / `CfgNonAIVehicles` load whether or not they are named here. Evidence: the published Moon mod declares 41 classes in `moonrooms` (43 class lines, two of them forward declarations) with `units[] = {}` (Moon: moonrooms/config.cpp:10-19). Whether a listed name that matches nothing is harmless is a separate, open question: `moonprops` lists `Land_Moon_Cable`, which no config in the mod defines, while the real object is `Static_mooncable` under `CfgNonAIVehicles` (Moon: moonprops/config.cpp:14, :294) — the objects still load, but the mod says nothing about what the engine or a binarizer reports for the orphan entry, so do not read it as proof that a dead name costs nothing. Keep the list tidy, but do not treat it as required for loading and do not trust it as an inventory of what the addon defines.
 3. **`requiredAddons[]`** — Must include addons your classes inherit from.
 4. **Forward declare parent classes** — `class Inventory_Base;` before using as parent.
+4a. **Repeat the base when you change an existing class** — The last definition decides the base class, also when it names
+   none. A mod that writes `class Hatchback_02 { ... };` without `: CarScript` cuts the car off from everything it
+   inherited; the game only logs `Updating base class`.
+
+   ```cpp
+   class CfgVehicles
+   {
+       class CarScript;                    // forward declaration: creates and changes nothing
+       class Hatchback_02: CarScript       // the SAME base as before
+       {
+           fuelCapacity = 60;
+       };
+   };
+   ```
+
+   Find the right base and the culprit with dayzmake (>= 3.1.0): `api_config` with `CfgVehicles/Hatchback_02` and the
+   mods selected prints the chain, `Base changed: CarScript -> (none) by [<mod>] <pbo>` and the warning
+   `api-config-base-changed`. The warning `api-config-order` means that `requiredAddons` of some addons form a cycle, so
+   no load order satisfies them. (Source: dayzmake v3.3.1, `reference/api.md`, "Load order and merging".)
 5. **Semicolons after closing braces** — Every `};` needs the semicolon.
 6. **No trailing comma in arrays** — Last element must NOT have comma.
 7. **Case sensitivity** — Class names are case-sensitive in config lookups, and match vanilla's casing in new code either way: that is what the tools compare. One piece of counter-evidence to test before relying on the rule — a shipped sound mod defines `Moon_bodyfall_asphalt_ext_Zmb_SoundShader` (Moon: core2/audio/overrides/infected_movement/config.cpp:959) and 75 of its sound sets reference their bodyfall shader as `Moon_Bodyfall_...`, the same string one capital letter apart (first at Moon: core2/audio/overrides/infected_movement/config.cpp:4714-4716). Either the sound-config lookup ignores case, or those 75 sets are silently shader-less; the mod does not prove which. Test it with one set whose case is deliberately wrong (log plus ears) before trusting either outcome, and keep the rule for class paths until then.

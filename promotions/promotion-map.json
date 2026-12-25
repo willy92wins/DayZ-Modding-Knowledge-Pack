@@ -724,6 +724,19 @@
     },
     {
       "applicability": "domain_invariant",
+      "artifact_id": "skill/dayz-object-placement",
+      "artifact_kind": "tree",
+      "repo_path": "skills/dayz-object-placement",
+      "skill_target_ids": [
+        "claude_user_skills",
+        "agents_user_skills"
+      ],
+      "vault_targets": [
+        "obsidian_snapshots"
+      ]
+    },
+    {
+      "applicability": "domain_invariant",
       "artifact_id": "skill/dayz-server-performance",
       "artifact_kind": "tree",
       "repo_path": "skills/dayz-server-performance",

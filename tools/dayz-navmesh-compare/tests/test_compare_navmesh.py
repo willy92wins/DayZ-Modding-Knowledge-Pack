@@ -122,6 +122,21 @@ class TestStructure(_Case):
         self.assertIsNone(report["changed_terrain_vertices"])
         self.assertIsNone(report["max_structural_tile_distance_m"])
 
+    def test_mixed_changed_tiles_are_sorted_and_counted(self):
+        tiles = {
+            (3, 1): tile_bytes(3, 1, W, polygons=5),
+            (1, 0): tile_bytes(1, 0, W, vertices=7),
+            (2, 2): tile_bytes(2, 2, W, payload=b"bytes only"),
+            (0, 3): tile_bytes(0, 3, W, payload=b"bytes only too"),
+        }
+
+        report = self.compare(self.new(tiles), expect=1)
+
+        self.assertEqual("REVIEW", report["status"])
+        self.assertEqual(["structure_changed_without_terrain_inputs"], report["review_reasons"])
+        self.assertEqual((4, 2, 16), (report["serialized_changed_tiles"], report["structural_changes"], report["tiles"]))
+        self.assertEqual([[1, 0], [3, 1]], [item["tile"] for item in report["structural"]])
+
     def test_report_keeps_the_source_fields(self):
         report = self.compare(self.new(), expect=0)
 

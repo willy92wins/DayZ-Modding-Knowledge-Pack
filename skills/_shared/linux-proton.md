@@ -43,15 +43,15 @@ is "what do BI's own tools produce", or for the GUI editors that have no native 
 Builder, TexView, Workbench, Terrain Builder) and for DayZDiag.
 
 **dayzmake** is bzed's DayZ fork of armake2, renamed at `v1.0.0` (https://github.com/bzed/dayzmake;
-the old URL https://github.com/bzed/armake2 redirects there). Use `v3.1.0` or later, pinned to `v3.1.0`:
+the old URL https://github.com/bzed/armake2 redirects there). Use `v3.1.0` or later, pinned to `v3.3.1`:
 dayzmake 3.x fixes a lot of security and file-handling issues of the earlier releases (unpacking untrusted PBOs,
 `verify` recomputing the PBO checksum, atomic output files, `build` never packing its own output or FIFOs, bounded
 preprocessing of hostile configs, escaped names, stricter key checks; the list is in
 `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake"), so do not stay on 1.x or 2.x, not even for
-building your own mod. Download the release binary from https://github.com/bzed/dayzmake/releases/tag/v3.1.0 and
+building your own mod. Download the release binary from https://github.com/bzed/dayzmake/releases/tag/v3.3.1 and
 verify it before use: the release's `SHA256SUMS` is GPG-signed by the key with fingerprint
 `6624 41B3 6A57 85AD 18FB  8667 DF75 3D99 D064 EB7E` (the commands are in the same section of that file), or
-`cargo install --locked --git https://github.com/bzed/dayzmake --tag v3.1.0` (no system libraries needed since
+`cargo install --locked --git https://github.com/bzed/dayzmake --tag v3.3.1` (no system libraries needed since
 `v3.0.0`). From an agent, talk to dayzmake through its MCP server, `dayzmake mcp`: `dayzmake-mcp.md` in this
 folder. Note that dayz-mcp's managed `build=true` path merged in PR #411 pins the older `v1.0.0` release binary
 for building. The fork
