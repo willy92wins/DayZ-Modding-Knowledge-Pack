@@ -565,3 +565,77 @@ def test_lzss_decode_bulk_output_only_for_exact_full_literal_group(monkeypatch):
     calls.clear()
     assert lzss_decode(bytearray(packed), 8) == b"abcdefgh"
     assert calls == [("append", 1)] * 8
+
+
+def test_lzss_decode_non_overlapping_backreference_bulk_copy_and_output_limit():
+    stream = b"\xFF" + b"abcdefgh" + b"\x00" + bytes((8, 1))
+    assert lzss_decode(stream, 12) == b"abcdefghabcd"
+    assert lzss_decode(stream, 10) == b"abcdefghab"
+    assert lzss_decode(stream, 11) == b"abcdefghabc"
+
+
+def test_lzss_decode_overlapping_backreference_falls_back_to_per_byte():
+    stream = b"\x07" + b"abc" + bytes((3, 6))
+    assert lzss_decode(stream, 12) == b"abcabcabcabc"
+
+
+def test_lzss_decode_backreference_ring_boundary_and_wrap_fall_back():
+    initial = bytes(index & 0xFF for index in range(4088))
+    stream = (
+        lzss_literals(initial)
+        + b"\x3F"
+        + b"abcdef"
+        + bytes((10, 0))
+        + bytes((1, 0))
+    )
+    expected = (
+        initial
+        + b"abcdef"
+        + bytes((initial[4084], initial[4085], initial[4086]))
+        + bytes((initial[4086],) * 3)
+    )
+    assert lzss_decode(stream, len(expected)) == expected
+
+    initial = bytes(index & 0xFF for index in range(4096))
+    stream = lzss_literals(initial) + b"\x00" + bytes((1, 0))
+    expected = initial + bytes((initial[4095],) * 3)
+    assert lzss_decode(stream, len(expected)) == expected
+
+
+def test_lzss_decode_mixed_literals_and_backreferences():
+    stream = (
+        b"\xFF"
+        + b"abcdefgh"
+        + b"\x0F"
+        + b"ijkl"
+        + bytes((8, 0))
+        + bytes((3, 6))
+    )
+    assert lzss_decode(stream, 24) == b"abcdefghijkl" + b"efg" * 4
+
+
+def test_lzss_bulk_match_only_when_exact_nonoverlapping(monkeypatch):
+    from dayz_3d_viewer import paa_to_png
+
+    calls = []
+
+    class CountedBuffer(bytearray):
+        def append(self, value):
+            calls.append(("append", 1))
+            return super().append(value)
+
+        def extend(self, values):
+            calls.append(("extend", len(values)))
+            return super().extend(values)
+
+    monkeypatch.setattr(paa_to_png, "bytearray", CountedBuffer, raising=False)
+    packed = b"\xFFabcdefgh\x00" + bytes((8, 1))
+    assert lzss_decode(packed, 12) == b"abcdefghabcd"
+    assert calls == [("extend", 8), ("extend", 4)]
+    calls.clear()
+    assert lzss_decode(bytearray(packed), 12) == b"abcdefghabcd"
+    assert calls == [("append", 1)] * 12
+    calls.clear()
+    overlapping = b"\xFFabcdefgh\x00" + bytes((1, 1))
+    assert lzss_decode(overlapping, 12) == b"abcdefghhhhh"
+    assert calls == [("extend", 8)] + [("append", 1)] * 4

@@ -108,6 +108,21 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
             pi += 2
             i |= (j & 0xF0) << 4
             j = (j & 0x0F) + 2
+            length = j + 1
+            start = (r - i) & 0xFFF
+            if (
+                type(data_in) is bytes
+                and type(expected_out_size) is int
+                and r + length <= 0x1000
+                and start + length <= 0x1000
+                and (start + length <= r or r + length <= start)
+            ):
+                count = min(length, expected_out_size - len(out))
+                chunk = buf[start : start + count]
+                out.extend(chunk)
+                buf[r : r + count] = chunk
+                r = (r + count) & 0xFFF
+                continue
             pr = r
             for k in range(j + 1):
                 c = buf[(pr - i + k) & 0xFFF]
