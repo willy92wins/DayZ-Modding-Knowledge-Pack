@@ -260,6 +260,8 @@ def test_strip_comments_preserve_lines_subclass_keeps_legacy_indexing() -> None:
         calls = 0
 
         def __getitem__(self, index):
+            if isinstance(index, slice):
+                raise AssertionError("non-exact string took the slice fast path")
             type(self).calls += 1
             return super().__getitem__(index)
 
