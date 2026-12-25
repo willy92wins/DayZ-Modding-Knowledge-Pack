@@ -621,8 +621,8 @@ class Parser:
         """
         values: list[Scalar] = []
         arity = ATTRIBUTE_ARITY.get(key)
-        while self.peek().kind in ("NUM", "STR", "IDENT"):
-            token = self.peek()
+        token = self.peek()
+        while token.kind in ("NUM", "STR", "IDENT"):
             token_is_key = (
                 token.kind in ("IDENT", "STR") and str(token.value) in ATTRIBUTE_ARITY
             )
@@ -637,6 +637,7 @@ class Parser:
                 if token_is_key and len(values) > 0:
                     break
             values.append(self.consume().value)  # type: ignore[arg-type]
+            token = self.peek()
         return values
 
 

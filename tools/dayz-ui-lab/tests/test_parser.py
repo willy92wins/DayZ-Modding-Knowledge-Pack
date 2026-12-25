@@ -5,6 +5,7 @@ import inspect
 import json
 import sys
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
 
 
@@ -415,6 +416,105 @@ class InlineAttributeTests(unittest.TestCase):
         attrs = doc.roots[0].attrs
         self.assertEqual(attrs["position"], [0, 0])
         self.assertEqual(attrs["zzz_custom"], [7])
+
+
+class CountingTokens(Sequence):
+    def __init__(self, tokens: list[parse.Token]):
+        self._tokens = tuple(tokens)
+        self.lookups = 0
+
+    def __len__(self) -> int:
+        return len(self._tokens)
+
+    def __getitem__(self, index: int) -> parse.Token:
+        self.lookups += 1
+        return self._tokens[index]
+
+
+class ParseValuesLoopTests(unittest.TestCase):
+    def test_parse_values_work_count_negative_control(self) -> None:
+        tokens = CountingTokens(
+            [
+                parse.Token("NUM", 0, 1, 1, 0),
+                parse.Token("NUM", 0, 1, 3, 1),
+                parse.Token("EOF", None, 1, 4, 2),
+            ]
+        )
+        parser = parse.Parser(tokens)
+        values = parser.parse_values("position", 1)
+        self.assertEqual(values, [0, 0])
+        # The old loop performed 3n + 1 lookups (7 here); single-peek is 2n + 1.
+        self.assertEqual(tokens.lookups, 5)
+
+    def test_known_key_stops_before_the_next_known_key(self) -> None:
+        text = "ImageWidgetClass Bg { position 0 size 1 1 { } }\n"
+        doc = parse.parse_text(text, source_path="known-boundary.layout")
+        attrs = doc.roots[0].attrs
+        self.assertEqual(list(attrs.keys()), ["position", "size"])
+        self.assertEqual(attrs["position"], [0])
+        self.assertEqual(attrs["size"], [1, 1])
+
+    def test_known_arity_values_can_span_physical_lines(self) -> None:
+        text = "ImageWidgetClass Bg {\n position\n 0\n 0\n size 1 1\n}\n"
+        doc = parse.parse_text(text, source_path="known-cross-line.layout")
+        attrs = doc.roots[0].attrs
+        self.assertEqual(attrs["position"], [0, 0])
+        self.assertEqual(attrs["size"], [1, 1])
+
+    def test_unary_key_consumes_a_colliding_value_then_stops(self) -> None:
+        text = 'ImageWidgetClass Bg { "clamp mode" wrap size 1 1 { } }\n'
+        doc = parse.parse_text(text, source_path="unary-boundary.layout")
+        attrs = doc.roots[0].attrs
+        self.assertEqual(list(attrs.keys()), ["clamp mode", "size"])
+        self.assertEqual(attrs["clamp mode"], ["wrap"])
+        self.assertEqual(attrs["size"], [1, 1])
+
+    def test_unknown_key_stops_at_the_physical_line_edge(self) -> None:
+        text = "ImageWidgetClass Bg {\n zzz_custom 1 2\n position 0 0\n}\n"
+        doc = parse.parse_text(text, source_path="unknown-line.layout")
+        attrs = doc.roots[0].attrs
+        self.assertEqual(list(attrs.keys()), ["zzz_custom", "position"])
+        self.assertEqual(attrs["zzz_custom"], [1, 2])
+        self.assertEqual(attrs["position"], [0, 0])
+
+    def test_custom_parser_peek_hook_is_still_called_for_each_step(self) -> None:
+        seen: list[int] = []
+
+        class RecordingParser(parse.Parser):
+            def peek(self, offset: int = 0):
+                seen.append(self.index + offset)
+                return super().peek(offset)
+
+        parser = RecordingParser(
+            [
+                parse.Token("NUM", 0, 1, 1, 0),
+                parse.Token("NUM", 0, 1, 3, 1),
+                parse.Token("EOF", None, 1, 4, 2),
+            ]
+        )
+        self.assertEqual(parser.parse_values("position", 1), [0, 0])
+        self.assertEqual(seen, [0, 0, 1, 1, 2])
+
+
+    def test_custom_peek_hook_preserves_original_value_boundary(self) -> None:
+        class ChangingParser(parse.Parser):
+            def __init__(self):
+                super().__init__([
+                    parse.Token("NUM", 0, 1, 1, 0),
+                    parse.Token("EOF", None, 1, 2, 1),
+                ])
+                self.calls = 0
+
+            def peek(self, offset: int = 0):
+                self.calls += 1
+                if self.calls == 2:
+                    return parse.Token("IDENT", "size", 1, 1, 0)
+                return super().peek(offset)
+
+        parser = ChangingParser()
+        self.assertEqual(parser.parse_values("position", 1), [])
+        self.assertEqual(parser.index, 0)
+        self.assertEqual(parser.calls, 2)
 
 
 class Phase1ParserPathTests(unittest.TestCase):
