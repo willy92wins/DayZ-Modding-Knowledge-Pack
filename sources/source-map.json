@@ -35006,10 +35006,30 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
           "source_revision": "c424e741e3423cd3bfad558ada950ebe3eecdd53",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA4444 image decoding optimization; local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "a07266cc2f8783df0d52d3a1d5441cb87fe0c3eeb095e6220925c5b139da6870",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "36996efc7841c87f1000d5f01d32a6c8d57a458a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored Pillow compatibility correction from local DeepSeek; immutable bytes contract independently verified with a strict decoder test and offline output parity.",
+          "license": "MIT",
+          "source_hash": "7473066e6ea788b3c03bc02ce6690f8a9bc5727330ff34703b264f427b899395",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "cc2beff0f21987f1317b88b55c3c169347d00eca",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f006bdd45f21b1a3ecd10a3c6b66e334282a820260cf0b4ea1433860b3c6ab9c",
+      "output_hash": "7473066e6ea788b3c03bc02ce6690f8a9bc5727330ff34703b264f427b899395",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35316,10 +35336,30 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
           "source_revision": "c424e741e3423cd3bfad558ada950ebe3eecdd53",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA4444 image decoding optimization; local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "bc306294d7ab27925c45dc66cf7f977ad954e197d42279c2e0044deecc5aa6c8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "36996efc7841c87f1000d5f01d32a6c8d57a458a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored Pillow compatibility correction from local DeepSeek; immutable bytes contract independently verified with a strict decoder test and offline output parity.",
+          "license": "MIT",
+          "source_hash": "472152ad73e8f5d96a61730e79c12e89d858b1c3834bfa0c18a52e1462948643",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "cc2beff0f21987f1317b88b55c3c169347d00eca",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "faf2802002d2e974ea206bd709edeb2d251958283493a5e1b6a7c91742d63dd8",
+      "output_hash": "472152ad73e8f5d96a61730e79c12e89d858b1c3834bfa0c18a52e1462948643",
       "output_path": "tools/dayz-3d-viewer/tests/test_paa.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
