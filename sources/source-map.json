@@ -4189,10 +4189,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased: one entry for the 2026-12-25 change, one line per fact, opening with the two old statements of the pack that were wrong (the ODOL section special draw rule and the .paa face-texture rule) and then the LZO1X long-match warning, the clutter-cutter Roadway face, the seated gunner and the two claim ranges that now cover their whole text.",
+          "license": "MIT",
+          "source_hash": "447ae38865344591ff27ea52f8935a57c66c7bf615238698b8e238284ea8ca9e",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
+      "output_hash": "447ae38865344591ff27ea52f8935a57c66c7bf615238698b8e238284ea8ca9e",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -16300,10 +16310,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rule 8 sub-bullet (SP-396) corrected: the section special field does not decide whether a section is drawn, procedural face textures are common on visible vanilla faces, and the .paa rule and the 0x20000 bit of the gate are gone; and a paragraph after the LOD table: what cuts the grass is a face in the Roadway level of the seven clutter-cutter models, read from the installed game.",
+          "license": "MIT",
+          "source_hash": "872d5f9a6669e5e142f74b171fb63adc5969575250a6b2036ade63b45acc7e34",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a308b89b66d8a02d70aea2845e72a187d53311d8a6f5176eb753644ac762ca8a",
+      "output_hash": "872d5f9a6669e5e142f74b171fb63adc5969575250a6b2036ade63b45acc7e34",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -19098,10 +19118,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New bullet after the v56 read-back: an ODOL reader can open a model with no error and still give wrong skin weights (LZO1X long match without the standard 16,384 bytes), with the measured table for v54 and v56, the impossible-record check and what it means for the strict adapter; the read-back stays true but is not proof that the data is right.",
+          "license": "MIT",
+          "source_hash": "e43921e0eac73c9f442d4bc62ee680c4bb1cd0375572411db18dae7e4e7f31a5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c79a621f645480fc75cb4fd42833e23b6b2173e5419e4788c5a2b949ea6bf2f1",
+      "output_hash": "e43921e0eac73c9f442d4bc62ee680c4bb1cd0375572411db18dae7e4e7f31a5",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -25496,10 +25526,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The ODOL SECTION section rewritten: the draw table and the .paa rule were wrong, the census of 1,548 installed v56 models shows 0x20000 goes with the levels that have an alpha section, the gate keeps only is_sectional==1 and non-empty sections, and one sentence tells the ODOL special field apart from the MLOD face.flags; the sentence that kept a real .paa file as a matter of choice is gone (the text has no evidence for the choice); the references entry for the gunner file gets a line that leads to the new crew-seat section.",
+          "license": "MIT",
+          "source_hash": "40dabee1446cb56480620e3a7b20c06fa56ac4e96063c0f1e915b15f0a78a975",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e0f46b22bf09ee8789c5a3e722f8f0939c61d942fae1d87c375d4603881ec375",
+      "output_hash": "40dabee1446cb56480620e3a7b20c06fa56ac4e96063c0f1e915b15f0a78a975",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26172,10 +26212,20 @@
           "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds the caller that leaves the cursor's ray type at ObjIntersectView (actiontargets.c:250-257), and after 'Two distances apply' the seat-reach wrap that lets the middle seat of the rear row, a crew seat deeper than 2.0 m, be offered, seen in the game on 2026-12-25; the wrap filters by the crew index of the hit component (CrewPositionIndex >= 10), not by the ViewGeometry component index, and the 2.0 m rule is from the player's position or head.",
+          "license": "MIT",
+          "source_hash": "7fe3be4b3f706e204dc006ec4bb0117929b49835065541f135cdecc323753056",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4e0f9517113d8c2817f0882cfad571e3e5bf720e7284b4ce35e7f41803b4ea03",
+      "output_hash": "7fe3be4b3f706e204dc006ec4bb0117929b49835065541f135cdecc323753056",
       "output_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26234,10 +26284,20 @@
           "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section before 'A mounted gun's travel' for a gunner in a real crew seat with a gun of the vehicle: the view that goes to one end (UpdateUDAngleUnlocked sets the up-down angle to GetBaseAimingAngleUD when CameraIsTracking() or |pAngleAdd| > 0.001), the body's look angle and SetLookLimits, the server not animating the gun, the one-frame lag and its untried cure, a seat deeper than 2 m, a short generic code sample for the first two points, and what was seen in the game on 2026-12-25 and what was not.",
+          "license": "MIT",
+          "source_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "62c3054d60d3fcd7f905a8e2ef26d88f3f05f7ab82290b489ee66a7b6a23a140",
+      "output_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
       "output_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -32921,10 +32981,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: five new claims (CLAIM-ODOL-SECTION-ALPHA-BIT-130, CLAIM-ODOL-LZO-LONG-MATCH, CLAIM-CLUTTER-CUTTER-ROADWAY-130, CLAIM-VEH-SEATED-GUNNER-130, CLAIM-VEH-SEAT-REACH-WRAP-130), two claim ranges given their whole text (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-ODOL-V56-READER) and two evidence appends (CLAIM-VEH-SEAT-PICK-VIEWGEO-130 caller, CLAIM-ODOL-V56-READER caveat).",
+          "license": "MIT",
+          "source_hash": "9628907bf4a16956d25c8f2eadc3a0627992f6833e37f670b691117cbace815d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
+      "output_hash": "9628907bf4a16956d25c8f2eadc3a0627992f6833e37f670b691117cbace815d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -35736,10 +35806,20 @@
           "source_path": "tools/dayz-odol-strict/README.md",
           "source_revision": "kp-update-a59b@2026-11-12",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One caveat of the pinned backend: for v54 and v55 it leaves out the 16,384 bytes of the standard LZO1X long match, so decoded tables over 16 KB can be wrong, while what inspect prints does not depend on it; the weight-table check is in dayz-pbo-build.",
+          "license": "MIT",
+          "source_hash": "2eac8e05fd430794285a80f2d220193bbfe26a66ca1c2b9b0297bcbda69e1003",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/README.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c1ae5fe4a06ae5438166c255b7d5de99dd56376bcf7a09fddaa7edec127c077e",
+      "output_hash": "2eac8e05fd430794285a80f2d220193bbfe26a66ca1c2b9b0297bcbda69e1003",
       "output_path": "tools/dayz-odol-strict/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

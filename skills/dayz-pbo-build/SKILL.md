@@ -666,7 +666,7 @@ and 5 extended 2026-10-24, SP-468):**
      not measured on the H2R models. Not measured either: whether the working directory is
      enough without AddonBuilder's other arguments.
    - **A v56 ODOL can be read back; which reader opens it, and which tools still stop (rewritten 2026-12-24)**
-     (Mag6L31, 2026-11-23, AddonBuilder of DayZ Tools 1.30; claim: CLAIM-ODOL-V56-READER). The ODOL
+     (Mag6L31, 2026-11-23, AddonBuilder of DayZ Tools 1.30). [EXACT][CLAIM-ODOL-V56-READER] The ODOL
      it wrote is version 56 (`ODOL` + `38 00 00 00`), like the 1.30 vanilla models (`dayz-vehicles`
      `references/dayz-1-30-vehicles.md`, CLAIM-ODOL-V56-130). History: until 2026-12-10 the external
      converter's reader did not read v56 and stopped on a v56 file with `scan fallback: LOD address table
@@ -692,6 +692,36 @@ and 5 extended 2026-10-24, SP-468):**
      collision LODs) have a `.bisurf` surface file and no texture. The same package also holds 17 MLOD
      files and one v54 proxy, outside the v56 set and not read. The control without the staged files was
      not run (INCONCLUSIVE).
+   - **An ODOL reader can open a model with no error and still give wrong skin weights (added 2026-12-25)**
+     [EXACT][CLAIM-ODOL-LZO-LONG-MATCH] The tables of an ODOL are compressed with LZO1X. In a long
+     match (the instruction the reference code calls M4) the standard distance adds 16,384 bytes. Some
+     readers leave those 16,384 out for the versions from 54 on, in the belief that the format changed.
+     The stream consumes the same bytes either way, so such a reader ends where it should, reports no
+     error, and copies from the wrong place in tables of more than 16 KB. Measured by reading each model
+     both ways on 2026-12-25, on the installed game (v56) and on an older tree (v54):
+
+     | | v54 (an older tree of the game) | v56 (installed game) |
+     |---|---|---|
+     | Models read | 4,034 | 1,923 |
+     | With a table of more than 16 KB | 1,514 | 700 |
+     | Where the two ways give different data | 347 | 152 |
+     | Skin-weight records in the tables that differ | 6,709,721 | 2,790,955 |
+     | Impossible records without the 16,384 | 1,860,304 | 723,158 |
+     | Impossible records with the standard distance | 0 | 0 |
+
+     A weight record has 12 bytes: a count from 0 to 4 and four pairs of bone and weight. Impossible
+     means a count outside 0 to 4, or the weights used not adding up to 255 (margin of 4). That is the
+     check to give the reader of the pack, for any ODOL reader. Vertex tables differ less often, but a
+     wrong one skews the faces: the edges were shorter with the standard distance in all 22 v54 and 8
+     v56 position tables that differ. Normals agreed better with the faces with the standard distance
+     in 61 of 66 v54 tables and 23 of 23 v56; in 4 both agreed the same, and in 1 the other did, by
+     0.02 %. In 8 tables stored with different bytes in the old and the present version of the same
+     model, both versions gave the same data with the standard distance, and none without it. v53 and
+     older were not measured. For `tools/dayz-odol-strict`: the backend the manifest pins leaves the
+     16,384 out for v54 and v55. What `inspect` prints (boundaries, hashes, counts and names) does not
+     depend on it (read in `worker.py`); weights, normals or positions taken from that backend directly
+     do. The read-back above (29 models, 168 LODs, 164 material entries, none empty) stays true, but
+     "read with no LOD error" is not a proof that the data is right: this check is the one that says it.
 
 The orchestrated build path (temp wipe + deploy + launch) lives in dayz-test-ingame's
 `dayz-test.ps1` template.

@@ -80,6 +80,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
   `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note
   that a source under `P:\` was not timed is gone.
+- Two old statements of the pack were wrong, and four facts came with the correction (2026-12-25), in `dayz-vehicles`
+  (`SKILL.md`, `references/gunner-shoot-from-vehicle.md`, `references/get-in-actions-and-proxy-pose.md`), `dayz-model-pipeline`,
+  `dayz-pbo-build` and `tools/dayz-odol-strict`:
+  - The section `special` field of an ODOL does not decide whether a section is drawn: in a census of 1,548 ODOL v56
+    models (83 packages, 4,296 visual levels with a textured section) the `0x20000` bit goes with the levels that have an
+    alpha section (`0x100`), no section carries `0x100` without it, and procedural face textures are common on visible
+    faces (1,426 sections). The table that called `0x0000C000` never drawn, the rule that a new drawn face needs a real
+    `.paa` file and the `0x20000` bit of the geometry gate are gone; what is left to prove that new geometry is drawn is
+    to see it in the game.
+  - An ODOL reader can open a model with no error and still give wrong skin weights: in its LZO1X long match the standard
+    distance adds 16,384 bytes, and without them 1,860,304 of 6,709,721 v54 and 723,158 of 2,790,955 v56 skin-weight
+    records are impossible (0 with the standard distance); what `tools/dayz-odol-strict inspect` prints does not depend
+    on it.
+  - What cuts the grass is a face in the Roadway level: in the seven clutter-cutters of the game, read from the installed
+    files, the only level with faces is Roadway, one or two faces; `GardenPlot` spawns one.
+  - A gunner in a real crew seat with a gun of the vehicle: the view goes to one end and stays there because
+    `UpdateUDAngleUnlocked` resets the up-down angle to the aim on foot when `pAngleAdd` is non-zero (every frame
+    once the aim lies outside the seat's look limits), the body looks with a look angle of its own that only
+    `SetLookLimits` moves, the server must not animate the gun the gunner moves, the gun is drawn one frame late, and a
+    seat deeper than 2 m is never offered until `m_ConditionTarget` is wrapped. Seen in the game on 2026-12-25: the gun
+    followed the view from -30 to 12 degrees in both guns.
+  - The two claims that stopped short, `CLAIM-VEH-SEAT-PICK-VIEWGEO-130` and `CLAIM-ODOL-V56-READER`, now cover their
+    whole text.
 
 ## [2.0.0] - 2026-12-23
 
