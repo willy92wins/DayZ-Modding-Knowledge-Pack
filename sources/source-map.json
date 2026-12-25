@@ -35078,10 +35078,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
           "source_revision": "viewer-core@2026-09-02",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer material lookup optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
+          "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1040ddf00c66166c94e054524eb93bb4b00d8d9bdd662e3a45b3880c74a13cd5",
+      "output_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35262,10 +35272,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer material lookup optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
+          "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "be99b946779a185815432395f8cfe56926f8d70b65247f0837be08e29771a578",
+      "output_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
       "output_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
