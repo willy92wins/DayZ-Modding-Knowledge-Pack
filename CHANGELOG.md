@@ -93,6 +93,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-test-ingame`, the README and the bridge note: the instructions
+  use the tool names of the dayz-mcp builds after release 1.6, which folded its duplicate tools into others (2026-12-25).
+  Release 1.6 still has the old names, so `dayz-mcp-verify` has a table that maps one to the other. The names were read in
+  the source of both builds and not exercised in the game. Also corrected: `vehicle_enter` needs a `uid` for the server
+  seat, the get-in step of `dayz-motorbikes` runs the player's action and not the MCP seat, which skips it, and the
+  CivilianSedan figures of `dayz-vehicles` say that they were almost certainly measured on 1.29.
 - `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
   Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
   `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note

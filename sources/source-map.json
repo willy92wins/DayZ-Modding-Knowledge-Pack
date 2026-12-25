@@ -4259,10 +4259,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "a9cf53b5d032c1437a753df8d0fd54a8d814364268753db98278e17276f551e7",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "2915d3b44a1aaeb1bc6d2e7b51df36335c79d73b55b9a8ae7c5b7ac81f3387bc",
+      "output_hash": "a9cf53b5d032c1437a753df8d0fd54a8d814364268753db98278e17276f551e7",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4773,10 +4783,20 @@
           "source_path": "README.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "51c17e6cd2167e457f84351eadd40f6e693aaf8dc0dd5bad3e7598748de4d97b",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8013b43bde63679691064d40e11abc67ec3a1f46c8cec46c33aed76bdc6eea40",
+      "output_hash": "51c17e6cd2167e457f84351eadd40f6e693aaf8dc0dd5bad3e7598748de4d97b",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -5929,10 +5949,20 @@
           "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "5400278006366b0e1d2492f409bf5e864b68356a73365d79f7b1fd95bd26e6ef",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d0f07921bbf9caf699e014a206092f9f39275e209e519c4e413a82e09ad5c7e8",
+      "output_hash": "5400278006366b0e1d2492f409bf5e864b68356a73365d79f7b1fd95bd26e6ef",
       "output_path": "knowledge/dayz-mcp-bridge-protocol.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -15484,10 +15514,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "skill-queue-controls@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "d8370534f2e7c6cffa3f31c1f4ca23c5e9e46401e076d926e917ca94fe2e375b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "6eadd5fce03befb63e101ad358a86711a8d77bba1c998f6de04cd8713decd5e3",
+      "output_hash": "d8370534f2e7c6cffa3f31c1f4ca23c5e9e46401e076d926e917ca94fe2e375b",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -15566,10 +15606,20 @@
           "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "78e9f58fb8408dedd11540d37055ccd94e8698ac2ffa2a0a98cee174096e60ac",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "146b7e2069d269a7c53cecaa9f843bb3faf3e2683953fefa5c686e14f7115e64",
+      "output_hash": "78e9f58fb8408dedd11540d37055ccd94e8698ac2ffa2a0a98cee174096e60ac",
       "output_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -22362,10 +22412,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "dot-combined-tree-audit@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "10c59fd040de34e03665286421af5baa712625e8fc52848d417f4939746bb34a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b62d89533009624c1d5c401c1812b0908b2939bc2174713a6f51453d7573a720",
+      "output_hash": "10c59fd040de34e03665286421af5baa712625e8fc52848d417f4939746bb34a",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -25926,10 +25986,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "43056d914a510ba64684e4bf8ab929d3c8ef5395da58d3a515f94f9cc94d2d06",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "96b5dab3d69211246df61d24ad158c77de34e4fac353c68efe1983c585a5638d",
+      "output_hash": "43056d914a510ba64684e4bf8ab929d3c8ef5395da58d3a515f94f9cc94d2d06",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -27028,10 +27098,20 @@
           "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "5d50a58261da9ef6bc8306224902115e2ef9f0447c03862a2dba22980e6905e5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7f4c5f8124ee3b022583b4ff6b7549db538341434092deaf33a8d6484afdf48",
+      "output_hash": "5d50a58261da9ef6bc8306224902115e2ef9f0447c03862a2dba22980e6905e5",
       "output_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -33461,10 +33541,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "scripts-1-30-164484@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "3eb1199a8be13a6a05a15678ba26952d67407ae92b3fca1dd6df67e47e3130a7",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "37110ed9db3168a882ed7a516cb0c9e9378bcbfe81d7a2dbe8f117bf99904a0e",
+      "output_hash": "3eb1199a8be13a6a05a15678ba26952d67407ae92b3fca1dd6df67e47e3130a7",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -50253,10 +50343,20 @@
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "3b11209b6f417bc2ffc07744325f49b852cc8f46d2d9668ac83d3dc62042c438",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "historical"
         }
       ],
       "license": "MIT",
-      "output_hash": "ea9bbf0f0049fe6ce6d81fde449cda4a784d1b4257469f2c4e9faf96643847ea",
+      "output_hash": "3b11209b6f417bc2ffc07744325f49b852cc8f46d2d9668ac83d3dc62042c438",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"
@@ -50653,10 +50753,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "d1ecccd105d76a8ef55ae22c8dd35a8b774e4cd3702ae2bf0ddc63b1f955a092",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "edbc596a6283133ddce7380285723c7a9f93ec09649d715070c622599ed7efc0",
+      "output_hash": "d1ecccd105d76a8ef55ae22c8dd35a8b774e4cd3702ae2bf0ddc63b1f955a092",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
