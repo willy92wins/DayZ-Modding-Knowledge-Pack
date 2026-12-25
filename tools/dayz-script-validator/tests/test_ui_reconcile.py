@@ -2,12 +2,14 @@
 
 import codecs
 import csv
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 TOOL = Path(__file__).resolve().parents[1] / "scripts" / "ui_reconcile.py"
@@ -80,3 +82,86 @@ class UiReconcileCsvTests(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(report["stats"]["strKeys"], 2)
         self.assertEqual(report["findings"], [])
+
+
+def _load_ui_reconcile():
+    spec = importlib.util.spec_from_file_location("ui_reconcile_line_tests", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+UI = _load_ui_reconcile()
+
+
+class _CountingText(str):
+    def __new__(cls, value):
+        obj = super().__new__(cls, value)
+        obj.count_calls = []
+        return obj
+
+    def count(self, sub, start=0, end=None):
+        if end is None:
+            end = len(self)
+        self.count_calls.append((sub, start, end))
+        return super().count(sub, start, end)
+
+
+class UiReconcileLineCollectionTests(unittest.TestCase):
+    def test_exact_refs_comment_path_case_order_and_dedup(self):
+        text = "\r\n".join([
+            '// unicode \u6ce8\u8a18 FindAnyWidget("LineSkipped")',
+            '/* FindAnyWidget("BlockSkipped") */',
+            'FindWidget("Path/To/Bravo");',
+            'FindAnyWidget("Alpha"); // FindAnyWidget("LaterSkipped")',
+            'FindWidget("Path\\To\\Charlie");',
+            'FindWidget("/");',
+            'FindAnyWidget("Alpha");',
+            '#STR_ALPHA #str_alpha',
+            '#str_beta',
+            '#STR_GAMMA',
+            '#STR_GAMMA',
+        ])
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            source = root / "Example.c"
+            source.write_bytes(text.encode("utf-8"))
+            sources = [source, source]
+            refs = UI.collect_widget_refs(sources, root)
+            self.assertEqual(
+                [(r["name"], r["line"], r["kind"]) for r in refs],
+                [("Alpha", 4, "FindAnyWidget"), ("Alpha", 7, "FindAnyWidget"),
+                 ("Bravo", 3, "FindWidget(leaf)"), ("Charlie", 5, "FindWidget(leaf)")] * 2,
+            )
+            self.assertEqual([r["file"] for r in refs], ["Example.c"] * 8)
+            self.assertEqual(
+                [(r["key"], r["file"], r["line"]) for r in UI.collect_str_refs(sources, root)],
+                [("STR_ALPHA", "Example.c", 8), ("str_beta", "Example.c", 9),
+                 ("STR_GAMMA", "Example.c", 10), ("STR_GAMMA", "Example.c", 11)],
+            )
+
+    def test_count_ranges_are_disjoint_per_regex_pass(self):
+        source = Path("Example.c")
+        text = _CountingText('FindAnyWidget("A");\nFindAnyWidget("B");\r\n'
+                             'FindWidget("Path/C");\n#STR_A #str_a\n#STR_B\n')
+
+        def expected(pattern):
+            result = []
+            previous = 0
+            for match in pattern.finditer(text):
+                start = match.start()
+                result.append(("\n", previous, start))
+                previous = start
+            return result
+
+        with mock.patch.object(UI, "_read", return_value=text), \
+             mock.patch.object(UI, "_strip_block_comments", side_effect=lambda value: value):
+            widgets = UI.collect_widget_refs([source], source.parent)
+            widget_calls = list(text.count_calls)
+            text.count_calls.clear()
+            strings = UI.collect_str_refs([source], source.parent)
+            string_calls = list(text.count_calls)
+        self.assertEqual([r["line"] for r in widgets], [1, 2, 3])
+        self.assertEqual([r["line"] for r in strings], [4, 5])
+        self.assertEqual(widget_calls, expected(UI._FIND_ANY_RE) + expected(UI._FIND_PATH_RE))
+        self.assertEqual(string_calls, expected(UI._STR_REF_RE))
