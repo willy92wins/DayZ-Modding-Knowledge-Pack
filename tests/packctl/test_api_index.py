@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import sys
+
+import pytest
 from pathlib import Path
 
 import packctl.api_index as api_index
@@ -321,3 +323,206 @@ def test_ordinary_fixture_records_and_hashes_match_legacy_lexing(
         assert query_index(optimized_root, name)["records"] == query_index(
             legacy_root, name
         )["records"]
+
+
+class _CountingPattern:
+    def __init__(self, pattern: object) -> None:
+        self._pattern = pattern
+        self.match_calls = 0
+
+    def match(self, line: str) -> object:
+        self.match_calls += 1
+        return self._pattern.match(line)
+
+
+def write_counting_source(path: Path) -> None:
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        "int plainValue;\n"
+        "int classifyCount;\n"
+        "class Counted\n"
+        "{\n"
+        "    void CountedMethod(int value);\n"
+        "}\n"
+        "int cached = Read(1);\n"
+        "void FreeMethod(int value);\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def test_scan_file_skips_class_regex_without_class_literal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "scripts/count.c"
+    write_counting_source(source)
+    class_counter = _CountingPattern(api_index.CLASS_PATTERN)
+    method_counter = _CountingPattern(api_index.METHOD_PATTERN)
+    monkeypatch.setattr(api_index, "CLASS_PATTERN", class_counter)
+    monkeypatch.setattr(api_index, "METHOD_PATTERN", method_counter)
+
+    records = api_index._scan_file(
+        source,
+        relative_path="scripts/count.c",
+        source_revision="rev-count",
+    )
+
+    assert class_counter.match_calls == 2
+    assert [record["symbol"] for record in records] == [
+        "Counted",
+        "CountedMethod",
+        "FreeMethod",
+    ]
+
+
+def test_scan_file_skips_method_regex_without_open_paren(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "scripts/count.c"
+    write_counting_source(source)
+    class_counter = _CountingPattern(api_index.CLASS_PATTERN)
+    method_counter = _CountingPattern(api_index.METHOD_PATTERN)
+    monkeypatch.setattr(api_index, "CLASS_PATTERN", class_counter)
+    monkeypatch.setattr(api_index, "METHOD_PATTERN", method_counter)
+
+    records = api_index._scan_file(
+        source,
+        relative_path="scripts/count.c",
+        source_revision="rev-count",
+    )
+
+    assert method_counter.match_calls == 3
+    assert [record["symbol"] for record in records] == [
+        "Counted",
+        "CountedMethod",
+        "FreeMethod",
+    ]
+
+
+def test_scan_file_ordinary_fixture_record_hash_line_parity(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "scripts/ordinary_fixture.c"
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        "// class CommentedOut { }\n"
+        "class FixtureBase\n"
+        "{\n"
+        "    int classifyCount;\n"
+        "    void FixtureBase()\n"
+        "    {\n"
+        "        if (m_Value > 0)\n"
+        "        {\n"
+        "            return ReadValue(1);\n"
+        "        }\n"
+        "    }\n"
+        "    void DoWork(int count)\n"
+        "    {\n"
+        "        for (int i = 0; i < count; i++)\n"
+        "        {\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+        "class FixtureChild\n"
+        "{\n"
+        "    class Nested\n"
+        "    {\n"
+        "        void NestedMethod()\n"
+        "        {\n"
+        "        }\n"
+        "    }\n"
+        "    void ChildMethod(string value)\n"
+        "    {\n"
+        "        while (value != \"\")\n"
+        "        {\n"
+        "        }\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    expected = [
+        api_index._record_with_hash(
+            {
+                "symbol": "FixtureBase",
+                "kind": "class",
+                "container": "",
+                "signature": "class FixtureBase",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 2,
+                "source_revision": "rev-fixture",
+            }
+        ),
+        api_index._record_with_hash(
+            {
+                "symbol": "FixtureBase",
+                "kind": "method",
+                "container": "FixtureBase",
+                "signature": "void FixtureBase()",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 5,
+                "source_revision": "rev-fixture",
+            }
+        ),
+        api_index._record_with_hash(
+            {
+                "symbol": "DoWork",
+                "kind": "method",
+                "container": "FixtureBase",
+                "signature": "void DoWork(int count)",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 12,
+                "source_revision": "rev-fixture",
+            }
+        ),
+        api_index._record_with_hash(
+            {
+                "symbol": "FixtureChild",
+                "kind": "class",
+                "container": "",
+                "signature": "class FixtureChild",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 19,
+                "source_revision": "rev-fixture",
+            }
+        ),
+        api_index._record_with_hash(
+            {
+                "symbol": "Nested",
+                "kind": "class",
+                "container": "FixtureChild",
+                "signature": "class Nested",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 21,
+                "source_revision": "rev-fixture",
+            }
+        ),
+        api_index._record_with_hash(
+            {
+                "symbol": "NestedMethod",
+                "kind": "method",
+                "container": "Nested",
+                "signature": "void NestedMethod()",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 23,
+                "source_revision": "rev-fixture",
+            }
+        ),
+        api_index._record_with_hash(
+            {
+                "symbol": "ChildMethod",
+                "kind": "method",
+                "container": "FixtureChild",
+                "signature": "void ChildMethod(string value)",
+                "relative_path": "scripts/ordinary_fixture.c",
+                "line": 27,
+                "source_revision": "rev-fixture",
+            }
+        ),
+    ]
+
+    assert api_index._scan_file(
+        source,
+        relative_path="scripts/ordinary_fixture.c",
+        source_revision="rev-fixture",
+    ) == expected

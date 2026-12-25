@@ -108,7 +108,7 @@ def _scan_file(
     for line_number, line in enumerate(text.splitlines(), 1):
         while class_stack and brace_depth < class_stack[-1][1]:
             class_stack.pop()
-        class_match = CLASS_PATTERN.match(line)
+        class_match = CLASS_PATTERN.match(line) if "class" in line else None
         if class_match:
             symbol = class_match.group(1)
             signature = line.strip().rstrip("{").strip()
@@ -126,7 +126,7 @@ def _scan_file(
                 )
             )
             pending_class = symbol
-        method_match = METHOD_PATTERN.match(line)
+        method_match = METHOD_PATTERN.match(line) if "(" in line else None
         if method_match and not line.lstrip().startswith(
             ("if", "for", "while", "switch", "return")
         ):

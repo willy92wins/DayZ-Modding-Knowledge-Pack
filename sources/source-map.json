@@ -7124,10 +7124,20 @@
           "source_path": "packctl/api_index.py",
           "source_revision": "287d5b7dc044f582799e27ccc673cc5c332d9ec4",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary API-index declaration matching fast paths or focused regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "55db14ca24214dd8cda276811de66dc3432501dba503fb4eb3fb792b9842f39f",
+          "source_id": "pack-r22-authored",
+          "source_path": "packctl/api_index.py",
+          "source_revision": "60c3dbadceafa7f9daa067b4ff2db913bb1bdf0e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9c72b0d025f6d3a0dcf8f43377dfd074d632f1a594e83ac2a444104a90860600",
+      "output_hash": "55db14ca24214dd8cda276811de66dc3432501dba503fb4eb3fb792b9842f39f",
       "output_path": "packctl/api_index.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -33426,10 +33436,20 @@
           "source_path": "tests/packctl/test_api_index.py",
           "source_revision": "f2aac843d78983401bcec9cdfcedbf62a9a175e2",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary API-index declaration matching fast paths or focused regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "eb2d0887c1a6e87c31db1c11ceab1f3273b74270b0059b08eb670683aeeae77c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "60c3dbadceafa7f9daa067b4ff2db913bb1bdf0e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fd277b3ee24a9d21c24b4dbee55453b456878acb9cf81db553c004f223b7ad33",
+      "output_hash": "eb2d0887c1a6e87c31db1c11ceab1f3273b74270b0059b08eb670683aeeae77c",
       "output_path": "tests/packctl/test_api_index.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
