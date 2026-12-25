@@ -133,10 +133,10 @@ contract). Config is script-side (`CfgMods` + `CfgPatches`), no `config.bin`.
 
 ## A real crew seat with a gun of the vehicle: the view, the body, the gun's angles and a seat out of reach (added 2026-12-25)
 
-This section is for a gunner in a **real crew seat** who fires a gun that belongs to the
-vehicle (one measured case: a helicopter `CarScript`, 13 seats, two window guns). It is not
-the attached rider with a rifle of his own that the rest of this file describes. Each point
-says what happens, why, and what worked.
+[EXACT][CLAIM-VEH-SEATED-GUNNER-130] This section is for a gunner in a **real crew seat** who
+fires a gun that belongs to the vehicle (one measured case: a helicopter `CarScript`, 13 seats,
+two window guns). It is not the attached rider with a rifle of his own that the rest of this
+file describes. Each point says what happens, why, and what worked.
 
 1. **The view goes to one end and stays there.** `DayZPlayerCameraBase.UpdateUDAngleUnlocked`
    (`4_world/entities/manbase/dayzplayer/dayzplayercamera_base.c:152-196`) takes
@@ -176,26 +176,35 @@ says what happens, why, and what worked.
    (2.7 m there). Seen on 2026-12-25: the middle seat of the rear row, which was never
    offered the day before, was entered from both doors.
 
-[EXACT][CLAIM-VEH-SEATED-GUNNER-130] With these the gun followed the view from end to end
-(-30 to 12 degrees up and down; 29 and 26 degrees across) in both guns on 2026-12-25,
-server and client on one PC. Not tried there: how the others see the gunner on a second client.
+With these the gun followed the view from end to end (-30 to 12 degrees up and down; 29 and 26
+degrees across) in both guns on 2026-12-25, server and client on one PC. Not tried there: how
+the others see the gunner on a second client.
 
 [DESIGN] Code for points 1 and 2, written from the working mod with generic names (the travel
 constants are those of the tested build; `LOOK_AT_*` are the body's look angles at the ends
 of that travel; `GunSeatOf` and `GunAngles` stand for your own lookup of the seat and of the
-gun's angles):
+gun's angles, and as they are here they do nothing):
 
 ```c
-static const float GUN_PITCH_LOW = -30.0;   // degrees, gun pointing down
-static const float GUN_PITCH_HIGH = 12.0;   // degrees, gun pointing up
-static const float GUN_YAW = 29.0;          // degrees to either side
-static const float LOOK_AT_LOW = 85.0;      // body look pitch with the gun at GUN_PITCH_LOW is -85
-static const float LOOK_AT_HIGH = 85.0;     // body look pitch with the gun at GUN_PITCH_HIGH is +85
-static const float LOOK_AT_END = 90.0;      // body look yaw with the gun at GUN_YAW
-static const float PLAY = 0.05;             // degrees either side of the gun left to the body
+// Not compiled in this form: it only passed this pack's offline script checker.
+const float GUN_PITCH_LOW = -30.0;   // degrees, gun pointing down
+const float GUN_PITCH_HIGH = 12.0;   // degrees, gun pointing up
+const float GUN_YAW = 29.0;          // degrees to either side
+const float LOOK_AT_LOW = 85.0;      // body look pitch with the gun at GUN_PITCH_LOW is -85
+const float LOOK_AT_HIGH = 85.0;     // body look pitch with the gun at GUN_PITCH_HIGH is +85
+const float LOOK_AT_END = 90.0;      // body look yaw with the gun at GUN_YAW
+const float PLAY = 0.05;             // degrees either side of the gun left to the body
 
-int GunSeatOf(PlayerBase player);               // gun's seat while the player is in it, else -1
-void GunAngles(PlayerBase player, out float yaw, out float pitch);
+int GunSeatOf(PlayerBase player)            // yours: gun's seat while the player is in it, else -1
+{
+    return -1;
+}
+
+void GunAngles(PlayerBase player, out float yaw, out float pitch)   // yours: that gun, in degrees
+{
+    yaw = 0;
+    pitch = 0;
+}
 
 float LookUp(float pitch)
 {

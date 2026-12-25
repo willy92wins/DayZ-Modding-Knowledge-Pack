@@ -25531,7 +25531,7 @@
           "decision": "merge",
           "decision_evidence": "The ODOL SECTION section rewritten: the draw table and the .paa rule were wrong, the census of 1,548 installed v56 models shows 0x20000 goes with the levels that have an alpha section, the gate keeps only is_sectional==1 and non-empty sections, and one sentence tells the ODOL special field apart from the MLOD face.flags; the sentence that kept a real .paa file as a matter of choice is gone (the text has no evidence for the choice); the references entry for the gunner file gets a line that leads to the new crew-seat section.",
           "license": "MIT",
-          "source_hash": "0de399b7a132f07372a10f44640035447e16c5cbde5d70eda5c98046d1e74909",
+          "source_hash": "40dabee1446cb56480620e3a7b20c06fa56ac4e96063c0f1e915b15f0a78a975",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
@@ -25539,7 +25539,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0de399b7a132f07372a10f44640035447e16c5cbde5d70eda5c98046d1e74909",
+      "output_hash": "40dabee1446cb56480620e3a7b20c06fa56ac4e96063c0f1e915b15f0a78a975",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26289,7 +26289,7 @@
           "decision": "merge",
           "decision_evidence": "New section before 'A mounted gun's travel' for a gunner in a real crew seat with a gun of the vehicle: the view that goes to one end (UpdateUDAngleUnlocked sets the up-down angle to GetBaseAimingAngleUD when CameraIsTracking() or |pAngleAdd| > 0.001), the body's look angle and SetLookLimits, the server not animating the gun, the one-frame lag and its untried cure, a seat deeper than 2 m, a short generic code sample for the first two points, and what was seen in the game on 2026-12-25 and what was not.",
           "license": "MIT",
-          "source_hash": "d00db6cc4bdfa8aaa743a9a625932c62c9ba31871ce67e26c0f0e82cb315cf38",
+          "source_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
@@ -26297,7 +26297,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d00db6cc4bdfa8aaa743a9a625932c62c9ba31871ce67e26c0f0e82cb315cf38",
+      "output_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
       "output_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -32986,7 +32986,7 @@
           "decision": "merge",
           "decision_evidence": "Sealed: five new claims (CLAIM-ODOL-SECTION-ALPHA-BIT-130, CLAIM-ODOL-LZO-LONG-MATCH, CLAIM-CLUTTER-CUTTER-ROADWAY-130, CLAIM-VEH-SEATED-GUNNER-130, CLAIM-VEH-SEAT-REACH-WRAP-130), two claim ranges given their whole text (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-ODOL-V56-READER) and two evidence appends (CLAIM-VEH-SEAT-PICK-VIEWGEO-130 caller, CLAIM-ODOL-V56-READER caveat).",
           "license": "MIT",
-          "source_hash": "470fa495d482909275a8ea891048d9762c67e1c29ba2eff87de1b9846609b8eb",
+          "source_hash": "9628907bf4a16956d25c8f2eadc3a0627992f6833e37f670b691117cbace815d",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
@@ -32994,7 +32994,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "470fa495d482909275a8ea891048d9762c67e1c29ba2eff87de1b9846609b8eb",
+      "output_hash": "9628907bf4a16956d25c8f2eadc3a0627992f6833e37f670b691117cbace815d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

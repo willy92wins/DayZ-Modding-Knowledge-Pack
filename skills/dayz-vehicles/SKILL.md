@@ -187,7 +187,7 @@ texture and section `0x0000C000` was not drawn, and its drawn neighbours carried
 `.paa` face texture and `0x0002C000`, was not drawn either: the flag was not what decided
 it, and what did was never found.
 
-One authoring rule follows. (1) A bone-skinned textured selection must ALSO be listed in
+One authoring rule follows. A bone-skinned textured selection must ALSO be listed in
 `CfgModels.sections[]`, or binarize emits `is_sectional=0 / sections=[]` and there is no
 draw call for the bone — being a `skeletonBones` entry is necessary but not sufficient.
 A procedural `#(argb,...)` face texture is not a rule about being drawn: vanilla uses it
