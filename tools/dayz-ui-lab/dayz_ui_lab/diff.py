@@ -298,10 +298,14 @@ def compare_documents(
 def _reference_findings(
     document: dict[str, Any],
     widgets: dict[str, dict[str, Any]],
+    *,
+    ordered_widgets: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     scenario = document["scenario_id"]
     findings: list[dict[str, Any]] = []
-    for widget in sorted(widgets.values(), key=_source_key):
+    if ordered_widgets is None:
+        ordered_widgets = sorted(widgets.values(), key=_source_key)
+    for widget in ordered_widgets:
         parent_id = widget.get("parent_id")
         if parent_id is not None and parent_id not in widgets:
             findings.append(
@@ -389,10 +393,14 @@ def _containment_findings(
     document: dict[str, Any],
     widgets: dict[str, dict[str, Any]],
     visibility: dict[str, bool],
+    *,
+    ordered_widgets: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     scenario = document["scenario_id"]
     findings: list[dict[str, Any]] = []
-    for child in sorted(widgets.values(), key=_source_key):
+    if ordered_widgets is None:
+        ordered_widgets = sorted(widgets.values(), key=_source_key)
+    for child in ordered_widgets:
         parent_id = child.get("parent_id")
         parent = widgets.get(parent_id) if parent_id is not None else None
         if parent is None:
@@ -737,8 +745,15 @@ def analyze_document(
         raise DiffError("scenario id does not match the observed render")
 
     visibility: dict[str, bool] = {}
-    findings = _reference_findings(document, widgets)
-    findings.extend(_containment_findings(document, widgets, visibility))
+    # Both passes read the same widget snapshot. Share its source ordering
+    # within this analysis only; path resolution assumes a stable filesystem.
+    ordered_widgets = sorted(widgets.values(), key=_source_key)
+    findings = _reference_findings(document, widgets, ordered_widgets=ordered_widgets)
+    findings.extend(
+        _containment_findings(
+            document, widgets, visibility, ordered_widgets=ordered_widgets
+        )
+    )
     findings.extend(_overlap_findings(document, widgets, visibility))
     findings.extend(_state_findings(document, widgets, scenario_document))
     return sorted(findings, key=_finding_sort_key)

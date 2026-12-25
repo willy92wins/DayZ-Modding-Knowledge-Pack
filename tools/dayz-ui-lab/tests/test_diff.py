@@ -61,6 +61,58 @@ class DiffTests(unittest.TestCase):
     def codes(findings: list[dict]) -> set[str]:
         return {finding["code"] for finding in findings}
 
+    def test_analysis_reuses_source_order_without_changing_findings(self) -> None:
+        from unittest.mock import patch
+
+        diff = self.diff
+        documents = [
+            self.positive_document(),
+            self.render.render_document(THREE_CARDS, "empty"),
+            self.defect_document(),
+        ]
+        for document in documents + documents[:1]:
+            with self.subTest(scenario=document["scenario_id"], state=document["state"]):
+                # Independent per-pass reference, matching the old analyzer.
+                widgets = diff._widget_map(document)
+                scenario = diff._load_scenario_document(diff._scenario_path(document, None))
+                visibility = {}
+                with patch.object(diff, "_source_key", wraps=diff._source_key) as key:
+                    expected = diff._reference_findings(document, widgets)
+                    expected.extend(diff._containment_findings(document, widgets, visibility))
+                    expected.extend(diff._overlap_findings(document, widgets, visibility))
+                    expected.extend(diff._state_findings(document, widgets, scenario))
+                    expected = sorted(expected, key=diff._finding_sort_key)
+                    old_calls = key.call_count
+
+                original = copy.deepcopy(document)
+                with patch.object(diff, "_source_key", wraps=diff._source_key) as key:
+                    actual = diff.analyze_document(document)
+                    new_calls = key.call_count
+                self.assertEqual(expected, actual)
+                self.assertEqual(old_calls - len(widgets), new_calls)
+                self.assertEqual(original, document)
+
+    def test_shared_source_order_preserves_helper_results(self) -> None:
+        diff = self.diff
+        document = self.defect_document()
+        widgets = diff._widget_map(document)
+        # Reverse insertion order; sorting still uses the original full key.
+        widgets = dict(reversed(list(widgets.items())))
+        order = sorted(widgets.values(), key=diff._source_key)
+        self.assertEqual(
+            diff._reference_findings(document, widgets),
+            diff._reference_findings(document, widgets, ordered_widgets=order),
+        )
+        old_visibility = {}
+        new_visibility = {}
+        self.assertEqual(
+            diff._containment_findings(document, widgets, old_visibility),
+            diff._containment_findings(
+                document, widgets, new_visibility, ordered_widgets=order
+            ),
+        )
+        self.assertEqual(old_visibility, new_visibility)
+
     def test_equal_widgets_skip_property_walk(self) -> None:
         from unittest.mock import patch
 
