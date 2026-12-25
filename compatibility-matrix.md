@@ -18,7 +18,7 @@ Build every row below was checked against: **DayZ PC 1.29.0.163451** (released
 > every level below as verified on `163451` until someone re-runs it.
 
 > **Since 2026-10-15 the stable branch is DayZ 1.30** (`1.30.164078`; the author's
-> install ran `1.30.164200` from 2026-10-21, `1.30.164289` from 2026-11-04, `1.30.164423` since 2026-12-01 and `1.30.164484` since 2026-12-15). The levels in §Skill coverage are
+> install ran `1.30.164200` from 2026-10-21, `1.30.164289` from 2026-11-04, `1.30.164423` from 2026-12-01 and `1.30.164484` since 2026-12-15). The levels in §Skill coverage are
 > still the 1.29 ones: no row was re-run on 1.30. What was checked on 1.30 stable, and
 > how, is in §DayZ 1.30 below.
 

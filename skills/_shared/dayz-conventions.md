@@ -628,7 +628,7 @@ Read a citation by what is next to it:
   27 files were moved to their 1.30.164289 lines; where 1.30.164289 changed the code they cite,
   the text says what changed, and a line it gives for an older build names that build
   (`1.30.164200 HeatStroke.c:68-75`).
-- **1.30.164423.** The author's stable install has run it since the Steam update of 2026-12-01
+- **1.30.164423.** The author's stable install ran it from the Steam update of 2026-12-01
   (`DayZ_x64.exe` 1.30.164423.89). Its scripts are byte for byte those of Experimental
   1.30.164393, so a line labelled 1.30.164393 is the same line on 1.30.164423. Against
   1.30.164289 it changed 96 of the 3,076 script files, all `.c` (72 in `4_world`, 16 in `3_game`,

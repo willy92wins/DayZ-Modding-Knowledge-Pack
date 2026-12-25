@@ -5014,7 +5014,7 @@
           "decision": "merge",
           "decision_evidence": "Names DayZ 1.30.164484 as the stable build and the local baseline since 2026-12-25, and records the move to 1.30.164484: one script file changed (3_game/http/restapi.c), two [Obsolete] lines, and no row re-run.",
           "license": "MIT",
-          "source_hash": "e9f81dae5beeaa56061697da403d7e3a99ace2caefbd2c1f066fcba079ba0de8",
+          "source_hash": "6845d409121b2f3393da462a7d1697ca7268504bbf9865cff9d737e01fcf386b",
           "source_id": "pack-r21-authored",
           "source_path": "compatibility-matrix.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
@@ -5022,7 +5022,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "e9f81dae5beeaa56061697da403d7e3a99ace2caefbd2c1f066fcba079ba0de8",
+      "output_hash": "6845d409121b2f3393da462a7d1697ca7268504bbf9865cff9d737e01fcf386b",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -8567,7 +8567,7 @@
           "decision": "merge",
           "decision_evidence": "Updates the vanilla line-numbers table and the build notes to DayZ 1.30.164484 and adds its bullet: one changed script file, two [Obsolete] lines, data, models and terrain not compared, citations moved, and lines from 1.30.164423 still valid outside restapi.c.",
           "license": "MIT",
-          "source_hash": "804b60ef55fcbf81dd2317e244ec6ccacf7957bcd050f56827ed252329edb42f",
+          "source_hash": "b7448695db0b3da07041acd3b020a78cb5b0364f41108ef54c98edff5328b506",
           "source_id": "pack-r21-authored",
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
@@ -8575,7 +8575,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "804b60ef55fcbf81dd2317e244ec6ccacf7957bcd050f56827ed252329edb42f",
+      "output_hash": "b7448695db0b3da07041acd3b020a78cb5b0364f41108ef54c98edff5328b506",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
