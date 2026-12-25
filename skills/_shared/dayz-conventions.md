@@ -591,23 +591,24 @@ pack's own `references/` and record the new `path:line`.
 ## Vanilla line numbers: which build (added 2026-10-28)
 
 DayZ 1.30 reached stable on 2026-10-15 (build 1.30.164078); the author's stable install ran
-1.30.164200 from 2026-10-21, 1.30.164289 from the Steam update of 2026-11-04 and has run
-1.30.164423 since the Steam update of 2026-12-01. On
+1.30.164200 from 2026-10-21, 1.30.164289 from the Steam update of 2026-11-04, 1.30.164423 from
+the Steam update of 2026-12-01 and has run 1.30.164484 since the Steam update of 2026-12-15. On
 2026-10-28 every vanilla script citation (a `.c` file, or `scripts\config.cpp`) in the skills,
 the `knowledge/` notes, `product-spec.md` and `compatibility-matrix.md` was re-checked against
 1.30.164200 and moved with the text it cites, where some build has that text (`history/` and
 `CHANGELOG.md` keep the lines of their dates). Citations of the game's data files were
 re-checked where the re-check could tell what they cite (see "Data files" below). On 2026-11-09
 the citations of the script files that 1.30.164289 changed were moved to it (see "1.30.164289"
-below), and on 2026-12-05 those of the files that 1.30.164423 changed (see "1.30.164423" below).
+below), on 2026-12-05 those of the files that 1.30.164423 changed (see "1.30.164423" below) and
+on 2026-12-25 those of the file that 1.30.164484 changed (see "1.30.164484" below).
 Read a citation by what is next to it:
 
 | Citation | Its line numbers are from |
 |---|---|
-| no build named (`MotorbikeScript.c:144`, `3_game/global/game.c:1534`) | 1.30.164423 stable |
-| an `exp\` or `exp/` path (`exp\scripts\scripts\4_World\...`) | 1.30.164423 too. `exp\` is the folder of the first 1.30 extraction (1.30.164014 Experimental); the paths kept it, the lines moved |
+| no build named (`MotorbikeScript.c:144`, `3_game/global/game.c:1534`) | 1.30.164484 stable; outside `restapi.c` the line is the same as on 1.30.164423 |
+| an `exp\` or `exp/` path (`exp\scripts\scripts\4_World\...`) | 1.30.164484 too, and outside `restapi.c` the line is the same as on 1.30.164423. `exp\` is the folder of the first 1.30 extraction (1.30.164014 Experimental); the paths kept it, the lines moved |
 | labelled `1.29`, or inside a "hasta 1.29" / "up to 1.29" note | 1.29 stable |
-| labelled with another build (`1.30.164014 Exp`, `1.30.164078`, `1.30.164200`, `1.30.164289`, `v1.24`) | that build. Where a later build changed it, the text says so |
+| labelled with another build (`1.30.164014 Exp`, `1.30.164078`, `1.30.164200`, `1.30.164289`, `1.30.164423`, `v1.24`) | that build. Where a later build changed it, the text says so |
 | a file only 1.29 has: the `.agr` sub-graphs (`Combat.agr`, `Locomotion.agr`, `Vehicles.agr`), which 1.30 replaced with `.agf` files | 1.29 stable |
 
 - **1.30.164289.** It changed 27 of the 3,076 script files, all `.c`: `endebug.c`,
@@ -640,8 +641,17 @@ Read a citation by what is next to it:
   labelled with a build, 1.30.164289 included, keeps that build's lines. Where 1.30.164423
   changed the code they cite, the text says what changed, and a line it gives for 1.30.164289
   names that build (`1.30.164289 MotorbikeScript.c:1278`).
+- **1.30.164484.** The stable build since the Steam update of 2026-12-15 (`DayZDiag_x64.exe`
+  1.30.164.484). Against 1.30.164423 it changed one of the 3,079 script files,
+  `3_game/http/restapi.c`: it adds two `[Obsolete("1.30: To be removed in 1.31")]` lines, above
+  `RestContext.FILE` (now line 114) and `RestContext.FILE_now` (120), so the lines around them
+  move (113-117 down one, 118 onwards two). No script file was added or removed and
+  `scripts\config.cpp` is byte for byte the same. Its data PBOs, models and terrain were not
+  compared. On 2026-12-25 the citations of `restapi.c` were moved to their 1.30.164484 lines;
+  outside `restapi.c` every line is the same as on 1.30.164423, so a text that says its lines are
+  from 1.30.164423 still holds where it does not cite `restapi.c`.
 - **Measurements keep their build.** "Measured in game, DayZ 1.30.164014 Exp" says where and
-  when something was observed. The re-checks of 2026-10-28, 2026-11-09 and 2026-12-05 moved citations; they
+  when something was observed. The re-checks of 2026-10-28, 2026-11-09, 2026-12-05 and 2026-12-25 moved citations; they
   did not repeat measurements, so unless the text says otherwise a measurement labelled with an
   older 1.30 build was not re-run on a later one.
 - **Claim records keep theirs too.** In `sources/claims.json` a claim's `source_revision` and

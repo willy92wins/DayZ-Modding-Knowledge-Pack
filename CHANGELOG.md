@@ -103,6 +103,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     followed the view from -30 to 12 degrees in both guns.
   - The two claims that stopped short, `CLAIM-VEH-SEAT-PICK-VIEWGEO-130` and `CLAIM-ODOL-V56-READER`, now cover their
     whole text.
+- Vanilla line numbers moved to stable DayZ 1.30.164484 (2026-12-25). That build changed one of the
+  3,079 script files of 1.30.164423, `3_game/http/restapi.c`, which gains two
+  `[Obsolete("1.30: To be removed in 1.31")]` lines above `RestContext.FILE` and `RestContext.FILE_now`;
+  no script file was added or removed and `scripts\config.cpp` stayed the same. Its data PBOs,
+  models and terrain were not compared. The citations of `restapi.c` in `dayz-test-ingame`
+  (`references/session-findings.md`) and `dayz-physics-engine` moved to their 1.30.164484 lines;
+  the `dayz-physics-engine` header now names that build, as do
+  `_shared/dayz-conventions.md` §Vanilla line numbers: which build, `compatibility-matrix.md`,
+  `product-spec.md` and the validator README. `dayz-enforce-script-reference`
+  (`references/networking.md`) notes that `RestContext.FILE` and `RestContext.FILE_now` are
+  obsolete there and that `GET` and `POST` carry no such mark.
 
 ## [2.0.0] - 2026-12-23
 

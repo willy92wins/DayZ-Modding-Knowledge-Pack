@@ -7098,6 +7098,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "section-flags-and-seated-gunner@2026-12-25",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-enforce-script-reference/references/networking.md",
+      "claim_id": "CLAIM-NET-REST-FILE-OBSOLETE-130",
+      "evidence_locator": "Read in the DayZ 1.30.164484 script tree: 3_game/http/restapi.c:113-114 and 119-120, the [Obsolete(\"1.30: To be removed in 1.31\")] attribute above RestContext.FILE (114) and RestContext.FILE_now (120); GET (103) and POST (125) carry no attribute. The 1.30.164484 tree differs from 1.30.164423 only in this file, where two lines were added.",
+      "license": "MIT",
+      "line_end": 618,
+      "line_start": 618,
+      "observed_at": "2026-12-25",
+      "promotion_artifact_id": "skill/dayz-enforce-script-reference",
+      "source_id": "pack-r21-authored",
+      "source_revision": "scripts-1-30-164484@2026-12-25",
+      "verification_level": "source_verified"
     }
   ],
   "schema_version": 1
