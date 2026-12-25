@@ -4249,10 +4249,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayzmake-3.3-models@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased Changed entry for the move of the vanilla line numbers to stable DayZ 1.30.164484 (2026-12-25): one script file changed, its two [Obsolete] lines, and the citations moved.",
+          "license": "MIT",
+          "source_hash": "f43210059cfda25af6400023cdd8dd796da51a0c4bd9f0281c275b3ab44cf3ab",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "09a1d27df914a1ba22e59747dc00ad381edc4d8f95358248ca16144bd4365aed",
+      "output_hash": "2915d3b44a1aaeb1bc6d2e7b51df36335c79d73b55b9a8ae7c5b7ac81f3387bc",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5069,10 +5079,20 @@
           "source_path": "compatibility-matrix.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Names DayZ 1.30.164484 as the stable build and the local baseline since 2026-12-25, and records the move to 1.30.164484: one script file changed (3_game/http/restapi.c), two [Obsolete] lines, and no row re-run.",
+          "license": "MIT",
+          "source_hash": "6845d409121b2f3393da462a7d1697ca7268504bbf9865cff9d737e01fcf386b",
+          "source_id": "pack-r21-authored",
+          "source_path": "compatibility-matrix.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "89a1231571b99ca9467a5aa5e4d16164dff545e175a44b2bba4c2adfd6a9a1da",
+      "output_hash": "6845d409121b2f3393da462a7d1697ca7268504bbf9865cff9d737e01fcf386b",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -7664,10 +7684,20 @@
           "source_path": "product-spec.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Updates the stable branch line to DayZ 1.30.164484 since 2026-12-15.",
+          "license": "MIT",
+          "source_hash": "43b5dcccfa1998ab467511b3cf341cb674c30147cb953b9d507727dbd3f93104",
+          "source_id": "pack-r21-authored",
+          "source_path": "product-spec.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "2c44197650d6164ae14c0fb23fec87bb463d77c452d5da43599bdb6bc4696002",
+      "output_hash": "43b5dcccfa1998ab467511b3cf341cb674c30147cb953b9d507727dbd3f93104",
       "output_path": "product-spec.md",
       "routing_artifact_id": "root/product-spec",
       "verification_level": "cross_checked"
@@ -8612,10 +8642,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "queue-sp518@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Updates the vanilla line-numbers table and the build notes to DayZ 1.30.164484 and adds its bullet: one changed script file, two [Obsolete] lines, data, models and terrain not compared, citations moved, and lines from 1.30.164423 still valid outside restapi.c.",
+          "license": "MIT",
+          "source_hash": "b7448695db0b3da07041acd3b020a78cb5b0364f41108ef54c98edff5328b506",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "3b5621c2c757ba2d743d572d9bd5bb0caf7eef4b9b59e7ba2bc7871e78c16833",
+      "output_hash": "b7448695db0b3da07041acd3b020a78cb5b0364f41108ef54c98edff5328b506",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -20360,10 +20400,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Moves the restapi.c citations to their 1.30.164484 lines (103,125 and :128-130; :106-108 unchanged) and names 1.30.164484 in the header as the build the lines are from.",
+          "license": "MIT",
+          "source_hash": "d43ef98170cea69e25440d76f7438bd70fd6329eef60a4750208814ecb229947",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
+      "output_hash": "d43ef98170cea69e25440d76f7438bd70fd6329eef60a4750208814ecb229947",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -22414,10 +22464,20 @@
           "source_path": "skills/dayz-test-ingame/references/session-findings.md",
           "source_revision": "kick179-one-account@2026-12-18",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Moves the restapi.c citations to their 1.30.164484 lines (152-155 to 154-157, 103, 123, 155 to 103, 125, 157, 130-133 to 132-135) after the two [Obsolete] lines added to restapi.c.",
+          "license": "MIT",
+          "source_hash": "63d18ba963a44601bdd1d0dd783b9a7a815a5c20966d7d38fbf466b6331ea5d0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/references/session-findings.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "de846a90e57bb8e6f4b7402f28d236759513ee935374128ccba952721305279e",
+      "output_hash": "63d18ba963a44601bdd1d0dd783b9a7a815a5c20966d7d38fbf466b6331ea5d0",
       "output_path": "skills/dayz-test-ingame/references/session-findings.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -28916,10 +28976,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds an [EXACT] bullet that DayZ 1.30.164484 marks RestContext.FILE and RestContext.FILE_now obsolete (to be removed in 1.31) at 3_game/http/restapi.c:113-114, 119-120, and that GET and POST carry no such mark.",
+          "license": "MIT",
+          "source_hash": "a0c4992af99dc24090bcb25434970401ea63a582ade2c11438c27af2263164c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/networking.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5b05857e6cd997045b24329242b5674f95e650ef83904337a7ef2f60ed5ac4b4",
+      "output_hash": "a0c4992af99dc24090bcb25434970401ea63a582ade2c11438c27af2263164c3",
       "output_path": "skills/dayz-enforce-script-reference/references/networking.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -33381,10 +33451,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "dayzmake-3.3-models@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registers CLAIM-NET-REST-FILE-OBSOLETE-130 for the new [EXACT] bullet in networking.md, verified on 1.30.164484.",
+          "license": "MIT",
+          "source_hash": "9bd7afff449d4d880a3a9bceaa317a8e46a0358ac056c982da32d1fac565cee3",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "512e635c70b4233d2b6b0a0ebfc1cffd151a98ef60a0ff7ba9d6be6024608eaa",
+      "output_hash": "37110ed9db3168a882ed7a516cb0c9e9378bcbfe81d7a2dbe8f117bf99904a0e",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -37216,10 +37296,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Records the vanilla control baseline move to DayZ 1.30.164484 on 2026-12-25, measured on a clean copy of that tree: the control failed on the digest alone with the 1.30.164423 baseline, and --update changed the digest, the bytes and the elapsed time, not the findings.",
+          "license": "MIT",
+          "source_hash": "5eef0130e46a59db8490c29bf29788e3445f3c7146cdbfe2d8c55060447664ce",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
+      "output_hash": "5eef0130e46a59db8490c29bf29788e3445f3c7146cdbfe2d8c55060447664ce",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38734,10 +38824,20 @@
           "source_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
           "source_revision": "kp-update-vanilla-164423@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Vanilla control baseline measured with --update on DayZ 1.30.164484 stable (digest f40edb4f, 3,060 files, 14,082,614 bytes): the same 8 errors and 434 warnings as on 1.30.164423. Its build, date and roots fields set by hand.",
+          "license": "MIT",
+          "source_hash": "6df90ddd2d43a859e198cdcb1669f720c629b2bd0de5087c5dbb1403ad75e77d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f8de739f70fdcf41a489f2f1f6ea0e30d2193add6aac86ab00ee008e54543205",
+      "output_hash": "6df90ddd2d43a859e198cdcb1669f720c629b2bd0de5087c5dbb1403ad75e77d",
       "output_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

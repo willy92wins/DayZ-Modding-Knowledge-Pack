@@ -615,6 +615,7 @@ For an HTTP failure, capture the request at a controlled receiver and log the ca
 - **No request received.** Try a short URL and move long fields to the body when the protocol permits. A 1.30 diagnostic trace returned `OnError(7)` around a 1 KiB URL without reaching the receiver. Probe both sides of the boundary on the target build.
 - **A request arrived.** Set and verify the expected content type. The 1.30.164393.87 server probe sent `application/octet-stream` by default. An empty 200 and a 204 reached `OnError(8)`, while both 404 and 413 reached `OnError(5)`. Include an explicit success body as a control. A callback number cannot recover the status. Keep blocking `POST_now` out of time-sensitive paths.
 - **A field is short.** Send a sentinel at the end of one long string, then distribute the same bytes across fields. One diagnostic path returned only 1,023 characters per string. A 1,000-character application limit worked in that fixture. Compare raw input with the decoded field before blaming transport or parsing. Test existing readers before changing any wire format. <!-- claim: CLAIM-QUEUE-500-DAYZ-ENFORCE-SCRIPT-REFERENCE -->
+- [EXACT][CLAIM-NET-REST-FILE-OBSOLETE-130] **`FILE` and `FILE_now` are obsolete in 1.30.164484.** `RestContext.FILE` and `RestContext.FILE_now` carry `[Obsolete("1.30: To be removed in 1.31")]` (`3_game/http/restapi.c:113-114, 119-120`); `GET` and `POST` carry no such mark.
 
 ### Lifetime of a network reference
 

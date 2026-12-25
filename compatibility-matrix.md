@@ -18,7 +18,7 @@ Build every row below was checked against: **DayZ PC 1.29.0.163451** (released
 > every level below as verified on `163451` until someone re-runs it.
 
 > **Since 2026-10-15 the stable branch is DayZ 1.30** (`1.30.164078`; the author's
-> install ran `1.30.164200` from 2026-10-21, `1.30.164289` from 2026-11-04 and has run `1.30.164423` since 2026-12-01). The levels in §Skill coverage are
+> install ran `1.30.164200` from 2026-10-21, `1.30.164289` from 2026-11-04, `1.30.164423` from 2026-12-01 and `1.30.164484` since 2026-12-15). The levels in §Skill coverage are
 > still the 1.29 ones: no row was re-run on 1.30. What was checked on 1.30 stable, and
 > how, is in §DayZ 1.30 below.
 
@@ -82,6 +82,13 @@ and motorbikes but not cars (`dayz-vehicles`, `dayz-motorbikes`, `dayz-physics-e
 (`dayz-environment-hazards`, `dayz-characters`), the action cursor ray (`dayz-mcp-verify`), the
 liquid condition (`dayz-model-pipeline`, `dayz-enforce-script-reference`), and the build check,
 the part fields and the Object Spawner (`dayz-basebuilding`).
+
+**Move to 1.30.164484 (2026-12-25).** `1.30.164484`, the Steam update of 2026-12-15, changed one
+of the 3,079 script files, `3_game/http/restapi.c`, which gains two `[Obsolete]` lines above
+`RestContext.FILE` and `RestContext.FILE_now`; no script file was added or removed and
+`scripts\config.cpp` is the same. Its data PBOs, models and terrain were not compared. The
+citations of `restapi.c` were moved to their `1.30.164484` lines; outside that file the lines are
+the same as on `1.30.164423`. The levels in §Skill coverage do not change: no row was re-run.
 
 | Skill | Where the 1.30 content lives |
 |---|---|
@@ -165,8 +172,8 @@ the part fields and the Object Spawner (`dayz-basebuilding`).
 ## Stable-build evidence and update policy
 
 - The exact local game/scripts baseline used for source checks is
-  `1.29.0.163451`. For the 1.30 content it is `1.30.164423` since
-  2026-12-05; it was `1.30.164289` from 2026-11-09 and `1.30.164200` from the 2026-10-28 re-check (§DayZ 1.30).
+  `1.29.0.163451`. For the 1.30 content it is `1.30.164484` since
+  2026-12-25; it was `1.30.164423` from 2026-12-05, `1.30.164289` from 2026-11-09 and `1.30.164200` from the 2026-10-28 re-check (§DayZ 1.30).
 - The [official stable changelog](https://forums.dayz.com/topic/266379-stable-update-129/)
   identifies Steam Stable `1.29.163451`, released 2026-07-15.
 - Before a DayZ stable update is adopted, pin its build, diff relevant vanilla
