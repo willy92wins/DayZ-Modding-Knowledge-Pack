@@ -725,8 +725,8 @@ over that tree and fails if the findings differ from a measured baseline.
 The vanilla tree is Bohemia's and is not redistributed. Without a local
 copy the control SKIPs (exit 2) instead of pretending the tree was clean.
 
-A full run on DayZ 1.30 takes three to six minutes (@@SEGUNDOS@@ s when the baseline
-was measured, on 2026-12-25). It is a gate, not a unit test — do not put it in
+A full run on DayZ 1.30 takes three to six minutes (212 s on 2026-12-05; 648 s
+on 2026-12-25, on a PC busy with other work). It is a gate, not a unit test — do not put it in
 `unittest discover`.
 
 ```powershell
@@ -789,9 +789,11 @@ On 2026-12-25 the baseline moved to DayZ 1.30.164484 stable
 (`DayZDiag_x64.exe` 1.30.164.484). Its script tree differs from that of
 1.30.164423 in one file of its 3 079, `3_game/http/restapi.c`, which gains
 two `[Obsolete]` lines; no file was added or removed and `scripts\config.cpp`
-is byte for byte the same. Measured on the owner's PC that day, with that
-build in `P:\scripts`: @@SEGUNDOS@@ s. With the 1.30.164423 baseline the
-control failed @@FALLO@@; `--update` changed @@CAMBIA@@; the control then
+is byte for byte the same. Measured that day on a clean copy of that tree:
+one more `.c` file in it, such as a Workbench plugin of a mod, changes the
+digest too. With the 1.30.164423 baseline the control failed on the digest
+alone. `--update` changed only the digest, the tree's bytes (88 more) and
+the elapsed time: the same 8 errors and 434 warnings. The control then
 passed on that tree.
 
 The 1.30.164289 tree is kept in `P:\scripts_164289_20261205`. To run the

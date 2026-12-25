@@ -36799,17 +36799,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Records the vanilla control baseline move to DayZ 1.30.164484 on 2026-12-25: the tree differs from 1.30.164423 in one file, and the figures not measured stay between @@.",
+          "decision_evidence": "Records the vanilla control baseline move to DayZ 1.30.164484 on 2026-12-25, measured on a clean copy of that tree: the control failed on the digest alone with the 1.30.164423 baseline, and --update changed the digest, the bytes and the elapsed time, not the findings.",
           "license": "MIT",
-          "source_hash": "67364e17e8010fb408b83997fae037de5f780a14a0455d18b5a98b32ee50f453",
+          "source_hash": "5eef0130e46a59db8490c29bf29788e3445f3c7146cdbfe2d8c55060447664ce",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
-          "verification_level": "cross_checked"
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "67364e17e8010fb408b83997fae037de5f780a14a0455d18b5a98b32ee50f453",
+      "output_hash": "5eef0130e46a59db8490c29bf29788e3445f3c7146cdbfe2d8c55060447664ce",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38304,10 +38304,20 @@
           "source_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
           "source_revision": "kp-update-vanilla-164423@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Vanilla control baseline measured with --update on DayZ 1.30.164484 stable (digest f40edb4f, 3,060 files, 14,082,614 bytes): the same 8 errors and 434 warnings as on 1.30.164423. Its build, date and roots fields set by hand.",
+          "license": "MIT",
+          "source_hash": "6df90ddd2d43a859e198cdcb1669f720c629b2bd0de5087c5dbb1403ad75e77d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
+          "source_revision": "scripts-1-30-164484@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f8de739f70fdcf41a489f2f1f6ea0e30d2193add6aac86ab00ee008e54543205",
+      "output_hash": "6df90ddd2d43a859e198cdcb1669f720c629b2bd0de5087c5dbb1403ad75e77d",
       "output_path": "tools/dayz-script-validator/tests/baselines/vanilla_control_baseline.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
