@@ -443,6 +443,274 @@ class TestPreprocessorFastPath(unittest.TestCase):
                           ("m_UnknownMember", "UnknownClass"), ("m_PlainMember", "Plain")])
 
 
+
+    def test_context_recomputed_once_per_plain_span_and_after_each_hash_line(self):
+        text = (
+            "class Plain\n"
+            "{\n"
+            "    protected int m_PlainMember;\n"
+            "}\n"
+            "#ifdef PLATFORM_CONSOLE\n"
+            "class ConsoleOnly\n"
+            "{\n"
+            "    protected int m_ConsoleMember;\n"
+            "}\n"
+            "#endif\n"
+            "class After\n"
+            "{\n"
+            "}\n"
+            "#\n"
+            "#not-a-directive\n"
+            "int value = 1; # literal\n"
+            "class Tail\n"
+            "{\n"
+            "}\n"
+        )
+        original = build_vanilla_index.classify_stack
+        calls = []
+
+        def counting_classify(stack):
+            calls.append(tuple(
+                (frame["directive"], frame["macro"], frame["else"])
+                for frame in stack
+            ))
+            return original(stack)
+
+        with mock.patch.object(
+            build_vanilla_index, "classify_stack", side_effect=counting_classify
+        ):
+            scanned = self.scan_text(text)
+
+        self.assertEqual(
+            [
+                (),
+                (("ifdef", "PLATFORM_CONSOLE", False),),
+                (),
+                (),
+                (),
+                (),
+            ],
+            calls,
+        )
+        self.assertEqual(
+            [("Plain", 1), ("ConsoleOnly", 6), ("After", 11), ("Tail", 17)],
+            [(item["name"], item["line"]) for item in scanned["classes"]],
+        )
+
+    def test_cached_context_preserves_nested_declarations_and_state_fields(self):
+        text = (
+            "#ifdef PLATFORM_CONSOLE\n"
+            "class Outer\n"
+            "{\n"
+            "    protected int m_OuterMember;\n"
+            "    void OuterMethod()\n"
+            "    {\n"
+            "    }\n"
+            "#ifndef TEST_OMIT\n"
+            "    class Nested\n"
+            "    {\n"
+            "        protected int m_NestedMember;\n"
+            "        void NestedMethod()\n"
+            "        {\n"
+            "        }\n"
+            "    }\n"
+            "#endif\n"
+            "}\n"
+            "#endif\n"
+            "#if defined(TEST_UNKNOWN)\n"
+            "class UnknownOuter\n"
+            "{\n"
+            "    class UnknownNested\n"
+            "    {\n"
+            "        protected int m_UnknownMember;\n"
+            "    }\n"
+            "}\n"
+            "#endif\n"
+            "class Tail\n"
+            "{\n"
+            "    protected int m_TailMember;\n"
+            "    void TailMethod()\n"
+            "    {\n"
+            "    }\n"
+            "}\n"
+        )
+        scanned = self.scan_text(text)
+
+        self.assertEqual(
+            [
+                {
+                    "name": "Outer",
+                    "base": "",
+                    "global": True,
+                    "relative_path": "sample.c",
+                    "line": 2,
+                    "required_defined": frozenset({"PLATFORM_CONSOLE"}),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "Nested",
+                    "base": "",
+                    "global": False,
+                    "relative_path": "sample.c",
+                    "line": 9,
+                    "required_defined": frozenset({"PLATFORM_CONSOLE"}),
+                    "required_undefined": frozenset({"TEST_OMIT"}),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "UnknownOuter",
+                    "base": "",
+                    "global": True,
+                    "relative_path": "sample.c",
+                    "line": 20,
+                    "required_defined": frozenset(),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": True,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "UnknownNested",
+                    "base": "",
+                    "global": False,
+                    "relative_path": "sample.c",
+                    "line": 22,
+                    "required_defined": frozenset(),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": True,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "Tail",
+                    "base": "",
+                    "global": True,
+                    "relative_path": "sample.c",
+                    "line": 28,
+                    "required_defined": frozenset(),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                },
+            ],
+            scanned["classes"],
+        )
+        self.assertEqual(
+            [
+                {
+                    "name": "OuterMethod",
+                    "owner": "Outer",
+                    "params": (),
+                    "relative_path": "sample.c",
+                    "line": 5,
+                    "required_defined": frozenset({"PLATFORM_CONSOLE"}),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                    "console_macro": "PLATFORM_CONSOLE",
+                },
+                {
+                    "name": "NestedMethod",
+                    "owner": "Nested",
+                    "params": (),
+                    "relative_path": "sample.c",
+                    "line": 12,
+                    "required_defined": frozenset({"PLATFORM_CONSOLE"}),
+                    "required_undefined": frozenset({"TEST_OMIT"}),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                    "console_macro": "PLATFORM_CONSOLE",
+                },
+                {
+                    "name": "TailMethod",
+                    "owner": "Tail",
+                    "params": (),
+                    "relative_path": "sample.c",
+                    "line": 31,
+                    "required_defined": frozenset(),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                    "console_macro": None,
+                },
+            ],
+            scanned["methods"],
+        )
+        self.assertEqual(
+            [
+                {
+                    "name": "m_OuterMember",
+                    "owner": "Outer",
+                    "relative_path": "sample.c",
+                    "line": 4,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "m_NestedMember",
+                    "owner": "Nested",
+                    "relative_path": "sample.c",
+                    "line": 11,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "m_UnknownMember",
+                    "owner": "UnknownNested",
+                    "relative_path": "sample.c",
+                    "line": 24,
+                    "never_compiled": False,
+                },
+                {
+                    "name": "m_TailMember",
+                    "owner": "Tail",
+                    "relative_path": "sample.c",
+                    "line": 30,
+                    "never_compiled": False,
+                },
+            ],
+            scanned["members"],
+        )
+        self.assertEqual(
+            {"PLATFORM_CONSOLE": 1, "TEST_OMIT": 1},
+            dict(scanned["macros"]),
+        )
+
+    def test_scan_file_calls_reset_cached_context(self):
+        self.scan_text("#ifdef STALE_CONTEXT\nclass Stale\n{\n}\n")
+        original = build_vanilla_index.classify_stack
+        calls = []
+
+        def counting_classify(stack):
+            calls.append(tuple(
+                (frame["directive"], frame["macro"], frame["else"])
+                for frame in stack
+            ))
+            return original(stack)
+
+        with mock.patch.object(
+            build_vanilla_index, "classify_stack", side_effect=counting_classify
+        ):
+            scanned = self.scan_text("class Fresh\n{\n}\n")
+
+        self.assertEqual([()], calls)
+        self.assertEqual(
+            [
+                {
+                    "name": "Fresh",
+                    "base": "",
+                    "global": True,
+                    "relative_path": "sample.c",
+                    "line": 1,
+                    "required_defined": frozenset(),
+                    "required_undefined": frozenset(),
+                    "unknown_pp": False,
+                    "never_compiled": False,
+                }
+            ],
+            scanned["classes"],
+        )
+
+
 class _CountingMatcher:
     def __init__(self, pattern):
         self.pattern = pattern

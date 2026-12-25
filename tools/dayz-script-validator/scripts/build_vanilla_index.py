@@ -251,14 +251,24 @@ def scan_file(path, relative_path):
     class_stack = []
     pending_class = None
     brace_depth = 0
+    cached_context = None
 
     for index, line in enumerate(lines):
         line_number = index + 1
         while class_stack and brace_depth < class_stack[-1]["body_depth"]:
             class_stack.pop()
 
-        required_defined, required_undefined, unknown = classify_stack(pp_stack)
-        never_compiled = bool(required_defined & NEVER_COMPILED_MACROS)
+        if cached_context is None:
+            required_defined, required_undefined, unknown = classify_stack(pp_stack)
+            never_compiled = bool(required_defined & NEVER_COMPILED_MACROS)
+            cached_context = (
+                required_defined,
+                required_undefined,
+                unknown,
+                never_compiled,
+            )
+        else:
+            required_defined, required_undefined, unknown, never_compiled = cached_context
 
         open_match = PP_OPEN_RE.match(line) if "#" in line else None
         if open_match:
@@ -329,6 +339,8 @@ def scan_file(path, relative_path):
                 )
 
         update_pp_stack(pp_stack, line)
+        if type(line) is not str or "#" in line:
+            cached_context = None
 
         opens = line.count("{")
         closes = line.count("}")
