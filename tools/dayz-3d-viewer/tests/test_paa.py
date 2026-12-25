@@ -4,6 +4,7 @@ from dayz_3d_viewer.paa_to_png import (
     PAA_RGBA8888,
     decode_lumalpha,
     decode_rgba4444,
+    decode_rgba5551,
     decode_rgba8888,
     lzss_decode,
 )
@@ -263,6 +264,120 @@ def test_rgba4444_synthetic_whole_conversion_to_png(tmp_path):
         assert png.size == (width, height)
         for index, pixel in enumerate(expected):
             assert png.getpixel((index % width, index // width)) == pixel
+
+
+def test_decode_rgba5551_all_pixel_words_preserve_channel_order():
+    data = b"".join(value.to_bytes(2, "little") for value in range(65536))
+    expected = bytearray()
+    for value in range(65536):
+        expected.extend(
+            (
+                ((value >> 10) & 0x1F) << 3,
+                ((value >> 5) & 0x1F) << 3,
+                (value & 0x1F) << 3,
+                255 if value & 0x8000 else 0,
+            )
+        )
+    image = decode_rgba5551(data, 256, 256)
+    assert image.mode == "RGBA"
+    assert image.size == (256, 256)
+    assert image.tobytes() == bytes(expected)
+
+
+def test_decode_rgba5551_multiple_dimensions_and_channel_order():
+    cases = [
+        ((0x0000,), 1, 1),
+        ((0x7C00, 0x83E0, 0x001F, 0xFFFF, 0x03FF, 0xFC00), 2, 3),
+        ((0x1234, 0xABCD, 0x8001), 3, 1),
+    ]
+    for words, width, height in cases:
+        data = b"".join(word.to_bytes(2, "little") for word in words)
+        image = decode_rgba5551(data, width, height)
+        assert image.mode == "RGBA"
+        assert image.size == (width, height)
+        for index, word in enumerate(words):
+            expected = (
+                ((word >> 10) & 0x1F) << 3,
+                ((word >> 5) & 0x1F) << 3,
+                (word & 0x1F) << 3,
+                255 if word & 0x8000 else 0,
+            )
+            assert image.getpixel((index % width, index // width)) == expected
+    assert decode_rgba5551(bytes((0xFF, 0x7F)), 1, 1).getpixel((0, 0)) == (
+        248,
+        248,
+        248,
+        0,
+    )
+
+
+def test_decode_rgba5551_short_odd_data_keeps_transparent_pixels():
+    image = decode_rgba5551(bytes((0x00, 0x7C, 0xFF)), 2, 1)
+    assert image.mode == "RGBA"
+    assert image.size == (2, 1)
+    assert image.getpixel((0, 0)) == (248, 0, 0, 0)
+    assert image.getpixel((1, 0)) == (0, 0, 0, 0)
+
+
+def test_decode_rgba5551_trailing_data_is_ignored():
+    data = bytes((0x00, 0x7C, 0xE0, 0x83, 1, 2, 3))
+    image = decode_rgba5551(data, 2, 1)
+    assert image.mode == "RGBA"
+    assert image.size == (2, 1)
+    assert image.getpixel((0, 0)) == (248, 0, 0, 0)
+    assert image.getpixel((1, 0)) == (0, 248, 0, 255)
+
+
+def test_decode_rgba5551_zero_sizes_keep_requested_shape():
+    no_width = decode_rgba5551(b"", 0, 3)
+    assert no_width.mode == "RGBA"
+    assert no_width.size == (0, 3)
+    no_height = decode_rgba5551(b"", 3, 0)
+    assert no_height.mode == "RGBA"
+    assert no_height.size == (3, 0)
+
+
+def test_decode_rgba5551_bytes_subclass_uses_buffer_not_slicing():
+    class InvertedBytes(bytes):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                raise AssertionError("scalar path should use struct buffer")
+            return 255 - super().__getitem__(index)
+
+    raw = bytes((255, 131, 31, 124))
+    image = decode_rgba5551(InvertedBytes(raw), 2, 1)
+    assert image.tobytes() == decode_rgba5551(raw, 2, 1).tobytes()
+    assert image.getpixel((0, 0)) == (0, 248, 248, 255)
+    assert image.getpixel((1, 0)) == (248, 0, 248, 0)
+
+
+def test_decode_rgba5551_bulk_only_for_exact_complete_bytes(monkeypatch):
+    from PIL import Image
+
+    class PlainBytes(bytes):
+        pass
+
+    calls = []
+    original = Image.Image.frombytes
+
+    def counted(image, data, *args, **kwargs):
+        if type(data) is not bytes:
+            raise TypeError("frombytes requires immutable bytes")
+        calls.append((image.mode, image.size, len(data)))
+        return original(image, data, *args, **kwargs)
+
+    monkeypatch.setattr(Image.Image, "frombytes", counted)
+    exact = bytes((0x00, 0x7C, 0xE0, 0x83))
+    expected = bytes((248, 0, 0, 0, 0, 248, 0, 255))
+    assert decode_rgba5551(exact, 2, 1).tobytes() == expected
+    assert decode_rgba5551(exact[:-1], 2, 1).tobytes() == expected[:4] + bytes(4)
+    assert decode_rgba5551(exact + b"extra", 2, 1).tobytes() == expected
+    assert decode_rgba5551(bytearray(exact), 2, 1).tobytes() == expected
+    assert decode_rgba5551(memoryview(exact), 2, 1).tobytes() == expected
+    assert decode_rgba5551(PlainBytes(exact), 2, 1).tobytes() == expected
+    assert decode_rgba5551(b"", 0, 1).size == (0, 1)
+    assert decode_rgba5551(b"", 1, 0).size == (1, 0)
+    assert calls == [("RGBA", (2, 1), 8)]
 
 
 def test_decode_lumalpha_exact_data_preserves_luminance_alpha_and_order():
