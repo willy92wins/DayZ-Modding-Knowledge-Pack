@@ -288,8 +288,11 @@ def scan_file(path, relative_path):
                 "body_depth": None,
             }
 
-        signature, _end_index = collect_method_signature(lines, index)
-        method_match = METHOD_PATTERN.match(signature)
+        if "(" in line:
+            signature, _end_index = collect_method_signature(lines, index)
+            method_match = METHOD_PATTERN.match(signature)
+        else:
+            method_match = None
         if (
             method_match
             and not _is_control_flow(signature)
