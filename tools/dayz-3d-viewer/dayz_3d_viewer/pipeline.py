@@ -132,14 +132,32 @@ def run_pipeline(
         print("STEP 3: Parsing RVMAT materials")
         print("=" * 60)
 
+    # Per-invocation lazy index, one slot per rvmat_dirs position. A directory
+    # is globbed only when a material first reaches it, and its listing is then
+    # snapshotted for the rest of this invocation. The source tree is assumed
+    # immutable for one offline run: files created/removed concurrently after a
+    # directory is first reached are not observed, so this does not claim
+    # parity with re-globbing under concurrent mutation.
+    rvmat_indexes = [None] * len(rvmat_dirs)
+
+    def get_rvmat_index(position):
+        index = rvmat_indexes[position]
+        if index is None:
+            index = {}
+            pattern = os.path.join(rvmat_dirs[position], "**", "*.rvmat")
+            for filepath in glob.glob(pattern, recursive=True):
+                candidate_stem = Path(filepath).stem.lower()
+                index.setdefault(candidate_stem, []).append(filepath)
+            rvmat_indexes[position] = index
+        return index
+
     for mat_ref in p3d_materials:
         basename = os.path.basename(mat_ref.replace("\\", "/"))
         stem = os.path.splitext(basename)[0].lower()
         found = False
-        for rvmat_dir in rvmat_dirs:
-            for filepath in glob.glob(os.path.join(rvmat_dir, "**", "*.rvmat"), recursive=True):
-                if Path(filepath).stem.lower() != stem:
-                    continue
+        for rvmat_pos in range(len(rvmat_dirs)):
+            rvmat_index = get_rvmat_index(rvmat_pos)
+            for filepath in rvmat_index.get(stem, []):
                 try:
                     parsed = parse_rvmat(filepath)
                     results["parsed_rvmats"].append(parsed)
