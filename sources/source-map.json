@@ -35356,10 +35356,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation interchange parser performance change; DeepSeek local proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "4fea8321d8679c92d0793562fc573fab02248422310e5e10899656fb8fff79f6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "119311815531689c41f1e34c020fa0a6eb7fbd94",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c67f6b0b845d62737a2b1fdd777d9a15a5771ec637ab9115ee48ad4d498adab0",
+      "output_hash": "4fea8321d8679c92d0793562fc573fab02248422310e5e10899656fb8fff79f6",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35642,10 +35652,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_seanim.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation interchange parser performance change; DeepSeek local proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "b664a2cbfdd5cf3b96458f98c62b205a783e62ffc7a7df348d0aca45dc7b411e",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim.py",
+          "source_revision": "119311815531689c41f1e34c020fa0a6eb7fbd94",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "11abdd27e4031a7377610850c3927deeb2cbf8f015e48d33bfed58f1afbc2c0c",
+      "output_hash": "b664a2cbfdd5cf3b96458f98c62b205a783e62ffc7a7df348d0aca45dc7b411e",
       "output_path": "tools/dayz-animation-formats/tests/test_seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
