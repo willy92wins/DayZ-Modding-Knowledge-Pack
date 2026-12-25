@@ -277,3 +277,78 @@ def test_rvmat_index_is_per_invocation_not_global(tmp_path, monkeypatch):
     } == {"a", "b"}
     model_pattern = os.path.join(str(model_dir), "**", "*.rvmat")
     assert model_pattern not in rvmat_globs
+
+def test_single_material_reference_uses_short_circuit_scan(tmp_path, monkeypatch):
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    model = model_dir / "model.p3d"
+    model.write_bytes(b"")
+
+    rv0 = tmp_path / "rv0"
+    rv1 = tmp_path / "rv1"
+    (rv0 / "z").mkdir(parents=True)
+    (rv0 / "a").mkdir(parents=True)
+    (rv0 / "0").mkdir(parents=True)
+    rv1.mkdir()
+
+    early_fail = rv0 / "z" / "target.rvmat"
+    fallback = rv0 / "a" / "target.rvmat"
+    unseen_same_dir = rv0 / "0" / "unseen.rvmat"
+    unseen_other_dir = rv1 / "target.rvmat"
+    for path in (early_fail, fallback, unseen_same_dir, unseen_other_dir):
+        path.write_text("controlled", encoding="utf-8")
+
+    rvmat_globs = _record_rvmat_globs(monkeypatch)
+    parse_calls = []
+
+    def controlled_parse(filepath):
+        parse_calls.append(filepath)
+        if _norm_path(filepath) == _norm_path(early_fail):
+            raise ValueError("controlled early failure")
+        return _parsed_rvmat(filepath)
+
+    monkeypatch.setattr(pipeline_module, "parse_rvmat", controlled_parse)
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module, "p3d_info", _pipeline_info(["target.rvmat"])
+    )
+
+    real_path = pipeline_module.Path
+    stem_paths = []
+
+    class RecordingPath:
+        def __init__(self, *args, **kwargs):
+            self._path = real_path(*args, **kwargs)
+
+        @property
+        def stem(self):
+            if str(self._path).lower().endswith(".rvmat"):
+                stem_paths.append(_norm_path(self._path))
+            return self._path.stem
+
+        @property
+        def name(self):
+            return self._path.name
+
+    monkeypatch.setattr(pipeline_module, "Path", RecordingPath)
+
+    result = run_pipeline(
+        str(model),
+        rvmat_dirs=[str(rv0), str(rv1)],
+        output_dir=str(tmp_path / "out"),
+        model_name="model",
+        generate_viewer=False,
+    )
+
+    rv0_pattern = os.path.join(str(rv0), "**", "*.rvmat")
+    assert rvmat_globs == [rv0_pattern]
+    assert [_norm_path(p) for p in parse_calls] == [
+        _norm_path(early_fail),
+        _norm_path(fallback),
+    ]
+    assert stem_paths == [_norm_path(early_fail), _norm_path(fallback)]
+    assert len(result["parsed_rvmats"]) == 1
+    assert _norm_path(result["parsed_rvmats"][0]["file"]) == _norm_path(fallback)
+    assert result["errors"] == [
+        "RVMAT parse failed: target.rvmat: controlled early failure"
+    ]
