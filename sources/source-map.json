@@ -8187,10 +8187,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "lfv-weapon-lessons-receipt@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 9960aac advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "0078ffbbe3761a37b65f9ae0707b8f7e65afb1c8d0fcb85f2289ad34eb113c86",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "dayz-mcp-tool-names-receipt@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "797b709934f2d7f59a77ea219c49bcc9077c0e312e3ed999d8c6cbf118097da3",
+      "output_hash": "0078ffbbe3761a37b65f9ae0707b8f7e65afb1c8d0fcb85f2289ad34eb113c86",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -60759,6 +60769,29 @@
       ],
       "output_hash": "ba2e5bde76796d7ad500afa4b8fb466c066ef1556f1c763859695c031780209c",
       "output_path": "promotions/receipts/968957c3aa69c93c1706cc7f.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/54b278086f0ad1454c112fbb.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 9960aac (_shared, dayz-3d-viewer, dayz-ai-3d-to-dayz, dayz-ai-patterns, dayz-animation-pipeline, dayz-aviation, dayz-characters, dayz-clothing, dayz-doors, dayz-enforce-script-reference, dayz-mcp-verify, dayz-mod-dev, dayz-mod-workflow, dayz-model-pipeline, dayz-motorbikes, dayz-object-placement, dayz-p3d-audit, dayz-p3d-inspector, dayz-pbo-build, dayz-pbo-reverse-engineering, dayz-physics-engine, dayz-proxy-align, dayz-rip-vehicle-import, dayz-sound-system, dayz-test-ingame, dayz-vehicles, dayz-weapons). Receipt 54b278086f0ad1454c112fbb completed at 2026-12-25T19:11:59.870193+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "5eb8461d09973c0df955c6875551baf63c8efdb90db80627242301eed95b28e9",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/54b278086f0ad1454c112fbb.json",
+          "source_revision": "dayz-mcp-tool-names-receipt@2026-12-25",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "5eb8461d09973c0df955c6875551baf63c8efdb90db80627242301eed95b28e9",
+      "output_path": "promotions/receipts/54b278086f0ad1454c112fbb.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
