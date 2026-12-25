@@ -165,3 +165,119 @@ class UiReconcileLineCollectionTests(unittest.TestCase):
         self.assertEqual([r["line"] for r in strings], [4, 5])
         self.assertEqual(widget_calls, expected(UI._FIND_ANY_RE) + expected(UI._FIND_PATH_RE))
         self.assertEqual(string_calls, expected(UI._STR_REF_RE))
+
+
+class UiReconcileDisplayPathTests(unittest.TestCase):
+    @staticmethod
+    def write_source(path, name):
+        path.write_text(f'FindAnyWidget("{name}")\n#STR_{name.upper()}\n', encoding="utf-8")
+
+    def test_root_is_resolved_once_per_collector_and_reset(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            root = folder / "addon"
+            root.mkdir()
+            one, two = root / "One.c", root / "Two.c"
+            self.write_source(one, "One")
+            self.write_source(two, "Two")
+            calls = []
+
+            def resolve(path_self):
+                calls.append(path_self)
+                return path_self
+
+            with mock.patch.object(Path, "resolve", resolve):
+                widgets = UI.collect_widget_refs([one, two], root)
+                self.assertEqual([(r["name"], r["file"], r["line"]) for r in widgets],
+                                 [("One", "One.c", 1), ("Two", "Two.c", 1)])
+                self.assertEqual(calls, [one, root, two])
+                calls.clear()
+                strings = UI.collect_str_refs([one, two], root)
+                self.assertEqual([(r["key"], r["file"], r["line"]) for r in strings],
+                                 [("STR_ONE", "One.c", 2), ("STR_TWO", "Two.c", 2)])
+                self.assertEqual(calls, [one, root, two])
+                calls.clear()
+                widgets = UI.collect_widget_refs([one, two], folder)
+                self.assertEqual([r["file"] for r in widgets],
+                                 ["addon/One.c", "addon/Two.c"])
+                self.assertEqual(calls, [one, folder, two])
+
+    def test_outside_root_fallback_keeps_the_successful_root_cache(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            root = folder / "addon"
+            root.mkdir()
+            inside, outside = root / "In.c", folder / "Out.c"
+            self.write_source(inside, "Inside")
+            self.write_source(outside, "Outside")
+            calls = []
+
+            def resolve(path_self):
+                calls.append(path_self)
+                return path_self
+
+            for collect in (UI.collect_widget_refs, UI.collect_str_refs):
+                calls.clear()
+                with mock.patch.object(Path, "resolve", resolve):
+                    refs = collect([outside, inside, inside], root)
+                self.assertEqual([r["file"] for r in refs[:2]],
+                                 [outside.as_posix(), "In.c"])
+                self.assertEqual(calls, [outside, root, inside, inside])
+
+    def test_failed_root_resolution_retries_and_only_success_is_cached(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            sources = [root / f"{n}.c" for n in ("A", "B", "C")]
+            for src in sources:
+                self.write_source(src, src.stem)
+            calls = []
+
+            def resolve(path_self):
+                calls.append(path_self)
+                if path_self == root and calls.count(root) == 1:
+                    raise ValueError("unavailable root")
+                return path_self
+
+            with mock.patch.object(Path, "resolve", resolve):
+                refs = UI.collect_widget_refs(sources, root)
+            self.assertEqual([r["file"] for r in refs],
+                             [sources[0].as_posix(), "B.c", "C.c"])
+            self.assertEqual(calls, [sources[0], root, sources[1], root, sources[2]])
+
+    def test_empty_and_direct_rel_keep_original_resolution_behavior(self):
+        root = Path("addon")
+        child = root / "Menu.c"
+        calls = []
+
+        def resolve(path_self):
+            calls.append(path_self)
+            return path_self
+
+        with mock.patch.object(Path, "resolve", resolve):
+            self.assertEqual(UI.collect_widget_refs([], root), [])
+            self.assertEqual(UI.collect_str_refs([], root), [])
+            self.assertEqual(calls, [])
+            self.assertEqual(UI._rel(child, root), "Menu.c")
+            self.assertEqual(UI._rel(child, root), "Menu.c")
+            self.assertEqual(calls, [child, root, child, root])
+
+    def test_custom_root_never_uses_cache(self):
+        class CustomRoot:
+            def __init__(self, path):
+                self.path = path
+                self.calls = 0
+
+            def resolve(self):
+                self.calls += 1
+                return self.path.resolve()
+
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            root = CustomRoot(folder)
+            one, two = folder / "One.c", folder / "Two.c"
+            self.write_source(one, "One")
+            self.write_source(two, "Two")
+            for collect, count in ((UI.collect_widget_refs, 2), (UI.collect_str_refs, 4)):
+                self.assertEqual([r["file"] for r in collect([one, two], root)],
+                                 ["One.c", "Two.c"])
+                self.assertEqual(root.calls, count)

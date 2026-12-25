@@ -36854,10 +36854,30 @@
           "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
           "source_revision": "kp-fix-vanilla-index-one-read@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored preprocessor literal-prefix optimization or focused index generator regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or classification policy change.",
+          "license": "MIT",
+          "source_hash": "4dc08139dbeb5ba4e79877eae3e8ef9562b435519bbada6c56dfa4a6eb5ce96f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
+          "source_revision": "cd30e2590145351819f1d952b48b045d218754a1",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary method recognition fast path or focused generator regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "8581f89fba8779e8d576d0afbdb262a304d10afe237b7770131a993cb498353f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
+          "source_revision": "72225ca119f4ea2e272d62bb82a5d2ba2bafcfb9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ac202745aef74e91b25402bbb18aab4ed94ee0f2d044ccea1c1675d3fa31c009",
+      "output_hash": "8581f89fba8779e8d576d0afbdb262a304d10afe237b7770131a993cb498353f",
       "output_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38018,10 +38038,30 @@
           "source_path": "scripts/stripper.py",
           "source_revision": "dayz-tooling@2026-08-18",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored lexical code-run optimization or focused masking regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "081dbd66612efca2b388caf2131f2ab16fa864b30746ac19b84fff4d124799b2",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stripper.py",
+          "source_revision": "d7d7a89cbad0050e0daa334d9f4d5ea9c60c6ce6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored line-comment masking optimization or focused lexical regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "eb533ab8e232b6c56bf34e03dda81307d0b57fbe7c5ea4bac9a27f4198107d73",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stripper.py",
+          "source_revision": "d93b97dd5bfac135e61ab70b2117981a7bfe16df",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e83a340462fd1226cfb4e965203b8a10eb60f0c0703fe18ac7a97a2cbf0d5d01",
+      "output_hash": "eb533ab8e232b6c56bf34e03dda81307d0b57fbe7c5ea4bac9a27f4198107d73",
       "output_path": "tools/dayz-script-validator/scripts/stripper.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38043,7 +38083,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "13631096d4587ed5f08ddbefda42a646ebc779e307491492bee7c04026d4e350",
+      "output_hash": "5fa7ebb0d5dabba2a869e01a037aed90b7c98b88386d21cb7118f4eb2e51a5d4",
       "output_path": "tools/dayz-script-validator/scripts/ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42066,10 +42106,30 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored lexical code-run optimization or focused masking regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "7a64fee5880194ad7aa2416c0b2e540b9bcd6b9a469840af289b2c9c2ffb6ce3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "d7d7a89cbad0050e0daa334d9f4d5ea9c60c6ce6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored line-comment masking optimization or focused lexical regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "03b12eb49c951ae8373e62b501bdbf649ee5ef9ff7ad2bcdd8e6541e1dbc4377",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "d93b97dd5bfac135e61ab70b2117981a7bfe16df",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5690b8a52d26a536c13385e26e21a216f19cc6ed28773940973e203d9954959d",
+      "output_hash": "03b12eb49c951ae8373e62b501bdbf649ee5ef9ff7ad2bcdd8e6541e1dbc4377",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42190,10 +42250,30 @@
           "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored preprocessor literal-prefix optimization or focused index generator regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or classification policy change.",
+          "license": "MIT",
+          "source_hash": "0209a7c9c4a5403f01251a25ecd19db83dc8ffed50e81d2fbc13417e6caa1658",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
+          "source_revision": "cd30e2590145351819f1d952b48b045d218754a1",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary method recognition fast path or focused generator regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "6d07c2edf5b95f146cae55238836969ebda20b1d3700269b175dadb6587d8935",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
+          "source_revision": "72225ca119f4ea2e272d62bb82a5d2ba2bafcfb9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e45fa44143bb3260b71e242a9bdb1ccc92880efa4538bf6f9a2e5f3ef8cebf42",
+      "output_hash": "6d07c2edf5b95f146cae55238836969ebda20b1d3700269b175dadb6587d8935",
       "output_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55427,10 +55507,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
           "source_revision": "ui-reconcile-lines@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored display-root cache regression tests for exact path outputs, call-local lifetime and fallback; local DeepSeek proposal adapted and tested by Dot; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "dc05446a856c83f3e86c5fa4fed793ed11f52d7497a1f2487748a1f8a7365a8f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
+          "source_revision": "6eae9af18c30397492e7b936e3ad96d392df819e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ff295233177b2d419ce693c20912b102c84822c5701045c3b550c4d1c966f3f",
+      "output_hash": "dc05446a856c83f3e86c5fa4fed793ed11f52d7497a1f2487748a1f8a7365a8f",
       "output_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
