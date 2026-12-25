@@ -201,6 +201,91 @@ class TestStripper(unittest.TestCase):
         self.assertIn("bad_unterminated_block_comment.c", warnings[0]["message"])
 
 
+
+class TestStripperCodeRuns(unittest.TestCase):
+    def test_complete_token_masking_preserves_crlf_and_unicode(self):
+        import stripper as tool
+
+        source = ('\u53d8\u91cf = "x\\"y"; // c\r\n'
+                  'b = "z"; /* d\r\n'
+                  'e */ f;\r\n')
+        expected = ("\u53d8\u91cf = " + " " * 6 + "; " + " " * 5 + "\n"
+                    + "b = " + " " * 3 + "; " + " " * 5 + "\n"
+                    + " " * 5 + "f;\r\n")
+        self.assertEqual(tool.strip_enforce_comments_and_strings(source, "example.c"),
+                         (expected, []))
+
+    def test_unterminated_masking_warning_and_physical_lines(self):
+        import stripper as tool
+
+        cases = [
+            ('x = 1;\r\ny = "a\\"b\nstill\n',
+             "x = 1;\r\ny = " + " " * 5 + "\n" + " " * 5 + "\n",
+             tool.UNTERMINATED_STRING_RULE_ID, "string"),
+            ("a = 1;\nb = 2; /* open\r\nmore\n",
+             "a = 1;\nb = 2; " + " " * 8 + "\n" + " " * 4 + "\n",
+             tool.UNTERMINATED_BLOCK_COMMENT_RULE_ID, "block comment"),
+        ]
+        for source, expected, rule, token in cases:
+            with self.subTest(source=source):
+                self.assertEqual(
+                    tool.strip_enforce_comments_and_strings(source, "example.c"),
+                    (expected, [tool.make_stripper_warning(rule, "example.c", token, 2)]),
+                )
+
+    def test_lone_slashes_and_carriage_return_in_code(self):
+        import stripper as tool
+
+        source = 'x = /;\ry = /"z"/;\n'
+        self.assertEqual(tool.strip_enforce_comments_and_strings(source, "example.c"),
+                         ("x = /;\ry = /" + " " * 3 + "/;\n", []))
+
+    def test_generic_iterable_and_str_subclass_use_original_path(self):
+        import re
+        import stripper as tool
+
+        class SourceText(str):
+            pass
+
+        pattern = re.compile(r'[/"\n]')
+        starts = []
+
+        class CountingBoundary:
+            def search(self, text, start):
+                starts.append(start)
+                return pattern.search(text, start)
+
+        for source in ('value = "ok"; // note\r\nnext = 1;\n',
+                       'a = /;\rb = /"z"/;\n', 'x = "open\\"y\r\nstill\n'):
+            expected = tool.strip_enforce_comments_and_strings(source, "example.c")
+            for variant in (list(source), iter(source), SourceText(source)):
+                starts.clear()
+                with mock.patch.object(tool, "_BOUNDARY_RE", CountingBoundary(), create=True):
+                    self.assertEqual(tool.strip_enforce_comments_and_strings(variant, "example.c"),
+                                     expected)
+                self.assertEqual(starts, [])
+
+    def test_exact_string_skips_ordinary_code_runs(self):
+        import re
+        import stripper as tool
+
+        source = 'abc def // xyz\nghi "qrs" /* tuv\nwxy */ end\n'
+        pattern = re.compile(r'[/"\n]')
+        starts = []
+
+        class CountingBoundary:
+            def search(self, text, start):
+                starts.append(start)
+                return pattern.search(text, start)
+
+        with mock.patch.object(tool, "_BOUNDARY_RE", CountingBoundary(), create=True):
+            result = tool.strip_enforce_comments_and_strings(source, "example.c")
+
+        self.assertEqual(result, ("abc def " + " " * 6 + "\n"
+                                  + "ghi " + " " * 12 + "\n"
+                                  + " " * 6 + " end\n", []))
+        self.assertEqual(starts, [0, 15, 24, 38])
+
 class TestRvmat(unittest.TestCase):
     def test_super_shader_passes(self):
         exit_code, result = script_validator.run(

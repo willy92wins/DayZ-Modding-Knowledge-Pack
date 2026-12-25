@@ -1,7 +1,11 @@
+import re
+
 UNTERMINATED_STRING_RULE_ID = "ES-SOURCE-UNTERMINATED-STRING"
 
 
 UNTERMINATED_BLOCK_COMMENT_RULE_ID = "ES-SOURCE-UNTERMINATED-BLOCK-COMMENT"
+
+_BOUNDARY_RE = re.compile(r'[/"\n]')
 
 
 def make_stripper_warning(rule_id, rel_path, token_name, line_number):
@@ -22,6 +26,7 @@ def make_stripper_warning(rule_id, rel_path, token_name, line_number):
 
 def strip_enforce_comments_and_strings(source, rel_path=None):
     """Remove comments and strings from Enforce Script while preserving lines."""
+    exact_str_source = source if type(source) is str else None
     chars = list(source)
     index = 0
     length = len(chars)
@@ -35,6 +40,12 @@ def strip_enforce_comments_and_strings(source, rel_path=None):
         next_char = chars[index + 1] if index + 1 < length else ""
 
         if state == "code":
+            if exact_str_source is not None and char not in '/"\n':
+                match = _BOUNDARY_RE.search(exact_str_source, index)
+                if match is None:
+                    break
+                index = match.start()
+                continue
             if char == "\n":
                 line_number += 1
                 index += 1
