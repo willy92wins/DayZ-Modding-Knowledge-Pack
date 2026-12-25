@@ -7094,10 +7094,20 @@
           "source_path": "packctl/api_index.py",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary API-index lexical run optimization or focused regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "9c72b0d025f6d3a0dcf8f43377dfd074d632f1a594e83ac2a444104a90860600",
+          "source_id": "pack-r22-authored",
+          "source_path": "packctl/api_index.py",
+          "source_revision": "287d5b7dc044f582799e27ccc673cc5c332d9ec4",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6f925766c2cc917c19042e2e292580c19d231c9880ce7f13ec19cfe32e8d0eb9",
+      "output_hash": "9c72b0d025f6d3a0dcf8f43377dfd074d632f1a594e83ac2a444104a90860600",
       "output_path": "packctl/api_index.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -33316,10 +33326,30 @@
           "source_path": "tests/packctl/test_api_index.py",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary API-index lexical run optimization or focused regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "3d18b529705ca6c35f110b64fe777ed9401949c28cc23fc61561f8c6ec7f1aa8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "287d5b7dc044f582799e27ccc673cc5c332d9ec4",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored focused regression coverage strengthened after independent Sol feedback; exact non-str slice fallback; no runtime or policy change.",
+          "license": "MIT",
+          "source_hash": "fd277b3ee24a9d21c24b4dbee55453b456878acb9cf81db553c004f223b7ad33",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "f2aac843d78983401bcec9cdfcedbf62a9a175e2",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9795e6873bfa3f4214f42b8df40ca0603123860b4a641ed42543811076a5de5e",
+      "output_hash": "fd277b3ee24a9d21c24b4dbee55453b456878acb9cf81db553c004f223b7ad33",
       "output_path": "tests/packctl/test_api_index.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
