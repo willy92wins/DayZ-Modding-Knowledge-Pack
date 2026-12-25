@@ -1,9 +1,11 @@
 import json
 import math
+import struct
 from pathlib import Path
 
 import pytest
 
+from dayz_animation_formats.binary import require_finite
 from dayz_animation_formats.errors import AnimationFormatError
 from dayz_animation_formats.rtm import read_rtm_bytes, write_rtm_bytes
 
@@ -184,3 +186,107 @@ def test_rtm_float32_overflow_is_stable_format_error():
     with pytest.raises(AnimationFormatError) as raised:
         write_rtm_bytes(document)
     assert raised.value.code == "ANIM_VALUE_INVALID"
+
+
+def _transform_matrix_offsets(raw):
+    animation_offset = raw.index(b"RTM_0101")
+    frame_count, bone_count = struct.unpack_from(
+        "<II", raw, animation_offset + 20
+    )
+    offsets = []
+    offset = animation_offset + 28 + bone_count * 32
+    for _ in range(frame_count):
+        offset += 4
+        for _ in range(bone_count):
+            offset += 32
+            offsets.append(offset)
+            offset += 12 * 4
+    return offsets
+
+
+def _expected_nonfinite_error(value):
+    with pytest.raises(AnimationFormatError) as raised:
+        require_finite(value, "transform matrix component")
+    return raised.value
+
+
+def test_transform_matrix_preserves_signed_zero_components():
+    """Rompe si el camino finito normaliza +0.0 o -0.0."""
+    raw = bytearray(_fixture_bytes())
+    values_offset = _transform_matrix_offsets(raw)[0]
+    struct.pack_into("<f", raw, values_offset, 0.0)
+    struct.pack_into("<f", raw, values_offset + 6 * 4, -0.0)
+
+    document = read_rtm_bytes(bytes(raw))
+    matrix = document["frames"][0]["transforms"][0]["matrix"]
+
+    assert matrix[0][0] == 0.0
+    assert math.copysign(1.0, matrix[0][0]) == 1.0
+    assert matrix[0][1] == 0.0
+    assert math.copysign(1.0, matrix[0][1]) == -1.0
+
+
+def test_finite_transform_matrix_output_preserves_component_order():
+    """Rompe si el atajo finito altera la permutación RTM de la matriz."""
+    raw = bytearray(_fixture_bytes())
+    values_offset = _transform_matrix_offsets(raw)[0]
+    disk_values = tuple(float(index + 1) for index in range(12))
+    for index, value in enumerate(disk_values):
+        struct.pack_into("<f", raw, values_offset + index * 4, value)
+
+    document = read_rtm_bytes(bytes(raw))
+    matrix = document["frames"][0]["transforms"][0]["matrix"]
+
+    assert matrix == [
+        [disk_values[0], disk_values[6], disk_values[3], disk_values[9]],
+        [disk_values[2], disk_values[8], disk_values[5], disk_values[11]],
+        [disk_values[1], disk_values[7], disk_values[4], disk_values[10]],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("component", "value"),
+    [
+        (0, math.nan),
+        (6, math.inf),
+        (11, -math.inf),
+    ],
+)
+def test_transform_matrix_first_nonfinite_component_reports_exact_offset(
+    component, value
+):
+    """Rompe si el fallback no conserva offset, código o mensaje originales."""
+    raw = bytearray(_fixture_bytes())
+    values_offset = _transform_matrix_offsets(raw)[0]
+    struct.pack_into("<f", raw, values_offset + component * 4, value)
+    expected = _expected_nonfinite_error(value)
+
+    with pytest.raises(AnimationFormatError) as raised:
+        read_rtm_bytes(bytes(raw))
+
+    assert raised.value.code == expected.code == "ANIM_VALUE_INVALID"
+    assert raised.value.message == expected.message
+    assert raised.value.offset == values_offset + component * 4
+
+
+def test_transform_matrix_reports_first_of_two_nonfinite_components():
+    """Rompe si dos componentes inválidos reportan el último en vez del primero."""
+    raw = bytearray(_fixture_bytes())
+    values_offset = _transform_matrix_offsets(raw)[0]
+    first_component = 3
+    second_component = 9
+    struct.pack_into(
+        "<f", raw, values_offset + first_component * 4, math.inf
+    )
+    struct.pack_into(
+        "<f", raw, values_offset + second_component * 4, math.nan
+    )
+    expected = _expected_nonfinite_error(math.inf)
+
+    with pytest.raises(AnimationFormatError) as raised:
+        read_rtm_bytes(bytes(raw))
+
+    assert raised.value.code == expected.code == "ANIM_VALUE_INVALID"
+    assert raised.value.message == expected.message
+    assert raised.value.offset == values_offset + first_component * 4
