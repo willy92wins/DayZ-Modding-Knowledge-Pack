@@ -409,7 +409,7 @@ from the three `...f710` crashes (`crash_summary.txt:12, 13, 22`), so those cras
 - Bridge teardown contract: [EXACT][CLAIM-TEST-MCP-BRIDGE-SHUTDOWN-RESET-130] in `dayz-mcp@a41580f4`, `MCPClientBridge`
   shares one `RestContext` (`m_Ctx` and `m_PollCtx` from `GetRestContext` on the same URL via `PollContextUrl`) for
   both poll `GET` and result `POST` (`MCPClientBridge.c@a41580f4:414-415, 492, 580-589, 4305`; vanilla
-  `3_game/http/restapi.c:152-155`). `Shutdown()` calls `m_Ctx.reset()` when `m_Ctx && !postedTerminal`
+  `3_game/http/restapi.c:154-157`). `Shutdown()` calls `m_Ctx.reset()` when `m_Ctx && !postedTerminal`
   (`MCPClientBridge.c@a41580f4:4365, 4380-4399, 4479-4485`; `postedTerminal` is set unconditionally after calling
   `PostUiDialogJob(m_DialogJob)` even if `PostResult()` returns early before `m_Ctx.POST()`, e.g. on serialization
   failure or missing `m_Configured`/`m_Ctx`, `:3546-3578, 4282-4305`).
@@ -419,12 +419,12 @@ from the three `...f710` crashes (`crash_summary.txt:12, 13, 22`), so those cras
   whose `JMWebhookConnection.Post` is gated on `Enabled && !IsMissionClient()`). That search does not establish that
   the bridge was the sole client-side REST sender: it only searched those three acquisition names (not `RestContext`
   request methods such as `GET` or `POST` called on an already-created `RestContext`, vanilla
-  `3_game/http/restapi.c:103, 123, 155`), and it did not cover every mod loaded in the crash sample (several included
+  `3_game/http/restapi.c:103, 125, 157`), and it did not cover every mod loaded in the crash sample (several included
   crashes also loaded `@Dabs`, `crash_summary.txt:3-6, 8-10`). None of the 29 matching crashes printed
   `rest reset skipped` (`crash_table.txt:4-36`, `scripts/mcp_timing.py:24-32`). Whether a poll `GET` or result `POST`
   was actually in flight when `reset()` ran (`scripts/mcp_timing.py:24-32` checks `rest reset skipped` and
   `Leaked 'MCPClientPollCallback'`, not in-flight request state) and whether `RestContext.reset()` (documented in
-  script only as `"Clear all pending requests and buffers"`, vanilla `3_game/http/restapi.c:130-133`) natively frees an
+  script only as `"Clear all pending requests and buffers"`, vanilla `3_game/http/restapi.c:132-135`) natively frees an
   active request are both unverified parts of the hypothesis. A controlled A/B comparison that suppresses `m_Ctx.reset()`
   under the same mission-teardown workload with logged in-flight request state can measure `reset()`'s contribution to
   crash incidence, but—even with a reproducible difference—would not by itself identify which request failed, when it
