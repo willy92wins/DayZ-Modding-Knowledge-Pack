@@ -110,10 +110,11 @@ def collect_widget_names(layouts: list[Path]) -> set[str]:
 
 def collect_widget_refs(sources: list[Path], root: Path) -> list[dict]:
     refs: list[dict] = []
+    root_cache = [] if type(root) is type(Path()) else None
     for sp in sources:
         raw = _read(sp)
         text = _strip_block_comments(raw)
-        rel = _rel(sp, root)
+        rel = _rel(sp, root, root_cache)
         for m, line in _iter_matches_with_line(_FIND_ANY_RE, text):
             if not _match_not_in_line_comment(text, m.start()):
                 continue
@@ -156,9 +157,10 @@ def collect_str_keys(stringtables: list[Path]) -> set[str]:
 def collect_str_refs(sources: list[Path], root: Path) -> list[dict]:
     refs: list[dict] = []
     seen: set[tuple] = set()
+    root_cache = [] if type(root) is type(Path()) else None
     for sp in sources:
         text = _strip_block_comments(_read(sp))
-        rel = _rel(sp, root)
+        rel = _rel(sp, root, root_cache)
         for m, line in _iter_matches_with_line(_STR_REF_RE, text):
             key = m.group(1)
             k = (rel, line, key.upper())
@@ -169,9 +171,16 @@ def collect_str_refs(sources: list[Path], root: Path) -> list[dict]:
     return refs
 
 
-def _rel(p: Path, root: Path) -> str:
+def _rel(p: Path, root: Path, root_cache: list[Path] | None = None) -> str:
     try:
-        return p.resolve().relative_to(root.resolve()).as_posix()
+        resolved_p = p.resolve()
+        if root_cache is None:
+            resolved_root = root.resolve()
+        else:
+            if not root_cache:
+                root_cache.append(root.resolve())
+            resolved_root = root_cache[0]
+        return resolved_p.relative_to(resolved_root).as_posix()
     except ValueError:
         return p.as_posix()
 
