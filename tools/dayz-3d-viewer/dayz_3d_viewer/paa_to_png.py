@@ -204,7 +204,10 @@ def decode_rgba4444(data: bytes, width: int, height: int):
         rgba[1::4] = high_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
         rgba[2::4] = low_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
         rgba[3::4] = low_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
-        img.frombytes(rgba)
+        del low_bytes, high_bytes
+        rgba_bytes = bytes(rgba)
+        del rgba
+        img.frombytes(rgba_bytes)
         return img
     pixels = img.load()
     for y in range(height):

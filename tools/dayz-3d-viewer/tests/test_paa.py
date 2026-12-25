@@ -214,6 +214,8 @@ def test_decode_rgba4444_bulk_only_for_exact_complete_bytes(monkeypatch):
     original = Image.Image.frombytes
 
     def counted(image, data, *args, **kwargs):
+        if type(data) is not bytes:
+            raise TypeError("frombytes requires immutable bytes")
         calls.append((image.mode, image.size, len(data)))
         return original(image, data, *args, **kwargs)
 
