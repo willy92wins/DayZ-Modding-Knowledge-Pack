@@ -29,11 +29,15 @@ METHOD_PATTERN = re.compile(
 )
 
 
+_ORDINARY_RUN_BOUNDARY = re.compile("[\"'/]")
+
+
 def _strip_comments_preserve_lines(text: str) -> str:
     output: list[str] = []
     index = 0
     block = False
     string_quote: str | None = None
+    exact_str = type(text) is str
     while index < len(text):
         char = text[index]
         next_char = text[index + 1] if index + 1 < len(text) else ""
@@ -71,6 +75,12 @@ def _strip_comments_preserve_lines(text: str) -> str:
                 output.append(" ")
                 index += 1
             continue
+        if exact_str and char not in {'/', '"', "'"}:
+            match = _ORDINARY_RUN_BOUNDARY.search(text, index)
+            end = match.start() if match is not None else len(text)
+            output.append(text[index:end])
+            index = end
+            continue
         output.append(char)
         index += 1
     return "".join(output)
@@ -98,7 +108,7 @@ def _scan_file(
     for line_number, line in enumerate(text.splitlines(), 1):
         while class_stack and brace_depth < class_stack[-1][1]:
             class_stack.pop()
-        class_match = CLASS_PATTERN.match(line)
+        class_match = CLASS_PATTERN.match(line) if "class" in line else None
         if class_match:
             symbol = class_match.group(1)
             signature = line.strip().rstrip("{").strip()
@@ -116,7 +126,7 @@ def _scan_file(
                 )
             )
             pending_class = symbol
-        method_match = METHOD_PATTERN.match(line)
+        method_match = METHOD_PATTERN.match(line) if "(" in line else None
         if method_match and not line.lstrip().startswith(
             ("if", "for", "while", "switch", "return")
         ):
