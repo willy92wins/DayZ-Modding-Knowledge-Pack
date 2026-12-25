@@ -77,6 +77,12 @@ def strip_enforce_comments_and_strings(source, rel_path=None):
             if char == "\n":
                 state = "code"
                 line_number += 1
+            elif exact_str_source is not None and next_char not in ("", "\n"):
+                newline_index = exact_str_source.find("\n", index)
+                end = newline_index if newline_index != -1 else length
+                chars[index:end] = [" "] * (end - index)
+                index = end
+                continue
             else:
                 chars[index] = " "
             index += 1
