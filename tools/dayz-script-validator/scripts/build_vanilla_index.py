@@ -264,7 +264,7 @@ def scan_file(path, relative_path):
         if open_match:
             macros_seen[open_match.group("macro")] += 1
 
-        class_match = CLASS_HEADER_RE.match(line)
+        class_match = CLASS_HEADER_RE.match(line) if "class" in line else None
         if class_match:
             owner = class_stack[-1]["name"] if class_stack else ""
             is_global = owner == ""

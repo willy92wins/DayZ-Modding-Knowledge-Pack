@@ -1,9 +1,15 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
-from packctl.api_index import build_index, query_index
+import packctl.api_index as api_index
+from packctl.api_index import (
+    _strip_comments_preserve_lines,
+    build_index,
+    query_index,
+)
 
 
 def codes(report: dict[str, object]) -> list[str]:
@@ -143,3 +149,175 @@ def test_query_schema_mismatch_fails_closed(tmp_path: Path) -> None:
 
     assert codes(report) == ["API-SCHEMA-MISMATCH"]
     assert report["records"] == []
+
+
+def _legacy_strip_comments_preserve_lines(text: str) -> str:
+    output: list[str] = []
+    index = 0
+    block = False
+    string_quote: str | None = None
+    while index < len(text):
+        char = text[index]
+        next_char = text[index + 1] if index + 1 < len(text) else ""
+        if block:
+            if char == "*" and next_char == "/":
+                output.extend((" ", " "))
+                block = False
+                index += 2
+            else:
+                output.append("\n" if char == "\n" else " ")
+                index += 1
+            continue
+        if string_quote:
+            output.append(char)
+            if char == "\\" and next_char:
+                output.append(next_char)
+                index += 2
+                continue
+            if char == string_quote:
+                string_quote = None
+            index += 1
+            continue
+        if char in {'"', "'"}:
+            string_quote = char
+            output.append(char)
+            index += 1
+            continue
+        if char == "/" and next_char == "*":
+            output.extend((" ", " "))
+            block = True
+            index += 2
+            continue
+        if char == "/" and next_char == "/":
+            while index < len(text) and text[index] != "\n":
+                output.append(" ")
+                index += 1
+            continue
+        output.append(char)
+        index += 1
+    return "".join(output)
+
+
+def _strip_with_line_count(text: str) -> tuple[str, int]:
+    target = _strip_comments_preserve_lines
+    code = target.__code__
+    count = 0
+    previous = sys.gettrace()
+
+    def trace(frame, event, arg):
+        nonlocal count
+        if frame.f_code is not code:
+            return None
+        if event == "line":
+            count += 1
+        return trace
+
+    sys.settrace(trace)
+    try:
+        result = target(text)
+    finally:
+        sys.settrace(previous)
+    return result, count
+
+
+def test_strip_comments_plain_ordinary_run_is_batched_work() -> None:
+    text = "class ActiveClass { void ActiveMethod(int value); }\n" * 1000
+
+    result, line_events = _strip_with_line_count(text)
+
+    assert result == text
+    # Legacy per-character traversal executes thousands of loop iterations.
+    # Exact-str batching handles this boundary-free run in one loop turn.
+    assert line_events < 64
+
+
+def test_strip_comments_preserve_lines_matches_legacy_on_lexical_edges() -> None:
+    cases = [
+        "",
+        "void A() { int x = a / b; }\n",
+        "int x = a /",
+        "a / \"b\" / 'c'",
+        "int x; // comment\nint y;",
+        "int x; // comment",
+        "a/*x\ny\r\nz*/b\n",
+        "a/* unclosed\nb\n",
+        "char c = '\\''; string s = \"a\\\"b\";\n",
+        "string s = \"abc\\",
+        "char c = 'abc\\",
+        "class Café { string name = \"naïve\"; } // 注释\n",
+        "a // x\r\nb\r\n",
+        "a/*/b*/c",
+        "\n\r\n",
+        "//c\nordinary run / with slash\n",
+    ]
+
+    for text in cases:
+        assert _strip_comments_preserve_lines(text) == _legacy_strip_comments_preserve_lines(text)
+
+
+def test_strip_comments_preserve_lines_subclass_keeps_legacy_indexing() -> None:
+    class CountingStr(str):
+        calls = 0
+
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                raise AssertionError("non-exact string took the slice fast path")
+            type(self).calls += 1
+            return super().__getitem__(index)
+
+    expected = _legacy_strip_comments_preserve_lines("a / b // c\n")
+    text = CountingStr("a / b // c\n")
+
+    assert _strip_comments_preserve_lines(text) == expected
+    assert CountingStr.calls >= len(text)
+
+
+def test_strip_comments_preserve_lines_duck_typed_input_keeps_legacy_fallback() -> None:
+    text = list("a / b // c\n")
+
+    assert _strip_comments_preserve_lines(text) == _legacy_strip_comments_preserve_lines(text)
+
+
+def test_ordinary_fixture_records_and_hashes_match_legacy_lexing(
+    tmp_path: Path, monkeypatch
+) -> None:
+    source_root = tmp_path / "vanilla"
+    write_corpus(source_root)
+    optimized_root = tmp_path / "optimized"
+    legacy_root = tmp_path / "legacy"
+
+    report = build_index(
+        source_root=source_root,
+        includes=["scripts"],
+        output_dir=optimized_root,
+        source_id="vanilla",
+        source_revision="rev-1",
+        dayz_build="1.29.0.163451",
+    )
+    assert report["verdict"] == "PASS"
+
+    monkeypatch.setattr(
+        api_index,
+        "_strip_comments_preserve_lines",
+        _legacy_strip_comments_preserve_lines,
+    )
+    legacy_report = build_index(
+        source_root=source_root,
+        includes=["scripts"],
+        output_dir=legacy_root,
+        source_id="vanilla",
+        source_revision="rev-1",
+        dayz_build="1.29.0.163451",
+    )
+    assert legacy_report["verdict"] == "PASS"
+
+    for name in (
+        "ActiveClass",
+        "ActiveMethod",
+        "SharedName",
+        "CommentedClass",
+        "CommentedMethod",
+    ):
+        assert query_index(optimized_root, name)["records"] == query_index(
+            legacy_root, name
+        )["records"]

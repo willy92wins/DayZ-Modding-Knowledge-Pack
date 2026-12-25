@@ -29,11 +29,15 @@ METHOD_PATTERN = re.compile(
 )
 
 
+_ORDINARY_RUN_BOUNDARY = re.compile("[\"'/]")
+
+
 def _strip_comments_preserve_lines(text: str) -> str:
     output: list[str] = []
     index = 0
     block = False
     string_quote: str | None = None
+    exact_str = type(text) is str
     while index < len(text):
         char = text[index]
         next_char = text[index + 1] if index + 1 < len(text) else ""
@@ -70,6 +74,12 @@ def _strip_comments_preserve_lines(text: str) -> str:
             while index < len(text) and text[index] != "\n":
                 output.append(" ")
                 index += 1
+            continue
+        if exact_str and char not in {'/', '"', "'"}:
+            match = _ORDINARY_RUN_BOUNDARY.search(text, index)
+            end = match.start() if match is not None else len(text)
+            output.append(text[index:end])
+            index = end
             continue
         output.append(char)
         index += 1
