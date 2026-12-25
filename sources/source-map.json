@@ -37963,7 +37963,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "13631096d4587ed5f08ddbefda42a646ebc779e307491492bee7c04026d4e350",
+      "output_hash": "5fa7ebb0d5dabba2a869e01a037aed90b7c98b88386d21cb7118f4eb2e51a5d4",
       "output_path": "tools/dayz-script-validator/scripts/ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55347,10 +55347,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
           "source_revision": "ui-reconcile-lines@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored display-root cache regression tests for exact path outputs, call-local lifetime and fallback; local DeepSeek proposal adapted and tested by Dot; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "dc05446a856c83f3e86c5fa4fed793ed11f52d7497a1f2487748a1f8a7365a8f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
+          "source_revision": "6eae9af18c30397492e7b936e3ad96d392df819e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ff295233177b2d419ce693c20912b102c84822c5701045c3b550c4d1c966f3f",
+      "output_hash": "dc05446a856c83f3e86c5fa4fed793ed11f52d7497a1f2487748a1f8a7365a8f",
       "output_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
