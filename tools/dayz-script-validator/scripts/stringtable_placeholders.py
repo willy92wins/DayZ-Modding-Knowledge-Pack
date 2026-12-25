@@ -162,11 +162,15 @@ def check(header, rows):
                 unchecked_rows += 1
             continue
         want = Counter(TOKEN.findall(row[ref]))
+        want_empty = not want
         for i in targets:
             if row[i] == "":
                 continue
             checked += 1
-            got = Counter(TOKEN.findall(row[i]))
+            cell = row[i]
+            if want_empty and type(cell) is str and '%' not in cell:
+                continue
+            got = Counter(TOKEN.findall(cell))
             if got != want:
                 out.append(
                     f"line {line}: key={ascii(row[0])} locale={ascii(header[i])} "
