@@ -146,6 +146,8 @@ def tree_digest(files, root):
 
 
 def update_pp_stack(stack, line):
+    if type(line) is str and "#" not in line:
+        return
     opened = PP_OPEN_RE.match(line)
     if opened:
         stack.append(
@@ -258,7 +260,7 @@ def scan_file(path, relative_path):
         required_defined, required_undefined, unknown = classify_stack(pp_stack)
         never_compiled = bool(required_defined & NEVER_COMPILED_MACROS)
 
-        open_match = PP_OPEN_RE.match(line)
+        open_match = PP_OPEN_RE.match(line) if "#" in line else None
         if open_match:
             macros_seen[open_match.group("macro")] += 1
 
