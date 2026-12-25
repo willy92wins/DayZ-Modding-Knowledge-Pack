@@ -54719,10 +54719,20 @@
           "source_path": "tools/dayz-navmesh-compare/compare_navmesh.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline comparison allocation optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "b2b2c744242fd04a9f1f93530431c746e76fb0289b181c75ec9e167073756011",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/compare_navmesh.py",
+          "source_revision": "248662eab1a85bef706df5cd62ee21cf421de5ac",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8bcd1cf3fc159c73056fd40882491346b04020f14bf181d9bd2aa3a51167bb6",
+      "output_hash": "b2b2c744242fd04a9f1f93530431c746e76fb0289b181c75ec9e167073756011",
       "output_path": "tools/dayz-navmesh-compare/compare_navmesh.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -54807,10 +54817,20 @@
           "source_path": "tools/dayz-navmesh-compare/tests/test_compare_navmesh.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline comparison allocation optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "4bce9777eff5544f9d5ee5c84ae008f48c239425ad90701ad1f5b1c055580590",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/tests/test_compare_navmesh.py",
+          "source_revision": "248662eab1a85bef706df5cd62ee21cf421de5ac",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d7047a46d0e386dd528f693b984d7fe66378b5748aff17800e8c5a8defaa78aa",
+      "output_hash": "4bce9777eff5544f9d5ee5c84ae008f48c239425ad90701ad1f5b1c055580590",
       "output_path": "tools/dayz-navmesh-compare/tests/test_compare_navmesh.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
