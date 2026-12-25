@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 
 
@@ -332,6 +333,114 @@ class TestIndexFallback(_IndexIsolation):
                 vanilla_reference.loaded_index_tree(),
             )
 
+
+
+class _CountingPattern:
+    def __init__(self, pattern):
+        self.pattern = pattern
+        self.calls = 0
+
+    def match(self, line):
+        self.calls += 1
+        return self.pattern.match(line)
+
+
+class TestPreprocessorFastPath(unittest.TestCase):
+    @staticmethod
+    def patterns():
+        return {name: _CountingPattern(getattr(build_vanilla_index, name))
+                for name in ("PP_OPEN_RE", "PP_UNSUPPORTED_OPEN_RE", "PP_ELSE_RE", "PP_ENDIF_RE")}
+
+    @staticmethod
+    def scan_text(text):
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "sample.c"
+            path.write_text(text, encoding="utf-8")
+            return build_vanilla_index.scan_file(path, "sample.c")
+
+    def test_exact_str_without_hash_skips_all_pp_regexes(self):
+        patterns = self.patterns()
+        stack = [{"directive": "ifdef", "macro": "KEEP", "else": False}]
+        with mock.patch.multiple(build_vanilla_index, **patterns):
+            for line in ("", "ifdef X", "endif", "if defined(X)", "plain line"):
+                build_vanilla_index.update_pp_stack(stack, line)
+        self.assertEqual(stack, [{"directive": "ifdef", "macro": "KEEP", "else": False}])
+        self.assertEqual([p.calls for p in patterns.values()], [0, 0, 0, 0])
+
+    def test_hash_lines_keep_original_order_and_stack(self):
+        patterns = self.patterns()
+        stack = []
+        with mock.patch.multiple(build_vanilla_index, **patterns):
+            for line in ("#ifdef A", "plain", "#elif X", "#else", "#endif"):
+                build_vanilla_index.update_pp_stack(stack, line)
+        self.assertEqual(stack, [{"directive": "ifdef", "macro": "A", "else": False}])
+        self.assertEqual([p.calls for p in patterns.values()], [4, 3, 2, 1])
+
+    def test_malformed_and_literal_hash_do_not_change_stack(self):
+        stack = [{"directive": "ifndef", "macro": "A", "else": False}]
+        for line in ("#", "#ifdef", "#not-a-directive", "int value = 1; # literal", "#elsewhere"):
+            build_vanilla_index.update_pp_stack(stack, line)
+        self.assertEqual(stack, [{"directive": "ifndef", "macro": "A", "else": False}])
+        build_vanilla_index.update_pp_stack(stack, "  # else")
+        self.assertEqual(stack, [{"directive": "ifndef", "macro": "A", "else": True}])
+        build_vanilla_index.update_pp_stack(stack, "#endif trailing")
+        self.assertEqual(stack, [])
+
+    def test_nonexact_string_and_non_str_keep_original_regex_path(self):
+        class Line(str):
+            def __contains__(self, item):
+                raise AssertionError("subclass containment consulted")
+
+        patterns = self.patterns()
+        stack = []
+        with mock.patch.multiple(build_vanilla_index, **patterns):
+            build_vanilla_index.update_pp_stack(stack, Line("ifdef A"))
+        self.assertEqual(stack, [])
+        self.assertEqual([p.calls for p in patterns.values()], [1, 1, 1, 1])
+        patterns = self.patterns()
+        with mock.patch.multiple(build_vanilla_index, **patterns):
+            with self.assertRaises(TypeError):
+                build_vanilla_index.update_pp_stack(stack, object())
+        self.assertEqual([p.calls for p in patterns.values()], [1, 0, 0, 0])
+
+    def test_plain_file_skips_pp_matchers_and_preserves_declarations(self):
+        text = ("class Alpha\n{\n    protected int m_AlphaMember;\n"
+                "    void AlphaMethod()\n    {\n    }\n}\n")
+        patterns = self.patterns()
+        with mock.patch.multiple(build_vanilla_index, **patterns):
+            scanned = self.scan_text(text)
+        self.assertEqual([p.calls for p in patterns.values()], [0, 0, 0, 0])
+        self.assertEqual(dict(scanned["macros"]), {})
+        self.assertEqual([(c["name"], c["line"], c["unknown_pp"]) for c in scanned["classes"]],
+                         [("Alpha", 1, False)])
+        self.assertEqual([(m["name"], m["owner"], m["line"], m["params"]) for m in scanned["methods"]],
+                         [("AlphaMethod", "Alpha", 4, ())])
+        self.assertEqual([(m["name"], m["owner"], m["line"]) for m in scanned["members"]],
+                         [("m_AlphaMember", "Alpha", 3)])
+
+    def test_directives_and_literal_hash_preserve_index(self):
+        text = (
+            "#ifdef PLATFORM_CONSOLE\n"
+            "class ConsoleOnly\n{\n    protected int m_ConsoleMember;\n"
+            "    void ConsoleMethod()\n    {\n    }\n}\n#endif\n"
+            "#ifndef EMPTY_BLOCK\n#endif\n#if defined(OTHER)\n"
+            "class UnknownClass\n{\n    protected int m_UnknownMember;\n}\n#endif\n"
+            "class Plain\n{\n    protected int m_PlainMember;\n"
+            "    void PlainMethod()\n    {\n    }\n}\n"
+            "#ifdef\n#not-a-directive\nint value = 1; # literal\n#endif trailing\n")
+        scanned = self.scan_text(text)
+        self.assertEqual(dict(scanned["macros"]), {"PLATFORM_CONSOLE": 1, "EMPTY_BLOCK": 1})
+        self.assertEqual([(c["name"], c["required_defined"], c["required_undefined"], c["unknown_pp"])
+                          for c in scanned["classes"]],
+                         [("ConsoleOnly", frozenset({"PLATFORM_CONSOLE"}), frozenset(), False),
+                          ("UnknownClass", frozenset(), frozenset(), True),
+                          ("Plain", frozenset(), frozenset(), False)])
+        self.assertEqual([(m["name"], m["owner"], m["console_macro"]) for m in scanned["methods"]],
+                         [("ConsoleMethod", "ConsoleOnly", "PLATFORM_CONSOLE"),
+                          ("PlainMethod", "Plain", None)])
+        self.assertEqual([(m["name"], m["owner"]) for m in scanned["members"]],
+                         [("m_ConsoleMember", "ConsoleOnly"),
+                          ("m_UnknownMember", "UnknownClass"), ("m_PlainMember", "Plain")])
 
 if __name__ == "__main__":
     unittest.main()
