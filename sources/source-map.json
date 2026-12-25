@@ -35120,10 +35120,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline material parser optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "495339bdf4a829ad66ca0cf960352ab4fd68444edf30b70c6b929b50fc7c9ab0",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
+          "source_revision": "802120b428c8637efabc713d41f7152b20f36f32",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a897f4ab6f6ab29f0d52781d3da4fcc44ccc60fb15c4c0382df92a864620115a",
+      "output_hash": "495339bdf4a829ad66ca0cf960352ab4fd68444edf30b70c6b929b50fc7c9ab0",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35418,10 +35428,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline material parser optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "80a1da98b4c1be6dc1919777b0d479f6fdd02901812ce5fff8519eb841f75e8c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
+          "source_revision": "802120b428c8637efabc713d41f7152b20f36f32",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "99bd51adf6727eb93d1ab0c05dd959faad0fc443ebc69e47b619372d21983c3c",
+      "output_hash": "80a1da98b4c1be6dc1919777b0d479f6fdd02901812ce5fff8519eb841f75e8c",
       "output_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
