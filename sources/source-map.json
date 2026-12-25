@@ -34446,10 +34446,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
           "source_revision": "32f17924ed6c9e3bde0df1a528235f3f45f37932",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline luminance-alpha image conversion optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime changes.",
+          "license": "MIT",
+          "source_hash": "f006bdd45f21b1a3ecd10a3c6b66e334282a820260cf0b4ea1433860b3c6ab9c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "c424e741e3423cd3bfad558ada950ebe3eecdd53",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f13217b2d4d3d9868d19915de5e6485eb755b6984d39b70a10daf43371ebeef0",
+      "output_hash": "f006bdd45f21b1a3ecd10a3c6b66e334282a820260cf0b4ea1433860b3c6ab9c",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34746,10 +34756,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
           "source_revision": "32f17924ed6c9e3bde0df1a528235f3f45f37932",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline luminance-alpha image conversion optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime changes.",
+          "license": "MIT",
+          "source_hash": "faf2802002d2e974ea206bd709edeb2d251958283493a5e1b6a7c91742d63dd8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "c424e741e3423cd3bfad558ada950ebe3eecdd53",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "51b2e63a51b8f651cf95a28b8f4a74c0fb55b63dbf9c7aad1e126aa952ef6425",
+      "output_hash": "faf2802002d2e974ea206bd709edeb2d251958283493a5e1b6a7c91742d63dd8",
       "output_path": "tools/dayz-3d-viewer/tests/test_paa.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
