@@ -219,6 +219,16 @@ def decode_lumalpha(data: bytes, width: int, height: int):
 def decode_rgba8888(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 4
+    ):
+        img.frombytes(data)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):
