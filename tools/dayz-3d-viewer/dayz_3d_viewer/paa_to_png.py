@@ -182,9 +182,30 @@ def decode_dxt_mipmap(data: bytes, width: int, height: int, dxt_type: int):
     return img.convert("RGBA")
 
 
+_RGBA4444_HIGH_NIBBLE_TABLE = bytes(((value >> 4) * 17) for value in range(256))
+_RGBA4444_LOW_NIBBLE_TABLE = bytes(((value & 0xF) * 17) for value in range(256))
+
+
 def decode_rgba4444(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        low_bytes = data[0::2]
+        high_bytes = data[1::2]
+        rgba = bytearray(len(data) * 2)
+        rgba[0::4] = high_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
+        rgba[1::4] = high_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
+        rgba[2::4] = low_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
+        rgba[3::4] = low_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
+        img.frombytes(rgba)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):

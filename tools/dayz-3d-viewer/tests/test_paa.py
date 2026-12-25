@@ -1,7 +1,9 @@
 from dayz_3d_viewer import PAAFile, convert_paa_to_png
 from dayz_3d_viewer.paa_to_png import (
+    PAA_RGBA4444,
     PAA_RGBA8888,
     decode_lumalpha,
+    decode_rgba4444,
     decode_rgba8888,
     lzss_decode,
 )
@@ -129,6 +131,136 @@ def test_rgba8888_partial_alpha_work_path_to_png(tmp_path):
         assert png.size == (2, 3)
         for index, expected in enumerate(pixels):
             assert png.getpixel((index % 2, index // 2)) == expected
+
+
+def test_decode_rgba4444_all_pixel_words_preserve_channel_order():
+    data = b"".join(value.to_bytes(2, "little") for value in range(65536))
+    expected = bytearray()
+    for value in range(65536):
+        expected.extend(
+            (
+                ((value >> 12) & 0xF) * 17,
+                ((value >> 8) & 0xF) * 17,
+                ((value >> 4) & 0xF) * 17,
+                (value & 0xF) * 17,
+            )
+        )
+    image = decode_rgba4444(data, 256, 256)
+    assert image.mode == "RGBA"
+    assert image.size == (256, 256)
+    assert image.tobytes() == bytes(expected)
+
+
+def test_decode_rgba4444_multiple_dimensions_and_channel_order():
+    cases = [
+        ((0x1234,), 1, 1),
+        ((0x1234, 0xFEDC, 0x00FF, 0xFF00, 0x0F0F, 0xF0F0), 2, 3),
+        ((0xABCD, 0x1357, 0x9BDF), 3, 1),
+    ]
+    for words, width, height in cases:
+        data = b"".join(word.to_bytes(2, "little") for word in words)
+        image = decode_rgba4444(data, width, height)
+        assert image.mode == "RGBA"
+        assert image.size == (width, height)
+        for index, word in enumerate(words):
+            expected = (
+                ((word >> 12) & 0xF) * 17,
+                ((word >> 8) & 0xF) * 17,
+                ((word >> 4) & 0xF) * 17,
+                (word & 0xF) * 17,
+            )
+            assert image.getpixel((index % width, index // width)) == expected
+    assert decode_rgba4444(bytes((0x34, 0x12)), 1, 1).getpixel((0, 0)) == (
+        17,
+        34,
+        51,
+        68,
+    )
+
+
+def test_decode_rgba4444_short_odd_data_keeps_transparent_pixels():
+    image = decode_rgba4444(bytes((0x34, 0x12, 0x78)), 2, 1)
+    assert image.mode == "RGBA"
+    assert image.size == (2, 1)
+    assert image.getpixel((0, 0)) == (17, 34, 51, 68)
+    assert image.getpixel((1, 0)) == (0, 0, 0, 0)
+
+
+def test_decode_rgba4444_trailing_data_is_ignored():
+    data = bytes((0x34, 0x12, 0xDC, 0xFE, 1, 2, 3))
+    image = decode_rgba4444(data, 2, 1)
+    assert image.mode == "RGBA"
+    assert image.size == (2, 1)
+    assert image.getpixel((0, 0)) == (17, 34, 51, 68)
+    assert image.getpixel((1, 0)) == (255, 238, 221, 204)
+
+
+def test_decode_rgba4444_zero_sizes_keep_requested_shape():
+    no_width = decode_rgba4444(b"", 0, 3)
+    assert no_width.mode == "RGBA"
+    assert no_width.size == (0, 3)
+    no_height = decode_rgba4444(b"", 3, 0)
+    assert no_height.mode == "RGBA"
+    assert no_height.size == (3, 0)
+
+
+def test_decode_rgba4444_bulk_only_for_exact_complete_bytes(monkeypatch):
+    from PIL import Image
+
+    class PlainBytes(bytes):
+        pass
+
+    calls = []
+    original = Image.Image.frombytes
+
+    def counted(image, data, *args, **kwargs):
+        calls.append((image.mode, image.size, len(data)))
+        return original(image, data, *args, **kwargs)
+
+    monkeypatch.setattr(Image.Image, "frombytes", counted)
+    exact = bytes((0x34, 0x12, 0xDC, 0xFE))
+    expected = bytes((17, 34, 51, 68, 255, 238, 221, 204))
+    assert decode_rgba4444(exact, 2, 1).tobytes() == expected
+    assert decode_rgba4444(exact[:-1], 2, 1).tobytes() == expected[:4] + bytes(4)
+    assert decode_rgba4444(exact + b"extra", 2, 1).tobytes() == expected
+    assert decode_rgba4444(bytearray(exact), 2, 1).tobytes() == expected
+    assert decode_rgba4444(memoryview(exact), 2, 1).tobytes() == expected
+    assert decode_rgba4444(PlainBytes(exact), 2, 1).tobytes() == expected
+    assert decode_rgba4444(b"", 0, 1).size == (0, 1)
+    assert decode_rgba4444(b"", 1, 0).size == (1, 0)
+    assert calls == [("RGBA", (2, 1), 8)]
+
+
+def test_rgba4444_synthetic_whole_conversion_to_png(tmp_path):
+    from PIL import Image
+
+    width, height = 2, 2
+    words = (0x1234, 0xFEDC, 0x00FF, 0xFF00)
+    raw = b"".join(word.to_bytes(2, "little") for word in words)
+    compressed = lzss_literals(raw)
+    paa_data = (
+        PAA_RGBA4444.to_bytes(2, "little")
+        + b"\x00\x00"
+        + width.to_bytes(2, "little")
+        + height.to_bytes(2, "little")
+        + len(compressed).to_bytes(3, "little")
+        + compressed
+    )
+    paa_path = tmp_path / "rgba4444.paa"
+    paa_path.write_bytes(paa_data)
+    png_path = tmp_path / "rgba4444.png"
+    convert_paa_to_png(str(paa_path), str(png_path))
+    expected = [
+        (17, 34, 51, 68),
+        (255, 238, 221, 204),
+        (0, 0, 255, 255),
+        (255, 255, 0, 0),
+    ]
+    with Image.open(png_path) as png:
+        assert png.mode == "RGBA"
+        assert png.size == (width, height)
+        for index, pixel in enumerate(expected):
+            assert png.getpixel((index % width, index // width)) == pixel
 
 
 def test_decode_lumalpha_exact_data_preserves_luminance_alpha_and_order():
