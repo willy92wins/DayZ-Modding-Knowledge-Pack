@@ -443,8 +443,36 @@ class ParseValuesLoopTests(unittest.TestCase):
         parser = parse.Parser(tokens)
         values = parser.parse_values("position", 1)
         self.assertEqual(values, [0, 0])
-        # The old loop performed 3n + 1 lookups (7 here); single-peek is 2n + 1.
-        self.assertEqual(tokens.lookups, 5)
+        # The baseline loop performs 3n + 1 lookups (7 here); custom
+        # Sequence implementations must keep that access pattern.
+        self.assertEqual(tokens.lookups, 7)
+
+    def test_standard_list_parser_uses_reduced_peek_calls(self) -> None:
+        parser = parse.Parser(
+            [
+                parse.Token("NUM", 0, 1, 1, 0),
+                parse.Token("NUM", 0, 1, 3, 1),
+                parse.Token("EOF", None, 1, 4, 2),
+            ]
+        )
+        peek_code = parse.Parser.peek.__code__
+        peek_calls = 0
+
+        def count_peek_calls(frame, event, arg):
+            nonlocal peek_calls
+            if event == "call" and frame.f_code is peek_code:
+                peek_calls += 1
+
+        previous_profile = sys.getprofile()
+        sys.setprofile(count_peek_calls)
+        try:
+            values = parser.parse_values("position", 1)
+        finally:
+            sys.setprofile(previous_profile)
+
+        self.assertEqual(values, [0, 0])
+        # Baseline is 3n + 1 Parser.peek calls; exact-list path is 2n + 1.
+        self.assertEqual(peek_calls, 5)
 
     def test_known_key_stops_before_the_next_known_key(self) -> None:
         text = "ImageWidgetClass Bg { position 0 size 1 1 { } }\n"
@@ -493,8 +521,7 @@ class ParseValuesLoopTests(unittest.TestCase):
             ]
         )
         self.assertEqual(parser.parse_values("position", 1), [0, 0])
-        self.assertEqual(seen, [0, 0, 1, 1, 2])
-
+        self.assertEqual(seen, [0, 0, 0, 1, 1, 1, 2])
 
     def test_custom_peek_hook_preserves_original_value_boundary(self) -> None:
         class ChangingParser(parse.Parser):
