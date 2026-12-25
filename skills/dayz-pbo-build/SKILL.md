@@ -555,7 +555,9 @@ and 5 extended 2026-10-24, SP-468):**
      without them failed (6 failures).
    - Not measured: what an empty material does in game.
    - **A direct `binarize.exe` call needs a dedicated `-addon` folder too** (SP-468, the H2R
-     import, 2026-10, source outside `P:\`; claim: CLAIM-BINARIZE-DIRECT-ADDON-STALL), as the
+     import, 2026-10, source outside `P:\`; a source under `P:\` stalls too: 2026-12-24,
+     binarize.exe of 1.30.164484 on a 6.8 KB MLOD under `P:\temp`, nothing after 100 s without
+     `-addon` and 5 s with it; claim: CLAIM-BINARIZE-DIRECT-ADDON-STALL), as the
      pack's direct-call templates have it (`dayz-model-pipeline` SKILL.md and
      `references/py3d-direct-generation.md`, `dayz-p3d-audit` `references/vehicle-killers.md`).
      Without it (BINARIZE 1.30.164078.38) the first model loaded about 5 min after launch on
@@ -663,18 +665,63 @@ and 5 extended 2026-10-24, SP-468):**
      means that working directory. This is the most likely answer to the H2R open point above,
      not measured on the H2R models. Not measured either: whether the working directory is
      enough without AddonBuilder's other arguments.
-   - **The ODOL reader above does not parse a 1.30 binarize; embedded strings are a provisional stand-in (INCONCLUSIVE)**
-     (Mag6L31, 2026-11-23, AddonBuilder of DayZ Tools 1.30; claim: CLAIM-ODOL-V56-READER). The ODOL
+   - **A v56 ODOL can be read back; which reader opens it, and which tools still stop (rewritten 2026-12-24)**
+     (Mag6L31, 2026-11-23, AddonBuilder of DayZ Tools 1.30). [EXACT][CLAIM-ODOL-V56-READER] The ODOL
      it wrote is version 56 (`ODOL` + `38 00 00 00`), like the 1.30 vanilla models (`dayz-vehicles`
-     `references/dayz-1-30-vehicles.md`, CLAIM-ODOL-V56-130); the external converter's reader, which
-     reads the v54 vanilla models, stops with `scan fallback: LOD address table not found`, so the
-     "after" control cannot run as written until that reader reads v56. A material binarize
-     resolved still leaves its stage textures and its `.bisurf` in the ODOL as plain strings: that
-     build showed the mod's `.rvmat` with its `_nohq`, `_as` and `_smdi`, the procedural DT and MC,
-     `fresnel(2.86,0.01)` and `dz\data\data\env_land_co.paa`, and the Fire Geometry's
-     `armor_1mm_plate.rvmat` with `armor_1mm_plate.bisurf`. Check those names per material. That
-     an empty material leaves only its own name follows from the fields listed above. This does not
-     replace the after-build control; the control without the staged files was not run (INCONCLUSIVE).
+     `references/dayz-1-30-vehicles.md`, CLAIM-ODOL-V56-130). History: until 2026-12-10 the external
+     converter's reader did not read v56 and stopped on a v56 file with `scan fallback: LOD address table
+     not found`, so the "after" control could not run. That reader (`odol_reader.py`, `ODOL.from_file`
+     and `ODOL.from_bytes`) was extended on 2026-12-10: it opens v56 and gives LODs, named selections,
+     materials, skeleton, mass and bounds. It is not part of this pack: it is the ODOL reader of the
+     external ODOL->MLOD converter, derived from BisDLL-Arma-3, and the source that backend derives
+     from publishes no licence to redistribute (`tools/dayz-odol-strict/README.md`, "Why the backend
+     is external"). The strict adapter of this
+     pack (`tools/dayz-odol-strict`) still reads v53 to v55 only, and the ODOL->MLOD converter still
+     reads v54 only. The public program that lists a v56 model is `dayzmake inspect`
+     (`references/dayzmake-linux.md:60`); nobody has checked whether what it prints of a material is
+     enough to tell an empty one from a resolved one. The names `strings` finds stay as the way for who
+     has neither: a material binarize resolved still leaves its stage textures and its `.bisurf` in the
+     ODOL as plain strings. The 2026-11-23 build showed the mod's `.rvmat` with its `_nohq`, `_as` and
+     `_smdi`, the procedural DT and MC, `fresnel(2.86,0.01)` and `dz\data\data\env_land_co.paa`, and the
+     Fire Geometry's `armor_1mm_plate.rvmat` with `armor_1mm_plate.bisurf`; check those names per
+     material. That an empty material leaves only its own name follows from the fields listed above.
+     Read back with the extended reader, 2026-12-24, computed offline and not seen in the game: the
+     package of that day (a helicopter mod), unpacked, holds 29 ODOL v56 models, all read with no LOD
+     error, 168 LODs, 164 material entries and 7 distinct material names; none is empty: 139 entries
+     have a stage texture, and 25 (the vanilla `penetration\glass.rvmat` and `metalplate.rvmat` of
+     collision LODs) have a `.bisurf` surface file and no texture. The same package also holds 17 MLOD
+     files and one v54 proxy, outside the v56 set and not read. The control without the staged files was
+     not run (INCONCLUSIVE).
+   - **An ODOL reader can open a model with no error and still give wrong skin weights (added 2026-12-25)**
+     [EXACT][CLAIM-ODOL-LZO-LONG-MATCH] The tables of an ODOL are compressed with LZO1X. In a long
+     match (the instruction the reference code calls M4) the standard distance adds 16,384 bytes. Some
+     readers leave those 16,384 out for the versions from 54 on, in the belief that the format changed.
+     The stream consumes the same bytes either way, so such a reader ends where it should, reports no
+     error, and copies from the wrong place in tables of more than 16 KB. Measured by reading each model
+     both ways on 2026-12-25, on the installed game (v56) and on an older tree (v54):
+
+     | | v54 (an older tree of the game) | v56 (installed game) |
+     |---|---|---|
+     | Models read | 4,034 | 1,923 |
+     | With a table of more than 16 KB | 1,514 | 700 |
+     | Where the two ways give different data | 347 | 152 |
+     | Skin-weight records in the tables that differ | 6,709,721 | 2,790,955 |
+     | Impossible records without the 16,384 | 1,860,304 | 723,158 |
+     | Impossible records with the standard distance | 0 | 0 |
+
+     A weight record has 12 bytes: a count from 0 to 4 and four pairs of bone and weight. Impossible
+     means a count outside 0 to 4, or the weights used not adding up to 255 (margin of 4). That is the
+     check to give the reader of the pack, for any ODOL reader. Vertex tables differ less often, but a
+     wrong one skews the faces: the edges were shorter with the standard distance in all 22 v54 and 8
+     v56 position tables that differ. Normals agreed better with the faces with the standard distance
+     in 61 of 66 v54 tables and 23 of 23 v56; in 4 both agreed the same, and in 1 the other did, by
+     0.02 %. In 8 tables stored with different bytes in the old and the present version of the same
+     model, both versions gave the same data with the standard distance, and none without it. v53 and
+     older were not measured. For `tools/dayz-odol-strict`: the backend the manifest pins leaves the
+     16,384 out for v54 and v55. What `inspect` prints (boundaries, hashes, counts and names) does not
+     depend on it (read in `worker.py`); weights, normals or positions taken from that backend directly
+     do. The read-back above (29 models, 168 LODs, 164 material entries, none empty) stays true, but
+     "read with no LOD error" is not a proof that the data is right: this check is the one that says it.
 
 The orchestrated build path (temp wipe + deploy + launch) lives in dayz-test-ingame's
 `dayz-test.ps1` template.

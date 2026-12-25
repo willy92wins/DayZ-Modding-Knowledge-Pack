@@ -205,6 +205,45 @@ Same `m_IsRemote` test at `:325` and `:351`. New guard `HandGuardIsNotSurrendere
 
 Category reach is a 1.5 m dome, vertical leeway `-range/5` (`AttachmentCategoriesRow.c:764`, default `range = 1.5` → −0.3 m).
 
+[EXACT][CLAIM-INV-CARGO-GROUPS-130] **One cargo grid per entity; a group with its own cargo is an
+attachment in a fixed slot.** Read in the 1.30.164423 scripts, not measured in the game:
+
+- An entity's own cargo is one grid: `CanDisplayCargo()` asks `GetInventory().GetCargo() != null`
+  (`3_game/entities/entityai.c:1825-1828`), a single `CargoBase` per inventory
+  (`3_game/systems/inventory/inventory.c:139`), and the config declares it once, as `class Cargo
+  { itemsCargoSize[] = {w, h}; }`. A second group with cargo of its own is an attached item in a
+  fixed slot: that item is a separate entity with its own `class Cargo` and its own `GetCargo()`.
+  `CanDisplayAttachmentCargo(EntityAI attachment)` (`3_game/entities/entityai.c:1834-1837`) is asked
+  per attachment (`5_mission/gui/inventorynew/inherited/containerwithcargoandattachments.c:151`),
+  and an attachment whose inventory has cargo is drawn with a container of its own
+  (`5_mission/gui/inventorynew/inherited/attachmentcategoriesrow.c:704-716`).
+- The `selection` key of a `GUIInventoryAttachmentsProps` category is optional. Only
+  `attachmentSlots` is required for the group to be valid
+  (`3_game/entities/typeattachmentgroupdata.c:33-39`); `selection` is read when the key exists and
+  left as `""` when it does not (`:46,53-54`).
+- For each attachment icon the inventory panel asks whether the player can reach it:
+  `in_vicinity_condition = IsCategoryReachable(m_Entity, GetCategoryIdentifier()) ||
+  AttachmentsOutOfReach.IsAttachmentReachable(m_Entity, slotName, -1, UAMaxDistances.DEFAULT)`
+  (`5_mission/gui/inventorynew/inherited/attachmentcategoriesrow.c:727`). `IsCategoryReachable`
+  takes the category's `selection` name and, only when the entity has a memory point of that name,
+  tests the player's position against a 1.5 m dome around it (1.5 m horizontally, from `-0.3 m` to
+  `+1.5 m` vertically); with no such memory point it returns `true`, and it never asks whether the
+  player is in a vehicle (`:764-786`). `IsAttachmentReachable` returns `false` while the player is
+  in a vehicle (`4_world/systems/inventory/attachmentsoutofreach.c:7-13`); a walking player passes
+  it only inside the range of the slot's own position (`:34-45`). The `||` means a `true` from
+  `IsCategoryReachable` is enough on its own and `IsAttachmentReachable` is not asked.
+
+So a category **without** `selection` has no memory point of that name, and `IsCategoryReachable`
+returns `true` before any distance test: it is reachable from outside and also from a seat. A
+category **with** `selection` is not shut to a seated player by that alone: `IsCategoryReachable`
+never checks whether the player is in a vehicle, so a seated player is offered the category
+whenever the player's position lies inside the dome around that memory point (a seat inside it
+is), and whenever the entity has no memory point of that name (`IsCategoryReachable` returns
+`true` at `:785`). Only when the memory point exists and the player's position lies outside its
+dome does a seated player lose it: then `IsCategoryReachable` is false, and
+`IsAttachmentReachable` refuses the seated player. A `selection` without a memory point of that
+name in the model blocks nobody. This is a reading of the scripts, not a measurement in the game.
+
 `ItemBaseType` (`typedef ItemBaseType Inventory_BaseType`, `ItemBaseType.c:1-4`) caches type config. Keys re-opened: `varWetMax` `:71`, `headSelectionsToHide` `:105-108`, `hideSelectionsByinventorySlot` `:111-113`, `quickBarBonus` `:115`, `itemModelLength` / `itemAttachOffset` `:86-92`, `temperaturePerQuantityWeight` `:117-119`, `EnvironmentWetnessIncrements` Soaking/Drying `:121-137`, `compatibleLocks` / `lockType` `:96-99`. Rebuilding slots `Slot_RB_LvL*` from `exp\scripts\scripts\config.cpp:2915` (`Slot_RB_LvL1_Log`, `stackMax = 15`).
 
 ---

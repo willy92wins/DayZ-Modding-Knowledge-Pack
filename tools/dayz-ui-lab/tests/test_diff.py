@@ -61,6 +61,58 @@ class DiffTests(unittest.TestCase):
     def codes(findings: list[dict]) -> set[str]:
         return {finding["code"] for finding in findings}
 
+    def test_analysis_reuses_source_order_without_changing_findings(self) -> None:
+        from unittest.mock import patch
+
+        diff = self.diff
+        documents = [
+            self.positive_document(),
+            self.render.render_document(THREE_CARDS, "empty"),
+            self.defect_document(),
+        ]
+        for document in documents + documents[:1]:
+            with self.subTest(scenario=document["scenario_id"], state=document["state"]):
+                # Independent per-pass reference, matching the old analyzer.
+                widgets = diff._widget_map(document)
+                scenario = diff._load_scenario_document(diff._scenario_path(document, None))
+                visibility = {}
+                with patch.object(diff, "_source_key", wraps=diff._source_key) as key:
+                    expected = diff._reference_findings(document, widgets)
+                    expected.extend(diff._containment_findings(document, widgets, visibility))
+                    expected.extend(diff._overlap_findings(document, widgets, visibility))
+                    expected.extend(diff._state_findings(document, widgets, scenario))
+                    expected = sorted(expected, key=diff._finding_sort_key)
+                    old_calls = key.call_count
+
+                original = copy.deepcopy(document)
+                with patch.object(diff, "_source_key", wraps=diff._source_key) as key:
+                    actual = diff.analyze_document(document)
+                    new_calls = key.call_count
+                self.assertEqual(expected, actual)
+                self.assertEqual(old_calls - len(widgets), new_calls)
+                self.assertEqual(original, document)
+
+    def test_shared_source_order_preserves_helper_results(self) -> None:
+        diff = self.diff
+        document = self.defect_document()
+        widgets = diff._widget_map(document)
+        # Reverse insertion order; sorting still uses the original full key.
+        widgets = dict(reversed(list(widgets.items())))
+        order = sorted(widgets.values(), key=diff._source_key)
+        self.assertEqual(
+            diff._reference_findings(document, widgets),
+            diff._reference_findings(document, widgets, ordered_widgets=order),
+        )
+        old_visibility = {}
+        new_visibility = {}
+        self.assertEqual(
+            diff._containment_findings(document, widgets, old_visibility),
+            diff._containment_findings(
+                document, widgets, new_visibility, ordered_widgets=order
+            ),
+        )
+        self.assertEqual(old_visibility, new_visibility)
+
     def test_equal_widgets_skip_property_walk(self) -> None:
         from unittest.mock import patch
 
@@ -380,6 +432,97 @@ class DiffTests(unittest.TestCase):
         codes = self.codes(self.diff.analyze_document(red, THREE_CARDS))
         self.assertIn("DIFF-CLIPPING", codes)
         self.assertNotIn("DIFF-OVERFLOW", codes)
+
+    def _overlap_widgets(self, count: int, spacing: float = 15.0) -> dict:
+        template = self.positive_document()["widgets"][0]
+        widgets = {}
+        for i in range(count):
+            widget = copy.deepcopy(template)
+            widget["id"] = f"synthetic-{i:04d}"
+            widget["source"]["line"] = i + 1
+            widget.pop("parent_id", None)
+            geometry = widget["geometry"]
+            geometry["position"] = {"x": i * spacing, "y": 0.0}
+            geometry["size"] = {"width": 20.0, "height": 20.0}
+            geometry["status"] = "resolved"
+            geometry["visible"] = True
+            widgets[widget["id"]] = widget
+        return widgets
+
+    def _assert_overlap_parity(self, widgets: dict) -> list:
+        from unittest.mock import patch
+        document = {"scenario_id": "synthetic"}
+        with patch.object(self.diff, "_OVERLAP_WIDE_GROUP_THRESHOLD", len(widgets) + 1):
+            expected = self.diff._overlap_findings(document, widgets, {})
+        observed = self.diff._overlap_findings(document, widgets, {})
+        self.assertEqual(json.dumps(expected, ensure_ascii=False),
+                         json.dumps(observed, ensure_ascii=False))
+        return observed
+
+    def test_wide_overlap_exact_pairs_and_threshold(self) -> None:
+        from unittest.mock import patch
+        for count in (32, 63, 64, 128, 256):
+            for spacing in (20.0, 15.0):
+                with self.subTest(count=count, spacing=spacing):
+                    widgets = self._overlap_widgets(count, spacing)
+                    finding = self._assert_overlap_parity(widgets)
+                    self.assertEqual(count - 1 if spacing < 20.0 else 0, len(finding))
+                    with patch.object(self.diff, "_wide_overlap_findings",
+                                      wraps=self.diff._wide_overlap_findings) as helper:
+                        self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
+                    self.assertEqual(1 if count >= 64 else 0, helper.call_count)
+
+    def test_wide_overlap_mixed_groups_filtered_and_signed_zero(self) -> None:
+        widgets = self._overlap_widgets(136)
+        # Keep a wide group after filtering and a separate small sibling group.
+        parent = copy.deepcopy(widgets["synthetic-0000"])
+        parent["id"] = "parent"
+        parent["geometry"]["position"]["x"] = -1000.0
+        widgets["parent"] = parent
+        for i in range(125, 136):
+            widgets[f"synthetic-{i:04d}"]["parent_id"] = "parent"
+        widgets["synthetic-0004"]["geometry"]["visible"] = False
+        widgets["synthetic-0005"]["geometry"]["size"]["width"] = 0.0
+        widgets["synthetic-0006"]["geometry"]["status"] = "unresolved"
+        widgets["synthetic-0000"]["geometry"]["position"]["y"] = -0.0
+        widgets["synthetic-0001"]["geometry"]["position"]["y"] = 0
+        widgets["synthetic-0000"]["geometry"]["position"]["x"] = 15
+        self.assertGreater(len(self._assert_overlap_parity(widgets)), 0)
+
+    def test_wide_overlap_nonplain_number_uses_original(self) -> None:
+        from unittest.mock import patch
+        class Scalar(float):
+            pass
+        class EqualPlainType(type):
+            def __eq__(cls, other):
+                return other is int or other is float
+            __hash__ = type.__hash__
+        class EqualScalar(float, metaclass=EqualPlainType):
+            pass
+        self.assertIn(EqualScalar, (int, float))
+        for scalar in (Scalar, EqualScalar):
+            with self.subTest(scalar=scalar.__name__):
+                widgets = self._overlap_widgets(64)
+                widgets["synthetic-0000"]["geometry"]["position"]["x"] = scalar(0.0)
+                self._assert_overlap_parity(widgets)
+                with patch.object(self.diff, "_intersection", wraps=self.diff._intersection) as original:
+                    self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
+                self.assertEqual(64 * 63 // 2, original.call_count)
+
+    def test_wide_overlap_arithmetic_error_replays_pairwise_path(self) -> None:
+        from unittest.mock import patch
+        widgets = self._overlap_widgets(64)
+        # A Python int too large for mixed float arithmetic, without allocating a large tree.
+        widgets["synthetic-0002"]["geometry"]["position"]["x"] = 10 ** 400
+        document = {"scenario_id": "synthetic"}
+        with patch.object(self.diff, "_OVERLAP_WIDE_GROUP_THRESHOLD", 65):
+            with self.assertRaises(OverflowError) as baseline:
+                self.diff._overlap_findings(document, widgets, {})
+        with patch.object(self.diff, "_intersection", wraps=self.diff._intersection) as original:
+            with self.assertRaises(OverflowError) as candidate:
+                self.diff._overlap_findings(document, widgets, {})
+        self.assertEqual(str(baseline.exception), str(candidate.exception))
+        self.assertGreater(original.call_count, 0)
 
     def test_overlap_detector_red_and_green(self) -> None:
         green = self.positive_document()

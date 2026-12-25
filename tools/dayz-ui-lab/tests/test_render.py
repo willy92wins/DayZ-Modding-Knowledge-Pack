@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -88,6 +89,149 @@ def run_process(
         text=True,
     )
     return result, output_path, report_path
+
+
+def _reference_normalize(value: Any) -> Any:
+    # Independent reference, reproducing the pre-optimization traversal.
+    if value is None or isinstance(value, (bool, str, int)):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise render.RenderError(
+                "RENDER-NORMALIZATION-INVALID",
+                "render values must not contain non-finite floats",
+            )
+        rounded = round(value, render.FLOAT_DECIMAL_PLACES)
+        return 0.0 if rounded == 0 else rounded
+    if isinstance(value, list):
+        return [_reference_normalize(item) for item in value]
+    if isinstance(value, dict):
+        if any(not isinstance(key, str) for key in value):
+            raise render.RenderError(
+                "RENDER-NORMALIZATION-INVALID",
+                "render object keys must be strings",
+            )
+        return {key: _reference_normalize(value[key]) for key in sorted(value)}
+    raise render.RenderError(
+        "RENDER-NORMALIZATION-INVALID",
+        f"unsupported render value type {type(value).__name__!r}",
+    )
+
+
+class NormalizationParityTests(unittest.TestCase):
+    def assert_same_value(self, actual: Any, expected: Any) -> None:
+        self.assertIs(type(actual), type(expected))
+        if isinstance(expected, dict):
+            self.assertEqual(list(actual), list(expected))
+            for actual_key, expected_key in zip(actual, expected):
+                self.assertIs(actual_key, expected_key)
+                self.assert_same_value(actual[actual_key], expected[expected_key])
+        elif isinstance(expected, list):
+            self.assertEqual(len(actual), len(expected))
+            for a, b in zip(actual, expected):
+                self.assert_same_value(a, b)
+        else:
+            self.assertEqual(actual, expected)
+            if isinstance(expected, float):
+                self.assertEqual(math.copysign(1, actual), math.copysign(1, expected))
+
+    def test_exact_types_and_subclasses(self) -> None:
+        class Text(str):
+            pass
+
+        class Number(int):
+            pass
+
+        class Rounded(float):
+            def __round__(self, ndigits=None):
+                return 42.0
+
+        class ListSubclass(list):
+            def __iter__(self):
+                return iter([Rounded(1), Text("x"), Number(3)])
+
+        class DictSubclass(dict):
+            pass
+
+        key = Text("k")
+        cases = [
+            None, True, False, 32, -0.0, 1.23456789012345, "hello",
+            [], {}, Text("text"), Number(3), Rounded(1.25),
+            ListSubclass([1]), DictSubclass({key: [Rounded(1)]}),
+            {"z": [Rounded(2), Number(9)], "a": {"b": -0.0, "a": Text("x")}},
+            {key: [1, 2.5]},
+        ]
+        for value in cases:
+            with self.subTest(value_type=type(value).__name__):
+                self.assert_same_value(
+                    render._normalize_value(value), _reference_normalize(value)
+                )
+        for value in (Text("same"), Number(3)):
+            self.assertIs(render._normalize_value(value), value)
+
+    def test_recursion_boundary_parity(self) -> None:
+        class Number(int):
+            pass
+
+        def nested(leaf: Any, depth: int) -> Any:
+            value = leaf
+            for _ in range(depth):
+                value = [value]
+            return value
+
+        def succeeds(normalize: Any, value: Any) -> bool:
+            try:
+                normalize(value)
+            except RecursionError:
+                return False
+            return True
+
+        # Locate the boundary dynamically: older CPython versions may use
+        # two Python frames per list level. Require success and failure.
+        for leaf in ({}, {"a": 1}, [], 1, Number(1)):
+            low, high = 0, sys.getrecursionlimit() + 2
+            self.assertTrue(succeeds(_reference_normalize, nested(leaf, low)))
+            self.assertFalse(succeeds(_reference_normalize, nested(leaf, high)))
+            while high - low > 1:
+                mid = (low + high) // 2
+                if succeeds(_reference_normalize, nested(leaf, mid)):
+                    low = mid
+                else:
+                    high = mid
+            errors = []
+            for depth in range(max(0, low - 3), high + 4):
+                value = nested(leaf, depth)
+                expected = succeeds(_reference_normalize, value)
+                actual = succeeds(render._normalize_value, value)
+                errors.append(expected)
+                self.assertEqual(actual, expected, (type(leaf).__name__, depth))
+            self.assertIn(True, errors)
+            self.assertIn(False, errors)
+
+    def test_errors_and_order(self) -> None:
+        for value in [
+            ("unsupported",), [1, ("unsupported",), float("nan")],
+            {"ok": ("unsupported",), 1: "bad"}, {1: float("nan")},
+            [float("nan")], [float("inf")], {"x": [-float("inf")]},
+            {"b": float("nan"), "a": ("first",)},
+        ]:
+            with self.subTest(value_type=type(value).__name__):
+                with self.assertRaises(render.RenderError) as expected:
+                    _reference_normalize(value)
+                with self.assertRaises(render.RenderError) as actual:
+                    render._normalize_value(value)
+                self.assertEqual(actual.exception.code, expected.exception.code)
+                self.assertEqual(str(actual.exception), str(expected.exception))
+
+    def test_sorted_fresh_outputs_and_signed_zero(self) -> None:
+        value = {"b": [-0.0, 2], "a": {"d": 4, "c": [-0.0]}}
+        result = render._normalize_value(value)
+        self.assert_same_value(result, _reference_normalize(value))
+        self.assertIsNot(result, value)
+        self.assertIsNot(result["a"], value["a"])
+        self.assertIsNot(result["a"]["c"], value["a"]["c"])
+        self.assertIsNot(result["b"], value["b"])
+        self.assertEqual(math.copysign(1, value["b"][0]), -1.0)
 
 
 class RenderSchemaTests(unittest.TestCase):

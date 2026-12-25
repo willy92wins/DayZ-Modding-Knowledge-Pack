@@ -23,6 +23,56 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   class off from its base (`dayz-enforce-script-reference`), turned classes in world files and the limits of
   `GetCollisionBox` (`dayz-object-placement`), how far the generated navmesh matches the shipped one (`dayz-ai-patterns`),
   and the prefix that `dayzmake binarize` assumes (`dayz-pbo-build`).
+- `dayz-pbo-build`, `dayz-model-pipeline`, `dayz-vehicles`, `dayz-enforce-script-reference`,
+  `dayz-animation-pipeline`: six facts from rebuilding a helicopter (`CarScript`, 13 seats), read
+  from the sources and the game's scripts and computed offline, none seen in the game (2026-12-24).
+  The reader of the external ODOL converter, extended on 2026-12-10, reads the 29 ODOL v56 models
+  of the package with no LOD error (168 LODs, 164 material
+  entries, none empty), while the strict adapter and the ODOL->MLOD converter still stop before v56. A
+  seat is chosen by the ViewGeometry component under the cursor (`CrewPositionIndex`), and one seat
+  selection can hold two blocks, each in its own `componentNN` (seen in vanilla `Van_01`, `Truck_02`,
+  `Truck_01_Chassis`, `Truck_01_Covered` and `TransitBus`). One cargo grid per entity, extra groups are
+  attachments in fixed slots, and a `GUIInventoryAttachmentsProps` category without `selection` is
+  reachable from outside and from a seat. A look clip is additive only if every track is (the
+  author's word), and the look nodes read `LookDirX`/`LookDirY` from fixed tables whatever
+  `SetLookLimits` says. Seats that face sideways or sit in a wide hull need get-out clips of their
+  own (the author's report). And the travel of a mounted gun is cut
+  to what a clear view around the sight allows: a window post blocked it beyond 27 degrees towards the
+  tail; 33/27 and 12/30 degrees, with an 8-degree margin at 420 positions.
+- `dayz-weapons`: W-SUPP1, a barrel, brake or adapter that inherits a suppressor counts as one: the gun loses the muzzle flash
+  marked `ignoreIfSuppressed`, with how vanilla declares its compensators. W-OPT1, an optic that inherits a finished scope
+  keeps its zoom, with the forward declaration `ItemOptics_Base` needs. Read in the 1.30.164484 scripts and config; both come
+  from faults seen in LFV_Arsenal (2026-12-23). Two rows in the quick triage.
+- `dayz-sound-system`: the vanilla shot bases belong to `DZ_Sounds_Effects`, not to `DZ_Sounds_Weapons`. A missing
+  `requiredAddons[]` entry is not known to silence a shot: an addon without it still read the vanilla base in game.
+- `dayz-proxy-align`: no hyphen in the file name of an attachment proxy's model, because no config class can take that name
+  (CfgConvert, 2026-12-24).
+- `dayz-animation-pipeline`: `references/weapon-in-hands.md`, the weapon jumps when it fires if the fire clip and the `ikpose`
+  place the hands differently. On A6_SR2M, in game (2026-12-18), the jump measured the same as the difference between the two
+  sets of hand anchors.
+- `dayz-script-validator`: `ES-METHOD-CALL-BUILDS-CLASS` (FAIL or WARN), for a call `Name(args)` with no receiver when `Name`
+  is a script method of the class and also a class: the compiler reads it as a constructor, builds an object of that class and
+  the method never runs. Measured on a DayZDiag 1.30.164484 client (2026-12-23): a class declared `protected void Step(float dt)`
+  and called `Step(dt);` compiled without a word, the method never ran, and the script log said `Leaked 'Step' script instance
+  (6990x)!` when the client closed; `class Step` is a class of the game (`2_gamelib/tests/testingframework.c:125`). The shape
+  that failed is FAIL; a call whose value is used, an inherited method, one without parameters and a class with no such
+  constructor are WARN. `ES-METHOD-NAME-COLLIDES-VANILLA-CLASS` stays as it is. No finding on vanilla 1.30.164423.
+  `dayz-enforce-script-reference`, `references/pitfalls-advanced.md`: the failure, its symptom and what is not measured, with
+  a pointer from its `SKILL.md`.
+- `dayz-vehicles`: `references/dayz-1-30-vehicles.md` section 12, the engine's contact damage is native and reads the script
+  override of `GetContactDamageCoef()`. Measured on a DayZDiag 1.30.164484 dedicated server (2026-12-24): a 15,100 kg
+  `CarScript` with its wheels as solid components had 207 of 1000 Engine health on a 0.3-degree slope with the 0.058
+  coefficient of `CarScript` and kept 1000 with 0.0055, with the same contacts. `dayz-physics-engine` points to it.
+- `dayz-animation-pipeline`: `references/vehicle-rider-ik-pose.md`, the end of a get-out clip of our own decides where the
+  player stands: the player stays where the clip's `EntityPosition` ends, added to the seat. Measured on DayZDiag 1.30.164484,
+  dedicated server and owning client (2026-12-24), four seats of a helicopter: change only x and z of `EntityPosition` and keep
+  the height of the game's clip, or the player stays 25 to 32 cm above the height it had after walking off.
+- `dayz-enforce-script-reference`: `references/pitfalls-advanced.md` gains the second melee hit that does nothing. Damage
+  dealt right after `super.EvaluateHit_Common` has no effect; dealt right before it, it kills and the server log names the
+  attacker, which a kill by `SetHealth` does not. Measured on DayZDiag 1.30.164484 (2026-12-24).
+- `dayz-animation-pipeline`: `references/item-ik-and-hide.md` gains how to play a clip of your own right after an item's
+  draw with no pause: a `Sound` event in the show clip starts the action from script. Measured on DayZDiag 1.30.164484
+  (2026-12-24), on the server and the owning client.
 - `dayz-basebuilding`: the placement ghost is its own `<Kit>Placing` class and model, as in vanilla. Covers what goes
   wrong when the placed object is reused (half height, never placeable, fixed colours), the model and config that fix
   it, and an in-game check. Seen and fixed on DayZDiag 1.30.164484 (2026-12-23).
@@ -39,6 +89,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
   not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
   the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
+
+### Changed
+
+- `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
+  Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
+  `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note
+  that a source under `P:\` was not timed is gone.
+- Two old statements of the pack were wrong, and four facts came with the correction (2026-12-25), in `dayz-vehicles`
+  (`SKILL.md`, `references/gunner-shoot-from-vehicle.md`, `references/get-in-actions-and-proxy-pose.md`), `dayz-model-pipeline`,
+  `dayz-pbo-build` and `tools/dayz-odol-strict`:
+  - The section `special` field of an ODOL does not decide whether a section is drawn: in a census of 1,548 ODOL v56
+    models (83 packages, 4,296 visual levels with a textured section) the `0x20000` bit goes with the levels that have an
+    alpha section (`0x100`), no section carries `0x100` without it, and procedural face textures are common on visible
+    faces (1,426 sections). The table that called `0x0000C000` never drawn, the rule that a new drawn face needs a real
+    `.paa` file and the `0x20000` bit of the geometry gate are gone; what is left to prove that new geometry is drawn is
+    to see it in the game.
+  - An ODOL reader can open a model with no error and still give wrong skin weights: in its LZO1X long match the standard
+    distance adds 16,384 bytes, and without them 1,860,304 of 6,709,721 v54 and 723,158 of 2,790,955 v56 skin-weight
+    records are impossible (0 with the standard distance); what `tools/dayz-odol-strict inspect` prints does not depend
+    on it.
+  - What cuts the grass is a face in the Roadway level: in the seven clutter-cutters of the game, read from the installed
+    files, the only level with faces is Roadway, one or two faces; `GardenPlot` spawns one.
+  - A gunner in a real crew seat with a gun of the vehicle: the view goes to one end and stays there because
+    `UpdateUDAngleUnlocked` resets the up-down angle to the aim on foot when `pAngleAdd` is non-zero (every frame
+    once the aim lies outside the seat's look limits), the body looks with a look angle of its own that only
+    `SetLookLimits` moves, the server must not animate the gun the gunner moves, the gun is drawn one frame late, and a
+    seat deeper than 2 m is never offered until `m_ConditionTarget` is wrapped. Seen in the game on 2026-12-25: the gun
+    followed the view from -30 to 12 degrees in both guns.
+  - The two claims that stopped short, `CLAIM-VEH-SEAT-PICK-VIEWGEO-130` and `CLAIM-ODOL-V56-READER`, now cover their
+    whole text.
 
 ## [2.0.0] - 2026-12-23
 

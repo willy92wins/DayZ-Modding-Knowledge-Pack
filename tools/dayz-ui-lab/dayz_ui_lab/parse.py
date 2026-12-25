@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -143,11 +144,19 @@ def tokenize(text: str, source: str = "") -> list[Token]:
             continue
 
         if text.startswith("//", i):
-            start = i
-            i = i + 2
-            while i < length and text[i] != "\n":
-                i = i + 1
-            advance(text[start:i])
+            if type(text) is str:
+                # The comment ends before LF; no newline is consumed here.
+                end = text.find("\n", i + 2)
+                if end == -1:
+                    end = length
+                column += end - i
+                i = end
+            else:
+                start = i
+                i = i + 2
+                while i < length and text[i] != "\n":
+                    i = i + 1
+                advance(text[start:i])
             continue
 
         if text.startswith("/*", i):
@@ -175,6 +184,16 @@ def tokenize(text: str, source: str = "") -> list[Token]:
             continue
 
         if char == '"':
+            if type(text) is str:
+                end = text.find('"', i + 1)
+                # Ordinary single-segment strings need no per-character decoding.
+                if (end != -1 and text.find("\\", i + 1, end) == -1
+                        and text.find("\n", i + 1, end) == -1
+                        and (end + 1 == length or text[end + 1] != "\\")):
+                    tokens.append(Token("STR", text[i + 1:end], line, column, i))
+                    column += end + 1 - i
+                    i = end + 1
+                    continue
             token_line = line
             token_column = column
             token_index = i
@@ -490,7 +509,7 @@ ATTRIBUTE_ARITY: dict[str, int] = {
 class Parser:
     def __init__(
         self,
-        tokens: list[Token],
+        tokens: Sequence[Token],
         source: str = "",
     ):
         self.tokens = tokens
@@ -621,13 +640,12 @@ class Parser:
         return values
 
 
-def parse_text(
-    text: str,
-    source_path: str = "<memory>",
-    canvas_width: int = DEFAULT_CANVAS_WIDTH,
-    canvas_height: int = DEFAULT_CANVAS_HEIGHT,
+def _document_from_tokens(
+    tokens: Sequence[Token],
+    source_path: str,
+    canvas_width: int,
+    canvas_height: int,
 ) -> LayoutDoc:
-    tokens = tokenize(text, source_path)
     parser = Parser(tokens, source_path)
     roots = parser.parse_layout()
     return LayoutDoc(
@@ -637,6 +655,15 @@ def parse_text(
         canvas_height=canvas_height,
         diagnostics=parser.diagnostics,
     )
+
+
+def parse_text(
+    text: str,
+    source_path: str = "<memory>",
+    canvas_width: int = DEFAULT_CANVAS_WIDTH,
+    canvas_height: int = DEFAULT_CANVAS_HEIGHT,
+) -> LayoutDoc:
+    return _document_from_tokens(tokenize(text, source_path), source_path, canvas_width, canvas_height)
 
 
 def parse_file(

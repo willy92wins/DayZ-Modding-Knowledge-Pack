@@ -51,6 +51,192 @@ def run_cli(fixture: str) -> tuple[int, dict[str, object]]:
     return exit_code, report
 
 
+
+class CollectionTokenCacheTests(unittest.TestCase):
+    def test_collection_compose_reuses_tokens_fresh_trees(self):
+        with mock.patch.object(scenario.parse, "tokenize", wraps=scenario.parse.tokenize) as tokenize:
+            first = scenario.compose_scenario(THREE_CARDS, "populated")
+            second = scenario.compose_scenario(THREE_CARDS, "populated")
+        self.assertEqual(first, second)
+        self.assertEqual(6, tokenize.call_count)
+        with mock.patch.object(scenario.parse, "tokenize", wraps=scenario.parse.tokenize) as tokenize:
+            scenario.compose_scenario(THREE_CARDS, "empty")
+        self.assertEqual(2, tokenize.call_count)
+
+    def test_single_slot_fresh_reads_and_nodes(self):
+        fixture = THREE_CARDS.parent / "layouts" / "card.layout"
+        content = fixture.read_text(encoding="utf-8-sig")
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            a, b = root / "a.layout", root / "b.layout"
+            a.write_text(content, encoding="utf-8")
+            b.write_text(content, encoding="utf-8")
+            cache = scenario._TokenCache()
+            def load(name):
+                return scenario._parse_layout(name, root, (1920, 1080), token_cache=cache)[1][0]
+            with mock.patch.object(scenario.parse, "tokenize", wraps=scenario.parse.tokenize) as tokenize:
+                one, two = load("a.layout"), load("a.layout")
+                self.assertIsNot(one.node, two.node)
+                self.assertIsNot(one.node.attrs, two.node.attrs)
+                self.assertIsNot(one.children, two.children)
+                self.assertIsNot(one.runtime_state, two.runtime_state)
+                self.assertIsNot(one.children[0].node, two.children[0].node)
+                one.node.attrs["position"] = [999, 999]
+                one.children[0].runtime_state["test"] = True
+                self.assertNotEqual(one.node.attrs, two.node.attrs)
+                self.assertEqual({}, two.children[0].runtime_state)
+                load("b.layout")
+                load("b.layout")
+                load("a.layout")
+                self.assertEqual(3, tokenize.call_count)
+                a.write_text(content.replace("CardTitle", "ChangedTitle"), encoding="utf-8")
+                changed = load("a.layout")
+                self.assertIn("ChangedTitle", [n.node.name for n in scenario._walk([changed])])
+                self.assertEqual(4, tokenize.call_count)
+                a.unlink()
+                with self.assertRaises(scenario.ScenarioError) as raised:
+                    load("a.layout")
+                self.assertEqual("SCENARIO-LAYOUT-MISSING", raised.exception.code)
+                self.assertEqual(4, tokenize.call_count)
+
+    def test_fresh_parser_diagnostics_on_shared_immutable_tokens(self):
+        text = (THREE_CARDS.parent / "layouts" / "card.layout").read_text(encoding="utf-8-sig")
+        tokens = tuple(scenario.parse.tokenize(text, "fixture"))
+        one = scenario.parse._document_from_tokens(tokens, "fixture", 100, 200)
+        two = scenario.parse._document_from_tokens(tokens, "fixture", 300, 400)
+        self.assertEqual((100, 200), (one.canvas_width, one.canvas_height))
+        self.assertEqual((300, 400), (two.canvas_width, two.canvas_height))
+        one.diagnostics.append({"code": "synthetic"})
+        self.assertNotIn({"code": "synthetic"}, two.diagnostics)
+        self.assertIsNot(one.roots[0], two.roots[0])
+        self.assertIsNot(one.roots[0].attrs, two.roots[0].attrs)
+
+    def test_invalid_layout_diagnostics_match_uncached(self):
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            item = root / "bad.layout"
+            cache = scenario._TokenCache()
+            for text in ('FrameWidgetClass root {', 'FrameWidgetClass root { text "unterminated'):
+                item.write_text(text, encoding="utf-8")
+                errors = []
+                for cached in (None, cache, cache):
+                    with self.assertRaises(scenario.ScenarioError) as raised:
+                        scenario._parse_layout("bad.layout", root, (1920, 1080), token_cache=cached)
+                    e = raised.exception
+                    errors.append((e.code, e.message, e.source))
+                self.assertEqual(errors[0], errors[1])
+                self.assertEqual(errors[0], errors[2])
+
+    def test_cached_parse_matches_plain_and_bom_decoding(self):
+        fixture = THREE_CARDS.parent / "layouts" / "card.layout"
+        plain = fixture.read_bytes()
+        bom = b"\xef\xbb\xbf"
+        if plain.startswith(bom):
+            plain = plain[len(bom):]
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            item = root / "card.layout"
+            cache = scenario._TokenCache()
+            outputs = []
+            for payload in (plain, bom + plain, plain):
+                item.write_bytes(payload)
+                uncached = scenario._parse_layout("card.layout", root, (1920, 1080))
+                cached = scenario._parse_layout("card.layout", root, (1920, 1080), token_cache=cache)
+                self.assertEqual(uncached, cached)
+                outputs.append(cached)
+                resolved = cached[0]
+                source = scenario._display_path(resolved)
+                text = resolved.read_text(encoding="utf-8-sig")
+                self.assertFalse(text.startswith("\ufeff"))
+                self.assertEqual(tuple(scenario.parse.tokenize(text, source)),
+                                 cache.get((resolved, source, text)))
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(outputs[1], outputs[2])
+
+    def test_invalid_utf8_never_returns_populated_cache(self):
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            item = root / "card.layout"
+            raw = b"FrameWidgetClass root { }"
+            item.write_bytes(raw)
+            cache = scenario._TokenCache()
+            _, roots = scenario._parse_layout("card.layout", root, (1920, 1080), token_cache=cache)
+            self.assertTrue(roots)
+            item.write_bytes(raw + b"\xff")
+            details = []
+            for cached in (None, scenario._TokenCache(), cache):
+                with self.assertRaises(UnicodeDecodeError) as raised:
+                    scenario._parse_layout("card.layout", root, (1920, 1080), token_cache=cached)
+                err = raised.exception
+                details.append((type(err), err.encoding, err.start, err.end, err.reason))
+            self.assertEqual((UnicodeDecodeError, "utf-8", len(raw), len(raw) + 1,
+                              "invalid start byte"), details[0])
+            self.assertEqual(details[0], details[1])
+            self.assertEqual(details[0], details[2])
+
+    def test_cached_tokens_are_frozen_scalar_values(self):
+        from dataclasses import FrozenInstanceError
+        text = (THREE_CARDS.parent / "layouts" / "card.layout").read_text(encoding="utf-8-sig")
+        tokens = tuple(scenario.parse.tokenize(text, "fixture"))
+        self.assertTrue(tokens)
+        self.assertTrue(scenario.parse.Token.__dataclass_params__.frozen)
+        for token in tokens:
+            self.assertIsInstance(token, scenario.parse.Token)
+            self.assertIn(type(token.value), (int, float, str, type(None)))
+        for field in ("kind", "value", "line", "column", "index"):
+            with self.subTest(field=field):
+                with self.assertRaises(FrozenInstanceError):
+                    setattr(tokens[0], field, getattr(tokens[0], field))
+
+    def test_same_text_different_source_never_hits(self):
+        path = Path("toy")
+        cache = scenario._TokenCache()
+        tokens = tuple(scenario.parse.tokenize("", "a"))
+        cache.put((path, "a", ""), tokens)
+        self.assertIs(tokens, cache.get((path, "a", "")))
+        self.assertIsNone(cache.get((path, "b", "")))
+        self.assertIsNone(cache.get((Path("other"), "a", "")))
+
+
+class CompositionTreeCountsTests(unittest.TestCase):
+    def test_empty_and_nested_counts_preserve_both_truthy_rule(self):
+        self.assertEqual((0, 0), scenario._count_tree([]))
+        nodes = [
+            {"collection_id": "c", "item_key": "item", "children": [
+                {"collection_id": "c", "children": []},
+                {"item_key": "item", "children": []},
+                {"collection_id": "", "item_key": "item", "children": []},
+                {"collection_id": "c", "item_key": "", "children": [
+                    {"collection_id": "nested", "item_key": "item", "children": []}
+                ]},
+            ]},
+            {"children": []},
+        ]
+        self.assertEqual((7, 2), scenario._count_tree(nodes))
+
+    def test_count_tree_visits_children_once_and_handles_large_collections(self):
+        class CountedNode(dict):
+            child_reads = 0
+            def __getitem__(self, key):
+                if key == "children":
+                    self.child_reads += 1
+                return super().__getitem__(key)
+        for count in (32, 128, 1024):
+            with self.subTest(count=count):
+                children = [CountedNode(children=[]) for _ in range(count)]
+                nodes = [CountedNode(collection_id="c", item_key=str(i), children=[child])
+                         for i, child in enumerate(children)]
+                self.assertEqual((count * 2, count), scenario._count_tree(nodes))
+                self.assertTrue(all(node.child_reads == 1 for node in nodes + children))
+
+    def test_actual_populated_and_empty_composition_stats(self):
+        for state, widgets, items in (("populated", 17, 3), ("empty", 11, 0)):
+            with self.subTest(state=state):
+                result = scenario.compose_scenario(THREE_CARDS, state)
+                self.assertEqual({"widget_count": widgets, "collection_item_count": items},
+                                 result["stats"])
+
+
 class ApplyStateLookupTests(unittest.TestCase):
     @staticmethod
     def nodes(count):

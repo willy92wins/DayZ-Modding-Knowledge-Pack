@@ -4182,6 +4182,56 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Unreleased Added bullets for the second melee hit and the draw chaining. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d6ccdafcd49f624354e0582fb64cb12aa978749dadfbea339a3409f18410630d",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased entries: ES-METHOD-CALL-BUILDS-CLASS with its Enforce section, the contact damage section of the vehicle reference, the end of a get-out clip, and a Changed note that the binarize stall is not about the drive.",
+          "license": "MIT",
+          "source_hash": "dbc8fc956583cc67d5f786b800b9db3ae3c456cece715b2d255b337b36631b94",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased entries: W-SUPP1 and W-OPT1, the patch of the vanilla shot bases, the hyphen in a proxy's model name and the weapon that jumps when it fires.",
+          "license": "MIT",
+          "source_hash": "0895bf1022308afb70ac62668faa9f2444f8376f0cbc913642a882174c801269",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased: one entry for the six facts of the 2026-12-24 helicopter work (v56 models read back, the seat the cursor gives, cargo groups, additive look clips, get-out clips, the gunner's clear view), summarising the claims and sections added below. The opener says the facts were read from the sources and the game's scripts and computed offline, none seen in the game; the look-clip rule is marked as the author's word and the get-out clips as the author's report.",
+          "license": "MIT",
+          "source_hash": "3e8ad879cec04749b7601d50da04a15a277dc54445630d8966986d4a3a533bb5",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased: one entry for the 2026-12-25 change, one line per fact, opening with the two old statements of the pack that were wrong (the ODOL section special draw rule and the .paa face-texture rule) and then the LZO1X long-match warning, the clutter-cutter Roadway face, the seated gunner and the two claim ranges that now cover their whole text.",
+          "license": "MIT",
+          "source_hash": "447ae38865344591ff27ea52f8935a57c66c7bf615238698b8e238284ea8ca9e",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Entries for dayz-object-placement, navmesh-generate and dayzmake v3.3.1. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "bba3a26b507d46b7666a27718c4b457a73b3fe81c883252737e17948098a0d2b",
@@ -4192,7 +4242,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "bba3a26b507d46b7666a27718c4b457a73b3fe81c883252737e17948098a0d2b",
+      "output_hash": "b7f47e87a7b5342c1c06512b0ea677f3199a4025599882eee5676a1080a6a99d",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -8027,10 +8077,30 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "hologram-placing-receipt@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Eight targets (dayz-animation-pipeline, dayz-proxy-align, dayz-sound-system and dayz-weapons in both skill targets) re-adjudicated to the digest of the installed trees, edited by hand after receipt e9c2fd62; no entry added or removed.",
+          "license": "MIT",
+          "source_hash": "a18be3919ccc703f17326c0832700c84f941e99a2b33f68a626fb92ffe76a937",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of eb527bf advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "797b709934f2d7f59a77ea219c49bcc9077c0e312e3ed999d8c6cbf118097da3",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "lfv-weapon-lessons-receipt@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "85f6e03680a42349afb77b3c283004129996a89585524020fdeb8cada9d72e7f",
+      "output_hash": "797b709934f2d7f59a77ea219c49bcc9077c0e312e3ed999d8c6cbf118097da3",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -10645,6 +10715,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "One routing row for the draw-chaining section; in claims.json only the line ranges below it moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "13e2591d1a5251def607b8a98ad66b5434e44eaa92412326a509f586cf9fec19",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/SKILL.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "889c4d67f0ed53586a42d3c6190771b2671046a1733e11295f8dc4f9c4c7f4ae",
@@ -10655,7 +10735,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "889c4d67f0ed53586a42d3c6190771b2671046a1733e11295f8dc4f9c4c7f4ae",
+      "output_hash": "c6e411a79dded642909d81eb6726b0b15e2f10badb61b81378aa2be12808b2e3",
       "output_path": "skills/dayz-animation-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11117,6 +11197,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "A section on chaining a clip to an item's draw through a Sound event of the clip, measured on DayZDiag 1.30.164484. See CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "cec04d567e1363e063586063fdd0f012f49ded50a5e55925afa7f072afbb0257",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: hideValue note settled. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "8c1fc986d345b7295e3a4e67a86f3b9be62a5cd9de56890ebdde4e5d858d70ff",
@@ -11127,7 +11217,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8c1fc986d345b7295e3a4e67a86f3b9be62a5cd9de56890ebdde4e5d858d70ff",
+      "output_hash": "c37f03f561fcbdeac70e3ddf23af7449aba92eb29c5b7f86b40daa1f74ba1c22",
       "output_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11380,10 +11470,30 @@
           "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New bullet before Still open: the end of a get-out clip of our own decides where the player stands; change only x and z of EntityPosition and keep the height of the game's clip. Still open keeps get-in clips only. See CLAIM-ANIM-OWN-GETOUT-END-130.",
+          "license": "MIT",
+          "source_hash": "51a77642600bd1c1858ebf22a0386543b0848c706e23eff766458a26fb7a4bb6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One bullet after CLAIM-ANIM-OWN-GETOUT-END-130: seats that face sideways, and seats inside a wide hull, need get-out clips of their own through a child .asi, because the sedan's get-out clips leave the player inside such a hull. Reported by the author, not measured.",
+          "license": "MIT",
+          "source_hash": "d8835bc064b3466b26d7a8a7934770d96d4948e80989aa3dd1928c2d7ac97595",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "unverified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0467433c84fe2a80604e630abc116dd20db0e114f462b38eeef8112087f861ac",
+      "output_hash": "d8835bc064b3466b26d7a8a7934770d96d4948e80989aa3dd1928c2d7ac97595",
       "output_path": "skills/dayz-animation-pipeline/references/vehicle-rider-ik-pose.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11556,10 +11666,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: the weapon jumps when it fires because the fire clip and the ikpose place the hands differently, measured in game on A6_SR2M; the LFV_Arsenal case kept as not isolated. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "2e74f7a0d3ccd37a71053413e64757d46373ee7eeeed0be0405f1419a012486d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6d80df3e380ae5e997e16b40b88760fb95f8adb33043a3a1be8e2ab2b0432a80",
+      "output_hash": "2e74f7a0d3ccd37a71053413e64757d46373ee7eeeed0be0405f1419a012486d",
       "output_path": "skills/dayz-animation-pipeline/references/weapon-in-hands.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -16373,6 +16493,26 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Quick Reference, ODOL v56 item: half a sentence pointing to the rule 5 bullet of dayz-pbo-build for reading a v56 model back, because no v56-capable reader ships in this pack.",
+          "license": "MIT",
+          "source_hash": "a308b89b66d8a02d70aea2845e72a187d53311d8a6f5176eb753644ac762ca8a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rule 8 sub-bullet (SP-396) corrected: the section special field does not decide whether a section is drawn, procedural face textures are common on visible vanilla faces, and the .paa rule and the 0x20000 bit of the gate are gone; and a paragraph after the LOD table: what cuts the grass is a face in the Roadway level of the seven clutter-cutter models, read from the installed game.",
+          "license": "MIT",
+          "source_hash": "872d5f9a6669e5e142f74b171fb63adc5969575250a6b2036ade63b45acc7e34",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "8f6c0ede9245cdcbd68c9b728d764b8bca2ddd36fcc56e1bf7ce2cacab4db84d",
@@ -16383,7 +16523,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8f6c0ede9245cdcbd68c9b728d764b8bca2ddd36fcc56e1bf7ce2cacab4db84d",
+      "output_hash": "c4ab6483cf5f8b4fb205fc002f151e51aaa1d94e29c4401c97eabf84c991f593",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -19201,6 +19341,36 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "The parenthesis of the direct binarize.exe call says that a source under P:\\ stalls too, with the measurement of 2026-12-24 on binarize.exe of 1.30.164484.",
+          "license": "MIT",
+          "source_hash": "39bca9c3977a786b55bc85c1af1705537fdbe070fb3ed1c5b116e454c110996f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rule 5, last bullet rewritten: the external converter's odol_reader.py was extended on 2026-12-10 and opens ODOL v56 (LODs, selections, materials, skeleton, mass, bounds); the old scan-fallback failure is kept as history, now saying only that the reader did not read v56 before 2026-12-10 (no claim about which version it stopped at); the reader is not in this pack because its backend source has no licence to redistribute; the strict adapter still reads v53-v55 and the ODOL->MLOD converter v54 only; dayzmake inspect (references/dayzmake-linux.md:60) lists v56 and its material fields were not checked against an empty material; strings stays for who has neither; read back on 2026-12-24: 29 v56 models, 168 LODs, 164 material entries, 7 names, none empty (139 with a stage texture, 25 with a .bisurf surface), 17 MLOD files and one v54 proxy outside the v56 set and not read.",
+          "license": "MIT",
+          "source_hash": "c79a621f645480fc75cb4fd42833e23b6b2173e5419e4788c5a2b949ea6bf2f1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New bullet after the v56 read-back: an ODOL reader can open a model with no error and still give wrong skin weights (LZO1X long match without the standard 16,384 bytes), with the measured table for v54 and v56, the impossible-record check and what it means for the strict adapter; the read-back stays true but is not proof that the data is right.",
+          "license": "MIT",
+          "source_hash": "e43921e0eac73c9f442d4bc62ee680c4bb1cd0375572411db18dae7e4e7f31a5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "ff961051b9eda78dc4a2bc739b7752e132ae804eb53f6d7ee2260dd9bb86bdcf",
@@ -19211,7 +19381,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ff961051b9eda78dc4a2bc739b7752e132ae804eb53f6d7ee2260dd9bb86bdcf",
+      "output_hash": "382a4f91a8df38766d80cb001fe18d395839f3918f08aedfdb339f8c133c0a36",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -20140,10 +20310,20 @@
           "source_path": "skills/dayz-physics-engine/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One sentence after `OnContact` only logs that points to section 12 of the vehicle reference for the script override of GetContactDamageCoef().",
+          "license": "MIT",
+          "source_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-physics-engine/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "13c9b01f9070e20a38cc0e804fe75ce8123ffa0523ecc5e0238d25f1447488da",
+      "output_hash": "a86faca2a79880f6ee0172e1390827e9190b8ca7af385b703f38fa4f0cf9a1ab",
       "output_path": "skills/dayz-physics-engine/SKILL.md",
       "routing_artifact_id": "skill/dayz-physics-engine",
       "verification_level": "cross_checked"
@@ -20695,6 +20875,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "New bullet: no hyphen in the file name of an attachment proxy's model; config name tested with CfgConvert, what it looked like in game marked as a reading. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "226e416452658504fa40570d43b94f29687d164a3f6a5f1e62199332e52d16e2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "32b5b874e50a1f222123bc8b717c88d1564a3b08d303d60ec0ca0f13fb36ecbd",
@@ -20705,7 +20895,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "32b5b874e50a1f222123bc8b717c88d1564a3b08d303d60ec0ca0f13fb36ecbd",
+      "output_hash": "1fa38ed06ce53d8c6cec245bb52b9ec486ddabbbaf39d3c4da178ba4d3e77e68",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -21581,6 +21771,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "New paragraph: the vanilla shot bases belong to DZ_Sounds_Effects; the draft said a missing dependency silences the shots, and an in-game probe read the base without it. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "d32e13c6439c7daa5f0c57b120784ffa944be2630e33959a6ec0050e21d39fcf",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-sound-system/SKILL.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "b01a25084daef814d843004cfe4f2ec9c3e802ac4ca6a968cf639d0995e945fa",
@@ -21591,7 +21791,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b01a25084daef814d843004cfe4f2ec9c3e802ac4ca6a968cf639d0995e945fa",
+      "output_hash": "c6819a521df975e633dfc2dee407b1d01a637bf479f986fe3a2a3541eda16e03",
       "output_path": "skills/dayz-sound-system/SKILL.md",
       "routing_artifact_id": "skill/dayz-sound-system",
       "verification_level": "cross_checked"
@@ -25599,6 +25799,26 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "INVARIANTS item 36: a vehicle has one cargo grid, a second group with cargo of its own is an attachment in a fixed slot, and a GUIInventoryAttachmentsProps category without selection is reachable from outside and from a seat; points to dayz-1-30-enforce-script.md section 6. Read in the 1.30.164423 scripts, not measured.",
+          "license": "MIT",
+          "source_hash": "e0f46b22bf09ee8789c5a3e722f8f0939c61d942fae1d87c375d4603881ec375",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The ODOL SECTION section rewritten: the draw table and the .paa rule were wrong, the census of 1,548 installed v56 models shows 0x20000 goes with the levels that have an alpha section, the gate keeps only is_sectional==1 and non-empty sections, and one sentence tells the ODOL special field apart from the MLOD face.flags; the sentence that kept a real .paa file as a matter of choice is gone (the text has no evidence for the choice); the references entry for the gunner file gets a line that leads to the new crew-seat section.",
+          "license": "MIT",
+          "source_hash": "40dabee1446cb56480620e3a7b20c06fa56ac4e96063c0f1e915b15f0a78a975",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "8d44ba400871a7d7458cf332cd37379a07a53d69799217063fcf1e5f46b7b81d",
@@ -25609,7 +25829,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "8d44ba400871a7d7458cf332cd37379a07a53d69799217063fcf1e5f46b7b81d",
+      "output_hash": "96b5dab3d69211246df61d24ad158c77de34e4fac353c68efe1983c585a5638d",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -25786,10 +26006,20 @@
           "source_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The clause that said the stall was seen only with the source outside P:\\ is replaced: a source under P:\\temp stalls too, and with -addon the call ends in 5 s (binarize.exe of 1.30.164484, 2026-12-24). The sentence about the HH-60G copy says its script stops on a source outside P:\\.",
+          "license": "MIT",
+          "source_hash": "ac9119bb06025b71651e753dd79659666c48f3e214b3e0fadd4a471000a02cc1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "804a7a52e3ecebff37fc7697d4692c0cef351e4a9c8e93ad54312dbdbc8a498e",
+      "output_hash": "ac9119bb06025b71651e753dd79659666c48f3e214b3e0fadd4a471000a02cc1",
       "output_path": "skills/dayz-vehicles/references/binarize-vertex-budget.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26262,10 +26492,30 @@
           "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section after the four ordered gates: how ActionGetInTransport goes from the cursor's ViewGeometry component to the crew position (scoped cite 3_game/vehicles/transport.c:195-197, 4_world/classes/useractionscomponent/actions/interact/actiongetintransport.c:45-48) and the two distances that apply (2.0 m cursor reach, 1.0 m door point); a check on vanilla ODOL v56 cars of the installed 1.30 game (Van_01, Truck_02, Truck_01_Chassis, Truck_01_Covered and TransitBus hold a seat selection in two componentNN blocks; CivilianSedan and four others one block per seat); the author's measured figures (12/75 %, 54/9 %) and the recipe with its heights, standing places and ray counts.",
+          "license": "MIT",
+          "source_hash": "4e0f9517113d8c2817f0882cfad571e3e5bf720e7284b4ce35e7f41803b4ea03",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds the caller that leaves the cursor's ray type at ObjIntersectView (actiontargets.c:250-257), and after 'Two distances apply' the seat-reach wrap that lets the middle seat of the rear row, a crew seat deeper than 2.0 m, be offered, seen in the game on 2026-12-25; the wrap filters by the crew index of the hit component (CrewPositionIndex >= 10), not by the ViewGeometry component index, and the 2.0 m rule is from the player's position or head.",
+          "license": "MIT",
+          "source_hash": "7fe3be4b3f706e204dc006ec4bb0117929b49835065541f135cdecc323753056",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e264d60979ca0bb49ef7aeee7ba24ae61e06881e896fa18a10fe491ce2745e40",
+      "output_hash": "7fe3be4b3f706e204dc006ec4bb0117929b49835065541f135cdecc323753056",
       "output_path": "skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -26314,10 +26564,30 @@
           "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: before fixing the travel of a mounted gun, compute the clear view around the sight at every yaw and pitch against the hull; in the measured case a window post blocked the sight beyond 27 degrees towards the tail and a straight-ahead drawing did not show it; travel cut to 33/27 degrees yaw and 12/30 degrees pitch, 8-degree margin at 420 positions, eye slide of 0.20/0.30 m; how to repeat the check: 7 rays (centre, +-m and +-m/2 horizontally, +m up, 0.6*m down, with m the margin in degrees), a direction kept only when all 7 hit nothing within 3 m. From the author's notes and offline programs, computed offline on one hull, not seen in the game.",
+          "license": "MIT",
+          "source_hash": "62c3054d60d3fcd7f905a8e2ef26d88f3f05f7ab82290b489ee66a7b6a23a140",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section before 'A mounted gun's travel' for a gunner in a real crew seat with a gun of the vehicle: the view that goes to one end (UpdateUDAngleUnlocked sets the up-down angle to GetBaseAimingAngleUD when CameraIsTracking() or |pAngleAdd| > 0.001), the body's look angle and SetLookLimits, the server not animating the gun, the one-frame lag and its untried cure, a seat deeper than 2 m, a short generic code sample for the first two points, and what was seen in the game on 2026-12-25 and what was not.",
+          "license": "MIT",
+          "source_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e0e221ca96b03d777b1a0663f6f5f19bfc6c6c4090027d45bd48f8843cdcef3f",
+      "output_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
       "output_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -27549,6 +27819,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "W-SUPP1 and W-OPT1 with two triage rows, read in the 1.30.164484 scripts and config; the draft forbade ItemSuppressor for every muzzle part, and vanilla uses it for its compensators. Drafted from commit fbc40e0 (update/lfv-r4-weapon-lessons), corrected against its sources. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b1a97a6e43decfa7f65baf580d0b03da879f0a28f258ed22ff75e407dc7e786e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pinned dayzmake release moved from v3.1.0 to v3.3.1; the minimum v3.1.0 is unchanged. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "91f80dd3de162669ed8018d63433ea6d4d48987190a4df72d37706a325252b4e",
@@ -27559,7 +27839,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "91f80dd3de162669ed8018d63433ea6d4d48987190a4df72d37706a325252b4e",
+      "output_hash": "9b835642bea42f8ef047a77d53a251877cd2927aa436926a82c50850552975a9",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -28196,10 +28476,30 @@
           "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One bullet that routes to the second-hit section; in claims.json only the line ranges below it moved. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "eeb8ae2e8b85828273a88fa85b214d8a6993c4d8215df4685ab1a746cdf988ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A line in 'Where to start with a misleading trace' that points to the new section, for a method that never runs with nothing in the log.",
+          "license": "MIT",
+          "source_hash": "5de01a23cf5bb1b233a56b0bd999ab11c5024e6daf5ee9adacb655be6715e0c5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/SKILL.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "361675edbd7ac06252f29e59e5c491afeb99b7ed6d5be45e11105c17facf6dc2",
+      "output_hash": "5de01a23cf5bb1b233a56b0bd999ab11c5024e6daf5ee9adacb655be6715e0c5",
       "output_path": "skills/dayz-enforce-script-reference/SKILL.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28261,6 +28561,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Item 9 (GUIInventoryAttachmentsProps): selection is optional, a category without it is reachable from outside and from a seat, and one entity has one class Cargo grid with extra groups as attached items; points to dayz-1-30-enforce-script.md section 6.",
+          "license": "MIT",
+          "source_hash": "a6ef5628b2e7a5f338cf022bf8a3247a395c07add137aa1ca6837f3102cf7738",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Findings from the dayzmake v3.3.1 documentation (tag commit b671e54, facts in own words), measured there on DayZ 1.30, read 2026-12-24: class redefined without its base. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "bbe516eda4e0aefc89a4f169a8ca2f4ca6df2547a4bca6ebef79231494ac9edd",
@@ -28271,7 +28581,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "bbe516eda4e0aefc89a4f169a8ca2f4ca6df2547a4bca6ebef79231494ac9edd",
+      "output_hash": "7d2d99ec8168d5631f4f48da04b257ba5b7b28e02cc57b2433371bf991d7c995",
       "output_path": "skills/dayz-enforce-script-reference/references/config-cpp.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -28751,6 +29061,26 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "A section on the second hit after vanilla's melee hit: the six calls measured on DayZDiag 1.30.164484, what the death log writes for each and the order that works. See CLAIM-ENF-MELEE-SECOND-HIT-130. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f496fae8a12ae81fc5db609f8ec7df5b77c17071c34fa207be94935e931e5399",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A section right after SP-317: a method named like a class, the call builds an object, with a WRONG/RIGHT example, the symptom, what is not measured and the validator rule.",
+          "license": "MIT",
+          "source_hash": "14cbbe1e5219e8db77e76cc3ce1f95a3e64f257e9847e8842aa66965df4c8d23",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Routing to dayz-object-placement and the dayzmake v3.3.1 model and navmesh tools. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "3e2c783ba41bb8c9508d6ce431dfc98ac3e7a6e23d2d4cc2440e5aef8fba4af2",
@@ -28761,7 +29091,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3e2c783ba41bb8c9508d6ce431dfc98ac3e7a6e23d2d4cc2440e5aef8fba4af2",
+      "output_hash": "b4d1cfaa6a3fe74905c0bf7572480f245d5ccc828ae9d30628cb80c736a52daa",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -32944,6 +33274,56 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Two new claims, CLAIM-ENF-MELEE-SECOND-HIT-130 and CLAIM-ANIM-DRAW-CHAIN-SOUND-EVENT-130, and the line ranges moved by the row added to dayz-animation-pipeline/SKILL.md. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ccb520f9cbc056286ef1f6fda9f7324ca83789ff8a134fe94528b088ca4f005c",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "karambit-draw-chain-melee@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS, CLAIM-ENFORCE-METHOD-NAMED-LIKE-CLASS-130, CLAIM-VEH-CONTACT-COEF-NATIVE-130 and CLAIM-ANIM-OWN-GETOUT-END-130, the two binarize claims edited with the measurement of 2026-12-24, and the line ranges of the claims below the new text.",
+          "license": "MIT",
+          "source_hash": "caaa5ad913fdcbc667b769f757e13332afd52c98a8eb5dd793b2489929906f6d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: CLAIM-ANIM-FIRE-CLIP-IKPOSE-130, CLAIM-PROXY-STEM-HYPHEN, CLAIM-SOUND-SHOT-BASES-PATCH-130, CLAIM-WPN-FALSE-SUPPRESSOR-130 and CLAIM-WPN-OPTIC-BASE-130, and the line ranges of the claims below the new text.",
+          "license": "MIT",
+          "source_hash": "606dd0e519dd1293eb7372a63600b5cccb6b2ffd64b3570650ed5c72bdf95b5f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "lfv-weapon-lessons@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: one claim edited (CLAIM-ODOL-V56-READER, evidence and observed_at 2026-12-24) and four new claims (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-INV-CARGO-GROUPS-130, CLAIM-ANIM-LOOK-CLIP-ADDITIVE-130, CLAIM-VEH-GUNNER-CLEAR-VIEW-130), with the line ranges moved by the rewritten text. The line ranges of CLAIM-R21-VEHICLE-WORLD-ACTION and CLAIM-R21-VEHICLE-PROXY-AUTOCENTER, already off before, now start at their own mark.",
+          "license": "MIT",
+          "source_hash": "02ebe065ef662c8eb76758d91de6d7ecc794bc16270f0bffcbb5ef1c9d642b90",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sealed: five new claims (CLAIM-ODOL-SECTION-ALPHA-BIT-130, CLAIM-ODOL-LZO-LONG-MATCH, CLAIM-CLUTTER-CUTTER-ROADWAY-130, CLAIM-VEH-SEATED-GUNNER-130, CLAIM-VEH-SEAT-REACH-WRAP-130), two claim ranges given their whole text (CLAIM-VEH-SEAT-PICK-VIEWGEO-130, CLAIM-ODOL-V56-READER) and two evidence appends (CLAIM-VEH-SEAT-PICK-VIEWGEO-130 caller, CLAIM-ODOL-V56-READER caveat).",
+          "license": "MIT",
+          "source_hash": "9628907bf4a16956d25c8f2eadc3a0627992f6833e37f670b691117cbace815d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Two placement and two hide animation claims, the refreshed MCP tool claim; other line ranges only moved. Written by Claude (Anthropic) for bzed.",
           "license": "MIT",
           "source_hash": "f68d5804dd4ecde08aa8e1507d7a4c74f4b3092bae85d313e1ea33583f9ba2e3",
@@ -32954,7 +33334,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "f68d5804dd4ecde08aa8e1507d7a4c74f4b3092bae85d313e1ea33583f9ba2e3",
+      "output_hash": "bb3af19bfeaeda4fbe4704c4d81f11d62c1a2c32171871d9fa55d7b1a038330d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -35766,10 +36146,20 @@
           "source_path": "tools/dayz-odol-strict/README.md",
           "source_revision": "kp-update-a59b@2026-11-12",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One caveat of the pinned backend: for v54 and v55 it leaves out the 16,384 bytes of the standard LZO1X long match, so decoded tables over 16 KB can be wrong, while what inspect prints does not depend on it; the weight-table check is in dayz-pbo-build.",
+          "license": "MIT",
+          "source_hash": "2eac8e05fd430794285a80f2d220193bbfe26a66ca1c2b9b0297bcbda69e1003",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/README.md",
+          "source_revision": "section-flags-and-seated-gunner@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c1ae5fe4a06ae5438166c255b7d5de99dd56376bcf7a09fddaa7edec127c077e",
+      "output_hash": "2eac8e05fd430794285a80f2d220193bbfe26a66ca1c2b9b0297bcbda69e1003",
       "output_path": "tools/dayz-odol-strict/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36656,10 +37046,20 @@
           "source_path": "tools/dayz-script-validator/README.md",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A bullet for ES-METHOD-CALL-BUILDS-CLASS right after the ES-CONCAT-RESULT-OVERWRITTEN one: the failure, what was measured, FAIL and WARN, what is skipped, how it differs from ES-METHOD-NAME-COLLIDES-VANILLA-CLASS and the result on vanilla. The Skipped list says that a method only a later module declares, a class of a later module and a class the call sees only as `class Name;` are skipped.",
+          "license": "MIT",
+          "source_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/README.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3a0ed9fa12220422604a5cfe2b8f32469870493770ceb83cb1873516bebc198a",
+      "output_hash": "21fc75f9dd2f28e53deb39016aee62a9567fe8e4951f7083a4a5e745b8be3b53",
       "output_path": "tools/dayz-script-validator/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36794,10 +37194,30 @@
           "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
           "source_revision": "kp-fix-vanilla-index-one-read@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored preprocessor literal-prefix optimization or focused index generator regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or classification policy change.",
+          "license": "MIT",
+          "source_hash": "4dc08139dbeb5ba4e79877eae3e8ef9562b435519bbada6c56dfa4a6eb5ce96f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
+          "source_revision": "cd30e2590145351819f1d952b48b045d218754a1",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary method recognition fast path or focused generator regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "8581f89fba8779e8d576d0afbdb262a304d10afe237b7770131a993cb498353f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
+          "source_revision": "72225ca119f4ea2e272d62bb82a5d2ba2bafcfb9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ac202745aef74e91b25402bbb18aab4ed94ee0f2d044ccea1c1675d3fa31c009",
+      "output_hash": "8581f89fba8779e8d576d0afbdb262a304d10afe237b7770131a993cb498353f",
       "output_path": "tools/dayz-script-validator/scripts/build_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37716,10 +38136,20 @@
           "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "validate_addon runs ES-METHOD-CALL-BUILDS-CLASS right after ES-CONCAT-RESULT-OVERWRITTEN, over the addon with the --external-scripts roots and the vanilla tree, and passes it the text of each addon file as it was read, which the rule needs to tell an argument that is only a text from no argument.",
+          "license": "MIT",
+          "source_hash": "6c61a8724a6b4a52a09ed10437763fea15e70b5d09ade27a1d54bc33ff79805d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/script_validator.py",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "01029580226bc103e2b4aac10071b5c75cbca8196a96e112f03884635c5eff89",
+      "output_hash": "6c61a8724a6b4a52a09ed10437763fea15e70b5d09ade27a1d54bc33ff79805d",
       "output_path": "tools/dayz-script-validator/scripts/script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37948,10 +38378,30 @@
           "source_path": "scripts/stripper.py",
           "source_revision": "dayz-tooling@2026-08-18",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored lexical code-run optimization or focused masking regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "081dbd66612efca2b388caf2131f2ab16fa864b30746ac19b84fff4d124799b2",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stripper.py",
+          "source_revision": "d7d7a89cbad0050e0daa334d9f4d5ea9c60c6ce6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored line-comment masking optimization or focused lexical regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "eb533ab8e232b6c56bf34e03dda81307d0b57fbe7c5ea4bac9a27f4198107d73",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stripper.py",
+          "source_revision": "d93b97dd5bfac135e61ab70b2117981a7bfe16df",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e83a340462fd1226cfb4e965203b8a10eb60f0c0703fe18ac7a97a2cbf0d5d01",
+      "output_hash": "eb533ab8e232b6c56bf34e03dda81307d0b57fbe7c5ea4bac9a27f4198107d73",
       "output_path": "tools/dayz-script-validator/scripts/stripper.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37973,7 +38423,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ae621071518ff6e394d8de65996ac614bd2be2b9bdd0e3c358a362852c1215ae",
+      "output_hash": "5fa7ebb0d5dabba2a869e01a037aed90b7c98b88386d21cb7118f4eb2e51a5d4",
       "output_path": "tools/dayz-script-validator/scripts/ui_reconcile.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -41986,10 +42436,40 @@
           "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
           "source_revision": "enforce-concat-reentrant-call@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Twenty-eight tests of ES-METHOD-CALL-BUILDS-CLASS after TestConcatResultOverwritten: the measured shape through the validator, each WARN, each shape not judged, the module of the class, dead lines, the addon, an external root, modded classes and no vanilla tree; an argument that holds a bracket, a destructor beside a constructor, and a ternary, a for head, a do body and case and default labels; an argument that is only a text or only a comment; a default value with a shift, a nested template and a lone <; a directive inside the constructor parameters; a method or a constructor of a later module; a forward declaration `class Name;`; and a call after a directive line. The test of the receivers uses a class that is not the class of the call and checks a bare call in it as the control.",
+          "license": "MIT",
+          "source_hash": "5690b8a52d26a536c13385e26e21a216f19cc6ed28773940973e203d9954959d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored lexical code-run optimization or focused masking regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "7a64fee5880194ad7aa2416c0b2e540b9bcd6b9a469840af289b2c9c2ffb6ce3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "d7d7a89cbad0050e0daa334d9f4d5ea9c60c6ce6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored line-comment masking optimization or focused lexical regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "03b12eb49c951ae8373e62b501bdbf649ee5ef9ff7ad2bcdd8e6541e1dbc4377",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_script_validator.py",
+          "source_revision": "d93b97dd5bfac135e61ab70b2117981a7bfe16df",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2f192914e223fbd4846113261f6df8eb8bceeba3ba3c1271bef094bb0434a961",
+      "output_hash": "03b12eb49c951ae8373e62b501bdbf649ee5ef9ff7ad2bcdd8e6541e1dbc4377",
       "output_path": "tools/dayz-script-validator/tests/test_script_validator.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42110,10 +42590,30 @@
           "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
           "source_revision": "kp-fix-vanilla-index-212-open@2026-12-05",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored preprocessor literal-prefix optimization or focused index generator regression tests; local DeepSeek proposal adapted and tested offline by Dot; no detector or classification policy change.",
+          "license": "MIT",
+          "source_hash": "0209a7c9c4a5403f01251a25ecd19db83dc8ffed50e81d2fbc13417e6caa1658",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
+          "source_revision": "cd30e2590145351819f1d952b48b045d218754a1",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary method recognition fast path or focused generator regression tests; local DeepSeek proposal independently validated offline by Dot; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "6d07c2edf5b95f146cae55238836969ebda20b1d3700269b175dadb6587d8935",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
+          "source_revision": "72225ca119f4ea2e272d62bb82a5d2ba2bafcfb9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e45fa44143bb3260b71e242a9bdb1ccc92880efa4538bf6f9a2e5f3ef8cebf42",
+      "output_hash": "6d07c2edf5b95f146cae55238836969ebda20b1d3700269b175dadb6587d8935",
       "output_path": "tools/dayz-script-validator/tests/test_vanilla_index.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42176,10 +42676,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "87d8ee1b877a59cefa51c0f411b52c5c474b943e3cfba39c9c0f600343873094",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "dot-wide-overlap-edges@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e8ef4d65b3a7ceab3449b724b392ecba35838f43d3d828c02e7c691b5fa273c1",
+      "output_hash": "87d8ee1b877a59cefa51c0f411b52c5c474b943e3cfba39c9c0f600343873094",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42218,10 +42728,40 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "dot-ui-whitespace-pass@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "d23e244c653515e50eb1058eea689b3a85a26e084b5a5ab73dfd95dbd61f9a15",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-collection-token-reuse@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: locate physical LF for line comments in exact str without scanning twice, preserve legacy subclass scan. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "c2e1932a33ec287dfd838eefc8efebcc7167cdfc526a9edc607ef4b696fc752d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-line-comment-scan@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: fast scan for plain quoted single segments in exact str, unchanged legacy path for escape, LF, continuation or subclass. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "10b08a92b6b9586b57f8a712fbc2771d0b426702f05c7bac8381177c13eb8582",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "dot-plain-quoted-string@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "48c32f4d607936b1b33dc38b107e3c1eed8739aae4e6203b8e6e2d6efe493839",
+      "output_hash": "10b08a92b6b9586b57f8a712fbc2771d0b426702f05c7bac8381177c13eb8582",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42235,7 +42775,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 4 creates the dayz-ui-render-v1 contract and closes SC-006: a normalized render document that is byte-identical across clean processes, carries no timestamp or private path, preserves the compositor widget ids for the Task 6 comparison, and marks raster output as non-canonical because the raster profile is unresolved.",
           "license": "MIT",
-          "source_hash": "02e112284986f342e9f18fdd018dd456d014c6e67728cd3c6463aee768fce61c",
+          "source_hash": "a0e55fad9d764014aa7d3a0358a319ed408debe56b5d60eb7258361a25e1c1a7",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42243,7 +42783,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "02e112284986f342e9f18fdd018dd456d014c6e67728cd3c6463aee768fce61c",
+      "output_hash": "a0e55fad9d764014aa7d3a0358a319ed408debe56b5d60eb7258361a25e1c1a7",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42262,10 +42802,30 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "73437f52f1fa91eb09f635c3b3b8ea0fe41116b9d29f60ba588f35d3570622ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "dot-collection-token-reuse@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: combine two private serialized-tree statistics traversals into one, preserving widget and collection-item count semantics. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "dot-composition-tree-counts@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c89f403e16cec1c12a7391a3e86abe5a3fea97dc39862033c15c7f09bdd9a35a",
+      "output_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42862,10 +43422,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: precompute rectangle edges only for wide ordinary sibling groups while preserving pair traversal and diagnostics; existing pairwise path for small or nonplain numeric values. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "293de77fa9d8e6179b4c7c816bfcc1b9b667e663fe78ca162096a7e772fdd860",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "dot-wide-overlap-edges@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d03de3206f60807470a7fa7bad7e5362f7c8f8c8f7084b6340d861997bcf4747",
+      "output_hash": "293de77fa9d8e6179b4c7c816bfcc1b9b667e663fe78ca162096a7e772fdd860",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42904,10 +43474,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "dot-ui-whitespace-pass@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: locate physical LF for line comments in exact str without scanning twice, preserve legacy subclass scan. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "786b0931698013ccf45a9aed3ba0e49fc943869652dada845ae12ff9e79c9b0a",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "dot-line-comment-scan@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored isolated ordinary layout tokenizer optimization and local tests: fast scan for plain quoted single segments in exact str, unchanged legacy path for escape, LF, continuation or subclass. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "dot-plain-quoted-string@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5c5d99fbbd9655ab78aac5ec45989aa6f1c95adce10594e5fea428fa9fe324f2",
+      "output_hash": "9f50c2af65b2e7f7d98f0bd75e5bb8ed4ef0e73994b0e246084da192c96a911b",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42943,7 +43533,7 @@
           "decision": "adopt",
           "decision_evidence": "Phase 02 Task 4 creates the dayz-ui-render-v1 contract and closes SC-006: a normalized render document that is byte-identical across clean processes, carries no timestamp or private path, preserves the compositor widget ids for the Task 6 comparison, and marks raster output as non-canonical because the raster profile is unresolved.",
           "license": "MIT",
-          "source_hash": "ae5651bf5aca9b3f909516b426718f673aaad54da104f195f08ff33e665be2fd",
+          "source_hash": "b0bf3f43bccdf9bf12a0dcb509c1f76ed2b2706cd683a360ae7fe76cce87b8b8",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_render.py",
           "source_revision": "r21-phase02@2026-07-28",
@@ -42951,7 +43541,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ae5651bf5aca9b3f909516b426718f673aaad54da104f195f08ff33e665be2fd",
+      "output_hash": "b0bf3f43bccdf9bf12a0dcb509c1f76ed2b2706cd683a360ae7fe76cce87b8b8",
       "output_path": "tools/dayz-ui-lab/tests/test_render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -42970,10 +43560,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: reuse immutable tokens only for the last freshly read collection layout; fresh parser and document per occurrence. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "9ee1e8b187ce63b78b4b84a8869f691f226b715a17049e1d5696aef5268e6ff3",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "dot-collection-token-reuse@2026-12-24",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposal with isolated local regression tests: combine two private serialized-tree statistics traversals into one, preserving widget and collection-item count semantics. Offline measurements only.",
+          "license": "MIT",
+          "source_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "dot-composition-tree-counts@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "35bfa8ccc0823400d49a1a63cdcc2b4fa17e4e3ffef4be4cce2c5b5b8dacfcbe",
+      "output_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -50669,10 +51279,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section 12: the engine's contact damage is native and reads the script override of GetContactDamageCoef(), with the measured table, and a row in the What 1.30 changes table that points to it. See CLAIM-VEH-CONTACT-COEF-NATIVE-130.",
+          "license": "MIT",
+          "source_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "51da56af584644fbe4234a28af4b1fe3e4f81960effb43683916ab12781aa6bb",
+      "output_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -50867,10 +51487,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Section 6: new block (CLAIM-INV-CARGO-GROUPS-130) on one cargo grid per entity (entityai.c:1825-1828, inventory.c:139), groups as attached items with their own cargo (entityai.c:1834-1837, containerwithcargoandattachments.c:151, attachmentcategoriesrow.c:704-716), selection optional in TypeAttachmentGroupData (typeattachmentgroupdata.c:33-39,46,53-54), and category reach (attachmentcategoriesrow.c:727,764-786; attachmentsoutofreach.c:7-13,34-45): IsCategoryReachable tests the player's position against a 1.5 m dome around the selection's memory point, returns true with no such memory point and never checks player.IsInVehicle(), and the || skips IsAttachmentReachable when it is true, so a category with selection is still offered to a seated player inside the dome or when the memory point is missing. Read in the 1.30.164423 scripts, not measured in the game.",
+          "license": "MIT",
+          "source_hash": "53f3ee740d168b6c9ef5ae3beb5519dc78a32b158c4aeb354f28a6a293b3f322",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "be113fd835dfaf9357453779e1ed5b4b3a994356ba0509d1d2441aa66f74799f",
+      "output_hash": "53f3ee740d168b6c9ef5ae3beb5519dc78a32b158c4aeb354f28a6a293b3f322",
       "output_path": "skills/dayz-enforce-script-reference/references/dayz-1-30-enforce-script.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "historical"
@@ -55143,10 +55773,20 @@
           "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
           "source_revision": "8becfaa89469e4d4c78b18ce864e486b410419b3",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored plain-target placeholder scan optimization and exact offline regression tests; local DeepSeek proposal adapted and tested by Dot; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "05672040eacf57cbc17a134794ed6c50864e7b4d4b84f24f3987576cc9c7aad2",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+          "source_revision": "f018e0376082a0742f8b1de4272866d3816d5970",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ed67d83363cf79572acbd9de3d8fada99dc5c5cbebbfe840041a0c0fa942d251",
+      "output_hash": "05672040eacf57cbc17a134794ed6c50864e7b4d4b84f24f3987576cc9c7aad2",
       "output_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55185,10 +55825,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
           "source_revision": "8becfaa89469e4d4c78b18ce864e486b410419b3",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored plain-target placeholder scan optimization and exact offline regression tests; local DeepSeek proposal adapted and tested by Dot; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "99f0fb560d10562d9a51e0c9da0e5e3faee2d6864a959cbb7b03d0c6c0628170",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+          "source_revision": "f018e0376082a0742f8b1de4272866d3816d5970",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "126701f82fbdd08a2c72de203f8e9afce1e3754723cf596eab90ec572d40c896",
+      "output_hash": "99f0fb560d10562d9a51e0c9da0e5e3faee2d6864a959cbb7b03d0c6c0628170",
       "output_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55200,18 +55850,182 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Pack-authored offline CLI regressions for record boundaries, quote spacing, XML control and input errors; no runtime claim.",
+          "decision_evidence": "Pack-authored offline CLI regressions for record boundaries, quote spacing, XML control and input errors; no runtime claim. Additional offline regressions preserve reference ordering, physical lines and deduplication; count newline ranges without repeat prefix scans.",
           "license": "MIT",
-          "source_hash": "899eafc5f88eed3eb373940dd6c65e22f47a24f4e799863e86fd2a5eadc13d73",
+          "source_hash": "9ff295233177b2d419ce693c20912b102c84822c5701045c3b550c4d1c966f3f",
           "source_id": "pack-r22-authored",
           "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
-          "source_revision": "ui-reconcile-csv-records@2026-12-12",
+          "source_revision": "ui-reconcile-lines@2026-12-25",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored display-root cache regression tests for exact path outputs, call-local lifetime and fallback; local DeepSeek proposal adapted and tested by Dot; no runtime claim.",
+          "license": "MIT",
+          "source_hash": "dc05446a856c83f3e86c5fa4fed793ed11f52d7497a1f2487748a1f8a7365a8f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
+          "source_revision": "6eae9af18c30397492e7b936e3ad96d392df819e",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "899eafc5f88eed3eb373940dd6c65e22f47a24f4e799863e86fd2a5eadc13d73",
+      "output_hash": "dc05446a856c83f3e86c5fa4fed793ed11f52d7497a1f2487748a1f8a7365a8f",
       "output_path": "tools/dayz-script-validator/tests/test_ui_reconcile.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New rule ES-METHOD-CALL-BUILDS-CLASS: a call Name(args) with no receiver when Name is a script method of the class and also a class, FAIL for the shape measured on DayZDiag 1.30.164484 and WARN for its unmeasured neighbours. A destructor is no constructor, an argument that holds a bracket counts as one, and an argument is read from the text as it was read without its comments, so a text alone is one argument and a comment alone is none. A default value reads <<, >>, <= and >= as operators and a lone < or > leaves the count unknown; a directive inside the parameter list and a forward declaration `class Name;` leave the call unjudged; the method and the constructors are read only from the bodies the call sees; whole directive lines before the call are skipped when it is decided whether the call starts a statement. See CLAIM-ENFORCE-METHOD-CALL-BUILDS-CLASS.",
+          "license": "MIT",
+          "source_hash": "eafdc6ed1f63730564d720b66aeade9bcf8dd49ab18c1049033cec87626e853c",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "eafdc6ed1f63730564d720b66aeade9bcf8dd49ab18c1049033cec87626e853c",
+      "output_path": "tools/dayz-script-validator/scripts/detectors/es_method_call_builds_class.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/config.cpp",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Config of the bad fixture of ES-METHOD-CALL-BUILDS-CLASS.",
+          "license": "MIT",
+          "source_hash": "7020635d2f3a535ba796ecae7fbf1f82649785997ff53bb589ec70e6985ed096",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/config.cpp",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7020635d2f3a535ba796ecae7fbf1f82649785997ff53bb589ec70e6985ed096",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/config.cpp",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/scripts/5_mission/fx_autopilot.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "The shape that failed: a method named like a class of the vanilla stand-in, called without a receiver as a whole statement.",
+          "license": "MIT",
+          "source_hash": "f0211b907d62e443169e6c51e0ee664ffb096bcf4101b32cee2ea7c269d99c15",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/scripts/5_Mission/fx_autopilot.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "f0211b907d62e443169e6c51e0ee664ffb096bcf4101b32cee2ea7c269d99c15",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/bad/scripts/5_Mission/fx_autopilot.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/config.cpp",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Config of the ok fixture of ES-METHOD-CALL-BUILDS-CLASS.",
+          "license": "MIT",
+          "source_hash": "cde334a50487e9d87b49d946823a998ebfa981195b4319c504a07b344743c6bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/config.cpp",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "cde334a50487e9d87b49d946823a998ebfa981195b4319c504a07b344743c6bd",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/config.cpp",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/scripts/4_world/fx_pilot.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Calls the rule must not report: with a receiver, to a class only 5_Mission declares, and to a method the class does not have.",
+          "license": "MIT",
+          "source_hash": "30c6a1b7dc15f59d8b2c39984db1c804358defd013d0336388346f01d5135944",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/scripts/4_World/fx_pilot.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "30c6a1b7dc15f59d8b2c39984db1c804358defd013d0336388346f01d5135944",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/ok/scripts/4_World/fx_pilot.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Stand-in for the vanilla tree: the shape of the game's Step and the classes the fixtures name, and a class with a constructor and a destructor (FX_Owned).",
+          "license": "MIT",
+          "source_hash": "bb80a14ae038ff296a7a05938cad6ba103dbf763b92853cfc9227dbc3c4f5be3",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "bb80a14ae038ff296a7a05938cad6ba103dbf763b92853cfc9227dbc3c4f5be3",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/2_gamelib/fx_testingframework.c",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/5_mission/fx_mission.c",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Stand-in for a class that only the 5_Mission module declares.",
+          "license": "MIT",
+          "source_hash": "8bdc69299de99ed339538a2b1cda1bac6a6db39e9345e01f61a959ae3691d7c9",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/5_mission/fx_mission.c",
+          "source_revision": "method-named-like-class@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "8bdc69299de99ed339538a2b1cda1bac6a6db39e9345e01f61a959ae3691d7c9",
+      "output_path": "tools/dayz-script-validator/tests/fixtures/method_call_builds_class/vanilla/5_mission/fx_mission.c",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },
@@ -55224,7 +56038,7 @@
           "decision": "adopt",
           "decision_evidence": "Gap of commit 66306aa, step 3, chosen by the owner on 2026-11-10. widget_ids.py gives the widget IDs of a DayZ 1.30 layout variant: 00000000 and a CRC-32 (polynomial 0x04C11DB7, MSB first, not augmented, init and final XOR 0xFFFFFFFF) of the widget's name and its ancestors' names below the root (CLAIM-UI-VARIANT-IDS-NAME-HASH-CHECK); it reads the stored ID and the Prefab through parse.py and gives derive, scan and collide, with exit codes 0, 1 and 2. tests/test_widget_ids.py: 17 passed, and tools/dayz-ui-lab/tests: 94 passed, on Python 3.14.3 (Windows) and 3.13 (Linux). scan over the vanilla gui/layouts trees: files=216 stored=0 on 1.29; files=227 stored=1147 derived_match=1104 upper32_nonzero=9 on 1.30.164014; files=227 stored=1438 derived_match=1395 upper32_nonzero=9 on 1.30.164200 and 1.30.164289; no parse error; the totals of the investigation's independent walker. Two scans of 1.30.164200 give the same bytes. collide on xbox/day_z_ingamemenu_xbox.layout prints 00000000CDEFDF47 232:top; 667:top and exits 1. Written by DeepSeek V4.1 Flash, run locally through OpenCode, from a plan and tests written by Claude; reviewed by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "2c66e2edaca289bb001d9f2c0eb3b51810854308a93a776955ada08e1dd33304",
+          "source_hash": "dff37dbb819f81b94a9e9417d914a5e79cbcdbfe9921d4e958726de6410bec77",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
           "source_revision": "gap-66306aa-step3@2026-11-10",
@@ -55232,7 +56046,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "2c66e2edaca289bb001d9f2c0eb3b51810854308a93a776955ada08e1dd33304",
+      "output_hash": "dff37dbb819f81b94a9e9417d914a5e79cbcdbfe9921d4e958726de6410bec77",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -55246,7 +56060,7 @@
           "decision": "adopt",
           "decision_evidence": "Gap of commit 66306aa, step 3: the contract of widget_ids.py, written before the module: the CRC check value; 26 positive and 7 negative vanilla name chains, with zlib.crc32 and reversed-chain controls that miss every positive; derive on name-keyed, ID-keyed and variant layouts, as TSV and JSON; collide with and without a shared ID; scan totals, a parse error (exit 1) and a missing root (exit 2); derive and collide on a broken or missing file (exit 2). 17 tests pass on Python 3.14.3 and 3.13. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "028ecf40d9bc885b0185dd120a16a3251d5b0f4689b084361956184463d2ef09",
+          "source_hash": "654e6ee9e833171fbc44ecc93a681eab2ed0e71cfc08f462c57db200b2ee62a5",
           "source_id": "pack-r21-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
           "source_revision": "gap-66306aa-step3@2026-11-10",
@@ -55254,7 +56068,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "028ecf40d9bc885b0185dd120a16a3251d5b0f4689b084361956184463d2ef09",
+      "output_hash": "654e6ee9e833171fbc44ecc93a681eab2ed0e71cfc08f462c57db200b2ee62a5",
       "output_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -58041,10 +58855,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
           "source_revision": "anim-dzas-anm-direct@2026-12-17",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: a look clip written straight to .anm as SET6 (the author's writer; the SET6 entry layout is the one in dayz-model-tools-harvest.md) sets the additive flag on every track and writes the Pelvis position track additive too; the per-track flag is the ninth and last field of the 56-byte SET5 entry (16-bit flags at offset +54, after name, pb, pm, rb, rm, frames, tc, rc) and one byte at offset +32 of the SET6 entry, after the six floats and the four 16-bit counts; the vanilla look clips in anims_anm_player.pbo (p_movelook.anm 9 frames, 3 tracks all flag 1; p_cro_look/p_erc_look 45 of 46 tracks flag 1, keyless Scene_Root flag 6); and MoveLookPose in player_main/Locomotion.agf (anims_workspaces.pbo) reads LookDirX and LookDirY over a table at -90/0/+90 (the nodes of the Look clips have five LookDirX columns, -180 to +180), so frames of a clip for a narrower travel are extrapolated to 90 (the author's solver variant B). The 'only if every track' rule is the author's word, not measured in the game.",
+          "license": "MIT",
+          "source_hash": "968862fcebef411338d105bbd3a33bb71add4850c695cf868d6f3ba1f9867408",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
+          "source_revision": "vehicle-seats-and-odol-v56@2026-12-24",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "69993b8c419d4ea9c47b698cb3dded0fc3c5c1f1dcc9eb7e9d43a40103847fd5",
+      "output_hash": "968862fcebef411338d105bbd3a33bb71add4850c695cf868d6f3ba1f9867408",
       "output_path": "skills/dayz-animation-pipeline/references/anm-direct-set6.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "runtime_verified"
@@ -59442,6 +60266,29 @@
       ],
       "output_hash": "3fc85d1dd3634cc81bc55a66053ce17714613c55167e30aca7e0eff7741ad9e6",
       "output_path": "promotions/receipts/e9c2fd62ff3eb58c53ccfd0a.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/968957c3aa69c93c1706cc7f.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of eb527bf (dayz-animation-pipeline, dayz-enforce-script-reference, dayz-pbo-build, dayz-physics-engine, dayz-proxy-align, dayz-sound-system, dayz-vehicles, dayz-weapons). Receipt 968957c3aa69c93c1706cc7f completed at 2026-12-24T16:40:45.904627+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "ba2e5bde76796d7ad500afa4b8fb466c066ef1556f1c763859695c031780209c",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/968957c3aa69c93c1706cc7f.json",
+          "source_revision": "lfv-weapon-lessons-receipt@2026-12-24",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "ba2e5bde76796d7ad500afa4b8fb466c066ef1556f1c763859695c031780209c",
+      "output_path": "promotions/receipts/968957c3aa69c93c1706cc7f.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",

@@ -61,6 +61,7 @@ Ask first: is this **object/prop animation** or **skeletal animation**?
 |---|---|---|
 | A door, lever, wheel, turret, hatch, gauge, or any moving part of an object driven by a controller or by script | Config-driven (Layer 1) | `references/config-driven-animation.md` |
 | An attached item to appear/disappear, or a carried item held with the right hand pose (including a held item that points the wrong way: turn the model, not the ikpose) | Item IK + hide (Layer 1) | `references/item-ik-and-hide.md` |
+| A clip of your own that follows an item's draw with no pause (a flourish, a check) | Child `.asi` + `.anm` event + script (Layer 1.5) | `references/item-ik-and-hide.md` §A clip of your own right after an item's draw, with no pause |
 | A character/infected/animal body animation, or a weapon animation | Skeletal — Enfusion `.anm` | `references/skeletal-anm-enfusion.md` |
 | A legacy prop/man RTM animation, or to use FBXToRTM / Arma3ObjectBuilder | Skeletal — RTM | `references/skeletal-rtm.md` |
 | Strict SEAnim v1 or unbinarized RTM read/write/inspect, bounded parsing or deterministic JSON | Interchange tooling | Knowledge Pack `tools/dayz-animation-formats/README.md` |

@@ -150,32 +150,60 @@ fallback is per-SECTION (`texture_index=-1`); when a screen shows uniform grey, 
 coplanar untextured geometry IN FRONT of the selection being textured before blaming the
 texture path or the apply call.
 
-**Verify new geometry by its ODOL SECTION, not by strings (invariant, added 2026-08-19, SUB_BRZ marker hunt):**
+**Verify new geometry by its ODOL SECTION, not by strings (invariant, added 2026-08-19, SUB_BRZ marker hunt; the draw rule rewritten 2026-12-25):**
 Geometry added to a MLOD by tooling can be present in every string table of the binarized
-p3d — selection name, material, texture — and still never render, because whether the
-engine draws a section is decided by fields the strings do not show. Measured on the
-SUB_BRZ dash marker across seven builds:
+p3d — selection name, material, texture — and still never render: the strings do not show
+what the engine does with the faces. This section used to say that the section `special`
+field decides it (`0x0000C000` never drawn; `0x0002C000` opaque and `0x0002C100` alpha
+drawn), and that a procedural `#(argb,...)` face texture produces the undrawn value. The
+game's own models contradict both statements.
 
-| Section `special` | Meaning | Renders? |
-|---|---|---|
-| `0x0002C000` | hidden-selection + opaque pass | yes (all working textured sections) |
-| `0x0002C100` | hidden-selection + alpha pass | alpha-dependent, unreliable for tiny quads |
-| `0x0000C000` | no hidden-selection bits | **never** |
+[EXACT][CLAIM-ODOL-SECTION-ALPHA-BIT-130] A census of 1,548 ODOL v56 models, one model in
+five of every package of the installed game that holds models (83 packages), read the
+visual levels with at least one section that has a texture (4,296 levels):
 
-Two authoring rules follow. (1) A bone-skinned textured selection must ALSO be listed in
+- 3,265 levels have no section with the alpha bit (`0x100`), and no section of them
+  carries `0x20000`.
+- 907 levels have some section with `0x100`, and all their sections carry `0x20000`. In
+  the other 124 only some carry it, and in all 124 the sections without the bit come
+  before the ones with it.
+- No section carries `0x100` without `0x20000`. The commonest value of the field in these
+  levels is `0x0000C000`.
+- A procedural texture is common on the faces of visible levels: 1,426 sections, the
+  commonest `#(argb,8,8,3)color(1,1,1,0.0300,ca)` (638), and opaque ones too
+  (`CivilianSedan` has several sections with a procedural texture and `0x0000C000`).
+
+So `0x20000` goes with the levels that have transparency (a section with `0x100`); it does
+not say that a section is drawn, and neither does the rest of the field. What was read is
+the section table of the files; the game was not observed in this census.
+
+This is the `special` field of an ODOL section. The `face.flags` `0x20000` of an MLOD
+(`dayz-p3d-audit`, `rip-import.md`, `visual-gates-and-winding.md`) is another field of
+another file.
+
+History, from the SUB_BRZ builds of 2026-08-19: an added quad with a procedural face
+texture and section `0x0000C000` was not drawn, and its drawn neighbours carried
+`0x0002C000`. "Recycle existing faces" below adds that a second added quad, with a real
+`.paa` face texture and `0x0002C000`, was not drawn either: the flag was not what decided
+it, and what did was never found.
+
+One authoring rule follows. A bone-skinned textured selection must ALSO be listed in
 `CfgModels.sections[]`, or binarize emits `is_sectional=0 / sections=[]` and there is no
 draw call for the bone — being a `skeletonBones` entry is necessary but not sufficient.
-(2) The face texture must be a real `.paa` FILE: a procedural `#(argb,...)` face texture
-on new geometry produces `0x0000C000`. Procedurals are fine in rvmat stages, not as the
-face texture of a section you need drawn.
+A procedural `#(argb,...)` face texture is not a rule about being drawn: vanilla uses it
+on visible faces (the census above).
 
 Gate before every deploy that adds geometry: extract the PBO and parse the ODOL section
-table, asserting `is_sectional==1`, non-empty `sections`, and the `0x20000` bit. The LOD
-address table is found by chaining (`lod_end[i] == lod_start[i-1]`, max end ≈ file size);
-a naive scan for the first plausible table hits a false positive. Reference implementation:
-`<vehicle-import>\work\navscreen_planb\gate_sections.py` (built on an external ODOL→MLOD converter's
-`odol_reader`). String-only scans pass while the geometry is undrawable — that gate cost
-five wasted in-game cycles before it existed.
+table, asserting `is_sectional==1` and non-empty `sections`. Do not ask for the `0x20000`
+bit: it is absent from all 3,265 levels without an alpha section and from the early
+sections of the 124 mixed ones, so a gate that requires it fails most vanilla models. This
+gate catches a section that has no draw call for its bone and an empty selection; it
+cannot prove that a new face is drawn. The only proof of that is to see the geometry in
+the game. The LOD address table is found by chaining (`lod_end[i] == lod_start[i-1]`,
+max end ≈ file size); a naive scan for the first plausible table hits a false positive.
+Reference implementation: `<vehicle-import>\work\navscreen_planb\gate_sections.py` (built
+on an external ODOL→MLOD converter's `odol_reader`). String-only scans pass while the
+geometry is undrawable — that gate cost five wasted in-game cycles before it existed.
 
 **PAA files: always encode with ImageToPAA (added 2026-08-19):**
 A hand-rolled PAA whose mip chain runs below 4 px is invalid DXT. The failure mode depends
@@ -1161,6 +1189,8 @@ units, headroom accounting and what does NOT discriminate — is in
 
 35. **Missing DamageZone `memoryPoints[]` / Memory `dmgzone_*` points do NOT explain collision jerks or driving stutters (added 2026-08-30, LFQuad2).** `[MECHANISM VERIFIED]` The script contact path never reads `memoryPoints[]`. On 1.30.164289 `Transport.OnContact` cached the first contact of the tick, with the momentum change as its impulse (1.30.164289 `transport.c:318-346`; on 1.29 `CarScript.OnContact`, 1.29 `carscript.c:1454-1478`), and `CheckContactCache` applied `ProcessDirectDamage(..., zoneName, "EnviroDmg", "0 0 0", dmg)` (1.30.164289 `carscript.c:1291`, 1.30.164289 `:1364`); since 1.30.164423 the engine processes the contact natively, `OnContact` only logs (`transport.c:337-350`) and that call survives only in the obsolete `Transport.CheckContactCache` (`transport.c:843`). `DamageSystem.GetDamageZoneMap` only `ConfigGetTextArray(... componentNames)` (`damagesystem.c:63-68`). Zero `memoryPoints` hits in `scripts/**/*.c`; the same grep finds them in vehicle configs. Vanilla OffroadHatchback `class Chassis` has `componentNames[]` and no `memoryPoints[]` (`DZ/vehicles/wheeled/config.cpp:1101-1112`). `m_VFXComponent.ConvertMemPointToPosition("dmgZone_*")`, called from the ctor (`carscript.c:376-382`; 1.29 `GetMemoryPointPos`, 1.29 `carscript.c:393-406`), feeds `GetEnginePointPosWS` / `GetFrontPointPosWS` / … (`:322-348`) which have **zero callers**. Geometry is the contact mesh; a working referent can carry `dmgzone_*` only in FireGeometry (+ Memory for config parity). Do not spend an in-game cycle adding Memory `dmgzone_*` as a jerk fix. DISTINCT from #9 (missing `class Engine`/`FuelTank` stalls a started engine). Native `OnContact.zoneName` / `GetDamageZonePos` remain C++-opaque — even if they used memory points, that would change which zone loses HP, not the impulse.
 
+36. **A vehicle has one cargo grid; a second group with cargo of its own is an attachment in a fixed slot, and a `GUIInventoryAttachmentsProps` category without `selection` is reachable from outside and from a seat (added 2026-12-24).** Giving a vehicle several cargos means one `class Cargo` on the vehicle and, per group, an item class with its own `class Cargo` and an `inventorySlot[]` that the vehicle lists in `attachments[]`: the entity's own cargo is a single grid (`GetInventory().GetCargo()`, `3_game/entities/entityai.c:1825-1828`). Script lines and the reading behind both: `dayz-enforce-script-reference`, `references/dayz-1-30-enforce-script.md` §6, and `references/config-cpp.md` item 9. Read in the 1.30.164423 scripts, not measured in the game.
+
 ## NEW CAR — DAY-1 (run BEFORE the first in-game cycle; retro 2026-07-03)
 
 Retro of LFQuad→SUB_BRZ→MercedesAMGLF (~90-110 session-equivalents, ~180-220 in-game cycles across
@@ -1462,7 +1492,10 @@ references.
   trick (`IsInVehicle()`→false unlocks the weapon) plus `LinkToLocalSpaceOf` attach, frozen physics,
   `HumanGunnerCommand` pose, edge-detection raycast walk controller, leash/tether, per-vehicle JSON of up
   to 10 slots, and the client-authoritative weakness to fix. The **handheld free-gunner** family;
-  composes with the fixed-turret weapon recipe (vault `vehicle-weapon-system.md`).
+  composes with the fixed-turret weapon recipe (vault `vehicle-weapon-system.md`). For a gunner in a
+  **real crew seat** who fires a gun of the vehicle (the view, the body, the gun's angles, a seat out
+  of reach), see the section "A real crew seat with a gun of the vehicle" in the same file (added
+  2026-12-25).
 
 ### Imported-model pipeline (OBJ → DayZ `.p3d`)
 

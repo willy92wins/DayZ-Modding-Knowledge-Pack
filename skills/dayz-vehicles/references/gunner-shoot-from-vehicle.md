@@ -131,6 +131,194 @@ contract). Config is script-side (`CfgMods` + `CfgPatches`), no `config.bin`.
   the rider off — that's why the leash exists. Consider a defensive re-link on `EOnContact`, or turn it
   into a feature (thrown-off ragdoll above an impact-speed threshold).
 
+## A real crew seat with a gun of the vehicle: the view, the body, the gun's angles and a seat out of reach (added 2026-12-25)
+
+[EXACT][CLAIM-VEH-SEATED-GUNNER-130] This section is for a gunner in a **real crew seat** who
+fires a gun that belongs to the vehicle (one measured case: a helicopter `CarScript`, 13 seats,
+two window guns). It is not the attached rider with a rifle of his own that the rest of this
+file describes. Each point says what happens, why, and what worked.
+
+1. **The view goes to one end and stays there.** `DayZPlayerCameraBase.UpdateUDAngleUnlocked`
+   (`4_world/entities/manbase/dayzplayer/dayzplayercamera_base.c:152-196`) takes
+   `GetBaseAimingAngleUD()` (`:158`), the aim of the player on foot, as its target and sets
+   `pAngle` to it when the camera is tracking or `pAngleAdd` is non-zero
+   (`Math.AbsFloat(pAngleAdd) > 0.001`, `:160-173`), before limiting it to the look limits
+   (`:192`). Once `pAngleAdd` is non-zero and that aim lies outside the look limits (there:
+   the gun's travel was from -30 to 12 degrees, with an aim below -30), that reset happens on
+   every frame, the view climbs to the other limit and the mouse no longer moves it. What
+   worked: in the first-person vehicle camera, override `UpdateUDAngleUnlocked` and
+   `UpdateLRAngleUnlocked` for that seat only: the angle of the frame before plus `GetAimDelta`,
+   limited to the travel of the gun, with `pAngleAdd` at 0; `super` for every player who is not
+   in that seat.
+2. **The body looks with an angle of its own.** The engine turns head and arms of a seated
+   player with a look angle that is not the camera's; it started 21.6 degrees below the look
+   on foot (measured, origin unknown), and only `SetLookLimits` moves it. What worked: close
+   those limits around the angle of the gun on every tick, from `CommandHandler`, while the
+   seat is taken, and give the usual ones back (`-85, 85, -160, 160`) when it is left. On
+   every tick because the game sets its own again when an action that limits the view starts
+   or ends (`4_world/classes/useractionscomponent/actionmanagerbase.c:144,155`). Measured on
+   2026-12-25: hands 5 mm from the grips with the gun still, 11 at most; 19 at most while it
+   turned at up to 60 degrees per second.
+3. **The server must not animate the gun that the gunner moves.** A `SetAnimationPhase` made
+   on the server reaches the gunner's client late and fights the phases that his own view
+   sets. What worked: synchronize the angles as variables and set the phases on each client.
+   A synchronized variable needs the mod on both sides.
+4. **What the gun shows is one frame late.** Measured 0.98 frames at 20 frames per second,
+   with the window in the background: the game draws the model with the phase that was set in
+   the frame before. A view that uses the angle of this frame sees its sight trail on every
+   turn. The cure, the view taking the angle that is drawn, was written and not tried in the
+   game.
+5. **A seat deeper than 2 m is never offered**, because `ActionGetInTransport` uses
+   `CCTCursorNoRuinCheck` with `UAMaxDistances.DEFAULT` (that is in
+   `get-in-actions-and-proxy-pose.md`). What worked: in `CreateConditionComponents`, wrap
+   `m_ConditionTarget` in a condition of your own that asks the usual one first and, only for
+   those seats of that vehicle, accepts a longer distance from the head to the cursor's hit
+   (2.7 m there). Seen on 2026-12-25: the middle seat of the rear row, which was never
+   offered the day before, was entered from both doors.
+
+With these the gun followed the view from end to end (-30 to 12 degrees up and down; 29 and 26
+degrees across) in both guns on 2026-12-25, server and client on one PC. Not tried there: how
+the others see the gunner on a second client.
+
+[DESIGN] Code for points 1 and 2, written from the working mod with generic names (the travel
+constants are those of the tested build; `LOOK_AT_*` are the body's look angles at the ends
+of that travel; `GunSeatOf` and `GunAngles` stand for your own lookup of the seat and of the
+gun's angles, and as they are here they do nothing):
+
+```c
+// Not compiled in this form: it only passed this pack's offline script checker.
+const float GUN_PITCH_LOW = -30.0;   // degrees, gun pointing down
+const float GUN_PITCH_HIGH = 12.0;   // degrees, gun pointing up
+const float GUN_YAW = 29.0;          // degrees to either side
+const float LOOK_AT_LOW = 85.0;      // body look pitch with the gun at GUN_PITCH_LOW is -85
+const float LOOK_AT_HIGH = 85.0;     // body look pitch with the gun at GUN_PITCH_HIGH is +85
+const float LOOK_AT_END = 90.0;      // body look yaw with the gun at GUN_YAW
+const float PLAY = 0.05;             // degrees either side of the gun left to the body
+
+int GunSeatOf(PlayerBase player)            // yours: gun's seat while the player is in it, else -1
+{
+    return -1;
+}
+
+void GunAngles(PlayerBase player, out float yaw, out float pitch)   // yours: that gun, in degrees
+{
+    yaw = 0;
+    pitch = 0;
+}
+
+float LookUp(float pitch)
+{
+    if (pitch < 0)
+        return LOOK_AT_LOW * pitch / -GUN_PITCH_LOW;
+    return LOOK_AT_HIGH * pitch / GUN_PITCH_HIGH;
+}
+
+float LookAcross(float yaw)
+{
+    return LOOK_AT_END * yaw / GUN_YAW;
+}
+
+#ifndef SERVER
+modded class DayZPlayerCamera1stPersonVehicle
+{
+    protected int m_GunSeat = -1;
+
+    override void OnActivate(DayZPlayerCamera pPrevCamera, DayZPlayerCameraResult pPrevCameraResult)
+    {
+        super.OnActivate(pPrevCamera, pPrevCameraResult);
+        m_GunSeat = -1;
+    }
+
+    override void OnUpdate(float pDt, out DayZPlayerCameraResult pOutResult)
+    {
+        m_GunSeat = GunSeatOf(PlayerBase.Cast(m_pPlayer));
+        super.OnUpdate(pDt, pOutResult);
+    }
+
+    override float UpdateUDAngleUnlocked(out float pAngle, out float pAngleAdd, float pMin, float pMax, float pDt)
+    {
+        if (m_GunSeat < 0)
+            return super.UpdateUDAngleUnlocked(pAngle, pAngleAdd, pMin, pMax, pDt);
+        vector aim = m_pInput.GetAimDelta(pDt);
+        pAngle = Math.Clamp(pAngle + pAngleAdd + aim[1] * Math.RAD2DEG, GUN_PITCH_LOW, GUN_PITCH_HIGH);
+        pAngleAdd = 0;
+        return pAngle;
+    }
+
+    override float UpdateLRAngleUnlocked(out float pAngle, out float pAngleAdd, float pMin, float pMax, float pDt)
+    {
+        if (m_GunSeat < 0)
+            return super.UpdateLRAngleUnlocked(pAngle, pAngleAdd, pMin, pMax, pDt);
+        vector aim = m_pInput.GetAimDelta(pDt);
+        pAngle = Math.Clamp(pAngle + pAngleAdd + aim[0] * Math.RAD2DEG, -GUN_YAW, GUN_YAW);
+        pAngleAdd = 0;
+        return pAngle;
+    }
+}
+#endif
+
+modded class PlayerBase
+{
+    protected bool m_LookHeld;
+
+    override void CommandHandler(float pDt, int pCurrentCommandID, bool pCurrentCommandFinished)
+    {
+        super.CommandHandler(pDt, pCurrentCommandID, pCurrentCommandFinished);
+        if (pCurrentCommandID != DayZPlayerConstants.COMMANDID_VEHICLE || pCurrentCommandFinished)
+            return;
+        HumanCommandVehicle ride = GetCommand_Vehicle();
+        if (ride && GunSeatOf(this) >= 0 && !ride.IsTransitioning())
+        {
+            float yaw, pitch;
+            GunAngles(this, yaw, pitch);
+            m_LookHeld = true;
+            SetLookLimits(LookUp(pitch) - PLAY, LookUp(pitch) + PLAY, LookAcross(yaw) - PLAY, LookAcross(yaw) + PLAY);
+        }
+        else
+            FreeGunLook();
+    }
+
+    override void OnCommandVehicleFinish()
+    {
+        FreeGunLook();
+        super.OnCommandVehicleFinish();
+    }
+
+    protected void FreeGunLook()
+    {
+        if (!m_LookHeld)
+            return;
+        m_LookHeld = false;
+        SetLookLimits(-85, 85, -160, 160);
+    }
+}
+```
+
+## A mounted gun's travel: measure the clear view around the sight first (added 2026-12-24)
+
+Before fixing the travel of a mounted gun, compute the clear view around the sight at every yaw
+and pitch against the hull, not only straight ahead. [EXACT][CLAIM-VEH-GUNNER-CLEAR-VIEW-130] In
+one measured case (a helicopter `CarScript`, 13 seats, two window guns; computed offline on one
+hull, 2026-12-24, not seen in the game):
+
+- A window post came between the eye and the sight beyond 27 degrees towards the tail. A drawing of
+  the gun pointing straight ahead did not show it: the obstacle was not in front, it was at the
+  side of the arc.
+- The travel was cut to what is clear: 33 degrees towards the nose and 27 degrees towards the tail
+  for each gun (before: 36 degrees each side), 12 degrees up and 30 degrees down.
+- The author reports the sight clear with an 8-degree margin at 420 positions of the two guns: 21
+  yaws every 3 degrees, from -27 to +33 for the left gun and from -33 to +27 for the right one, by
+  10 pitches from 12 down to -30 degrees (the author's programs walk that grid, give the free
+  degrees to each side of the sight at one angle, and take the margin in degrees).
+- The eye also slides forward along the sight line: up to 0.20 m with the gun pointing 30 degrees
+  down, and up to 0.30 m as `|yaw|` rises from 9 to 27 degrees, the larger of the two.
+
+How to check it: from the eye position, cast a ray along the sight line and 6 more around it — m
+degrees left and right, m up, `0.6 * m` down (0.6 times the margin, in degrees), and m/2 to each
+side — against the hull triangles, and keep a (yaw, pitch) direction only when all 7 rays hit
+nothing within 3 m. Do that at every yaw and pitch of the intended
+arc, for each gun, in the hull frame.
+
 ## Cross-references
 
 - `vehicle-weapon-system.md` (vault `DayZ_Vehicle_Skill/patterns`) — the fixed-turret sibling pattern.

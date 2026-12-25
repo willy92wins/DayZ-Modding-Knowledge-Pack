@@ -67,6 +67,17 @@ def _line_of(text: str, index: int) -> int:
     return text.count("\n", 0, index) + 1
 
 
+def _iter_matches_with_line(pattern, text: str):
+    """Yield matches and physical line numbers with disjoint newline counts."""
+    line = 1
+    previous = 0
+    for match in pattern.finditer(text):
+        start = match.start()
+        line += text.count("\n", previous, start)
+        previous = start
+        yield match, line
+
+
 def _match_not_in_line_comment(text: str, start: int) -> bool:
     """True if the match at `start` is not preceded by // earlier on its own line."""
     line_start = text.rfind("\n", 0, start) + 1
@@ -99,20 +110,21 @@ def collect_widget_names(layouts: list[Path]) -> set[str]:
 
 def collect_widget_refs(sources: list[Path], root: Path) -> list[dict]:
     refs: list[dict] = []
+    root_cache = [] if type(root) is type(Path()) else None
     for sp in sources:
         raw = _read(sp)
         text = _strip_block_comments(raw)
-        rel = _rel(sp, root)
-        for m in _FIND_ANY_RE.finditer(text):
+        rel = _rel(sp, root, root_cache)
+        for m, line in _iter_matches_with_line(_FIND_ANY_RE, text):
             if not _match_not_in_line_comment(text, m.start()):
                 continue
-            refs.append({"name": m.group(1), "file": rel, "line": _line_of(text, m.start()), "kind": "FindAnyWidget"})
-        for m in _FIND_PATH_RE.finditer(text):
+            refs.append({"name": m.group(1), "file": rel, "line": line, "kind": "FindAnyWidget"})
+        for m, line in _iter_matches_with_line(_FIND_PATH_RE, text):
             if not _match_not_in_line_comment(text, m.start()):
                 continue
             leaf = m.group(1).replace("\\", "/").rstrip("/").split("/")[-1]
             if leaf:
-                refs.append({"name": leaf, "file": rel, "line": _line_of(text, m.start()), "kind": "FindWidget(leaf)"})
+                refs.append({"name": leaf, "file": rel, "line": line, "kind": "FindWidget(leaf)"})
     return refs
 
 
@@ -145,22 +157,30 @@ def collect_str_keys(stringtables: list[Path]) -> set[str]:
 def collect_str_refs(sources: list[Path], root: Path) -> list[dict]:
     refs: list[dict] = []
     seen: set[tuple] = set()
+    root_cache = [] if type(root) is type(Path()) else None
     for sp in sources:
         text = _strip_block_comments(_read(sp))
-        rel = _rel(sp, root)
-        for m in _STR_REF_RE.finditer(text):
+        rel = _rel(sp, root, root_cache)
+        for m, line in _iter_matches_with_line(_STR_REF_RE, text):
             key = m.group(1)
-            k = (rel, _line_of(text, m.start()), key.upper())
+            k = (rel, line, key.upper())
             if k in seen:
                 continue
             seen.add(k)
-            refs.append({"key": key, "file": rel, "line": _line_of(text, m.start())})
+            refs.append({"key": key, "file": rel, "line": line})
     return refs
 
 
-def _rel(p: Path, root: Path) -> str:
+def _rel(p: Path, root: Path, root_cache: list[Path] | None = None) -> str:
     try:
-        return p.resolve().relative_to(root.resolve()).as_posix()
+        resolved_p = p.resolve()
+        if root_cache is None:
+            resolved_root = root.resolve()
+        else:
+            if not root_cache:
+                root_cache.append(root.resolve())
+            resolved_root = root_cache[0]
+        return resolved_p.relative_to(resolved_root).as_posix()
     except ValueError:
         return p.as_posix()
 

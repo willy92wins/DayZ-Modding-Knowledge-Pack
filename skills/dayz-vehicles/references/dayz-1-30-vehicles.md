@@ -26,6 +26,7 @@ Migration of a 1.29 *car* mod also lives in `dayz-motorbikes/references/vehicle-
 | Ganged rear bulbs | — | `HasGangedTailAndBrakeLights()` (default false) | `CarScript.c:475-478,1957-1990` |
 | High-speed geom | changelog only | config `speedGeomActivation` + `speedGeoms[]` | `vehicles_singletrack\config.cpp:230-231`; changelog MODDING |
 | Motorbike 3PP camera | — | `DAYZCAMERA_3RD_VEHICLE_MOTORBIKE = 32` | `DayZPlayerCameras.c:20,63` — detail in `dayz-motorbikes/references/rider-animation.md` |
+| Contact damage | script `OnContact` with a cached contact | native: the engine reads the script override of `GetContactDamageCoef()` | `transport.c:701-704`, `:330`, `:746-748`; section 12 |
 
 [EXACT][CLAIM-ODOL-V56-130] Vanilla P3Ds on 1.30 Exp are ODOL **v56** (1.29 stable: v54); read the P3D header (bytes 4-7) before any extraction or parity tooling on a new build — a v54 reader fails with `ValueError: subsection not found`. [DESIGN] Preflight: on a new build, run a positive control with the previous build's reader before starting vehicle parity work. Measured headers: `Motorbike_01`/`Motorbike_02` and `offroadhatchback` read 56 on 1.30.164014 Exp; the 1.29 `offroadhatchback.p3d` reads 54 and converts cleanly. Full motorbike anatomy tables read from the v56 binaries: `dayz-motorbikes/references/vanilla-p3d-anatomy.md`. An external ODOL->MLOD converter needs a v56-capable reader for 1.30 vanilla models.
 
@@ -304,6 +305,22 @@ Vanilla also registers the two-handed carry profile of each ruined class (`dayzp
 Every vanilla 1.30 car wheel also declares `tyreType`, `tyreRoughness`, `tyreLongitudinalFriction` and `tyreLateralFriction`, which a 1.29 wheel does not (values and ranges: `dayz-motorbikes/references/vehicle-1.30-refactor.md`, section 3). The LFQuad took the `Offroad_02_Wheel` set (0, 1, 1.5, 1.8). A copy of that build with a manual gearbox, driven through the MCP bridge on 1.30.164200, reached 46 km/h in about 4.6 s and 71 km/h in 8.4 s on grass, and turned about 77 degrees in 2.8 s at full lock and 40 km/h without rolling over.
 
 [EXACT][CLAIM-VEH-RUINED-OVERRIDES-REDUNDANT-130] A 1.29 mod that already shipped `_Ruined` twins and returned them from overrides of `CarWheel.GetRuinedReplacement()` and `CarWheel_Ruined.GetReplacement()` still compiles on 1.30: both methods remain and now read the names `SetReplacementTypes()` derived (`inventoryitem.c:215-218`, `:342-345`), which are the names such overrides return. Arma2Quad v1.0.1 dropped its four overrides and kept empty script classes, the way vanilla declares its wheels (`inventoryitem.c:455-474`). In game on the stable 1.30.164200 DayZDiag (2026-10-26) its four wheel classes reported their own script class in `entities_query`, no `SetReplacementTypes` error was logged, each ruined wheel fitted the two slots of its own axle and was refused by the other's, and the mounted ruined wheels drew their own torn-tyre models through their proxies. A copy with a manual gearbox and the `Offroad_02_Wheel` tyre set reached 34 to 39 km/h in 2.8 s, turned about 65 degrees in 2.3 s at full lock and 38 to 47 km/h without rolling over, and stopped from about 38 km/h in about 1.6 s.
+
+## 12. Contact damage is native and reads `GetContactDamageCoef()`
+
+[EXACT][CLAIM-VEH-CONTACT-COEF-NATIVE-130] Contact damage of a heavy vehicle that spawns on a slope, measured on a DayZDiag 1.30.164484 dedicated server, 2026-12-24: two classes of the same 15,100 kg `CarScript`, with its wheels as solid components of the collision geometry, equal but for what `GetContactDamageCoef()` returns: 0.058, the value that `CarScript` sets (`carscript.c:223`, returned at `:1283-1286`), and 0.0055, the first one scaled by mass. Engine health out of 1000, 3 s and 12 s after the spawn, with nothing around:
+
+| Ground | 0.058 | 0.0055 | Contacts on the Engine zone, strongest |
+|---|---|---|---|
+| level | 1000 | 1000 | none |
+| 0.3 degrees | 207 | 1000 | 7, 20,115.5 N s |
+| 1.9 degrees | 0 | 829 | 8, 34,927.3 N s |
+
+The contacts were the same with both. So the engine's own contact damage reads the script override of `GetContactDamageCoef()` (`transport.c:701-704`; `:330` says that contact damage is processed natively, `:746-748` marks `CheckContactCache` obsolete), and the wheels resting on the ground are charged to the zone they belong to.
+
+What to do: a vehicle much heavier than a car returns a smaller coefficient, `0.058 * car mass / its mass` as a start, and is checked by spawning it on a slope and reading its zones. `dayz-motorbikes` `SKILL.md:243` (LL-507) has the same rule for a light one.
+
+Not measured: other vehicles, how the engine turns an impulse into damage, and builds before 1.30.164423.
 
 ## Migration checklist (1.29 car → 1.30)
 

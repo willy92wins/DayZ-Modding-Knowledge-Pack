@@ -111,8 +111,11 @@ def _round_float(value: float) -> float:
     return 0.0 if rounded == 0 else rounded
 
 
+_NORMALIZE_SCALAR_TYPES = (bool, str, int)
+
+
 def _normalize_value(value: Any) -> Any:
-    if value is None or isinstance(value, (bool, str, int)):
+    if value is None or isinstance(value, _NORMALIZE_SCALAR_TYPES):
         return value
     if isinstance(value, float):
         return _round_float(value)

@@ -357,20 +357,45 @@ def _resolve_layout(layout_ref: str, scenario_dir: Path) -> Path:
         ) from error
 
 
+class _TokenCache:
+    """One recent immutable token stream, scoped to one collection composition."""
+
+    def __init__(self) -> None:
+        self._entry: tuple[tuple[Path, str, str], tuple[parse.Token, ...]] | None = None
+
+    def get(self, key: tuple[Path, str, str]) -> tuple[parse.Token, ...] | None:
+        entry = self._entry
+        return entry[1] if entry is not None and entry[0] == key else None
+
+    def put(self, key: tuple[Path, str, str], tokens: tuple[parse.Token, ...]) -> None:
+        self._entry = (key, tokens)
+
+
 def _parse_layout(
     layout_ref: str,
     scenario_dir: Path,
     viewport: tuple[int, int],
+    *,
+    token_cache: _TokenCache | None = None,
 ) -> tuple[Path, list[ComposedNode]]:
     path = _resolve_layout(layout_ref, scenario_dir)
     source = _display_path(path)
     try:
-        document = parse.parse_file(
-            path,
-            canvas_width=viewport[0],
-            canvas_height=viewport[1],
-            source_path_override=source,
-        )
+        if token_cache is None:
+            document = parse.parse_file(
+                path,
+                canvas_width=viewport[0],
+                canvas_height=viewport[1],
+                source_path_override=source,
+            )
+        else:
+            text = path.read_text(encoding="utf-8-sig")
+            key = (path, source, text)
+            tokens = token_cache.get(key)
+            if tokens is None:
+                tokens = tuple(parse.tokenize(text, source))
+                token_cache.put(key, tokens)
+            document = parse._document_from_tokens(tokens, source, viewport[0], viewport[1])
     except FileNotFoundError as error:
         raise ScenarioError(
             "SCENARIO-LAYOUT-MISSING",
@@ -500,13 +525,14 @@ def _compose_collections(
     scenario_source: str,
     viewport: tuple[int, int],
 ) -> None:
+    token_cache = _TokenCache()
     for selection in state.get("collections", []):
         collection = collections[selection["collection"]]
         mount = _find_mount(roots, collection["mount"], scenario_source)
         items = {item["key"]: item for item in collection["items"]}
         for item_key in selection["items"]:
             item = items[item_key]
-            _, item_roots = _parse_layout(item["layout"], scenario_dir, viewport)
+            _, item_roots = _parse_layout(item["layout"], scenario_dir, viewport, token_cache=token_cache)
             if len(item_roots) != 1:
                 raise ScenarioError(
                     "SCENARIO-SCHEMA-INVALID",
@@ -677,16 +703,16 @@ def _serialize_nodes(
     return result
 
 
-def _count_nodes(nodes: list[dict[str, Any]]) -> int:
-    return sum(1 + _count_nodes(node["children"]) for node in nodes)
-
-
-def _count_collection_items(nodes: list[dict[str, Any]]) -> int:
-    return sum(
-        (1 if node.get("collection_id") and node.get("item_key") else 0)
-        + _count_collection_items(node["children"])
-        for node in nodes
-    )
+def _count_tree(nodes: list[dict[str, Any]]) -> tuple[int, int]:
+    widget_count = len(nodes)
+    collection_item_count = 0
+    for node in nodes:
+        if node.get("collection_id") and node.get("item_key"):
+            collection_item_count += 1
+        child_widgets, child_items = _count_tree(node["children"])
+        widget_count += child_widgets
+        collection_item_count += child_items
+    return widget_count, collection_item_count
 
 
 def compose_scenario(
@@ -765,6 +791,7 @@ def compose_scenario(
             [],
             set(),
         )
+        widget_count, collection_item_count = _count_tree(serialized_roots)
         return {
             "entrypoint": _display_path(entry_path),
             "roots": serialized_roots,
@@ -773,8 +800,8 @@ def compose_scenario(
             "schema_version": SCHEMA_VERSION,
             "state": selected_state,
             "stats": {
-                "collection_item_count": _count_collection_items(serialized_roots),
-                "widget_count": _count_nodes(serialized_roots),
+                "collection_item_count": collection_item_count,
+                "widget_count": widget_count,
             },
             "viewport": {
                 "height": viewport[1],

@@ -158,7 +158,7 @@ class CfgVehicles
    `CMD_ACTIONFB_PICKUP_HEAVY`; `ActionTakeMaterialToHands.c:114-122`). All paths under `scripts/4_World/`.
    Vanilla gear also sets `absorbency` and `lootTag[]`, which no script reads; their engine meaning is not
    documented here.
-9. **`GUIInventoryAttachmentsProps`** — resolved by `TypeAttachmentGroupsDataHolder` (`TypeAttachmentGroupDataHolders.c:39`) under weapons / magazines / vehicles. Vicinity category reach is a 1.5 m dome (`AttachmentCategoriesRow.c:764`).
+9. **`GUIInventoryAttachmentsProps`** — resolved by `TypeAttachmentGroupsDataHolder` (`TypeAttachmentGroupDataHolders.c:39`) under weapons / magazines / vehicles. Vicinity category reach is a 1.5 m dome (`AttachmentCategoriesRow.c:764`); the category's `selection` is optional, and a category without it is reachable from outside and from a seat. One entity has one `class Cargo` grid: a second group with cargo of its own is an item attached in a fixed slot, with its own `class Cargo`. Script lines and the reading behind both: `dayz-1-30-enforce-script.md` §6.
 10. **Rebuilding slots `RB_LvL*`** — `CfgSlots` in `exp\scripts\scripts\config.cpp:2915` (`Slot_RB_LvL1_Log`, `name = "RB_LvL1_Log"`, `stackMax = 15`) plus LvL1/2/3 plank/nail/sheet/brick/wire/mortar and LvL1/2 rope/stick. Also new: `Slot_Att_CodeLock*`, `Slot_Att_CombinationLock*_Wood/Metal`, `Slot_NBC*`, motorbike wheel/shield slots. Duplicate members inside one class now fail the binarizer (`[CHANGELOG]` — skill `dayz-pbo-build`).
 
 ### hiddenSelections System
