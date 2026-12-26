@@ -60994,7 +60994,7 @@
           "decision": "adopt",
           "decision_evidence": "Frame-time telemetry design from GetTickTime delta, fixed histogram, metrics, UTC pitfall and EnProfiler API with source lines.",
           "license": "MIT",
-          "source_hash": "439b37641091fb946b0b0ddc5555b805ca6837c9ed4dac815dbabc26a492b9fd",
+          "source_hash": "ccaa125d284ff44cc47e4e52e51f6756ae3a37437c14dec147834a58e3882b01",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-server-performance/references/measuring.md",
           "source_revision": "dayz-server-performance@2026-12-16",
@@ -61002,7 +61002,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "439b37641091fb946b0b0ddc5555b805ca6837c9ed4dac815dbabc26a492b9fd",
+      "output_hash": "ccaa125d284ff44cc47e4e52e51f6756ae3a37437c14dec147834a58e3882b01",
       "output_path": "skills/dayz-server-performance/references/measuring.md",
       "routing_artifact_id": "skill/dayz-server-performance",
       "verification_level": "offline_tested"
@@ -61114,7 +61114,7 @@
           "decision": "adopt",
           "decision_evidence": "Design proposal for a fair A/B by player-count bins, off vs defaults and one switch at a time.",
           "license": "MIT",
-          "source_hash": "ce8267c5d79707746f51a67ff3ffda613f35aa10529040bb59f3e868c7c419ae",
+          "source_hash": "7c5c90a7cf8cd304fdf4b6ea1967922069c106f9f7d2ac696b1dc86d4a93f602",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-server-performance/references/ab-method.md",
           "source_revision": "dayz-server-performance@2026-12-16",
@@ -61122,7 +61122,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ce8267c5d79707746f51a67ff3ffda613f35aa10529040bb59f3e868c7c419ae",
+      "output_hash": "7c5c90a7cf8cd304fdf4b6ea1967922069c106f9f7d2ac696b1dc86d4a93f602",
       "output_path": "skills/dayz-server-performance/references/ab-method.md",
       "routing_artifact_id": "skill/dayz-server-performance",
       "verification_level": "offline_tested"
