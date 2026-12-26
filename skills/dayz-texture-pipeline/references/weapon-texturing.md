@@ -96,6 +96,7 @@ Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) befo
 - `_co` luma (`p50 = 49.1`), `_nohq` (`127 / 128 / 248`) and all `SWIZ` tags matched vanilla.
 - Yet **`_smdi` G (specular) sat at `p50 = 136` (`p10 = 109`, `p90 = 166`; M4A1 `151`, AKM `150`)** — **3×–4.2× above vanilla** (`DZ\weapons` `46`, M4 `36`, AKM `58`, SNAFU `53`, A6 `44`) — because the importer copied the single-channel `_SpecMap` luminance into **both** `G` and `B` (`G == B`).
 - Even with `.rvmat` `specular[]` lowered from `{1,1,1,1}` to vanilla `{0.72,0.72,0.72,1}`, effective specular stayed **2.4×–3.8× too high** and every firearm read like shiny plastic.
+- Why G hurts so much: the sun highlight is `specular[] × G × F0 × specularPower` strong, up to a power of 137, and B cannot dim it (measured in game, `pbr-to-super.md`). A matt polymer needs a low `specularPower` of its own, so keep it in a different rvmat from the metal.
 - **Fix without losing gloss contrast or re-baking from source:** scale only the 6-bit DXT1 **G** endpoint (`c0`, `c1`) by `~0.35` (skipping any block where the edit flips `c0 > c1`, keeping `B` gloss untouched, and recomputing `AVGC` G), bringing `p50` to `~48–54` (size delta `< 0.5%` when re-compressed with `lzokay`).
 - **Automated check:** run `python scripts/paa_avgc_audit.py <mod_data_dir>` to flag `_smdi` G medians above vanilla p90 (`84`), `G == B` copies, and unexpected `SWIZ` tags.
 - **Neutral `Stage4`:** write `color(1,1,1,1,AS)`, vanilla's usual form. `color(0,1,1,1)` is neutral too (occlusion is G, here 1) and vanilla ships it, so it is not an error. No vanilla Super material leaves G below 1 untagged, as in `color(0.5,0.5,0.5,1)`; `scripts/rvmat_lint.py` warns about that (`SUPER_STAGE4_MISSING_AS_TAG`).
@@ -299,7 +300,7 @@ it.
 2. Size by category, as vanilla does: 2048 for weapon bodies, 1024 for attachments and magazines, 512 to 1024
    for ammunition.
 3. Copy the rvmat of the closest vanilla weapon, including its fresnel and env, then check the AVGC medians
-   against the vanilla column, not a mod's. From a PBR set, convert the metal with `metal-pbr-calibration.md`.
+   against the vanilla column, not a mod's. From a PBR set, convert with `pbr-to-super.md`.
 4. Each base material gets `_damage` and `_destruct` that change Stage3 to the generic weapon macro. Both
    may also darken Stage2 DT, as vanilla does (0.4 at damage, 0.3 at destruct).
 5. Write one `camo` hidden selection per swappable zone. A `reddot` slot starts as `""`. `healthLevels[]` lists

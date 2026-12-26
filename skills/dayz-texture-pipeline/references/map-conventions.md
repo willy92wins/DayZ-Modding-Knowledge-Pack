@@ -238,12 +238,10 @@ specular, its black (insulators: wood, cloth, plastic) becomes zero specular, wh
 
 - Arithmetic, checked offline: 4 % linear encoded to sRGB = 0.2209 → **56 = 0x38**; read back as sRGB it is 3.95 %.
   56 sits inside the G ranges of the table above for rubber, plastic and wood (20-90).
-- **Not verified: whether the Super shader decodes `_smdi` G as sRGB.** If it reads G as raw linear, 0x38 is 0.22
-  of full scale, about 5.6 times the intended 4 %; and that G behaves like a PBR F0 at all is not established
-  either, so neither number is a calibrated reflectance. The rule rests on the sRGB assumption; confirm against a vanilla `_smdi` or in game
-  before treating 0x38 as a calibrated value instead of a sensible starting point. A hint against it: DayZ Tools
-  `Bin/ImageToPAA/TexConvert.cfg` comments the colour classes (`_co`, `_ca`, macro) as "sRGB color space" and gives
-  `*_smdi.*` no such comment (read 2026-10-07). A comment, not the shader, so it does not settle the question.
+- **The assumption is wrong: Super reads `_smdi` as plain numbers** (measured in game 2026-12-26, `pbr-to-super.md`). 0x38 is 0.22 of
+  full scale. What a texel reflects head-on is `specular[] × G × F0`, with F0 from the Stage6 curve, so there is no level of G that means
+  4 % by itself: with `specular[]` 1.2 and `fresnel(0.9,1.8)` it is 18 of 255, and 56 would be 12.5 %. It fits the
+  comments of DayZ Tools `Bin/ImageToPAA/TexConvert.cfg`, which call the colour classes "sRGB color space" and `*_smdi.*` nothing.
 - Strykar's right-click tool (`DayZ_Specular_Converter.zip`, ImageMagick) composites solid #383838 over the
   metallic map using the inverted metallic map as mask. Derived from ImageMagick's masked-composite rule for opaque
   inputs without an alpha channel (with alpha, ImageMagick masks by the mask's alpha instead of its intensity), not
@@ -272,7 +270,7 @@ where `base` is the surface's dielectric specular level (about 0.03-0.22) and `0
 - Do not treat a Principled roughness of exactly 0.5 as "unset" unless the importer is known to leave that default on untouched materials. The add-on applies that sentinel only when there is no roughness map, with a tolerance of 1e-4, and also treats a linked-but-unresolved roughness (no float value) as default. A deliberate 0.5 is a valid roughness and silently replacing it with a per-surface gloss makes the output depend on an invisible default; record whether a constant roughness was authored or defaulted, and prefer an explicit marker over 0.5 as the sentinel.
 
 The vanilla levels measured on 2026-12-26 confirm that the cap is too low for exposed metal, and that the base colour has to be
-darkened as well: see `metal-pbr-calibration.md` before converting a metal surface.
+darkened as well: see `pbr-to-super.md` before converting a PBR set.
 
 ### Resolving PBR siblings next to the albedo (added 2026-11-30)
 
@@ -442,6 +440,26 @@ A 2048 cap is a pipeline policy, not an engine or `ImageToPAA` limit: 4K is used
 When baking `_smdi` and `_as`, take the output resolution from the largest contributing map (metal, roughness, AO), not from the colour map alone. The add-on does the opposite: it sizes both maps from the colour map alone (power-of-two, capped at 2048), or at 512 squared when there is no colour map. A model with a 2048 roughness map and no `_co` otherwise bakes the SMDI at 512 squared, and a 2048 roughness under a 1024 `_co` is resampled to 1024. If the maps differ in size, record the resampling and check UV alignment after scaling.
 
 Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+### How ImageToPAA makes the smaller copies (added 2026-12-26)
+
+(claim: CLAIM-TEX-IMAGETOPAA-LEVELS) Every PAA carries copies of 1/2, 1/4, 1/8 and so on, and the game shows them as soon as the
+object is a little away. The suffix decides how ImageToPAA makes them. Measured with 256² test patterns under each suffix, decoding
+every level:
+
+| Suffix | How the copies are averaged | Consequence |
+| --- | --- | --- |
+| `_co`, `_ca` | as light: a one-pixel black and white pattern becomes 188 | correct for colour |
+| `_smdi`, `_as`, `_mc`, `_sm`, `_mco`, `_lco`, `_mask`, `_dxt1`, `_dxt5` | as stored numbers: the same pattern becomes 127 or 128 | correct for data. A colour map exported as `_dxt1` gets darker with distance |
+| `_ca`, `_cat`, `_can` | colour weighted by alpha: transparent texels do not leak in | the colour under alpha 0 does not matter in the copies |
+| `_mc`, `_dxt5` | colour and alpha apart | the colour under alpha 0 does leak in: paint it like its neighbours |
+| `_dt`, `_cdt`, `_nof`, `_nofhq` | average, then a fade to neutral | contrast left at levels 0 to 6 of a `_dt`: 100, 100, 81, 74, 66, 50 and 25 % |
+| `_nohq`, `_no`, `_ns`, `_nopx`, `_novhq` | average, then normalised again | relief finer than the copy disappears without a trace: slopes of 35° to both sides became a flat normal |
+
+- A `_dt` takes its three channels from the **alpha** of the source. An opaque PNG gives a white detail map, not the drawing.
+- The last row is why a surface with fine relief looks more polished from a distance: the relief goes and the gloss stays. See
+  `pbr-to-super.md`, "Fine relief at a distance".
+- The `AVGC` tag of a `_co` is averaged as light too: bands of 64 and 192 give 146, against 128 in a `_smdi`.
 
 ### Sourcing image files and PBR map pairing (added 2026-11-30)
 

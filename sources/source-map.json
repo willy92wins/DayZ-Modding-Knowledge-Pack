@@ -4302,17 +4302,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Unreleased entry for the metal PBR calibration of dayz-texture-pipeline (2026-12-26).",
+          "decision_evidence": "Unreleased entry for pbr-to-super.md and pbr_to_dayz.py --profile. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "905a0e9b1010ef316af0976626a8a70c6e7d2327a96c12821072c5715ac2fd9b",
+          "source_hash": "79dac7fd793d91ddfed8f03386110948510443a61dd09c47e37820974598b44a",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "905a0e9b1010ef316af0976626a8a70c6e7d2327a96c12821072c5715ac2fd9b",
+      "output_hash": "79dac7fd793d91ddfed8f03386110948510443a61dd09c47e37820974598b44a",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23147,17 +23147,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Routes metal PBR work to metal-pbr-calibration.md and names the --metal-profile option. (2026-12-26)",
+          "decision_evidence": "Routes PBR work to pbr-to-super.md, names the --profile option and puts the Super conversion before MatPBR. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "8560f8874445678e8b845d406fabaa5abb63955b42889f16fcc97b062eb4109c",
+          "source_hash": "ec06cb543f93842d1e5a55243ff22df405a78746996077e0219ea194ffa7e750",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8560f8874445678e8b845d406fabaa5abb63955b42889f16fcc97b062eb4109c",
+      "output_hash": "ec06cb543f93842d1e5a55243ff22df405a78746996077e0219ea194ffa7e750",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23393,17 +23393,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Pointer from the metallic/roughness formula to metal-pbr-calibration.md. (2026-12-26)",
+          "decision_evidence": "Corrects the sRGB assumption about _smdi G with the measured response, points to pbr-to-super.md, and adds a table of how ImageToPAA builds the smaller levels under each suffix. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "e8e92caafcdabc92816de1034c8569a151b738ac56c6adb8af843c3a41044e2d",
+          "source_hash": "393d819b42e81b188b542b0b76a284241dbf099809cbb36e4610cf79c8811790",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e8e92caafcdabc92816de1034c8569a151b738ac56c6adb8af843c3a41044e2d",
+      "output_hash": "393d819b42e81b188b542b0b76a284241dbf099809cbb36e4610cf79c8811790",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23452,33 +23452,43 @@
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "MatPBR measured in game; census of vanilla .emat files corrects an earlier statement. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "bab9c597182f64c89e15656dec6ac923d501c872e3f048902648748caaabaf4d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "87a956eaa9c3c5eb73dad2349bfdf209f92fb00ca037c62b3b56dc9f4c6c2e00",
+      "output_hash": "bab9c597182f64c89e15656dec6ac923d501c872e3f048902648748caaabaf4d",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
     },
     {
-      "artifact_id": "file/skills/dayz-texture-pipeline/references/metal-pbr-calibration.md",
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Original measurements on vanilla files and an offline comparison of PBR-to-Super conversions, 2026-12-26. No third-party payload and no in-game claim.",
+          "decision_evidence": "Original measurements: response of the Super shader in game, levels of vanilla files, and the conversion derived from both, 2026-12-26. No third-party payload.",
           "license": "MIT",
-          "source_hash": "8a339faf979cbac84695b0374adb373813f8b6e81dee7db1978b2f3158d9490f",
+          "source_hash": "db46f2e8a8dc513ac70213fe86fb9e75658d75be8d5df234cd7aeec22eb6f7af",
           "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/references/metal-pbr-calibration.md",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8a339faf979cbac84695b0374adb373813f8b6e81dee7db1978b2f3158d9490f",
-      "output_path": "skills/dayz-texture-pipeline/references/metal-pbr-calibration.md",
+      "output_hash": "db46f2e8a8dc513ac70213fe86fb9e75658d75be8d5df234cd7aeec22eb6f7af",
+      "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     },
@@ -23588,10 +23598,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "specularPower sets the strength of the sun highlight; pointer to the measured environment images. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "57d0f39ca8f0619ec538e5db56dc860220feefcd5c1701eb26d6ca08e68f77b1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c8de94fd97cc317ed188c7fcefe074488e8619449f3d068e6afa409bb9f60242",
+      "output_hash": "57d0f39ca8f0619ec538e5db56dc860220feefcd5c1701eb26d6ca08e68f77b1",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23949,17 +23969,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Checklist item 3 points at metal-pbr-calibration.md. (2026-12-26)",
+          "decision_evidence": "Checklist item 3 points at pbr-to-super.md; why a high G reads as shiny plastic. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "ed8230924235f896f15623d55515593b92b7ee00a87358dde3efce9ccccfbef9",
+          "source_hash": "c42d5077d3396c5265ba2e823b466633e4cc8d3c4ad76fe01710ab4902441fb4",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ed8230924235f896f15623d55515593b92b7ee00a87358dde3efce9ccccfbef9",
+      "output_hash": "c42d5077d3396c5265ba2e823b466633e4cc8d3c4ad76fe01710ab4902441fb4",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24123,17 +24143,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Opt-in metal_profile (weapon, tool): darkens colour and raises specular where metallic is white; refuses to run without a metallic source; default output unchanged. Run on a real weapon set through ImageToPAA: metal luma 62, G x specular 100 to 106. Not tested in game. (2026-12-26)",
+          "decision_evidence": "Opt-in profile (physical, weapon, tool), --tint-specular and --specular-power. physical inverts the Super response measured in game, with specularPower from the roughness map; weapon and tool copy vanilla metal levels. Default output unchanged. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "f99f50aebd68c3d3d0350a8413159ea6b1a3b1dfdab705db08b16b9f619bbc9e",
+          "source_hash": "5cb949bf7dfecf352053c146f46d837fc170bf8b827d062d1dfa7f41f1540fa4",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f99f50aebd68c3d3d0350a8413159ea6b1a3b1dfdab705db08b16b9f619bbc9e",
+      "output_hash": "5cb949bf7dfecf352053c146f46d837fc170bf8b827d062d1dfa7f41f1540fa4",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24331,17 +24351,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Tests for metal_profile: levels, opt-in default, rejection of a missing metallic source or unknown name, CLI. Synthetic fixtures. (2026-12-26)",
+          "decision_evidence": "Tests for the profiles: levels, options, opt-in default, rejection of a missing metallic source, CLI. Synthetic fixtures. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "bc3f7411c7c92150e9ddbd9cb3351d88b9b853d0dc43e099a028b8a713a7d810",
+          "source_hash": "7171b109e0985305cc7c69356140558b253dbfe1396e0914e84554e96c28a351",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bc3f7411c7c92150e9ddbd9cb3351d88b9b853d0dc43e099a028b8a713a7d810",
+      "output_hash": "7171b109e0985305cc7c69356140558b253dbfe1396e0914e84554e96c28a351",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -34000,17 +34020,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Two claims for metal-pbr-calibration.md; line ranges of SKILL.md and map-conventions.md claims moved with the diff (2026-12-26).",
+          "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "054150f42e7058f512c513e5c0c3059668dbc225077e1564a66812869c875085",
+          "source_hash": "0328a70eccb75f33fbe61c0148c8359d1f64a549eafd211cf0fcd71052fdfb99",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
-          "source_revision": "metal-pbr-calibration@2026-12-26",
+          "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "054150f42e7058f512c513e5c0c3059668dbc225077e1564a66812869c875085",
+      "output_hash": "0328a70eccb75f33fbe61c0148c8359d1f64a549eafd211cf0fcd71052fdfb99",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

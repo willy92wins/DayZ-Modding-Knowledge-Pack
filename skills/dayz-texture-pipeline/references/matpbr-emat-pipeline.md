@@ -3,10 +3,11 @@
 Status: **community-verified, not Bohemia-documented**. Everything below comes from a
 practitioner tutorial plus two real `.emat`/`.rvmat` example files, cross-checked against
 one confirmed local fact (`PixelShaderID="CalmWater"` is a real vanilla shader ID, see
-`P:\DZ\water\ponds\data\water_lake.rvmat`). None of it has been run through Workbench or
-in-game by this skill yet — treat every claim here as `[DESIGN]` until your own import
-confirms it, and prefer `rvmat-cookbook.md` (Super shader) when you need a well-trodden,
-fully-documented path instead.
+`P:\DZ\water\ponds\data\water_lake.rvmat`). **The section "Measured in game" is the exception:
+it was photographed in DayZ on 2026-12-26.** Nothing here has been run through Workbench, so
+treat the rest as `[DESIGN]` until your own import confirms it. **For a metallic/roughness set,
+start with the Super conversion of `pbr-to-super.md`:** photographed under the same light it
+came out closer to the source than MatPBR did.
 
 This is a second, parallel material route, not a replacement for the Super shader route
 in `rvmat-cookbook.md`. It exists specifically for assets authored with a standard
@@ -55,6 +56,8 @@ Super pipeline, which only needs one `.rvmat`:
    `TiledTexture` unticked in the Import Settings tab. A fully bright env map is reported
    to work better than a traditional dark-bottom one for most surfaces; a **darker** env
    map is reported to work better specifically on glass.
+   Without it a metal comes out nearly white. A cube written by hand works too, also as a plain
+   `.dds`: see "Measured in game".
 
 **Critical naming rule**: the `.emat` and `.rvmat` must share the exact same file name
 (differing only in extension). This is a hard requirement per the source tutorial, not a
@@ -144,6 +147,66 @@ MatPBR {
 }
 ```
 
+## Measured in game (added 2026-12-26)
+
+(claim: CLAIM-TEX-MATPBR-RUNTIME) DayZDiag 1.30.164.484. Spheres with one `.emat` each, photographed under three lights next to a
+GGX reference lit by the same sun and the same environment image. Errors are screen levels, 0 to 255.
+
+**The pair works without Workbench.** Put `x.emat` next to `x.rvmat` (the `CalmWater` stub) in the same PBO and assign the `.rvmat` to
+the selection. No import and no Resource ID: a plain path to a `.paa` is enough, with `/` or with `\`.
+
+```
+MatPBR {
+ AlbedoMap "MyAddon/data/x_dxt1.paa"
+ NormalMap "MyAddon/data/x_no.paa"
+ RoughnessMap "MyAddon/data/x_r_dxt1.paa"
+ MetalnessMap "MyAddon/data/x_m_dxt1.paa"
+ AOMap "MyAddon/data/x_ao_dxt1.paa"
+ EnvReflMap "MyAddon/data/env_cube.dds" cube
+}
+```
+
+**Without `EnvReflMap` a metal is a pale, flat object** whose roughness changes almost nothing: steel of roughness 0.05 to 0.95 shows at
+232 to 242 at midday, where the reference goes from 66 to 144. Error against the source, midday / overcast / low sun:
+
+| | `MatPBR`, no cube | `MatPBR` with a cube | Super, `--profile physical` at a power of 300 |
+| --- | ---: | ---: | ---: |
+| eight textured metals | 98 / 21 / 100 | 52 / 15 / 32 | 17 / 8 / 14 |
+| steel, roughness 0.05 to 0.25 | 160 / 45 / 147 | 63 / 16 / 48 | |
+| steel, roughness 0.35 to 0.95 | 110 / 29 / 122 | 47 / 10 / 37 | |
+| grey non-metal | 38 / 13 / 37 | 21 / 6 / 10 | |
+
+The tested materials used the maps as they come from a PBR tool. Why it is off, fitted on steel spheres:
+
+- **The roughness map is used unsquared.** The highlight is as wide as GGX with alpha equal to the value of the map (0.35 gives 0.35,
+  0.5 gives 0.5), where PBR tools square it. Everything looks rougher in the sun than the source.
+- **The sun is about twice as strong** as the reference, and the cube 1.6 to 1.85 times as bright by day and 0.3 to 0.4 under clouds.
+- **Rougher surfaces read smaller levels of the cube**: with a 64² cube, level 1.25 up to a roughness of 0.35, 2 at 0.5, 3 at 0.65 and
+  about 3.4 from 0.8. The levels have to be blurred beforehand; the plain halves that a tool makes stay too sharp.
+
+[DESIGN] Not photographed yet: square the roughness map before converting it, set `SpecularMul 0.5`, and blur level L of the cube for a
+roughness of √(L / 4).
+
+**A cube without Workbench.** Uncompressed 32-bit BGRA, six square faces in the order +X −X +Y −Y +Z −Z, with all levels down to 1×1:
+
+- `.dds`: the standard cube map file (`DDSCAPS2_CUBEMAP` and the six faces, `0xFE00`), each face followed by its own levels. It loads with
+  and without the word `cube`.
+- `.edds`: one block per level, smallest first, with the six faces together in that block. One block per face did not load, in either order.
+- A flat `.paa` as `EnvReflMap` shows the image on one patch and black on the rest.
+
+What the other properties do, as the mean level of a steel sphere of roughness 0.35 without a cube:
+
+| Change | Midday | Overcast | Low sun |
+| --- | ---: | ---: | ---: |
+| none | 239 | 91 | 225 |
+| `Color 0.38 0.38 0.38 1` (multiplies the albedo) | 188 | 58 | 167 |
+| `SpecularMul 0` | 96 | 73 | 98 |
+| no maps at all: `Color`, `RoughnessDebMul 0.35`, `MetalnessDebMul 1` | 151 | 43 | 132 |
+
+At night a sphere with a cube does not glow, and it answers to a spotlight. Other classes tried in place of `MatPBR`: `MatSuper` renders,
+`MatSimplePBR` renders dark, `MatGeneric` comes out broken. No published mod seems to use `MatPBR`: a text search of 4,136 PBOs of the
+Workshop installed on one machine found none (2026-12-26).
+
 ## Known limitations (from source tutorial — treat as hard constraints, not tips)
 
 - **No `_mc`/DamageSystem overlay support.** The Super-shader damage/destruct pattern in
@@ -155,7 +218,7 @@ MatPBR {
   independently verified here — check in Workbench before relying on it for a damage-visual
   feature.
 - Metallic response is limited/inconsistent — verify visually per asset, don't assume it
-  matches the source PBR tool's preview.
+  matches the source PBR tool's preview. Measured above: the metal is far too bright, and nearly white without a cube.
 - Total texture size is typically larger than the equivalent Super/SMDI material.
 - Surfaces meant to show a clear env-map reflection need to be darker, or should use the
   traditional Super/`.rvmat` route instead — MatPBR's reflection response doesn't handle
@@ -185,9 +248,12 @@ MatPBR {
 - `PixelShaderID="CalmWater"` confirmed as a real, currently-used vanilla shader ID via
   local grep: `P:\DZ\water\ponds\data\water_lake.rvmat:1-2` (and 12 other vanilla water
   `.rvmat` files in the same tree).
-- `MatPBR` and `.emat` do not appear anywhere in the local vanilla `P:\DZ` reference tree —
-  consistent with this being a modder-discovered/Workbench-side technique rather than
-  something shipped in any extracted vanilla asset.
+- [EXACT][CLAIM-TEX-EMAT-VANILLA-CENSUS] `.emat` is a vanilla format, but no vanilla file uses `MatPBR` (corrected 2026-12-26; an
+  earlier version said that `.emat` does not appear under `P:\DZ`). The extracted vanilla tree has 197: 191 under `P:\graphics`, 5 under
+  `P:\system` and one under `P:\DZ`. The classes under `P:\graphics` are `Particle`, `ParticleSprite`, `material`, `MatWaterPool`,
+  `MatOceanOld` and post-process effects.
+- The same-name pairing has a vanilla precedent: `P:\DZ\data\data\antiwater.emat` (`MatWaterPool { Color 1 1 1 1 / AntiWater 1 }`) sits
+  next to `antiwater.rvmat`, whose only content is `PixelShaderID="CalmWater"` and `VertexShaderID="CalmWater"`, the same stub as here.
 - This skill's own multi-agent web research (2026-07-13) found zero independent
   confirmation of a native PBR shader path in DayZ's public documentation — the entire
   `.emat`/MatPBR mechanism is sourced from a single practitioner tutorial. Corroborate

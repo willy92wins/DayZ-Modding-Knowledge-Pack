@@ -39,7 +39,8 @@ not a substitute for measuring the nearest vanilla material. The tool that produ
 `m4_body`, `mosin_9130`, `300roundbox`, `bdu_jacket` and `niva_glass` as its sources without citing files or lines,
 and several rows do not match those files exactly (see below). Recalibrate `specular[]`, `specularPower`, Stage6
 fresnel and Stage7 env against the same-family vanilla material before shipping, and never copy a row across
-families.
+families. `specularPower` sets how strong the sun highlight is, not only how narrow (measured in game, `pbr-to-super.md`): of the rows below,
+RUBBER and STONE are low enough for a matt surface.
 
 | Surface | `specularPower` | Stage6 fresnel | `_smdi` base factor | `_smdi` gloss factor |
 | --- | ---: | --- | ---: | ---: |
@@ -311,6 +312,8 @@ rvmat inherited it.
 - If your G stays near the vanilla asset's, keep its env. If you raise G toward mirror, measure the ground half of the env
   first instead of inheriting `env_land_optic_co` because the vanilla asset uses it.
 - For mirror, chrome or silver with a high G, a neutral env such as `env_land_chrome_co`.
+- The image is a flat picture of a sphere fixed to the world, not to the camera, and the images are not equally bright: see "Which environment
+  image" in `pbr-to-super.md` (measured in game 2026-12-26).
 
 ## Penetration materials
 

@@ -56,17 +56,23 @@ _AS_PROCEDURAL = 'texture="#(argb,8,8,3)color(1,1,1,1,AS)";'
 _DEFAULT_FRESNEL_LINE = 'texture="#(ai,32,1,1)fresnel(1.12,0.78)";'
 _DEFAULT_POWER_LINE = "specularPower=80;"
 
-# Opt-in metal calibration. ``diffuse`` multiplies the stored colour bytes where
+# Opt-in calibration. weapon and tool copy the exposed-metal medians of vanilla
+# weapons and tools: ``diffuse`` multiplies the stored colour bytes where
 # metallic = 1; ``peak``/``base`` feed ``metal_to_specular``; ``specular`` is the
-# rvmat specular[] of the base material. Levels follow the exposed-metal medians
-# of vanilla weapons and tools (references/metal-pbr-calibration.md). [DESIGN]:
-# compared offline only, not in game.
-METAL_PROFILES: dict[str, dict] = {
+# rvmat specular[] of the base material (references/pbr-to-super.md).
+PROFILES: dict[str, dict] = {
     "weapon": {"diffuse": 0.38, "peak": 0.58, "base": 0.145, "specular": 0.8,
                "power": 150, "fresnel": "#(ai,32,128,1)fresnel(0.7,0.8)"},
     "tool": {"diffuse": 0.60, "peak": 0.70, "base": 0.145, "specular": 0.8,
              "power": 150, "fresnel": "#(ai,32,128,1)fresnel(0.7,0.8)"},
+    # Does not copy vanilla levels: it inverts the Super shader as measured in
+    # game, so the result looks like the PBR source (``measured_super_maps``).
+    # One rule for metal, paint, wood, plastic, cloth...; specularPower follows
+    # the roughness map and specular[] grows if a metal needs it.
+    "physical": {"measured": True, "specular": 1.2, "power": "auto",
+                 "nk": (0.9, 1.8), "fresnel": "#(ai,64,64,1)fresnel(0.9,1.8)"},
 }
+_LUMA = (0.2126, 0.7152, 0.0722)
 _TEMPLATE_SPECULAR = 0.4  # specular[] written by rvmat_template.render_super
 
 
@@ -124,6 +130,116 @@ def metal_to_specular(metal, gloss, *, base: float = 0.10, peak: float = 0.32,
         gloss_min + (gloss_max - gloss_min) * gloss_c
     )
     return specular.astype(np.float64)
+
+
+def fresnel_f0(n: float, k: float) -> float:
+    """Reflectance at normal incidence of ``fresnel(n,k)``."""
+    return ((n - 1.0) ** 2 + k * k) / ((n + 1.0) ** 2 + k * k)
+
+
+def _to_linear(values):
+    """Decode sRGB values in ``[0, 1]``."""
+    return np.where(values <= 0.04045, values / 12.92,
+                    ((values + 0.055) / 1.055) ** 2.4)
+
+
+def _to_srgb(values):
+    """Encode linear values in ``[0, 1]`` as sRGB."""
+    return np.where(values <= 0.0031308, values * 12.92,
+                    1.055 * np.maximum(values, 1e-9) ** (1.0 / 2.4) - 0.055)
+
+
+def metal_tint(colour, metallic) -> tuple[float, float, float]:
+    """Mean colour of the metal texels, scaled to luminance 1.
+
+    ``colour`` is sRGB in ``[0, 1]``. Goes into ``specular[]``, because G is
+    grey and cannot carry the hue of brass or copper. Neutral metal, or no
+    metal at all, returns ``(1, 1, 1)``.
+    """
+    _load_dependencies()
+    weight = np.where(np.asarray(metallic) > 0.5, metallic, 0.0)
+    total = float(weight.sum())
+    if total <= 0.0:
+        return (1.0, 1.0, 1.0)
+    linear = _to_linear(np.asarray(colour, dtype=np.float32))
+    mean = [float((linear[..., i] * weight).sum()) / total for i in range(3)]
+    luma = sum(c * w for c, w in zip(mean, _LUMA))
+    if luma <= 0.0 or (max(mean) - min(mean)) / luma < 0.08:
+        return (1.0, 1.0, 1.0)
+    return tuple(c / luma for c in mean)
+
+
+def specular_level(colour, metallic, *, f0: float, least: float,
+                   tint=(1.0, 1.0, 1.0)) -> float:
+    """``specular[]`` that lets G reach the brightest metal without clipping.
+
+    G stops at 1, so ``specular[] x f0`` is the most a texel can reflect.
+    Returns ``least`` unless the metal texels (99th percentile) need more.
+    """
+    _load_dependencies()
+    metal = np.asarray(metallic) > 0.5
+    if not metal.any():
+        return float(least)
+    linear = _to_linear(np.asarray(colour, dtype=np.float32)[metal])
+    grey = (linear / np.asarray(tint, dtype=np.float32)).min(axis=-1)
+    need = 1.05 * float(np.percentile(grey, 99)) / f0
+    return max(float(least), float(np.ceil(need * 100.0) / 100.0))
+
+
+def fitted_power(roughness) -> float:
+    """``specularPower`` for the glossier quarter of a roughness map.
+
+    The sun highlight is as strong as ``specularPower`` (up to about 137) and B
+    cannot dim it, only widen it. With 300 on everything, cloth, rubber and old
+    wood shine in the sun like wet plastic.
+    """
+    _load_dependencies()
+    glossy = max(float(np.percentile(np.asarray(roughness), 25)), 0.05)
+    return float(np.clip(np.rint(5.0 / glossy ** 2), 10.0, 300.0))
+
+
+def measured_super_maps(colour, metallic, roughness, ao, *, specular: float,
+                        power: float, f0: float, tint=(1.0, 1.0, 1.0)):
+    """Maps that make the Super shader show a metallic/roughness material.
+
+    ``colour`` is sRGB in ``[0, 1]`` with three channels; the other maps are
+    single channels of the same size. Returns the new sRGB colour, G, B and the
+    occlusion for ``_as``. The constants invert the shader response measured in
+    game (references/pbr-to-super.md): ``specular[] x G x fresnel`` is the
+    reflection, ``specularPower x B`` its sharpness, and ``_as`` darkens the
+    direct sun too but no reflection. That is why the occlusion goes into G as
+    it is and into ``_as`` as its square root.
+    """
+    _load_dependencies()
+    base = _to_linear(np.asarray(colour, dtype=np.float32))
+    metal = np.clip(np.asarray(metallic, dtype=np.float32), 0.0, 1.0)
+    rough = np.clip(np.asarray(roughness, dtype=np.float32), 0.0, 1.0)
+    shade = np.clip(np.asarray(ao, dtype=np.float32), 0.0, 1.0)
+    hue = np.asarray(tint, dtype=np.float32)
+    grey = (base / hue).min(axis=-1)           # what a grey G can reflect
+    excess = base - grey[..., None] * hue      # the hue that it cannot
+    square = rough * rough
+    ramp = np.clip((rough - 0.23) / 0.53, 0.0, 1.0)
+    scatter = 0.5 * ramp * ramp * (3.0 - 2.0 * ramp)   # rough metal looks matte
+    out = (
+        base * (1.0 - metal)[..., None]
+        + (scatter * metal)[..., None] * base
+        + (0.35 * metal)[..., None] * excess
+        + (0.02 * square * (1.0 - metal))[..., None]
+    )
+    reflect = (
+        0.04 * (1.0 - square * square) * (1.0 - metal)
+        + 1.05 * (1.0 - 0.75 * square) * grey * metal
+    )
+    exponent = np.clip(
+        8.0 / np.maximum(rough, 0.05) ** 2, min(30.0, power), power
+    )
+    return (
+        np.clip(_to_srgb(np.clip(out, 0.0, 1.0)), 0.0, 1.0),
+        np.clip(reflect / (specular * f0) * shade, 0.0, 1.0),
+        exponent / power,
+        np.sqrt(shade),
+    )
 
 
 def _to_byte(values) -> np.ndarray:
@@ -212,11 +328,11 @@ def _packed(image, size: tuple[int, int]):
     return np.asarray(_resized(image, size, "RGB"), dtype=np.float64) / 255.0
 
 
-def _scale_specular(text: str, factor: float) -> str:
+def _scale_specular(text: str, factor: float, tint=(1.0, 1.0, 1.0)) -> str:
     """Multiply the RGB of ``specular[]`` by ``factor``, keeping its alpha."""
     def repl(match):
         values = [float(v) for v in match.group(2).split(",")]
-        rgb = ",".join(f"{v * factor:.6g}" for v in values[:3])
+        rgb = ",".join(f"{v * factor * t:.6g}" for v, t in zip(values, tint))
         return f"{match.group(1)}{rgb},{values[3]:.6g}}}"
 
     text, count = re.subn(r"(specular\[\]=\{)([^}]*)\}", repl, text)
@@ -264,7 +380,9 @@ def convert(
     prefix=None,
     base=None,
     metal_peak=0.32,
-    metal_profile=None,
+    profile=None,
+    tint_specular=False,
+    specular_power=None,
     normal_convention=None,
     damage_overlay=r"dz\weapons\data\weapons_damage_generic_mc.paa",
     destruct_overlay=r"dz\weapons\data\weapons_destruct_generic_mc.paa",
@@ -277,10 +395,15 @@ def convert(
     **only** when ``normal`` is given: omitting it then raises
     :class:`TypeError`, because the convention must be measured, not guessed.
     Without a normal it may be omitted and a flat NOHQ is emitted.
-    ``metal_profile`` (``"weapon"``/``"tool"``) darkens the colour map and raises
-    the specular where the metallic map is white. It needs a real metallic
-    source (``orm``, ``mr`` or ``metallic``) and takes the place of ``base`` and
-    ``metal_peak``.
+    ``profile`` ``"weapon"``/``"tool"`` darkens the colour map and raises the
+    specular where the metallic map is white. It needs a real metallic source
+    (``orm``, ``mr`` or ``metallic``) and takes the place of ``base`` and
+    ``metal_peak``. ``"physical"`` instead rewrites colour, G and B so that the
+    shader shows the PBR source (:func:`measured_super_maps`). It works for any
+    opaque material: without a metallic source, ``surface`` has to be one that
+    is not metal (``WOOD``, ``PLASTIC``, ``CLOTH``...). Only it accepts
+    ``tint_specular`` (hue of the metal into ``specular[]``) and
+    ``specular_power`` (a number instead of :func:`fitted_power`).
     The returned dict has the keys ``color, nohq, smdi, as, rvmat,
     rvmat_damage, rvmat_destruct``, each a :class:`~pathlib.Path`.
     """
@@ -302,23 +425,42 @@ def convert(
             )
 
     preset = surface_preset.preset(surface)
-    profile = None
-    if metal_profile is not None:
-        key = str(metal_profile).strip().lower()
-        if key not in METAL_PROFILES:
+    calibration = None
+    measured = PROFILES.get(str(profile).strip().lower(), {})
+    if (tint_specular or specular_power is not None) and not measured.get("measured"):
+        raise ValueError(
+            "tint_specular and specular_power need profile physical"
+        )
+    if profile is not None:
+        key = str(profile).strip().lower()
+        if key not in PROFILES:
             raise ValueError(
-                f"metal_profile must be one of {sorted(METAL_PROFILES)}, got "
-                f"{metal_profile!r}"
+                f"profile must be one of {sorted(PROFILES)}, got {profile!r}"
             )
-        if orm is None and mr is None and metallic is None:
+        if orm is None and mr is None and metallic is None and not (
+            measured.get("measured") and preset["metal"] == 0.0
+        ):
             raise ValueError(
-                "metal_profile needs a metallic source (orm, mr or metallic); "
-                "without one the whole atlas would be darkened"
+                "profile needs a metallic source (orm, mr or metallic); without "
+                "one the whole atlas would be darkened. physical also accepts a "
+                "surface that is not metal, such as WOOD, PLASTIC or CLOTH"
             )
-        profile = METAL_PROFILES[key]
-        base, metal_peak = profile["base"], profile["peak"]
-        preset = {**preset, "specular_power": profile["power"],
-                  "fresnel": profile["fresnel"]}
+        calibration = dict(PROFILES[key])
+        if calibration.get("measured"):
+            if specular_power is not None:
+                if str(specular_power).strip().lower() == "auto":
+                    calibration["power"] = "auto"
+                elif 5 <= float(specular_power) <= 1000:
+                    calibration["power"] = f"{float(specular_power):g}"
+                else:
+                    raise ValueError(
+                        "specular_power must be auto or between 5 and 1000"
+                    )
+            calibration["tinted"] = bool(tint_specular)
+        else:
+            base, metal_peak = calibration["base"], calibration["peak"]
+        preset = {**preset, "specular_power": calibration["power"],
+                  "fresnel": calibration["fresnel"]}
 
     sources = {
         "color": base_color,
@@ -347,7 +489,7 @@ def convert(
             prefix=prefix,
             base=base,
             metal_peak=metal_peak,
-            profile=profile,
+            profile=calibration,
             convention=convention,
             damage_overlay=damage_overlay,
             destruct_overlay=destruct_overlay,
@@ -425,17 +567,38 @@ def _convert_open(
         ao_arr = _grey(opened["ao"], target)
         ao_present = True
 
-    if profile is not None:
+    tint = (1.0, 1.0, 1.0)
+    if profile is not None and profile.get("measured"):
+        colour = color_rgba_arr[:, :, :3] / np.float32(255.0)
+        if profile["power"] == "auto":
+            profile["power"] = f"{fitted_power(roughness_arr):g}"
+            preset = {**preset, "specular_power": profile["power"]}
+        if profile["tinted"]:
+            tint = metal_tint(colour, metallic_arr)
+        f0 = fresnel_f0(*profile["nk"])
+        profile["specular"] = specular_level(
+            colour, metallic_arr, f0=f0, least=profile["specular"], tint=tint
+        )
+        colour, specular_arr, gloss_arr, ao_arr = measured_super_maps(
+            colour, metallic_arr, roughness_arr, ao_arr,
+            specular=profile["specular"], power=float(profile["power"]),
+            f0=f0, tint=tint,
+        )
+        fitted = color_rgba_arr.copy()
+        fitted[:, :, :3] = _to_byte(colour)
+        color_rgba = Image.fromarray(fitted, "RGBA")
+    elif profile is not None:
         keep = 1.0 - np.clip(metallic_arr, 0.0, 1.0) * (1.0 - profile["diffuse"])
         dark = color_rgba_arr.copy()
         dark[:, :, :3] = np.rint(color_rgba_arr[:, :, :3] * keep[:, :, None])
         color_rgba = Image.fromarray(dark, "RGBA")
 
-    gloss_arr = 1.0 - roughness_arr
-    spec_base = float(preset["base"]) if base is None else float(base)
-    specular_arr = metal_to_specular(
-        metallic_arr, gloss_arr, base=spec_base, peak=metal_peak
-    )
+    if profile is None or not profile.get("measured"):
+        gloss_arr = 1.0 - roughness_arr
+        spec_base = float(preset["base"]) if base is None else float(base)
+        specular_arr = metal_to_specular(
+            metallic_arr, gloss_arr, base=spec_base, peak=metal_peak
+        )
 
     smdi_arr = np.empty((height, width, 3), dtype=np.uint8)
     smdi_arr[:, :, 0] = 255
@@ -483,7 +646,9 @@ def _convert_open(
     def finish(text: str) -> str:
         text = _apply_surface(text, preset)
         if profile is not None:
-            text = _scale_specular(text, profile["specular"] / _TEMPLATE_SPECULAR)
+            text = _scale_specular(
+                text, profile["specular"] / _TEMPLATE_SPECULAR, tint
+            )
         text = _point_stage4(text, prefix_value, ao_present)
         if not opaque:
             text = _add_nozwrite(text)
@@ -528,10 +693,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ao", help="Separate ambient-occlusion map.")
     parser.add_argument("--surface", default="METAL",
                         help="Surface preset key (default METAL).")
-    parser.add_argument("--metal-profile", choices=sorted(METAL_PROFILES),
-                        help="Calibrate metal texels to vanilla weapon or tool "
-                             "levels: darker colour, stronger specular. Needs a "
-                             "metallic source.")
+    parser.add_argument("--profile", choices=sorted(PROFILES),
+                        help="physical: rewrite the maps so the shader shows "
+                             "the PBR source, for any opaque material. "
+                             "weapon/tool: bring metal texels to vanilla "
+                             "levels. Needs a metallic source, or physical "
+                             "with a --surface that is not metal.")
+    parser.add_argument("--tint-specular", action="store_true",
+                        help="With physical: put the hue of the metal "
+                             "(brass, copper) into specular[]. Only for a "
+                             "section that is all the same metal.")
+    parser.add_argument("--specular-power",
+                        help="With physical: specularPower of the rvmat, 5 to "
+                             "1000. The default, auto, is 5 / r^2 with r the "
+                             "roughness of the glossier quarter of the map "
+                             "(10 to 300).")
     parser.add_argument("--stem", help="Output name stem (default: base-colour stem).")
     parser.add_argument("--prefix", help="Packed prefix for the .rvmat stages.")
     parser.add_argument("--out", required=True, help="Output directory.")
@@ -556,7 +732,9 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out,
             stem=stem,
             surface=args.surface,
-            metal_profile=args.metal_profile,
+            profile=args.profile,
+            tint_specular=args.tint_specular,
+            specular_power=args.specular_power,
             prefix=args.prefix,
         )
     except (ValueError, OSError, ImportError) as exc:
