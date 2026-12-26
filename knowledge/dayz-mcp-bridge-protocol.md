@@ -138,11 +138,15 @@ people grepping the wrong file.
 
 The bridge is published as its own repository, separate from this pack because it
 is a running service with its own lifecycle rather than redistributable content:
-**[https://github.com/willy92wins/dayz-mcp](https://github.com/willy92wins/dayz-mcp)** (MIT). Its README covers install, the three run
-modes, the security model and how a clone generates the machine-local pieces
-(launcher policy, built launcher, registry). This note remains the design record:
+**[https://github.com/willy92wins/dayz-mcp](https://github.com/willy92wins/dayz-mcp)** (MIT). Its README and the guides it links
+cover the install and the security model. A normal install takes the mod from the Steam Workshop
+item and the Python half as a wheel of the GitHub release, and compiles nothing: `dayz-mcp setup`
+writes the launcher policy. A clone, for those who develop DayZ-MCP, also builds the launcher and
+its registry. This note remains the design record:
 the surface and the invariants are what the implementation is held to, and the
 engine facts above apply to any bridge of this shape.
 
-The `dayz-mcp` entry of `.mcp.example.json` in the pack root is the client wiring `install-mcp.ps1
--Register` writes for it (its other entry is dayzmake's server, `skills/_shared/dayzmake-mcp.md`).
+The `dayz-mcp` entry of `.mcp.example.json` in the pack root is the client wiring for an MCP
+client other than Claude Code and Codex, which `dayz-mcp setup` registers by itself: copy the
+`mcpServers` fragment of `stdio_entry`, in the JSON that `setup --json` prints (its other entry is
+dayzmake's server, `skills/_shared/dayzmake-mcp.md`).
