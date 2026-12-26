@@ -11,9 +11,12 @@
     "whatever build the client's PATH finds first. Guide: skills/_shared/dayzmake-mcp.md.",
     "",
     "dayz-mcp: DayZ-MCP (https://github.com/willy92wins/dayz-mcp), the in-game bridge described in",
-    "knowledge/dayz-mcp-bridge-protocol.md. Clone that repo and run tools/install-mcp.ps1",
-    "-Register; it creates tools/.venv-mcp and registers this exact shape. Set 'command' to that",
-    "venv's python.exe.",
+    "knowledge/dayz-mcp-bridge-protocol.md. 'dayz-mcp setup' of DayZ-MCP 2.0 registers Claude Code",
+    "and Codex by itself, so this entry is for other MCP clients: paste the mcpServers fragment that",
+    "'setup --json' prints in stdio_entry. Its arguments carry the path of the key file of that",
+    "install (--keyfile), never the key. The args below are only the beginning of them; the rest",
+    "comes from stdio_entry. 'command' is the python.exe of the environment the install creates,",
+    "C:/Users/<you>/dayz-mcp/venv-2.0/Scripts/python.exe: put your own user folder in its place.",
     "",
     "Deliberately NOT named .mcp.json: agents auto-start servers declared there, and a",
     "failed launch on every session is worse than no config.",
@@ -27,7 +30,7 @@
       "args": ["mcp"]
     },
     "dayz-mcp": {
-      "command": "C:/path/to/dayz-mcp/tools/.venv-mcp/Scripts/python.exe",
+      "command": "C:/Users/<you>/dayz-mcp/venv-2.0/Scripts/python.exe",
       "args": ["-m", "dayz_mcp", "--client"],
       "env": {
         "MAX_MCP_OUTPUT_TOKENS": "75000"
