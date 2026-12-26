@@ -659,3 +659,117 @@ def test_texture_inventory_is_per_invocation_not_cached(tmp_path, monkeypatch):
         _norm_path(root / "first.paa"),
         _norm_path(root / "second.paa"),
     }
+
+
+def _baseline_texture_buckets(texture_dir):
+    return [
+        glob.glob(os.path.join(texture_dir, "**", ext), recursive=True)
+        for ext in ("*.paa", "*.pac", "*.png", "*.jpg", "*.tga")
+    ]
+
+
+def test_texture_inventory_fast_buckets_match_glob_order_with_sibling_collision(tmp_path):
+    root = tmp_path / "textures"
+    _touch_texture(root / "a" / "shared.paa", b"a-paa")
+    _touch_texture(root / "b" / "shared.paa", b"b-paa")
+    _touch_texture(root / "a" / "shared.tga", b"a-tga")
+    _touch_texture(root / "b" / "shared.tga", b"b-tga")
+
+    buckets = pipeline_module._collect_texture_files(str(root))
+
+    assert buckets is not None
+    assert buckets == _baseline_texture_buckets(str(root))
+    assert len(buckets[0]) == 2
+    assert len(buckets[4]) == 2
+    assert {Path(path).parent.name for path in buckets[0]} == {"a", "b"}
+    assert {Path(path).parent.name for path in buckets[4]} == {"a", "b"}
+
+
+def test_texture_inventory_raw_paths_match_legacy_glob_for_trailing_separators(tmp_path, monkeypatch):
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    model = model_dir / "model.p3d"
+    model.write_bytes(b"")
+    root = tmp_path / "textures"
+    _touch_texture(root / "direct.paa", b"direct")
+    _touch_texture(root / "nested" / "deep.paa", b"deep")
+
+    suffix_forms = [os.sep * 2]
+    if os.altsep is not None:
+        suffix_forms.append(os.altsep)
+
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module,
+        "p3d_info",
+        _pipeline_texture_info(["direct.paa", "deep.paa"]),
+    )
+
+    for index, suffix in enumerate(suffix_forms):
+        raw_root = str(root) + suffix
+        baseline = _baseline_texture_map([raw_root])
+        captured = []
+
+        def fake_convert(src, png_out, verbose=False):
+            captured.append(src)
+            Path(png_out).write_bytes(b"converted")
+
+        monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+        result = run_pipeline(
+            str(model),
+            texture_dirs=[raw_root],
+            output_dir=str(tmp_path / f"out{index}"),
+            model_name="model",
+            generate_viewer=False,
+        )
+
+        assert set(captured) == {baseline["direct"], baseline["deep"]}
+        assert result["errors"] == []
+
+
+def test_texture_inventory_partial_scan_error_falls_back_to_glob(tmp_path, monkeypatch):
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    model = model_dir / "model.p3d"
+    model.write_bytes(b"")
+    root = tmp_path / "textures"
+    _touch_texture(root / "direct.paa", b"direct")
+    _touch_texture(root / "nested" / "deep.paa", b"deep")
+    baseline = _baseline_texture_map([str(root)])
+
+    real_scandir = os.scandir
+    blocked = _norm_path(root / "nested")
+    failures = []
+
+    def failing_scandir(path, *args, **kwargs):
+        if not failures and _norm_path(path) == blocked:
+            failures.append(os.fspath(path))
+            raise PermissionError("controlled partial scan failure")
+        return real_scandir(path, *args, **kwargs)
+
+    monkeypatch.setattr(pipeline_module.os, "scandir", failing_scandir)
+    captured = []
+
+    def fake_convert(src, png_out, verbose=False):
+        captured.append(src)
+        Path(png_out).write_bytes(b"converted")
+
+    monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module,
+        "p3d_info",
+        _pipeline_texture_info(["direct.paa", "deep.paa"]),
+    )
+
+    result = run_pipeline(
+        str(model),
+        texture_dirs=[str(root)],
+        output_dir=str(tmp_path / "out"),
+        model_name="model",
+        generate_viewer=False,
+    )
+
+    assert len(failures) == 1
+    assert set(captured) == {baseline["direct"], baseline["deep"]}
+    assert result["errors"] == []
