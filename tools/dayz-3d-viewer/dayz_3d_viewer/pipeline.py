@@ -30,12 +30,12 @@ def _collect_texture_files(tex_dir):
     drive, tail = os.path.splitdrive(root)
     if drive and (not tail or not tail.startswith(("/", "\\"))):
         return None
-    if root.endswith(os.sep * 2) or (
+    seps = os.sep if os.altsep is None else os.sep + os.altsep
+    stripped = root.rstrip(seps)
+    if len(root) - len(stripped) >= 2 or (
         os.altsep is not None and root.endswith(os.altsep)
     ):
         return None
-    seps = os.sep if os.altsep is None else os.sep + os.altsep
-    stripped = root.rstrip(seps)
     if (
         not root
         or "*" in root

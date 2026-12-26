@@ -697,6 +697,7 @@ def test_texture_inventory_raw_paths_match_legacy_glob_for_trailing_separators(t
     suffix_forms = [os.sep * 2]
     if os.altsep is not None:
         suffix_forms.append(os.altsep)
+        suffix_forms.append(os.altsep + os.sep)
 
     monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
     monkeypatch.setattr(
