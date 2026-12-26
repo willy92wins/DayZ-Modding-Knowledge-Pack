@@ -330,6 +330,18 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
             tex = str(stage1.get("texture") or "").lower()
             if "nohq" not in tex and not re.search(r"\bno\b", tex):
                 add(findings, file_path, int(stage1["texture_line"]), "WARN", "SUPER_STAGE1_NOT_NORMAL", "Stage1 does not look like a normal/_nohq texture.")
+        stage4 = stages.get(4)
+        if stage4:
+            tex = str(stage4.get("texture") or "").lower().replace(" ", "")
+            if tex.startswith("#(") and "color(" in tex and ",as)" not in tex:
+                add(
+                    findings,
+                    file_path,
+                    int(stage4["texture_line"]),
+                    "WARN",
+                    "SUPER_STAGE4_MISSING_AS_TAG",
+                    "Procedural Stage4 lacks the ,AS suffix (e.g. color(0,1,1,1)); use vanilla color(1,1,1,1,AS).",
+                )
         stage5 = stages.get(5)
         if not stage5:
             add(findings, file_path, 1, "WARN", "SUPER_MISSING_STAGE5", "Super material has no Stage5 SMDI/specular map.")

@@ -146,6 +146,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("path", type=Path, help="Mod or data directory containing .paa files")
     ap.add_argument("--json", action="store_true", help="Print JSON output")
+    ap.add_argument("--check", action="store_true", help="Exit 1 if any warning is reported (CI gate)")
     args = ap.parse_args()
 
     if not args.path.exists():
@@ -166,6 +167,8 @@ def main() -> int:
         print(f"  bad SWIZ  : {res['bad_swiz']}")
         for w in res["warnings"]:
             print(f"  WARNING   : {w}")
+    if args.check and res["warnings"]:
+        return 1
     return 0
 
 
