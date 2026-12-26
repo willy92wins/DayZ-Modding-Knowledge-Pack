@@ -144,6 +144,21 @@ tables above (which use singular `door1`):
 - **Paths LOD (AI)**: `posXX` (stop-vertices, usable by `buildingpos`) + `inXX` (entry) + `actionbeginN`/`actionendN`.
 - Full detail + LOD resolution table (geometry 1e13…firegeo 7e15): `AI/20_Knowledge/dayz-objectbuilder-lod-conventions.md`.
 
+### Ground-following models: the `placement` property
+
+A fence or gate that should lean with the terrain needs a named property on the **Geometry LOD**, and the engine then
+shears the whole model along the ground while its vertical edges stay vertical:
+
+- A `placement` value that begins with `slope` does it. `slopelandcontact` works only when the model also has a
+  **Land Contact LOD**; without one nothing happens.
+- `placement = landcontact`, `class = house` or a Land Contact LOD alone do not make a model follow the slope.
+- The price is height: such a model moves by up to 1.1 cm per unit of scale on flat ground, and by up to 3.2 cm on a
+  20 % slope. Leave the property out where parts must meet exactly.
+
+Measured by the author of dayzmake on a DayZ 1.30.164484 Linux server (v3.3.1, model catalogue design note, "Result of
+the game check"), not repeated by this Pack. `model_info` prints `follows the slope`. Placing such a model:
+`dayz-object-placement/references/placement-rules.md`.
+
 ### In Blender
 Named selections = Vertex Groups in Blender.
 

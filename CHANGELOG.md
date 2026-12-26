@@ -14,6 +14,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   yet. `references/vanilla-stream.md` gains how to remove such a mod and what its removal broke on that server: 20,936
   objects loaded wrong, and the next save kept the wrong values (SP-579). It also covers items that garages and
   virtual storages keep in their own files, where the removed mod's data stays. `dayz-rigorous-data-audit` points to the layout.
+- `dayz-object-placement`: new playbook to find, look at, measure and place game and mod objects with dayzmake's
+  `model_find`, `model_render` and `model_info` (>= 3.3.0). `scripts/place_object.py` computes position and angles for a
+  class name or a model path, with yaw and scale, and object spawner entries. The rules (centre offset, degrees by class
+  class name and radians by model path) were measured on a native Linux DayZServer 1.30.164484 (2026-12-24).
+  `place_object.py` reads UTF-8 (a BOM is accepted) on Windows, from files, standard input and `dayzmake`.
+- `dayz-ai-patterns`: `references/navmesh-generate.md`, how to build a terrain's `.nm` with dayzmake's `navmesh_*` tools.
+- `_shared/dayzmake-mcp.md`: the 32 tools of the dayzmake v3.3.1 server (new: `model_*`, `navmesh_*`). The dayzmake
+  release to install is now `v3.3.1` everywhere; `v3.1.0` stays the minimum for packing and signing. `dayz-3d-viewer`,
+  `dayz-p3d-inspector`, `dayz-mod-dev`, `AGENTS.md` and `TOOLS.md` route to the model tools.
+- `dayz-animation-pipeline`: when a `hide` animation hides (`t >= hideValue`, never with swapped limits) and which
+  `AnimationSources` class gives the start value. Settles three `[TBD-verify]` notes; `config-driven-animation.md` had the
+  comparison the wrong way round, and the "inverse logic" example in `dayz-model-pipeline` did not invert. Measured by the
+  author of dayzmake on 1.30.164484; the game's `EntityAI.HideSelection` and `ShowSelection` confirm the direction.
+- From the dayzmake v3.3.1 documentation: models that follow the slope (`dayz-model-pipeline`), a mod that cuts a config
+  class off from its base (`dayz-enforce-script-reference`), turned classes in world files and the limits of
+  `GetCollisionBox` (`dayz-object-placement`), how far the generated navmesh matches the shipped one (`dayz-ai-patterns`),
+  and the prefix that `dayzmake binarize` assumes (`dayz-pbo-build`).
 - `dayz-pbo-build`, `dayz-model-pipeline`, `dayz-vehicles`, `dayz-enforce-script-reference`,
   `dayz-animation-pipeline`: six facts from rebuilding a helicopter (`CarScript`, 13 seats), read
   from the sources and the game's scripts and computed offline, none seen in the game (2026-12-24).
@@ -80,13 +97,74 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
   not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
   the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
+- `dayz-model-pipeline`, `dayz-p3d-audit`, `dayz-doors`: a building or other static object without inventory must not
+  cite in Geometry, ViewGeometry or FireGeometry a proxy whose model has a `CfgNonAIVehicles` `Proxy<model name>`
+  class with `inventorySlot`: the client closes when the player walks next to it (`Access violation. Illegal read ...
+  at 0x0`, script stack `OnStepEvent`, `dayzplayerimplement.c:3396`, DayZDiag 1.30.164484, `DayZDiag_x64.exe+0xb459f6`).
+  The rule, the two client crashes with the book proxy, the footstep vegetation query that reaches it, a census of the
+  installed `structures*.pbo` (3,562 models read, 0 unreadable) and what to do instead. From the dumps and the files;
+  walking next to the corrected building was not tried.
 
 ### Changed
 
+- `dayz-mod-workflow`: E04, E05 and E10 of the error catalog are withdrawn. They called errors the `AS` tag of a Stage4
+  color, alpha 1 in the Stage2 `DT` color and alpha 0 in `forcedDiffuse[]`, which is what most vanilla `Super` materials
+  have. Section 4.6 and the checklist in `knowledge/vault-notes` say so too. Counted over the extracted game data
+  (2026-12-26), not compared in game.
+- `dayz-texture-pipeline`: the findings of `rvmat_lint.py` about a texture point at its line when the opening brace is on a
+  line of its own, as in vanilla materials. They pointed one line above.
+- `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-clothing`, the README and `compatibility-matrix.md`: limits
+  of the bridge that later dayz-mcp releases removed now say since which release and with which tool (2026-12-26).
+  `dayz-ui-development` no longer says that a ScriptView cannot be clicked: that was a name collision.
+  Continuous actions can be held since 1.4, a motorbike can be driven after 1.6, and a player who took the client seat
+  can get out; dayz-mcp measured those three in its own runs. `object_delete` refuses a vehicle with the client seated
+  since 1.5, so the teardown of the vehicle stand changes. Also `restore_gameplay`, `vehicle_door`, `inventory_move`,
+  `loadout_apply`, `object_set_health`, `server_adminlog` and the vehicle gaps that 1.5 closed. The dated measurements
+  stay. Nothing was run in the game for this change.
+- `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-test-ingame`, the README and the bridge note: the instructions
+  use the tool names of the dayz-mcp builds after release 1.6, which folded its duplicate tools into others (2026-12-25).
+  Release 1.6 still has the old names, so `dayz-mcp-verify` has a table that maps one to the other. The names were read in
+  the source of both builds and not exercised in the game. Also corrected: `vehicle_enter` needs a `uid` for the server
+  seat, the get-in step of `dayz-motorbikes` runs the player's action and not the MCP seat, which skips it, and the
+  CivilianSedan figures of `dayz-vehicles` say that they were almost certainly measured on 1.29.
 - `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
   Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
   `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note
   that a source under `P:\` was not timed is gone.
+- Two old statements of the pack were wrong, and four facts came with the correction (2026-12-25), in `dayz-vehicles`
+  (`SKILL.md`, `references/gunner-shoot-from-vehicle.md`, `references/get-in-actions-and-proxy-pose.md`), `dayz-model-pipeline`,
+  `dayz-pbo-build` and `tools/dayz-odol-strict`:
+  - The section `special` field of an ODOL does not decide whether a section is drawn: in a census of 1,548 ODOL v56
+    models (83 packages, 4,296 visual levels with a textured section) the `0x20000` bit goes with the levels that have an
+    alpha section (`0x100`), no section carries `0x100` without it, and procedural face textures are common on visible
+    faces (1,426 sections). The table that called `0x0000C000` never drawn, the rule that a new drawn face needs a real
+    `.paa` file and the `0x20000` bit of the geometry gate are gone; what is left to prove that new geometry is drawn is
+    to see it in the game.
+  - An ODOL reader can open a model with no error and still give wrong skin weights: in its LZO1X long match the standard
+    distance adds 16,384 bytes, and without them 1,860,304 of 6,709,721 v54 and 723,158 of 2,790,955 v56 skin-weight
+    records are impossible (0 with the standard distance); what `tools/dayz-odol-strict inspect` prints does not depend
+    on it.
+  - What cuts the grass is a face in the Roadway level: in the seven clutter-cutters of the game, read from the installed
+    files, the only level with faces is Roadway, one or two faces; `GardenPlot` spawns one.
+  - A gunner in a real crew seat with a gun of the vehicle: the view goes to one end and stays there because
+    `UpdateUDAngleUnlocked` resets the up-down angle to the aim on foot when `pAngleAdd` is non-zero (every frame
+    once the aim lies outside the seat's look limits), the body looks with a look angle of its own that only
+    `SetLookLimits` moves, the server must not animate the gun the gunner moves, the gun is drawn one frame late, and a
+    seat deeper than 2 m is never offered until `m_ConditionTarget` is wrapped. Seen in the game on 2026-12-25: the gun
+    followed the view from -30 to 12 degrees in both guns.
+  - The two claims that stopped short, `CLAIM-VEH-SEAT-PICK-VIEWGEO-130` and `CLAIM-ODOL-V56-READER`, now cover their
+    whole text.
+- Vanilla line numbers moved to stable DayZ 1.30.164484 (2026-12-25). That build changed one of the
+  3,079 script files of 1.30.164423, `3_game/http/restapi.c`, which gains two
+  `[Obsolete("1.30: To be removed in 1.31")]` lines above `RestContext.FILE` and `RestContext.FILE_now`;
+  no script file was added or removed and `scripts\config.cpp` stayed the same. Its data PBOs,
+  models and terrain were not compared. The citations of `restapi.c` in `dayz-test-ingame`
+  (`references/session-findings.md`) and `dayz-physics-engine` moved to their 1.30.164484 lines;
+  the `dayz-physics-engine` header now names that build, as do
+  `_shared/dayz-conventions.md` §Vanilla line numbers: which build, `compatibility-matrix.md`,
+  `product-spec.md` and the validator README. `dayz-enforce-script-reference`
+  (`references/networking.md`) notes that `RestContext.FILE` and `RestContext.FILE_now` are
+  obsolete there and that `GET` and `POST` carry no such mark.
 
 ## [2.0.0] - 2026-12-23
 

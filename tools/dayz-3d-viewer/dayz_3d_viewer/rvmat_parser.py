@@ -40,11 +40,17 @@ def parse_rvmat(filepath: str) -> dict:
         "textures": {},
     }
 
-    content = re.sub(r"/\*.*?\*/", "", content, flags=re.DOTALL)
-    content = re.sub(r"//.*$", "", content, flags=re.MULTILINE)
+    if "/*" in content:
+        content = re.sub(r"/\*.*?\*/", "", content, flags=re.DOTALL)
+    if "//" in content:
+        content = re.sub(r"//.*$", "", content, flags=re.MULTILINE)
 
     color_pattern = r"(\w+)\s*\[\s*\]\s*=\s*\{([^}]+)\}"
-    for match in re.finditer(color_pattern, content):
+    if "[" in content:
+        color_matches = re.finditer(color_pattern, content)
+    else:
+        color_matches = ()
+    for match in color_matches:
         name = match.group(1).lower()
         values_str = match.group(2)
         try:
@@ -66,7 +72,11 @@ def parse_rvmat(filepath: str) -> dict:
         result["vertex_shader"] = vs_match.group(1)
 
     stage_pattern = r"class\s+Stage(\d+)\s*\{([^}]*)\}"
-    for match in re.finditer(stage_pattern, content):
+    if "class" in content:
+        stage_matches = re.finditer(stage_pattern, content)
+    else:
+        stage_matches = ()
+    for match in stage_matches:
         stage_num = int(match.group(1))
         stage_content = match.group(2)
         stage = {"index": stage_num}

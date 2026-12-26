@@ -18,7 +18,7 @@ Build every row below was checked against: **DayZ PC 1.29.0.163451** (released
 > every level below as verified on `163451` until someone re-runs it.
 
 > **Since 2026-10-15 the stable branch is DayZ 1.30** (`1.30.164078`; the author's
-> install ran `1.30.164200` from 2026-10-21, `1.30.164289` from 2026-11-04 and has run `1.30.164423` since 2026-12-01). The levels in §Skill coverage are
+> install ran `1.30.164200` from 2026-10-21, `1.30.164289` from 2026-11-04, `1.30.164423` from 2026-12-01 and `1.30.164484` since 2026-12-15). The levels in §Skill coverage are
 > still the 1.29 ones: no row was re-run on 1.30. What was checked on 1.30 stable, and
 > how, is in §DayZ 1.30 below.
 
@@ -83,6 +83,13 @@ and motorbikes but not cars (`dayz-vehicles`, `dayz-motorbikes`, `dayz-physics-e
 liquid condition (`dayz-model-pipeline`, `dayz-enforce-script-reference`), and the build check,
 the part fields and the Object Spawner (`dayz-basebuilding`).
 
+**Move to 1.30.164484 (2026-12-25).** `1.30.164484`, the Steam update of 2026-12-15, changed one
+of the 3,079 script files, `3_game/http/restapi.c`, which gains two `[Obsolete]` lines above
+`RestContext.FILE` and `RestContext.FILE_now`; no script file was added or removed and
+`scripts\config.cpp` is the same. Its data PBOs, models and terrain were not compared. The
+citations of `restapi.c` were moved to their `1.30.164484` lines; outside that file the lines are
+the same as on `1.30.164423`. The levels in §Skill coverage do not change: no row was re-run.
+
 | Skill | Where the 1.30 content lives |
 |---|---|
 | `dayz-ai-patterns` | `references/dayz-1-30-ai.md` |
@@ -128,7 +135,7 @@ the part fields and the Object Spawner (`dayz-basebuilding`).
 | `dayz-clothing` | `runtime_verified` (2026-08-03, DayZ 1.29 diag) | Blender; `DayzTemporarySkeleton`; `dayz-characters`; `dayz-pbo-build`; `dayz-test-ingame` | Three silent failure modes were isolated in-game on one garment (ArmorHneck): config.bin not registering, wrong mesh frame, and a skeleton name that must be `DayzTemporarySkeleton` rather than `OFP2_ManSkeleton`. The helper scripts carry placeholder paths and must be re-pointed before use. | `skills/dayz-clothing/SKILL.md` |
 | `dayz-3d-viewer` | `offline_tested` | pack `tools/py3d` >=1.5.0; optional Pillow and LZO extras | Offline conversion only. HTML loads three.js 0.160.0 from a CDN. SWIZ, proxy triangles and ViewPilot 1100 remain documented gaps. No in-game render was run for this row. | `skills/dayz-3d-viewer/SKILL.md`; `tools/dayz-3d-viewer/tests` |
 | `dayz-feature-spec` | `offline_tested` | project spec, plan, task/handoff and source evidence | Engine-independent process skill. New injected-object Forward Contract is source-verified; it does not itself prove runtime behavior. | `skills/dayz-feature-spec/SKILL.md:46-59`; `GAMEMASTER_SOURCE/tools/gm/service.py:209-218` |
-| `dayz-mcp-verify` | `source_verified` + historical runtime evidence | public `dayz_test_run` / `dayz_test_stop`; configured DayZ MCP bridge; `dayz-test-ingame` | The bridge is not bundled. Player UI, door interaction, inventory use and firing remain manual. This phase inspected lifecycle code but did not start DayZ. | `skills/dayz-mcp-verify/SKILL.md:33-64`; `DAYZ_MCP_SOURCE/server.py:915-995` |
+| `dayz-mcp-verify` | `source_verified` + historical runtime evidence | public `dayz_test_run` / `dayz_test_stop`; configured DayZ MCP bridge; `dayz-test-ingame` | The bridge is not bundled. Doors, inventory moves, weapon fire and UI clicks depend on the dayz-mcp version; a mod's `UAInput` keys remain manual. This phase inspected lifecycle code but did not start DayZ. | `skills/dayz-mcp-verify/SKILL.md:33-64`; `DAYZ_MCP_SOURCE/server.py:915-995` |
 | `dayz-persistence` | `source_verified` | `dayz-enforce-script-reference`; `dayz-rigorous-data-audit`; optional Community Framework ModStorage | Entity-stream, schema-version and JSON-loader contracts are read from vanilla source for this build. Nothing here asserts runtime behaviour: atomic-save and recovery claims are design contracts and still need a real save/restart cycle. | `skills/dayz-persistence/SKILL.md:30-39,70-71`; `VANILLA/3_game/entities/entityai.c:2910,2958-2978`; `VANILLA/3_game/tools/jsonfileloader.c:7-40` |
 | `dayz-pbo-reverse-engineering` | `offline_tested` | lawful PBO access; Mikero ExtractPbo or equivalent; optional p3d tooling | Tool output and legal permissions vary. Binarized/obfuscated content may limit recovery; no third-party payload may be redistributed automatically. | `skills/dayz-pbo-reverse-engineering/SKILL.md`; `THIRD_PARTY_NOTICES.md` |
 | `dayz-test-ingame` | `source_verified` + `offline_tested` | DayZ Tools; AddonBuilder; DayZDiag; managed lifecycle; optional CF/VPP | Generated launcher parser and secret tests pass. Runtime launch was intentionally not run in this phase. 1.29 mod/tool changes require dependency checks before reuse. | `skills/dayz-test-ingame/SKILL.md`; `tests/packctl/test_dayz_test_template_contract.py` |
@@ -165,8 +172,8 @@ the part fields and the Object Spawner (`dayz-basebuilding`).
 ## Stable-build evidence and update policy
 
 - The exact local game/scripts baseline used for source checks is
-  `1.29.0.163451`. For the 1.30 content it is `1.30.164423` since
-  2026-12-05; it was `1.30.164289` from 2026-11-09 and `1.30.164200` from the 2026-10-28 re-check (§DayZ 1.30).
+  `1.29.0.163451`. For the 1.30 content it is `1.30.164484` since
+  2026-12-25; it was `1.30.164423` from 2026-12-05, `1.30.164289` from 2026-11-09 and `1.30.164200` from the 2026-10-28 re-check (§DayZ 1.30).
 - The [official stable changelog](https://forums.dayz.com/topic/266379-stable-update-129/)
   identifies Steam Stable `1.29.163451`, released 2026-07-15.
 - Before a DayZ stable update is adopted, pin its build, diff relevant vanilla

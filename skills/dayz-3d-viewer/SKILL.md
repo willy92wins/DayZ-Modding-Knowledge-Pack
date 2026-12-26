@@ -8,6 +8,11 @@ description: "Use when: 3D viewer, p3d viewer, PAA to PNG, glTF export, GLB conv
 Converts DayZ mod assets into interactive 3D viewers for chat and web.
 Battle-tested with real LFPG Push Button model (328 verts, 640 faces, 4 materials, DXT1+LZO textures).
 
+**Only need to see a model?** `model_render` of `dayzmake mcp` (>= `v3.3.0`, `_shared/dayzmake-mcp.md`) answers with a
+textured picture in one call: any class or model path of the game and installed mods, binarized or not, or a loose MLOD
+or ODOL file, with proxies and a metre grid. How to read it: `dayz-object-placement`, section 2. Use this viewer when
+someone has to turn the model, for a `.glb`, or for selections and materials one by one; it reads MLOD only.
+
 The executable lives in the pack tool `tools/dayz-3d-viewer`. This skill is
 the playbook; do not look for `scripts/` or a vendored py3d wheel here.
 In the Cowork plugin projection these were `scripts/*.py` plus a vendored

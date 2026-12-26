@@ -132,48 +132,92 @@ def run_pipeline(
         print("STEP 3: Parsing RVMAT materials")
         print("=" * 60)
 
-    for mat_ref in p3d_materials:
-        basename = os.path.basename(mat_ref.replace("\\", "/"))
-        stem = os.path.splitext(basename)[0].lower()
-        found = False
-        for rvmat_dir in rvmat_dirs:
-            for filepath in glob.glob(os.path.join(rvmat_dir, "**", "*.rvmat"), recursive=True):
-                if Path(filepath).stem.lower() != stem:
+    def try_parse_rvmat(filepath, basename):
+        try:
+            parsed = parse_rvmat(filepath)
+            results["parsed_rvmats"].append(parsed)
+            for role, tex_path in parsed.get("textures", {}).items():
+                if tex_path.startswith("#("):
                     continue
-                try:
-                    parsed = parse_rvmat(filepath)
-                    results["parsed_rvmats"].append(parsed)
-                    for role, tex_path in parsed.get("textures", {}).items():
-                        if tex_path.startswith("#("):
-                            continue
-                        tex_basename = os.path.basename(tex_path.replace("\\", "/"))
-                        tex_stem = os.path.splitext(tex_basename)[0].lower()
-                        if tex_stem in available_files and tex_stem not in texture_map:
-                            src = available_files[tex_stem]
-                            if src.lower().endswith((".paa", ".pac")):
-                                png_out = os.path.join(tex_output_dir, tex_stem + ".png")
-                                try:
-                                    convert_paa_to_png(src, png_out)
-                                    texture_map[tex_stem] = png_out
-                                except Exception:
-                                    pass
-                    if verbose:
-                        print(
-                            "  + %s: stages=%s, emissive=%s"
-                            % (basename, len(parsed["stages"]), parsed.get("is_emissive", False))
-                        )
-                    found = True
+                tex_basename = os.path.basename(tex_path.replace("\\", "/"))
+                tex_stem = os.path.splitext(tex_basename)[0].lower()
+                if tex_stem in available_files and tex_stem not in texture_map:
+                    src = available_files[tex_stem]
+                    if src.lower().endswith((".paa", ".pac")):
+                        png_out = os.path.join(tex_output_dir, tex_stem + ".png")
+                        try:
+                            convert_paa_to_png(src, png_out)
+                            texture_map[tex_stem] = png_out
+                        except Exception:
+                            pass
+            if verbose:
+                print(
+                    "  + %s: stages=%s, emissive=%s"
+                    % (basename, len(parsed["stages"]), parsed.get("is_emissive", False))
+                )
+            return True
+        except Exception as exc:
+            results["errors"].append(
+                "RVMAT parse failed: %s: %s" % (Path(filepath).name, exc)
+            )
+            if verbose:
+                print("  x %s: %s" % (basename, exc))
+            return False
+
+    if len(p3d_materials) <= 1:
+        # Preserve the original short-circuit scan for zero or one material
+        # reference; do not construct an index in this mode.
+        for mat_ref in p3d_materials:
+            basename = os.path.basename(mat_ref.replace("\\", "/"))
+            stem = os.path.splitext(basename)[0].lower()
+            found = False
+            for rvmat_dir in rvmat_dirs:
+                pattern = os.path.join(rvmat_dir, "**", "*.rvmat")
+                for filepath in glob.glob(pattern, recursive=True):
+                    if Path(filepath).stem.lower() != stem:
+                        continue
+                    if try_parse_rvmat(filepath, basename):
+                        found = True
+                        break
+                if found:
                     break
-                except Exception as exc:
-                    results["errors"].append(
-                        "RVMAT parse failed: %s: %s" % (Path(filepath).name, exc)
-                    )
-                    if verbose:
-                        print("  x %s: %s" % (basename, exc))
-            if found:
-                break
-        if not found and verbose:
-            print("  ? %s not found" % basename)
+            if not found and verbose:
+                print("  ? %s not found" % basename)
+    else:
+        # Multi-material lazy index, one slot per rvmat_dirs position. A
+        # directory is globbed only when a material first reaches it, and its
+        # listing is then snapshotted for the rest of this invocation. The
+        # source tree is assumed immutable for one offline run: files
+        # created/removed concurrently after a directory is first reached are
+        # not observed, so this does not claim parity with re-globbing under
+        # concurrent mutation.
+        rvmat_indexes = [None] * len(rvmat_dirs)
+
+        def get_rvmat_index(position):
+            index = rvmat_indexes[position]
+            if index is None:
+                index = {}
+                pattern = os.path.join(rvmat_dirs[position], "**", "*.rvmat")
+                for filepath in glob.glob(pattern, recursive=True):
+                    candidate_stem = Path(filepath).stem.lower()
+                    index.setdefault(candidate_stem, []).append(filepath)
+                rvmat_indexes[position] = index
+            return index
+
+        for mat_ref in p3d_materials:
+            basename = os.path.basename(mat_ref.replace("\\", "/"))
+            stem = os.path.splitext(basename)[0].lower()
+            found = False
+            for rvmat_pos in range(len(rvmat_dirs)):
+                rvmat_index = get_rvmat_index(rvmat_pos)
+                for filepath in rvmat_index.get(stem, []):
+                    if try_parse_rvmat(filepath, basename):
+                        found = True
+                        break
+                if found:
+                    break
+            if not found and verbose:
+                print("  ? %s not found" % basename)
 
     if verbose:
         print()

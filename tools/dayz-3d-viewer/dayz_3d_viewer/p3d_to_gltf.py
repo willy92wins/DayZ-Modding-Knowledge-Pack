@@ -89,26 +89,28 @@ def extract_lod_geometry(lod) -> dict:
         tex = face.texture if face.texture else ""
         mat = face.material if face.material else ""
         key = (tex, mat)
-        material_groups.setdefault(key, [])
+        group = material_groups.setdefault(key, [])
         face_indices = []
         for vertex in face.vertices:
             pt_idx = vertex.point_index
             norm_idx = vertex.normal_index
             u, v = vertex.uv if vertex.uv else (0.0, 0.0)
             vert_key = (pt_idx, norm_idx, round(u, 6), round(v, 6))
-            if vert_key not in vertex_map:
-                vertex_map[vert_key] = len(positions)
+            index = vertex_map.get(vert_key)
+            if index is None:
+                index = len(positions)
+                vertex_map[vert_key] = index
                 positions.append(tuple(lod.points[pt_idx].coords))
                 if norm_idx < len(lod.facenormals):
                     normals.append(tuple(lod.facenormals[norm_idx]))
                 else:
                     normals.append((0.0, 1.0, 0.0))
                 uvs.append((u, 1.0 - v))
-            face_indices.append(vertex_map[vert_key])
+            face_indices.append(index)
         if len(face_indices) == 3:
-            material_groups[key].extend(face_indices)
+            group.extend(face_indices)
         elif len(face_indices) == 4:
-            material_groups[key].extend(
+            group.extend(
                 [
                     face_indices[0],
                     face_indices[1],
@@ -120,7 +122,7 @@ def extract_lod_geometry(lod) -> dict:
             )
         elif len(face_indices) > 4:
             for index in range(1, len(face_indices) - 1):
-                material_groups[key].extend(
+                group.extend(
                     [face_indices[0], face_indices[index], face_indices[index + 1]]
                 )
     return {

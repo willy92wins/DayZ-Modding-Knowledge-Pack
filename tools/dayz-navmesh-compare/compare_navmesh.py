@@ -179,12 +179,15 @@ def compare(old: Navmesh, new: Navmesh, *, terrain=None, routes=None) -> dict:
         )
     layout = new.layout
     tile_m = layout.tile_m
-    changed = [index for index, tile in enumerate(new.tiles) if tile.sha256 != old.tiles[index].sha256]
-    structural = sorted(
-        (new.tiles[index].x, new.tiles[index].z)
-        for index in changed
-        if new.tiles[index].structure() != old.tiles[index].structure()
-    )
+    serialized_changed = 0
+    structural = []
+    for index, tile in enumerate(new.tiles):
+        old_tile = old.tiles[index]
+        if tile.sha256 != old_tile.sha256:
+            serialized_changed += 1
+            if tile.structure() != old_tile.structure():
+                structural.append((tile.x, tile.z))
+    structural.sort()
 
     distances: dict[tuple[int, int], float | None] = {key: None for key in structural}
     changed_vertices = None
@@ -265,7 +268,7 @@ def compare(old: Navmesh, new: Navmesh, *, terrain=None, routes=None) -> dict:
         "layout": layout.to_json(),
         "tile_m": tile_m,
         "tiles": len(new.tiles),
-        "serialized_changed_tiles": len(changed),
+        "serialized_changed_tiles": serialized_changed,
         "structural_changes": len(structural),
         "changed_terrain_vertices": changed_vertices,
         "cell_m": None if terrain is None else terrain["cell_m"],

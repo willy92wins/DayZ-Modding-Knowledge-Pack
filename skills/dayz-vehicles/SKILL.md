@@ -91,8 +91,8 @@ MapWidget `GetScale()` defaults to 0.85; at 0.05–0.6 it draws line-work only (
 urban/forest fill) — pick the zoom with the user's eye gate. If the hooked vehicle leaves the client
 streaming bubble its `GetPosition()` reads `<0,0,0>` and the map recenters to the map corner:
 production code must re-resolve the vehicle every tick, never cache the entity reference. MCP test
-flow that actually seats and starts: `vehicle_get_in_client` (ownership get-in; `vehicle_enter`
-answers seated:1 without sticking) → `engine_set`. Recipe, captures and gotchas:
+flow that actually seats and starts: `vehicle_enter(pos, authority="client")` (`vehicle_get_in_client` in
+dayz-mcp 1.6; ownership get-in, the default server seat answers seated:1 without sticking) → `engine_set`. Recipe, captures and gotchas:
 `LFVehicleUI_dev\HANDOFF.md` snapshot 2026-08-19.
 **Closed 2026-08-19b — RT unusable for a live GPS:** the RT freezes the FIRST composed frame
 (later `SetScale`/`SetMapPos`/vehicle movement never recompose it), and a MapWidget child only ever
@@ -150,32 +150,60 @@ fallback is per-SECTION (`texture_index=-1`); when a screen shows uniform grey, 
 coplanar untextured geometry IN FRONT of the selection being textured before blaming the
 texture path or the apply call.
 
-**Verify new geometry by its ODOL SECTION, not by strings (invariant, added 2026-08-19, SUB_BRZ marker hunt):**
+**Verify new geometry by its ODOL SECTION, not by strings (invariant, added 2026-08-19, SUB_BRZ marker hunt; the draw rule rewritten 2026-12-25):**
 Geometry added to a MLOD by tooling can be present in every string table of the binarized
-p3d — selection name, material, texture — and still never render, because whether the
-engine draws a section is decided by fields the strings do not show. Measured on the
-SUB_BRZ dash marker across seven builds:
+p3d — selection name, material, texture — and still never render: the strings do not show
+what the engine does with the faces. This section used to say that the section `special`
+field decides it (`0x0000C000` never drawn; `0x0002C000` opaque and `0x0002C100` alpha
+drawn), and that a procedural `#(argb,...)` face texture produces the undrawn value. The
+game's own models contradict both statements.
 
-| Section `special` | Meaning | Renders? |
-|---|---|---|
-| `0x0002C000` | hidden-selection + opaque pass | yes (all working textured sections) |
-| `0x0002C100` | hidden-selection + alpha pass | alpha-dependent, unreliable for tiny quads |
-| `0x0000C000` | no hidden-selection bits | **never** |
+[EXACT][CLAIM-ODOL-SECTION-ALPHA-BIT-130] A census of 1,548 ODOL v56 models, one model in
+five of every package of the installed game that holds models (83 packages), read the
+visual levels with at least one section that has a texture (4,296 levels):
 
-Two authoring rules follow. (1) A bone-skinned textured selection must ALSO be listed in
+- 3,265 levels have no section with the alpha bit (`0x100`), and no section of them
+  carries `0x20000`.
+- 907 levels have some section with `0x100`, and all their sections carry `0x20000`. In
+  the other 124 only some carry it, and in all 124 the sections without the bit come
+  before the ones with it.
+- No section carries `0x100` without `0x20000`. The commonest value of the field in these
+  levels is `0x0000C000`.
+- A procedural texture is common on the faces of visible levels: 1,426 sections, the
+  commonest `#(argb,8,8,3)color(1,1,1,0.0300,ca)` (638), and opaque ones too
+  (`CivilianSedan` has several sections with a procedural texture and `0x0000C000`).
+
+So `0x20000` goes with the levels that have transparency (a section with `0x100`); it does
+not say that a section is drawn, and neither does the rest of the field. What was read is
+the section table of the files; the game was not observed in this census.
+
+This is the `special` field of an ODOL section. The `face.flags` `0x20000` of an MLOD
+(`dayz-p3d-audit`, `rip-import.md`, `visual-gates-and-winding.md`) is another field of
+another file.
+
+History, from the SUB_BRZ builds of 2026-08-19: an added quad with a procedural face
+texture and section `0x0000C000` was not drawn, and its drawn neighbours carried
+`0x0002C000`. "Recycle existing faces" below adds that a second added quad, with a real
+`.paa` face texture and `0x0002C000`, was not drawn either: the flag was not what decided
+it, and what did was never found.
+
+One authoring rule follows. A bone-skinned textured selection must ALSO be listed in
 `CfgModels.sections[]`, or binarize emits `is_sectional=0 / sections=[]` and there is no
 draw call for the bone — being a `skeletonBones` entry is necessary but not sufficient.
-(2) The face texture must be a real `.paa` FILE: a procedural `#(argb,...)` face texture
-on new geometry produces `0x0000C000`. Procedurals are fine in rvmat stages, not as the
-face texture of a section you need drawn.
+A procedural `#(argb,...)` face texture is not a rule about being drawn: vanilla uses it
+on visible faces (the census above).
 
 Gate before every deploy that adds geometry: extract the PBO and parse the ODOL section
-table, asserting `is_sectional==1`, non-empty `sections`, and the `0x20000` bit. The LOD
-address table is found by chaining (`lod_end[i] == lod_start[i-1]`, max end ≈ file size);
-a naive scan for the first plausible table hits a false positive. Reference implementation:
-`<vehicle-import>\work\navscreen_planb\gate_sections.py` (built on an external ODOL→MLOD converter's
-`odol_reader`). String-only scans pass while the geometry is undrawable — that gate cost
-five wasted in-game cycles before it existed.
+table, asserting `is_sectional==1` and non-empty `sections`. Do not ask for the `0x20000`
+bit: it is absent from all 3,265 levels without an alpha section and from the early
+sections of the 124 mixed ones, so a gate that requires it fails most vanilla models. This
+gate catches a section that has no draw call for its bone and an empty selection; it
+cannot prove that a new face is drawn. The only proof of that is to see the geometry in
+the game. The LOD address table is found by chaining (`lod_end[i] == lod_start[i-1]`,
+max end ≈ file size); a naive scan for the first plausible table hits a false positive.
+Reference implementation: `<vehicle-import>\work\navscreen_planb\gate_sections.py` (built
+on an external ODOL→MLOD converter's `odol_reader`). String-only scans pass while the
+geometry is undrawable — that gate cost five wasted in-game cycles before it existed.
 
 **PAA files: always encode with ImageToPAA (added 2026-08-19):**
 A hand-rolled PAA whose mip chain runs below 4 px is invalid DXT. The failure mode depends
@@ -926,14 +954,14 @@ and require approximately zero residual before trusting any product comparison.
      too and replication is never the explanation for a light material that fails to apply.
 
 15e. **Through dayz-mcp, a client-side get-in is not enough for any action the SERVER
-     validates (measured 2026-09-10).** `vehicle_get_in_client` establishes the client
+     validates (measured 2026-09-10).** `vehicle_enter(pos, authority="client")` (`vehicle_get_in_client` in dayz-mcp 1.6) establishes the client
      ownership that `engine_set`, `vehicle_control` and `vehicle_trace` need, but
      `ActionSwitchLights` checks `car.CrewMemberIndex(player) == VEHICLESEAT_DRIVER` in
      `ActionCondition` on the server
      (`scripts/4_world/classes/useractionscomponent/actions/interact/vehicles/actionswitchlights.c`),
      so it was rejected silently: `action_use` kept answering `started: 1` and nothing lit, three
-     times. Calling `vehicle_enter` (server-side seat) as well made the very next identical
-     `action_use` work. Rule: for a server-validated action use BOTH verbs, and never read
+     times. Calling `vehicle_enter(pos, uid)` (server-side seat) as well made the very next identical
+     `action_use` work. Rule: for a server-validated action use BOTH seats, and never read
      `started: 1` as evidence - verify the effect. Two related bounds cost a round trip each:
      `engine_set` takes `start`/`stop`, not `on`/`off`, and `vehicle_control.hold_ttl_s` is
      capped low (900 and 120 rejected, 30 accepted), so a vehicle parked on a slope starts
@@ -941,13 +969,16 @@ and require approximately zero residual before trusting any product comparison.
      Also: `camera_set` refuses with `camera_unavailable_vehicle` while
      `GetCommand_Vehicle()` is non-null, and a moving vehicle cannot be exited, so a scene that
      rolls away traps the camera. Set the static camera BEFORE getting in - it survives the
-     get-in and gives the external view of a seated rider.
+     get-in and gives the external view of a seated rider. (Since dayz-mcp 1.5, #273, a `camera_set`
+     with the player already seated reads the camera it mounts, `view=scripted`; from its source, not
+     measured here.)
      **And it can be worse than a refusal: `camera_set` can leave the client RENDER frozen while
      simulation, audio and input keep running** (measured again 2026-09-10, this time on a user's
      live session). The player walks, hears their own footsteps, and their server position
      advances, but the picture never changes. The signal is in `capture_screenshot`:
      `distinct_frames: 1` with `max_adjacent_delta: 0` over several frames, while
-     `query_player_state` shows the position moving. There is NO recovery short of
+     `query_player_state` shows the position moving. By its changelog, dayz-mcp 1.3 fixed the
+     freeze after releasing a `lookat` camera (#167). On an older build there is NO recovery short of
      `dayz_test_stop` + a full `dayz_test_run`: `restore_gameplay` has no path to green in that
      state (it always answers `restore_unverified`, because `camera_get` returns
      `camera_unavailable_no_scripted_camera` - which IS the released state - and its "Retry"
@@ -961,10 +992,18 @@ and require approximately zero residual before trusting any product comparison.
      `vehicle_enter`, without taking them out first, desynchronises client and server - the client
      draws them seated while the server has them on foot with no vehicle within 40 m, and holding
      the get-out key does nothing because the prompt is client-side and the action is validated
-     server-side. And once a player is bound to a vehicle, `vehicle_get_in_client` on ANOTHER one
-     answers `not_seated`; neither `vehicle_release` nor `player_teleport` nor
-     `ActionGetOutTransport` frees them. Only deleting the vehicle does. That makes "measure ours,
+     server-side. And once a player is bound to a vehicle, that client get-in on ANOTHER one
+     answers `not_seated`; neither releasing the control nor `player_teleport` nor
+     `ActionGetOutTransport` freed them. Only deleting the vehicle did, which made "measure ours,
      then measure a vanilla control in the same session" impossible without a relaunch.
+     **Updated 2026-12-26: there is a way out, and deleting is no longer one.** Since dayz-mcp 1.5
+     `object_delete` refuses with `vehicle_client_seated` while the client sits in a vehicle. Take the
+     server seat as well, `vehicle_enter(pos, uid)` on the same vehicle, open that seat's door with
+     `vehicle_door` if it has one, run `ActionGetOutTransport`, and delete only once `vehicle_telemetry`
+     reads `seated` 0. It was measured on 2026-12-02 with a helicopter and not yet with a car; steps and
+     evidence: `CLAIM-MCPV-CLIENT-SEAT-EXIT-130` in `dayz-mcp-verify`
+     (`references/dayz-1-30-mcp-verify.md`). Whether a client get-in on a second vehicle works after that
+     was not measured.
 
 15f. **Raising `maxSteeringAngle` without scaling `increaseSpeed[]` makes the vehicle turn LESS
      in practice, not more (measured 2026-09-10, Arma2Quad; caught by the user, not by me).**
@@ -1464,7 +1503,10 @@ references.
   trick (`IsInVehicle()`→false unlocks the weapon) plus `LinkToLocalSpaceOf` attach, frozen physics,
   `HumanGunnerCommand` pose, edge-detection raycast walk controller, leash/tether, per-vehicle JSON of up
   to 10 slots, and the client-authoritative weakness to fix. The **handheld free-gunner** family;
-  composes with the fixed-turret weapon recipe (vault `vehicle-weapon-system.md`).
+  composes with the fixed-turret weapon recipe (vault `vehicle-weapon-system.md`). For a gunner in a
+  **real crew seat** who fires a gun of the vehicle (the view, the body, the gun's angles, a seat out
+  of reach), see the section "A real crew seat with a gun of the vehicle" in the same file (added
+  2026-12-25).
 
 ### Imported-model pipeline (OBJ → DayZ `.p3d`)
 
@@ -1744,8 +1786,8 @@ Measured on dayz-mcp stand (DayZDiag 1.29.163709, CivilianSedan), ABBA G0 sessio
 (origin: real frictions that aborted 3 attempts; evidence in
 `AI/10_Projects/DayZ_MCP/reviews/2026-08-24-g0-veredicto-nocturno.md`):
 
-- **Get-out**: `ActionGetOutTransport.ActionCondition` = `!IsTransitioning() && crewIndex >= 0 && CrewCanGetThrough && IsAreaAtDoorFreeDiag` (actiongetouttransport.c:70-79; 1.29 had no transition check and `IsAreaAtDoorFree`, 1.29 actiongetouttransport.c:68-77; `CCTNone` — target does not participate). A car stopped AGAINST statics leaves door blocked and action in `condition_failed`; stand control surface has no reverse gear (throttle 0..1) — site becomes unrecoverable. Design site with >=150 m clear IN DRIVING DIRECTION and graceful cleanup: deleting fixture with player inside cleanly ejects (4/4 measured).
-- **Spawn heading**: 4th parameter of `CreateObjectEx` is `RF_*` flags, NOT yaw; vehicle inherits ground orientation at point (~11.6 degrees between two points 40 m apart). No orientation setter via tools: if experiment demands comparable headings, sites are selected empirically (trace samples give actual driven heading).
+- **Get-out**: `ActionGetOutTransport.ActionCondition` = `!IsTransitioning() && crewIndex >= 0 && CrewCanGetThrough && IsAreaAtDoorFreeDiag` (actiongetouttransport.c:70-79; 1.29 had no transition check and `IsAreaAtDoorFree`, 1.29 actiongetouttransport.c:68-77; `CCTNone` — target does not participate). A car stopped AGAINST statics leaves door blocked and action in `condition_failed`; stand control surface has no reverse gear (throttle 0..1) — site becomes unrecoverable. Design site with >=150 m clear IN DRIVING DIRECTION and graceful cleanup: deleting fixture with player inside cleanly ejects (4/4 measured on 1.29; since dayz-mcp 1.5 the delete is refused while the client is seated, see the teardown below).
+- **Spawn heading**: 4th parameter of `CreateObjectEx` is `RF_*` flags, NOT yaw; vehicle inherits ground orientation at point (~11.6 degrees between two points 40 m apart). No orientation setter via tools on that build: if experiment demands comparable headings, sites are selected empirically (trace samples give actual driven heading). Since dayz-mcp 1.5 an item of `world_spawn_batch`, in later builds `world_spawn(items=[...])`, takes `ypr` in degrees (read in its source, not measured here with a vehicle).
 - **Positional drivability**: a vehicle can end up FROZEN (2s delta ~0.12 m at throttle 1.0) due to SITE — same binary/config drove 91 m at one point and 0.12 m at another 40 m away. Before blaming config/ownership/code: ABBA of sites (LL-359).
 ## Stand get-out: the real chain and sanctioned teardown (added 2026-08-24 afternoon)
 
@@ -1755,7 +1797,8 @@ DOES NOT depend on site (identical across 9 sites, 7 pristine):
 
 - Driver door spawns CLOSED and `CrewCanGetThrough` requires it non-closed
   (civiliansedan.c:226-234; phase <=0.5 = CLOSED, carscript.c:2144-2154).
-- Opening via action DOES NOT work: server half of injected actions is inert
+- Opening via action DOES NOT work; `vehicle_door`, since dayz-mcp 1.3, is the tool that opens it on the
+  server. What was measured with the action: server half of injected actions is inert
   (`OnStartServer`/SetAnimationPhase does not materialize, actioncardoors.c:91) - action
   STARTS on client (started=1) but phase remains 0.0. Cheap discriminator:
   ActionCloseCarDoors returns condition_failed after "opening" (its condition requires
@@ -1764,8 +1807,10 @@ DOES NOT depend on site (identical across 9 sites, 7 pristine):
   drives 70-100 m: object_anim/object_inspect (resolve by position on server,
   radius 25, MCPBridge.c:20) must be targeted AT SPAWN or not used.
 
-**Sanctioned teardown**: object_delete of fixture with ejection verified via telemetry
-(`not_seated`); 18/18 clean accumulated. Action-based get-out is NOT a site criterion.
+**Teardown (updated 2026-12-26)**: get the player out first, as at the end of 15e, and then object_delete of
+fixture. The sanctioned way on that build was to delete it with the player inside and verify the ejection via
+telemetry (`not_seated`; 18/18 clean accumulated on 1.29); since dayz-mcp 1.5 that delete is refused with
+`vehicle_client_seated`. Action-based get-out is NOT a site criterion.
 
 
 ## A `componentNN`-tagged hub is useless if in wrong LOD (added 2026-08-29, LFQuad2 Arma 2 OA ATV port)
@@ -1953,7 +1998,8 @@ Measured 2026-09-13 in DayZDiag: NWAF concrete, standing start at full throttle 
 drive controller, one config field changed per variant on `CivilianSedan` / `CivSedanWheel`,
 `vehicle_trace` at 19-20 Hz. The samples are small and the n is given per result: these are
 measurements, not general law. The controller of that build skipped gears above ~33 km/h
-(`dayz-mcp-verify`, SP-423), so the launch figures stop there.
+(`dayz-mcp-verify`, SP-423), so the launch figures stop there. The DayZ build was not recorded: it was
+almost certainly 1.29, and nothing here has been repeated on 1.30, so take a new baseline before comparing.
 
 - **Torque drives the launch almost proportionally.** Acceleration over the first 3 s scales as
   torque^0.93-0.95 (torque ×0.7 → ×0.72, n = 1; ×1.3 with clutch 520 → ×1.28, n = 3; baseline
@@ -1977,7 +2023,7 @@ not measured yet.
 
 Everything above is the Windows workflow and stays valid there. On Linux, the Proton setup, the measured tool matrix and the pitfalls are in [`_shared/linux-proton.md`](../_shared/linux-proton.md); this section only says what changes for this skill.
 
-- Pack, sign and binarize with dayzmake >= 3.1.0, bzed's DayZ fork of armake2 (https://github.com/bzed/dayzmake), pinned to `v3.1.0`; 3.x fixes a lot of security and file-handling issues of the earlier releases, so do not use an older build. Install the release binary `dayzmake-v3.1.0-debian-trixie-x86_64.tar.gz` from https://github.com/bzed/dayzmake/releases/tag/v3.1.0 only after verifying it against the release's GPG-signed `SHA256SUMS` (key fingerprint `6624 41B3 6A57 85AD 18FB  8667 DF75 3D99 D064 EB7E`; commands and the list of fixes in `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake"), or `cargo install --locked --git https://github.com/bzed/dayzmake --tag v3.1.0`: use `dayzmake build`, `keygen`, `sign`, and `build --proton-binarize` where needed; from an agent, call them through dayzmake's MCP server (`pbo_build` with `proton_binarize`, `key_generate`, `pbo_sign`, `pbo_verify`; `skills/_shared/dayzmake-mcp.md`). Upstream armake2 is no substitute: it is built for Arma, its V3 file hash omits `*.c` files (dayzmake includes them) and lacks the DayZ-only functions dayzmake keeps adding. `skills/_shared/scripts/dayz-mod-pack.sh` wraps them (`init`, `keygen`, `build [--binarize-models]`, `check`, `publish-hint`; `dayz-pbo-build/references/dayzmake-linux.md`). The author's 2026-11-03 textured-cube comparison with BI binarize from a `P:` root matched byte for byte (fork commit `7dcb3cf`, then still named armake2; `v1.0.0` and later contain it); this is not an in-game ODOL check. See `skills/_shared/linux-proton.md` for setup and limits.
+- Pack, sign and binarize with dayzmake >= 3.1.0, bzed's DayZ fork of armake2 (https://github.com/bzed/dayzmake), pinned to `v3.3.1`; 3.x fixes a lot of security and file-handling issues of the earlier releases, so do not use an older build. Install the release binary `dayzmake-v3.3.1-debian-trixie-x86_64.tar.gz` from https://github.com/bzed/dayzmake/releases/tag/v3.3.1 only after verifying it against the release's GPG-signed `SHA256SUMS` (key fingerprint `6624 41B3 6A57 85AD 18FB  8667 DF75 3D99 D064 EB7E`; commands and the list of fixes in `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake"), or `cargo install --locked --git https://github.com/bzed/dayzmake --tag v3.3.1`: use `dayzmake build`, `keygen`, `sign`, and `build --proton-binarize` where needed; from an agent, call them through dayzmake's MCP server (`pbo_build` with `proton_binarize`, `key_generate`, `pbo_sign`, `pbo_verify`; `skills/_shared/dayzmake-mcp.md`). Upstream armake2 is no substitute: it is built for Arma, its V3 file hash omits `*.c` files (dayzmake includes them) and lacks the DayZ-only functions dayzmake keeps adding. `skills/_shared/scripts/dayz-mod-pack.sh` wraps them (`init`, `keygen`, `build [--binarize-models]`, `check`, `publish-hint`; `dayz-pbo-build/references/dayzmake-linux.md`). The author's 2026-11-03 textured-cube comparison with BI binarize from a `P:` root matched byte for byte (fork commit `7dcb3cf`, then still named armake2; `v1.0.0` and later contain it); this is not an in-game ODOL check. See `skills/_shared/linux-proton.md` for setup and limits.
 - `P:\` is a plain directory mapped by `skills/_shared/scripts/dayz-proton.sh init <dir>`; a `P:\<Mod>\...` path in this skill is `<dir>/<Mod>/...`.
 - Object Builder and TexView run under Proton: `dayz-proton.sh gui ObjectBuilder <p3d>`, `gui TexView <paa>`. Object Builder opened and displayed a model; editing in it was not exercised. Offline checks (`py3d`, `dayz-model-preflight`, `dayz-3d-viewer`) are Python and run natively.
 - In-game checks: the Linux notes of `dayz-test-ingame`.

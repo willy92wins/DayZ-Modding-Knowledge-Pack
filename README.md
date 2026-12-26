@@ -12,7 +12,7 @@ It contains three things:
 
 | Part | What it is |
 |---|---|
-| `skills/` | 47 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
+| `skills/` | 48 structured **playbooks** ("skills") — one Markdown procedure per domain, with on-demand `references/`. |
 | `tools/` | The **py3d DayZ fork** plus strict RTM/SEAnim inspection, MLOD pre-export, ODOL parity, the pre-PBO script/config linter, the vehicle-proxy gate, UI lab, `.layout` previewer and 3D-viewer tools, a PBO entry diff, a structural navmesh comparison and an experimental Terrain Builder runner. |
 | `knowledge/` | **Verified reference notes** — technical facts, infra, and cross-project pattern syntheses. |
 
@@ -84,6 +84,7 @@ DayZ-Modding-Knowledge-Pack/
 │   ├── dayz-basebuilding/        ← buildable structures (BaseBuildingBase)
 │   ├── dayz-persistence/         ← OnStoreSave/Load, schema migration, data safety
 │   ├── dayz-playersdb/           ← players.db Player.Data blob: item tree, slots, stats
+│   ├── dayz-object-placement/    ← find, view, measure and place game and mod objects (dayzmake)
 │   ├── dayz-server-performance/  ← measure frame time, 1.30 limits, script optimizations, compile pitfalls
 │   ├── dayz-texture-pipeline/    ← .paa / .rvmat / native PBR maps
 │   ├── dayz-particles/           ← .ptc / .emat particle pipeline
@@ -143,7 +144,7 @@ The `description` is written as **trigger conditions** — read it as "invoke me
 
 ### If your assistant is Claude Code
 The pack installs as one skill, `dayz/`: a generated router `SKILL.md` that Claude Code lists,
-next to `_shared/` and the 47 `dayz-*/` playbooks. Claude Code auto-discovers the router by its
+next to `_shared/` and the 48 `dayz-*/` playbooks. Claude Code auto-discovers the router by its
 front-matter and invokes it by trigger; the router sends the agent to the matching playbook.
 You can also call it explicitly: `/dayz`, or `/dayz vehicles`. Three ways to get it:
 
@@ -292,6 +293,7 @@ back to it.
 | `dayz-mod-dev` | **Start here for mod work as a whole**: writing, reviewing or porting a mod for DayZ 1.30 or later, then building, booting on a local server and publishing it. Routes to the domain skills, holds the rules every mod task needs (look up every API, forward slashes, PBOs in `addons/`, load order), and the local API index. |
 | `dayz-feature-spec` | **Before coding a non-trivial feature.** Writes a lightweight spec with measurable success criteria and Given/When/Then acceptance scenarios (incl. in-game repro), plus a **Forward Contract** — every classname / `model.cfg` selection / `.p3d` proxy / stringtable key the next phase will consume — and a read-only cross-artifact consistency gate. Adapted from github/spec-kit. |
 | `dayz-mod-workflow` | **How to implement and debug**, not what. Client/server data mapping before each feature, anti-confabulation, top-down six-layer diagnosis, edge-case checklists, the verified error catalog. Use alongside the domain skills, not instead of them. |
+| `dayz-object-placement` | **Find, look at, measure and place objects**: searches every model of the game and installed mods by words and size, renders a picture with a metre grid, gives the height to write, and computes position and yaw for `CreateObjectEx`, `CreateStaticObjectUsingP3D` and object spawner files (degrees by class name, radians by model path; measured on a 1.30 server). Needs dayzmake >= 3.3.0. |
 | `dayz-server-performance` | **Dedicated server performance for many players**: frame-time telemetry (P50/P95/P99 from `GetTickTime`), `EnProfiler` limits, 1.30 `maxPlayers` clamp to 127 and 128-entry engine arrays, vanilla script hot spots, 155-measure optimization catalog with tradeoffs and `super` compatibility, discarded ideas, compile pitfalls and a fair A/B. |
 | `dayz-preflight` | **Before any other DayZ skill.** Read-only check that `P:\` is mounted, DayZ Tools and vanilla data are locatable, and `P:\Mods` is the workshop junction. Hard-fails if `P:\` is missing. |
 | `dayz-pbo-build` | **Pre-build validation and packaging**: `config.cpp`, `model.cfg`, textures, `.p3d` LODs, stringtable, AddonBuilder invocation. Use when packing, deploying, or asking "is this addon ready". |
@@ -338,7 +340,7 @@ builds and tests mods:
 | **Blender** (with `bpy`) | Authoring and export; several 3D skills assume it. |
 | **DayZDiag_x64.exe** | Local filepatching launch (`dayz-test-ingame`). |
 | Optional: Community Framework, Dabs Framework, VPP Admin Tools | Only when a given skill or project actually uses them. |
-| [dayzmake](https://github.com/bzed/dayzmake) >= 3.1.0 | PBO build/pack/sign/verify, configs, PAA, binarize, the script-API, script-body and config look-ups and source extraction, on Linux and Windows. Agents talk to it through its MCP server `dayzmake mcp`: [`skills/_shared/dayzmake-mcp.md`](skills/_shared/dayzmake-mcp.md). |
+| [dayzmake](https://github.com/bzed/dayzmake) >= 3.3.1 | PBO build/pack/sign/verify, configs, PAA, binarize, the script-API, script-body and config look-ups, model search, pictures and sizes, navmeshes and source extraction, on Linux and Windows. Agents talk to it through its MCP server `dayzmake mcp`: [`skills/_shared/dayzmake-mcp.md`](skills/_shared/dayzmake-mcp.md). |
 | [DayZ-MCP](https://github.com/willy92wins/dayz-mcp) | Optional for offline work; **required to close the loop** — see below. |
 
 There is nothing to install from an "Anthropic skills" marketplace for this pack.
@@ -350,8 +352,8 @@ look in game* — and that step is the expensive one: a rebuild, a server, a cli
 set up by hand, several minutes per iteration. **[DayZ-MCP](https://github.com/willy92wins/dayz-mcp)**
 (MIT, its own repository) is what lets an agent take that step itself.
 
-It is an MCP server that drives a running DayZDiag server **and** client. **75 tools (+
-`exec_enforce` when an allowlist is configured)** — `exec_enforce` is an escape hatch, off by
+It is an MCP server that drives a running DayZDiag server **and** client. The number of tools changes
+with each release (its README gives it); `exec_enforce` is an escape hatch, off by
 default behind an exact-match allowlist. They group into: a **session lease** so two agents
 cannot fight over one game, **queries** on player state, **world mutation** (spawn, delete,
 animate, time, weather, inventory, teleport), **scene reads** (raycast, surface query, object
@@ -361,8 +363,9 @@ the **pipeline inbox**, and **lifecycle**: `dayz_test_run` builds a mod, starts 
 and client with it loaded, and waits for readiness.
 
 The detail that shows it was built against the engine and not against a wish: the split is not
-by tool group, it is **by peer**. `vehicle_enter` seats a player server-side; only
-`vehicle_get_in_client`, which makes the *client* take ownership, lets you actually drive.
+by tool group, it is **by peer**. `vehicle_enter` seats a player server-side by default; only
+`authority="client"`, which makes the *client* take ownership, lets you actually drive (in release 1.6
+that is a tool of its own, `vehicle_get_in_client`).
 Facts of that shape — `SetThrottle` setting *future* input that `CarScript.OnInput` then
 overwrites, `DEVELOPER` not being defined in DayZDiag while `DIAG_DEVELOPER` is, freecam
 freezing the simulation you are trying to measure — cost in-game cycles to learn and are

@@ -66,6 +66,7 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
     pi = 0
     flags = 0
     sz_in = len(data_in)
+    exact_types = type(data_in) is bytes and type(expected_out_size) is int
 
     while pi < sz_in and len(out) < expected_out_size:
         flags >>= 1
@@ -74,6 +75,19 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
                 break
             flags = data_in[pi] | 0xFF00
             pi += 1
+            if exact_types and flags == 0xFFFF:
+                count = min(8, sz_in - pi, expected_out_size - len(out))
+                chunk = data_in[pi : pi + count]
+                out.extend(chunk)
+                first = min(count, 0x1000 - r)
+                buf[r : r + first] = chunk[:first]
+                if count > first:
+                    buf[: count - first] = chunk[first:]
+                r = (r + count) & 0xFFF
+                pi += count
+                # Eight literals used all flag bits; next loop shifts and loads a fresh flag.
+                flags = 0x1FF
+                continue
 
         if flags & 1:
             if pi >= sz_in or len(out) >= expected_out_size:
@@ -91,6 +105,19 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
             pi += 2
             i |= (j & 0xF0) << 4
             j = (j & 0x0F) + 2
+            if exact_types and i > j:
+                length = j + 1
+                end = r + length
+                if end <= 0x1000:
+                    start = (r - i) & 0xFFF
+                    start_end = start + length
+                    if start_end <= 0x1000 and (start_end <= r or end <= start):
+                        count = min(length, expected_out_size - len(out))
+                        chunk = buf[start : start + count]
+                        out.extend(chunk)
+                        buf[r : r + count] = chunk
+                        r = (r + count) & 0xFFF
+                        continue
             pr = r
             for k in range(j + 1):
                 c = buf[(pr - i + k) & 0xFFF]
@@ -165,9 +192,39 @@ def decode_dxt_mipmap(data: bytes, width: int, height: int, dxt_type: int):
     return img.convert("RGBA")
 
 
+_RGBA4444_HIGH_NIBBLE_TABLE = bytes(((value >> 4) * 17) for value in range(256))
+_RGBA4444_LOW_NIBBLE_TABLE = bytes(((value & 0xF) * 17) for value in range(256))
+
+_RGBA5551_HIGH_RED_TABLE = bytes((((value >> 2) & 0x1F) << 3) for value in range(256))
+_RGBA5551_LOW_BLUE_TABLE = bytes(((value & 0x1F) << 3) for value in range(256))
+_RGBA5551_HIGH_GREEN_TABLE = bytes(((value & 0x03) << 6) for value in range(256))
+_RGBA5551_LOW_GREEN_TABLE = bytes(((value >> 5) << 3) for value in range(256))
+_RGBA5551_HIGH_ALPHA_TABLE = bytes((255 if value & 0x80 else 0) for value in range(256))
+
+
 def decode_rgba4444(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        low_bytes = data[0::2]
+        high_bytes = data[1::2]
+        rgba = bytearray(len(data) * 2)
+        rgba[0::4] = high_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
+        rgba[1::4] = high_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
+        rgba[2::4] = low_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
+        rgba[3::4] = low_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
+        del low_bytes, high_bytes
+        rgba_bytes = bytes(rgba)
+        del rgba
+        img.frombytes(rgba_bytes)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):
@@ -186,6 +243,31 @@ def decode_rgba4444(data: bytes, width: int, height: int):
 def decode_rgba5551(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        low_bytes = data[0::2]
+        high_bytes = data[1::2]
+        rgba = bytearray(len(data) * 2)
+        rgba[0::4] = high_bytes.translate(_RGBA5551_HIGH_RED_TABLE)
+        rgba[2::4] = low_bytes.translate(_RGBA5551_LOW_BLUE_TABLE)
+        rgba[3::4] = high_bytes.translate(_RGBA5551_HIGH_ALPHA_TABLE)
+        low_green = low_bytes.translate(_RGBA5551_LOW_GREEN_TABLE)
+        high_green = high_bytes.translate(_RGBA5551_HIGH_GREEN_TABLE)
+        rgba[1::4] = (
+            int.from_bytes(low_green, "little")
+            | int.from_bytes(high_green, "little")
+        ).to_bytes(len(low_green), "little")
+        del low_bytes, high_bytes, low_green, high_green
+        rgba_bytes = bytes(rgba)
+        del rgba
+        img.frombytes(rgba_bytes)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):
@@ -203,6 +285,17 @@ def decode_rgba5551(data: bytes, width: int, height: int):
 
 def decode_lumalpha(data: bytes, width: int, height: int):
     image_cls = require_pillow()
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        img = image_cls.new("LA", (width, height))
+        img.frombytes(data)
+        return img.convert("RGBA")
     img = image_cls.new("RGBA", (width, height))
     pixels = img.load()
     for y in range(height):
@@ -219,6 +312,16 @@ def decode_lumalpha(data: bytes, width: int, height: int):
 def decode_rgba8888(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 4
+    ):
+        img.frombytes(data)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):

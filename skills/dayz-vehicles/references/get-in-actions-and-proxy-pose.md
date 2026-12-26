@@ -63,7 +63,10 @@ geometry, that component's crew position, and the door distance.
   a cursor hit within 2.0 m of the player's position or of the player's head
   (`4_world/classes/useractionscomponent/targetconditionscomponents/cctcursornoruincheck.c:11-15,40-43`);
   on the server it compares the object's position plus its collision radius (`:29-33`). The
-  cursor's raycast reads the View geometry (`3_game/global/dayzphysics.c:88`).
+  cursor's raycast reads the View geometry (`3_game/global/dayzphysics.c:88`); the caller
+  leaves it at that default, building its `RaycastRVParams` from begin, end and ignore and
+  setting only `flags`
+  (`4_world/classes/useractionscomponent/actiontargets.c:250-257`).
 - `target.GetComponentIndex()` is the component of that View geometry where the cursor hit. The
   action asks the transport for the crew index of that component and refuses the seat when it is
   negative: `int componentIndex = target.GetComponentIndex(); int crewIndex =
@@ -85,6 +88,19 @@ geometry, that component's crew position, and the door distance.
 
 Two distances apply: 2.0 m from the cursor hit to the player's position or head, and 1.0 m from
 the player to the door memory point of the seat selection found on that component.
+
+[EXACT][CLAIM-VEH-SEAT-REACH-WRAP-130] The cursor target condition refuses a hit further than
+2.0 m from both the player's position and the player's head
+(`4_world/classes/useractionscomponent/targetconditionscomponents/cctcursornoruincheck.c:40-43`:
+`distanceRoot <= m_MaximalActionDistanceSq || distanceHead <= m_MaximalActionDistanceSq`). What
+worked, on a helicopter with 13 seats (seen in the game on 2026-12-25): in
+`CreateConditionComponents` of a `modded class ActionGetInTransport`, wrap `m_ConditionTarget`
+in a condition of your own that asks the usual one first and, only for those seats of that
+vehicle, accepts a longer distance from the head to the cursor's hit (2.7 m there). Those seats
+are chosen by the crew index of the hit component, not by its ViewGeometry component index: the
+condition refuses when `CrewPositionIndex(target.GetComponentIndex()) < 10`; the rear row of
+that cabin is crew seats 10 to 12. Seen on 2026-12-25: the middle seat of the rear row, which
+had never been offered the day before, was entered from both doors.
 
 ### A seat selection can hold several blocks, each in its own `ComponentNN`
 

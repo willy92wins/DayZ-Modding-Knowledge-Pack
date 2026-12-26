@@ -154,6 +154,7 @@ def find_class_blocks(
             "body": body_text[open_index + 1 : close_index],
             "code_body": text[open_index + 1 : close_index],
             "line": line_at(text, match.start()),
+            "body_line": line_at(text, open_index),
             "offset": match.start(),
         }
     return blocks
@@ -213,6 +214,18 @@ def is_identity(vector: list[float] | None, target: tuple[float, float, float],
     if vector is None or len(vector) < 3:
         return False
     return all(abs(vector[i] - target[i]) <= tolerance for i in range(3))
+
+
+def untagged_color_green(texture: str) -> float | None:
+    """Return G of a procedural ``color(r,g,b,a)`` without a type tag, else ``None``."""
+    match = re.fullmatch(r"#\([^)]*\)color\(([^()]*)\)", re.sub(r"\s", "", texture), re.IGNORECASE)
+    if not match:
+        return None
+    try:
+        channels = [float(value) for value in match.group(1).split(",")]
+    except ValueError:  # A type tag (AS, ADS, MC...) or a malformed channel.
+        return None
+    return channels[1] if len(channels) == 4 else None
 
 
 def top_string_value(text: str, name: str) -> str | None:
@@ -285,7 +298,7 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
             "code_body": str(block["code_body"]),
             "line": int(block["line"]),
             "texture": texture_match.group(1) if texture_match else None,
-            "texture_line": int(block["line"]) + body.count("\n", 0, texture_match.start()) if texture_match else int(block["line"]),
+            "texture_line": int(block["body_line"]) + body.count("\n", 0, texture_match.start()) if texture_match else int(block["line"]),
             "uvSource": string_value(body, "uvSource"),
             "texGen": string_value(body, "texGen"),
         }
@@ -330,6 +343,20 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
             tex = str(stage1.get("texture") or "").lower()
             if "nohq" not in tex and not re.search(r"\bno\b", tex):
                 add(findings, file_path, int(stage1["texture_line"]), "WARN", "SUPER_STAGE1_NOT_NORMAL", "Stage1 does not look like a normal/_nohq texture.")
+        stage4 = stages.get(4)
+        if stage4:
+            # Occlusion is G: an untagged color with G = 1, such as vanilla's
+            # color(0,1,1,1), is neutral and stays quiet.
+            occlusion = untagged_color_green(str(stage4.get("texture") or ""))
+            if occlusion is not None and occlusion < 1:
+                add(
+                    findings,
+                    file_path,
+                    int(stage4["texture_line"]),
+                    "WARN",
+                    "SUPER_STAGE4_MISSING_AS_TAG",
+                    "Procedural Stage4 has G (ambient occlusion) below 1 and no type tag; vanilla tags it, as in color(0.5,0.5,0.5,1,AS).",
+                )
         stage5 = stages.get(5)
         if not stage5:
             add(findings, file_path, 1, "WARN", "SUPER_MISSING_STAGE5", "Super material has no Stage5 SMDI/specular map.")

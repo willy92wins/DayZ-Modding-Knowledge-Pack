@@ -267,11 +267,11 @@ Defer to `dayz-enforce-script-reference` for full rules. Key verified restrictio
 
 ### 4.6 .rvmat Materials
 
-- [ ] Stage2 DT: `color(0.5,0.5,0.5,0.5,DT)` - alpha 0.5, not 1.0
-- [ ] Stage4 AS: `color(0,1,1,1)` - NO "AS" suffix, R=0
+- [ ] Stage2 DT: copy the closest vanilla material. Stage2 DT alpha is 1 in most vanilla materials and 0.5 in others
+- [ ] Stage4 without an `_as` map: `color(1,1,1,1,AS)` is vanilla's usual neutral Stage4; an untagged `color(0,1,1,1)` is neutral too
 - [ ] Stage6 fresnel: copy from vanilla ref of same shader type
 - [ ] Damage/destruct: use vanilla `generic_damage_mc.paa` / `generic_destruct_mc.paa`
-- [ ] `forcedDiffuse` alpha: `0,0,0,1` not `0,0,0,0`
+- [ ] `forcedDiffuse[]`: `{0,0,0,0}` is vanilla's usual value; `{0,0,0,1}` ships too
 - [ ] Compare EVERY stage against known working vanilla .rvmat
 
 ### 4.7 Persistence (OnStoreSave / OnStoreLoad)
@@ -318,13 +318,13 @@ Verified errors committed more than once. Check ACTIVELY during implementation. 
 - **E01** — `requiredAddons[]={"DabsFramework"}`
 - **E02** — `imageSets` in CfgSlots or root
 - **E03** — Same variable name in sibling scopes
-- **E04** — rvmat Stage4 with `AS` suffix
-- **E05** — rvmat Stage2 DT alpha=1.0
+- **E04** — withdrawn, not an error: rvmat Stage4 with `AS` suffix
+- **E05** — withdrawn, not an error: rvmat Stage2 DT alpha=1.0
 - **E06** — rvmat fresnel values guessed
 - **E07** — rvmat damage using procedural color
 - **E08** — Assuming function exists because "makes sense"
 - **E09** — Continuing past context saturation
-- **E10** — `forcedDiffuse` alpha 0
+- **E10** — withdrawn, not an error: `forcedDiffuse` alpha 0
 - **E11** — string in ActionCondition — not syncable; use an int ID via SyncVar (readable on both sides), a client-only cache passes the menu but fails the server-side `Can()` gate
 - **E12** — IsTakeable=false to prevent pickup
 - **E13** — Notify AFTER clearing collection
@@ -997,7 +997,7 @@ shipped configuration.
 
 Everything above is the Windows workflow and stays valid there. On Linux, the Proton setup, the measured tool matrix and the pitfalls are in [`_shared/linux-proton.md`](../_shared/linux-proton.md); this section only says what changes for this skill.
 
-- Build and sign with dayzmake >= 3.1.0 (bzed's DayZ fork of armake2, https://github.com/bzed/dayzmake, pinned to tag `v3.1.0`; dayzmake 3.x fixes a lot of security and file-handling issues of the earlier releases; verified install: `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake"; upstream armake2 targets Arma: its V3 file hash omits `*.c` files (dayzmake includes them) and lacks dayzmake's DayZ-only functions) instead of AddonBuilder; publish with the `workshop` uploader.
+- Build and sign with dayzmake >= 3.1.0 (bzed's DayZ fork of armake2, https://github.com/bzed/dayzmake, pinned to tag `v3.3.1`; dayzmake 3.x fixes a lot of security and file-handling issues of the earlier releases; verified install: `dayz-pbo-build/references/dayzmake-linux.md`, "Get the right dayzmake"; upstream armake2 targets Arma: its V3 file hash omits `*.c` files (dayzmake includes them) and lacks dayzmake's DayZ-only functions) instead of AddonBuilder; publish with the `workshop` uploader.
 - Linux host support in dayz-mcp was merged into `main` on 2026-11-14 in https://github.com/willy92wins/dayz-mcp/pull/411 (successor to closed PR #353); these managed-cycle observations were measured on the `linux-port` branch before #411 merged and were not re-measured on `main`. They do not verify managed binarization with assets. Test loop: `dayz_test_run` on dayz-mcp `main` (`dayz-test-ingame`, "On Linux"), or by hand either pair that can join: `DayZDiag` client and `DayZDiag -server` under Proton, or a manually configured retail Proton client and the native `DayZServer` (a diag client on the native server is refused with `0x00020017`). The native server hangs before the landscape with `-filePatching` (measured 2026-11-04), so start it without the flag and repack; the `-filePatching` loop of section 6 with loose files under Proton was **not verified**.
 - `%LOCALAPPDATA%` and `.ps1` steps: see the guide's pitfalls; translate scripts to `sh`.
 - Testing without dayz-mcp: the native `DayZServer` and the retail client under Proton, `dayz-test-ingame/references/linux-native-server.md` and `linux-headless-client.md`. 1.30 facts measured on that server: [`references/dayz-1-30-server-measured.md`](references/dayz-1-30-server-measured.md).

@@ -10,15 +10,16 @@ Complete drivable cars acceptance ladder: owner-side driving verbs, rungs R1→R
 
 Phase 5 of the DayZ-MCP project added and in-game gated a surface of composable verbs that DO drive the car
 owner-side (client takes ownership and handles throttle/steer). MCP tools (all **client** peer except the last,
-which is server):
+which is server), with the names of the builds after dayz-mcp 1.6. In 1.6 the first is `vehicle_get_in_client(pos)`
+and the release is `vehicle_release()` (`SKILL.md`, "Tool names before and after dayz-mcp 1.6"):
 
 | MCP Tool | What it does |
 |---|---|
-| `vehicle_get_in_client(pos)` | seats client in car near `pos` (takes ownership + conditions fuel/battery); returns `seated`/`is_owner`/`vehicle_fixture_ready` |
+| `vehicle_enter(pos, authority="client")` | seats client in car near `pos` (takes ownership + conditions fuel/battery); returns `seated`/`is_owner`/`vehicle_fixture_ready` |
 | `engine_set(mode)` | `"start"`/`"stop"` engine of owner-car |
-| `vehicle_control(throttle, steer, brake, handbrake, hold_ttl_s)` | sets SUSTAINED control (car keeps driving without re-calling, until `vehicle_release` or deadman `hold_ttl_s`); fail-closed (range+NaN) |
+| `vehicle_control(throttle, steer, brake, handbrake, hold_ttl_s)` | sets SUSTAINED control (car keeps driving without re-calling, until `vehicle_control(release=True)` or deadman `hold_ttl_s`); fail-closed (range+NaN) |
 | `vehicle_telemetry()` | speed/gear/engine/pos/`is_owner`/net_strategy of owner-car |
-| `vehicle_release()` | releases sustained control |
+| `vehicle_control(release=True)` | releases sustained control |
 | `query_get_in_condition(pos, component=-1)` (**server** peer) | diagnoses whether NORMAL get-in would be available and WHICH of the 7 gates of `ActionGetInTransport` blocks; `component` = index from a prior `scene_raycast` (MANDATORY for an `available` verdict; without it → `partial`, never PASS) |
 
 **Mechanism (do NOT re-investigate, verified in-game):** client takes ownership with `StartCommand_Vehicle`
@@ -30,8 +31,8 @@ MCP PBO — `Car.SetThrottle` from mission is overwritten by `super.OnInput` wit
 
 **Acceptance ladder (§6 of plan, ALREADY WIRED — see §"ACCEPTANCE LADDER" below):** with these verbs rungs that were previously
 "manual" are now automatable — R3 get-in available (`query_get_in_condition` with `component` from a raycast →
-`available`/`first_block`), R4 seated (`vehicle_get_in_client` → `seated`/`is_owner`), R5 drives
-(`engine_set`+`vehicle_control`+`vehicle_telemetry`+`vehicle_release` → `pos_delta` grows), R6 wheel direction
+`available`/`first_block`), R4 seated (`vehicle_enter(authority="client")` → `seated`/`is_owner`), R5 drives
+(`engine_set`+`vehicle_control`+`vehicle_telemetry`+`vehicle_control(release=True)` → `pos_delta` grows), R6 wheel direction
 (`vehicle_control{steer}` + visual). Verified gate caveats: (a) to MEASURE driving `pos_delta`, spawn
 car in CLEAR area (offset; an obstacle in front gives misleading pos_delta≈0); (b) `query_get_in_condition` requires
 car NEXT to player (gate 7 reachability measures player↔door). Reference gate drivers (raw enqueue):
@@ -73,13 +74,13 @@ smoke ends (entity spawns + is seen) and reaches "drives and turns to the correc
 - **R1 fail = hard** (without entity there is nothing to test) → stop pass, fix, re-spawn.
 - **R4 fail = hard for R5/R6** (without seating no driving) → record, skip R5/R6.
 - **R2, R3, R6 = soft**: record fix and continue. In particular **R3 (diagnostic get-in) does NOT block
-  R4/R5**: `vehicle_get_in_client` (R4) **forces** `StartCommand_Vehicle` and skips radial
+  R4/R5**: `vehicle_enter(authority="client")` (R4) **forces** `StartCommand_Vehicle` and skips radial
   gates → a car with R3 FAIL (a human could not enter) can still be driven via MCP. That is a
   valuable signal: "drives via MCP but player get-in is broken" → the get-in fix remains
   necessary for the product. Collect both signals in the same pass.
 
 ### Spawn placement (R3/R4 ↔ R5 tension — resolving it wrong gives false green/red)
-- **R3 `query_get_in_condition` and R4 `vehicle_get_in_client` require the car NEXT to player** (gate 7
+- **R3 `query_get_in_condition` and R4 `vehicle_enter(authority="client")` require the car NEXT to player** (gate 7
   reachability measures player↔door; client-side seat looks for nearby transport).
 - **R5 (driving) requires CLEAR track ahead** (an obstacle gives misleading `pos_delta≈0`).
 - **Unified resolution**: spawn car **at player position, on open ground**, oriented
@@ -103,11 +104,11 @@ smoke ends (entity spawns + is seen) and reaches "drives and turns to the correc
 | **R2.5 restore-gameplay** | (lookat does NOT disable sim; see below) | live sim+controls before driving; **freecam FORBIDDEN in this ladder** | if R4/R5 do not respond with seated+owner+engine → suspect freecam/sim, NOT drivetrain |
 | **R3 get-in available** | `scene_raycast` (ring) → `component` → `query_get_in_condition(pos, component)` | **DRIVER** seat (`component_crew_index==0`) is `available=1` (`first_block=""`). A car with only PASSENGER available is NOT drivable by a human → R3 FAIL | the `first_block` of DRIVER ("Failure→fix mapping" table). Soft: does NOT block R4/R5 |
 | **R3b real action (HUD)** | `scene_raycast` (down onto the seat) → `player_teleport` + `player_look_at` → `action_cursor` → `action_use("ActionGetInTransport", component_index, cursor_pos)` → `vehicle_telemetry` | cursor slot `ActionGetInTransport` on the seat's component, then `seated=1`: **from both sides, for each seat** (see R3b below) | slot empty while R3 is `available=1` → cursor on another component or on the wrong side; R3 `unreachable` on one side only → one-sided door condition point |
-| **R4 seated (MCP)** | `vehicle_get_in_client(pos)` | `seated=1`, `is_owner=1`, `vehicle_fixture_ready=1` | `not_seated`/`seat_failed` → reachability / seat anim / crew bone. Hard for R5/R6 |
-| **R5 drives** | `engine_set("start")` → `vehicle_control(throttle:1, hold_ttl_s:12)` → [do not re-call] → `vehicle_telemetry` → `vehicle_release` | `pos_delta>1.0` m + `speedo_max>0` + `engine_on_server` + `is_owner` (movement by gravity/inertia does NOT count) | `pos_delta≈0` with engine+owner → AMBIGUOUS: **MANDATORY re-test on clear ground** before mapping fix (`needs_clear_ground_retest`); if still ~0 with revving engine → **wheel sim (FireGeo)** / drivetrain |
+| **R4 seated (MCP)** | `vehicle_enter(pos, authority="client")` | `seated=1`, `is_owner=1`, `vehicle_fixture_ready=1` | `not_seated`/`seat_failed` → reachability / seat anim / crew bone. Hard for R5/R6 |
+| **R5 drives** | `engine_set("start")` → `vehicle_control(throttle:1, hold_ttl_s:12)` → [do not re-call] → `vehicle_telemetry` → `vehicle_control(release=True)` | `pos_delta>1.0` m + `speedo_max>0` + `engine_on_server` + `is_owner` (movement by gravity/inertia does NOT count) | `pos_delta≈0` with engine+owner → AMBIGUOUS: **MANDATORY re-test on clear ground** before mapping fix (`needs_clear_ground_retest`); if still ~0 with revving engine → **wheel sim (FireGeo)** / drivetrain |
 | **R6 wheels/direction** | `vehicle_control(steer:-1)` + `vehicle_telemetry` sampling (+ optional `camera_set` lookat) | car curves to COMMANDED side — but left/right sign is UNCALIBRATED: orchestrator reports `signed_cross`, confirm vs vanilla ref car before concluding | curves to opposite side / mirrored wheels → **model.cfg wheel `angle` sign** / **naming `wheel_X_Y`** |
 
-`world_spawn` result: `pos_real`/`pos`. `vehicle_get_in_client`: `seated`/`is_owner`/`vehicle_fixture_ready`.
+`world_spawn` result: `pos_real`/`pos`. `vehicle_enter(authority="client")`: `seated`/`is_owner`/`vehicle_fixture_ready`.
 `vehicle_telemetry`: `speedo_max`/`gear`/`engine_on_server`/`pos`/`is_owner`/`net_strategy`.
 `query_get_in_condition` → `get_in`: `available`/`partial`/`crew_size`/`component_crew_index`/`first_block`/
 `per_seat[]{crew_index, crew_can_get_through, area_free, occupied, reachable}`. `scene_raycast` →
@@ -120,13 +121,14 @@ all other verbs green (classic false-red). What was verified in `MCPClientBridge
 - **`camera_set` ALWAYS suppresses controls** (`SuppressGameplay()`, `:1333` → `PlayerControlDisable` +
   hides HUD) but does **NOT** disable sim — except `cam_mode="free"`, which calls `DisableSimulation(true)`
   (`:1335-1400`, `CAMERA_MODE_FREE`). `lookat`/`orient`/`matrix` create a `staticcamera`: **live sim**.
-- **The `vehicle_get_in_client` verb (R4, `ProcessVehicleGetInClientPrep` `:919-1029`) does NOT restore sim**:
+- **The `vehicle_get_in_client` bridge command behind R4 (`ProcessVehicleGetInClientPrep` `:919-1029`) does NOT restore sim**:
   does seat (`StartCommand_Vehicle` `:955`) + conditioning (`OnDebugSpawn` `:1006`) + captures ownership, but
   **does not call `RestoreGameplay()`**. The only client PREP that restores is that of the `drive_probe_client` gate
   (`ProcessDriveProbeClientPrep`, `RestoreGameplay()` `:1042`); def `:1808-1832` → `DisableSimulation(false)`
   `:1813` + `PlayerControlEnable(true)` `:1825`. Consequence: a sim disabled by a freecam **does NOT heal
   itself on entering R4** — get-in would hang in `not_seated` (stopped player sim does not complete
-  `HumanCommandVehicle`). The only protection is the rule below.
+  `HumanCommandVehicle`). Follow the rule below, or undo the freecam before R4 with `restore_gameplay`, the tool that
+  runs `RestoreGameplay()` since dayz-mcp 1.0 (corrected 2026-12-26: this said that the rule was the only protection).
 - **Ladder rule**: for R2 and R6 use **always `cam_mode="lookat"`** (staticcamera, live sim,
   driving keeps working because throttle is applied by the `MCPCarDrive.OnInput` holder, not player
   input). **NEVER `cam_mode="free"` between R2 and R5.** If R5 does not move with `seated=1`+`is_owner=1`+
@@ -138,8 +140,8 @@ all other verbs green (classic false-red). What was verified in `MCPClientBridge
 `query_get_in_condition` evaluates the gates of `ActionGetInTransport.ActionCondition` for the
 component it is given, not for the one under the player's cursor; it also skips `CanGetIn()` and
 calls `IsAreaAtDoorFree` where the action calls `IsAreaAtDoorFreeDiag`, so its `available=1` is
-partial. `vehicle_enter` /
-`vehicle_get_in_client` seat the player without the action. Arma2Quad v1.0.1 was seated that way
+partial. `vehicle_enter`,
+with either `authority`, seats the player without the action. Arma2Quad v1.0.1 was seated that way
 in its 2026-10-26 tests; on 2026-10-28 its right side turned out to have no get-in action for
 either seat (`CLAIM-VEH-GETIN-ONE-SIDED-130` in `dayz-vehicles`). The rung that matches the player,
 run from both sides and for each seat:
@@ -150,7 +152,8 @@ run from both sides and for each seat:
 2. R2 leaves the `camera_set("lookat")` script camera on, and while it is active `player_look_at`
    returns `script_camera` (`MCPClientBridge.c:6758`): send `restore_gameplay` and wait for its
    response first. Then stand within 1 m of the seat's door condition point and `player_look_at` the top of the seat.
-   The aim converged up to about 42 degrees off the body heading; targets at 60 and 76 degrees
+   Since dayz-mcp 1.5 looks of 90, 170 and 180 degrees converge (dayz-mcp #363, in the game on 2026-11-10, 1.30.164289).
+   On an older build, the aim converged up to about 42 degrees off the body heading; targets at 60 and 76 degrees
    ended in `deadline` and the view went back to the body heading, which `player_teleport` does not
    change (`fb-20261028-165641-c616`). Place the player so the seat lies within about 40 degrees of
    the current heading, for example behind-left or behind-right of a vehicle that faces the same way.
@@ -196,13 +199,14 @@ which was the v1.0.0 PBO (`World` 2343 files on 1.30.164200, against 2348 with v
 | `telemetry_read` `class_name="CarScript"` and R3 `crew_can_get_through` | R3 | the mod's scripts did not load: compare `Module: World; loaded Nx files` with a run without the mod (`dayz-vehicles` `CLAIM-VEH-SCRIPT-PATH-SLASH-130`) |
 | `first_block="occupied"` / `"item_heavy"` / `"already_in_vehicle"` | R3 | harness state, NOT model bug: clean re-spawn / drop heavy item from hands / exit vehicle first |
 | `first_block="no_component"` (`partial=1`) | R3 | passed `component=-1`: obtain real `component` from a `scene_raycast`; without it diagnosis is PARTIAL, NEVER PASS |
-| `vehicle_get_in_client` `not_seated`/`seat_failed` | R4 | get-in latency (increase `prep_deadline`) / crew bone-selection / seat anim type — `vehicle-config-and-modelcfg.md` (crew proxy = selection in geometry **AND** bone in `CfgSkeletons`, both or get-in breaks) |
+| `vehicle_enter(authority="client")` `not_seated`/`seat_failed` | R4 | get-in latency (increase `prep_deadline`) / crew bone-selection / seat anim type — `vehicle-config-and-modelcfg.md` (crew proxy = selection in geometry **AND** bone in `CfgSkeletons`, both or get-in breaks) |
 | `pos_delta≈0` (after ruling out obstacle) | R5 | **wheel sim (FireGeo)**: `rip-import.md:250-251` (face of each wheel proxy ALSO in visual `wheel_X_Y` + `wheel_X_Y_damper` + front `wheel_X_1_steering`) + `vehicle-structural-parity.md:23` (hubs as FACES + componentNN in Geometry); or drivetrain in config.cpp |
 | Curves opposite to commanded `steer` / mirrored wheels | R6 | **model.cfg wheel `angle` sign** (`vehicle-config-and-modelcfg.md:484`) + **naming `wheel_X_Y`** (`rip-import.md:195`: 1st index = side 1=+x/2=−x, 2nd = axle 1=front; watch Mercedes vs sedan mirroring) |
 
 ### Reference orchestrator
 `references/drive_ladder.py` — drives R1→R6 against daemon `:8765` (raw `/enqueue`+`/await`, same verified
-pattern of `tramoA_verbs_gate.py`/`tramoB_getin_gate.py`), stops on first hard-fail or after collecting
+pattern of `tramoA_verbs_gate.py`/`tramoB_getin_gate.py`; these are bridge commands, so `vehicle_get_in_client` and
+`vehicle_release` are still right there), stops on first hard-fail or after collecting
 soft-fails, and emits `verdict.json` naming the rung, `first_block`, and mapped fix. It does **NOT** apply fixes
 or rebuild (that is the agent/human loop, guardrail 1). Reports `objective_PASS` (scriptable rungs);
 real **acceptance** also requires agent visual rungs (R2_visual winding/orient/scale, R6

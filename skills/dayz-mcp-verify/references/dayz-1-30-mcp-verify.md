@@ -137,20 +137,39 @@ Method and traps:
 
 [DESIGN] For the MCP: server verbs `bot_dummy_spawn(n, pos)` plus `bot_start(action)`
 and `bot_stop()` on this path would give N moving players on one machine for load
-and soak tests. They need a 1.30 lane; the managed launcher runs 1.29 today. This
+and soak tests. (The last two were built later and are now `bot(op="start")` and
+`bot(op="stop")`.) 1.30 is the stable build now, so the managed launcher runs it. This
 is not a way to offload simulation: dummies and roboclients alike run under server
 authority.
 
 ## Action injection vs 1.30 SP pending
 
 MCP `action_use` / `PerformActionStart` in singleplayer now no-ops if
-pending/current is set (`ActionManagerClient.c:811-821`). Continuous actions
-already do not complete via MCP (existing SKILL.md limitation). Instant
+pending/current is set (`ActionManagerClient.c:811-821`). A plain `action_use`
+does not complete a continuous action either: hold it
+(CLAIM-MCPV-HOLD-CONTINUOUS in SKILL.md). Instant
 actions: if a second inject returns `setup_failed` / no-op, wait for
 `GetActionState()` to leave `UA_AM_INIT`. Detail:
 `dayz-test-ingame/references/dayz-1-30-test-ingame.md`.
 
 ## Vehicle tests on 1.30.164200: what the LFQuad port ran into (2026-10-26)
+
+[EXACT][CLAIM-MCPV-GAPS-CLOSED-IN-1-5] **This list and the next one describe the bridge of 2026-10-26.
+dayz-mcp 1.5 (2026-11-11) changed most of it**, so use their ways round only with an older build:
+
+| Behaviour in the lists | Since dayz-mcp 1.5 |
+|---|---|
+| an automatic gearbox stays in neutral | `vehicle_control` shifts it up to D and gives it throttle (#270, #363); an automatic car moved in the game on 2026-11-10 |
+| `fixture_not_ready` right after `OnDebugSpawn()` | `vehicle_prepare_fixture` waits for the fuel (#272) |
+| no tool sets an item's health | `object_set_health`, with `slot` for a mounted part (#278); a wheel at 0 turned ruined in the game on 2026-11-10 |
+| `camera_set` fails with the player seated | it reads the camera it mounted, `view=scripted` (#273) |
+| no reader for the lights | `lights_on_server` in `telemetry_read`, `lights_on_client` in `vehicle_telemetry` (#274) |
+| `port_in_use_foreign` sends you to another port | the answer offers the queue instead, `queue_offer` (#275) |
+| `wait_for(role=server)` returns the client's line | `role` limits the read to that side's logs (#276) |
+| `vehicle_enter` answers `timeout` with the player seated | it still can: the bridge waits 5 s whatever `timeout_s` says, so read `in_vehicle` in `query_all_players` before you retry (#277) |
+
+The rows without a date were read in the source and the changelog, not seen in the game. What the table does not
+name still holds.
 
 [EXACT][CLAIM-MCPV-VEHICLE-GAPS-130] Five behaviours of the bridge that shaped a car test,
 on 1.30.164200 DayZDiag (Exp and stable installs), each with its way round:
@@ -183,9 +202,10 @@ on 1.30.164200 DayZDiag (Exp and stable installs), each with its way round:
 [EXACT][CLAIM-MCPV-VEHICLE-GAPS-A2Q-130] Six more behaviours of the bridge, from the stable
 box (DayZDiag 1.30.164200 of the stable install) with a second 1.29 quad, Arma2Quad:
 
-- In-vehicle actions need `vehicle_get_in_client` as well as `vehicle_enter`. After
-  `vehicle_enter` alone, `action_use ActionSwitchLights` (target `self`) answered
-  `condition_failed`; after `vehicle_get_in_client` it started and the lights came on (ticket
+- In-vehicle actions need the client seat, `vehicle_enter(pos, authority="client")`
+  (`vehicle_get_in_client` in that run), as well as the server one, `vehicle_enter(pos, uid)`. After
+  the server seat alone, `action_use ActionSwitchLights` (target `self`) answered
+  `condition_failed`; after the client one it started and the lights came on (ticket
   `fb-20261026-203150-6f62`). The client stays bound to that first car: after
   `ActionGetOutTransport`, `vehicle_enter` into a second car seated the server player, and the
   switch failed there twice. Plan one car per run.
@@ -193,7 +213,8 @@ box (DayZDiag 1.30.164200 of the stable install) with a second 1.29 quad, Arma2Q
   the seat (`query_player_state`); with `timeout_s=30` it answered in 1.3 s.
 - Parts that `OnDebugSpawn` mounts are not world objects: `object_resolve` on a mounted
   `HeadlightH7` gave `object_not_found` at 0.3 and 3 m. To remove a part during a test, mount it
-  with `inventory_attach`, keep its `item_object_id` and `object_delete` that id; the detach
+  with `inventory_give(dest="attachment")`, `inventory_attach` in that run, keep its
+  `item_object_id` and `object_delete` that id; the detach
   path runs (the headlights went from the two-bulb to the one-bulb state in game).
 - No bridge reader exposes the light state: `vehicle_telemetry` and `telemetry_read` have no
   light field. Log it from the mod under `#ifdef DIAG_DEVELOPER` (Arma2Quad prints it in
@@ -219,15 +240,31 @@ answers `vehicle_eject_failed` without deleting when a seat cannot be emptied. W
 survived (runs `0761a892` and `9cb9a5ee`). Eject first, then delete, in any tool or test you write.
 
 [EXACT][CLAIM-MCPV-DELETE-CLIENT-SEAT-130] The server only sees its own crew. A player seated with
-`vehicle_get_in_client` alone sits in the car on the client and not in the server's crew, so the
+`vehicle_enter(authority="client")` alone (`vehicle_get_in_client` then) sits in the car on the client
+and not in the server's crew, so the
 #300 eject finds nobody, the car goes, and the client's `HumanCommandVehicle` is left pointing at
 a deleted car: native `ACCESS_VIOLATION` on the client (dayz-mcp #302). The fix, dayz-mcp PR #309
-(merged, squash `cbea6034`; no in-game test of it is on record), reads the client's seat telemetry
+(merged, squash `cbea6034`, in release 1.5), reads the client's seat telemetry
 before deleting a car. When the client reports the player seated, `object_delete` refuses with
 `vehicle_client_seated`, `deleted=0`: this is the main #302 case. When the seat cannot be verified
 (unreadable status in embedded mode, an absent or stale client, unreadable telemetry, and also in
 live mode with admin), it refuses with `vehicle_seat_unverified`, `deleted=0`. Treat either answer
 as a refusal, not a transient error: get the player out on the client, then retry.
+
+[EXACT][CLAIM-MCPV-CLIENT-SEAT-EXIT-130] **Getting out of the client seat (added 2026-12-26).** The server does not
+know about that seat, so `ActionGetOutTransport` alone answers `started` 1 and leaves the player where they are.
+Take the server seat as well, then get out:
+
+1. `vehicle_enter(pos, uid)` on the same vehicle.
+2. If that seat has a door, open it with `vehicle_door`: the action's condition fails while it is closed.
+3. `action_use("ActionGetOutTransport", classname=<type>, pos=<the vehicle's>, radius=10)`. dayz-mcp's own
+   description gives `target="self"` instead of the class and position.
+4. Read `seated` 0 in `vehicle_telemetry`, and only then `object_delete`.
+
+Measured on 2026-12-02 (run `c074129a`, DayZDiag 1.30.164423 Experimental) with the helicopter `LFHeli_OH1`: with the
+client seat alone the player stayed seated and `object_delete` answered `vehicle_client_seated`; with both seats they
+were out on both sides 4 s later and the delete worked. It was not measured with a car seated this way. In a
+`CivilianSedan` that the player got into with the vanilla action, the same get-out worked with that seat's door open.
 
 [EXACT][CLAIM-MCPV-CLEAN-REBUILDS-PBO-130] Historical behavior reported in dayz-mcp issue #301:
 the `dayz-test-v1` launcher rebuilt the bridge PBO from `default_source` even with `build=false`

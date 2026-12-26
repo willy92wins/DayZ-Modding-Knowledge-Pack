@@ -148,16 +148,18 @@ def read_seanim_bytes(data):
 
     reader.require_count(bone_count, 1, "bones")
     names = []
+    seen_names = set()
     for _ in range(bone_count):
         name_offset = reader.offset
         name = reader.cstring()
-        if not name or name in names:
+        if not name or name in seen_names:
             raise AnimationFormatError(
                 "SEANIM_BONE_NAME",
                 "bone names must be non-empty and unique",
                 name_offset,
             )
         names.append(name)
+        seen_names.add(name)
 
     bone_format, bone_size = _index_format(bone_count)
     reader.require_count(modifier_count, bone_size + 1, "modifiers")

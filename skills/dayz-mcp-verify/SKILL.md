@@ -10,7 +10,7 @@ description: >
   ve/colisiona", automated spawn+capture+raycast, or the vehicle acceptance
   ladder (spawn→render→get-in→drive→wheel direction). Covers static objects,
   items/weapons, buildings without doors and vehicle placement/drivability.
-  Player UI, door interaction, inventory use and firing remain manual.
+  Doors, inventory, firing and UI clicks have verbs by dayz-mcp version; UAInput keys stay manual.
   Also: ScriptConsoleTabRegistry, IsHeadless roboclient, UA_AM_INIT action inject.
 ---
 
@@ -69,7 +69,7 @@ Before operational flow, read canonical protocol:
 [EXACT][CLAIM-R21-MCP-ORCHESTRATED-TEST] Execute lifecycle with
 `dayz_test_run` and stop it with `dayz_test_stop` on exact `run_id`. Both
 tools possess FIFO queue, lease, heartbeat, and release; do not wrap them in
-a second `session_acquire`. Reserve `session_*` primitives for
+a second lease. Reserve `session_*` primitives for
 low-level mutations not already encapsulated. Every lifecycle is
 identified by `run_id`: sharing mod does not grant ownership. Under retail
 quarantine only reads are allowed; if whoever opened retail cannot close it via
@@ -108,6 +108,36 @@ client without polling); with current client it arrives as `run_not_owned: This 
 step 1 of recipe SP-292 and clarifies first bullet of SP-152, below.
 
 Two lease failures around long waits (measured in game sessions, 2026-09-28): (1) `wait_for` over the log does NOT renew the lease — a wait longer than ~2 min expired with `lease_expired`; interleave `session_heartbeat` between waits. (2) When a user message interrupts an in-flight call (a long `wait_for`), the next `session_heartbeat` answers `lease_invalid: token was never valid for this client`; if the run is still alive, `session_acquire_wait` readopts it. Also: `dayz_test_close` shuts the run down in order, with a termination line on both sides. [EXACT]
+
+### Tool names before and after dayz-mcp 1.6 (SP-582, added 2026-12-25)
+
+[EXACT][CLAIM-MCPV-TOOL-NAMES-AFTER-1-6] dayz-mcp folded its duplicate tools into others on 2026-12-02 and
+2026-12-03 (dayz-mcp #497 and #498), without aliases. Release 1.6 (2026-11-28), still the latest on
+2026-12-25, has the old names and not the new arguments. **Your own tool list decides**: with
+`session_ticket` in it, read the right-hand column; with `session_acquire`, the left-hand one.
+`session_acquire_wait` is in both. The instructions of this pack use the later names; a dated measurement
+keeps the name its tool had that day.
+
+| dayz-mcp 1.6 and earlier | Later builds |
+|---|---|
+| `vehicle_get_in_client(pos)` | `vehicle_enter(pos, authority="client")`, without `uid` |
+| `vehicle_release()` | `vehicle_control(release=True)`, with no control values |
+| `session_acquire(purpose)` | `session_ticket(op="open", purpose=...)` |
+| `session_wait(ticket)` | `session_ticket(op="wait", ticket=...)` |
+| `session_cancel(ticket)` | `session_ticket(op="cancel", ticket=...)` |
+| `key_press(dik)` | `input_trigger(kind="key", dik=N, entry="mission")`, which also sends the key release |
+| `inventory_attach(classname, dest, ...)` | `inventory_give(classname, dest="attachment", slot=...)`, or `dest="cargo"` without `slot`; plus the owner's `object_id`, or its `type` and `pos` |
+| `hands_take(object_id, uid)` | `inventory_move(item_object_id=N, op="to_hands", uid=...)` |
+| `hands_attach(object_id, slot, uid)` | `inventory_move(item_object_id=0, op="to_attachment", target_object_id=N, slot=..., uid=...)` |
+| `scene_clear(scene_id)` | `object_delete(scene_id=...)` |
+| `bot_start(object_id, action)` | `bot(op="start", object_id=..., action=...)` |
+| `bot_stop(object_id)` | `bot(op="stop", object_id=...)` |
+| `action_hold(action, ...)`, since 1.4 | `action_use(action, ..., hold=True)` |
+| `world_spawn_batch(items, ...)` | `world_spawn(items=[...], ...)` |
+
+These are the names this pack uses; dayz-mcp's `CHANGELOG.md`, "Removed (breaking)", lists them all. Only
+the tools changed: the bridge commands behind them, the ones `references/drive_ladder.py` sends with raw
+`/enqueue`, keep their names. The table was read in the source of both builds, not exercised in the game.
 
 ### Companion externo: dayz-labs
 
@@ -480,11 +510,11 @@ All start from spawn. `world_spawn(type=<classname>, pos=[x,y,z])` → PASS if `
   nothing about its collision").
 
 ### Vehicle (placement/structure only)
-- Load + visible + collision + telemetry. `vehicle_enter(pos)` → `seated=true` confirms
+- Load + visible + collision + telemetry. `vehicle_enter(pos, uid)` → `seated=true` confirms
   seat. `telemetry_read` → `engine_on_server`, `wheel_count`, `fuel_fraction`.
-- `vehicle_enter` SEATS player (placement/seat). To DRIVE: drivability ladder
+- That server seat only SEATS player (placement/seat). To DRIVE: drivability ladder
   (§DRIVABILITY + `references/acceptance-ladder.md`) covers autonomous driving via owner-side verbs
-  (`vehicle_get_in_client`/`engine_set`/`vehicle_control`/`vehicle_telemetry`).
+  (`vehicle_enter(pos, authority="client")`/`engine_set`/`vehicle_control`/`vehicle_telemetry`).
 
 ## CAPTURAR ARMA ALZADA / ADS (raise client-side) [VERIFIED-SR2M gate iter36→37]
 
@@ -535,30 +565,54 @@ Key takeaways:
 
 ## WHAT IT DOES NOT COVER (ALWAYS declare in report)
 
-- **Player and UI actions**: open/close doors, interactive inventory, shooting, reloading,
-  menus. There is no generic player input tool. (Driving IS covered — ladder
-  §DRIVABILITY / `references/acceptance-ladder.md` with owner-side verbs.) For a building, geometry/collision YES;
-  **doors NO** → manual test.
+- **Player input**: nothing sends OS input, so what a mod reads through `UAInput` stays a manual test;
+  `input_trigger` only reaches script key handlers. The rest of what this list called manual has verbs now
+  (updated 2026-12-26) [EXACT][CLAIM-MCPV-VERBS-BY-RELEASE]. Look for them in your own tool list before you
+  declare anything manual:
+  - since dayz-mcp 1.0: UI widgets (`ui_tree`, `ui_click`) and giving the game back (`restore_gameplay`);
+  - since 1.3: building doors (`action_use` with `door_index`, `object_doors`), car doors (`vehicle_door`), and
+    raising, aiming and firing a weapon (`weapon_raise`, `weapon_aim`, `weapon_fire`);
+  - since 1.4: walking (`player_move`) and holding a continuous action (below);
+  - since 1.5: inventory moves (`inventory_move`, `loadout_apply`), an object's health (`object_set_health`) and
+    reading whether the player has the controls and the HUD (`gameplay_state`);
+  - after 1.6: loading a weapon (`weapon_load`).
+
+  Driving is covered too: ladder §DRIVABILITY / `references/acceptance-ladder.md`, with owner-side verbs.
 - **`exec_enforce`** did not execute on the tested headless diagnostic server (GATE4B-LIM). Keep verification independent of that path.
 - **`telemetry_read`** is exposed as-is (BUG-010/011/012, hardening pending): does not certify
   large JSONL fixtures or extreme ranges.
-- **CONTINUOUS actions (with progress bar): `action_use` STARTS them but does NOT COMPLETE them**
-  (measured 2026-09-07, LFPowerGrid, ledger entry `fb-20260907-184749-3fc1`). Returns `ok=1, started=1` and the
+- **CONTINUOUS actions (with progress bar): a plain `action_use` STARTS them but does NOT COMPLETE them. Hold
+  them instead** (first point below). Measured without the hold (2026-09-07, LFPowerGrid, ledger entry
+  `fb-20260907-184749-3fc1`): it returns `ok=1, started=1` and the
   server effect **never arrives**: `OnFinishProgressServer` does not fire and the target remains in
   the world (`entities_query` at 0.003 m after two attempts with 60 s and 45 s waits). `key_press`
   is **not** the way out: it documents itself "not OS input, key-up, hold", and a continuous action
-  needs SUSTAINED input. This immediately kills **dismantling, deploying/deploy, and crafting**, which
+  needs SUSTAINED input. Without the hold this kills **dismantling, deploying/deploy, and crafting**, which
   is precisely how a mod moves money and persistent objects.
+  - **Hold the action (added 2026-12-26).** [EXACT][CLAIM-MCPV-HOLD-CONTINUOUS] Since dayz-mcp 1.4 the bridge can
+    hold a continuous action until it ends: `action_hold(action, ...)` in releases 1.4 to 1.6,
+    `action_use(action, ..., hold=True)` in later builds, with the same target arguments. Set `hold_timeout_s`
+    (default 30, at most 120) above the action's own time; `timeout_s`, if you pass it, must exceed that by at
+    least 15 s (at most 300). `not_continuous` means that the action is of another kind and nothing started.
+    Read `end_state`: only `finished` means that the client completed the action, and the effect on the server
+    still needs its own read. Seen in dayz-mcp's own runs: `ActionEatFruit` ended `finished` at 10.64 s
+    (2026-10-09, DayZDiag 1.29.163709) and a `FenceKit` was placed (2026-11-10, 1.30.164289, dayz-mcp #363). No
+    run that dismantles or crafts was found.
+  - **To deploy a kit (since 1.5):** with the kit in hands, `action_use("ActionTogglePlaceObject", target="hands")`
+    shows the hologram and answers `placing` 1. Then hold `ActionDeployObject`, also with `target="hands"`, while
+    the player looks at the ground between the two distances that a `hologram_colliding` refusal gives
+    (`hologram_min_m`, `hologram_max_m`): a look too close to the feet leaves the hologram floating.
   - **What CAN be affirmed, and it is not little**: the CONDITION is evaluated for real, so
     `started=1` means "valid candidate" and serves as a measure that the mod **offers** the action
     on that target in that state. Always verify it with a negative control that must come out
     red (an excluded target returns `condition_failed`), or `started=1` proves nothing.
-  - **Corollary that bites separately**: since deploying from a kit is a continuous action, **there is no
-    way via MCP to create a truly persistent object** — `world_spawn` uses default flags
-    and does not survive restart. Add that `dayz_test_stop` does not shut down gracefully (the
-    next startup prints `... was not closed. Always shut down the server gracefully`) and
-    **no test of `OnStoreSave`/`OnStoreLoad` between restarts is conclusive via MCP today**.
-    If the result comes out "did not persist", that is the harness, NOT the mod: do not report it as a bug.
+  - **Persistence across a restart (corrected 2026-12-26).** This point said that nothing created by MCP persists
+    and that no `OnStoreSave`/`OnStoreLoad` test through MCP is conclusive. That no longer holds as written: a kit
+    can be deployed (above); a `world_spawn` object without `ECE_NOPERSISTENCY_WORLD` can come back in the next run
+    (`CLAIM-MCPV-FIXTURE-NOPERSIST`, below); and `dayz_test_close`, since 1.3, closes the client and then the
+    server in order. `dayz_test_stop` does not (the next startup prints `... was not closed. Always shut down the
+    server gracefully`), so never judge persistence after it. No such test is on record here: put a vanilla object
+    next to yours as a control, and if that one is lost too, it is the harness, NOT the mod.
 
 - **`class Doors` (`Building`) doors do NOT open by MCP without `door_index`** (measured 2026-09-07, LFSecure I-0/I-4, PBO L4):
   `action_use(ActionOpenDoors, classname=<door>)` returns `condition_failed` even with the player 1.4 m away,
@@ -569,11 +623,13 @@ Key takeaways:
   open door also returns `condition_failed`. Without `door_index`, opening/closing, sound and sync were a MANUAL
   test (the user's F) and MCP could only verify "starts closed" (`object_anim` reads `phase=0`); see the update below.
 - Update (measured 2026-10-01, DayZDiag 1.29.163709, test building whose door component is a button on a moving piece) [EXACT]: `action_use` with `ActionOpenDoors`/`ActionCloseDoors` and `door_index` DOES open and close the door even there. `object_anim` (`SetAnimationPhaseNow`) on the door's source still cannot hold a static pose: the door settles at `ajar` with phase 0.07 instead of the requested phase — doors cannot be posed statically. For the verdict, use `object_doors` and rays.
-- **`setup_failed` is a FALSE NEGATIVE for local instantaneous actions** (`IsLocal() && IsInstant()`:
+- **Before dayz-mcp 1.5, `setup_failed` is a FALSE NEGATIVE for local instantaneous actions** (`IsLocal() && IsInstant()`:
   `ActionTogglePlaceObject`, `ActionDropItemSimple`; measured 2026-09-07): the bridge checks
   `GetRunningAction()==null` right after `PerformActionStart`, and an instantaneous action has already finished.
   The hologram appeared and the object fell to the ground in both cases. Rule: with `setup_failed` on an instantaneous
   action, verify the EFFECT (capture, `entities_query` of dropped object) before marking the action as failed.
+  Since 1.5 these actions answer `started` (dayz-mcp #257), and `placing` says which way the hologram toggle went;
+  the toggle was seen in the game on 2026-11-10 (1.30.164289, dayz-mcp #363).
 - **`scene_raycast`: `entry=0` is TERRAIN and `normal` is NOT a unit normal** (measured 2026-09-07 with
   `intersect=fire` and `geom`): a vertical ray against the ground returns `hit=1`, `object_type=""`,
   `surface_type=cp_grass|cp_concrete2`, `entry=0`, `exit=0`; against an object it returns `entry=1`. The
@@ -690,9 +746,9 @@ Visual smoke of a CarScript vehicle driven by MCP, verified end-to-end on Merced
 ## DRIVABILITY + ACCEPTANCE LADDER (summary — detail in reference)
 
 Phase 5 of DayZ-MCP project added and gated in-game owner-side verbs that DO **drive** the
-car (client takes ownership and handles throttle/steer): `vehicle_get_in_client(pos)` (seats +
+car (client takes ownership and handles throttle/steer): `vehicle_enter(pos, authority="client")` (seats +
 ownership), `engine_set("start"/"stop")`, `vehicle_control(throttle, steer, brake, handbrake,
-hold_ttl_s)` (SUSTAINED control, fail-closed), `vehicle_telemetry()`, `vehicle_release()`, and
+hold_ttl_s)` (SUSTAINED control, fail-closed), `vehicle_telemetry()`, `vehicle_control(release=True)`, and
 `query_get_in_condition(pos, component)` (server peer, diagnoses which of the 7 gates of
 `ActionGetInTransport` blocks). On top of them runs the **acceptance ladder** rip→drivable:
 ordered rungs **R1 spawns → R2 render → R3 get-in available → R4 seated → R5 drives → R6
@@ -705,20 +761,23 @@ R2.5 restore-gameplay, anti-false-green guardrails, ladder table, and failure→
 `references/acceptance-ladder.md`.
 
 
-## (added 2026-07-14) No restore-gameplay tool: for user MANUAL test, relaunch without @DayZ_MCP
+## (added 2026-07-14, corrected 2026-12-26) Giving the game back to the user after `camera_set`
 
 `camera_set` ALWAYS suppresses player control (`SuppressGameplay()` -> `PlayerControlDisable`, see
-§R2.5) and **there is NO MCP tool that fires `RestoreGameplay()`** — only internal gate `drive_probe_client`
-does it, and it is not exposed as a verb/tool. Practical consequence: after an MCP smoke that used `camera_set`
-(free-cam or static-cam lookat), the USER cannot take player control to test the car by hand
-— their input remains suppressed and there is no verb to revert it on the fly.
+§R2.5). After an MCP smoke that used it (free-cam or static-cam lookat), the USER cannot take player control to
+test the car by hand until it is undone.
 
-Rule: when workflow passes from MCP smoke (automatic) to **user manual test** (driving, judging
-feel/aesthetics), **relaunch the game WITHOUT `@DayZ_MCP`** (or at least with a client that never received
-`camera_set` in that session). A clean client has normal control. If the client was already neutered:
-reconnecting (Esc -> Disconnect -> Reconnect) recreates the player with clean camera/control; there is no tool
-shortcut. Origin: SUB_BRZ s35 — time was lost looking for a non-existent restore tool and user had
-to close the game and ask to relaunch normally.
+**Undo it with `restore_gameplay`**, a tool since dayz-mcp 1.0. It checks only the camera. Read the controls and the
+HUD with `gameplay_state` (since 1.5), and the render with a `capture_screenshot` of two frames or more, whose
+warnings carry `render_frozen_signal` when the picture is stuck. By its changelog, since
+1.3 releasing a `lookat` camera no longer freezes the render (dayz-mcp #167).
+
+If one of those reads is not clean, reconnecting (Esc -> Disconnect -> Reconnect) recreates the player with clean
+camera/control. For a **user manual test** that judges feel or aesthetics, relaunching the game WITHOUT
+`@DayZ_MCP` is still the cleanest client.
+
+*(Corrected 2026-12-26: this section said that no tool fires `RestoreGameplay()` and that relaunching was the only
+way. Origin: SUB_BRZ s35, where time was lost looking for the tool and the user had to relaunch.)*
 
 ## (added 2026-07-14) Autonomous smoke: world_spawn takes engine [x, y_up, z], and capture with sleeping display = black frame (SP-060)
 
@@ -754,10 +813,10 @@ Cross-ref `dayz-vehicles` (drive_ladder). Origen: re-sello LFHeli X5EF (2026-07-
 
 ## (added 2026-07-18 s37) Server-side conditioning of a custom car (real OnDebugSpawn)
 
-`vehicle_get_in_client` executes OnDebugSpawn CLIENT-side = no-op under server authority
+`vehicle_enter(pos, authority="client")` executes OnDebugSpawn CLIENT-side = no-op under server authority
 (symptom: misleading `vehicle_fixture_ready=1` with `wheel_count=0`/`fuel=0` in server
 telemetry). To condition for real (authoritative wheels+fluids) without touching code:
-`vehicle_enter(pos)` (server seat) and then raw enqueue
+`vehicle_enter(pos, uid)` (server seat) and then raw enqueue
 `vehicle_drive {throttle:0.01, duration:0.5}` — its PREP phase executes `car.OnDebugSpawn()`
 SERVER-side (MCPBridge.c:2104-2112) and the 0.5 s micro-drive is negligible. NOTE:
 `vehicle_drive` requires the SERVER-side seat (gives `not_seated` with owner-client seat).
@@ -771,7 +830,7 @@ NOT work outside the Mercedes (`MERCEDES_AMGLF` hardcoded in MCPBridge.c:835 and
 open issue to generalize it)". The loopback copy of 2026-07-25 still had that check; the tools'
 2026-08-16 release does not.)* Raw `/enqueue`
 requires `{identity, lease_token}` in body in addition to `?key=` (identity/token come from
-`session_acquire`). gear idx of `vehicle_telemetry`: 0=R, 1=N, 2=1st ... 7=6th.
+the lease grant). gear idx of `vehicle_telemetry`: 0=R, 1=N, 2=1st ... 7=6th.
 Verified in-game SUB_BRZ s37 (wheel_count 0->4, fuel 1.0, complete kit, run B3 to 6th).
 
 ## (added 2026-07-22) Bare spawn exposes undercarriage → looks like misalignment; condition before judging alignment
@@ -780,7 +839,7 @@ A `world_spawn` of a CarScript vehicle creates it WITHOUT attachments (`wheel_co
 
 Rules:
 - A smoke with **bare spawn is MATERIALS-ONLY** — validates body paint/textures/winding, NOT undercarriage alignment nor "complete" look.
-- To judge alignment/look WITH wheels: **CONDITION** the car (`wheel_count 0→4`) with `vehicle_enter(pos)` + server-side micro-drive (`OnDebugSpawn`; see note "Server-side conditioning (real OnDebugSpawn)" s37 above) and recapture with wheels on.
+- To judge alignment/look WITH wheels: **CONDITION** the car (`wheel_count 0→4`) with `vehicle_enter(pos, uid)` + server-side micro-drive (`OnDebugSpawn`; see note "Server-side conditioning (real OnDebugSpawn)" s37 above) and recapture with wheels on.
 - Faced with a part that "looks displaced": **MEASURE before concluding** (bbox/centroid/left-right symmetry + bisection vs backup + containment in wheel volume) — do not sign "broken" or "OK" by opinion.
 
 Verified: SUB_BRZ 2026-07-22 — a "misaligned parts" scare turned out to be exposed brakes/suspension from bare spawn; forensics (Codex, py3d) measured symmetry ≤0.003 m, 0-movement bisection across 6 shells, and containment in wheel volume (`<rip-import>\work\reviews\2026-07-22-SUB_BRZ-misalign-forensic.md`). Cost 30 min of avoidable forensics. Cross-ref LL-209.
@@ -1066,9 +1125,10 @@ triggers the vanilla sequence ("Spawning in 8 s"). Measured: position jumped ~1,
 **Pitfall**: on a LIVE player it returns exactly the same (`ok:1, requested:1`) and does
 NOTHING — byte-identical position. The response does not distinguish both cases; position does.
 
-### `key_press` delivers a DIK to mission, is not operating system input
+### A key sent to the mission is not operating system input
 
-`key_press(dik=1)` returns `delivered:1` and does **not** open the vanilla menu (`ui_tree` ->
+`key_press(dik=1)`, now `input_trigger(kind="key", dik=1, entry="mission")`, returned
+`delivered:1` and did **not** open the vanilla menu (`ui_tree` ->
 `no_menu`). It is not a failure: its description states "a mission callback, not OS input", and
 vanilla menu does not hang from `OnKeyPress`. It works for modded UIs that DO hang from there. Do not
 use it as a substitute for system ESC, and do not declare the verb broken from that test.
@@ -1079,7 +1139,8 @@ Measured on DayZDiag 1.29.163709 with one client on localhost [EXACT]:
 
 - With the CF + Dabs Framework + VPPAdminTools stack loaded, a mod's `MissionGameplay.OnKeyPress` does not
   receive the keys sent by `input_trigger`; without that stack it does.
-- The client can come up in the pause menu: ESC does not close it, `ui_click` on `continuebtn` does.
+- The client can come up in the pause menu: ESC does not close it, `ui_click` on `continuebtn` does. Since
+  dayz-mcp 1.5 the bridge closes that first menu itself (dayz-mcp #363).
 - `Print(variable)` prefixes the line with `string name = '…'`, and the CLIENT log cuts lines at 255
   characters (the server log does not): print short expressions.
 
@@ -1089,8 +1150,8 @@ Measured on DayZDiag 1.29.163709 with one client on localhost [EXACT]:
   camera more than 1 km away does not force streaming: it may photograph terrain even if the server confirms
   the object by raycast.
 - After several `camera_set`, treat as orphan camera any series of identical frames from
-  different positions. There is no `camera_release`; restart or reconnect the client before
-  diagnosing the asset.
+  different positions. Release it with `restore_gameplay`; if the frames stay identical, restart or reconnect the
+  client before diagnosing the asset.
 - Some vanilla vehicles resist `object_delete`. Always check `deleted`; `deleted:0`
   means it was not cleaned up. If this occurs, cleanup is manual by the user via VPP.
 
@@ -1133,9 +1194,9 @@ Validated pattern:
   arguments also carry `mode="object_at"`, and its `telemetry_read` took any non-empty `type`; which
   verb returned the `bad_args` behind SP-152 on 2026-08-02 is not recorded. The tools' 2026-08-16
   release has no such check.)*
-- `query_*`, telemetry, raycast, and captures cross the bridge and require
-  `session_acquire`. Only `dayz_test_run`/`dayz_test_stop` manage their own lease; do not extrapolate
-  that management to other verbs. (rev. 2026-09-06: "require `session_acquire`" includes ADOPTING the
+- `query_*`, telemetry, raycast, and captures cross the bridge and require a lease
+  (`session_acquire_wait`). Only `dayz_test_run`/`dayz_test_stop` manage their own; do not extrapolate
+  that management to other verbs. (rev. 2026-09-06: requiring a lease includes ADOPTING the
   run that launch left `RUNNING_IDLE`; the grant of `session_acquire_wait` does so and declares it in
   `adopted_run` — §COMPOSITION, "Bridge startup sequence".)
 - A `world_spawn` timeout leaves a zombie command: it may execute after losing the
@@ -1243,7 +1304,7 @@ Rules for a driving bench:
 
 - Create the fixture with `flags=8389668`.
 - Before the first episode, `entities_query(pos, radius=30)` shows no foreign vehicle.
-- After `vehicle_get_in_client`, the returned `type` is the class you created; otherwise record
+- After `vehicle_enter(pos, authority="client")`, the returned `type` is the class you created; otherwise record
   `car_mismatch` and skip the episode.
 - Before analysing an episode, cross-check the trace's `car_type` against the class you asked for.
 - A `not_seated` that survives `player_respawn` needs a fresh client.
@@ -1277,13 +1338,15 @@ Source: one gate run aborted in preflight; the clean abort preserved the owner's
 Measured in one run (DayZDiag 1.29.163709, the chiral in-game checks of the character and clothing
 routes) [EXACT][CLAIM-MCPV-WORN-MANNEQUIN]:
 
-- **No verb takes a worn item off the player.** A second garment cannot go into an occupied slot,
+- **No verb of that build takes a worn item off the player.** A second garment cannot go into an occupied slot,
   `player_respawn` on a living player does nothing even after `player_godmode(on=false)` (see the
   `player_respawn` section above), and `player_teleport` to y=160 left the player hanging in the air
   with no fall. To compare two garments, wear the second on a survivor spawned with
-  `world_spawn(type="SurvivorM_<name>")`: `inventory_attach(object_id=<its id>, dest="attachment",
-  slot=...)` works on it, and it stands facing north. It cannot be given an item to hold
+  `world_spawn(type="SurvivorM_<name>")`: `inventory_give(<garment>, dest="attachment", object_id=<its id>,
+  slot=...)`, `inventory_attach` in that run, works on it, and it stands facing north. It cannot be given an item to hold
   (`slot="Hands"` returns `attachment_create_failed`), so read its sides from its facing.
+  Since dayz-mcp 1.5, `loadout_apply(loadout, uid=..., clear_first=true)` deletes what the player wears and holds and
+  then dresses them, so the player can wear both in turn (read in its source, not measured here).
 - **An infected attacks only once it notices the player.** One spawned with AI (`flags=8391716`, the
   living-infected 3108 plus `ECE_NOPERSISTENCY_WORLD`) behind a player standing still walked away.
   Spawned 2.4 m in front of the player, it attacked after a short `player_move` (jog, 1.2 s), wind-up
@@ -1410,9 +1473,13 @@ extra mod, all but the first also with a test-only driver) [EXACT][CLAIM-MCPV-IN
   `PredictiveTakeEntityToTargetAttachment` (hands to an empty building slot), and the stack calls
   `CombineItemsClient` (hands onto a stack in a crate or a building slot) and `OnRightClick` (split a
   stack in half). Each one reached the server as a real inventory command. Read the hands on the server
-  (`weapon_state`): a client-side `no_item_in_hands` from `action_use` is the client's prediction. The runs loaded no CF/Dabs/VPP stack (SP-450 above: with that stack
+  (`weapon_state`): a client-side `no_item_in_hands` from `action_use` is the client's prediction.
+  Since dayz-mcp 1.5 (#269), `inventory_move` makes these moves without the addon: `to_cargo`, `to_attachment`,
+  `to_hands`, `combine`, `split_half` and `split_to_hands`, with `authority="client"` for the player's own
+  predictive call (read in its source, not measured here). The runs loaded no CF/Dabs/VPP stack (SP-450 above: with that stack
   `OnKeyPress` does not get the keys). Ship the driver as its own PBO and leave it out of the release.
-- `dayz_test_run` starts the server without `-adminlog`: no run left a `.ADM` in its server profile, so
+- `dayz_test_run` starts the server without `-adminlog` unless you pass `server_adminlog=true`, which exists since
+  dayz-mcp 1.5 and lets `logs_since` and `wait_for` read the `.ADM`. On that build no run left one in its server profile, so
   lines written with `GetGame().AdminLog` are not readable from the harness. Have the test build copy them
   to `Print` and read `script_*.log` (`logs_since`).
 - The player keeps what it carried between runs (gotcha 4 above). A plank left in the hands by the

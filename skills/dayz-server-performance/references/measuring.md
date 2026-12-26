@@ -110,6 +110,20 @@ total (`:70` comment); sampling has a cost, so sample in short windows (for exam
 and keep the same profiler settings in both A and B runs. The full usage notes and the DIAG UI limits
 are in `../dayz-enforce-script-reference/references/timers-performance.md`.
 
+### Reading `GetTimePerFunc` results
+
+- **A function missing from the top N is not a saving.** In two DayZDiag 1.30.164.484 captures, script
+  methods that a mod replaces without calling `super` were missing from the list while a child they
+  call stayed in it: `PlayerBase::OnScheduledTick` was missing with `Environment::Update` at
+  95.1 ms/s, and `StaminaHandler::Update` with `ProcessStaminaChanges` at 11.0 ms/s. Why the engine
+  omits them is unknown. Compare a parent or child that neither variant replaces. (runtime_observed,
+  2026-12-21)
+- **Times are inclusive.** In the same capture `PlayerBase::OnTick` (105.0 ms/s) contained
+  `OnScheduledTick` (104.8), which contained `Environment::Update` (101.0). Do not add nested rows. The
+  difference between a parent and its largest child bounds what a switch on the rest can save.
+- **Sampling slows the server**, so keep `EnProfiler` windows out of FPS and percentile comparisons: one
+  30 s sample ran at about 24 FPS.
+
 ## Minimal telemetry checklist
 
 1. Add one `modded class MissionServer` in `5_Mission`; override `OnUpdate(float timeslice)`, call

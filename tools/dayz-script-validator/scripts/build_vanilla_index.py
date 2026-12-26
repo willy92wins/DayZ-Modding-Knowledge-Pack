@@ -146,6 +146,8 @@ def tree_digest(files, root):
 
 
 def update_pp_stack(stack, line):
+    if type(line) is str and "#" not in line:
+        return
     opened = PP_OPEN_RE.match(line)
     if opened:
         stack.append(
@@ -249,20 +251,30 @@ def scan_file(path, relative_path):
     class_stack = []
     pending_class = None
     brace_depth = 0
+    cached_context = None
 
     for index, line in enumerate(lines):
         line_number = index + 1
         while class_stack and brace_depth < class_stack[-1]["body_depth"]:
             class_stack.pop()
 
-        required_defined, required_undefined, unknown = classify_stack(pp_stack)
-        never_compiled = bool(required_defined & NEVER_COMPILED_MACROS)
+        if cached_context is None:
+            required_defined, required_undefined, unknown = classify_stack(pp_stack)
+            never_compiled = bool(required_defined & NEVER_COMPILED_MACROS)
+            cached_context = (
+                required_defined,
+                required_undefined,
+                unknown,
+                never_compiled,
+            )
+        else:
+            required_defined, required_undefined, unknown, never_compiled = cached_context
 
-        open_match = PP_OPEN_RE.match(line)
+        open_match = PP_OPEN_RE.match(line) if "#" in line else None
         if open_match:
             macros_seen[open_match.group("macro")] += 1
 
-        class_match = CLASS_HEADER_RE.match(line)
+        class_match = CLASS_HEADER_RE.match(line) if "class" in line else None
         if class_match:
             owner = class_stack[-1]["name"] if class_stack else ""
             is_global = owner == ""
@@ -286,8 +298,11 @@ def scan_file(path, relative_path):
                 "body_depth": None,
             }
 
-        signature, _end_index = collect_method_signature(lines, index)
-        method_match = METHOD_PATTERN.match(signature)
+        if "(" in line:
+            signature, _end_index = collect_method_signature(lines, index)
+            method_match = METHOD_PATTERN.match(signature)
+        else:
+            method_match = None
         if (
             method_match
             and not _is_control_flow(signature)
@@ -324,6 +339,8 @@ def scan_file(path, relative_path):
                 )
 
         update_pp_stack(pp_stack, line)
+        if type(line) is not str or "#" in line:
+            cached_context = None
 
         opens = line.count("{")
         closes = line.count("}")
