@@ -13,6 +13,63 @@ from .rvmat_parser import parse_rvmat
 from .viewer_template import extract_geometry_for_viewer, generate_viewer_html
 
 
+_TEXTURE_SUFFIX_INDEX = {".paa": 0, ".pac": 1, ".png": 2, ".jpg": 3, ".tga": 4}
+
+
+def _collect_texture_files(tex_dir):
+    """Single preorder scandir walk returning five glob-ordered match lists.
+
+    Returns None for anything not provably matching the original recursive
+    glob behavior (magic roots, missing/non-directory roots, symlinks,
+    unreadable directories, unsupported path forms), so the caller can use
+    the original five glob passes. Only stable ordinary trees take this path.
+    """
+    root = os.fspath(tex_dir)
+    if not isinstance(root, str):
+        return None
+    drive, tail = os.path.splitdrive(root)
+    if drive and (not tail or not tail.startswith(("/", "\\"))):
+        return None
+    if root.endswith(os.sep * 2) or (
+        os.altsep is not None and root.endswith(os.altsep)
+    ):
+        return None
+    seps = os.sep if os.altsep is None else os.sep + os.altsep
+    stripped = root.rstrip(seps)
+    if (
+        not root
+        or "*" in root
+        or "?" in root
+        or "[" in root
+        or not os.path.isdir(root)
+        or os.path.islink(stripped or root)
+    ):
+        return None
+    buckets = [[], [], [], [], []]
+    pending = [root]
+    try:
+        while pending:
+            directory = pending.pop()
+            child_dirs = []
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    name = entry.name
+                    if name.startswith("."):
+                        continue
+                    if entry.is_symlink():
+                        return None
+                    normalized = os.path.normcase(name)
+                    index = _TEXTURE_SUFFIX_INDEX.get(normalized[-4:])
+                    if index is not None:
+                        buckets[index].append(entry.path)
+                    if entry.is_dir():
+                        child_dirs.append(entry.path)
+            pending.extend(reversed(child_dirs))
+    except OSError:
+        return None
+    return buckets
+
+
 def run_pipeline(
     p3d_path: str,
     texture_dirs: list | None = None,
@@ -90,9 +147,15 @@ def run_pipeline(
     texture_map = {}
     available_files = {}
     for tex_dir in texture_dirs:
-        for ext in ("*.paa", "*.pac", "*.png", "*.jpg", "*.tga"):
-            for filepath in glob.glob(os.path.join(tex_dir, "**", ext), recursive=True):
-                available_files[Path(filepath).stem.lower()] = filepath
+        buckets = _collect_texture_files(tex_dir)
+        if buckets is None:
+            for ext in ("*.paa", "*.pac", "*.png", "*.jpg", "*.tga"):
+                for filepath in glob.glob(os.path.join(tex_dir, "**", ext), recursive=True):
+                    available_files[Path(filepath).stem.lower()] = filepath
+        else:
+            for matches in buckets:
+                for filepath in matches:
+                    available_files[Path(filepath).stem.lower()] = filepath
 
     for tex_ref in p3d_textures:
         basename = os.path.basename(tex_ref.replace("\\", "/"))

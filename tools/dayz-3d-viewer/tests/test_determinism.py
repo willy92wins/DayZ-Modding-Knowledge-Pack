@@ -1,4 +1,6 @@
+import glob
 import os
+from pathlib import Path
 
 import dayz_3d_viewer.pipeline as pipeline_module
 
@@ -352,3 +354,422 @@ def test_single_material_reference_uses_short_circuit_scan(tmp_path, monkeypatch
     assert result["errors"] == [
         "RVMAT parse failed: target.rvmat: controlled early failure"
     ]
+
+
+def _touch_texture(path, payload=b""):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(payload)
+
+
+def _baseline_texture_map(texture_dirs):
+    available_files = {}
+    for tex_dir in texture_dirs:
+        for ext in ("*.paa", "*.pac", "*.png", "*.jpg", "*.tga"):
+            for filepath in glob.glob(os.path.join(tex_dir, "**", ext), recursive=True):
+                available_files[Path(filepath).stem.lower()] = filepath
+    return available_files
+
+
+def _fast_texture_map(texture_dirs):
+    available_files = {}
+    for tex_dir in texture_dirs:
+        buckets = pipeline_module._collect_texture_files(tex_dir)
+        assert buckets is not None
+        for matches in buckets:
+            for filepath in matches:
+                available_files[Path(filepath).stem.lower()] = filepath
+    return available_files
+
+
+def _pipeline_texture_info(textures):
+    def info(_p3d_path):
+        return {
+            "num_lods": 1,
+            "lods": [{"textures": list(textures), "materials": []}],
+        }
+
+    return info
+
+
+def _make_supported_texture_tree(tmp_path):
+    root0 = tmp_path / "root0"
+    root1 = tmp_path / "root1"
+    (root0 / "nested" / "deeper").mkdir(parents=True)
+    (root0 / "empty_dir").mkdir()
+    root1.mkdir()
+    _touch_texture(root0 / "foo.paa", b"foo-paa")
+    _touch_texture(root0 / "foo.pac", b"foo-pac")
+    _touch_texture(root0 / "foo.png", b"foo-png")
+    _touch_texture(root0 / "foo.jpg", b"foo-jpg")
+    _touch_texture(root0 / "foo.tga", b"foo-tga")
+    _touch_texture(root0 / "same.paa", b"same-root-paa")
+    _touch_texture(root0 / "same.tga", b"same-root-tga")
+    _touch_texture(root0 / "nested" / "deeper" / "same.paa", b"same-deep-paa")
+    _touch_texture(root0 / "deep.paa", b"deep-root")
+    _touch_texture(root0 / "nested" / "deeper" / "deep.paa", b"deep-deep")
+    _touch_texture(root0 / "rootwin.tga", b"rootwin-root0")
+    _touch_texture(root1 / "rootwin.paa", b"rootwin-root1")
+    _touch_texture(root0 / "cross.tga", b"cross-root0-tga")
+    _touch_texture(root0 / "cross.paa", b"cross-root0-paa")
+    _touch_texture(root1 / "cross.paa", b"cross-root1-paa")
+    _touch_texture(root1 / "cross.tga", b"cross-root1-tga")
+    _touch_texture(root0 / ".hidden.paa", b"hidden")
+    _touch_texture(root0 / ".hidden_dir" / "secret.paa", b"secret")
+    _touch_texture(root0 / "extdir.paa" / "inside.paa", b"inside")
+    _touch_texture(root0 / "CaseUnique.PAA", b"case")
+    _touch_texture(root0 / "jpg_only.jpg", b"jpg")
+    _touch_texture(root0 / "tga_only.tga", b"tga")
+    _touch_texture(root1 / "png_only.png", b"png")
+    _touch_texture(root1 / "paa_only.paa", b"paa")
+    return root0, root1
+
+
+def test_texture_inventory_single_pass_matches_glob_map_and_work_count(tmp_path, monkeypatch):
+    root0, root1 = _make_supported_texture_tree(tmp_path)
+    dirs = [str(root0), str(root0), str(root1)]
+    baseline = _baseline_texture_map(dirs)
+
+    real_scandir = os.scandir
+    calls = []
+
+    def counting_scandir(path, *args, **kwargs):
+        calls.append(os.fspath(path))
+        return real_scandir(path, *args, **kwargs)
+
+    monkeypatch.setattr(pipeline_module.os, "scandir", counting_scandir)
+    fast = _fast_texture_map(dirs)
+    assert fast == baseline
+    assert len(calls) == 11  # root0 twice (5 dirs each) + root1 (1 dir)
+    assert sorted(calls) == sorted(
+        [
+            str(root0),
+            str(root0 / "nested"),
+            str(root0 / "nested" / "deeper"),
+            str(root0 / "empty_dir"),
+            str(root0 / "extdir.paa"),
+            str(root0),
+            str(root0 / "nested"),
+            str(root0 / "nested" / "deeper"),
+            str(root0 / "empty_dir"),
+            str(root0 / "extdir.paa"),
+            str(root1),
+        ]
+    )
+    assert fast["foo"] == str(root0 / "foo.tga")
+    assert fast["same"] == str(root0 / "same.tga")
+    assert fast["deep"] == str(root0 / "nested" / "deeper" / "deep.paa")
+    assert fast["rootwin"] == str(root1 / "rootwin.paa")
+    assert fast["cross"] == str(root1 / "cross.tga")
+    assert fast["extdir"] == str(root0 / "extdir.paa")
+    assert fast["inside"] == str(root0 / "extdir.paa" / "inside.paa")
+    assert "hidden" not in fast and "secret" not in fast
+    if os.path.normcase("A") == "a":
+        assert fast["caseunique"] == str(root0 / "CaseUnique.PAA")
+    else:
+        assert "caseunique" not in fast
+
+
+def test_texture_inventory_selected_sources_and_jpg_tga_behavior(tmp_path, monkeypatch):
+    root0, root1 = _make_supported_texture_tree(tmp_path)
+    model = root0 / "model.p3d"
+    model.write_bytes(b"")
+    refs = [
+        "textures\\foo.paa",
+        "same.paa",
+        "deep.paa",
+        "cross.paa",
+        "rootwin.tga",
+        "jpg_only.jpg",
+        "tga_only.tga",
+        "png_only.png",
+        "paa_only.paa",
+        "inside.paa",
+        "CaseUnique.PAA",
+        "missing.paa",
+    ]
+    dirs = [str(root0), str(root0), str(root1)]
+    baseline = _baseline_texture_map(dirs)
+    out_dir = tmp_path / "out"
+    converted = []
+    copied = []
+    captured = {}
+
+    def fake_convert(src, png_out, verbose=False):
+        converted.append((_norm_path(src), _norm_path(png_out)))
+        Path(png_out).write_bytes(b"converted")
+
+    real_copyfile = pipeline_module.shutil.copyfile
+
+    def recording_copyfile(src, dst, *args, **kwargs):
+        copied.append((_norm_path(src), _norm_path(dst)))
+        return real_copyfile(src, dst, *args, **kwargs)
+
+    def capture_glb(**kwargs):
+        captured["texture_map"] = dict(kwargs["texture_map"])
+
+    monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+    monkeypatch.setattr(pipeline_module.shutil, "copyfile", recording_copyfile)
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", capture_glb)
+    monkeypatch.setattr(pipeline_module, "p3d_info", _pipeline_texture_info(refs))
+
+    result = run_pipeline(
+        str(model),
+        texture_dirs=dirs,
+        output_dir=str(out_dir),
+        model_name="model",
+        generate_viewer=False,
+    )
+
+    expected_converted = set()
+    expected_copied = set()
+    expected_map = {}
+    for ref in refs:
+        stem = os.path.splitext(os.path.basename(ref.replace("\\", "/")))[0].lower()
+        if stem not in baseline:
+            continue
+        src = baseline[stem]
+        png_out = _norm_path(out_dir / "textures" / (stem + ".png"))
+        if src.lower().endswith((".paa", ".pac")):
+            expected_converted.add((_norm_path(src), png_out))
+            expected_map[stem] = png_out
+        elif src.lower().endswith(".png"):
+            expected_copied.add((_norm_path(src), png_out))
+            expected_map[stem] = png_out
+
+    assert set(converted) == expected_converted
+    assert set(copied) == expected_copied
+    assert {k: _norm_path(v) for k, v in captured["texture_map"].items()} == expected_map
+    assert len(result["converted_textures"]) == len(expected_map)
+    assert result["errors"] == []
+    assert baseline["foo"] == str(root0 / "foo.tga")
+    assert "foo" not in expected_map
+    assert baseline["same"] == str(root0 / "same.tga")
+    assert "same" not in expected_map
+    assert baseline["cross"] == str(root1 / "cross.tga")
+    assert "cross" not in expected_map
+    assert baseline["rootwin"] == str(root1 / "rootwin.paa")
+    assert _norm_path(root1 / "rootwin.paa") in {src for src, _dst in expected_converted}
+    assert baseline["deep"] == str(root0 / "nested" / "deeper" / "deep.paa")
+    assert _norm_path(root0 / "nested" / "deeper" / "deep.paa") in {
+        src for src, _dst in expected_converted
+    }
+    assert _norm_path(root1 / "png_only.png") in {src for src, _dst in expected_copied}
+    assert (out_dir / "textures" / "png_only.png").read_bytes() == (
+        root1 / "png_only.png"
+    ).read_bytes()
+
+
+def test_texture_inventory_fallback_preserves_meta_missing_and_symlink_roots(
+    tmp_path, monkeypatch
+):
+    meta_root = tmp_path / "tex[1]"
+    expanded_root = tmp_path / "tex1"
+    meta_root.mkdir()
+    expanded_root.mkdir()
+    _touch_texture(meta_root / "literal.paa", b"literal")
+    _touch_texture(expanded_root / "expanded.paa", b"expanded")
+
+    assert pipeline_module._collect_texture_files(str(meta_root)) is None
+    baseline = _baseline_texture_map([str(meta_root)])
+    assert set(baseline) == {"expanded"}
+    assert baseline["expanded"] == str(expanded_root / "expanded.paa")
+
+    missing_root = tmp_path / "missing"
+    assert pipeline_module._collect_texture_files(str(missing_root)) is None
+    assert _baseline_texture_map([str(missing_root)]) == {}
+
+    real_root = tmp_path / "real_root"
+    linked_root = tmp_path / "linked_root"
+    real_root.mkdir()
+    _touch_texture(real_root / "linked.paa", b"linked")
+    try:
+        linked_root.symlink_to(real_root, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        linked_root = None
+    if linked_root is not None:
+        assert pipeline_module._collect_texture_files(str(linked_root)) is None
+
+    model = meta_root / "model.p3d"
+    model.write_bytes(b"")
+    converted = []
+
+    def fake_convert(src, png_out, verbose=False):
+        converted.append(_norm_path(src))
+        Path(png_out).write_bytes(b"converted")
+
+    monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module,
+        "p3d_info",
+        _pipeline_texture_info(["literal.paa", "expanded.paa"]),
+    )
+    result = run_pipeline(
+        str(model),
+        texture_dirs=[str(meta_root)],
+        output_dir=str(tmp_path / "out_meta"),
+        model_name="model",
+        generate_viewer=False,
+    )
+    assert converted == [_norm_path(expanded_root / "expanded.paa")]
+    assert result["errors"] == []
+
+
+def test_texture_inventory_is_per_invocation_not_cached(tmp_path, monkeypatch):
+    root = tmp_path / "textures"
+    root.mkdir()
+    _touch_texture(root / "first.paa", b"first")
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    model = model_dir / "model.p3d"
+    model.write_bytes(b"")
+    converted = []
+
+    def fake_convert(src, png_out, verbose=False):
+        converted.append(_norm_path(src))
+        Path(png_out).write_bytes(b"converted")
+
+    monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module,
+        "p3d_info",
+        _pipeline_texture_info(["first.paa", "second.paa"]),
+    )
+
+    run_pipeline(
+        str(model),
+        texture_dirs=[str(root)],
+        output_dir=str(tmp_path / "out1"),
+        model_name="model",
+        generate_viewer=False,
+    )
+    assert set(converted) == {_norm_path(root / "first.paa")}
+
+    _touch_texture(root / "second.paa", b"second")
+    converted.clear()
+    run_pipeline(
+        str(model),
+        texture_dirs=[str(root)],
+        output_dir=str(tmp_path / "out2"),
+        model_name="model",
+        generate_viewer=False,
+    )
+    assert set(converted) == {
+        _norm_path(root / "first.paa"),
+        _norm_path(root / "second.paa"),
+    }
+
+
+def _baseline_texture_buckets(texture_dir):
+    return [
+        glob.glob(os.path.join(texture_dir, "**", ext), recursive=True)
+        for ext in ("*.paa", "*.pac", "*.png", "*.jpg", "*.tga")
+    ]
+
+
+def test_texture_inventory_fast_buckets_match_glob_order_with_sibling_collision(tmp_path):
+    root = tmp_path / "textures"
+    _touch_texture(root / "a" / "shared.paa", b"a-paa")
+    _touch_texture(root / "b" / "shared.paa", b"b-paa")
+    _touch_texture(root / "a" / "shared.tga", b"a-tga")
+    _touch_texture(root / "b" / "shared.tga", b"b-tga")
+
+    buckets = pipeline_module._collect_texture_files(str(root))
+
+    assert buckets is not None
+    assert buckets == _baseline_texture_buckets(str(root))
+    assert len(buckets[0]) == 2
+    assert len(buckets[4]) == 2
+    assert {Path(path).parent.name for path in buckets[0]} == {"a", "b"}
+    assert {Path(path).parent.name for path in buckets[4]} == {"a", "b"}
+
+
+def test_texture_inventory_raw_paths_match_legacy_glob_for_trailing_separators(tmp_path, monkeypatch):
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    model = model_dir / "model.p3d"
+    model.write_bytes(b"")
+    root = tmp_path / "textures"
+    _touch_texture(root / "direct.paa", b"direct")
+    _touch_texture(root / "nested" / "deep.paa", b"deep")
+
+    suffix_forms = [os.sep * 2]
+    if os.altsep is not None:
+        suffix_forms.append(os.altsep)
+
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module,
+        "p3d_info",
+        _pipeline_texture_info(["direct.paa", "deep.paa"]),
+    )
+
+    for index, suffix in enumerate(suffix_forms):
+        raw_root = str(root) + suffix
+        baseline = _baseline_texture_map([raw_root])
+        captured = []
+
+        def fake_convert(src, png_out, verbose=False):
+            captured.append(src)
+            Path(png_out).write_bytes(b"converted")
+
+        monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+        result = run_pipeline(
+            str(model),
+            texture_dirs=[raw_root],
+            output_dir=str(tmp_path / f"out{index}"),
+            model_name="model",
+            generate_viewer=False,
+        )
+
+        assert set(captured) == {baseline["direct"], baseline["deep"]}
+        assert result["errors"] == []
+
+
+def test_texture_inventory_partial_scan_error_falls_back_to_glob(tmp_path, monkeypatch):
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    model = model_dir / "model.p3d"
+    model.write_bytes(b"")
+    root = tmp_path / "textures"
+    _touch_texture(root / "direct.paa", b"direct")
+    _touch_texture(root / "nested" / "deep.paa", b"deep")
+    baseline = _baseline_texture_map([str(root)])
+
+    real_scandir = os.scandir
+    blocked = _norm_path(root / "nested")
+    failures = []
+
+    def failing_scandir(path, *args, **kwargs):
+        if not failures and _norm_path(path) == blocked:
+            failures.append(os.fspath(path))
+            raise PermissionError("controlled partial scan failure")
+        return real_scandir(path, *args, **kwargs)
+
+    monkeypatch.setattr(pipeline_module.os, "scandir", failing_scandir)
+    captured = []
+
+    def fake_convert(src, png_out, verbose=False):
+        captured.append(src)
+        Path(png_out).write_bytes(b"converted")
+
+    monkeypatch.setattr(pipeline_module, "convert_paa_to_png", fake_convert)
+    monkeypatch.setattr(pipeline_module, "p3d_to_glb", _stub_p3d_to_glb)
+    monkeypatch.setattr(
+        pipeline_module,
+        "p3d_info",
+        _pipeline_texture_info(["direct.paa", "deep.paa"]),
+    )
+
+    result = run_pipeline(
+        str(model),
+        texture_dirs=[str(root)],
+        output_dir=str(tmp_path / "out"),
+        model_name="model",
+        generate_viewer=False,
+    )
+
+    assert len(failures) == 1
+    assert set(captured) == {baseline["direct"], baseline["deep"]}
+    assert result["errors"] == []
