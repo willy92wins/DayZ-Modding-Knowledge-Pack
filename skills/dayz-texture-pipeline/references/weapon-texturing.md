@@ -299,7 +299,7 @@ it.
 2. Size by category, as vanilla does: 2048 for weapon bodies, 1024 for attachments and magazines, 512 to 1024
    for ammunition.
 3. Copy the rvmat of the closest vanilla weapon, including its fresnel and env, then check the AVGC medians
-   against the vanilla column, not a mod's.
+   against the vanilla column, not a mod's. From a PBR set, convert the metal with `metal-pbr-calibration.md`.
 4. Each base material gets `_damage` and `_destruct` that change Stage3 to the generic weapon macro. Both
    may also darken Stage2 DT, as vanilla does (0.4 at damage, 0.3 at destruct).
 5. Write one `camo` hidden selection per swappable zone. A `reddot` slot starts as `""`. `healthLevels[]` lists

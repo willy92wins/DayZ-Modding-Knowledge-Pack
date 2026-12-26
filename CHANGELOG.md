@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-texture-pipeline`: `references/metal-pbr-calibration.md` and `pbr_to_dayz.py --metal-profile weapon|tool`. Metal from a
+  PBR set needs a darker `_co` as well as more specular; levels measured on 27 vanilla weapon and tool materials,
+  conversions compared offline (2026-12-26), not in game. Without the option the output does not change.
 - `dayz-object-placement`: new playbook to find, look at, measure and place game and mod objects with dayzmake's
   `model_find`, `model_render` and `model_info` (>= 3.3.0). `scripts/place_object.py` computes position and angles for a
   class name or a model path, with yaw and scale, and object spawner entries. The rules (centre offset, degrees by class

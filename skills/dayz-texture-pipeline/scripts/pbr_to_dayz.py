@@ -56,6 +56,19 @@ _AS_PROCEDURAL = 'texture="#(argb,8,8,3)color(1,1,1,1,AS)";'
 _DEFAULT_FRESNEL_LINE = 'texture="#(ai,32,1,1)fresnel(1.12,0.78)";'
 _DEFAULT_POWER_LINE = "specularPower=80;"
 
+# Opt-in metal calibration. ``diffuse`` multiplies the stored colour bytes where
+# metallic = 1; ``peak``/``base`` feed ``metal_to_specular``; ``specular`` is the
+# rvmat specular[] of the base material. Levels follow the exposed-metal medians
+# of vanilla weapons and tools (references/metal-pbr-calibration.md). [DESIGN]:
+# compared offline only, not in game.
+METAL_PROFILES: dict[str, dict] = {
+    "weapon": {"diffuse": 0.38, "peak": 0.58, "base": 0.145, "specular": 0.8,
+               "power": 150, "fresnel": "#(ai,32,128,1)fresnel(0.7,0.8)"},
+    "tool": {"diffuse": 0.60, "peak": 0.70, "base": 0.145, "specular": 0.8,
+             "power": 150, "fresnel": "#(ai,32,128,1)fresnel(0.7,0.8)"},
+}
+_TEMPLATE_SPECULAR = 0.4  # specular[] written by rvmat_template.render_super
+
 
 def _load_dependencies() -> None:
     """Import numpy and Pillow lazily, with a dependency-named error."""
@@ -199,6 +212,19 @@ def _packed(image, size: tuple[int, int]):
     return np.asarray(_resized(image, size, "RGB"), dtype=np.float64) / 255.0
 
 
+def _scale_specular(text: str, factor: float) -> str:
+    """Multiply the RGB of ``specular[]`` by ``factor``, keeping its alpha."""
+    def repl(match):
+        values = [float(v) for v in match.group(2).split(",")]
+        rgb = ",".join(f"{v * factor:.6g}" for v in values[:3])
+        return f"{match.group(1)}{rgb},{values[3]:.6g}}}"
+
+    text, count = re.subn(r"(specular\[\]=\{)([^}]*)\}", repl, text)
+    if count != 1:
+        raise ValueError(f"expected one specular[] in the template, found {count}")
+    return text
+
+
 def _apply_surface(text: str, preset: dict) -> str:
     """Replace the template's placeholder power/fresnel with a preset's."""
     text = text.replace(
@@ -238,6 +264,7 @@ def convert(
     prefix=None,
     base=None,
     metal_peak=0.32,
+    metal_profile=None,
     normal_convention=None,
     damage_overlay=r"dz\weapons\data\weapons_damage_generic_mc.paa",
     destruct_overlay=r"dz\weapons\data\weapons_destruct_generic_mc.paa",
@@ -250,6 +277,10 @@ def convert(
     **only** when ``normal`` is given: omitting it then raises
     :class:`TypeError`, because the convention must be measured, not guessed.
     Without a normal it may be omitted and a flat NOHQ is emitted.
+    ``metal_profile`` (``"weapon"``/``"tool"``) darkens the colour map and raises
+    the specular where the metallic map is white. It needs a real metallic
+    source (``orm``, ``mr`` or ``metallic``) and takes the place of ``base`` and
+    ``metal_peak``.
     The returned dict has the keys ``color, nohq, smdi, as, rvmat,
     rvmat_damage, rvmat_destruct``, each a :class:`~pathlib.Path`.
     """
@@ -271,6 +302,23 @@ def convert(
             )
 
     preset = surface_preset.preset(surface)
+    profile = None
+    if metal_profile is not None:
+        key = str(metal_profile).strip().lower()
+        if key not in METAL_PROFILES:
+            raise ValueError(
+                f"metal_profile must be one of {sorted(METAL_PROFILES)}, got "
+                f"{metal_profile!r}"
+            )
+        if orm is None and mr is None and metallic is None:
+            raise ValueError(
+                "metal_profile needs a metallic source (orm, mr or metallic); "
+                "without one the whole atlas would be darkened"
+            )
+        profile = METAL_PROFILES[key]
+        base, metal_peak = profile["base"], profile["peak"]
+        preset = {**preset, "specular_power": profile["power"],
+                  "fresnel": profile["fresnel"]}
 
     sources = {
         "color": base_color,
@@ -299,6 +347,7 @@ def convert(
             prefix=prefix,
             base=base,
             metal_peak=metal_peak,
+            profile=profile,
             convention=convention,
             damage_overlay=damage_overlay,
             destruct_overlay=destruct_overlay,
@@ -317,6 +366,7 @@ def _convert_open(
     prefix,
     base,
     metal_peak: float,
+    profile,
     convention: str,
     damage_overlay: str,
     destruct_overlay: str,
@@ -375,6 +425,12 @@ def _convert_open(
         ao_arr = _grey(opened["ao"], target)
         ao_present = True
 
+    if profile is not None:
+        keep = 1.0 - np.clip(metallic_arr, 0.0, 1.0) * (1.0 - profile["diffuse"])
+        dark = color_rgba_arr.copy()
+        dark[:, :, :3] = np.rint(color_rgba_arr[:, :, :3] * keep[:, :, None])
+        color_rgba = Image.fromarray(dark, "RGBA")
+
     gloss_arr = 1.0 - roughness_arr
     spec_base = float(preset["base"]) if base is None else float(base)
     specular_arr = metal_to_specular(
@@ -426,6 +482,8 @@ def _convert_open(
 
     def finish(text: str) -> str:
         text = _apply_surface(text, preset)
+        if profile is not None:
+            text = _scale_specular(text, profile["specular"] / _TEMPLATE_SPECULAR)
         text = _point_stage4(text, prefix_value, ao_present)
         if not opaque:
             text = _add_nozwrite(text)
@@ -470,6 +528,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ao", help="Separate ambient-occlusion map.")
     parser.add_argument("--surface", default="METAL",
                         help="Surface preset key (default METAL).")
+    parser.add_argument("--metal-profile", choices=sorted(METAL_PROFILES),
+                        help="Calibrate metal texels to vanilla weapon or tool "
+                             "levels: darker colour, stronger specular. Needs a "
+                             "metallic source.")
     parser.add_argument("--stem", help="Output name stem (default: base-colour stem).")
     parser.add_argument("--prefix", help="Packed prefix for the .rvmat stages.")
     parser.add_argument("--out", required=True, help="Output directory.")
@@ -494,6 +556,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out,
             stem=stem,
             surface=args.surface,
+            metal_profile=args.metal_profile,
             prefix=args.prefix,
         )
     except (ValueError, OSError, ImportError) as exc:

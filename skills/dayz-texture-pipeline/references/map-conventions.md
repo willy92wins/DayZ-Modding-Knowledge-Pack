@@ -271,6 +271,9 @@ where `base` is the surface's dielectric specular level (about 0.03-0.22) and `0
 
 - Do not treat a Principled roughness of exactly 0.5 as "unset" unless the importer is known to leave that default on untouched materials. The add-on applies that sentinel only when there is no roughness map, with a tolerance of 1e-4, and also treats a linked-but-unresolved roughness (no float value) as default. A deliberate 0.5 is a valid roughness and silently replacing it with a per-surface gloss makes the output depend on an invisible default; record whether a constant roughness was authored or defaulted, and prefer an explicit marker over 0.5 as the sentinel.
 
+The vanilla levels measured on 2026-12-26 confirm that the cap is too low for exposed metal, and that the base colour has to be
+darkened as well: see `metal-pbr-calibration.md` before converting a metal surface.
+
 ### Resolving PBR siblings next to the albedo (added 2026-11-30)
 
 When the importer does not link the metallic/roughness/AO maps, the add-on derives them from the albedo name: it lower-cases the stem and strips a trailing colour word matching `(base_?colou?r|albedo|diffuse|colou?r|_col|_bc|_co|_d|_basecolor)$`, then looks in the same folder for files that start with the remaining prefix. If no colour word is stripped (the prefix is empty or equals the stem), or the folder does not exist, it finds no siblings.

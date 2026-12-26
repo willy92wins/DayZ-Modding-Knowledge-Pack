@@ -85,6 +85,7 @@ Then replace every placeholder with verified real paths.
 - `references/validation-checklist.md`: review gates before packaging or handing off.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
 - `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented — read the Evidence section before treating any claim as settled.
+- `references/metal-pbr-calibration.md`: metal from a metallic/roughness set (weapons, tools, blades). Read it before converting any PBR metal: the base colour must be darkened where metallic is white, and raising `_smdi` G alone does not fix pale, plaster-like metal. Vanilla levels, offline comparison and the `--metal-profile` option.
 - `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
 
 ## Stop and ask
@@ -588,7 +589,8 @@ Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
 - `scripts/pbr_to_dayz.py` (claim: CLAIM-TEX-SCRIPT-PBR-TO-DAYZ) — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage` and
   `_destruct` `.rvmat`. The normal map convention must be stated (`--normal-convention dx|gl`); glass is refused
   (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
-  vanilla asset of the same family.
+  vanilla asset of the same family. `--metal-profile weapon|tool` applies the vanilla metal levels of
+  `references/metal-pbr-calibration.md`.
 - `scripts/healthlevels.py` (claim: CLAIM-TEX-SCRIPT-HEALTHLEVELS) — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
 - `scripts/texture_relink.py` (claim: CLAIM-TEX-SCRIPT-TEXTURE-RELINK) — basename/stem index of a texture tree and a relink plan for broken paths; ambiguous matches
   stay unresolved.

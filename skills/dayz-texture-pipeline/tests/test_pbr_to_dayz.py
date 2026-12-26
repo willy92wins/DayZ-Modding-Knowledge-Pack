@@ -507,3 +507,59 @@ def test_pbr_r3_07_no_normal_needs_no_convention_cli(tmp_path):
         assert (out_dir / name).exists(), name
     assert Image.open(out_dir / f"{stem}_nohq.png").convert(
         "RGB").getpixel((0, 0)) == (128, 128, 255)
+
+
+def _half_metal(tmp_path):
+    """8x4 set: left half dielectric, right half metal; roughness 0.2."""
+    metal = np.zeros((4, 8), np.uint8)
+    metal[:, 4:] = 255
+    return dict(
+        base_color=_save(_uniform("RGB", (8, 4), (150, 100, 50)), tmp_path / "b.png"),
+        metallic=_save(Image.fromarray(metal, "L"), tmp_path / "m.png"),
+        roughness=_save(_uniform("L", (8, 4), 51), tmp_path / "r.png"),
+        out_dir=tmp_path / "out",
+    )
+
+
+@pytest.mark.parametrize("name", ["weapon", "tool"])
+def test_metal_profile_darkens_only_metal_and_raises_specular(tmp_path, name):
+    prof = pz.METAL_PROFILES[name]
+    paths = _convert(tmp_path, metal_profile=name, **_half_metal(tmp_path))
+    co = np.asarray(Image.open(paths["color"]).convert("RGB")).astype(int)
+    smdi = np.asarray(Image.open(paths["smdi"]).convert("RGB")).astype(int)
+    assert tuple(co[0, 0]) == (150, 100, 50)
+    assert np.allclose(co[0, 7], np.array([150, 100, 50]) * prof["diffuse"], atol=1)
+    scale = 0.35 + 0.65 * 0.8
+    assert abs(smdi[0, 0, 1] - 255 * prof["base"] * scale) <= TOL
+    assert abs(smdi[0, 7, 1] - 255 * prof["peak"] * scale) <= TOL
+    assert abs(smdi[0, 7, 2] - 204) <= TOL  # gloss is untouched
+    text = paths["rvmat"].read_text(encoding="utf-8")
+    assert "specular[]={0.8,0.8,0.8,1};" in text
+    assert "specularPower=150;" in text and "fresnel(0.7,0.8)" in text
+
+
+def test_metal_profile_is_opt_in(tmp_path):
+    paths = _convert(tmp_path, **_half_metal(tmp_path))
+    co = np.asarray(Image.open(paths["color"]).convert("RGB"))
+    assert (co == (150, 100, 50)).all()
+    assert "specular[]={0.4,0.4,0.4,1};" in paths["rvmat"].read_text(encoding="utf-8")
+
+
+def test_metal_profile_rejects_missing_metallic_and_unknown_name(tmp_path):
+    kwargs = _half_metal(tmp_path)
+    with pytest.raises(ValueError, match="metal_profile must be"):
+        _convert(tmp_path, metal_profile="chrome", **kwargs)
+    kwargs.pop("metallic")
+    with pytest.raises(ValueError, match="metallic source"):
+        _convert(tmp_path, metal_profile="weapon", **kwargs)
+    assert not kwargs["out_dir"].exists()
+
+
+def test_metal_profile_cli(tmp_path):
+    k = _half_metal(tmp_path)
+    rc = pz.main(["--base-color", str(k["base_color"]), "--metallic", str(k["metallic"]),
+                  "--roughness", str(k["roughness"]), "--metal-profile", "weapon",
+                  "--stem", "gun", "--out", str(k["out_dir"])])
+    assert rc == 0
+    co = np.asarray(Image.open(k["out_dir"] / "gun_co.png").convert("RGB"))
+    assert abs(int(co[0, 7, 0]) - 57) <= 1
