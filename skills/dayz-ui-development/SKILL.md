@@ -1264,7 +1264,15 @@ captures `capture_20260829_003222_408` / `_003807_235`.
    correct on first pass; the two real defects were caught by visual gate
    (glyph clip) and eye, not textual gate.
 
-## Clicks on ScriptViews cannot be automated via MCP (added 2026-08-29)
+## Clicks on ScriptViews via MCP (added 2026-08-29, corrected 2026-12-26)
+
+**Corrected 2026-12-26: a ScriptView can be clicked through MCP.** This section said that it could not. The
+`not_handled` below came from a name collision, found on 2026-09-04: the resolver took the production layout's
+widget of the same name, whose view was closed (see "Two layouts with same names make the second UNREACHABLE").
+Pass the root of the panel: on 2026-08-17 `ui_tree(path="BTCAtmRoot")`, `ui_set_text` and `ui_click` drove a Dabs
+panel and the click answered `clicked: 1` (`dayz-mcp-verify`, SP-292). So clicking, typing and changing tabs do
+not need the user's mouse; closing with ESC was not settled by those runs. The control with a second widget
+without a guard is still the way to read a `not_handled`. The rest is the note as it was written.
 
 Measured in-game on 2026-08-29 with DayZ-MCP bridge **healthy v10** (`bridge_status ready=true`, both
 peers at `10~1.29.163709`, `version accepted`), on LFPowerGrid sorter panel, which

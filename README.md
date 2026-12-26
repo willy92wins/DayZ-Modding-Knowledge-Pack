@@ -352,8 +352,8 @@ look in game* — and that step is the expensive one: a rebuild, a server, a cli
 set up by hand, several minutes per iteration. **[DayZ-MCP](https://github.com/willy92wins/dayz-mcp)**
 (MIT, its own repository) is what lets an agent take that step itself.
 
-It is an MCP server that drives a running DayZDiag server **and** client. **104 tools (+
-`exec_enforce` when an allowlist is configured)** — `exec_enforce` is an escape hatch, off by
+It is an MCP server that drives a running DayZDiag server **and** client. The number of tools changes
+with each release (its README gives it); `exec_enforce` is an escape hatch, off by
 default behind an exact-match allowlist. They group into: a **session lease** so two agents
 cannot fight over one game, **queries** on player state, **world mutation** (spawn, delete,
 animate, time, weather, inventory, teleport), **scene reads** (raycast, surface query, object
