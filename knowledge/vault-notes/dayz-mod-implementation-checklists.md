@@ -104,11 +104,11 @@ Pipeline `Can()` verificado contra `vanilla ActionBase.c`:
 
 ### 2.6 .rvmat materials
 
-- [ ] Stage2 DT: `color(0.5,0.5,0.5,0.5,DT)` — alpha 0.5, not 1.0.
-- [ ] Stage4 AS: `color(0,1,1,1)` — **without** "AS" suffix, R=0.
+- [ ] Stage2 DT: copy the closest vanilla material. Alpha is 1 in most of them and 0.5 in others.
+- [ ] Stage4 without an `_as` map: `color(1,1,1,1,AS)` is the usual vanilla form. An untagged `color(0,1,1,1)` is neutral too.
 - [ ] Stage6 fresnel: copy of vanilla ref of same shader type.
 - [ ] Damage / destruct: uses vanilla `generic_damage_mc.paa` / `generic_destruct_mc.paa`.
-- [ ] `forcedDiffuse` alpha: `0,0,0,1`, not `0,0,0,0`.
+- [ ] `forcedDiffuse[]`: `{0,0,0,0}` is the usual vanilla value. `{0,0,0,1}` ships too.
 - [ ] **Compare each stage** against a working vanilla .rvmat of the same shader.
 
 ### 2.7 Persistence (OnStoreSave / OnStoreLoad)
@@ -207,13 +207,13 @@ Errors made more than once. Check **actively** during implementation.
 | E01 | `requiredAddons[]={"DabsFramework"}` | `{"DF_Scripts"}` or `{"DF_GUI"}` | UILab, config.cpp |
 | E02 | `imageSets` in CfgSlots or root | Inside `CfgMods > Mod > defs > imageSets` | ArmorAddition |
 | E03 | Same variable name in sibling scopes | Hoist before conditional | UILab crash |
-| E04 | rvmat Stage4 with `AS` suffix | `color(0,1,1,1)` without suffix, R=0 | ArmorAddition |
-| E05 | rvmat Stage2 DT alpha=1.0 | Alpha=0.5: `color(0.5,0.5,0.5,0.5,DT)` | ArmorAddition |
+| E04 | ~~rvmat Stage4 with `AS` suffix~~ (withdrawn 2026-12-26) | Not an error: 3,996 of the 4,097 vanilla `Super` materials with a `color(...)` Stage4 have it | ArmorAddition's own values |
+| E05 | ~~rvmat Stage2 DT alpha=1.0~~ (withdrawn 2026-12-26) | Not an error: alpha 1 in 3,769 of the 5,166 vanilla `Super` materials with a `color(...,DT)` Stage2, 0.5 in 1,241 | ArmorAddition's own values |
 | E06 | rvmat fresnel guessed | Copy from vanilla ref of same shader | ArmorAddition |
 | E07 | rvmat procedural damage | Use `generic_damage_mc.paa` / `generic_destruct_mc.paa` | ArmorAddition |
 | E08 | Assuming a function exists because it "makes sense" | Verify in skill, vanilla, or internet | Multiple |
 | E09 | Continuing beyond context saturation | Stop, checkpoint, handoff to `30_Sessions/` | Multiple |
-| E10 | `forcedDiffuse` alpha 0 | Alpha 1: `0,0,0,1` | ArmorAddition |
+| E10 | ~~`forcedDiffuse` alpha 0~~ (withdrawn 2026-12-26) | Not an error: `{0,0,0,0}` in 4,555 of the 5,614 vanilla `Super` materials | ArmorAddition's own values |
 | E11 | String in `ActionCondition` (client) | Strings not syncable. Client cache or int ID | SimpleGroup |
 | E12 | `IsTakeable=false` to prevent pickup | `RemoveAction(ActionTakeItem/ToHands)`. `IsTakeable=false` only hides from vicinity, custom actions continue | SimpleGroup |
 | E13 | Notify **after** clearing collection | Loop over 0 = 0 notifications. Notify before | SimpleGroup |

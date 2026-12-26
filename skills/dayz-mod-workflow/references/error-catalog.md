@@ -15,13 +15,13 @@ Verified errors committed more than once. Check ACTIVELY during implementation.
 | E01 | `requiredAddons[]={"DabsFramework"}` | `{"DF_Scripts"}` or `{"DF_GUI"}` | UILab, config.cpp |
 | E02 | `imageSets` in CfgSlots or root | Inside `CfgMods > Mod > defs > imageSets` | ArmorAddition |
 | E03 | Same variable name in sibling scopes | Hoist variable before conditional | UILab crash |
-| E04 | rvmat Stage4 with `AS` suffix | `color(0,1,1,1)` no suffix, R=0 | ArmorAddition |
-| E05 | rvmat Stage2 DT alpha=1.0 | Alpha=0.5: `color(0.5,0.5,0.5,0.5,DT)` | ArmorAddition |
+| E04 | ~~rvmat Stage4 with `AS` suffix~~ (withdrawn 2026-12-26) | Not an error: `color(1,1,1,1,AS)` is vanilla's usual neutral Stage4. See the last section | ArmorAddition's own values |
+| E05 | ~~rvmat Stage2 DT alpha=1.0~~ (withdrawn 2026-12-26) | Not an error: Stage2 DT alpha is 1 in most vanilla materials. See the last section | ArmorAddition's own values |
 | E06 | rvmat fresnel values guessed | Copy from vanilla ref of same type | ArmorAddition |
 | E07 | rvmat damage using procedural color | Use `generic_damage_mc.paa` / `generic_destruct_mc.paa` | ArmorAddition |
 | E08 | Assuming function exists because "makes sense" | Verify in skill, vanilla, or internet | Multiple |
 | E09 | Continuing past context saturation | Stop, checkpoint, handoff | Multiple |
-| E10 | `forcedDiffuse` alpha 0 | Alpha 1: `0,0,0,1` | ArmorAddition |
+| E10 | ~~`forcedDiffuse` alpha 0~~ (withdrawn 2026-12-26) | Not an error: `{0,0,0,0}` is vanilla's usual value. See the last section | ArmorAddition's own values |
 | E11 | Using string in ActionCondition (client) | Strings not syncable. Use int ID via SyncVar (readable on both sides); a client-only cache passes the menu but fails the server-side Can() gate | SimpleGroup |
 | E12 | IsTakeable=false to prevent pickup | RemoveAction(ActionTakeItem/ToHands). IsTakeable=false hides from vicinity but custom actions still work | SimpleGroup |
 | E13 | Notify AFTER clearing collection | Loop on empty=0 notifications. Notify BEFORE clear | SimpleGroup |
@@ -46,3 +46,15 @@ Verified errors committed more than once. Check ACTIVELY during implementation.
 - Started once, it exited clean from either module.
 
 (claim: CLAIM-WF-HCS-EXIT-CRASH-WORKAROUND) The cause is not known. The project reads the leak counts as creation being counted under `HumanCommandScript` and destruction under the subclass: an interpretation, not a measurement. Its workaround (review 2026-10-08-crash-salida) keeps the class the engine starts in `3_Game`, a thin shell that forwards the command's hooks to a `Managed` logic object in `4_World`. When it was reported, on 2026-10-08, its verification in game on the real ride command was still running; no result is recorded here. Measured only on DayZDiag 1.30.164014 Exp.
+
+## E04, E05 and E10 — withdrawn rvmat rules
+
+[EXACT][CLAIM-WF-RVMAT-RULES-WITHDRAWN] The three rules repeated the values of one mod, ArmorAddition, which are the same in its 9 materials. Vanilla mostly does the opposite. Counted on 2026-12-26 over the 5,614 `Super` materials of the game data extracted in April 2026, before 1.30:
+
+| Field | The rule asked for | Vanilla `Super` materials |
+|-------|--------------------|---------------------------|
+| Stage4 `color(...)` | no `AS` tag | 3,996 of 4,097 are tagged `AS`; the 73 without a tag are all `color(0,1,1,1)` |
+| Stage2 `color(...,DT)` | alpha 0.5 | alpha 1 in 3,769 of 5,166, alpha 0.5 in 1,241 |
+| `forcedDiffuse[]` | `{0,0,0,1}` | `{0,0,0,0}` in 4,555 of 5,614, `{0,0,0,1}` in 862 |
+
+None of these forms is an error: copy the closest vanilla material, stage by stage. This is a count of files. How each form looks in game was not compared.
