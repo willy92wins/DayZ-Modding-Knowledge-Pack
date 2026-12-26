@@ -4339,10 +4339,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "anchored-item-choices@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Add an Unreleased entry for assembled-item-checks.",
+          "license": "MIT",
+          "source_hash": "e4d7b92f6415c4324796e42f70b4e6a42e3ec431b48667964ece146e6c122d8f",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "assembled-item-checks@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e6d437f5df9bbc1f54b9787a7e6c931f87d81a3cd5129ad141aa0cbc46a82b89",
+      "output_hash": "e4d7b92f6415c4324796e42f70b4e6a42e3ec431b48667964ece146e6c122d8f",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5219,10 +5229,20 @@
           "source_path": "compatibility-matrix.md",
           "source_revision": "anchored-item-choices@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Include the new 1.30 field guide in the existing content map.",
+          "license": "MIT",
+          "source_hash": "63657f2c8a861046737c429714a5fa78242734e4d14b6cf5a0a036102d8a22f6",
+          "source_id": "pack-r21-authored",
+          "source_path": "compatibility-matrix.md",
+          "source_revision": "assembled-item-checks@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "312f4e2472983e7090e1d1148d872bb01e5efac4d34e725d3c4828637702c080",
+      "output_hash": "63657f2c8a861046737c429714a5fa78242734e4d14b6cf5a0a036102d8a22f6",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -28522,10 +28542,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Route the existing skill to the new assembled-item-checks reference for relevant tasks.",
+          "license": "MIT",
+          "source_hash": "4c8667d1a1e96121455d47dfee69616624c179d916a25952833af351ad8d2a1e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "assembled-item-checks@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9b835642bea42f8ef047a77d53a251877cd2927aa436926a82c50850552975a9",
+      "output_hash": "4c8667d1a1e96121455d47dfee69616624c179d916a25952833af351ad8d2a1e",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -34137,10 +34167,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "anchored-item-choices@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register specific source observations, controls and diagnostic findings for assembled-item-checks and keep existing skill ranges anchored.",
+          "license": "MIT",
+          "source_hash": "d5a26c0524fd35fc715182bd0f6891635258ee7252372e1f5da41d631dfd14fc",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "assembled-item-checks@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4a5c33a1f99995c7780362444b999f270bfe4eba77d5f00a59ab6d8388fd29e5",
+      "output_hash": "d5a26c0524fd35fc715182bd0f6891635258ee7252372e1f5da41d631dfd14fc",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -62045,6 +62085,28 @@
       "output_hash": "d201eac73dbd00d4277aa19e5e11e52ca8df5533411371c694953707eb8f0347",
       "output_path": "skills/dayz-ui-development/references/anchored-item-choices.md",
       "routing_artifact_id": "skill/dayz-ui-development",
+      "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Author-written, sanitized field guide. Build-specific observations are identified individually in the claims register. No project content or proprietary source is included.",
+          "license": "MIT",
+          "source_hash": "fece3d26d14ae9d4ac6c15029776a576556dde74a6fed39bcaa08015ea5678be",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/references/assembled-item-checks.md",
+          "source_revision": "assembled-item-checks@2026-12-26",
+          "verification_level": "cross_checked"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "fece3d26d14ae9d4ac6c15029776a576556dde74a6fed39bcaa08015ea5678be",
+      "output_path": "skills/dayz-weapons/references/assembled-item-checks.md",
+      "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
     }
   ]

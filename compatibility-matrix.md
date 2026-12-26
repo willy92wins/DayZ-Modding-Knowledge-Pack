@@ -117,7 +117,7 @@ the same as on `1.30.164423`. The levels in §Skill coverage do not change: no r
 | `dayz-ui-development` | `references/anchored-item-choices.md`, `SKILL.md`, `references/hud-action-info-panels.md`, `references/styles-format.md` (+2 more) |
 | `dayz-underground` | `SKILL.md`, `references/terrain-holes-evidence.md`, `references/underground-triggers.md` |
 | `dayz-vehicles` | `references/dayz-1-30-vehicles.md` |
-| `dayz-weapons` | `references/dayz-1-30-weapons.md` |
+| `dayz-weapons` | `references/assembled-item-checks.md`, `references/dayz-1-30-weapons.md` |
 | `dayz-enforce-script-reference` | `references/dayz-1-30-enforce-script.md` |
 | `dayz-rip-vehicle-import` | `cookbooks/family-b/get-in-ausente.md` |
 | `dayz-motorbikes` | the whole skill (1.30 only) |
