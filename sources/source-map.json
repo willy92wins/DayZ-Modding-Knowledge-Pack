@@ -8237,10 +8237,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "dayz-mcp-tool-names-receipt@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of e531133 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "989a0cdd3fe00210667ac139cf0c5c1517b5ab92e9472e99ec3dd83dc865176f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "bridge-limits-receipt@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0078ffbbe3761a37b65f9ae0707b8f7e65afb1c8d0fcb85f2289ad34eb113c86",
+      "output_hash": "989a0cdd3fe00210667ac139cf0c5c1517b5ab92e9472e99ec3dd83dc865176f",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -61082,6 +61092,29 @@
       ],
       "output_hash": "5eb8461d09973c0df955c6875551baf63c8efdb90db80627242301eed95b28e9",
       "output_path": "promotions/receipts/54b278086f0ad1454c112fbb.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/84bd6ddfbf306e7258fd326d.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of e531133 (dayz-clothing, dayz-doors, dayz-mcp-verify, dayz-model-pipeline, dayz-motorbikes, dayz-p3d-audit, dayz-server-performance, dayz-ui-development, dayz-vehicles). Receipt 84bd6ddfbf306e7258fd326d completed at 2026-12-26T11:29:19.958097+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "2850df19fbc3733daf2ae4d61f0c5a7caeb8ec58ffdc0e528507cc3683872f2c",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/84bd6ddfbf306e7258fd326d.json",
+          "source_revision": "bridge-limits-receipt@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "2850df19fbc3733daf2ae4d61f0c5a7caeb8ec58ffdc0e528507cc3683872f2c",
+      "output_path": "promotions/receipts/84bd6ddfbf306e7258fd326d.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
