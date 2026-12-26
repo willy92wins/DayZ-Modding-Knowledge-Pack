@@ -4299,10 +4299,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased Added bullet for the world save files, the removal of a mod that writes in a base class (SP-579), the items kept in other mods' files, the header check of CF and the pointer in dayz-rigorous-data-audit.",
+          "license": "MIT",
+          "source_hash": "e82297cb6aaa0d98c3cbe03fa8684d2748c4e69894aafd85ef57f80463793a3d",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "world-save-files@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "adb982a42e3fc3533eab4b769958ec6a310c65b7d8684cb8653326c930569be8",
+      "output_hash": "e82297cb6aaa0d98c3cbe03fa8684d2748c4e69894aafd85ef57f80463793a3d",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -20190,10 +20200,20 @@
           "source_path": "skills/dayz-persistence/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-579: the next save after a failed load is now measured; links to the removal procedure and to references/world-save-files.md; trigger words in the description; the byte-grep rule says why it finds nothing. No other text changed.",
+          "license": "MIT",
+          "source_hash": "47fc8dae4f1fb579787721405f558d1f606025e5da7d06d73af3196ffea8a8bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/SKILL.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7898cb06e1a7d1e0736adca6169aa2d3b7e0987afbd73be79e68ef95c07da0a8",
+      "output_hash": "47fc8dae4f1fb579787721405f558d1f606025e5da7d06d73af3196ffea8a8bd",
       "output_path": "skills/dayz-persistence/SKILL.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -20212,10 +20232,20 @@
           "source_path": "skills/dayz-persistence/references/cf-modstorage.md",
           "source_revision": "r21-phase03-approved@2026-07-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The header check of the Workshop build of Community Framework 1.5.9 and the version numbers that pass in silence, read in the code. No code is copied.",
+          "license": "MIT",
+          "source_hash": "c6ce8c70aed890763bf7af12bafcc3dda0b5cc16aa513c8aa63113f9498e82bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/cf-modstorage.md",
+          "source_revision": "world-save-files@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8f1cdd7c30e2659699d37002f8883bda437eccbcac9cf752778e640aef34981",
+      "output_hash": "c6ce8c70aed890763bf7af12bafcc3dda0b5cc16aa513c8aa63113f9498e82bb",
       "output_path": "skills/dayz-persistence/references/cf-modstorage.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -20348,13 +20378,75 @@
           "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-579: section on removing a mod that appends to a base class (mechanism, what it broke on a live 1.30.164.484 server, procedure). No server name, address, player data or third-party code.",
+          "license": "MIT",
+          "source_hash": "98b3edcbb153ad860cc64a8f44d0c6368c70d041917601d26a01fee47dedd9fd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One more step before removing a mod that appends to a base class: look for items kept in other mods' files. The id is pointed to where its place in the record is described.",
+          "license": "MIT",
+          "source_hash": "e79e92d684c218af1ada536016c58b9c188c798fe9a93f86c07be0c6b1598e9c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/vanilla-stream.md",
+          "source_revision": "removed-mod-side-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "56d6294af136d29144f3cdda232a5418aed978221976baa561ae6f925a3c180e",
+      "output_hash": "e79e92d684c218af1ada536016c58b9c188c798fe9a93f86c07be0c6b1598e9c",
       "output_path": "skills/dayz-persistence/references/vanilla-stream.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-persistence/references/world-save-files.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored reference: start log, layout, census and offline repair of the world files, read from local test worlds and a private copy of a live server's save. No save, server name, address, player data or third-party code is included.",
+          "license": "MIT",
+          "source_hash": "3f2b3a0839b9c77ba4ed844a613a35cff63f059576b805d053ba32a75599592d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/world-save-files.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Section on items kept outside storage_1/data: one file per item and many items in one stream, read from a private copy of a live server's files. No server name, address, player data or third-party code.",
+          "license": "MIT",
+          "source_hash": "88a2c14567c42e3aea9ca3d38dbf422dda8c08c7cc8520c894a7ebf469f035b7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/world-save-files.md",
+          "source_revision": "removed-mod-side-files@2026-12-25",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What a live server did with a converted save, the second end offset of records with the 0x800 flag, and vehicles that a garage mod put away months before. No server name, address, player data or third-party code.",
+          "license": "MIT",
+          "source_hash": "afc09ca6a78ba2508a767dd5b3d9b2e049238ddf3896aa85dae99d9041978ace",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/world-save-files.md",
+          "source_revision": "world-save-files@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "afc09ca6a78ba2508a767dd5b3d9b2e049238ddf3896aa85dae99d9041978ace",
+      "output_path": "skills/dayz-persistence/references/world-save-files.md",
+      "routing_artifact_id": "skill/dayz-persistence",
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-physics-engine/skill.md",
@@ -30364,10 +30456,20 @@
           "source_path": "skills/dayz-rigorous-data-audit/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-447 item 3: why a class-name search in the world files finds nothing, and a pointer to the layout in dayz-persistence.",
+          "license": "MIT",
+          "source_hash": "445678a901e5b4e1fafaa5a09d4cf144f17b972b5f43626b8e6dca0ab208a998",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-rigorous-data-audit/SKILL.md",
+          "source_revision": "world-save-files@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "83541d5ce152603ac9aaed214f064c1a36c2667d8a7d9ba6c0f16ba4b7beae20",
+      "output_hash": "445678a901e5b4e1fafaa5a09d4cf144f17b972b5f43626b8e6dca0ab208a998",
       "output_path": "skills/dayz-rigorous-data-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-rigorous-data-audit",
       "verification_level": "cross_checked"
@@ -33915,10 +34017,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registered CLAIM-PERS-MOD-REMOVAL-SHIFT, CLAIM-PERS-WORLD-SAVE-LOAD, CLAIM-PERS-WORLD-SAVE-LAYOUT, CLAIM-PERS-WORLD-SAVE-REPAIR, CLAIM-PERS-REMOVED-MOD-SIDE-FILES, CLAIM-PERS-PUT-AWAY-OLD-FORMAT and CLAIM-PERS-CF-HEADER-CHECK; moved the ranges of the dayz-persistence claims below the edited text.",
+          "license": "MIT",
+          "source_hash": "d3e0a886d48cb848893a4d8d3985c13addc86f46220ea28ad34fe5ba29b86437",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "world-save-files@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ac4bb66521f9caa7593cd2b0211899974b247d974e4c0076d2f8fb44fecdd9e6",
+      "output_hash": "d3e0a886d48cb848893a4d8d3985c13addc86f46220ea28ad34fe5ba29b86437",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
