@@ -100,6 +100,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-clothing`, the README and `compatibility-matrix.md`: limits
+  of the bridge that later dayz-mcp releases removed now say since which release and with which tool (2026-12-26).
+  `dayz-ui-development` no longer says that a ScriptView cannot be clicked: that was a name collision.
+  Continuous actions can be held since 1.4, a motorbike can be driven after 1.6, and a player who took the client seat
+  can get out; dayz-mcp measured those three in its own runs. `object_delete` refuses a vehicle with the client seated
+  since 1.5, so the teardown of the vehicle stand changes. Also `restore_gameplay`, `vehicle_door`, `inventory_move`,
+  `loadout_apply`, `object_set_health`, `server_adminlog` and the vehicle gaps that 1.5 closed. The dated measurements
+  stay. Nothing was run in the game for this change.
 - `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-test-ingame`, the README and the bridge note: the instructions
   use the tool names of the dayz-mcp builds after release 1.6, which folded its duplicate tools into others (2026-12-25).
   Release 1.6 still has the old names, so `dayz-mcp-verify` has a table that maps one to the other. The names were read in

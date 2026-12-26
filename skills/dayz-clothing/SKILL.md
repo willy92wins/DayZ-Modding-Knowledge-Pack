@@ -83,7 +83,8 @@ of them wastes cycles if you chase the others first.
   opposite the crowbar. The control (`ROT_X_NEG90`, every face reversed and
   every normal negated, then 180° about +Y) shows the "F" mirrored on the
   wearer's right chest. The garment carries only `spine3`, so the control's
-  L/R swap renamed nothing. dayz-mcp cannot take a worn item off the player,
+  L/R swap renamed nothing. That dayz-mcp build could not take a worn item off the player
+  (since 1.5, `loadout_apply` with `clear_first=true` replaces what they wear),
   so the control was worn by a `SurvivorM_Francis` spawned beside the player,
   facing the camera with empty hands; its right side was read from its facing.
   (claim: CLAIM-CLOTHING-CHIRAL-INGAME)
