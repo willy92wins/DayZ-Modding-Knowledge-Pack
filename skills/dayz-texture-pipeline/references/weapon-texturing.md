@@ -89,6 +89,17 @@ A6 albedo is a third to a half darker than vanilla's, and SNAFU sits between the
 are close in all three. These are sanity ranges, not targets: a weapon calibrated to the A6 medians reads darker
 than the vanilla guns beside it.
 
+### Common port trap: `_smdi` `G = B = _SpecMap` (plastic firearms)
+
+Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) before calibration:
+
+- `_co` luma (`p50 = 49.1`), `_nohq` (`127 / 128 / 248`) and all `SWIZ` tags matched vanilla.
+- Yet **`_smdi` G (specular) sat at `p50 = 136` (`p10 = 109`, `p90 = 166`; M4A1 `151`, AKM `150`)** — **3×–4.2× above vanilla** (`DZ\weapons` `46`, M4 `36`, AKM `58`, SNAFU `53`, A6 `44`) — because the importer copied the single-channel `_SpecMap` luminance into **both** `G` and `B` (`G == B`).
+- Even with `.rvmat` `specular[]` lowered from `{1,1,1,1}` to vanilla `{0.72,0.72,0.72,1}`, effective specular stayed **2.4×–3.8× too high** and every firearm read like shiny plastic.
+- **Fix without losing gloss contrast or re-baking from source:** scale only the 6-bit DXT1 **G** endpoint (`c0`, `c1`) by `~0.35` (skipping any block where the edit flips `c0 > c1`, keeping `B` gloss untouched, and recomputing `AVGC` G), bringing `p50` to `~48–54` (size delta `< 0.5%` when re-compressed with `lzokay`).
+- **Automated check:** run `python scripts/paa_avgc_audit.py <mod_data_dir>` to flag `_smdi` G medians above vanilla p90 (`84`), `G == B` copies, and unexpected `SWIZ` tags.
+- **Neutral `Stage4` typo watch:** avoid `color(0,1,1,1)` (missing `,AS` suffix from older wiki prose); use vanilla `color(1,1,1,1,AS)`.
+
 ## Materials
 
 [EXACT][CLAIM-TEX-WPN-RVMAT-CENSUS] Counted over base materials, whose names have no `_damage` or `_destruct`.
