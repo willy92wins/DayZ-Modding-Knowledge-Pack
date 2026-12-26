@@ -2,7 +2,7 @@
 """Contract tests for the NEW rvmat_lint codes (stdlib only).
 
 Codes under test: EMMISIVE_SPELLING, UVSOURCE_TEX_NO_TRANSFORM,
-PROCEDURAL_STAGE_USES_TEX. Each has a firing
+PROCEDURAL_STAGE_USES_TEX, SUPER_STAGE4_MISSING_AS_TAG. Each has a firing
 fixture and a near-identical non-firing one. Vanilla shapes checked by
 hand against _dmt/vanilla (see _dmt/CONTRACT.md) must stay quiet.
 
@@ -221,6 +221,40 @@ def test_lint_r3_09_stage7_without_up_axis_still_fires():
         'class Stage7 { texture="#(ai,64,64,1)fresnel(1.82,0.71)"; '
         'uvSource="tex"; class uvTransform { up[]={0,4,0}; }; };\n')
     assert "PROCEDURAL_STAGE_USES_TEX" in _codes(only_up)
+
+
+# --- SUPER_STAGE4_MISSING_AS_TAG ---------------------------------------
+
+def _stage4_findings(texture, shader="Super"):
+    text = (f'PixelShaderID="{shader}";\nVertexShaderID="{shader}";\n'
+            f'class Stage4 {{\n\ttexture="{texture}";\n\tuvSource="tex";\n}};\n')
+    return [f for f in rl.lint_text(text, "x.rvmat")
+            if f.code == "SUPER_STAGE4_MISSING_AS_TAG"]
+
+
+def test_stage4_untagged_occlusion_fires_at_the_texture_line():
+    for texture in ("#(argb,8,8,3)color(0.5,0.5,0.5,1)", "#(argb, 8, 8, 3) color(0.5, 0.5, 0.5, 1)",
+                    "#(argb,8,8,3)color(1,0.99,1,1)", "#(argb,8,8,3)color(0,0,0,0)"):
+        findings = _stage4_findings(texture)
+        assert [(f.severity, f.line) for f in findings] == [("WARN", 4)], texture
+
+
+def test_stage4_untagged_neutral_color_is_quiet():
+    # Vanilla ships color(0,1,1,1). Occlusion is G alone: R, B and A do not count.
+    for color in ("0,1,1,1", "1,1,1,1", "0,1.0,0,0"):
+        assert _stage4_findings(f"#(argb,8,8,3)color({color})") == [], color
+
+
+def test_stage4_tagged_color_is_quiet():
+    # Vanilla tags Stage4 as AS and ADS, and a few materials as MC, DT or CO.
+    for color in ("0.5,0.5,0.5,1,AS", "0.5,0.5,0.5,1,as", "0.7,0.7,0.7,1,ADS", "0,0,0,0,MC"):
+        assert _stage4_findings(f"#(argb,8,8,3)color({color})") == [], color
+
+
+def test_stage4_check_skips_maps_other_procedurals_and_other_shaders():
+    for texture in (r"dz\weapons\x\data\x_as.paa", "#(ai,64,64,1)fresnel(1,9)"):
+        assert _stage4_findings(texture) == [], texture
+    assert _stage4_findings("#(argb,8,8,3)color(0.5,0.5,0.5,1)", shader="Multi") == []
 
 
 def test_new_codes_are_warnings_and_vanilla_super_shape_is_quiet():

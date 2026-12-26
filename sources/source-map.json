@@ -23602,10 +23602,30 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds the WARN SUPER_STAGE4_MISSING_AS_TAG for a Super material whose procedural Stage4 has no ,AS suffix (#347). Registered while merging main into the branch; the existing tests pass and none of them covers the new warning.",
+          "license": "MIT",
+          "source_hash": "4645cbb7c9efb3863f580c05e8413f90ca436b1ef0cc93c63d544e89f1d11a4b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SUPER_STAGE4_MISSING_AS_TAG now fires only when a procedural Stage4 color(...) has no type tag and G below 1 (#347). Counted over the vanilla .rvmat files under P:/DZ with the linter's own parser: of 4097 Super materials with a color(...) Stage4, the first version flagged 101 (73 color(0,1,1,1), 19 tagged ADS, 9 tagged MC, DT or CO) and this one flags none; no other finding changes. Not tested in game.",
+          "license": "MIT",
+          "source_hash": "1081cc7cef62c8c2f19fd0210d0872c43c748b12343a83d03c047d712378a894",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "rvmat-stage4-tag@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b47c8b2dbbc8ed5fa6bc0482dff9c614d936e24980b9470d43171e89c7a5eb08",
+      "output_hash": "1081cc7cef62c8c2f19fd0210d0872c43c748b12343a83d03c047d712378a894",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23784,10 +23804,30 @@
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "texture-weapons-snafu-a6@2026-12-07",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section on the common port trap _smdi G = B = _SpecMap (plastic firearms): AVGC medians of a third-party weapon pack before calibration, why lowering rvmat specular[] alone did not help, a DXT1 G-endpoint scaling fix and the paa_avgc_audit.py command that flags it; plus one line in the AVGC calibration section pointing at that script. Measured offline on PAA headers, not in game. The six CLAIM-TEX-WPN-* ranges below the insertion move with the diff in sources/claims.json.",
+          "license": "MIT",
+          "source_hash": "709e55d0a757abd2dc7576df942af563ff967d948433bfae977ed3d137f80529",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The neutral Stage4 bullet no longer calls color(0,1,1,1) a typo: its G is 1 and CLAIM-TEX-WPN-RVMAT-CENSUS counts 30 vanilla weapon materials with it. It now says what rvmat_lint.py warns about (#347). Still one line, so no claim range moves.",
+          "license": "MIT",
+          "source_hash": "59d896f02fe877182c629155f4bdeab7ad3b0fd3d2abea1be0b5ac8046ade774",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "rvmat-stage4-tag@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "961caedd8aa19e14ea5161ab5150512cc7e483437e36e8ed18402ea47bbeefd2",
+      "output_hash": "59d896f02fe877182c629155f4bdeab7ad3b0fd3d2abea1be0b5ac8046ade774",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -23855,6 +23895,38 @@
       "license": "MIT",
       "output_hash": "261042c0287cd149be43698db9fdab0936cafab79f0bcd49100d1ea62e123ff9",
       "output_path": "skills/dayz-texture-pipeline/scripts/healthlevels.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Read-only PAA header auditor: reads the 2-byte format and the GGAT SWIZ and AVGC chunks of each _co, _nohq, _smdi and _as file, reports AVGC p10/p50/p90 per channel and warns on an _smdi G median above the vanilla p90 (84), on more than half of the _smdi maps carrying G == B (the _SpecMap copy trap) and on an unexpected SWIZ tag. Ranges come from the census in weapon-texturing.md. Offline tests in tests/test_paa_avgc_audit.py on synthetic header-only PAAs.",
+          "license": "MIT",
+          "source_hash": "f7d58f4edbfeff9fd46b7fd6d0bb512f6191c4201aedecf39f18ea16d1e708cd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds --check, which exits 1 when the audit reports any warning (#347). Registered while merging main into the branch; the existing tests pass and none of them covers --check.",
+          "license": "MIT",
+          "source_hash": "1fcdfec7c18f848dc07906fa108202336cfc3f7e300489b8a89b5854c9293fc5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1fcdfec7c18f848dc07906fa108202336cfc3f7e300489b8a89b5854c9293fc5",
+      "output_path": "skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     },
@@ -24035,6 +24107,28 @@
       "verification_level": "offline_tested"
     },
     {
+      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_paa_avgc_audit.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Offline contract tests for scripts/paa_avgc_audit.py on synthetic header-only PAAs (GGAT SWIZ and AVGC chunks): a clean vanilla-like set raises no warning, four _smdi maps with G == B == 136 raise the G == B and the G median warnings, the majority and strict-p90 thresholds, unexpected and missing SWIZ tags per suffix, non-main suffixes ignored, and the CLI (JSON, text, missing path). No game data.",
+          "license": "MIT",
+          "source_hash": "06ccb954fb45d487ff2eb0da9870105f7965f47382cbe1c048bb566a6cfd1186",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_paa_avgc_audit.py",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "06ccb954fb45d487ff2eb0da9870105f7965f47382cbe1c048bb566a6cfd1186",
+      "output_path": "skills/dayz-texture-pipeline/tests/test_paa_avgc_audit.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_paa_convert.py",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -24136,10 +24230,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Four tests for SUPER_STAGE4_MISSING_AS_TAG: an untagged G below 1 fires at the texture line; an untagged G = 1, any type tag, a map, fresnel and a Multi material stay quiet. Two of them fail on the first version of the check (#347).",
+          "license": "MIT",
+          "source_hash": "18cf7de5335698b45dad0a2a5962082eba2b7a88c9a2633a9c090849870dc862",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
+          "source_revision": "rvmat-stage4-tag@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4956f9835ff6221d7446ba9e3b6acc18bc3c58f31c4d03c9d0a2fb9620179470",
+      "output_hash": "18cf7de5335698b45dad0a2a5962082eba2b7a88c9a2633a9c090849870dc862",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -33711,10 +33815,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Moves the line ranges of the six CLAIM-TEX-WPN-* claims that sit below the new section of skills/dayz-texture-pipeline/references/weapon-texturing.md by the 11 lines it added (RVMAT-CENSUS 94-116 to 105-127, STAGE5-PROCEDURAL 118-132 to 129-143, FRESNEL-ENV 134-163 to 145-174, DAMAGE-PAIRS 167-193 to 178-204, HEALTHLEVELS-MATERIALS 213-217 to 224-228, LENS-REUSE 238-245 to 249-256). No claim text or evidence changes.",
+          "license": "MIT",
+          "source_hash": "725c5cd9805f22661d3f7acab35026aacc24da240f8d079c1eaaf55cbafacf27",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f53e0371a8f86cfd73757ea9844b074553c4ece57d9dd7a5dc07f20cc69aa02c",
+      "output_hash": "725c5cd9805f22661d3f7acab35026aacc24da240f8d079c1eaaf55cbafacf27",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
