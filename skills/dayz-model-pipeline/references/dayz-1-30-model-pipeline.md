@@ -56,37 +56,42 @@ ProxyAttachment`, with `inventorySlot[] = {"Book"}`
 (`DZ/gear/cooking/config.cpp:2077`). The reading of the two dumps: for such a
 piece the engine asks the building's inventory for that slot, and the pointer to
 the inventory is null. A piece without such a class has slot -1 and the engine
-skips that step. In both dumps the piece is the book: same position matrix, same
-slot number (5120167). Read from the dumps and the files; the engine step itself
+skips that step. In both dumps the piece is the book: the two dumps are two
+different buildings, and in each one the (inverse) matrix of the piece matches
+the `book_kniga` proxy of that building; the slot number is the same in both
+(5120167). Read from the dumps and the files; the engine step itself
 was not run again.
 
 The usual models are the ones that can be picked up or attached. The game's
-configs give 253 models with a `CfgNonAIVehicles` class `Proxy<model name>` with
-`inventorySlot`; examples: `book_kniga` ("Book"), `cookingpot`
-("CookingEquipment"), `alarmclock` ("TriggerAlarmClock"), `bp_rope` ("Rope",
-"Material_FPole_Rope"), `battery_car` ("CarBattery", "LargeBattery"),
-`battery_truck` ("TruckBattery", "LargeBattery") and `tomato_seeds` ("SeedBase_1"
-to "SeedBase_13"). The installed packages name 339 `Proxy*` classes.
+configs give 253 models a `CfgNonAIVehicles` class `Proxy<model name>` with an
+`inventorySlot`; one of them (`part`) has it empty, so 252 models have at least
+one slot. Examples: `book_kniga` ("Book"), `cookingpot` ("CookingEquipment"),
+`walkietalkie` ("WalkieTalkie"), `alarmclock` ("TriggerAlarmClock"), `bp_rope`
+("Rope", "Material_FPole_Rope"), `battery_car` ("CarBattery", "LargeBattery"),
+`battery_truck` ("TruckBattery", "LargeBattery") and `tomato_seeds`
+("SeedBase_1" to "SeedBase_13").
 
 Check before packing: list the proxy names of the Geometry, View Geometry and
 Fire Geometry levels with `python -m py3d info model.p3d`. `lod.N.kind` names the
-level and `lod.N.selections` lists each proxy as `proxy:...\model.p3d.NNN` (py3d
-reads MLOD only, not ODOL). Compare the model file name without extension with
-the game's `CfgNonAIVehicles` classes: a class `Proxy<model name>` with
-`inventorySlot` marks a model that must stay out of those three levels on an
+level and `lod.N.selections` lists each proxy as `proxy:...\model.NNN(Np/Mf)`:
+the model name with or without `.p3d`, then `.NNN`, then the point and face
+counts of the proxy triangle, for example
+`proxy:dz\gear\books\book_kniga.001(3p/1f)` (py3d writes the name without
+`.p3d`; it reads MLOD only, not ODOL). Compare the model file name without
+extension with the game's `CfgNonAIVehicles` classes: a class `Proxy<model name>`
+with `inventorySlot` marks a model that must stay out of those three levels on an
 object without inventory.
 
 [EXACT][CLAIM-SLOT-PROXY-CENSUS-130] What the game's own models do: of the 3,562
-models under `dz\structures` in the installed `structures*.pbo` (DayZ 1.30, ODOL
-v56; 2,642 in `dz\structures` and 920 in `dz\structures_bliss`), all read, none
-unreadable, the only ones that cite a model with a slot in Geometry, View
-Geometry or Fire Geometry are `garden_plot` (proxy `tomato_seeds`, slots
+models in the installed `structures*.pbo` (DayZ 1.30, ODOL v56; 2,642 under
+`dz\structures` and 920 under `dz\structures_bliss`, two sibling prefixes), all
+read, none unreadable, the only ones that cite a model with a slot in Geometry,
+View Geometry or Fire Geometry are `garden_plot` (proxy `tomato_seeds`, slots
 `SeedBase_1` to `SeedBase_13`) and `radio_panelbig`, `radio_panelpas` (proxy
 `battery_car`, slots `CarBattery`, `LargeBattery`); those three are objects with
 an inventory. `wreck_truck01_aban1_command` and `wreck_truck01_aban1_firetruck`
 cite `replacement_headlight` (slots `Reflector_1_1`, `Reflector_2_1`) only in
-the visual levels. No model of `dz\structures` cites any of the 86 names the
-installed packages carry as `Proxy*` without a slot class in the unpacked configs.
+the visual levels.
 
 What to do instead: keep the slot model out of Geometry, View Geometry and Fire
 Geometry of an object without inventory. Two of the game's `wreck_truck01*`
