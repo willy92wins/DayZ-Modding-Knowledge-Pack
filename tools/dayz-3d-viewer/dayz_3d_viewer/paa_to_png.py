@@ -66,6 +66,7 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
     pi = 0
     flags = 0
     sz_in = len(data_in)
+    exact_types = type(data_in) is bytes and type(expected_out_size) is int
 
     while pi < sz_in and len(out) < expected_out_size:
         flags >>= 1
@@ -74,11 +75,7 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
                 break
             flags = data_in[pi] | 0xFF00
             pi += 1
-            if (
-                type(data_in) is bytes
-                and type(expected_out_size) is int
-                and flags == 0xFFFF
-            ):
+            if exact_types and flags == 0xFFFF:
                 count = min(8, sz_in - pi, expected_out_size - len(out))
                 chunk = data_in[pi : pi + count]
                 out.extend(chunk)
@@ -108,21 +105,19 @@ def lzss_decode(data_in: bytes, expected_out_size: int) -> bytes:
             pi += 2
             i |= (j & 0xF0) << 4
             j = (j & 0x0F) + 2
-            length = j + 1
-            start = (r - i) & 0xFFF
-            if (
-                type(data_in) is bytes
-                and type(expected_out_size) is int
-                and r + length <= 0x1000
-                and start + length <= 0x1000
-                and (start + length <= r or r + length <= start)
-            ):
-                count = min(length, expected_out_size - len(out))
-                chunk = buf[start : start + count]
-                out.extend(chunk)
-                buf[r : r + count] = chunk
-                r = (r + count) & 0xFFF
-                continue
+            if exact_types and i > j:
+                length = j + 1
+                end = r + length
+                if end <= 0x1000:
+                    start = (r - i) & 0xFFF
+                    start_end = start + length
+                    if start_end <= 0x1000 and (start_end <= r or end <= start):
+                        count = min(length, expected_out_size - len(out))
+                        chunk = buf[start : start + count]
+                        out.extend(chunk)
+                        buf[r : r + count] = chunk
+                        r = (r + count) & 0xFFF
+                        continue
             pr = r
             for k in range(j + 1):
                 c = buf[(pr - i + k) & 0xFFF]

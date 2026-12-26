@@ -636,6 +636,13 @@ def test_lzss_bulk_match_only_when_exact_nonoverlapping(monkeypatch):
     assert lzss_decode(bytearray(packed), 12) == b"abcdefghabcd"
     assert calls == [("append", 1)] * 12
     calls.clear()
+
+    class ExpectedSize(int):
+        pass
+
+    assert lzss_decode(packed, ExpectedSize(12)) == b"abcdefghabcd"
+    assert calls == [("append", 1)] * 12
+    calls.clear()
     overlapping = b"\xFFabcdefgh\x00" + bytes((1, 1))
     assert lzss_decode(overlapping, 12) == b"abcdefghhhhh"
     assert calls == [("extend", 8)] + [("append", 1)] * 4
