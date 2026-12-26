@@ -8247,10 +8247,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "bridge-limits-receipt@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 4dd0ab0 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "9dc54162b65ba75f9df2a821860335a63326d5033409a531c0efc978362f1b90",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "texture-audit-receipt@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "989a0cdd3fe00210667ac139cf0c5c1517b5ab92e9472e99ec3dd83dc865176f",
+      "output_hash": "9dc54162b65ba75f9df2a821860335a63326d5033409a531c0efc978362f1b90",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -61229,6 +61239,29 @@
       ],
       "output_hash": "2850df19fbc3733daf2ae4d61f0c5a7caeb8ec58ffdc0e528507cc3683872f2c",
       "output_path": "promotions/receipts/84bd6ddfbf306e7258fd326d.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/07d407ddc836ac0bbd118e04.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 4dd0ab0 (dayz-texture-pipeline). Receipt 07d407ddc836ac0bbd118e04 completed at 2026-12-26T12:37:59.091977+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "92de61cbc281ecee70096f9bd83e4a83f66375114b210421aaeee51379d56857",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/07d407ddc836ac0bbd118e04.json",
+          "source_revision": "texture-audit-receipt@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "92de61cbc281ecee70096f9bd83e4a83f66375114b210421aaeee51379d56857",
+      "output_path": "promotions/receipts/07d407ddc836ac0bbd118e04.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
