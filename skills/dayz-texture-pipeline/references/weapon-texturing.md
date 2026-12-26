@@ -98,7 +98,7 @@ Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) befo
 - Even with `.rvmat` `specular[]` lowered from `{1,1,1,1}` to vanilla `{0.72,0.72,0.72,1}`, effective specular stayed **2.4×–3.8× too high** and every firearm read like shiny plastic.
 - **Fix without losing gloss contrast or re-baking from source:** scale only the 6-bit DXT1 **G** endpoint (`c0`, `c1`) by `~0.35` (skipping any block where the edit flips `c0 > c1`, keeping `B` gloss untouched, and recomputing `AVGC` G), bringing `p50` to `~48–54` (size delta `< 0.5%` when re-compressed with `lzokay`).
 - **Automated check:** run `python scripts/paa_avgc_audit.py <mod_data_dir>` to flag `_smdi` G medians above vanilla p90 (`84`), `G == B` copies, and unexpected `SWIZ` tags.
-- **Neutral `Stage4` typo watch:** avoid `color(0,1,1,1)` (missing `,AS` suffix from older wiki prose); use vanilla `color(1,1,1,1,AS)`.
+- **Neutral `Stage4`:** write `color(1,1,1,1,AS)`, vanilla's usual form. `color(0,1,1,1)` is neutral too (occlusion is G, here 1) and vanilla ships it, so it is not an error. No vanilla Super material leaves G below 1 untagged, as in `color(0.5,0.5,0.5,1)`; `scripts/rvmat_lint.py` warns about that (`SUPER_STAGE4_MISSING_AS_TAG`).
 
 ## Materials
 

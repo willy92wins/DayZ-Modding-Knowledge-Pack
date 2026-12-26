@@ -23612,10 +23612,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SUPER_STAGE4_MISSING_AS_TAG now fires only when a procedural Stage4 color(...) has no type tag and G below 1 (#347). Counted over the vanilla .rvmat files under P:/DZ with the linter's own parser: of 4097 Super materials with a color(...) Stage4, the first version flagged 101 (73 color(0,1,1,1), 19 tagged ADS, 9 tagged MC, DT or CO) and this one flags none; no other finding changes. Not tested in game.",
+          "license": "MIT",
+          "source_hash": "1081cc7cef62c8c2f19fd0210d0872c43c748b12343a83d03c047d712378a894",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "rvmat-stage4-tag@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4645cbb7c9efb3863f580c05e8413f90ca436b1ef0cc93c63d544e89f1d11a4b",
+      "output_hash": "1081cc7cef62c8c2f19fd0210d0872c43c748b12343a83d03c047d712378a894",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23804,10 +23814,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The neutral Stage4 bullet no longer calls color(0,1,1,1) a typo: its G is 1 and CLAIM-TEX-WPN-RVMAT-CENSUS counts 30 vanilla weapon materials with it. It now says what rvmat_lint.py warns about (#347). Still one line, so no claim range moves.",
+          "license": "MIT",
+          "source_hash": "59d896f02fe877182c629155f4bdeab7ad3b0fd3d2abea1be0b5ac8046ade774",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "rvmat-stage4-tag@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "709e55d0a757abd2dc7576df942af563ff967d948433bfae977ed3d137f80529",
+      "output_hash": "59d896f02fe877182c629155f4bdeab7ad3b0fd3d2abea1be0b5ac8046ade774",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24210,10 +24230,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Four tests for SUPER_STAGE4_MISSING_AS_TAG: an untagged G below 1 fires at the texture line; an untagged G = 1, any type tag, a map, fresnel and a Multi material stay quiet. Two of them fail on the first version of the check (#347).",
+          "license": "MIT",
+          "source_hash": "18cf7de5335698b45dad0a2a5962082eba2b7a88c9a2633a9c090849870dc862",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
+          "source_revision": "rvmat-stage4-tag@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4956f9835ff6221d7446ba9e3b6acc18bc3c58f31c4d03c9d0a2fb9620179470",
+      "output_hash": "18cf7de5335698b45dad0a2a5962082eba2b7a88c9a2633a9c090849870dc862",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
