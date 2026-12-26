@@ -64,6 +64,14 @@ are read than the declared count, the load returns `false`
 (`CF_ROOT/ModStorage/CF_ModStorageObject.c:149-150`). Do not apply staged mod
 state after either failure.
 
+[EXACT][CLAIM-PERS-CF-HEADER-CHECK] A shifted stream gives a header that can be
+read and makes no sense. Community Framework 1.5.9, as published in the Workshop,
+checks it: with a framework version above `CF_ModStorage.VERSION`, or a mod count
+below 0 or above 256, it emits `Corrupt modstorage header` and returns `false`. The
+public repository did not have that check on 2026-12-26. In both, a number below 2
+in the place of the version passes for an old framework version, and the load
+returns `true` with no message (`CF_ROOT/ModStorage/CF_ModStorageObject.c:121-124`).
+
 ## Uninstall and reinstall guarantee
 
 CF retains each mod's framed bytes independently from whether that mod is

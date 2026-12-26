@@ -32,7 +32,8 @@ Read in the logs of 70 local starts and of one start of a live 1.30.164.484 serv
   a backup had it in 91, and 46 had a tie.
 
 To go back to an older save, put in a whole set in which every `.bin` carries the stamp you want and no copy left in
-`data` has a higher one. Then both rules lead to the same file. Not tried yet.
+`data` has a higher one. Then both rules lead to the same file. Done once, on that live server, with the stamps of
+`.bin` and `.002` tied: it restored `.bin`.
 
 ## Layout of `dynamic_NNN.*` and `vehicles.*`
 
@@ -56,7 +57,7 @@ Values are little-endian. Offsets count from the start of the file.
 A record, in order:
 
 1. `u32`: offset where the record ends, with its cargo and attachments inside.
-2. `u32`: flags. 0x0, 0x20, 0x60, 0x820 and 0x860 seen.
+2. `u32`: flags. 0x0, 0x20, 0x40, 0x60, 0x820 and 0x860 seen.
 3. `u32`: the class, as a hash of its name. Start at 0 and, for each letter,
    `hash = hash * 37 + lower-case byte`, cut to 32 bits.
 4. One more `u32` if the flags include 0x20.
@@ -71,7 +72,8 @@ A record, in order:
 12. The rest, up to the end of the record. In an ordinary item it is 34 bytes: two `f32`, by their values the
     lifetime left and the maximum lifetime; two words of unknown meaning (-1 or 0, and 2 or 3); a **16-byte id**;
     and two bytes. Weapons, magazines and vehicles have more after the id. Static objects have another layout,
-    without the id.
+    without the id. If the flags include 0x800, as in many of the `..._DE` objects of events, the offset where
+    the record ends is here a second time: 41 bytes after the script data with flags 0x860, and 43 with 0x820.
 
 The id is a random UUID, different in every object, and it stays with the object. Between two saves with a restart in
 between, 20,684 ids of 20,855 were still there, all on an object of the same class. The other 171 were gone.
@@ -96,9 +98,8 @@ a class that is not in your list stays a number.
 
 [EXACT][CLAIM-PERS-WORLD-SAVE-REPAIR] If a mod that wrote in a base class was removed and the items loaded wrong
 ([what breaks](vanilla-stream.md#removing-a-mod-that-appends-to-a-base-class)), a save from before the removal can
-be converted to load without the mod. Nothing has to be installed again. Done offline on a live server's save, with
-20,788 items in the world and 92 in the characters. **No game has loaded the result yet.** (offline_tested,
-2026-12-25)
+be converted to load without the mod. Nothing has to be installed again. Done on a live 1.30.164.484 server, with
+20,788 items in the world and 92 in the characters. (runtime_verified, 2026-12-25)
 
 1. Copy `storage_1` whole before anything else. `.001` or `.002` may still hold the good save, and new saves
    replace them.
@@ -107,7 +108,8 @@ be converted to load without the mod. Nothing has to be installed again. Done of
 3. Find the mod's bytes. Pair each object of the good save with the same one in the damaged save by its id, and
    see where the two script blocks stop matching. Look for one rule that holds for every object, such as "the four
    bytes after the [CF frame](cf-modstorage.md#framing)", and stop at the first object that breaks it.
-4. Cut those bytes and correct every offset that points past them: record ends, script ends and `_EOF`.
+4. Cut those bytes and correct every offset that points past them: record ends, script ends, `_EOF` and the second
+   end offset of the records with the 0x800 flag.
 5. Do the same in `players.db`, where the value has another size and each enclosing length has to shrink with it.
    Characters carry items too, in the old format until their player joins.
 6. Convert `.bin`, `.001` and `.002`, so that the engine cannot pick a copy in the old format.
@@ -117,6 +119,15 @@ be converted to load without the mod. Nothing has to be installed again. Done of
 8. With the server stopped and its folder copied, replace the files. At the next start, before anyone joins, look
    for the stamp and the number of items you expect in each file, and for 0 lines of
    `Scripted variables corrupted upon` in the script log.
+
+What that server did with the converted files:
+
+- The first start had 0 of those lines, against 20,936 in the start after the removal.
+- It reported 41 of the 153 objects of `vehicles.bin` as failed (`Corrupted stream after`). They were among 67 objects
+  whose second end offset had not been corrected. The next save still had all 41, and the next start reported none.
+- In the first save that the server made, compared object by object, nothing was missing from the 19,128 objects that
+  are not inside another. Of the 1,761 that are, one was missing.
+- A converted character was played for four minutes with no warning, and its 10 items were saved with the same values.
 
 ## Items kept outside `storage_1/data`
 
@@ -131,11 +142,37 @@ neither does a start in uninstall mode while the items stay put away. What the b
   six files of one server the text of the removed mod was the last thing. In a weapon, a magazine or a grenade it
   would be in the middle, because the subclass writes after it.
 - **Many items in one stream.** Everything after the first cut point shifts. A garage mod had one file per vehicle:
-  273 files with 13,075 vehicles and items, each with the text in the middle. The same cut converted them offline,
-  with every item of the file's own list found. **No game has loaded the result.**
+  273 files with 13,075 vehicles and items, each with the text in the middle. The same cut could be made offline, with
+  every item of the file's own list found, but for old vehicles
+  [it is not enough](#what-was-put-away-long-ago).
 
 To find such files, look in the profile and mission folders for binary files that hold the
 [CF frame](cf-modstorage.md#framing) of an item. Convert them before anyone takes the items out.
 
 `<id>` in the folder name is the record's 16-byte id read as four little-endian `i32`, written one after another
 without the minus signs. With it you can check that every folder still has its container in the world.
+
+### What was put away long ago
+
+[EXACT][CLAIM-PERS-PUT-AWAY-OLD-FORMAT] What is put away keeps the format that **every** mod had that day, not only the
+removed one. Those 273 vehicles had been in the garage for three to seven months. Since then another mod had moved its
+data into the CF frame, and vehicles had come to save eleven more values. It showed only when the server put a vehicle
+away itself, with the converted files already in place. (offline_tested, 2026-12-26)
+
+Before you use converted files of this kind:
+
+1. Have today's server write a sample: put one vehicle away and leave another in the world (`vehicles.bin`). Compare
+   your files with them value by value. Only ids, dates and names should differ.
+2. Check that every class in the files still exists. 53 of the 273 vehicles were of 35 classes that were gone. A player
+   took one of those out: it left the player's list, and the next save of the world did not have it.
+3. Count with the lists of the players, not with the files. This mod leaves the file behind when a vehicle is taken
+   out, and only 141 of the 273 were still in a list.
+4. Take one vehicle out and read the script log before anyone else uses the garage. With CF 1.5.9, look for
+   `Corrupt modstorage header`: by [its check](cf-modstorage.md#the-three-compatibility-cuts), it would reject all 273
+   as they were. No game has tried it.
+
+The 220 vehicles whose class exists were converted again, now to today's format, and only offline. **No game has loaded
+them.**
+
+Such files are often in the profile folder. Deleting `storage_1` to start a new world does not empty the garages, banks
+or groups that a mod keeps there.

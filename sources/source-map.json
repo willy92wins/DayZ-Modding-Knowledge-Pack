@@ -4302,17 +4302,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Unreleased Added bullet for the world save files, the removal of a mod that writes in a base class (SP-579), the items kept in other mods' files and the pointer in dayz-rigorous-data-audit.",
+          "decision_evidence": "Unreleased Added bullet for the world save files, the removal of a mod that writes in a base class (SP-579), the items kept in other mods' files, the header check of CF and the pointer in dayz-rigorous-data-audit.",
           "license": "MIT",
-          "source_hash": "51f8713079e78ff15960db5b46956d5480e31dd9af3a36da896624304fefcd25",
+          "source_hash": "e82297cb6aaa0d98c3cbe03fa8684d2748c4e69894aafd85ef57f80463793a3d",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
-          "source_revision": "world-save-files@2026-12-25",
+          "source_revision": "world-save-files@2026-12-26",
           "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "51f8713079e78ff15960db5b46956d5480e31dd9af3a36da896624304fefcd25",
+      "output_hash": "e82297cb6aaa0d98c3cbe03fa8684d2748c4e69894aafd85ef57f80463793a3d",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -20232,10 +20232,20 @@
           "source_path": "skills/dayz-persistence/references/cf-modstorage.md",
           "source_revision": "r21-phase03-approved@2026-07-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The header check of the Workshop build of Community Framework 1.5.9 and the version numbers that pass in silence, read in the code. No code is copied.",
+          "license": "MIT",
+          "source_hash": "c6ce8c70aed890763bf7af12bafcc3dda0b5cc16aa513c8aa63113f9498e82bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/cf-modstorage.md",
+          "source_revision": "world-save-files@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8f1cdd7c30e2659699d37002f8883bda437eccbcac9cf752778e640aef34981",
+      "output_hash": "c6ce8c70aed890763bf7af12bafcc3dda0b5cc16aa513c8aa63113f9498e82bb",
       "output_path": "skills/dayz-persistence/references/cf-modstorage.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "cross_checked"
@@ -20420,10 +20430,20 @@
           "source_path": "skills/dayz-persistence/references/world-save-files.md",
           "source_revision": "removed-mod-side-files@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What a live server did with a converted save, the second end offset of records with the 0x800 flag, and vehicles that a garage mod put away months before. No server name, address, player data or third-party code.",
+          "license": "MIT",
+          "source_hash": "afc09ca6a78ba2508a767dd5b3d9b2e049238ddf3896aa85dae99d9041978ace",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-persistence/references/world-save-files.md",
+          "source_revision": "world-save-files@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "88a2c14567c42e3aea9ca3d38dbf422dda8c08c7cc8520c894a7ebf469f035b7",
+      "output_hash": "afc09ca6a78ba2508a767dd5b3d9b2e049238ddf3896aa85dae99d9041978ace",
       "output_path": "skills/dayz-persistence/references/world-save-files.md",
       "routing_artifact_id": "skill/dayz-persistence",
       "verification_level": "offline_tested"
@@ -34000,17 +34020,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Registered CLAIM-PERS-MOD-REMOVAL-SHIFT, CLAIM-PERS-WORLD-SAVE-LOAD, CLAIM-PERS-WORLD-SAVE-LAYOUT, CLAIM-PERS-WORLD-SAVE-REPAIR and CLAIM-PERS-REMOVED-MOD-SIDE-FILES; moved the ranges of the dayz-persistence claims below the edited text.",
+          "decision_evidence": "Registered CLAIM-PERS-MOD-REMOVAL-SHIFT, CLAIM-PERS-WORLD-SAVE-LOAD, CLAIM-PERS-WORLD-SAVE-LAYOUT, CLAIM-PERS-WORLD-SAVE-REPAIR, CLAIM-PERS-REMOVED-MOD-SIDE-FILES, CLAIM-PERS-PUT-AWAY-OLD-FORMAT and CLAIM-PERS-CF-HEADER-CHECK; moved the ranges of the dayz-persistence claims below the edited text.",
           "license": "MIT",
-          "source_hash": "9b2d0a64eeb42ef5eb3ea0b3f3305a73d008d87d61e6cb998ea1c53664d087c1",
+          "source_hash": "d3e0a886d48cb848893a4d8d3985c13addc86f46220ea28ad34fe5ba29b86437",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
-          "source_revision": "world-save-files@2026-12-25",
+          "source_revision": "world-save-files@2026-12-26",
           "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9b2d0a64eeb42ef5eb3ea0b3f3305a73d008d87d61e6cb998ea1c53664d087c1",
+      "output_hash": "d3e0a886d48cb848893a4d8d3985c13addc86f46220ea28ad34fe5ba29b86437",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

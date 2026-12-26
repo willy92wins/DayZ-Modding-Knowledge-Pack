@@ -10,10 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-persistence`: `references/world-save-files.md`, the layout of the world's files in `storage_1/data`
   (`dynamic_NNN`, `vehicles`), what the start log says about `.bin`, `.001` and `.002`, how to count and compare worlds
   without the game, and how to convert an earlier save when a mod that wrote in a base class is gone. Read offline from
-  3,666 files of 1.29 and 1.30 worlds and from a live 1.30.164.484 server (2026-12-25). No game has loaded a converted save
-  yet. `references/vanilla-stream.md` gains how to remove such a mod and what its removal broke on that server: 20,936
-  objects loaded wrong, and the next save kept the wrong values (SP-579). It also covers items that garages and
-  virtual storages keep in their own files, where the removed mod's data stays. `dayz-rigorous-data-audit` points to the layout.
+  3,666 files of 1.29 and 1.30 worlds; a live 1.30.164.484 server loaded a converted save on 2026-12-25.
+  `references/vanilla-stream.md` gains how to remove such a mod and what its removal broke on that server: 20,936
+  objects loaded wrong, and the next save kept the wrong values (SP-579). Items that garages and virtual storages keep in
+  their own files are covered too: they keep the removed mod's data, and the format that every other mod had on the day
+  they were put away. `references/cf-modstorage.md` says which headers CF 1.5.9 rejects and which pass with no message.
+  `dayz-rigorous-data-audit` points to the layout.
 - `dayz-object-placement`: new playbook to find, look at, measure and place game and mod objects with dayzmake's
   `model_find`, `model_render` and `model_info` (>= 3.3.0). `scripts/place_object.py` computes position and angles for a
   class name or a model path, with yaw and scale, and object spawner entries. The rules (centre offset, degrees by class
