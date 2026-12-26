@@ -257,6 +257,15 @@ def test_stage4_check_skips_maps_other_procedurals_and_other_shaders():
     assert _stage4_findings("#(argb,8,8,3)color(0.5,0.5,0.5,1)", shader="Multi") == []
 
 
+def test_texture_line_is_right_with_the_brace_on_its_own_line():
+    # Vanilla layout: `class StageN`, the brace and the texture on a line each.
+    text = ('PixelShaderID="Super";\nVertexShaderID="Super";\n'
+            'class Stage4\n{\n\ttexture="#(argb,8,8,3)color(0.5,0.5,0.5,1)";\n};\n')
+    findings = [f for f in rl.lint_text(text, "x.rvmat")
+                if f.code == "SUPER_STAGE4_MISSING_AS_TAG"]
+    assert [f.line for f in findings] == [5]
+
+
 def test_new_codes_are_warnings_and_vanilla_super_shape_is_quiet():
     text = _super(GENERIC, stage3_aside="{4,0,0}", stage3_up="{0,4,0}",
                   extra='emmisive[]={0,0,0,1};\n')

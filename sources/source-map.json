@@ -4289,10 +4289,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: entry for the withdrawn rules and the lint line, and the claim that records the count. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "adb982a42e3fc3533eab4b769958ec6a310c65b7d8684cb8653326c930569be8",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "f4ce1ff9c4cfe93b8d521bd2f590e8c75e984550dfed85a5603189856d3a53e7",
+      "output_hash": "adb982a42e3fc3533eab4b769958ec6a310c65b7d8684cb8653326c930569be8",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -6475,10 +6485,20 @@
           "source_path": "knowledge/vault-notes/dayz-mod-implementation-checklists.md",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: E04, E05 and E10 of the error catalog withdrawn, with their checklist lines, because most vanilla Super materials have what they called an error (5,614 counted offline, not compared in game). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "faddd4feb031828f36919b6e0cf84df38daa4f63e65ad7fcbd04bd60340d9561",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/vault-notes/dayz-mod-implementation-checklists.md",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9e36a3a1afee4a2684c82e94e1696e91c4802b28c771e76c65a45954ec6a4dec",
+      "output_hash": "faddd4feb031828f36919b6e0cf84df38daa4f63e65ad7fcbd04bd60340d9561",
       "output_path": "knowledge/vault-notes/dayz-mod-implementation-checklists.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -16192,10 +16212,20 @@
           "source_path": "skills/dayz-mod-workflow/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: E04, E05 and E10 of the error catalog withdrawn, with their checklist lines, because most vanilla Super materials have what they called an error (5,614 counted offline, not compared in game). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "b621c88f45695db16b73ac92a6d844cad2bdfbfc6ae07232929203827c0f6888",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/SKILL.md",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "124602ef0f50cd5d885a0ab8acf9b4dd6f79636457d444e15489a08d266af20d",
+      "output_hash": "b621c88f45695db16b73ac92a6d844cad2bdfbfc6ae07232929203827c0f6888",
       "output_path": "skills/dayz-mod-workflow/SKILL.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -16318,10 +16348,20 @@
           "source_path": "skills/dayz-mod-workflow/references/error-catalog.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: E04, E05 and E10 of the error catalog withdrawn, with their checklist lines, because most vanilla Super materials have what they called an error (5,614 counted offline, not compared in game). Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c70f96e7891feca5ca54c5a479b7eeb7b4e38a2fd2fea964cd24c26cfc338435",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mod-workflow/references/error-catalog.md",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7fec569b9f8af526ce83de9aa4246e1586f1fb80094759fb40b7a3771f56b2b7",
+      "output_hash": "c70f96e7891feca5ca54c5a479b7eeb7b4e38a2fd2fea964cd24c26cfc338435",
       "output_path": "skills/dayz-mod-workflow/references/error-catalog.md",
       "routing_artifact_id": "skill/dayz-mod-workflow",
       "verification_level": "cross_checked"
@@ -23632,10 +23672,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "rvmat-stage4-tag@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: the texture findings of rvmat_lint.py point at the line of the texture when the opening brace is on a line of its own; the test added with it fails on the previous script. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3eccd6b4874ceaa24c0445dbb5c94513b18f9b7acdd95c26603b40358cfc2de8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "1081cc7cef62c8c2f19fd0210d0872c43c748b12343a83d03c047d712378a894",
+      "output_hash": "3eccd6b4874ceaa24c0445dbb5c94513b18f9b7acdd95c26603b40358cfc2de8",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24250,10 +24300,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
           "source_revision": "rvmat-stage4-tag@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: the texture findings of rvmat_lint.py point at the line of the texture when the opening brace is on a line of its own; the test added with it fails on the previous script. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "c7e26d0b085541f1e91c732817c276bbfeee8726c261fa7a17e3451b2bfaff2a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "18cf7de5335698b45dad0a2a5962082eba2b7a88c9a2633a9c090849870dc862",
+      "output_hash": "c7e26d0b085541f1e91c732817c276bbfeee8726c261fa7a17e3451b2bfaff2a",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -33835,10 +33895,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rvmat rules 2026-12-26: entry for the withdrawn rules and the lint line, and the claim that records the count. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "ac4bb66521f9caa7593cd2b0211899974b247d974e4c0076d2f8fb44fecdd9e6",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "rvmat-rules-sp587@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "725c5cd9805f22661d3f7acab35026aacc24da240f8d079c1eaaf55cbafacf27",
+      "output_hash": "ac4bb66521f9caa7593cd2b0211899974b247d974e4c0076d2f8fb44fecdd9e6",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

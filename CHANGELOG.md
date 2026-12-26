@@ -100,6 +100,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-mod-workflow`: E04, E05 and E10 of the error catalog are withdrawn. They called errors the `AS` tag of a Stage4
+  color, alpha 1 in the Stage2 `DT` color and alpha 0 in `forcedDiffuse[]`, which is what most vanilla `Super` materials
+  have. Section 4.6 and the checklist in `knowledge/vault-notes` say so too. Counted over the extracted game data
+  (2026-12-26), not compared in game.
+- `dayz-texture-pipeline`: the findings of `rvmat_lint.py` about a texture point at its line when the opening brace is on a
+  line of its own, as in vanilla materials. They pointed one line above.
 - `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-clothing`, the README and `compatibility-matrix.md`: limits
   of the bridge that later dayz-mcp releases removed now say since which release and with which tool (2026-12-26).
   `dayz-ui-development` no longer says that a ScriptView cannot be clicked: that was a name collision.
