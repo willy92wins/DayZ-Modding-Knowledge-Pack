@@ -35076,10 +35076,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
           "source_revision": "cc2beff0f21987f1317b88b55c3c169347d00eca",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA5551 decoder optimization proposed by local DeepSeek; independently validated output parity and synthetic timing by Dot.",
+          "license": "MIT",
+          "source_hash": "58031ee6455647b45d3207d9ff83f82ea6e4be275717213e8f3d8809592842f8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "17bd12c80215d6c39d62aac47714f62a165fc07e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7473066e6ea788b3c03bc02ce6690f8a9bc5727330ff34703b264f427b899395",
+      "output_hash": "58031ee6455647b45d3207d9ff83f82ea6e4be275717213e8f3d8809592842f8",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35118,10 +35128,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
           "source_revision": "viewer-core@2026-09-02",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer material lookup optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
+          "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1040ddf00c66166c94e054524eb93bb4b00d8d9bdd662e3a45b3880c74a13cd5",
+      "output_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35150,10 +35170,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline material parser optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "495339bdf4a829ad66ca0cf960352ab4fd68444edf30b70c6b929b50fc7c9ab0",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
+          "source_revision": "802120b428c8637efabc713d41f7152b20f36f32",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a897f4ab6f6ab29f0d52781d3da4fcc44ccc60fb15c4c0382df92a864620115a",
+      "output_hash": "495339bdf4a829ad66ca0cf960352ab4fd68444edf30b70c6b929b50fc7c9ab0",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35302,10 +35332,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer material lookup optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
+          "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "be99b946779a185815432395f8cfe56926f8d70b65247f0837be08e29771a578",
+      "output_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
       "output_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35406,10 +35446,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
           "source_revision": "cc2beff0f21987f1317b88b55c3c169347d00eca",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA5551 decoder optimization proposed by local DeepSeek; independently validated output parity and synthetic timing by Dot.",
+          "license": "MIT",
+          "source_hash": "b18ae976acced0611f5decbef219846793e5debaf9389ae2e88c63537a922ee4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "17bd12c80215d6c39d62aac47714f62a165fc07e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "472152ad73e8f5d96a61730e79c12e89d858b1c3834bfa0c18a52e1462948643",
+      "output_hash": "b18ae976acced0611f5decbef219846793e5debaf9389ae2e88c63537a922ee4",
       "output_path": "tools/dayz-3d-viewer/tests/test_paa.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35428,10 +35478,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline material parser optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "80a1da98b4c1be6dc1919777b0d479f6fdd02901812ce5fff8519eb841f75e8c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
+          "source_revision": "802120b428c8637efabc713d41f7152b20f36f32",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "99bd51adf6727eb93d1ab0c05dd959faad0fc443ebc69e47b619372d21983c3c",
+      "output_hash": "80a1da98b4c1be6dc1919777b0d479f6fdd02901812ce5fff8519eb841f75e8c",
       "output_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
