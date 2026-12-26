@@ -352,35 +352,40 @@ look in game* — and that step is the expensive one: a rebuild, a server, a cli
 set up by hand, several minutes per iteration. **[DayZ-MCP](https://github.com/willy92wins/dayz-mcp)**
 (MIT, its own repository) is what lets an agent take that step itself.
 
-It is an MCP server that drives a running DayZDiag server **and** client. **75 tools (+
+It is an MCP server that drives a running DayZDiag server **and** client. **104 tools (+
 `exec_enforce` when an allowlist is configured)** — `exec_enforce` is an escape hatch, off by
 default behind an exact-match allowlist. They group into: a **session lease** so two agents
 cannot fight over one game, **queries** on player state, **world mutation** (spawn, delete,
 animate, time, weather, inventory, teleport), **scene reads** (raycast, surface query, object
 inspect, telemetry), **camera and capture**, a **vehicle** group (enter, engine, control,
-telemetry, trace), **weapons**, **actions and input**, **UI**, **knowledge**, **playbooks**,
-the **pipeline inbox**, and **lifecycle**: `dayz_test_run` builds a mod, starts a diag server
-and client with it loaded, and waits for readiness.
+telemetry, trace), an **AI group** (spawn, order, state), **weapons**, **actions and input**,
+**UI**, **knowledge**, **playbooks**, the **pipeline inbox**, and **lifecycle**: `dayz_test_run`
+builds a mod, starts a diag server and client with it loaded, and waits for readiness.
 
 The detail that shows it was built against the engine and not against a wish: the split is not
 by tool group, it is **by peer**. `vehicle_enter` seats a player server-side by default; only
-`authority="client"`, which makes the *client* take ownership, lets you actually drive (in release 1.6
-that is a tool of its own, `vehicle_get_in_client`).
+`authority="client"`, which makes the *client* take ownership, lets you actually drive.
 Facts of that shape — `SetThrottle` setting *future* input that `CarScript.OnInput` then
 overwrites, `DEVELOPER` not being defined in DayZDiag while `DIAG_DEVELOPER` is, freecam
 freezing the simulation you are trying to measure — cost in-game cycles to learn and are
 written down in [`knowledge/dayz-mcp-bridge-protocol.md`](knowledge/dayz-mcp-bridge-protocol.md),
 each cited to vanilla `path:line`.
 
-```powershell
-git clone https://github.com/willy92wins/dayz-mcp
-cd dayz-mcp\tools
-.\install-mcp.ps1 -Register
-```
+The easiest way is to give the agent the install guide, which it follows for you:
+[llms-install.md](https://github.com/willy92wins/dayz-mcp/blob/v2.0/llms-install.md). Two things
+an agent cannot do: subscribe to the
+[DayZ-MCP Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3846741037) in
+Steam, and have DayZ, DayZ Tools and DayZ Server installed from Steam. `dayz-mcp setup`
+registers Claude Code and Codex, whichever it finds (one of them has to be installed); for
+another MCP client, `setup --json` prints the entry to paste. A clone is only for those who
+change DayZ-MCP itself:
+[Development install from a clone](https://github.com/willy92wins/dayz-mcp/blob/v2.0/README.md#development-install-from-a-clone).
 
-The `dayz-mcp` entry of `.mcp.example.json` in this repository is the client wiring that installer writes. The skill
-that consumes it is [`dayz-mcp-verify`](skills/dayz-mcp-verify/); the acceptance ladder it runs
-for a drivable vehicle is spawn → render → get-in → drive → wheel direction.
+The `dayz-mcp` entry of `.mcp.example.json` in this repository is the client wiring for an MCP
+client other than Claude Code and Codex: paste what `setup --json` prints in `stdio_entry`, whose
+arguments carry the key file path of that install and never the key. The skill that consumes it
+is [`dayz-mcp-verify`](skills/dayz-mcp-verify/); the acceptance ladder it runs for a drivable
+vehicle is spawn → render → get-in → drive → wheel direction.
 
 **What it is not.** It is not a test framework: it drives the engine and reports, and deciding
 what counts as a pass stays with the caller. Headless execution is bounded by the engine — some
