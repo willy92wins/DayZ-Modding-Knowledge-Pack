@@ -114,7 +114,7 @@ the same as on `1.30.164423`. The levels in §Skill coverage do not change: no r
 | `dayz-sound-system` | `references/dayz-1-30-sound.md` |
 | `dayz-test-ingame` | `references/dayz-1-30-test-ingame.md` |
 | `dayz-texture-pipeline` | `SKILL.md`, `references/vehicle-materials-and-color-variants.md` |
-| `dayz-ui-development` | `SKILL.md`, `references/hud-action-info-panels.md`, `references/styles-format.md` (+2 more) |
+| `dayz-ui-development` | `references/anchored-item-choices.md`, `SKILL.md`, `references/hud-action-info-panels.md`, `references/styles-format.md` (+2 more) |
 | `dayz-underground` | `SKILL.md`, `references/terrain-holes-evidence.md`, `references/underground-triggers.md` |
 | `dayz-vehicles` | `references/dayz-1-30-vehicles.md` |
 | `dayz-weapons` | `references/dayz-1-30-weapons.md` |

@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Anchored item choices](skills/dayz-ui-development/references/anchored-item-choices.md) covers open-state measurements, inventory identity, preview stability and the final Back handler.
+
 - `dayz-persistence`: `references/world-save-files.md`, the layout of the world's files in `storage_1/data`
   (`dynamic_NNN`, `vehicles`), what the start log says about `.bin`, `.001` and `.002`, how to count and compare worlds
   without the game, and how to convert an earlier save when a mod that wrote in a base class is gone. Read offline from

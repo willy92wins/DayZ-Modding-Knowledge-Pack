@@ -4329,10 +4329,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Add an Unreleased entry for anchored-item-choices.",
+          "license": "MIT",
+          "source_hash": "e6d437f5df9bbc1f54b9787a7e6c931f87d81a3cd5129ad141aa0cbc46a82b89",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "anchored-item-choices@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9568db02f50ad2b57bc71a09fc29afc3f65a038724536d01cc7de60276fc8942",
+      "output_hash": "e6d437f5df9bbc1f54b9787a7e6c931f87d81a3cd5129ad141aa0cbc46a82b89",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5199,10 +5209,20 @@
           "source_path": "compatibility-matrix.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Include the new 1.30 field guide in the existing content map.",
+          "license": "MIT",
+          "source_hash": "312f4e2472983e7090e1d1148d872bb01e5efac4d34e725d3c4828637702c080",
+          "source_id": "pack-r21-authored",
+          "source_path": "compatibility-matrix.md",
+          "source_revision": "anchored-item-choices@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "797b36e25e39cd816c3105e971a1aed51595a93e5c2907b32dab06858c7fa1eb",
+      "output_hash": "312f4e2472983e7090e1d1148d872bb01e5efac4d34e725d3c4828637702c080",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -24820,10 +24840,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Route the existing skill to the new anchored-item-choices reference for relevant tasks.",
+          "license": "MIT",
+          "source_hash": "93a34525c6c0825a128154d21abb35bba97f164ca8c3427f2bfe0ed71d5a79e8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "anchored-item-choices@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "29df80197998aabe0f1571447c109c4e63d61efb5733765eb9affc559e5ecf1e",
+      "output_hash": "93a34525c6c0825a128154d21abb35bba97f164ca8c3427f2bfe0ed71d5a79e8",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -34097,10 +34127,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register specific source observations, controls and diagnostic findings for anchored-item-choices and keep existing skill ranges anchored.",
+          "license": "MIT",
+          "source_hash": "4a5c33a1f99995c7780362444b999f270bfe4eba77d5f00a59ab6d8388fd29e5",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "anchored-item-choices@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b1ba83ffaa363eb7918e4406f9f8f6030301b0dce268a7f13c643a03910a4632",
+      "output_hash": "4a5c33a1f99995c7780362444b999f270bfe4eba77d5f00a59ab6d8388fd29e5",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -61984,6 +62024,28 @@
       "output_path": "skills/dayz-object-placement/tests/test_place_object.py",
       "routing_artifact_id": "skill/dayz-object-placement",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Author-written, sanitized field guide. Build-specific observations are identified individually in the claims register. No project content or proprietary source is included.",
+          "license": "MIT",
+          "source_hash": "d201eac73dbd00d4277aa19e5e11e52ca8df5533411371c694953707eb8f0347",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/anchored-item-choices.md",
+          "source_revision": "anchored-item-choices@2026-12-26",
+          "verification_level": "cross_checked"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "d201eac73dbd00d4277aa19e5e11e52ca8df5533411371c694953707eb8f0347",
+      "output_path": "skills/dayz-ui-development/references/anchored-item-choices.md",
+      "routing_artifact_id": "skill/dayz-ui-development",
+      "verification_level": "cross_checked"
     }
   ]
 }

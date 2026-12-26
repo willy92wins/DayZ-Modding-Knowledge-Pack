@@ -16,6 +16,7 @@ vanilla scripts at `<dayz-projects>\scripts\`, vanilla GUI data at
 | Your task | Read FIRST | Then |
 |---|---|---|
 | Any new UI (menu/HUD/panel) — planning it | `references/plan-to-implementation.md` (§5 spec table, §1 why UI diverges) | §2 units, WORKFLOW below |
+| Part choices open beside a card, inventory thumbnails, preview moves on click, Back closes the whole menu | [Anchored item choices](references/anchored-item-choices.md) | Compare open and closed states through the final menu class |
 | "It looks different in-game than designed / at other resolutions" | `plan-to-implementation.md §1` (root causes) | Rule 3 below |
 | New menu opened by key / menu IDs / pause-style menu | `references/vanilla-menus-map.md` (§2 registration recipe, §4 strategies) | §3 contract |
 | The map menu: open it from script, its `Update` trap, its labels | `vanilla-menus-map.md §9` | §5 map HUD, `lbgroups-patterns.md §25` |
