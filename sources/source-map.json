@@ -4828,7 +4828,7 @@
           "decision": "merge",
           "decision_evidence": "The in-game half section now describes DayZ-MCP 2.0: 104 tools, an AI group read from the tool list of TOOLS.md, no parenthesis about vehicle_get_in_client, and no clone and install-mcp.ps1 block: in its place the agent install guide at tag v2.0, the Workshop item and DayZ, DayZ Tools and DayZ Server from Steam, setup registering Claude Code and Codex, the entry for other clients from stdio_entry, and a clone only for those who develop DayZ-MCP. Read in the DayZ-MCP 2.0 documents: README-dayz-mcp.md, llms-install.md and TOOLS.md.",
           "license": "MIT",
-          "source_hash": "379519d107652c47ce7c11cbae3ca0c13cd43af37998649e2e456c1b1cbc2a9d",
+          "source_hash": "d8b679b479c0149cce6d917b89e8bf1ee7cb75fa927f3c517dc655665a2e49c8",
           "source_id": "pack-r21-authored",
           "source_path": "README.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
@@ -4836,7 +4836,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "379519d107652c47ce7c11cbae3ca0c13cd43af37998649e2e456c1b1cbc2a9d",
+      "output_hash": "d8b679b479c0149cce6d917b89e8bf1ee7cb75fa927f3c517dc655665a2e49c8",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -6002,9 +6002,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Availability: a normal install takes the mod from the Steam Workshop and the Python half as a wheel of the GitHub release and compiles nothing; only a clone, for those who develop DayZ-MCP, generates the machine-local pieces (launcher policy, built launcher, registry). The .mcp.example.json sentence now names the 2.0 setup and stdio_entry instead of install-mcp.ps1 -Register. The rest of the design record is untouched.",
+          "decision_evidence": "Availability: a normal install takes the mod from the Steam Workshop and the Python half as a wheel of the GitHub release and compiles nothing, and setup writes the launcher policy; a clone, for those who develop DayZ-MCP, also builds the launcher and its registry. The .mcp.example.json sentence now names the 2.0 setup and stdio_entry instead of install-mcp.ps1 -Register. The rest of the design record is untouched.",
           "license": "MIT",
-          "source_hash": "b21508741d29f8ae4138a9f18ecfc353b1e641606b4d0bae4ba1d2d8af8d71ec",
+          "source_hash": "68baaf20d0642aca90df3b569199bebac1507b5c7f2a4bb87345fe0651568aaa",
           "source_id": "pack-r21-authored",
           "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
@@ -6012,7 +6012,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b21508741d29f8ae4138a9f18ecfc353b1e641606b4d0bae4ba1d2d8af8d71ec",
+      "output_hash": "68baaf20d0642aca90df3b569199bebac1507b5c7f2a4bb87345fe0651568aaa",
       "output_path": "knowledge/dayz-mcp-bridge-protocol.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"

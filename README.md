@@ -382,10 +382,10 @@ change DayZ-MCP itself:
 [Development install from a clone](https://github.com/willy92wins/dayz-mcp/blob/v2.0/README.md#development-install-from-a-clone).
 
 The `dayz-mcp` entry of `.mcp.example.json` in this repository is the client wiring for an MCP
-client other than Claude Code and Codex: paste what `setup --json` prints in `stdio_entry`, whose
-arguments carry the key file path of that install and never the key. The skill that consumes it
-is [`dayz-mcp-verify`](skills/dayz-mcp-verify/); the acceptance ladder it runs for a drivable
-vehicle is spawn → render → get-in → drive → wheel direction.
+client other than Claude Code and Codex: paste the `mcpServers` fragment of `stdio_entry`, which
+`setup --json` prints; its arguments carry the key file path of that install and never the key. The
+skill that consumes it is [`dayz-mcp-verify`](skills/dayz-mcp-verify/); the acceptance ladder it
+runs for a drivable vehicle is spawn → render → get-in → drive → wheel direction.
 
 **What it is not.** It is not a test framework: it drives the engine and reports, and deciding
 what counts as a pass stays with the caller. Headless execution is bounded by the engine — some
