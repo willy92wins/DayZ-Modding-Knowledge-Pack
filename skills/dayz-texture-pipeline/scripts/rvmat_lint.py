@@ -154,6 +154,7 @@ def find_class_blocks(
             "body": body_text[open_index + 1 : close_index],
             "code_body": text[open_index + 1 : close_index],
             "line": line_at(text, match.start()),
+            "body_line": line_at(text, open_index),
             "offset": match.start(),
         }
     return blocks
@@ -297,7 +298,7 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
             "code_body": str(block["code_body"]),
             "line": int(block["line"]),
             "texture": texture_match.group(1) if texture_match else None,
-            "texture_line": int(block["line"]) + body.count("\n", 0, texture_match.start()) if texture_match else int(block["line"]),
+            "texture_line": int(block["body_line"]) + body.count("\n", 0, texture_match.start()) if texture_match else int(block["line"]),
             "uvSource": string_value(body, "uvSource"),
             "texGen": string_value(body, "texGen"),
         }

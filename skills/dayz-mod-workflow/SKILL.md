@@ -267,11 +267,11 @@ Defer to `dayz-enforce-script-reference` for full rules. Key verified restrictio
 
 ### 4.6 .rvmat Materials
 
-- [ ] Stage2 DT: `color(0.5,0.5,0.5,0.5,DT)` - alpha 0.5, not 1.0
-- [ ] Stage4 AS: `color(0,1,1,1)` - NO "AS" suffix, R=0
+- [ ] Stage2 DT: copy the closest vanilla material. Stage2 DT alpha is 1 in most vanilla materials and 0.5 in others
+- [ ] Stage4 without an `_as` map: `color(1,1,1,1,AS)` is vanilla's usual neutral Stage4; an untagged `color(0,1,1,1)` is neutral too
 - [ ] Stage6 fresnel: copy from vanilla ref of same shader type
 - [ ] Damage/destruct: use vanilla `generic_damage_mc.paa` / `generic_destruct_mc.paa`
-- [ ] `forcedDiffuse` alpha: `0,0,0,1` not `0,0,0,0`
+- [ ] `forcedDiffuse[]`: `{0,0,0,0}` is vanilla's usual value; `{0,0,0,1}` ships too
 - [ ] Compare EVERY stage against known working vanilla .rvmat
 
 ### 4.7 Persistence (OnStoreSave / OnStoreLoad)
@@ -318,13 +318,13 @@ Verified errors committed more than once. Check ACTIVELY during implementation. 
 - **E01** — `requiredAddons[]={"DabsFramework"}`
 - **E02** — `imageSets` in CfgSlots or root
 - **E03** — Same variable name in sibling scopes
-- **E04** — rvmat Stage4 with `AS` suffix
-- **E05** — rvmat Stage2 DT alpha=1.0
+- **E04** — withdrawn, not an error: rvmat Stage4 with `AS` suffix
+- **E05** — withdrawn, not an error: rvmat Stage2 DT alpha=1.0
 - **E06** — rvmat fresnel values guessed
 - **E07** — rvmat damage using procedural color
 - **E08** — Assuming function exists because "makes sense"
 - **E09** — Continuing past context saturation
-- **E10** — `forcedDiffuse` alpha 0
+- **E10** — withdrawn, not an error: `forcedDiffuse` alpha 0
 - **E11** — string in ActionCondition — not syncable; use an int ID via SyncVar (readable on both sides), a client-only cache passes the menu but fails the server-side `Can()` gate
 - **E12** — IsTakeable=false to prevent pickup
 - **E13** — Notify AFTER clearing collection
