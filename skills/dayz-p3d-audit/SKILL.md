@@ -414,6 +414,23 @@ Missing stages produce engine warnings but don't crash.
                                    under 1e-6 m², or under 1e-4 of the square of its longest edge
                                    (dayz-model-pipeline references/py3d-direct-generation.md,
                                    "Needle triangles").
+   i. No proxy in Geometry, ViewGeometry or FireGeometry whose model has a
+                                 `CfgNonAIVehicles` `Proxy<model name>` class with `inventorySlot`,
+                                 on an object without inventory?
+                                 → List the proxy names of each level with `python -m py3d info
+                                   model.p3d`: `lod.N.kind` names the level and
+                                   `lod.N.selections` lists each proxy as the model name with or
+                                   without `.p3d`, then `.NNN`, then the point and face counts,
+                                   e.g. `proxy:dz\gear\books\book_kniga.001(3p/1f)` (MLOD only;
+                                   py3d does not read ODOL). If one is there, the client closes
+                                   next to the object (`Access violation. Illegal read ... at 0x0`,
+                                   script stack `OnStepEvent`,
+                                   `4_World/entities/dayzplayerimplement.c:3396`, DayZDiag
+                                   1.30.164484): remove it from those three levels
+                                   (`dayz-model-pipeline`
+                                   `references/dayz-1-30-model-pipeline.md` § A proxy model with an
+                                   inventory slot in the collision levels of a building without
+                                   inventory closes the client).
 
 6. Animations not playing?
    → Check flag_mast selection in Visual LOD
