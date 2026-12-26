@@ -1,6 +1,6 @@
 ---
 name: dayz-persistence
-description: Use when designing, implementing, debugging, or auditing DayZ persistence — OnStoreSave/OnStoreLoad entity streams, CF ModStorage and storageVersion, persistent-format migration or rollback, sidecar JSON, recoverable file replacement or atomic-save claims, player-data corruption after save or restart, and placed objects that vanish after a restart (central-economy lifetime, types.xml entries). Invoke for deprecated JSON loading APIs, future or truncated versions, uninstall-safe mod data, CombinationLock stream v143, code lock, ThermalBiasHandler, GAME_STORAGE_VERSION, and BunkerBroadcastPersistenceStorage.bin.
+description: Use when designing, implementing, debugging, or auditing DayZ persistence — OnStoreSave/OnStoreLoad entity streams, CF ModStorage and storageVersion, persistent-format migration or rollback, sidecar JSON, recoverable file replacement or atomic-save claims, player-data corruption after save or restart, placed objects that vanish after a restart (central-economy lifetime, types.xml entries), and a mod removed from a live server whose items then load wrong (`Scripted variables corrupted upon`, jammed weapons, grenades without a pin). Invoke for the format of `storage_1/data` files (`dynamic_000.bin`), restoring a world backup, deprecated JSON loading APIs, future or truncated versions, uninstall-safe mod data, CombinationLock stream v143, code lock, ThermalBiasHandler, GAME_STORAGE_VERSION, and BunkerBroadcastPersistenceStorage.bin.
 ---
 
 # DayZ Persistence
@@ -182,7 +182,7 @@ script-only audits are not independent confirmation when they share this same bl
 
 [EXACT] A copy of `storage_1` carrying only `animals.bin`, `building.*` and `dynamic_*` (without `types.*`, `events.*`, `vehicles.*`, `zombies.bin`) loads NOTHING: the RPT reports every file `ver:0 stamp:0, valid:NO` — even files that are present — and ends with `[CE][Hive] :: Empty storage folder, reinitializing ...`; zero items restored, zero mod load lines. The `dynamic_000.bin` header bytes match a working world's, so it is not corruption: the CE files anchor the stamp that validates the rest. Control on the same machine, full world: `dynamic_000.bin ... valid:yes` and `Restoring file ... 812 items.`
 
-Rules: (1) before censusing a storage copy, check that `data/` brings `types.bin` and `events.bin` with their generations besides the `dynamic_*`; (2) a boot census counts only if the RPT shows `Restoring file ... N items` with N > 0 — without that signal a zero count of load lines is vacuous, not "zero"; (3) do not count entities by grepping class names in the `.bin` files — the byte-grep returns 0 even in a world that contains them.
+Rules: (1) before censusing a storage copy, check that `data/` brings `types.bin` and `events.bin` with their generations besides the `dynamic_*`; (2) a boot census counts only if the RPT shows `Restoring file ... N items` with N > 0 — without that signal a zero count of load lines is vacuous, not "zero"; (3) do not count entities by grepping class names in the `.bin` files — the byte-grep returns 0 even in a world that contains them, because each class is stored as a hash. To count without the game, walk the records: [references/world-save-files.md](references/world-save-files.md), which also covers what the start log says about `.bin`, `.001` and `.002`.
 
 ### A class with no `types.xml` entry lives 30 to 60 minutes of server time (SP-459, added 2026-10-04, measured in game, DayZDiag 1.29.163709)
 
@@ -274,9 +274,15 @@ rejection from a desync.
 
 - A version rejection in `OnStoreLoad` loses the script state, not the entity. To remove the entity, delete it
   explicitly. An audit that writes "the entity is discarded" has to measure it.
-- Not measured: the next save. The entity is still in the world, so expect it to be saved again with the state it
-  holds, which would replace the rejected record. Until that is measured, do not count on `return false` to keep
-  the original bytes (the read-only rejection of the migration gate above).
+- Measured (SP-579, a live 1.30.164.484 server, 2026-12-24): the next save stores what the failed load left. A mod
+  that wrote in `ItemBase` was removed, every item failed its load, and 2.5 minutes later 18,688 of 18,688 paired
+  objects had been saved without the mod's bytes and with the values read wrong. That load failed on leftover bytes.
+  A deliberate `return false` has not been measured, so do not count on it to keep the original bytes (the read-only
+  rejection of the migration gate above).
+- Before removing a mod that saves data in items, or after its removal broke them:
+  [Removing a mod that appends to a base class](references/vanilla-stream.md#removing-a-mod-that-appends-to-a-base-class).
+  An earlier save can be converted to load without the mod:
+  [references/world-save-files.md](references/world-save-files.md#take-a-removed-mods-data-out-of-a-good-save).
 
 ## Hard stops
 
