@@ -4302,9 +4302,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "One Unreleased Changed entry for the move of the pack texts to the DayZ-MCP 2.0 install and tool surface.",
+          "decision_evidence": "One Unreleased Changed entry for the move of the pack texts to the DayZ-MCP 2.0 install and tool surface: the README, .mcp.example.json and knowledge/dayz-mcp-bridge-protocol.md changes, the keyfile of both install shapes in dayz-mcp-verify, and what setup requires of a client (no tool count: the README gives that per release).",
           "license": "MIT",
-          "source_hash": "1b5a4e234a2cfd8953b5deb46ee6a127c23efbe65d1c24fbd285f54f33277584",
+          "source_hash": "1f6216b7ff55e41b2501a842ba0ffe308d8129f3d11b19359ab87ed4d9736eda",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
@@ -4322,7 +4322,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b614dde6e07049d9d0b76441ec28cb378c143836473e4cfbddbf4b4fcf9563ef",
+      "output_hash": "1f6216b7ff55e41b2501a842ba0ffe308d8129f3d11b19359ab87ed4d9736eda",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4856,9 +4856,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "The in-game half section now describes DayZ-MCP 2.0: 104 tools, an AI group read from the tool list of TOOLS.md, no parenthesis about vehicle_get_in_client, and no clone and install-mcp.ps1 block: in its place the agent install guide at tag v2.0, the Workshop item and DayZ, DayZ Tools and DayZ Server from Steam, setup registering Claude Code and Codex, the entry for other clients from stdio_entry, and a clone only for those who develop DayZ-MCP. Read in the DayZ-MCP 2.0 documents: README-dayz-mcp.md, llms-install.md and TOOLS.md.",
+          "decision_evidence": "The in-game half section describes DayZ-MCP 2.0: an AI group read from the tool list of docs/TOOLS.md, no parenthesis about vehicle_get_in_client, and no clone and install-mcp.ps1 block: in its place the agent install guide at tag v2.0, the Workshop item and DayZ, DayZ Tools and DayZ Server from Steam, setup registering Claude Code and Codex (one of them has to be installed; without either setup stops with installer_cli_missing whether or not --json is passed, so stdio_entry is for a machine that already has one), the entry for other clients from stdio_entry, and a clone only for those who develop DayZ-MCP. No tool count: the README of each release gives it. Read in willy92wins/dayz-mcp at b589278f (PR #608): README.md, llms-install.md and docs/TOOLS.md.",
           "license": "MIT",
-          "source_hash": "d8b679b479c0149cce6d917b89e8bf1ee7cb75fa927f3c517dc655665a2e49c8",
+          "source_hash": "afd6afcb5bbc6841e49d1d67a9a6ab12840a36e4069588ffa9ed4ff1ffbf74b7",
           "source_id": "pack-r21-authored",
           "source_path": "README.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
@@ -4866,7 +4866,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6b66060106bb70f1522ce82197ecf2cfdebdaac07fa92ff931d7f11845e9d4dd",
+      "output_hash": "afd6afcb5bbc6841e49d1d67a9a6ab12840a36e4069588ffa9ed4ff1ffbf74b7",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -15694,10 +15694,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DayZ-MCP 2.0 keyfile in PREREQUISITES, the stale-key warning and the vehicle recipe: the setup --json install of 2.0 writes dayz_mcp.json into the profile folders it is given and keeps its key at %LOCALAPPDATA%\\DayZ_MCP\\dayz_mcp.key (the keyfile field of its JSON; %LOCALAPPDATA%\\DayZ_MCP_<instance> with a named --instance), while the clone install's DayZ_MCP_dev\\tools\\.dayz_mcp.key and install-mcp.ps1 stay for a clone. Read in willy92wins/dayz-mcp at b589278f (PR #608): llms-install.md and docs/INSTALL.md, not exercised in the game. The 18 claim ranges below the edits moved to the lines their markers now hold.",
+          "license": "MIT",
+          "source_hash": "c9babbcf0726a490e0a660834bde3d2533a5ec35e2b6cde26255872f6dbe6f40",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "dayz-mcp-2-install@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "59a8bfd5b1afe8a9c027a22f4696415bf0b796243bd48b48d09299af544c60fd",
+      "output_hash": "c9babbcf0726a490e0a660834bde3d2533a5ec35e2b6cde26255872f6dbe6f40",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -33955,10 +33965,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Moves the line ranges of the 18 claims of skills/dayz-mcp-verify/SKILL.md that sit below the DayZ-MCP 2.0 keyfile edits by the lines they added (JUNCTION-EXTRA-MODS-130 218-224 to 226-232, PROBE-COPY 227 to 235, COLLISION-BATTERY 366 to 376, PICKUP-NO-RAY 385 to 395, COLLISION-PROBES 405 to 415, RVPROXY-NORMAL 440 to 450, ITEM-YAW 452 to 462, STAND-PROBE 474 to 484, VERBS-BY-RELEASE 570-578 to 580-588, HOLD-CONTINUOUS 592-600 to 602-610, PREPARE-FIXTURE-ANY-CARSCRIPT 825 to 838, OBJECT-AT-ANY-TYPE 1183 to 1196, FIXTURE-NOPERSIST 1284 to 1297, WORN-MANNEQUIN 1339 to 1352, INVENTORY-MOVES-130 1454-1486 to 1467-1499, QUEUE-499 1506-1510 to 1519-1523, QUEUE-472 1512-1514 to 1525-1527, QUEUE-395 1516-1522 to 1529-1535). No claim text or evidence changes; each marker sits at the line the registry now names.",
+          "license": "MIT",
+          "source_hash": "10ad947527ac9dd232158c8a6bd815004047583badc64607309c90f6de8c9aac",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayz-mcp-2-install@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "ac4bb66521f9caa7593cd2b0211899974b247d974e4c0076d2f8fb44fecdd9e6",
+      "output_hash": "10ad947527ac9dd232158c8a6bd815004047583badc64607309c90f6de8c9aac",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

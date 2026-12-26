@@ -376,9 +376,10 @@ The easiest way is to give the agent the install guide, which it follows for you
 an agent cannot do: subscribe to the
 [DayZ-MCP Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3846741037) in
 Steam, and have DayZ, DayZ Tools and DayZ Server installed from Steam. `dayz-mcp setup`
-registers Claude Code and Codex, whichever it finds (one of them has to be installed); for
-another MCP client, `setup --json` prints the entry to paste. A clone is only for those who
-change DayZ-MCP itself:
+registers Claude Code and Codex, whichever it finds; one of them has to be installed, and
+without either `setup` stops with `installer_cli_missing` whether or not `--json` is passed.
+So the entry that `setup --json` prints for another MCP client (`stdio_entry`) is for a
+machine that already has one. A clone is only for those who change DayZ-MCP itself:
 [Development install from a clone](https://github.com/willy92wins/dayz-mcp/blob/v2.0/README.md#development-install-from-a-clone).
 
 The `dayz-mcp` entry of `.mcp.example.json` in this repository is the client wiring for an MCP
