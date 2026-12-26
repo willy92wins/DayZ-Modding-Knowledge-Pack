@@ -8297,10 +8297,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "rvmat-rules-receipt@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 2aaf0fb advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "c7a4d9c640eef5a4b98e248c85d0059d299775b32691520c6f96a864e0d12abb",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "world-save-files-receipt@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b18984430b5195ef0eaaf479936c9d6a23d2bda2e6fdcfe186a50f7d15ba0893",
+      "output_hash": "c7a4d9c640eef5a4b98e248c85d0059d299775b32691520c6f96a864e0d12abb",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -61477,6 +61487,29 @@
       ],
       "output_hash": "89425df5985c6df3d7c21e12e8ea91fcd4dfa79c2022feb5f0ef831f6b3630c8",
       "output_path": "promotions/receipts/05c51afcbfd7c5127380c005.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/ffeb7da74ce03c5fdf97b229.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 2aaf0fb (dayz-persistence, dayz-rigorous-data-audit). Receipt ffeb7da74ce03c5fdf97b229 completed at 2026-12-26T18:56:09.583126+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "ebca837ecef0530e8cda1fb93261738d3f3508c77bbfd90ba030f42fcd36b40e",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/ffeb7da74ce03c5fdf97b229.json",
+          "source_revision": "world-save-files-receipt@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "ebca837ecef0530e8cda1fb93261738d3f3508c77bbfd90ba030f42fcd36b40e",
+      "output_path": "promotions/receipts/ffeb7da74ce03c5fdf97b229.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
