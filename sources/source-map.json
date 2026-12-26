@@ -4279,10 +4279,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "slot-models-in-building-collision@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "f4ce1ff9c4cfe93b8d521bd2f590e8c75e984550dfed85a5603189856d3a53e7",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b8b35218f1a6349c2743507119ded2a904314c7cc5a99f3ad7e188cf6efed130",
+      "output_hash": "f4ce1ff9c4cfe93b8d521bd2f590e8c75e984550dfed85a5603189856d3a53e7",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4803,10 +4813,20 @@
           "source_path": "README.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "4526e21e2f69b3bbdaa83b4fe5f0fe873758e0b766a45c8ca9655b2431e16df1",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "51c17e6cd2167e457f84351eadd40f6e693aaf8dc0dd5bad3e7598748de4d97b",
+      "output_hash": "4526e21e2f69b3bbdaa83b4fe5f0fe873758e0b766a45c8ca9655b2431e16df1",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -5119,10 +5139,20 @@
           "source_path": "compatibility-matrix.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "797b36e25e39cd816c3105e971a1aed51595a93e5c2907b32dab06858c7fa1eb",
+          "source_id": "pack-r21-authored",
+          "source_path": "compatibility-matrix.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "6845d409121b2f3393da462a7d1697ca7268504bbf9865cff9d737e01fcf386b",
+      "output_hash": "797b36e25e39cd816c3105e971a1aed51595a93e5c2907b32dab06858c7fa1eb",
       "output_path": "compatibility-matrix.md",
       "routing_artifact_id": "root/compatibility-matrix",
       "verification_level": "cross_checked"
@@ -8207,10 +8237,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "dayz-mcp-tool-names-receipt@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of e531133 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "989a0cdd3fe00210667ac139cf0c5c1517b5ab92e9472e99ec3dd83dc865176f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "bridge-limits-receipt@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0078ffbbe3761a37b65f9ae0707b8f7e65afb1c8d0fcb85f2289ad34eb113c86",
+      "output_hash": "989a0cdd3fe00210667ac139cf0c5c1517b5ab92e9472e99ec3dd83dc865176f",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -14030,10 +14070,20 @@
           "source_path": "skills/dayz-clothing/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "f2be7f3c64f22f797bcfe7d4f0479d2f972116f6a0bd8afeee667ac255571c3a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/SKILL.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d5f420be0bcbfd1dd345a786b39566e39e62d2d24bce1a8dfcc37cf8efff1d1f",
+      "output_hash": "f2be7f3c64f22f797bcfe7d4f0479d2f972116f6a0bd8afeee667ac255571c3a",
       "output_path": "skills/dayz-clothing/SKILL.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "runtime_verified"
@@ -15554,10 +15604,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "59a8bfd5b1afe8a9c027a22f4696415bf0b796243bd48b48d09299af544c60fd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d8370534f2e7c6cffa3f31c1f4ca23c5e9e46401e076d926e917ca94fe2e375b",
+      "output_hash": "59a8bfd5b1afe8a9c027a22f4696415bf0b796243bd48b48d09299af544c60fd",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -15646,10 +15706,20 @@
           "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "a0c68fed1dc344f4d1b35e0ec8daace71507b9b7a2a2d9678a4504c35f0addea",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "78e9f58fb8408dedd11540d37055ccd94e8698ac2ffa2a0a98cee174096e60ac",
+      "output_hash": "a0c68fed1dc344f4d1b35e0ec8daace71507b9b7a2a2d9678a4504c35f0addea",
       "output_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -23532,10 +23602,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds the WARN SUPER_STAGE4_MISSING_AS_TAG for a Super material whose procedural Stage4 has no ,AS suffix (#347). Registered while merging main into the branch; the existing tests pass and none of them covers the new warning.",
+          "license": "MIT",
+          "source_hash": "4645cbb7c9efb3863f580c05e8413f90ca436b1ef0cc93c63d544e89f1d11a4b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b47c8b2dbbc8ed5fa6bc0482dff9c614d936e24980b9470d43171e89c7a5eb08",
+      "output_hash": "4645cbb7c9efb3863f580c05e8413f90ca436b1ef0cc93c63d544e89f1d11a4b",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23812,10 +23892,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
           "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Adds --check, which exits 1 when the audit reports any warning (#347). Registered while merging main into the branch; the existing tests pass and none of them covers --check.",
+          "license": "MIT",
+          "source_hash": "1fcdfec7c18f848dc07906fa108202336cfc3f7e300489b8a89b5854c9293fc5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
+          "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f7d58f4edbfeff9fd46b7fd6d0bb512f6191c4201aedecf39f18ea16d1e708cd",
+      "output_hash": "1fcdfec7c18f848dc07906fa108202336cfc3f7e300489b8a89b5854c9293fc5",
       "output_path": "skills/dayz-texture-pipeline/scripts/paa_avgc_audit.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24458,10 +24548,20 @@
           "source_path": "skills/dayz-ui-development/SKILL.md",
           "source_revision": "skill-queue@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "29df80197998aabe0f1571447c109c4e63d61efb5733765eb9affc559e5ecf1e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/SKILL.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "47e60591aa972ace7f160a61e2ff3e69f20a3fcc8014097897dcae84b25ff26f",
+      "output_hash": "29df80197998aabe0f1571447c109c4e63d61efb5733765eb9affc559e5ecf1e",
       "output_path": "skills/dayz-ui-development/SKILL.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -26100,10 +26200,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "cf5e965a88122a41385e31a2c1dd07e6e5787da2d39e2ed773f8c7f28d47bfbc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "43056d914a510ba64684e4bf8ab929d3c8ef5395da58d3a515f94f9cc94d2d06",
+      "output_hash": "cf5e965a88122a41385e31a2c1dd07e6e5787da2d39e2ed773f8c7f28d47bfbc",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -33668,9 +33778,19 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "f53e0371a8f86cfd73757ea9844b074553c4ece57d9dd7a5dc07f20cc69aa02c",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Moves the line ranges of the six CLAIM-TEX-WPN-* claims that sit below the new section of skills/dayz-texture-pipeline/references/weapon-texturing.md by the 11 lines it added (RVMAT-CENSUS 94-116 to 105-127, STAGE5-PROCEDURAL 118-132 to 129-143, FRESNEL-ENV 134-163 to 145-174, DAMAGE-PAIRS 167-193 to 178-204, HEALTHLEVELS-MATERIALS 213-217 to 224-228, LENS-REUSE 238-245 to 249-256). No claim text or evidence changes.",
           "license": "MIT",
-          "source_hash": "41d67a82ad8535ddd0de60a498a080b8a57dfc324e5b70bb47e2f9d9f683be92",
+          "source_hash": "725c5cd9805f22661d3f7acab35026aacc24da240f8d079c1eaaf55cbafacf27",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "weapon-smdi-avgc-audit@2026-12-26",
@@ -33678,7 +33798,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "41d67a82ad8535ddd0de60a498a080b8a57dfc324e5b70bb47e2f9d9f683be92",
+      "output_hash": "725c5cd9805f22661d3f7acab35026aacc24da240f8d079c1eaaf55cbafacf27",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -35150,10 +35270,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
           "source_revision": "17bd12c80215d6c39d62aac47714f62a165fc07e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline texture decoder optimization; local DeepSeek candidate recovered after interrupted worker sessions, independently tested and type-fallback coverage strengthened by Dot; no game-runtime or security-policy change.",
+          "license": "MIT",
+          "source_hash": "f311080eea794a169efbbc859ba2229895477b3001d514b95c449781aef553ef",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "4ca6c828e53803f6d65e2d73b1ac67bcea09e8c0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "58031ee6455647b45d3207d9ff83f82ea6e4be275717213e8f3d8809592842f8",
+      "output_hash": "f311080eea794a169efbbc859ba2229895477b3001d514b95c449781aef553ef",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35520,10 +35650,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
           "source_revision": "17bd12c80215d6c39d62aac47714f62a165fc07e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline texture decoder optimization; local DeepSeek candidate recovered after interrupted worker sessions, independently tested and type-fallback coverage strengthened by Dot; no game-runtime or security-policy change.",
+          "license": "MIT",
+          "source_hash": "415d6c737d14c88c896a6adba36a8e67f56ac679cef5d03cee125001324ab658",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "4ca6c828e53803f6d65e2d73b1ac67bcea09e8c0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b18ae976acced0611f5decbef219846793e5debaf9389ae2e88c63537a922ee4",
+      "output_hash": "415d6c737d14c88c896a6adba36a8e67f56ac679cef5d03cee125001324ab658",
       "output_path": "tools/dayz-3d-viewer/tests/test_paa.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -50577,10 +50717,20 @@
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "d1cf2d6bfc630ee108cb26e021a5ed94f0bde5fccc75075fd246f526da33a0e9",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "historical"
         }
       ],
       "license": "MIT",
-      "output_hash": "3b11209b6f417bc2ffc07744325f49b852cc8f46d2d9668ac83d3dc62042c438",
+      "output_hash": "d1cf2d6bfc630ee108cb26e021a5ed94f0bde5fccc75075fd246f526da33a0e9",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"
@@ -50997,10 +51147,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-585: bridge limits lifted by later dayz-mcp releases, read in willy92wins/dayz-mcp v1.3 to v1.6 and main f0d455fa and in its in-game records; not exercised by the author",
+          "license": "MIT",
+          "source_hash": "0420dace04b1cc0f06ab893be0b5a8894643a94541a80ef6092957e24f4ada28",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d1ecccd105d76a8ef55ae22c8dd35a8b774e4cd3702ae2bf0ddc63b1f955a092",
+      "output_hash": "0420dace04b1cc0f06ab893be0b5a8894643a94541a80ef6092957e24f4ada28",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -61016,6 +61176,29 @@
       ],
       "output_hash": "5eb8461d09973c0df955c6875551baf63c8efdb90db80627242301eed95b28e9",
       "output_path": "promotions/receipts/54b278086f0ad1454c112fbb.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/84bd6ddfbf306e7258fd326d.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of e531133 (dayz-clothing, dayz-doors, dayz-mcp-verify, dayz-model-pipeline, dayz-motorbikes, dayz-p3d-audit, dayz-server-performance, dayz-ui-development, dayz-vehicles). Receipt 84bd6ddfbf306e7258fd326d completed at 2026-12-26T11:29:19.958097+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "2850df19fbc3733daf2ae4d61f0c5a7caeb8ec58ffdc0e528507cc3683872f2c",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/84bd6ddfbf306e7258fd326d.json",
+          "source_revision": "bridge-limits-receipt@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "2850df19fbc3733daf2ae4d61f0c5a7caeb8ec58ffdc0e528507cc3683872f2c",
+      "output_path": "promotions/receipts/84bd6ddfbf306e7258fd326d.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",

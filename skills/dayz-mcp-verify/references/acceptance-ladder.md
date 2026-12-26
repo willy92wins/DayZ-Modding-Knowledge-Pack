@@ -127,7 +127,8 @@ all other verbs green (classic false-red). What was verified in `MCPClientBridge
   (`ProcessDriveProbeClientPrep`, `RestoreGameplay()` `:1042`); def `:1808-1832` → `DisableSimulation(false)`
   `:1813` + `PlayerControlEnable(true)` `:1825`. Consequence: a sim disabled by a freecam **does NOT heal
   itself on entering R4** — get-in would hang in `not_seated` (stopped player sim does not complete
-  `HumanCommandVehicle`). The only protection is the rule below.
+  `HumanCommandVehicle`). Follow the rule below, or undo the freecam before R4 with `restore_gameplay`, the tool that
+  runs `RestoreGameplay()` since dayz-mcp 1.0 (corrected 2026-12-26: this said that the rule was the only protection).
 - **Ladder rule**: for R2 and R6 use **always `cam_mode="lookat"`** (staticcamera, live sim,
   driving keeps working because throttle is applied by the `MCPCarDrive.OnInput` holder, not player
   input). **NEVER `cam_mode="free"` between R2 and R5.** If R5 does not move with `seated=1`+`is_owner=1`+
@@ -151,7 +152,8 @@ run from both sides and for each seat:
 2. R2 leaves the `camera_set("lookat")` script camera on, and while it is active `player_look_at`
    returns `script_camera` (`MCPClientBridge.c:6758`): send `restore_gameplay` and wait for its
    response first. Then stand within 1 m of the seat's door condition point and `player_look_at` the top of the seat.
-   The aim converged up to about 42 degrees off the body heading; targets at 60 and 76 degrees
+   Since dayz-mcp 1.5 looks of 90, 170 and 180 degrees converge (dayz-mcp #363, in the game on 2026-11-10, 1.30.164289).
+   On an older build, the aim converged up to about 42 degrees off the body heading; targets at 60 and 76 degrees
    ended in `deadline` and the view went back to the body heading, which `player_teleport` does not
    change (`fb-20261028-165641-c616`). Place the player so the seat lies within about 40 degrees of
    the current heading, for example behind-left or behind-right of a vehicle that faces the same way.
