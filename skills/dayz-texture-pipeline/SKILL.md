@@ -592,6 +592,8 @@ Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
   (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
   vanilla asset of the same family. `--profile physical` makes the game show the PBR source, for any opaque
   material; `--profile weapon|tool` applies the vanilla metal levels (`references/pbr-to-super.md`).
+- `scripts/super_preview.py` (claim: CLAIM-TEX-SCRIPT-SUPER-PREVIEW) — picture of how a `Super` `.rvmat` will look in DayZ under three
+  lights, without opening the game, next to its PBR source and with the mean difference. It uses the shader response measured in game.
 - `scripts/healthlevels.py` (claim: CLAIM-TEX-SCRIPT-HEALTHLEVELS) — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
 - `scripts/texture_relink.py` (claim: CLAIM-TEX-SCRIPT-TEXTURE-RELINK) — basename/stem index of a texture tree and a relink plan for broken paths; ambiguous matches
   stay unresolved.

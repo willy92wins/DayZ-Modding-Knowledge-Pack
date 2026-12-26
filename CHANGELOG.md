@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `physical` inverts it, so that the game shows the PBR source for any opaque material, with a `specularPower` taken from the roughness
   map; `weapon` and `tool` copy the levels of 27 vanilla metals. Also: vanilla levels of 13 other kinds of material, how ImageToPAA
   makes the smaller copies, and MatPBR measured in game. Without the option the output does not change.
+- `dayz-texture-pipeline`: `scripts/super_preview.py` draws how a `Super` `.rvmat` will look in DayZ under three measured lights, next to
+  its PBR source, without opening the game. Checked against 108 photographed spheres per light (2.2 to 6.8 levels of 255 per pixel).
 - `dayz-object-placement`: new playbook to find, look at, measure and place game and mod objects with dayzmake's
   `model_find`, `model_render` and `model_info` (>= 3.3.0). `scripts/place_object.py` computes position and angles for a
   class name or a model path, with yaw and scale, and object spawner entries. The rules (centre offset, degrees by class

@@ -31,6 +31,8 @@ python .\scripts\pbr_to_dayz.py --base-color gun_BaseColor.png --normal gun_Norm
 python .\scripts\pbr_to_dayz.py --base-color crate_BaseColor.png --normal crate_Normal.png --normal-convention gl --roughness crate_Roughness.png --ao crate_AO.png --surface WOOD --profile physical --stem crate --out out
 ```
 
+Then look at the result with `scripts/super_preview.py`, before opening the game (see below).
+
 Without a metallic map, `physical` needs a `--surface` that is not metal. `weapon` and `tool` always need the map. Without a
 profile the script keeps its earlier output, which turns metal into plaster (G tops out at 82 and `specular[]` is 0.4) and
 leaves non-metals almost without reflection (0.04 to 0.9 % instead of 4 %).
@@ -107,6 +109,22 @@ numbers, and the glints were what everybody saw.
 
 **On a real weapon.** An SMG with five parts (2048² to 4096²) and `physical` gets 104, 107, 193, 93 and 37 as `specularPower`; the last one
 is the polymer. With 300 on all of them, the polymer grip showed pale bands in the sun (photographed).
+
+## Look at it before opening the game
+
+`scripts/super_preview.py` turns the formula above into a picture: the material on a ball under the three measured lights, the PBR
+source below it, and the mean difference between them.
+
+```powershell
+python .\scripts\super_preview.py out\gun.rvmat --root P:\ --out gun_preview.png --base-color gun_BaseColor.png --metallic gun_Metallic.png --roughness gun_Roughness.png --ao gun_AO.png
+```
+
+- Without the source maps it only draws the material. With `--tool ImageToPAA.exe --co <its _co.paa>` it reads any `Super` rvmat,
+  vanilla ones included, which is the quick way to compare a level with the asset next to it.
+- Checked against 108 photographed textured spheres in each light: 6.4 levels of difference per pixel at midday, 2.2 overcast and 6.8
+  with a low sun, correlation 0.98, 0.99 and 0.98. The mean brightness of a sphere is off by 1 to 4 levels.
+- It knows nothing about the shape of the object, shadows, lamps, `uvTransform`, damage and detail textures, or relief finer than a
+  pixel. It chooses between recipes; the game has the last word.
 
 ## Which environment image
 

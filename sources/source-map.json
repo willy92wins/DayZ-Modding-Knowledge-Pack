@@ -4304,7 +4304,7 @@
           "decision": "merge",
           "decision_evidence": "Unreleased entry for pbr-to-super.md and pbr_to_dayz.py --profile. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "79dac7fd793d91ddfed8f03386110948510443a61dd09c47e37820974598b44a",
+          "source_hash": "33822cb9f3baa622950806641741269aa5f357e8ed0fdd15ca6d2f29a1867dbd",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -4312,7 +4312,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "79dac7fd793d91ddfed8f03386110948510443a61dd09c47e37820974598b44a",
+      "output_hash": "33822cb9f3baa622950806641741269aa5f357e8ed0fdd15ca6d2f29a1867dbd",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23149,7 +23149,7 @@
           "decision": "merge",
           "decision_evidence": "Routes PBR work to pbr-to-super.md, names the --profile option and puts the Super conversion before MatPBR. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "ec06cb543f93842d1e5a55243ff22df405a78746996077e0219ea194ffa7e750",
+          "source_hash": "0dd14d3f47b281143b647a461d37078fc3c801112dd6ff96056479355d6bad61",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23157,7 +23157,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ec06cb543f93842d1e5a55243ff22df405a78746996077e0219ea194ffa7e750",
+      "output_hash": "0dd14d3f47b281143b647a461d37078fc3c801112dd6ff96056479355d6bad61",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23479,7 +23479,7 @@
           "decision": "adopt",
           "decision_evidence": "Original measurements: response of the Super shader in game, levels of vanilla files, and the conversion derived from both, 2026-12-26. No third-party payload.",
           "license": "MIT",
-          "source_hash": "db46f2e8a8dc513ac70213fe86fb9e75658d75be8d5df234cd7aeec22eb6f7af",
+          "source_hash": "6cf1d8f40da1278b1bf61b35b297b6fc46476faffff9fb90f00a74b40e4266ab",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23487,7 +23487,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "db46f2e8a8dc513ac70213fe86fb9e75658d75be8d5df234cd7aeec22eb6f7af",
+      "output_hash": "6cf1d8f40da1278b1bf61b35b297b6fc46476faffff9fb90f00a74b40e4266ab",
       "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -34022,7 +34022,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "0328a70eccb75f33fbe61c0148c8359d1f64a549eafd211cf0fcd71052fdfb99",
+          "source_hash": "72fcb540edb595b832eeb835fa298c33ca319e6daede659d20429e8a279d9ff2",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -34030,7 +34030,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0328a70eccb75f33fbe61c0148c8359d1f64a549eafd211cf0fcd71052fdfb99",
+      "output_hash": "72fcb540edb595b832eeb835fa298c33ca319e6daede659d20429e8a279d9ff2",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -61890,6 +61890,50 @@
       "output_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
       "output_path": "skills/dayz-object-placement/tests/test_place_object.py",
       "routing_artifact_id": "skill/dayz-object-placement",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/scripts/super_preview.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New tool: predicts a Super material under three lights measured in game, next to its PBR source. Own code and own measurements, no third-party payload. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "487c095dec93bfc7d52921ba3a122f2c1f20a4f57d3d68bcb814706df1affb07",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "487c095dec93bfc7d52921ba3a122f2c1f20a4f57d3d68bcb814706df1affb07",
+      "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_super_preview.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Offline tests of super_preview.py with synthetic maps, a synthetic .paa and a stand-in converter; no game data. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "7876b20da7e4690612cc7df101aa5a78caa53e6fdcc4454dfd75778b6a5e7463",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7876b20da7e4690612cc7df101aa5a78caa53e6fdcc4454dfd75778b6a5e7463",
+      "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     }
   ]
