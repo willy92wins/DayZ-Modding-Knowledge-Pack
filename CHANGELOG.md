@@ -152,6 +152,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `product-spec.md` and the validator README. `dayz-enforce-script-reference`
   (`references/networking.md`) notes that `RestContext.FILE` and `RestContext.FILE_now` are
   obsolete there and that `GET` and `POST` carry no such mark.
+- DayZ-MCP 2.0 in the README, `.mcp.example.json` and `knowledge/dayz-mcp-bridge-protocol.md`: its mod comes from the Steam
+  Workshop item and the Python half is a wheel of the v2.0 GitHub release, so a normal install needs no clone and no compiler;
+  a clone stays for those who develop DayZ-MCP itself. The tool count is 104, `dayz-mcp setup` registers Claude Code and Codex
+  by itself, and the `dayz-mcp` entry of `.mcp.example.json` is the wiring for other MCP clients, copied from `stdio_entry`.
 
 ## [2.0.0] - 2026-12-23
 

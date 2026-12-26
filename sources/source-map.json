@@ -1635,10 +1635,20 @@
           "source_path": ".mcp.example.json",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The dayz-mcp lines of _readme and the dayz-mcp entry follow the 2.0 install: setup registers Claude Code and Codex by itself, so the entry is for other MCP clients and is copied from what setup --json prints in stdio_entry; command is the python.exe of the venv-2.0 that the install creates and args are only its beginning. The dayzmake entry and its lines are untouched.",
+          "license": "MIT",
+          "source_hash": "6e4e0d76650e93df9178d87ffbb7437753c85f9eeb14f388b51cf77c3bf2e515",
+          "source_id": "pack-r21-authored",
+          "source_path": ".mcp.example.json",
+          "source_revision": "dayz-mcp-2-install@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "e6ad733b982d474b8edb1356b78ec5fe8adec3e065e9e8652e8f269ece352dbf",
+      "output_hash": "6e4e0d76650e93df9178d87ffbb7437753c85f9eeb14f388b51cf77c3bf2e515",
       "output_path": ".mcp.example.json",
       "routing_artifact_id": "root/mcp-example",
       "verification_level": "cross_checked"
@@ -4289,10 +4299,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One Unreleased Changed entry for the move of the pack texts to the DayZ-MCP 2.0 install and tool surface.",
+          "license": "MIT",
+          "source_hash": "1b5a4e234a2cfd8953b5deb46ee6a127c23efbe65d1c24fbd285f54f33277584",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dayz-mcp-2-install@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "f4ce1ff9c4cfe93b8d521bd2f590e8c75e984550dfed85a5603189856d3a53e7",
+      "output_hash": "ff2a28fc482ade737e09249b347f57bcb3740669d6665da654ad9d599ff2d6f6",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4823,10 +4843,20 @@
           "source_path": "README.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The in-game half section now describes DayZ-MCP 2.0: 104 tools, an AI group read from the tool list of TOOLS.md, no parenthesis about vehicle_get_in_client, and no clone and install-mcp.ps1 block: in its place the agent install guide at tag v2.0, the Workshop item and DayZ, DayZ Tools and DayZ Server from Steam, setup registering Claude Code and Codex, the entry for other clients from stdio_entry, and a clone only for those who develop DayZ-MCP. Read in the DayZ-MCP 2.0 documents: README-dayz-mcp.md, llms-install.md and TOOLS.md.",
+          "license": "MIT",
+          "source_hash": "d8b679b479c0149cce6d917b89e8bf1ee7cb75fa927f3c517dc655665a2e49c8",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "dayz-mcp-2-install@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "4526e21e2f69b3bbdaa83b4fe5f0fe873758e0b766a45c8ca9655b2431e16df1",
+      "output_hash": "6b66060106bb70f1522ce82197ecf2cfdebdaac07fa92ff931d7f11845e9d4dd",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -5999,10 +6029,20 @@
           "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Availability: a normal install takes the mod from the Steam Workshop and the Python half as a wheel of the GitHub release and compiles nothing, and setup writes the launcher policy; a clone, for those who develop DayZ-MCP, also builds the launcher and its registry. The .mcp.example.json sentence now names the 2.0 setup and stdio_entry instead of install-mcp.ps1 -Register. The rest of the design record is untouched.",
+          "license": "MIT",
+          "source_hash": "68baaf20d0642aca90df3b569199bebac1507b5c7f2a4bb87345fe0651568aaa",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
+          "source_revision": "dayz-mcp-2-install@2026-12-26",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5400278006366b0e1d2492f409bf5e864b68356a73365d79f7b1fd95bd26e6ef",
+      "output_hash": "68baaf20d0642aca90df3b569199bebac1507b5c7f2a4bb87345fe0651568aaa",
       "output_path": "knowledge/dayz-mcp-bridge-protocol.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
