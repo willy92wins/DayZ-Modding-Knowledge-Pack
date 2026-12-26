@@ -969,13 +969,16 @@ and require approximately zero residual before trusting any product comparison.
      Also: `camera_set` refuses with `camera_unavailable_vehicle` while
      `GetCommand_Vehicle()` is non-null, and a moving vehicle cannot be exited, so a scene that
      rolls away traps the camera. Set the static camera BEFORE getting in - it survives the
-     get-in and gives the external view of a seated rider.
+     get-in and gives the external view of a seated rider. (Since dayz-mcp 1.5, #273, a `camera_set`
+     with the player already seated reads the camera it mounts, `view=scripted`; from its source, not
+     measured here.)
      **And it can be worse than a refusal: `camera_set` can leave the client RENDER frozen while
      simulation, audio and input keep running** (measured again 2026-09-10, this time on a user's
      live session). The player walks, hears their own footsteps, and their server position
      advances, but the picture never changes. The signal is in `capture_screenshot`:
      `distinct_frames: 1` with `max_adjacent_delta: 0` over several frames, while
-     `query_player_state` shows the position moving. There is NO recovery short of
+     `query_player_state` shows the position moving. By its changelog, dayz-mcp 1.3 fixed the
+     freeze after releasing a `lookat` camera (#167). On an older build there is NO recovery short of
      `dayz_test_stop` + a full `dayz_test_run`: `restore_gameplay` has no path to green in that
      state (it always answers `restore_unverified`, because `camera_get` returns
      `camera_unavailable_no_scripted_camera` - which IS the released state - and its "Retry"
@@ -991,8 +994,16 @@ and require approximately zero residual before trusting any product comparison.
      the get-out key does nothing because the prompt is client-side and the action is validated
      server-side. And once a player is bound to a vehicle, that client get-in on ANOTHER one
      answers `not_seated`; neither releasing the control nor `player_teleport` nor
-     `ActionGetOutTransport` frees them. Only deleting the vehicle does. That makes "measure ours,
+     `ActionGetOutTransport` freed them. Only deleting the vehicle did, which made "measure ours,
      then measure a vanilla control in the same session" impossible without a relaunch.
+     **Updated 2026-12-26: there is a way out, and deleting is no longer one.** Since dayz-mcp 1.5
+     `object_delete` refuses with `vehicle_client_seated` while the client sits in a vehicle. Take the
+     server seat as well, `vehicle_enter(pos, uid)` on the same vehicle, open that seat's door with
+     `vehicle_door` if it has one, run `ActionGetOutTransport`, and delete only once `vehicle_telemetry`
+     reads `seated` 0. It was measured on 2026-12-02 with a helicopter and not yet with a car; steps and
+     evidence: `CLAIM-MCPV-CLIENT-SEAT-EXIT-130` in `dayz-mcp-verify`
+     (`references/dayz-1-30-mcp-verify.md`). Whether a client get-in on a second vehicle works after that
+     was not measured.
 
 15f. **Raising `maxSteeringAngle` without scaling `increaseSpeed[]` makes the vehicle turn LESS
      in practice, not more (measured 2026-09-10, Arma2Quad; caught by the user, not by me).**
@@ -1775,8 +1786,8 @@ Measured on dayz-mcp stand (DayZDiag 1.29.163709, CivilianSedan), ABBA G0 sessio
 (origin: real frictions that aborted 3 attempts; evidence in
 `AI/10_Projects/DayZ_MCP/reviews/2026-08-24-g0-veredicto-nocturno.md`):
 
-- **Get-out**: `ActionGetOutTransport.ActionCondition` = `!IsTransitioning() && crewIndex >= 0 && CrewCanGetThrough && IsAreaAtDoorFreeDiag` (actiongetouttransport.c:70-79; 1.29 had no transition check and `IsAreaAtDoorFree`, 1.29 actiongetouttransport.c:68-77; `CCTNone` — target does not participate). A car stopped AGAINST statics leaves door blocked and action in `condition_failed`; stand control surface has no reverse gear (throttle 0..1) — site becomes unrecoverable. Design site with >=150 m clear IN DRIVING DIRECTION and graceful cleanup: deleting fixture with player inside cleanly ejects (4/4 measured).
-- **Spawn heading**: 4th parameter of `CreateObjectEx` is `RF_*` flags, NOT yaw; vehicle inherits ground orientation at point (~11.6 degrees between two points 40 m apart). No orientation setter via tools: if experiment demands comparable headings, sites are selected empirically (trace samples give actual driven heading).
+- **Get-out**: `ActionGetOutTransport.ActionCondition` = `!IsTransitioning() && crewIndex >= 0 && CrewCanGetThrough && IsAreaAtDoorFreeDiag` (actiongetouttransport.c:70-79; 1.29 had no transition check and `IsAreaAtDoorFree`, 1.29 actiongetouttransport.c:68-77; `CCTNone` — target does not participate). A car stopped AGAINST statics leaves door blocked and action in `condition_failed`; stand control surface has no reverse gear (throttle 0..1) — site becomes unrecoverable. Design site with >=150 m clear IN DRIVING DIRECTION and graceful cleanup: deleting fixture with player inside cleanly ejects (4/4 measured on 1.29; since dayz-mcp 1.5 the delete is refused while the client is seated, see the teardown below).
+- **Spawn heading**: 4th parameter of `CreateObjectEx` is `RF_*` flags, NOT yaw; vehicle inherits ground orientation at point (~11.6 degrees between two points 40 m apart). No orientation setter via tools on that build: if experiment demands comparable headings, sites are selected empirically (trace samples give actual driven heading). Since dayz-mcp 1.5 an item of `world_spawn_batch`, in later builds `world_spawn(items=[...])`, takes `ypr` in degrees (read in its source, not measured here with a vehicle).
 - **Positional drivability**: a vehicle can end up FROZEN (2s delta ~0.12 m at throttle 1.0) due to SITE — same binary/config drove 91 m at one point and 0.12 m at another 40 m away. Before blaming config/ownership/code: ABBA of sites (LL-359).
 ## Stand get-out: the real chain and sanctioned teardown (added 2026-08-24 afternoon)
 
@@ -1786,7 +1797,8 @@ DOES NOT depend on site (identical across 9 sites, 7 pristine):
 
 - Driver door spawns CLOSED and `CrewCanGetThrough` requires it non-closed
   (civiliansedan.c:226-234; phase <=0.5 = CLOSED, carscript.c:2144-2154).
-- Opening via action DOES NOT work: server half of injected actions is inert
+- Opening via action DOES NOT work; `vehicle_door`, since dayz-mcp 1.3, is the tool that opens it on the
+  server. What was measured with the action: server half of injected actions is inert
   (`OnStartServer`/SetAnimationPhase does not materialize, actioncardoors.c:91) - action
   STARTS on client (started=1) but phase remains 0.0. Cheap discriminator:
   ActionCloseCarDoors returns condition_failed after "opening" (its condition requires
@@ -1795,8 +1807,10 @@ DOES NOT depend on site (identical across 9 sites, 7 pristine):
   drives 70-100 m: object_anim/object_inspect (resolve by position on server,
   radius 25, MCPBridge.c:20) must be targeted AT SPAWN or not used.
 
-**Sanctioned teardown**: object_delete of fixture with ejection verified via telemetry
-(`not_seated`); 18/18 clean accumulated. Action-based get-out is NOT a site criterion.
+**Teardown (updated 2026-12-26)**: get the player out first, as at the end of 15e, and then object_delete of
+fixture. The sanctioned way on that build was to delete it with the player inside and verify the ejection via
+telemetry (`not_seated`; 18/18 clean accumulated on 1.29); since dayz-mcp 1.5 that delete is refused with
+`vehicle_client_seated`. Action-based get-out is NOT a site criterion.
 
 
 ## A `componentNN`-tagged hub is useless if in wrong LOD (added 2026-08-29, LFQuad2 Arma 2 OA ATV port)
