@@ -4259,10 +4259,30 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "a9cf53b5d032c1437a753df8d0fd54a8d814364268753db98278e17276f551e7",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One [Unreleased] Added entry for the slot proxy in the collision levels of a building without inventory and the three skills updated.",
+          "license": "MIT",
+          "source_hash": "b8b35218f1a6349c2743507119ded2a904314c7cc5a99f3ad7e188cf6efed130",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2915d3b44a1aaeb1bc6d2e7b51df36335c79d73b55b9a8ae7c5b7ac81f3387bc",
+      "output_hash": "b8b35218f1a6349c2743507119ded2a904314c7cc5a99f3ad7e188cf6efed130",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4773,10 +4793,20 @@
           "source_path": "README.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "51c17e6cd2167e457f84351eadd40f6e693aaf8dc0dd5bad3e7598748de4d97b",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8013b43bde63679691064d40e11abc67ec3a1f46c8cec46c33aed76bdc6eea40",
+      "output_hash": "51c17e6cd2167e457f84351eadd40f6e693aaf8dc0dd5bad3e7598748de4d97b",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -5929,10 +5959,20 @@
           "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
           "source_revision": "dayzmake-mcp-v3.1.0@2026-11-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "5400278006366b0e1d2492f409bf5e864b68356a73365d79f7b1fd95bd26e6ef",
+          "source_id": "pack-r21-authored",
+          "source_path": "knowledge/dayz-mcp-bridge-protocol.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "d0f07921bbf9caf699e014a206092f9f39275e209e519c4e413a82e09ad5c7e8",
+      "output_hash": "5400278006366b0e1d2492f409bf5e864b68356a73365d79f7b1fd95bd26e6ef",
       "output_path": "knowledge/dayz-mcp-bridge-protocol.md",
       "routing_artifact_id": "knowledge",
       "verification_level": "cross_checked"
@@ -8157,10 +8197,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "lfv-weapon-lessons-receipt@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 9960aac advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "0078ffbbe3761a37b65f9ae0707b8f7e65afb1c8d0fcb85f2289ad34eb113c86",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "dayz-mcp-tool-names-receipt@2026-12-25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "797b709934f2d7f59a77ea219c49bcc9077c0e312e3ed999d8c6cbf118097da3",
+      "output_hash": "0078ffbbe3761a37b65f9ae0707b8f7e65afb1c8d0fcb85f2289ad34eb113c86",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -14536,10 +14586,20 @@
           "source_path": "skills/dayz-doors/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "House-furniture proxy paragraph: sentence for whoever furnishes a house by adding proxies (no slot proxy in Geometry, ViewGeometry or FireGeometry of a building without inventory), with a link. Review correction: the link carries the full section heading.",
+          "license": "MIT",
+          "source_hash": "3481cab5e6377554a64aa75dd9a47f343f79b0aaa24aadb1c95ff7cdd66def2f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-doors/SKILL.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "5c4c4675b8e2e0e0a920fa7033d52c4a5bca91220012cc22afdedd870154ac52",
+      "output_hash": "3481cab5e6377554a64aa75dd9a47f343f79b0aaa24aadb1c95ff7cdd66def2f",
       "output_path": "skills/dayz-doors/SKILL.md",
       "routing_artifact_id": "skill/dayz-doors",
       "verification_level": "cross_checked"
@@ -15484,10 +15544,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "skill-queue-controls@2026-12-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "d8370534f2e7c6cffa3f31c1f4ca23c5e9e46401e076d926e917ca94fe2e375b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "6eadd5fce03befb63e101ad358a86711a8d77bba1c998f6de04cd8713decd5e3",
+      "output_hash": "d8370534f2e7c6cffa3f31c1f4ca23c5e9e46401e076d926e917ca94fe2e375b",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -15566,10 +15636,20 @@
           "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "78e9f58fb8408dedd11540d37055ccd94e8698ac2ffa2a0a98cee174096e60ac",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "146b7e2069d269a7c53cecaa9f843bb3faf3e2683953fefa5c686e14f7115e64",
+      "output_hash": "78e9f58fb8408dedd11540d37055ccd94e8698ac2ffa2a0a98cee174096e60ac",
       "output_path": "skills/dayz-mcp-verify/references/acceptance-ladder.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -16600,10 +16680,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rule 14: sentence that the ViewGeometry proxy duplication is only for an object that has the slot (a building without inventory closes the client), with a link to the new reference section, and a symptom-table row for the crash. Review correction: both links carry the full section heading.",
+          "license": "MIT",
+          "source_hash": "407c8cdced817c31da765a33edd5e2551d3a3d18863db1ff49ee5379208555c2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c4ab6483cf5f8b4fb205fc002f151e51aaa1d94e29c4401c97eabf84c991f593",
+      "output_hash": "407c8cdced817c31da765a33edd5e2551d3a3d18863db1ff49ee5379208555c2",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -17818,10 +17908,20 @@
           "source_path": "skills/dayz-p3d-audit/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Diagnostic decision tree step 5: new check for a slot proxy in Geometry, ViewGeometry or FireGeometry of an object without inventory, with the py3d info command that lists the proxy names of each level and a link to the reference section. Review corrections: the selection format says model name with or without .p3d, then .NNN, then the point and face counts, and the link carries the full section heading.",
+          "license": "MIT",
+          "source_hash": "4fad02c7ff3684046c3150e9e298327881c3d9e63e13a3063d3425a8e32c93b0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/SKILL.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "20b9edcc615550e8a90b001a51377bca64251f9f917864a402b338d58a5a2a6e",
+      "output_hash": "4fad02c7ff3684046c3150e9e298327881c3d9e63e13a3063d3425a8e32c93b0",
       "output_path": "skills/dayz-p3d-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -22362,10 +22462,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "dot-combined-tree-audit@2026-12-23",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "10c59fd040de34e03665286421af5baa712625e8fc52848d417f4939746bb34a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b62d89533009624c1d5c401c1812b0908b2939bc2174713a6f51453d7573a720",
+      "output_hash": "10c59fd040de34e03665286421af5baa712625e8fc52848d417f4939746bb34a",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -25926,10 +26036,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "43056d914a510ba64684e4bf8ab929d3c8ef5395da58d3a515f94f9cc94d2d06",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "96b5dab3d69211246df61d24ad158c77de34e4fac353c68efe1983c585a5638d",
+      "output_hash": "43056d914a510ba64684e4bf8ab929d3c8ef5395da58d3a515f94f9cc94d2d06",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -27028,10 +27148,20 @@
           "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "5d50a58261da9ef6bc8306224902115e2ef9f0447c03862a2dba22980e6905e5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7f4c5f8124ee3b022583b4ff6b7549db538341434092deaf33a8d6484afdf48",
+      "output_hash": "5d50a58261da9ef6bc8306224902115e2ef9f0447c03862a2dba22980e6905e5",
       "output_path": "skills/dayz-vehicles/references/proxies-and-get-in.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -33461,10 +33591,30 @@
           "source_path": "sources/claims.json",
           "source_revision": "scripts-1-30-164484@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "3eb1199a8be13a6a05a15678ba26952d67407ae92b3fca1dd6df67e47e3130a7",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registers CLAIM-SLOT-PROXY-BUILDING-CLOSE-130 and CLAIM-SLOT-PROXY-CENSUS-130 and moves with the diff the line ranges of the existing claims after the new lines. Review corrections: the close-claim evidence says each dump belongs to a different building and its piece matrix matches that building's book_kniga proxy; the census evidence counts 3,562 models in the installed structures*.pbo as two sibling prefixes and drops the 86-name figure; the census range ends at \"the visual levels.\"",
+          "license": "MIT",
+          "source_hash": "6dd53d35b2c9f3b29e77ac21d9a0a8fad89a77d932ac749131b4b10a171862ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "37110ed9db3168a882ed7a516cb0c9e9378bcbfe81d7a2dbe8f117bf99904a0e",
+      "output_hash": "6dd53d35b2c9f3b29e77ac21d9a0a8fad89a77d932ac749131b4b10a171862ed",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -34896,10 +35046,50 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
           "source_revision": "32f17924ed6c9e3bde0df1a528235f3f45f37932",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline luminance-alpha image conversion optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime changes.",
+          "license": "MIT",
+          "source_hash": "f006bdd45f21b1a3ecd10a3c6b66e334282a820260cf0b4ea1433860b3c6ab9c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "c424e741e3423cd3bfad558ada950ebe3eecdd53",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA4444 image decoding optimization; local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "a07266cc2f8783df0d52d3a1d5441cb87fe0c3eeb095e6220925c5b139da6870",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "36996efc7841c87f1000d5f01d32a6c8d57a458a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored Pillow compatibility correction from local DeepSeek; immutable bytes contract independently verified with a strict decoder test and offline output parity.",
+          "license": "MIT",
+          "source_hash": "7473066e6ea788b3c03bc02ce6690f8a9bc5727330ff34703b264f427b899395",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "cc2beff0f21987f1317b88b55c3c169347d00eca",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA5551 decoder optimization proposed by local DeepSeek; independently validated output parity and synthetic timing by Dot.",
+          "license": "MIT",
+          "source_hash": "58031ee6455647b45d3207d9ff83f82ea6e4be275717213e8f3d8809592842f8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
+          "source_revision": "17bd12c80215d6c39d62aac47714f62a165fc07e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f13217b2d4d3d9868d19915de5e6485eb755b6984d39b70a10daf43371ebeef0",
+      "output_hash": "58031ee6455647b45d3207d9ff83f82ea6e4be275717213e8f3d8809592842f8",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/paa_to_png.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34938,10 +35128,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
           "source_revision": "viewer-core@2026-09-02",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer material lookup optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
+          "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1040ddf00c66166c94e054524eb93bb4b00d8d9bdd662e3a45b3880c74a13cd5",
+      "output_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -34970,10 +35170,20 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline material parser optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "495339bdf4a829ad66ca0cf960352ab4fd68444edf30b70c6b929b50fc7c9ab0",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
+          "source_revision": "802120b428c8637efabc713d41f7152b20f36f32",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a897f4ab6f6ab29f0d52781d3da4fcc44ccc60fb15c4c0382df92a864620115a",
+      "output_hash": "495339bdf4a829ad66ca0cf960352ab4fd68444edf30b70c6b929b50fc7c9ab0",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/rvmat_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35122,10 +35332,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer material lookup optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
+          "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "be99b946779a185815432395f8cfe56926f8d70b65247f0837be08e29771a578",
+      "output_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
       "output_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35196,10 +35416,50 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
           "source_revision": "32f17924ed6c9e3bde0df1a528235f3f45f37932",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline luminance-alpha image conversion optimization; DeepSeek proposal independently validated offline by Dot; no parser or runtime changes.",
+          "license": "MIT",
+          "source_hash": "faf2802002d2e974ea206bd709edeb2d251958283493a5e1b6a7c91742d63dd8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "c424e741e3423cd3bfad558ada950ebe3eecdd53",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA4444 image decoding optimization; local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "bc306294d7ab27925c45dc66cf7f977ad954e197d42279c2e0044deecc5aa6c8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "36996efc7841c87f1000d5f01d32a6c8d57a458a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored Pillow compatibility correction from local DeepSeek; immutable bytes contract independently verified with a strict decoder test and offline output parity.",
+          "license": "MIT",
+          "source_hash": "472152ad73e8f5d96a61730e79c12e89d858b1c3834bfa0c18a52e1462948643",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "cc2beff0f21987f1317b88b55c3c169347d00eca",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline RGBA5551 decoder optimization proposed by local DeepSeek; independently validated output parity and synthetic timing by Dot.",
+          "license": "MIT",
+          "source_hash": "b18ae976acced0611f5decbef219846793e5debaf9389ae2e88c63537a922ee4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_paa.py",
+          "source_revision": "17bd12c80215d6c39d62aac47714f62a165fc07e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "51b2e63a51b8f651cf95a28b8f4a74c0fb55b63dbf9c7aad1e126aa952ef6425",
+      "output_hash": "b18ae976acced0611f5decbef219846793e5debaf9389ae2e88c63537a922ee4",
       "output_path": "tools/dayz-3d-viewer/tests/test_paa.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35218,10 +35478,20 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline material parser optimization. Local DeepSeek proposal independently validated offline by Dot; no runtime policy change.",
+          "license": "MIT",
+          "source_hash": "80a1da98b4c1be6dc1919777b0d479f6fdd02901812ce5fff8519eb841f75e8c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
+          "source_revision": "802120b428c8637efabc713d41f7152b20f36f32",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "99bd51adf6727eb93d1ab0c05dd959faad0fc443ebc69e47b619372d21983c3c",
+      "output_hash": "80a1da98b4c1be6dc1919777b0d479f6fdd02901812ce5fff8519eb841f75e8c",
       "output_path": "tools/dayz-3d-viewer/tests/test_rvmat.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35404,10 +35674,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation interchange parser performance change; DeepSeek local proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "8f43eaa0d19622e775225ea3309eeb12943e5fe2c6beadd425bfb45555352850",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
+          "source_revision": "88b7d125234c9cd99852700f7e3247a245f0c14a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bd803bcf5e5046d4beba1c005fb515933d5f4fb4699bc2f139104a2b766bd685",
+      "output_hash": "8f43eaa0d19622e775225ea3309eeb12943e5fe2c6beadd425bfb45555352850",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35436,10 +35716,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation interchange parser performance change; DeepSeek local proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "4fea8321d8679c92d0793562fc573fab02248422310e5e10899656fb8fff79f6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "119311815531689c41f1e34c020fa0a6eb7fbd94",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c67f6b0b845d62737a2b1fdd777d9a15a5771ec637ab9115ee48ad4d498adab0",
+      "output_hash": "4fea8321d8679c92d0793562fc573fab02248422310e5e10899656fb8fff79f6",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35700,10 +35990,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_rtm.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation interchange parser performance change; DeepSeek local proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "b68da434dcc44564d0a738d1c41d5a9f0171f3d105c644f47a3d3299924434da",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_rtm.py",
+          "source_revision": "88b7d125234c9cd99852700f7e3247a245f0c14a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "053aa6c758616a392ad17e27536eaf199235138c59eebb5fe1390ab400e9569d",
+      "output_hash": "b68da434dcc44564d0a738d1c41d5a9f0171f3d105c644f47a3d3299924434da",
       "output_path": "tools/dayz-animation-formats/tests/test_rtm.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35722,10 +36022,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_seanim.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation interchange parser performance change; DeepSeek local proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "b664a2cbfdd5cf3b96458f98c62b205a783e62ffc7a7df348d0aca45dc7b411e",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim.py",
+          "source_revision": "119311815531689c41f1e34c020fa0a6eb7fbd94",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "11abdd27e4031a7377610850c3927deeb2cbf8f015e48d33bfed58f1afbc2c0c",
+      "output_hash": "b664a2cbfdd5cf3b96458f98c62b205a783e62ffc7a7df348d0aca45dc7b411e",
       "output_path": "tools/dayz-animation-formats/tests/test_seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -50193,10 +50503,20 @@
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "3b11209b6f417bc2ffc07744325f49b852cc8f46d2d9668ac83d3dc62042c438",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "historical"
         }
       ],
       "license": "MIT",
-      "output_hash": "ea9bbf0f0049fe6ce6d81fde449cda4a784d1b4257469f2c4e9faf96643847ea",
+      "output_hash": "3b11209b6f417bc2ffc07744325f49b852cc8f46d2d9668ac83d3dc62042c438",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"
@@ -50317,10 +50637,20 @@
           "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section after the View Geometry inventory-attachment section: in a building or other static object without inventory no proxy whose model has a CfgNonAIVehicles Proxy<model name> class with inventorySlot goes in Geometry, View Geometry or Fire Geometry; symptom, cause, slot model names, check before packing, census of the installed structures*.pbo and what is not tried. Review corrections: each dump's piece matrix matches that building's own book_kniga proxy (two buildings, two matrices) with the same slot number 5120167; 252 of the 253 slot classes have at least one slot (part is empty) and walkietalkie is added as an example; the 339 Proxy* and 86-name figures removed; the py3d info selection format with or without .p3d, .NNN and the point and face counts; the census counts as two sibling prefixes dz\\structures and dz\\structures_bliss.",
+          "license": "MIT",
+          "source_hash": "a22d571f92648764416ff71701e6ebae72ce0b541159429e72c7c0b6aa64aff4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
+          "source_revision": "slot-models-in-building-collision@2026-12-25",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "2bac121705a034466b435595592864264176cf922b923c903eea76042e3b8782",
+      "output_hash": "a22d571f92648764416ff71701e6ebae72ce0b541159429e72c7c0b6aa64aff4",
       "output_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "historical"
@@ -50593,10 +50923,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SP-582: tool names of the dayz-mcp builds after release 1.6 in the live instructions, with a table back to the 1.6 names; read in dayz-mcp main d646288b and tag v1.6, not exercised in the game. dayz-vehicles SP-424 says its build was almost certainly 1.29.",
+          "license": "MIT",
+          "source_hash": "d1ecccd105d76a8ef55ae22c8dd35a8b774e4cd3702ae2bf0ddc63b1f955a092",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "edbc596a6283133ddce7380285723c7a9f93ec09649d715070c622599ed7efc0",
+      "output_hash": "d1ecccd105d76a8ef55ae22c8dd35a8b774e4cd3702ae2bf0ddc63b1f955a092",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -60589,6 +60929,29 @@
       ],
       "output_hash": "ba2e5bde76796d7ad500afa4b8fb466c066ef1556f1c763859695c031780209c",
       "output_path": "promotions/receipts/968957c3aa69c93c1706cc7f.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/54b278086f0ad1454c112fbb.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 9960aac (_shared, dayz-3d-viewer, dayz-ai-3d-to-dayz, dayz-ai-patterns, dayz-animation-pipeline, dayz-aviation, dayz-characters, dayz-clothing, dayz-doors, dayz-enforce-script-reference, dayz-mcp-verify, dayz-mod-dev, dayz-mod-workflow, dayz-model-pipeline, dayz-motorbikes, dayz-object-placement, dayz-p3d-audit, dayz-p3d-inspector, dayz-pbo-build, dayz-pbo-reverse-engineering, dayz-physics-engine, dayz-proxy-align, dayz-rip-vehicle-import, dayz-sound-system, dayz-test-ingame, dayz-vehicles, dayz-weapons). Receipt 54b278086f0ad1454c112fbb completed at 2026-12-25T19:11:59.870193+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "5eb8461d09973c0df955c6875551baf63c8efdb90db80627242301eed95b28e9",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/54b278086f0ad1454c112fbb.json",
+          "source_revision": "dayz-mcp-tool-names-receipt@2026-12-25",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "5eb8461d09973c0df955c6875551baf63c8efdb90db80627242301eed95b28e9",
+      "output_path": "promotions/receipts/54b278086f0ad1454c112fbb.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",

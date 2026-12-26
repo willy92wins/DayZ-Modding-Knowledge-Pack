@@ -1,4 +1,5 @@
 from pathlib import Path
+import math
 import struct
 
 from .binary import (
@@ -114,12 +115,13 @@ def read_rtm_bytes(data):
                 )
             values_offset = reader.offset
             values = reader.unpack("12f")
-            for index, value in enumerate(values):
-                _finite_at(
-                    value,
-                    "transform matrix component",
-                    values_offset + index * 4,
-                )
+            if not all(map(math.isfinite, values)):
+                for index, value in enumerate(values):
+                    _finite_at(
+                        value,
+                        "transform matrix component",
+                        values_offset + index * 4,
+                    )
             transforms.append({
                 "bone": bone,
                 "matrix": [

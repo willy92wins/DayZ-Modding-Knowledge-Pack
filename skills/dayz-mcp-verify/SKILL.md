@@ -69,7 +69,7 @@ Before operational flow, read canonical protocol:
 [EXACT][CLAIM-R21-MCP-ORCHESTRATED-TEST] Execute lifecycle with
 `dayz_test_run` and stop it with `dayz_test_stop` on exact `run_id`. Both
 tools possess FIFO queue, lease, heartbeat, and release; do not wrap them in
-a second `session_acquire`. Reserve `session_*` primitives for
+a second lease. Reserve `session_*` primitives for
 low-level mutations not already encapsulated. Every lifecycle is
 identified by `run_id`: sharing mod does not grant ownership. Under retail
 quarantine only reads are allowed; if whoever opened retail cannot close it via
@@ -108,6 +108,34 @@ client without polling); with current client it arrives as `run_not_owned: This 
 step 1 of recipe SP-292 and clarifies first bullet of SP-152, below.
 
 Two lease failures around long waits (measured in game sessions, 2026-09-28): (1) `wait_for` over the log does NOT renew the lease — a wait longer than ~2 min expired with `lease_expired`; interleave `session_heartbeat` between waits. (2) When a user message interrupts an in-flight call (a long `wait_for`), the next `session_heartbeat` answers `lease_invalid: token was never valid for this client`; if the run is still alive, `session_acquire_wait` readopts it. Also: `dayz_test_close` shuts the run down in order, with a termination line on both sides. [EXACT]
+
+### Tool names before and after dayz-mcp 1.6 (SP-582, added 2026-12-25)
+
+[EXACT][CLAIM-MCPV-TOOL-NAMES-AFTER-1-6] dayz-mcp folded its duplicate tools into others on 2026-12-02 and
+2026-12-03 (dayz-mcp #497 and #498), without aliases. Release 1.6 (2026-11-28), still the latest on
+2026-12-25, has the old names and not the new arguments. **Your own tool list decides**: with
+`session_ticket` in it, read the right-hand column; with `session_acquire`, the left-hand one.
+`session_acquire_wait` is in both. The instructions of this pack use the later names; a dated measurement
+keeps the name its tool had that day.
+
+| dayz-mcp 1.6 and earlier | Later builds |
+|---|---|
+| `vehicle_get_in_client(pos)` | `vehicle_enter(pos, authority="client")`, without `uid` |
+| `vehicle_release()` | `vehicle_control(release=True)`, with no control values |
+| `session_acquire(purpose)` | `session_ticket(op="open", purpose=...)` |
+| `session_wait(ticket)` | `session_ticket(op="wait", ticket=...)` |
+| `session_cancel(ticket)` | `session_ticket(op="cancel", ticket=...)` |
+| `key_press(dik)` | `input_trigger(kind="key", dik=N, entry="mission")`, which also sends the key release |
+| `inventory_attach(classname, dest, ...)` | `inventory_give(classname, dest="attachment", slot=...)`, or `dest="cargo"` without `slot`; plus the owner's `object_id`, or its `type` and `pos` |
+| `hands_take(object_id, uid)` | `inventory_move(item_object_id=N, op="to_hands", uid=...)` |
+| `hands_attach(object_id, slot, uid)` | `inventory_move(item_object_id=0, op="to_attachment", target_object_id=N, slot=..., uid=...)` |
+| `scene_clear(scene_id)` | `object_delete(scene_id=...)` |
+| `bot_start(object_id, action)` | `bot(op="start", object_id=..., action=...)` |
+| `bot_stop(object_id)` | `bot(op="stop", object_id=...)` |
+
+These are the names this pack uses; dayz-mcp's `CHANGELOG.md`, "Removed (breaking)", lists them all. Only
+the tools changed: the bridge commands behind them, the ones `references/drive_ladder.py` sends with raw
+`/enqueue`, keep their names. The table was read in the source of both builds, not exercised in the game.
 
 ### Companion externo: dayz-labs
 
@@ -480,11 +508,11 @@ All start from spawn. `world_spawn(type=<classname>, pos=[x,y,z])` → PASS if `
   nothing about its collision").
 
 ### Vehicle (placement/structure only)
-- Load + visible + collision + telemetry. `vehicle_enter(pos)` → `seated=true` confirms
+- Load + visible + collision + telemetry. `vehicle_enter(pos, uid)` → `seated=true` confirms
   seat. `telemetry_read` → `engine_on_server`, `wheel_count`, `fuel_fraction`.
-- `vehicle_enter` SEATS player (placement/seat). To DRIVE: drivability ladder
+- That server seat only SEATS player (placement/seat). To DRIVE: drivability ladder
   (§DRIVABILITY + `references/acceptance-ladder.md`) covers autonomous driving via owner-side verbs
-  (`vehicle_get_in_client`/`engine_set`/`vehicle_control`/`vehicle_telemetry`).
+  (`vehicle_enter(pos, authority="client")`/`engine_set`/`vehicle_control`/`vehicle_telemetry`).
 
 ## CAPTURAR ARMA ALZADA / ADS (raise client-side) [VERIFIED-SR2M gate iter36→37]
 
@@ -690,9 +718,9 @@ Visual smoke of a CarScript vehicle driven by MCP, verified end-to-end on Merced
 ## DRIVABILITY + ACCEPTANCE LADDER (summary — detail in reference)
 
 Phase 5 of DayZ-MCP project added and gated in-game owner-side verbs that DO **drive** the
-car (client takes ownership and handles throttle/steer): `vehicle_get_in_client(pos)` (seats +
+car (client takes ownership and handles throttle/steer): `vehicle_enter(pos, authority="client")` (seats +
 ownership), `engine_set("start"/"stop")`, `vehicle_control(throttle, steer, brake, handbrake,
-hold_ttl_s)` (SUSTAINED control, fail-closed), `vehicle_telemetry()`, `vehicle_release()`, and
+hold_ttl_s)` (SUSTAINED control, fail-closed), `vehicle_telemetry()`, `vehicle_control(release=True)`, and
 `query_get_in_condition(pos, component)` (server peer, diagnoses which of the 7 gates of
 `ActionGetInTransport` blocks). On top of them runs the **acceptance ladder** rip→drivable:
 ordered rungs **R1 spawns → R2 render → R3 get-in available → R4 seated → R5 drives → R6
@@ -754,10 +782,10 @@ Cross-ref `dayz-vehicles` (drive_ladder). Origen: re-sello LFHeli X5EF (2026-07-
 
 ## (added 2026-07-18 s37) Server-side conditioning of a custom car (real OnDebugSpawn)
 
-`vehicle_get_in_client` executes OnDebugSpawn CLIENT-side = no-op under server authority
+`vehicle_enter(pos, authority="client")` executes OnDebugSpawn CLIENT-side = no-op under server authority
 (symptom: misleading `vehicle_fixture_ready=1` with `wheel_count=0`/`fuel=0` in server
 telemetry). To condition for real (authoritative wheels+fluids) without touching code:
-`vehicle_enter(pos)` (server seat) and then raw enqueue
+`vehicle_enter(pos, uid)` (server seat) and then raw enqueue
 `vehicle_drive {throttle:0.01, duration:0.5}` — its PREP phase executes `car.OnDebugSpawn()`
 SERVER-side (MCPBridge.c:2104-2112) and the 0.5 s micro-drive is negligible. NOTE:
 `vehicle_drive` requires the SERVER-side seat (gives `not_seated` with owner-client seat).
@@ -771,7 +799,7 @@ NOT work outside the Mercedes (`MERCEDES_AMGLF` hardcoded in MCPBridge.c:835 and
 open issue to generalize it)". The loopback copy of 2026-07-25 still had that check; the tools'
 2026-08-16 release does not.)* Raw `/enqueue`
 requires `{identity, lease_token}` in body in addition to `?key=` (identity/token come from
-`session_acquire`). gear idx of `vehicle_telemetry`: 0=R, 1=N, 2=1st ... 7=6th.
+the lease grant). gear idx of `vehicle_telemetry`: 0=R, 1=N, 2=1st ... 7=6th.
 Verified in-game SUB_BRZ s37 (wheel_count 0->4, fuel 1.0, complete kit, run B3 to 6th).
 
 ## (added 2026-07-22) Bare spawn exposes undercarriage → looks like misalignment; condition before judging alignment
@@ -780,7 +808,7 @@ A `world_spawn` of a CarScript vehicle creates it WITHOUT attachments (`wheel_co
 
 Rules:
 - A smoke with **bare spawn is MATERIALS-ONLY** — validates body paint/textures/winding, NOT undercarriage alignment nor "complete" look.
-- To judge alignment/look WITH wheels: **CONDITION** the car (`wheel_count 0→4`) with `vehicle_enter(pos)` + server-side micro-drive (`OnDebugSpawn`; see note "Server-side conditioning (real OnDebugSpawn)" s37 above) and recapture with wheels on.
+- To judge alignment/look WITH wheels: **CONDITION** the car (`wheel_count 0→4`) with `vehicle_enter(pos, uid)` + server-side micro-drive (`OnDebugSpawn`; see note "Server-side conditioning (real OnDebugSpawn)" s37 above) and recapture with wheels on.
 - Faced with a part that "looks displaced": **MEASURE before concluding** (bbox/centroid/left-right symmetry + bisection vs backup + containment in wheel volume) — do not sign "broken" or "OK" by opinion.
 
 Verified: SUB_BRZ 2026-07-22 — a "misaligned parts" scare turned out to be exposed brakes/suspension from bare spawn; forensics (Codex, py3d) measured symmetry ≤0.003 m, 0-movement bisection across 6 shells, and containment in wheel volume (`<rip-import>\work\reviews\2026-07-22-SUB_BRZ-misalign-forensic.md`). Cost 30 min of avoidable forensics. Cross-ref LL-209.
@@ -1066,9 +1094,10 @@ triggers the vanilla sequence ("Spawning in 8 s"). Measured: position jumped ~1,
 **Pitfall**: on a LIVE player it returns exactly the same (`ok:1, requested:1`) and does
 NOTHING — byte-identical position. The response does not distinguish both cases; position does.
 
-### `key_press` delivers a DIK to mission, is not operating system input
+### A key sent to the mission is not operating system input
 
-`key_press(dik=1)` returns `delivered:1` and does **not** open the vanilla menu (`ui_tree` ->
+`key_press(dik=1)`, now `input_trigger(kind="key", dik=1, entry="mission")`, returned
+`delivered:1` and did **not** open the vanilla menu (`ui_tree` ->
 `no_menu`). It is not a failure: its description states "a mission callback, not OS input", and
 vanilla menu does not hang from `OnKeyPress`. It works for modded UIs that DO hang from there. Do not
 use it as a substitute for system ESC, and do not declare the verb broken from that test.
@@ -1133,9 +1162,9 @@ Validated pattern:
   arguments also carry `mode="object_at"`, and its `telemetry_read` took any non-empty `type`; which
   verb returned the `bad_args` behind SP-152 on 2026-08-02 is not recorded. The tools' 2026-08-16
   release has no such check.)*
-- `query_*`, telemetry, raycast, and captures cross the bridge and require
-  `session_acquire`. Only `dayz_test_run`/`dayz_test_stop` manage their own lease; do not extrapolate
-  that management to other verbs. (rev. 2026-09-06: "require `session_acquire`" includes ADOPTING the
+- `query_*`, telemetry, raycast, and captures cross the bridge and require a lease
+  (`session_acquire_wait`). Only `dayz_test_run`/`dayz_test_stop` manage their own; do not extrapolate
+  that management to other verbs. (rev. 2026-09-06: requiring a lease includes ADOPTING the
   run that launch left `RUNNING_IDLE`; the grant of `session_acquire_wait` does so and declares it in
   `adopted_run` — §COMPOSITION, "Bridge startup sequence".)
 - A `world_spawn` timeout leaves a zombie command: it may execute after losing the
@@ -1243,7 +1272,7 @@ Rules for a driving bench:
 
 - Create the fixture with `flags=8389668`.
 - Before the first episode, `entities_query(pos, radius=30)` shows no foreign vehicle.
-- After `vehicle_get_in_client`, the returned `type` is the class you created; otherwise record
+- After `vehicle_enter(pos, authority="client")`, the returned `type` is the class you created; otherwise record
   `car_mismatch` and skip the episode.
 - Before analysing an episode, cross-check the trace's `car_type` against the class you asked for.
 - A `not_seated` that survives `player_respawn` needs a fresh client.
@@ -1281,8 +1310,8 @@ routes) [EXACT][CLAIM-MCPV-WORN-MANNEQUIN]:
   `player_respawn` on a living player does nothing even after `player_godmode(on=false)` (see the
   `player_respawn` section above), and `player_teleport` to y=160 left the player hanging in the air
   with no fall. To compare two garments, wear the second on a survivor spawned with
-  `world_spawn(type="SurvivorM_<name>")`: `inventory_attach(object_id=<its id>, dest="attachment",
-  slot=...)` works on it, and it stands facing north. It cannot be given an item to hold
+  `world_spawn(type="SurvivorM_<name>")`: `inventory_give(<garment>, dest="attachment", object_id=<its id>,
+  slot=...)`, `inventory_attach` in that run, works on it, and it stands facing north. It cannot be given an item to hold
   (`slot="Hands"` returns `attachment_create_failed`), so read its sides from its facing.
 - **An infected attacks only once it notices the player.** One spawned with AI (`flags=8391716`, the
   living-infected 3108 plus `ECE_NOPERSISTENCY_WORLD`) behind a player standing still walked away.

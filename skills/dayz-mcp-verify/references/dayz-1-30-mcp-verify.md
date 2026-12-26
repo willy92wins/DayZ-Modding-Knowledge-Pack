@@ -137,7 +137,8 @@ Method and traps:
 
 [DESIGN] For the MCP: server verbs `bot_dummy_spawn(n, pos)` plus `bot_start(action)`
 and `bot_stop()` on this path would give N moving players on one machine for load
-and soak tests. They need a 1.30 lane; the managed launcher runs 1.29 today. This
+and soak tests. (The last two were built later and are now `bot(op="start")` and
+`bot(op="stop")`.) They need a 1.30 lane; the managed launcher runs 1.29 today. This
 is not a way to offload simulation: dummies and roboclients alike run under server
 authority.
 
@@ -183,9 +184,10 @@ on 1.30.164200 DayZDiag (Exp and stable installs), each with its way round:
 [EXACT][CLAIM-MCPV-VEHICLE-GAPS-A2Q-130] Six more behaviours of the bridge, from the stable
 box (DayZDiag 1.30.164200 of the stable install) with a second 1.29 quad, Arma2Quad:
 
-- In-vehicle actions need `vehicle_get_in_client` as well as `vehicle_enter`. After
-  `vehicle_enter` alone, `action_use ActionSwitchLights` (target `self`) answered
-  `condition_failed`; after `vehicle_get_in_client` it started and the lights came on (ticket
+- In-vehicle actions need the client seat, `vehicle_enter(pos, authority="client")`
+  (`vehicle_get_in_client` in that run), as well as the server one, `vehicle_enter(pos, uid)`. After
+  the server seat alone, `action_use ActionSwitchLights` (target `self`) answered
+  `condition_failed`; after the client one it started and the lights came on (ticket
   `fb-20261026-203150-6f62`). The client stays bound to that first car: after
   `ActionGetOutTransport`, `vehicle_enter` into a second car seated the server player, and the
   switch failed there twice. Plan one car per run.
@@ -193,7 +195,8 @@ box (DayZDiag 1.30.164200 of the stable install) with a second 1.29 quad, Arma2Q
   the seat (`query_player_state`); with `timeout_s=30` it answered in 1.3 s.
 - Parts that `OnDebugSpawn` mounts are not world objects: `object_resolve` on a mounted
   `HeadlightH7` gave `object_not_found` at 0.3 and 3 m. To remove a part during a test, mount it
-  with `inventory_attach`, keep its `item_object_id` and `object_delete` that id; the detach
+  with `inventory_give(dest="attachment")`, `inventory_attach` in that run, keep its
+  `item_object_id` and `object_delete` that id; the detach
   path runs (the headlights went from the two-bulb to the one-bulb state in game).
 - No bridge reader exposes the light state: `vehicle_telemetry` and `telemetry_read` have no
   light field. Log it from the mod under `#ifdef DIAG_DEVELOPER` (Arma2Quad prints it in
@@ -219,7 +222,8 @@ answers `vehicle_eject_failed` without deleting when a seat cannot be emptied. W
 survived (runs `0761a892` and `9cb9a5ee`). Eject first, then delete, in any tool or test you write.
 
 [EXACT][CLAIM-MCPV-DELETE-CLIENT-SEAT-130] The server only sees its own crew. A player seated with
-`vehicle_get_in_client` alone sits in the car on the client and not in the server's crew, so the
+`vehicle_enter(authority="client")` alone (`vehicle_get_in_client` then) sits in the car on the client
+and not in the server's crew, so the
 #300 eject finds nobody, the car goes, and the client's `HumanCommandVehicle` is left pointing at
 a deleted car: native `ACCESS_VIOLATION` on the client (dayz-mcp #302). The fix, dayz-mcp PR #309
 (merged, squash `cbea6034`; no in-game test of it is on record), reads the client's seat telemetry

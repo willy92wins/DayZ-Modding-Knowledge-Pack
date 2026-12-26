@@ -90,9 +90,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   counter, measured on 1.30.164.484 (2026-12-22). After 2^31 frames, about 20 h at 30,000 FPS, the server does
   not simulate the infected, animals or doors created from then on. Covers the symptom, the cause, a time table and
   the `-limitFPS` cap. `dayz-characters` routes the symptom from its triage table.
+- `dayz-model-pipeline`, `dayz-p3d-audit`, `dayz-doors`: a building or other static object without inventory must not
+  cite in Geometry, ViewGeometry or FireGeometry a proxy whose model has a `CfgNonAIVehicles` `Proxy<model name>`
+  class with `inventorySlot`: the client closes when the player walks next to it (`Access violation. Illegal read ...
+  at 0x0`, script stack `OnStepEvent`, `dayzplayerimplement.c:3396`, DayZDiag 1.30.164484, `DayZDiag_x64.exe+0xb459f6`).
+  The rule, the two client crashes with the book proxy, the footstep vegetation query that reaches it, a census of the
+  installed `structures*.pbo` (3,562 models read, 0 unreadable) and what to do instead. From the dumps and the files;
+  walking next to the corrected building was not tried.
 
 ### Changed
 
+- `dayz-mcp-verify`, `dayz-vehicles`, `dayz-motorbikes`, `dayz-test-ingame`, the README and the bridge note: the instructions
+  use the tool names of the dayz-mcp builds after release 1.6, which folded its duplicate tools into others (2026-12-25).
+  Release 1.6 still has the old names, so `dayz-mcp-verify` has a table that maps one to the other. The names were read in
+  the source of both builds and not exercised in the game. Also corrected: `vehicle_enter` needs a `uid` for the server
+  seat, the get-in step of `dayz-motorbikes` runs the player's action and not the MCP seat, which skips it, and the
+  CivilianSedan figures of `dayz-vehicles` say that they were almost certainly measured on 1.29.
 - `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
   Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
   `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note

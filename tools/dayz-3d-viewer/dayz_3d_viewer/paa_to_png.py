@@ -182,9 +182,39 @@ def decode_dxt_mipmap(data: bytes, width: int, height: int, dxt_type: int):
     return img.convert("RGBA")
 
 
+_RGBA4444_HIGH_NIBBLE_TABLE = bytes(((value >> 4) * 17) for value in range(256))
+_RGBA4444_LOW_NIBBLE_TABLE = bytes(((value & 0xF) * 17) for value in range(256))
+
+_RGBA5551_HIGH_RED_TABLE = bytes((((value >> 2) & 0x1F) << 3) for value in range(256))
+_RGBA5551_LOW_BLUE_TABLE = bytes(((value & 0x1F) << 3) for value in range(256))
+_RGBA5551_HIGH_GREEN_TABLE = bytes(((value & 0x03) << 6) for value in range(256))
+_RGBA5551_LOW_GREEN_TABLE = bytes(((value >> 5) << 3) for value in range(256))
+_RGBA5551_HIGH_ALPHA_TABLE = bytes((255 if value & 0x80 else 0) for value in range(256))
+
+
 def decode_rgba4444(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        low_bytes = data[0::2]
+        high_bytes = data[1::2]
+        rgba = bytearray(len(data) * 2)
+        rgba[0::4] = high_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
+        rgba[1::4] = high_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
+        rgba[2::4] = low_bytes.translate(_RGBA4444_HIGH_NIBBLE_TABLE)
+        rgba[3::4] = low_bytes.translate(_RGBA4444_LOW_NIBBLE_TABLE)
+        del low_bytes, high_bytes
+        rgba_bytes = bytes(rgba)
+        del rgba
+        img.frombytes(rgba_bytes)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):
@@ -203,6 +233,31 @@ def decode_rgba4444(data: bytes, width: int, height: int):
 def decode_rgba5551(data: bytes, width: int, height: int):
     image_cls = require_pillow()
     img = image_cls.new("RGBA", (width, height))
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        low_bytes = data[0::2]
+        high_bytes = data[1::2]
+        rgba = bytearray(len(data) * 2)
+        rgba[0::4] = high_bytes.translate(_RGBA5551_HIGH_RED_TABLE)
+        rgba[2::4] = low_bytes.translate(_RGBA5551_LOW_BLUE_TABLE)
+        rgba[3::4] = high_bytes.translate(_RGBA5551_HIGH_ALPHA_TABLE)
+        low_green = low_bytes.translate(_RGBA5551_LOW_GREEN_TABLE)
+        high_green = high_bytes.translate(_RGBA5551_HIGH_GREEN_TABLE)
+        rgba[1::4] = (
+            int.from_bytes(low_green, "little")
+            | int.from_bytes(high_green, "little")
+        ).to_bytes(len(low_green), "little")
+        del low_bytes, high_bytes, low_green, high_green
+        rgba_bytes = bytes(rgba)
+        del rgba
+        img.frombytes(rgba_bytes)
+        return img
     pixels = img.load()
     for y in range(height):
         for x in range(width):
@@ -220,6 +275,17 @@ def decode_rgba5551(data: bytes, width: int, height: int):
 
 def decode_lumalpha(data: bytes, width: int, height: int):
     image_cls = require_pillow()
+    if (
+        type(data) is bytes
+        and type(width) is int
+        and type(height) is int
+        and width > 0
+        and height > 0
+        and len(data) == width * height * 2
+    ):
+        img = image_cls.new("LA", (width, height))
+        img.frombytes(data)
+        return img.convert("RGBA")
     img = image_cls.new("RGBA", (width, height))
     pixels = img.load()
     for y in range(height):
