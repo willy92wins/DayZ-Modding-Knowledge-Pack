@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) now cover ammunition, repeated slot queries, economy attachments, detail levels and saved-world tests.
+
 - [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) now cover camera framing, draw order, actual parent labels and independent image evidence.
 
 - [Modular weapon checks](skills/dayz-weapons/references/assembled-item-checks.md) separates fitted geometry, inventory routing, real firing events and delayed particle errors.

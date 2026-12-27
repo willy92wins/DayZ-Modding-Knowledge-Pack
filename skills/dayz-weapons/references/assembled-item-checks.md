@@ -35,3 +35,99 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [runtime_verified] A DayZDiag 1.30.164484 dedicated test of the native R12 held six cartridges in the internal magazine and one in the chamber. A further insertion failed. Treat this as a reference for that class and build. Confirm each derivative independently. <!-- claim: CLAIM-WPN-INNER-CAPACITY-130 -->
 
 [DESIGN] Start empty. Track the pile, internal count and chamber after each insertion. Reject incompatible boxes and overfill without consuming ammunition. Fire once, wait for the next round, top up one, eject into a pile and reconcile the final count. Test the player action and its interruption with a connected client. A scripted chamber transfer cannot prove automatic cycling. Copying weapon state in memory cannot prove recovery after a server restart. When changing feed types, test a previously saved item with its old contents before switching existing classes.
+
+## Check a loose round all the way through
+
+[source_verified] The magazine reads its configured ammoItems and checks the incoming item's type against that list. Check the exact pile class, including case. An inherited projectile, a matching calibre label and a chamberable weapon alone cannot establish magazine compatibility. <!-- claim: CLAIM-WPN-PILES-BY-ITEM-130 -->
+
+[DESIGN] Verify every declared pile against the resolved magazine configuration, including inherited and explicitly empty arrays. In a separate controlled session, keep track of the source stack, a different stack, an empty magazine and the weapon. Record the class of each actual projectile at the server, the remaining rounds and a refusal of incompatible input. Distinguish inventory eligibility from an action the player completed.
+
+## Check the container and the life of a computed row
+
+[source_verified] Child accessibility in an inventory can depend on the location of an ancestor. Inspect the complete path, especially cargo and proxy cargo, when an apparently valid subassembly refuses a new child. <!-- claim: CLAIM-WPN-ANCESTOR-LOCATION-130 -->
+
+[runtime_verified] In a dedicated diagnostic session, a set of refused operations succeeded after the same supports were placed on the ground. Existing children remained attached when the completed supports moved. Compare the same part and owner across locations before changing slot filters. <!-- claim: CLAIM-WPN-SUPPORT-LOCATIONS-130 -->
+
+[runtime_verified] An assembly calculation lost temporary rows for ruined parts between collection and use. Keeping a strong reference for each collected position through the evaluation restored the physical mass and let nested branches complete without granting the ruined parts their ordinary bonuses. The trial covered a fixed-size scratch buffer. Its results do not establish that global scratch data is safe for recursive or overlapping callers. <!-- claim: CLAIM-WPN-TEMPORARY-ROWS-130 -->
+
+[DESIGN] Exercise intact, ruined and mixed children on both a reused view and a fresh calculation. Check mass independently of modifiers. Replace one item with another of the same class and verify identity, damage and children. Fill the final buffer slot, reject overflow and make sure a following calculation cannot reuse a stale row. Keep entity references out of any retained scratch data.
+
+## Rehearse a change of feed system
+
+[source_verified] A saved weapon state can carry a numeric identifier interpreted by the weapon's finite state machine. A different machine can reuse a number for another state, or lack that number. The same displayed name and mesh offer no compatibility guarantee. <!-- claim: CLAIM-WPN-SAVED-STATE-IDS-130 -->
+
+[DESIGN] Compare the old and new stable state identifiers, the detachable magazine, chamber, internal count, attachments and stored rounds. Retain the old class for recovery when an in-place change cannot preserve saved states. Test a real save and restart on a disposable profile with fixtures for both versions. A memory copy exercises only part of that path.
+
+[source_verified] The internal-magazine reload loop can temporarily attach the source stack to the character's left hand. A rule requiring the source to stay in cargo on every frame can report a valid load as a loss. Check the current inventory location, owner and slot while the weapon manager is active. <!-- claim: CLAIM-WPN-LOAD-STACK-LOCATIONS-130 -->
+
+[runtime_verified] With a chamber-first loop, the first accepted load filled the chamber. The internal count then rose one at a time. Both peers observed the same stack back in cargo between loads. The configured capacity included the chamber on the tested path. Treat that result as a property of the tested firing state machine. <!-- claim: CLAIM-WPN-CHAMBER-FIRST-CYCLE-130 -->
+
+[DESIGN] Bind the actor, gun and stack identities before the first load. Accept a transient hand attachment only while the matching operation is running, on the same actor, with the expected event and stack. At rest require the expected location again. Compare chamber, internal count, loose rounds, ejected rounds and fired events on both peers. Reject the first excess round and test firing, feeding and unloading independently.
+
+## Verify the actual economy tree
+
+[runtime_verified] Defining a separate top-level entry for a loose parent did not install its child when the parent was created as a weapon attachment. Keeping that rule and nesting an attachments group inside the parent item in the weapon entry restored the missing children in a dedicated diagnostic test. <!-- claim: CLAIM-WPN-INLINE-CHILD-RECIPE-130 -->
+
+[DESIGN] Check each occurrence, including the parent, the physical slot, the child and its multiplicity. A global parent-to-child map can leak attachments from one loadout into another. Preserve different loadouts for the same parent and define the loose parent's behavior separately. Reject cycles, missing paths, undeclared classes, extra attachments and accidental probability changes.
+
+[DESIGN] Compare economy creation, a freshly populated debug object and normal inventory insertion under the same compiled configuration. A scripted spawn can choose a specific slot that the economy resolves differently. Test a host with multiple matching slots and inspect the occupied slot even when the expected child is present. Change one list at a time and log the effective order seen by the engine before interpreting a negative result.
+
+[DESIGN] Register both XML files on a disposable mission. Verify the selected storage directory and a startup marker after economy initialization. Keep a negative control without the mission registration. Separate an explicit economy creation request from natural placement, persistence after restart and placement costs. A slow search warning alone cannot establish that an item never spawns.
+
+## Compare the inventory with the custom screen
+
+[runtime_verified] A shared inventory slot allowed parts on unrelated hosts even though the custom assembly screen rejected the same pairs. Confirm both the permission result and a real insertion attempt. <!-- claim: CLAIM-WPN-NATIVE-SHARED-SLOTS-130 -->
+
+[DESIGN] Test matching and foreign profiles, a wrong caliber on a shared slot, and unmodified third-party items. Restrict changes to new operations in the intended class family. Before release, load an existing save with a formerly allowed combination, remove the part, verify recovery, and reject reinsertion where the updated rules require it. A simulated load flag cannot establish that a real save will survive.
+
+## Check a restart without disturbing a live world
+
+[runtime_verified] In a disposable world with no players, a running script and a successful economy initialization did not guarantee a later item save. The economy was idle and the dynamic sectors predated the operation. In a separate non-idle test the save and reload of those identities could be observed. <!-- claim: CLAIM-WPN-ECONOMY-IDLE-SAVE-130 -->
+
+[DESIGN] Read the actual idle state after startup and again after the configured countdown. Use a disposable mission, controlled player activity or a test-only idle setting. Keep production settings and existing player files untouched. A script tick does not prove a save tick.
+
+[runtime_verified] A test restart recovered an older sector after finding an empty newer file. The items under test reappeared after the earlier shutdown left an incomplete generation. In a later run, waiting for stable, populated sector generations before closing avoided that recovery message. <!-- claim: CLAIM-WPN-SECTOR-RECOVERY-130 -->
+
+[DESIGN] Identify the storage path selected by the process. Watch the relevant generations, including numbered files. Check sizes, generation headers, timestamps and hashes across a quiet interval. Include related sector groups. Verify an independent backup after shutdown and before restarting. A restored item does not establish a clean shutdown or validate inventories of absent players.
+
+## Trace host and child through creation
+
+[runtime_verified] Inventory callbacks for some automatic attachments occurred during economy initialization before the mission's test marker. Other automatic creation paths used the same attachment sequence. A time window or a class name alone could not distinguish natural loot from a scripted delivery using the same recipe. <!-- claim: CLAIM-WPN-ATTACHMENT-BIRTH-130 -->
+
+[DESIGN] Mark entry and exit around initialization. Bind a source, host identity, child identity and exact slot to each measured event. Test repeated queries, a refusal followed by an ordinary insertion on another host, a late failure, and a reload with an alternative already fitted. A repair must preserve the instance, its health, quantity and legal player choices. Measure potentially affected creation paths separately.
+
+[runtime_verified] The server script compiler rejected a declaration that tried to modify an engine-defined optics class directly. A script-visible type name or a cast does not establish that the class can be extended with a modded declaration. <!-- claim: CLAIM-WPN-ENGINE-CLASS-OVERRIDE-130 -->
+
+[DESIGN] Check the native declaration, script aliases and actual inheritance before choosing a hook. Compile both sides. If the nearest script class is shared, account for the field cost on unrelated instances, call the inherited method once, and close temporary state on failed requests, deletion and storage load.
+
+## Read the evidence as the engine emits it
+
+[runtime_verified] Passing a named string variable to Print produced a typed wrapper around the marker in a diagnostic log. A reader expecting a literal prefix missed the terminal record even though the script completed. <!-- claim: CLAIM-WPN-LOG-WRAPPER-130 -->
+
+[DESIGN] Check one raw message first. Bind the run, channel, full timestamp, actor and sequence before removing an exact known wrapper. Reject mixed forms, extra suffixes, duplicated records and new channel names. Check the original file hash and pre-shutdown marker count before interpreting a normalized copy.
+
+[DESIGN] Preserve state and equipment evidence even if the script reports no failures. Test the recipe against an independent list of visible components. A perfect match to a recipe that omits an entire subassembly can still produce an unusable or incomplete item.
+
+## Check fit across levels of detail
+
+[offline_tested] A magazine could fit the detailed receiver and still be visible through a simplified side wall. Body and magazine levels changed independently. A different assembly included a full copy of the removable stock in the receiver at several resolutions. <!-- claim: CLAIM-WPN-LODS-SEPARATE-130 -->
+
+[DESIGN] Test each body level against each insert level, including the first-person model. In the detailed pair, intersect the actual surfaces with several cross-sections through the well. Check both edges of the insert and the notch against the release. In lower levels, inspect both side walls, the depth order and the visible silhouette. A coarse closed shell can intersect an internal component with no visible defect. Keep interior intersections separate from missing walls and protrusions.
+
+[DESIGN] Before replacing a simplified section, verify that it shares no vertices or faces with animated parts or proxy triangles. Preserve the material paths, all UV sets, smooth normals, flags, selections and their weights. Compare every untouched level and all accessory frames after writing, then inspect the compiled model. A smaller triangle count is useful only while the result still covers the part it is supposed to hide.
+
+## Repeat permission checks safely
+
+[runtime_verified] A diagnostic layer that repeated an affirmative attachment query on the same pair during creation changed the resulting kit. A negative query was never turned into a positive one. The final inventory revealed the difference even when an earlier permission check returned true. <!-- claim: CLAIM-WPN-PERMISSION-REPEATS-130 -->
+
+[DESIGN] Treat permission checks as observations. Probe repeated calls, re-entry while a parent implementation is running, a peer change, a later denial and an already occupied destination. Verify the resulting attachment, its original identity and parent, removal and a saved-world restart. A transient state that records an attempted call alone cannot certify that another layer subsequently accepted it.
+
+[DESIGN] Preserve both an in-progress capture and the terminal capture of a diagnostic log. A writer may finish a line between reads. Treat a mismatch as inconclusive unless both original hashes, their exact byte prefix and every relevant marker can be verified. Never trim away an error, a repair or a partial test marker to obtain a pass.
+
+## Check the support in the scene and in saved data
+
+[offline_tested] A detachable assembly coincided with faces that were also embedded in the body. Comparing the complete triangles, texture coordinates and materials in the child's frame identified the duplicate. Several other touching components shared a plane with the opposite winding. A position-only match could have removed a legitimate contact surface. <!-- claim: CLAIM-WPN-SHARED-MESH-SEATS-130 -->
+
+[DESIGN] Distinguish an embedded mesh, an always-drawn proxy, a detachable child and an empty mount. Check a bare scene and a populated scene in the client before enabling another part. When a duplicate is proved, preserve selection membership, animation pivots, collision, memory points and references in each level. Verify the empty state, then fit, remove and refit the same item. A shared mesh change affects every existing use of that model.
+
+[DESIGN] For a restart test, compare the complete graph by persistent identity. Record each root, child, class, exact parent and physical slot in addition to counts. Check two identical parts exchanged across hosts, an empty alternative, and an intentionally different legal fit. Reject a result that silently restores all examples to a default position. A server-only world test cannot establish continuity of personal equipment.
