@@ -32286,10 +32286,20 @@
           "source_path": "uv-clean-atlas/scripts/uv_metrics.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV overlap metric optimization proposed by local DeepSeek and validated offline in Blender.",
+          "license": "MIT",
+          "source_hash": "565c03cae679b2903fa0c1cf5b7f5c547d684ee3669726812d9a1f50ef00fe76",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "d875f73328ae79c913fba43a19eed35ec3d65b44",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7573e05ec002d88ecd36f1acb35b94952c3a8058c641e116f99ba145fe6a4368",
+      "output_hash": "565c03cae679b2903fa0c1cf5b7f5c547d684ee3669726812d9a1f50ef00fe76",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -62619,6 +62629,28 @@
       "license": "MIT",
       "output_hash": "7971efc5c6d16b0bb580f50bd60d6ad37a6b9a328ee82ace16c15d394eef1879",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
+      "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Dot-authored focused regression fixtures for exact overlap scores and random state, including degenerate and zero-sample controls; golden scores from the prior function.",
+          "license": "MIT",
+          "source_hash": "45a7e9ce5c63188837283f0f3e7ce38e65edea8b74677b3e2e996d536617f693",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
+          "source_revision": "d875f73328ae79c913fba43a19eed35ec3d65b44",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "45a7e9ce5c63188837283f0f3e7ce38e65edea8b74677b3e2e996d536617f693",
+      "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
     }
