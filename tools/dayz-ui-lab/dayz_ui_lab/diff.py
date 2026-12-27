@@ -609,6 +609,7 @@ def _state_findings(
     document: dict[str, Any],
     widgets: dict[str, dict[str, Any]],
     scenario_document: dict[str, Any],
+    ordered_widgets: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     scenario = document["scenario_id"]
     state_name = document["state"]
@@ -630,10 +631,12 @@ def _state_findings(
         ]
 
     by_name: dict[str, list[dict[str, Any]]] = {}
-    for widget in widgets.values():
+    ordered = widgets.values() if ordered_widgets is None else ordered_widgets
+    for widget in ordered:
         by_name.setdefault(widget["name"], []).append(widget)
-    for matches in by_name.values():
-        matches.sort(key=_source_key)
+    if ordered_widgets is None:
+        for matches in by_name.values():
+            matches.sort(key=_source_key)
 
     findings: list[dict[str, Any]] = []
 
@@ -755,7 +758,11 @@ def analyze_document(
         )
     )
     findings.extend(_overlap_findings(document, widgets, visibility))
-    findings.extend(_state_findings(document, widgets, scenario_document))
+    findings.extend(
+        _state_findings(
+            document, widgets, scenario_document, ordered_widgets=ordered_widgets
+        )
+    )
     return sorted(findings, key=_finding_sort_key)
 
 
