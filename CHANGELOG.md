@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) now cover camera framing, draw order, actual parent labels and independent image evidence.
+
 - [Modular weapon checks](skills/dayz-weapons/references/assembled-item-checks.md) separates fitted geometry, inventory routing, real firing events and delayed particle errors.
 
 - [Anchored item choices](skills/dayz-ui-development/references/anchored-item-choices.md) covers open-state measurements, inventory identity, preview stability and the final Back handler.

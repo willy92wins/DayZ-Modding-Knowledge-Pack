@@ -37,3 +37,69 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [runtime_verified] DayZDiag 1.30.164484 rejected a call with two inline widget lookups and a compound selection expression. The diagnostic named a conversion from `Class` to `Widget` on the first argument. The same package loaded after extracting the widget arguments to typed locals and assigning the selection test, including an explicit null comparison, to a `bool`. These edits were made together, so the diagnostic does not establish which subexpression caused the failure. <!-- claim: CLAIM-UI-TYPED-WIDGET-ARGS-130 -->
 
 [DESIGN] Reproduce the load with the real script module on both peers. Keep a passing build with the same remaining package entries. Exercise empty, installed, proposed and removal states separately. A translated test can check branching without compiling the original expression.
+
+## Readable choices in a small tile
+
+[DESIGN] Give the slot, the item and the state different jobs. The slot tells the player what fits. Each open choice identifies a particular model or an explicit empty option. The selected tile and the proposed change must remain distinguishable after a pointer leaves the grid. Keep the full localized name in the details and confirmation, including the parent when two mounts expose similar sockets.
+
+[offline_tested] Two parts can have distinct full names and still become indistinguishable as short labels. Group choices by each slot the item can actually occupy, including alternate slots. Trim and normalize labels, compare case-insensitively and report both class names on collision. A short label should survive the width budget without an ellipsis. Rejecting a duplicate within an unrelated slot would hide a valid reuse. <!-- claim: CLAIM-UI-ITEM-SHORT-LABELS-130 -->
+
+[DESIGN] Reserve the chevron, status glyph, padding and a small rounding margin before measuring the title. Measure labels together with any pending-change prefix. Use the actual localized text, font, rendered size and fallback glyphs. An advance table from the local font can screen the whole catalogue offline. Check the marginal cases in the engine after the widget has its actual dimensions. Keep the font files and extracted glyph data out of distributed examples.
+
+## Keep a guide on the visible part
+
+[source_verified] The preview exposes its item, orientation, position and view index. An entity supplies local memory points and transforms between model and world space. Read the visible entity on every change of preview. A clone can carry a different tree from the object the server owns. <!-- claim: CLAIM-UI-ITEM-LIVE-TRANSFORMS-130 -->
+
+[runtime_verified] In a multiplayer diagnostic capture, some child entities returned local coordinates with both horizontal axes reversed relative to the authoring mesh. The named endpoints changed sign along with the basis. Applying the authoring coordinates directly displaced a surface witness. Expressing the witness as a fraction between the two corresponding named points, rebuilding it from the live pair and transforming through the displayed root removed that reversal in the measured views. <!-- claim: CLAIM-UI-ITEM-AXIS-PAIR-130 -->
+
+[DESIGN] For each non-degenerate axis, take the signed difference between the two named endpoints in the source model, then divide the offset of the witness from the first endpoint by that difference. Rebuild the live point from the same first endpoint and signed span. Preserve the correspondence even if a point named minimum has the larger coordinate. Sorting is appropriate later, when forming an envelope. Reject missing points, a near-zero span, an unexpected change of basis or a different model revision. An arbitrary rotation requires a full verified transform.
+
+[DESIGN] To frame an assembly, transform all eight corners of each child's active bounds into root space before combining bounds. Check the root's view hint independently of the combined centre. Record the full screen rectangle of the preview, including its parents' offsets. Test camera orbit and model rotation as separate hypotheses. A visually plausible silhouette can still project anchors onto the wrong pieces. Use a held-out host, a nested child, and both a proposed and an installed configuration. Mask any overlapping controls. Score the outline in both directions and test each visible point against the front surface of its own mesh.
+
+[DESIGN] Collect a fresh reference image before arming time-sensitive captures. Pair each subsequent frame with the client timestamps for entry and exit, the same session and the corresponding server revision. A late frame with the correct-looking model is inconclusive. Keep raw interaction, rendering and shutdown results separate. Preserve every diagnostic from the original run.
+
+## Separate layout, draw order and input
+
+[runtime_verified] An attached magazine appeared in a preview even though the camera behaved as if its bounding box were absent. Keeping the mesh and omitting only that box predicted the outline of the assembled control. The original widget clipped the magazine. Increasing the height around the same centre preserved scale on this width-limited example. Check other model families and aspect ratios separately. <!-- claim: CLAIM-UI-ITEM-MAG-FRAMING-130 -->
+
+[DESIGN] Run a four-way comparison before adjusting the model. Compare a bare host, a fitted part, a magazine and the complete assembly. Render every visible mesh in the reference calculation, including fixed visual proxies without inventory entities. Vary only the set of boxes used for framing. Keep first and last views independent. Record margin to each edge and test the opaque pixels of the new silhouette against all occupied screen regions.
+
+[runtime_verified] In a diagnostic layout the same canvas strokes passed behind the preview at sort values 0, 1 and 15. They passed in front at 100. Raising the whole layout to 950 in a second test hid the preview while leaving its surrounding widgets visible. Restoring the root order recovered the image. These numbers describe the tested hierarchy. <!-- claim: CLAIM-UI-PREVIEW-DRAW-ORDER-130 -->
+
+[DESIGN] Test the layer in the same parent as the preview. Draw a diagnostic stroke across both a solid part of the object and an empty reference patch. Check the colour on both sides. Paint labels over the guide, keep cards and the open grid above both, and make decorative overlays ignore pointer input. Remove the diagnostic strokes before delivery. Replay clicks through occupied and transparent portions of each layer.
+
+[runtime_verified] A 13-pixel font request produced text measuring 19 pixels high on a tested layout. A label area based only on the requested font size clipped the text. Recheck the rendered height after assigning text and settling the layout. Leave room for the outline and move a top label clear of its own endpoint. <!-- claim: CLAIM-UI-PREVIEW-MEASURED-HEIGHT-130 -->
+
+[DESIGN] A preview can overlap a button's rectangle even when there is no overlap with the visible mesh. Check both rectangles for input and the actual silhouette for visibility. During a selection the open grid can cover a different slot's guide. Preserve the source square, its chevron and the action controls, then verify the closed state again. At each screen height, test opening above, below, near both sides, with the stats panel folded and with a pending edit.
+
+## Distinguish a camera error from a model error
+
+[runtime_verified] A dedicated server reported a zero displacement for some fitted children while the client resolved the expected socket offsets. A preview image, its client-side transform and the matching compiled model agreed on the displaced position. A successful inventory operation alone gave no evidence of the rendered placement. <!-- claim: CLAIM-UI-CHILD-POSE-PEERS-130 -->
+
+[DESIGN] Capture a client transform and identify the same equipped object and parent on the server. Compare both against the exact compiled proxy and the source. Save the difference by axis. Use the observed client pose for image checks and retain a separate finding for any server discrepancy. Avoid treating the two readings as interchangeable.
+
+## Check the pose before tuning the camera
+
+[runtime_verified] An assembly in a preview could show a fixed mesh without a separate inventory entity. A different preview showed fitted accessories while the root and the magazine were missing. The second image was incomplete even though the expected items were present in the inventory tree. <!-- claim: CLAIM-UI-PREVIEW-STATIC-BRANCH-130 -->
+
+[DESIGN] Resolve each drawn surface from the deployed model. Check root geometry, registered child slots, static proxies and ordinary inventory children separately. Project each candidate with a depth test. Count its pixels outside all other meshes and outside UI decoration. An empty exclusive area gives no visual evidence either way. Check again with the item removed or the viewpoint changed. If two meshes share a surface, compare triangle corners, winding, material and UVs before classifying a duplicate.
+
+[DESIGN] When the first image is incomplete, record the widget size and pose alongside the object identity and inventory tree. Test a fresh item, the same binding after a wait, a direct refresh, a clear followed by a rebind, switching to a known control and back, and a new instance. Record the first bad frame as well as later ones. Keep capture validity separate from visual correctness. Discard frames from other windows or other sessions.
+
+[runtime_verified] Reading vertex positions from a live diagnostic model caused an access violation in a controlled client probe. Successful compilation and a nonzero vertex count did not establish that the call was safe for that geometry. <!-- claim: CLAIM-UI-LOD-PROBE-BOUNDARY-130 -->
+
+[DESIGN] Read triangle data offline from the exact authored and compiled models. In the client record supported attachment and memory-point transforms. Compare them with both models in the same frame and retain any discrepancy. Avoid adding experimental mesh readback to a menu, a scheduled update or a multiplayer session.
+
+## Name the actual parent in the details panel
+
+[source_verified] The current inventory location supplies the parent, item, location type and physical slot. To confirm a mounted part, look up the occupant of that slot on that parent. Read the actual location again after the inventory has settled. <!-- claim: CLAIM-UI-ITEM-PARENT-LOCATION-130 -->
+
+[offline_tested] Replaying client inventory trees exposed misleading support labels. A dependency list sometimes named the first possible support when another item carried the part. It could also name a support for an object attached directly to the root. Matching the concrete parent, slot and occupant resolved both cases in the replay. <!-- claim: CLAIM-UI-ITEM-PARENT-IDENTITY-130 -->
+
+[DESIGN] Distinguish three questions. Where does this installed object live? Where would this proposed item go? What is missing from this empty slot? Read a current location for the first question and the same resolver used for the real operation for the second. For the third, identify the first missing bridge to a legal target. A handguard might already be mounted while a short rail section on it is still missing. Suppress stale text during a transfer. Test direct and nested children, two identical mounts, missing supports, a pending replacement and a moved item.
+
+## Calibrate a preview with a held-out assembly
+
+[offline_tested] A measured set of unrotated previews fit a perspective model with a focal length of half the screen height divided by the tangent of ten degrees. Projecting the corners of the active bounds and fitting the limiting dimension to about 92 percent of the widget predicted the reference outline. An attachment could alter the centre and distance together. These values are starting hypotheses for reproducing that camera. Validate them again on a different profile, screen height, view and game version. <!-- claim: CLAIM-UI-PREVIEW-CALIBRATION-130 -->
+
+[DESIGN] Take right, up and forward unit vectors from the verified camera basis. For a point relative to the assembled centre, compute depth as the camera distance minus the component pointing toward the camera. Reject invalid or nonpositive depths. Scale each transverse component by focal length divided by depth, then apply the measured screen signs and widget centre. Estimate distance from the dominant dimension, project all corners, and refine until each projected edge stays within its budget. Measure error on a second item before using the result to draw a guide. Recheck when changing the preview index, orbit, attachments or zoom.
