@@ -23908,10 +23908,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
           "source_revision": "kp-update-inbc-normal-convention@2026-10-03",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art analysis: local DeepSeek proposal independently validated offline; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "9ee8eb6cc0b1a2f19d56fc079d24f5530c2036f53619808dc029dee64a15208c",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
+          "source_revision": "20719e6aa7ae7b19377dd3b5b031a810fe35baf0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fee9d6d0cc59ec09e9617f761eaeb902b5d2705fb792e4b37e078f713601654d",
+      "output_hash": "9ee8eb6cc0b1a2f19d56fc079d24f5530c2036f53619808dc029dee64a15208c",
       "output_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -23930,10 +23940,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
           "source_revision": "kp-update-inbc-normal-convention@2026-10-03",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art analysis: local DeepSeek proposal independently validated offline; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "ce2e21200a80b3a8a27017d5128608fe5e9965a80a04c225de9256fc5f965969",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
+          "source_revision": "20719e6aa7ae7b19377dd3b5b031a810fe35baf0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "afa0990de2de486ea5aa9f25031df039c141dd00f86c7fd34cd1353cc656f4bc",
+      "output_hash": "ce2e21200a80b3a8a27017d5128608fe5e9965a80a04c225de9256fc5f965969",
       "output_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
