@@ -101,6 +101,8 @@ This skill compiles patterns extracted from LM_Planes (Workshop ID `3730564764`)
   `:547-554`). Meta-lesson: when diagnosing "custom vehicle inputs read 0 in the seat", extract and
   read the `modded_Inputs.xml` of the CLOSEST-architecture shipped mod (RFFS for CarScript+SyncedValue),
   not the ones that run their own Pawn (MH6/Expansion) — those don't answer the context/priming question.
+  To fly it from a test, the reads of the axes need the door for a mod's own key: one function that asks
+  `MCPHeldInput` first ([what an input override reaches](../dayz-mcp-verify/references/dayz-1-30-mcp-verify.md#what-an-input-override-reaches-and-the-door-for-a-mods-own-key-measured-2026-12-27)).
 - **Kinematic `SetVelocity` DOES fly a CarScript — a rubberband is client smoothing fighting native
   replication, NOT the mode** (added 2026-07-13, LFHeli, CORRECTED — an earlier draft here wrongly
   concluded "pivot to force-based"; kinematic works). RFFS (shipped, time-tested) flies with RAW
