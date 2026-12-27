@@ -671,20 +671,31 @@ def validate_skills(root: Path) -> list[dict[str, object]]:
     return sort_findings(findings)
 
 
+_FENCE_MARKER_PATTERN = re.compile(r"\s*(`{3,}|~{3,})(.*)", re.DOTALL)
+
+
+def _fence_after(line: str, fence: str | None) -> str | None:
+    """The fence that is open after *line*, given the one open before it.
+
+    A fence is closed by a run of its own character, at least as long and with
+    nothing after it. A backtick in the rest of an opening line makes that line
+    a code span, not a fence.
+    """
+    match = _FENCE_MARKER_PATTERN.match(line)
+    if match is None:
+        return fence
+    marker, rest = match.groups()
+    if fence is None:
+        return None if marker[0] == "`" and "`" in rest else marker
+    closes = marker[0] == fence[0] and len(marker) >= len(fence) and not rest.strip()
+    return None if closes else fence
+
+
 def _without_fenced_blocks(lines: Iterable[str]) -> Iterable[tuple[int, str]]:
     fence: str | None = None
     for line_number, line in enumerate(lines, 1):
-        stripped = line.lstrip()
-        marker_match = re.match(r"(`{3,}|~{3,})", stripped)
-        if marker_match:
-            marker = marker_match.group(1)
-            if fence is None:
-                fence = marker[0]
-            elif marker[0] == fence:
-                fence = None
-            yield line_number, ""
-            continue
-        yield line_number, "" if fence else line
+        before, fence = fence, _fence_after(line, fence)
+        yield line_number, line if before is None and fence is None else ""
 
 
 # A Markdown code span: an opening backtick run, content, and a closing run of
@@ -720,19 +731,11 @@ def _mask_inline_code_outside_fences(text: str) -> str:
             outside.clear()
 
     for line in lines:
-        marker_match = re.match(r"(`{3,}|~{3,})", line.lstrip())
-        if marker_match:
-            flush()
-            result.append(line)
-            marker = marker_match.group(1)
-            if fence is None:
-                fence = marker[0]
-            elif marker[0] == fence:
-                fence = None
-            continue
-        if fence is None:
+        before, fence = fence, _fence_after(line, fence)
+        if before is None and fence is None:
             outside.append(line)
         else:
+            flush()
             result.append(line)
     flush()
     return "\n".join(result)
@@ -1422,6 +1425,84 @@ def validate_conflict_markers(root: Path) -> list[dict[str, object]]:
     return sort_findings(findings)
 
 
+# What UTF-8 text with LF or CRLF line endings never needs: the C0 controls other
+# than tab and line feed, a CR that does not end a line, and DEL.
+CONTROL_CHARACTER_PATTERN = re.compile(
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]|\r(?!\n)"
+)
+
+
+def _escaped_excerpt(text: str, at: int) -> str:
+    """The 40 characters on each side of *at*, control characters as \\xNN."""
+    return re.sub(
+        r"[\x00-\x1f\x7f]",
+        lambda match: f"\\x{ord(match.group(0)):02x}",
+        text[max(0, at - 40) : at + 41],
+    )
+
+
+def validate_control_bytes(root: Path) -> list[dict[str, object]]:
+    """Report the bytes a shell escape leaves where a word lost its first letter.
+
+    In a double-quoted PowerShell string a backtick starts an escape, so a code
+    span such as `for`, written that way, reaches the file as a form feed and
+    "or", with no error.
+
+    TEXT-CONTROL-BYTE: a control byte in a tracked text file, fenced blocks
+    included. A file is binary when it has a NUL byte in its first 8000 bytes,
+    git's test, unless its suffix is in TEXT_SUFFIXES: `0 writes a NUL.
+
+    TEXT-STRAY-TAB: a tab between words in a Markdown file, outside fenced
+    blocks, which is what `t leaves. Indentation is not reported.
+
+    A `n only splits the line, and this check cannot tell it from a line ending;
+    the same goes for a `r that a later tool turned into one.
+    """
+    root = Path(root).resolve()
+    findings: list[dict[str, object]] = []
+    for relative in git_tracked_files(root):
+        path = root / relative
+        if not path.is_file():
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        suffix = path.suffix.lower()
+        if b"\0" in data[:8000] and suffix not in TEXT_SUFFIXES:
+            continue
+        text = data.decode("utf-8", "replace")
+        lines = text.split("\n")
+        if CONTROL_CHARACTER_PATTERN.search(text):
+            for line_number, line in enumerate(lines, 1):
+                ending = "\n" if line_number < len(lines) else ""
+                match = CONTROL_CHARACTER_PATTERN.search(line + ending)
+                if match:
+                    findings.append(
+                        finding(
+                            "TEXT-CONTROL-BYTE",
+                            path=relative,
+                            line=line_number,
+                            message="A tracked text file contains a control byte, as a PowerShell backtick escape leaves.",
+                            evidence=_escaped_excerpt(line, match.start()),
+                        )
+                    )
+        if suffix == ".md" and "\t" in text:
+            for line_number, line in _without_fenced_blocks(lines):
+                words = line.strip()
+                if "\t" in words:
+                    findings.append(
+                        finding(
+                            "TEXT-STRAY-TAB",
+                            path=relative,
+                            line=line_number,
+                            message="A Markdown line has a tab between words outside a fenced block, as a PowerShell `t leaves.",
+                            evidence=_escaped_excerpt(words, words.index("\t")),
+                        )
+                    )
+    return sort_findings(findings)
+
+
 def validate_router(root: Path) -> list[dict[str, object]]:
     """The generated install router renders, fits its description cap, lists every skill."""
     from .install import DESCRIPTION_LIMIT, TEMPLATE_PATH, render_router, router_description
@@ -1497,6 +1578,7 @@ def validate_repo(root: Path) -> dict[str, object]:
         "moved_exact": validate_moved_exact(root),
         "generated": validate_generated(root),
         "conflict_markers": validate_conflict_markers(root),
+        "control_bytes": validate_control_bytes(root),
         "claims": validate_claims(root),
         "declared_counts": validate_declared_counts(root),
         "links": validate_links(root),

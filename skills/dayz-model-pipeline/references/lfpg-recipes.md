@@ -484,7 +484,7 @@ Named Selections:
 
 Use this checklist for any new LFPG device:
 
-```markdown
+````markdown
 ## Recipe: [Device Name]
 
 **Status**: [Alpha/Beta/Production], [file size] p3d
@@ -521,7 +521,7 @@ class lfpg_[device_name]
 - [Mounting constraints]
 - [Electrical connection rules]
 - [Script integration points]
-```
+````
 
 ---
 
