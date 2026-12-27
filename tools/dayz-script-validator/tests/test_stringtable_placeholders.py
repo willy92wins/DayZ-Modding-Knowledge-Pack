@@ -135,6 +135,157 @@ class PlaceholderCliTests(unittest.TestCase):
                 self.assertEqual(r.returncode, 2)
                 self.assertEqual(r.stdout, "")
 
+    def test_all_quoted_single_line_rows_with_mixed_line_endings(self):
+        r = self.invoke(
+            b'"Language","English","French"\r\n'
+            b'"STR_ESC","%1 %2","%2 ""quoted"" %1"\n'
+            b'"STR_EMPTY","plain",""\r'
+            b'"STR_LAST","%3","%3"'
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("2 cells checked, 0 placeholder mismatches", r.stdout)
+        self.assertIn("1 blank cells skipped (not checked)", r.stdout)
+
+    def test_quoted_multiline_with_quote_free_chunks_and_embedded_newlines(self):
+        r = self.invoke(
+            b'Language,English,French\r\n'
+            b'STR_MULTI,"%1, %1\r'
+            b'plain, chunk without quote\n'
+            b'more text\r\n'
+            b'""escaped"" %1","%1 %1 %1"\r\n'
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("1 cells checked, 0 placeholder mismatches", r.stdout)
+
+    def test_mixed_quoted_and_unquoted_fields_still_parse(self):
+        r = self.invoke(
+            b'"Language",English,"French"\n'
+            b'"STR_A",%1,"%1"\n'
+            b'STR_B,"%2",%2\n'
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("2 cells checked, 0 placeholder mismatches", r.stdout)
+
+    def test_quoted_fast_path_does_not_hide_malformed_rows(self):
+        cases = (
+            ("stray quote",
+             b'"Language","English","French"\n"STR_A","%1",bad"quote"\n',
+             "line 2: field 3: stray double quote"),
+            ("trailing content",
+             b'"Language","English","French"\n"STR_A","%1","text"x\n',
+             None),
+            ("unterminated",
+             b'"Language","English","French"\n"STR_A","%1","still open\n',
+             None),
+        )
+        for name, content, message in cases:
+            with self.subTest(case=name):
+                r = self.invoke(content)
+                self.assertEqual(r.returncode, 2)
+                self.assertEqual(r.stdout, "")
+                self.assertIn("error:", r.stderr)
+                if message:
+                    self.assertIn(message, r.stderr)
+
+    def test_long_all_quoted_row_with_bad_tail_is_rejected(self):
+        long_cell = b'a""' * 3000
+        r = self.invoke(
+            b'"Language","English","French"\r\n'
+            b'"STR_LONG","%1","' + long_cell + b'"x"\r\n'
+        )
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("error:", r.stderr)
+
+
+class QuoteGuardTests(unittest.TestCase):
+    def load_tool(self):
+        spec = importlib.util.spec_from_file_location("placeholder_guard_tests", TOOL)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_plain_chunks_preserve_original_lines_and_line_endings(self):
+        tool = self.load_tool()
+        chunks = ["a,b\n", "c,d\r", "e,f\r\n", "g,h"]
+        yielded = list(tool._quote_guard(iter(chunks)))
+        self.assertEqual(yielded, chunks)
+        for got, original in zip(yielded, chunks):
+            self.assertIs(got, original)
+
+    def test_quote_free_chunk_inside_quoted_field_keeps_state_and_field(self):
+        tool = self.load_tool()
+        chunks = ['a,"open', "x,y\n", 'close",bad"quote\n']
+        guard = tool._quote_guard(iter(chunks))
+        self.assertIs(next(guard), chunks[0])
+        self.assertIs(next(guard), chunks[1])
+        with self.assertRaisesRegex(
+                tool.TableError,
+                r"line 3: field 3: stray double quote in unquoted field"):
+            next(guard)
+
+    def test_plain_chunk_resets_dangling_qq_and_tail_states(self):
+        tool = self.load_tool()
+        for first in ('"done"', '"done"x'):
+            with self.subTest(first=first):
+                chunks = [first, "x,y\n", 'bad"quote\n']
+                guard = tool._quote_guard(iter(chunks))
+                self.assertIs(next(guard), chunks[0])
+                self.assertIs(next(guard), chunks[1])
+                with self.assertRaisesRegex(
+                        tool.TableError,
+                        r"line 3: field 1: stray double quote in unquoted field"):
+                    next(guard)
+
+    def test_stray_quote_after_skipped_plain_rows_keeps_line_and_field(self):
+        tool = self.load_tool()
+        chunks = [
+            "plain,row\n", '"quoted",ok\r', "plain,row\r\n", 'ok,bad"quote\n',
+        ]
+        guard = tool._quote_guard(iter(chunks))
+        for chunk in chunks[:3]:
+            self.assertIs(next(guard), chunk)
+        with self.assertRaisesRegex(
+                tool.TableError,
+                r"line 4: field 2: stray double quote in unquoted field"):
+            next(guard)
+
+    def test_string_subclasses_and_custom_iterables_use_original_scan(self):
+        tool = self.load_tool()
+
+        class LyingStr(str):
+            def __contains__(self, item):
+                return False
+
+            def endswith(self, suffix):
+                return True
+
+        guard = tool._quote_guard([LyingStr('a"b\n')])
+        with self.assertRaisesRegex(
+                tool.TableError,
+                r"line 1: field 1: stray double quote in unquoted field"):
+            next(guard)
+
+        class Chunk:
+            def __init__(self, text):
+                self.text = text
+
+            def __iter__(self):
+                return iter(self.text)
+
+        plain = Chunk("a,b\n")
+        guard = tool._quote_guard([plain])
+        self.assertIs(next(guard), plain)
+        with self.assertRaises(StopIteration):
+            next(guard)
+
+        bad = Chunk('x"y\n')
+        guard = tool._quote_guard([bad])
+        with self.assertRaisesRegex(
+                tool.TableError,
+                r"line 1: field 1: stray double quote in unquoted field"):
+            next(guard)
+
 
 
 class PlaceholderCheckTests(unittest.TestCase):
