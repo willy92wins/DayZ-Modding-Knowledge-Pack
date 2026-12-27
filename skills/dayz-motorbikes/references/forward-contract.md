@@ -20,28 +20,7 @@ This document establishes the complete specification for creating a new motorbik
   - *Consumer*: Enfusion engine and `VehicleLightsComponent.c`.
 
 ### `class Crew` Block
-- [EXACT] Seat definitions (`config.cpp:67-85`):
-  ```cpp
-  class Crew
-  {
-      class Driver
-      {
-          actionSel = "seat_driver";
-          proxyPos = "crewDriver";
-          getInPos = "pos_driver";
-          getInDir = "pos_driver_dir";
-          isDriver = 1;
-      };
-      class CoDriver: Driver
-      {
-          actionSel = "seat_driver";
-          proxyPos = "crewCoDriver";
-          getInPos = "pos_codriver";
-          getInDir = "pos_codriver_dir";
-          isDriver = 1;
-      };
-  };
-  ```
+- [EXACT] `Driver` and `CoDriver: Driver` (`config.cpp:67-85`), each with `actionSel`, `proxyPos`, `getInPos`, `getInDir` and `isDriver = 1`. The values, and what each one names in the model, are in [config-contract.md](config-contract.md) §1.
   - *Consumer*: `ActionGetInTransport.c:81-100` and `Transport.CrewMember()`.
 
 ### `class SimulationModule` Block
@@ -60,14 +39,12 @@ This document establishes the complete specification for creating a new motorbik
     - `class Rear: Rear`: `maxBrakeTorque = 1200;`, `wheelHubMass = 10;`, `driveRatio = 10.2789;`, `animDamper = "damperback";`, `inventorySlot = "MiMoto_Wheel_2";`, `class Suspension { stiffness = 7000; compression = 750; damping = 1350; travelMaxUp = 0.058; travelMaxDown = 0.043; };`.
 
 ### Animation Sources (`AnimationSources`)
-- [EXACT] Declare minimum sources (`config.cpp:112-148, 348-368`):
-  - `damper_1` and `damper_2` (`source = "user";`).
-  - `AnimHitWheel_1` and `AnimHitWheel_2` (`source = "Hit"; hitpoint = "HitWheel_1/2"; raw = 1;`).
-  - `HideDestroyed_1_1` through `_2_2` (`source = "user";`).
-  - If flip-up seat is present: `SeatDriver` (`source = "user"; initPhase = 0.0; animPeriod = 1.0;`).
+- [EXACT] The wheels, the steering and the suspension are not declared here: the engine drives the sources that `class Wheels` names (`config.cpp:88-106`), and the model needs an animation for each one it uses (§3.A).
+- [DESIGN] Declare only the sources that your script moves. With a flip-up seat that is `SeatDriver` (`source = "user"; initPhase = 0; animPeriod = 1;`, `config.cpp:362`).
+- [EXACT] The vanilla bikes also declare `damper_1` and `damper_2`, and inherit `HideDestroyed_*` and `AnimHitWheel_*` from the base class (`config.cpp:112-148, 348-368`). No animation of their models uses any of them ([config-contract.md](config-contract.md) §3).
 
 ### Damage System (`DamageSystem`)
-- [EXACT] Define `GlobalHealth` (1000 HP) and DamageZones of `Motorbike_01` (`config.cpp:369-519`, with `GUIInventoryAttachmentsProps` at `:491-514`):
+- [EXACT] Define `GlobalHealth` (1000 HP) and DamageZones of `Motorbike_01` (on 1.30.164484 `config.cpp:369-495`), and `GUIInventoryAttachmentsProps` next to `DamageSystem`, not inside it (`:496-519`; [config-contract.md](config-contract.md) §4):
   - `Chassis`: 1000 HP, `componentNames[] = {"dmgZone_chassis"}`.
   - `Fender`: 200 HP, `componentNames[] = {"dmgZone_fender"}` (transfer target for `Front`).
   - `Engine`: 1000 HP, `transferToGlobalCoef = 1;`, `inventorySlots[] = {"SparkPlug"}`.
@@ -167,12 +144,12 @@ class MiMoto extends MotorbikeScript
 
 ## 3. WHAT NEEDS TO BE MEASURED IN THE P3D
 
-Since binary `.p3d` files cannot be read in plain text, the modder **must measure** the following mandatory elements on their 3D model before compiling the addon, using `dayz-p3d-audit` or `py3d` tools:
+The modder **must measure** the following elements on their 3D model before compiling the addon, using `dayz-p3d-audit` or `py3d` tools. What the two vanilla models have in each place is in [vanilla-p3d-anatomy.md](vanilla-p3d-anatomy.md).
 
 ### A. Skeleton Bones in `model.cfg`
 1. **`drivewheel` [MANDATORY]**: The front fork and handlebars must have this exact name. `MotorbikeScript.c:1125` executes `GetBoneIndex("drivewheel")` to attach the headlight cone. If the bone is named differently, the headlight will not rotate with steering.
-2. **`damperfront` and `damperback`**: names passed by config in `animDamper` (`config.cpp:95, 103`); they must exist as `model.cfg` animations with their bone [UNVERIFIED: vanilla `model.cfg` is not in the extraction].
-3. **`wheelfront`/`wheelback` and `turnfront`/`turnback`**: rotation (`animRotation`) and turning (`animTurn`) animations for each wheel, along with `wheelHub` names `wheel_1_damper_land` and `wheel_2_damper_land` (`config.cpp:90-105`).
+2. **`damperfront` and `damperback`**: names passed by config in `animDamper` (`config.cpp:95, 103`). They are animation sources, so `model.cfg` needs an animation that uses each: in the vanilla models `damperfront` slides the bone `damper_1` and `damperback` turns `damper_2`, the swingarm (`vanilla-p3d-anatomy.md` §2).
+3. **`wheelfront`/`wheelback` and `turnfront`**: the sources of the wheel's spin (`animRotation`) and of the steering (`animTurn`), on `wheel_1`, `wheel_2` and `drivewheel`. For the rear wheel the config also names `turnback` (`config.cpp:101`), which no vanilla animation uses.
 
 ### B. Required Memory Points in LOD Memory
 Names verified in script: lights `MotorbikeScript.c:69-71`, `engine` `:139-140` (1.30.164289 `:181`), `ptcExhaust_end`/`ptcExhaust_start` `:184, 188`, `ptcDustPos`/`ptcEnginePos` `:200-201`, `refill` `Transport.c:121-122` and `ActionFillFuel.c:13`; crew points come from `class Crew` (`config.cpp:67-85`).
@@ -180,22 +157,23 @@ Names verified in script: lights `MotorbikeScript.c:69-71`, `engine` `:139-140` 
    - `light_1_1` (headlight origin) and `light_1_1_dir` (normal vector where headlight focuses).
    - `light_1_2_reverse` (origin for rear tail and brake light).
 2. **Crew and Mounting**:
-   - `seat_driver` (driver seat selection for cursor interaction).
-   - `crewDriver` and `crewCoDriver` (points where player proxies are seated).
+   - `seat_driver`: the script wants the player within 1 m of it (`MotorbikeScript.c:492-512`). It is also the View Geometry selection for the cursor.
    - `pos_driver` and `pos_driver_dir` (position and orientation where player walks to get on).
    - `pos_codriver` and `pos_codriver_dir`.
+   - `crewDriver` and `crewCoDriver` are not Memory points: they are the bones of the two crew proxies, in the visual LODs and in View and Fire Geometry.
 3. **Particle Effects (VFX)**:
    - `engine` (position for water drowning detection).
    - `ptcExhaust_start` and `ptcExhaust_end` (exhaust smoke emission vector).
-   - `ptcEnginePos` (smoke from overheated or ruined engine).
+   - `ptcEnginePos` (smoke from overheated or ruined engine). Neither vanilla bike has it, so theirs starts at the model's origin (`VehicleVFXComponent.c:115-121`).
    - `ptcDustPos` (dust cloud kicked up behind vehicle).
 4. **Refueling**:
-   - `refill` (fuel cap position consumed by `ActionFillFuel`).
+   - `refill` (fuel cap position consumed by `ActionFillFuel`), and a View Geometry selection with the same name, which is what the player has to look at (`ActionFillFuel.c:54-62`).
 
 ### C. Geometric LODs
 1. **LOD Geometry**:
-   - Main chassis collision box.
-   - Component named `"geotohide"` containing the stand or kickstand, toggled at speed by `speedGeomActivation`.
+   - Main chassis collision boxes.
+   - `wheel_1_damper_land` and `wheel_2_damper_land`, one box each: the `wheelHub` of each wheel (`config.cpp:96, 104`).
+   - Selection `geotohide` with the lower boxes of the body, toggled at speed by `speedGeomActivation`. It is not the kickstand, which has no box in either vanilla model (`vanilla-p3d-anatomy.md` §4).
 2. **LOD View Geometry**:
    - Convex for occlusion calculation and proxy positioning on server.
 3. **LOD Fire Geometry**:

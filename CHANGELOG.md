@@ -129,6 +129,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the source of both builds and not exercised in the game. Also corrected: `vehicle_enter` needs a `uid` for the server
   seat, the get-in step of `dayz-motorbikes` runs the player's action and not the MCP seat, which skips it, and the
   CivilianSedan figures of `dayz-vehicles` say that they were almost certainly measured on 1.29.
+- `dayz-motorbikes`: `references/config-contract.md` no longer copies the `config.cpp` of the vanilla motorbikes, and
+  `references/vanilla-p3d-anatomy.md` no longer lists the whole contents of their models (2026-12-27). Both are now
+  tables of names, values on the two bikes, lines and who reads each, with the way to read the source in your own copy
+  of the game. They were read again on 1.30.164484, and that corrected the skill: `geotohide` holds the lower boxes of
+  the body and not the kickstand; neither vanilla bike has the `ptcEnginePos` point; no animation of their models uses
+  the sources `damper_1`, `damper_2`, `HideDestroyed_*` and `AnimHitWheel_*`; `crewDriver` and `crewCoDriver` are
+  bones, not Memory points; and `GUIInventoryAttachmentsProps` goes next to `DamageSystem`. Nothing was run in the
+  game for this change.
 - `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
   Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
   `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note

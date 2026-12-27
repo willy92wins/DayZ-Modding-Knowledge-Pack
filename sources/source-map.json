@@ -4329,10 +4329,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Changelog entry for the dayz-motorbikes references that cite the vanilla data instead of copying it. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "fc5720299652d2e72b95013f0dfe26e61e4f8849eda191d7d02783fdd25afb21",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9568db02f50ad2b57bc71a09fc29afc3f65a038724536d01cc7de60276fc8942",
+      "output_hash": "fc5720299652d2e72b95013f0dfe26e61e4f8849eda191d7d02783fdd25afb21",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -27990,10 +28000,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One phrase in each file: they point to the dayz-motorbikes references, which no longer quote the vanilla config or list the whole contents of the models. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a636c138c2233993349c6460352bb31035300364a661dc3bba8d3cf7fa93c003",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "1c8f3c5cc7edcd12c219969801ec2b3254c232c1d72a2bd4ee77211d2d823b83",
+      "output_hash": "a636c138c2233993349c6460352bb31035300364a661dc3bba8d3cf7fa93c003",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -51699,10 +51719,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6535465ff86fa79d6fb38c72b15be100ad651a16a4d70725ff453c3047839609",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "0420dace04b1cc0f06ab893be0b5a8894643a94541a80ef6092957e24f4ada28",
+      "output_hash": "6535465ff86fa79d6fb38c72b15be100ad651a16a4d70725ff453c3047839609",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51823,10 +51853,20 @@
           "source_path": "skills/dayz-motorbikes/references/config-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9ff9bb154a850a7b480b4e5da88044339678d7eda3979121034ec7b3d28fedfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/config-contract.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ea5919ec01258240df645e4eb12ac3d37eff4225ae347a15259ce7d41d159368",
+      "output_hash": "9ff9bb154a850a7b480b4e5da88044339678d7eda3979121034ec7b3d28fedfa",
       "output_path": "skills/dayz-motorbikes/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51885,10 +51925,20 @@
           "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "87c4db7079d8fbbce494237b12d1fda3f05dac381c1b6d064db9373c905dfd98",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "80893f095d48978e2e538464160797ecc203831b0a0955d90fdb3bb4d8ee5c21",
+      "output_hash": "87c4db7079d8fbbce494237b12d1fda3f05dac381c1b6d064db9373c905dfd98",
       "output_path": "skills/dayz-motorbikes/references/forward-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -52023,10 +52073,20 @@
           "source_path": "dayz-motorbikes/references/vanilla-p3d-anatomy.md",
           "source_revision": "filesystem@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0999777f9acd86a6061cb41a5aa03fc12bf0458afe4923fb55a21e2036f23d8b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/vanilla-p3d-anatomy.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "102c7cbfe0abfe44726ccf4a43e6379f74fd69b5dd4886a540f6b00f54b051ea",
+      "output_hash": "0999777f9acd86a6061cb41a5aa03fc12bf0458afe4923fb55a21e2036f23d8b",
       "output_path": "skills/dayz-motorbikes/references/vanilla-p3d-anatomy.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -52675,10 +52735,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One phrase in each file: they point to the dayz-motorbikes references, which no longer quote the vanilla config or list the whole contents of the models. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e3bec5b7905ac87df16b488547a18c731a9f553f4081cef5f0525ed06038a516",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "historical"
         }
       ],
       "license": "MIT",
-      "output_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
+      "output_hash": "e3bec5b7905ac87df16b488547a18c731a9f553f4081cef5f0525ed06038a516",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
