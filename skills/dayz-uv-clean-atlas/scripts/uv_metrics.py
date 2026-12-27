@@ -48,7 +48,7 @@ def count_uv_islands(obj):
     return n
 
 
-def _uv_tris(obj):
+def _uv_tris(obj, need_3d=True):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
@@ -56,17 +56,18 @@ def _uv_tris(obj):
     tris3d = []; trisuv = []
     for f in bm.faces:
         loops = f.loops[:]
-        p3 = [l.vert.co.copy() for l in loops]
+        p3 = [l.vert.co.copy() for l in loops] if need_3d else None
         p2 = [l[uv].uv.copy() for l in loops]
         for i in range(1, len(loops) - 1):
-            tris3d.append((p3[0], p3[i], p3[i + 1]))
+            if need_3d:
+                tris3d.append((p3[0], p3[i], p3[i + 1]))
             trisuv.append((p2[0], p2[i], p2[i + 1]))
     bpy.ops.object.mode_set(mode='OBJECT')
     return tris3d, trisuv
 
 
 def mc_overlap(obj, spf=4):
-    _, tris = _uv_tris(obj)
+    _, tris = _uv_tris(obj, need_3d=False)
     def area(a, b, c):
         return abs((b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]))*0.5
     valid = [t for t in tris if area(*t) > 1e-12]
