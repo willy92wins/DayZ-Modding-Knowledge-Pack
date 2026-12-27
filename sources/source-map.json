@@ -7761,10 +7761,20 @@
           "source_path": "packctl/validation.py",
           "source_revision": "control-bytes@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark): a lone ``` inside ````text no longer closes it, a five-backtick fence does, and tildes never close backticks. tests/packctl/test_validation.py adds three tests; the two four-backtick tests fail on the previous code (TEXT-STRAY-TAB reported on line 3 instead of line 5). Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "43038db0e5df63a30347ec371520f49e7eec2d9bb2832142603b75f2a08d8aa6",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3e5958a65984cf3f7c9933935964318d9dc56e7f72a8947d2df1e50d6a77e9c3",
+      "output_hash": "43038db0e5df63a30347ec371520f49e7eec2d9bb2832142603b75f2a08d8aa6",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -35085,10 +35095,20 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "control-bytes@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks in packctl/validation.py kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark). tests/packctl/test_validation.py adds three tests: the exact four-backtick notes.md case reports TEXT-STRAY-TAB only on line 5 with evidence 'Use \\\\x09ry here.'; a four-backtick fence closed by five backticks while a line of three inside does not close it; tildes do not close a backtick fence. The first two fail on the previous code. Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "81c8cd93bb947f32e871b42a12ad98251ab734b5eaac54916876a207fa4b4ab5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a385709f76a8658f17f42f74a3239d5c40a2429e87bc8062a3d5b44940225320",
+      "output_hash": "81c8cd93bb947f32e871b42a12ad98251ab734b5eaac54916876a207fa4b4ab5",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"

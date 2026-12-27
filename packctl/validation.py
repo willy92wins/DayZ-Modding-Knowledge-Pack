@@ -679,8 +679,8 @@ def _without_fenced_blocks(lines: Iterable[str]) -> Iterable[tuple[int, str]]:
         if marker_match:
             marker = marker_match.group(1)
             if fence is None:
-                fence = marker[0]
-            elif marker[0] == fence:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence):
                 fence = None
             yield line_number, ""
             continue

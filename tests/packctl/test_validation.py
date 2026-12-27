@@ -904,6 +904,53 @@ def test_control_bytes_accept_ordinary_text(repo_factory) -> None:
     assert validate_control_bytes(root) == []
 
 
+def test_control_bytes_do_not_close_a_four_backtick_fence_with_three(
+    repo_factory,
+) -> None:
+    # A four-backtick fence is only closed by four or more backticks, so the
+    # tab inside it is fenced and the tab after it is outside.
+    root = repo_factory(
+        {"notes.md": "````text\n```\nalfa\tbeta\n````\nUse \try here.\n"}
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", "notes.md", 5),
+    ]
+    assert findings[0]["evidence"] == "Use \\x09ry here."
+
+
+def test_control_bytes_close_a_four_backtick_fence_with_five(repo_factory) -> None:
+    # Three backticks inside do not close the fence; five do, since the closing
+    # fence may be longer than the opening one.
+    root = repo_factory(
+        {
+            "notes.md": "````text\n```\nalfa\tbeta\n`````\nUse \try here.\n",
+        }
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", "notes.md", 5),
+    ]
+
+
+def test_control_bytes_tildes_do_not_close_a_backtick_fence(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "notes.md": "````text\n~~~\nalfa\tbeta\n~~~~\n````\nUse \try here.\n",
+        }
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", "notes.md", 6),
+    ]
+
+
 def test_control_bytes_are_reported_in_code_and_in_any_text_file(
     repo_factory,
 ) -> None:
