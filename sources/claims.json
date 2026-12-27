@@ -7982,6 +7982,71 @@
       "source_id": "pack-r21-authored",
       "source_revision": "anchored-item-choices@2026-12-27b",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-MIXED-LOAD-ORDER-130",
+      "evidence_locator": "Compared stack counts, rejected foreign input, cartridge order, chamber classes and real firing callbacks on a dedicated server. Separated direct-load observations.",
+      "license": "MIT",
+      "line_end": 137,
+      "line_start": 137,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-THREE-LEVEL-KIT-130",
+      "evidence_locator": "Compared the parent and physical slot at three levels of a new assembly in two factory paths. Tracked reparenting and nested children in an inventory exercise.",
+      "license": "MIT",
+      "line_end": 143,
+      "line_start": 143,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-CHAMBER-MASS-130",
+      "evidence_locator": "Compared the server weight of a loaded assembly with the individual dry masses, magazine tare, observed cartridge count and chamber occupancy.",
+      "license": "MIT",
+      "line_end": 147,
+      "line_start": 147,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-LOOT-DISTRIBUTION-130",
+      "evidence_locator": "Compared two pairs of fresh economies with equal nominal totals. Counted slow searches, difficult placements and placed items from initialization logs.",
+      "license": "MIT",
+      "line_end": 153,
+      "line_start": 153,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-RESERVED-LOCAL-130",
+      "evidence_locator": "The compiler reported a local declaration. Rebuilt with just the identifier and its uses renamed, then verified the same diagnostic mission reached its terminal event.",
+      "license": "MIT",
+      "line_end": 161,
+      "line_start": 161,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27b",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1

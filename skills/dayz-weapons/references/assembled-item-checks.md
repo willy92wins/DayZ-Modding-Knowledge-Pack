@@ -131,3 +131,33 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [DESIGN] Distinguish an embedded mesh, an always-drawn proxy, a detachable child and an empty mount. Check a bare scene and a populated scene in the client before enabling another part. When a duplicate is proved, preserve selection membership, animation pivots, collision, memory points and references in each level. Verify the empty state, then fit, remove and refit the same item. A shared mesh change affects every existing use of that model.
 
 [DESIGN] For a restart test, compare the complete graph by persistent identity. Record each root, child, class, exact parent and physical slot in addition to counts. Check two identical parts exchanged across hosts, an empty alternative, and an intentionally different legal fit. Reject a result that silently restores all examples to a default position. A server-only world test cannot establish continuity of personal equipment.
+
+## Verify the order of mixed loads
+
+[runtime_verified] A dedicated server accepted two different compatible loads in one magazine. The later one fed first. Chamber observations and firing events agreed on the order. The incompatible source kept its original count. A separate direct-load check established admission only. <!-- claim: CLAIM-WEAPONS-MIXED-LOAD-ORDER-130 -->
+
+[DESIGN] Resolve each incoming pile to its projectile. Inspect the magazine list, the allowed piles and the receiver chamber separately. Start with an empty chamber and known stack counts. Use two visibly distinct compatible types and an incompatible control. Record item counts, ordered contents, chamber class and real or simulated firing callbacks after each action. Preserve restrictions on unrelated magazines and shared base classes.
+
+## Follow detachable parts through a factory kit
+
+[runtime_verified] A factory kit contained three detachable levels below its root. The economy path and the debug path both produced the expected attachment chain. Removing a parent and placing it back preserved its fitted children in a separate inventory trial. <!-- claim: CLAIM-WEAPONS-THREE-LEVEL-KIT-130 -->
+
+[DESIGN] Record the path from the root as pairs of physical slot and item type. Recheck the path in each construction mode. Try the retired parent, the new parent alone, an incompatible child, a full destination and a move with the child still attached. A hidden depth in a custom menu can remain accessible through an inventory operation. Test both interfaces before advertising a control.
+
+[runtime_verified] In a controlled inventory test the difference between the measured loaded mass and the sum of dry component weights matched the contents of the magazine plus a single chambered round. <!-- claim: CLAIM-WEAPONS-CHAMBER-MASS-130 -->
+
+[DESIGN] Measure the bare root, each loose component, the assembled dry kit, the loaded magazine and the chambered kit. Count a nested part once. State whether a displayed figure covers dry equipment or the entire carried load. Retain the unit and use an independent sum of measured components.
+
+## Compare two loot distributions
+
+[runtime_verified] In two paired economy trials, changing the allowed locations for loose attachments reduced slow placement reports on fresh worlds. The nominal quantities stayed fixed. Difficult placements remained, and the number of objects placed on the map differed. <!-- claim: CLAIM-WEAPONS-LOOT-DISTRIBUTION-130 -->
+
+[DESIGN] Change only the selected location rules. Check each combination against the map's actual placed groups, containers, categories and available points. Preserve quantities, minimums, lifetimes, flags, other classes and kit recipes. Require exactly one active copy of each entry. Record the mission input set and the startup interval for each fresh world.
+
+[DESIGN] Compare separate counts for slow searches, difficult placements and unrelated classes, together with the total number of objects and initialization time. Keep warning counts distinct from missing classes or failed assemblies. Test persistence after an upgrade in a different trial.
+
+## Keep behavioral evidence when logs need review
+
+[runtime_verified] A server compiler rejected a local variable called `owned`. Renaming only that variable and its references allowed the same diagnostic mission to compile. <!-- claim: CLAIM-WEAPONS-RESERVED-LOCAL-130 -->
+
+[DESIGN] Preserve the original log verdict. When diagnostics appear before the first test event, compare their exact messages, channels and timing with a control. Report the observed behavior and the remaining diagnostics separately. Do not waive new errors or attribute a warning to the base game solely because it preceded the test.
