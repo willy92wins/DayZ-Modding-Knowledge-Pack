@@ -37182,10 +37182,30 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "ae0c097d94d3e3fc1aaa6e003e1bce4779d371f2",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation writer proposal from local DeepSeek; independently validated exact bytes and synthetic timings in isolated Python.",
+          "license": "MIT",
+          "source_hash": "a61ed371a946736183e03fe091825fc70d8b4e82351c0ec25d7335400e4f7740",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "61dd40f28696aef97a6f2b54868f0b0d179b5420",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored integration preserves reviewed reader and independently proposed writer functions in the exact combined output.",
+          "license": "MIT",
+          "source_hash": "1429e171f842f3fc86e5cd9d8b2caf611bb9505301e44d16fccbc8c506f09ba8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "0ba875f6f238db20dba73c545442c5486667c030",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ff8a4d3842c4807fa47b53389fbe84f7578b145e11b1a7db4ad20526e2aeb687",
+      "output_hash": "1429e171f842f3fc86e5cd9d8b2caf611bb9505301e44d16fccbc8c506f09ba8",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -63614,6 +63634,50 @@
       "license": "MIT",
       "output_hash": "5b85904b15c2594091c7c8bd90b9197c860b5ff842f6bad800443c1d216eb25a",
       "output_path": "tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-animation-formats/tests/test_seanim_writer.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored ordinary exact wire regression; corrected DeepSeek test or independent fixture as appropriate.",
+          "license": "MIT",
+          "source_hash": "f95a62a90085548158e999be91c2939d3999b42f0c566c8681d623691b224e70",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim_writer.py",
+          "source_revision": "61dd40f28696aef97a6f2b54868f0b0d179b5420",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "f95a62a90085548158e999be91c2939d3999b42f0c566c8681d623691b224e70",
+      "output_path": "tools/dayz-animation-formats/tests/test_seanim_writer.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-animation-formats/tests/test_seanim_writer_key_records.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored ordinary exact wire regression; corrected DeepSeek test or independent fixture as appropriate.",
+          "license": "MIT",
+          "source_hash": "8baeabc1070ee7e27df60797df6272b5cb97994236e8658b9014c376f9220e08",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim_writer_key_records.py",
+          "source_revision": "61dd40f28696aef97a6f2b54868f0b0d179b5420",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "8baeabc1070ee7e27df60797df6272b5cb97994236e8658b9014c376f9220e08",
+      "output_path": "tools/dayz-animation-formats/tests/test_seanim_writer_key_records.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
