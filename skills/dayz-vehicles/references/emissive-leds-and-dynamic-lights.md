@@ -71,7 +71,7 @@ Therefore for a new rvmat in a DayZ mod:
 | Pattern | Shader | Stages | BI-canonical DayZ? | Recommendation |
 |---------|--------|--------|---------------------|----------------|
 | **BI-canonical** | `Super` + `Super` | **7 (NOHQ, DT, MC, AS, SMDI, fresnel, env)** | ✅ Yes | **Use this.** Always. Even for a solid-color LED. |
-| SuperExt Stage8-emissive | `SuperExt` + `SuperExt` | 8 stages, Stage8 = emissive map | ⚠ In engine shader table, not in DayZ-Samples | Skip unless authoring an emissive .paa mask and you have test coverage. |
+| **Emissive map** | `Super` + `Super` | 8 stages, Stage8 = emissive map (`_e_co.paa`, black except where it shines). **Write every stage with `texGen` and `TexGen` classes**: with `uvSource` in the stages the game ignores the map (photographed 2026-12-27) | ✅ In 82 vanilla materials, car headlights among them (`dz\vehicles\wheeled\sedan_02\data\sedan_02_lights_e.rvmat:137`) | Use it when only part of the surface shines. See `dayz-texture-pipeline`, `references/engine-visual-levers.md`. `SuperExt`, named here until 2026-12-27, has no vanilla material. |
 | Normal/Basic minimal | `Normal` + `Basic` | 0 | ❌ Not in DayZ-Samples | Functional (engine accepts it) but non-canonical. Don't use. Migrate old files to BI-canonical. |
 
 ### BI-canonical LED template — copy this

@@ -28,6 +28,22 @@ upgrades a flat constant-color mesh **without a `_co` atlas and without editing 
 roads/terrain/decals (the constant-color tiled-surface case); plain `Normal` is the flat
 no-stage shader (lighting from vertex normals only, no normal-map texture).
 
+### How the other shaders answer (measured in game, added 2026-12-27)
+
+(claim: CLAIM-TEX-OTHER-SHADERS-RUNTIME) One sphere per shader with the same colour, photographed at midday, overcast and with a low sun next to a `Super`:
+
+| `PixelShaderID` | What it does with the light |
+| --- | --- |
+| `Super`, `super`, `SuperExt`, `SuperHair` | The same picture |
+| `Normal`, `Detail` | Matt: `specular[]` does nothing |
+| `NormalMapDiffuse` | As bright as a matt surface (1.11, 1.21 and 0.97 times), with a very wide highlight (exponent about 16) |
+| `NormalMapSpecularMap` and its `DetailSpecular` variants | A highlight of the sun and no reflection of the environment; the specular map takes colour away (0.58 to 0.85 of it left at 0.5) |
+| `Multi` | The same two traits: see `multi-rvmat-section-texturing.md` |
+| `Skin` | About twice the light of a matt surface, and 3 to 5 times in the shade |
+
+So a metal, or anything that has to show the sky, needs `Super`. `NormalMap` and `Glass`, with the stages of the test, came out broken and
+prove nothing.
+
 ### Detect the "no face _co" case (py3d)
 Read the `.p3d` LOD0 and check `face.texture` per face. All-empty (`""`) means the model
 is Blender-exported flat-shaded: color is the rvmat `diffuse[]` only. This is the signal
