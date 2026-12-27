@@ -178,8 +178,11 @@ Vanilla vehicle `_nohq` (`hatchback_02_rust_body_nohq.paa`, `sedan_02_rust_body_
 | --- | --- |
 | Type | `0xFF05` DXT5 |
 | `TAGG SWIZ` | `05 04 02 03` |
-| Raw mip (decoder does **not** apply SWIZ) | `(R,G,B,A)=(0,Y,Z,X)` — R is 0 on 100 % of pixels; **X lives in alpha** |
+| Raw mip (decoder does **not** apply SWIZ) | `(R,G,B,A)=(0,Y,Z,255−X)` — R is 0 on 100 % of pixels; **alpha holds X inverted** |
 | After `ImageToPAA.exe` with a `_nohq` filename | RGB `(X,Y,Z)` (deswizzled) |
+
+(claim: CLAIM-TEX-NOHQ-ALPHA-INVERTED) The inversion was missing here until 2026-12-27: 1,470 vanilla `_nohq` share that type and that tag, and in twelve
+of them, decoded both ways, the alpha is 255 − X within 0.03 levels. A reader that takes the alpha as X mirrors the relief from left to right.
 
 Measure amplitude `mean(sqrt((R-128)^2+(G-128)^2))` and relief (percent of pixels with amplitude >25) on the **ImageToPAA-decoded PNG**. Derive packing from the current file and a vanilla `_nohq`, not from the suffix.
 
@@ -441,6 +444,35 @@ When baking `_smdi` and `_as`, take the output resolution from the largest contr
 
 Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
+### Pixels per centimetre in vanilla (census, added 2026-12-27)
+
+(claim: CLAIM-TEX-TEXEL-DENSITY-CENSUS) Pixels of the `_co` per centimetre of surface, in the most detailed visual LOD of 797 vanilla models. A model counts
+with the median of its sections, weighted by area; sections whose UVs repeat are left out, and 628 models had something left.
+
+| Objects (models) | Pixels per cm: median (10th to 90th percentile) | Usual `_co` | m² that 1024² / 2048² cover at the median |
+| --- | --- | --- | --- |
+| Long guns (34) | 41 (25–62) | 2048 | 0.05 / 0.19 |
+| Pistols (15) | 48 (27–81) | 1024 or 2048 | 0.03 / 0.12 |
+| Magazines (28) and attachments (22) | 37 (23–66) and 39 (25–54) | 1024 | 0.05 / 0.18 |
+| Melee weapons (24) | 41 (22–84) | 2048 | 0.04 / 0.17 |
+| Tools (35) and food (36) | 33 (14–54) and 30 (15–62) | 1024 | 0.08 / 0.3 |
+| Loose vehicle parts (24) | 26 (14–56) | 2048 | 0.12 / 0.48 |
+| Medical items and radios (34) | 24 (16–36) | 512 | 0.15 / 0.6 |
+| Headgear, masks and glasses (36) | 22 (12–48) | 1024 or 512 | 0.16 / 0.64 |
+| Backpacks (28) | 15 (12–23) | 1024 | 0.35 / 1.4 |
+| Shoes and gloves (33) | 15 (12–36) | 512 | 0.33 / 1.3 |
+| Tops and vests (29) | 12 (10–18) | 2048 × 1024 | 0.5 / 2.1 |
+| Pants (38) | 9 (8–16) | 1024 | 0.95 / 3.8 |
+| Animals and infected (35) | 11 (8–18) | 2048 | 0.7 / 2.9 |
+| Vehicle bodies, doors and wheels (30) | 6 (3–9) | 1024 | 1.6 / 6.5 |
+| Furniture (35) | 3 (1.5–20) | 2048 | 7.5 / 30 |
+| Buildings (25) | 2.6 (1.5–7.6) | 1024 | 11 / 46 |
+
+So vanilla spends 25 to 50 pixels per centimetre on what is held in the hands, 9 to 22 on what is worn, and 3 to 6 on what stands around. To size
+an atlas: side = 100 × (pixels per cm) × √(surface in m² / share of the atlas that the islands fill); that share is 0.6 to 0.8 in vanilla. A rifle
+of 0.15 m² at 41 pixels per cm that fills 77 % of its atlas needs 1,800, so 2048. [DESIGN] Under the 10th percentile an object looks blurred next to its
+vanilla neighbours; over the 90th, memory goes into pixels that nobody sees.
+
 ### How ImageToPAA makes the smaller copies (added 2026-12-26)
 
 (claim: CLAIM-TEX-IMAGETOPAA-LEVELS) Every PAA carries copies of 1/2, 1/4, 1/8 and so on, and the game shows them as soon as the
@@ -460,6 +492,31 @@ every level:
 - The last row is why a surface with fine relief looks more polished from a distance: the relief goes and the gloss stays. See
   `pbr-to-super.md`, "Fine relief at a distance".
 - The `AVGC` tag of a `_co` is averaged as light too: bands of 64 and 192 give 146, against 128 in a `_smdi`.
+
+### What the compression costs each map (added 2026-12-27)
+
+(claim: CLAIM-TEX-DXT-LOSS) 147 conversions with ImageToPAA, decoded and compared with their source, in levels of 255:
+
+| Map | Mean error |
+| --- | --- |
+| `_co` | R 1.3, G 0.9, B 1.4 (95th percentile 3 to 4) |
+| `_smdi` | G 0.9, B 1.4; single texels can be far off (up to 212) |
+| `_as` | 0.4 |
+| `_nohq` | 0.2 to 0.3° on smooth relief, 2.9° on fine noise |
+
+- **Resolution matters more than the format.** Half the size multiplies the error by 2.3 in `_co` and by 3.1 in `_smdi`.
+- **Nothing done to the source beforehand helped**: dithering or blurring it first gained nothing in any of 190 comparisons.
+- **A `_smdi` saved as `_dxt5` or `_ca` is not better**, and it weighs 9 to 70 % more.
+- **Do not put unrelated fine noise in G and B of a `_smdi`.** They share a palette of four colours per 4 × 4 block, and the error of B grows 1.9 to
+  4.3 times. Let the same scratch or grain drive both.
+- A smooth ramp of 256 levels keeps 214 in G and 125 in B: a wide gradient belongs in G.
+
+### Padding between UV islands (added 2026-12-27)
+
+(claim: CLAIM-TEX-ATLAS-MARGIN-CENSUS) Of 576 vanilla `_co` atlases, 404 (70 %) fill the whole background with extended colour. In the other
+172 the colour goes on for 8 px around each island at 1024 (2 to 22 between the 10th and 90th percentiles) and 14 px at 2048 (4 to 42), which
+survives three halvings. The islands cover 70 % of the atlas (34 to 84). [DESIGN] Fill the whole background when the baker can; if not, leave at
+least 8 px at 1024 and 14 px at 2048. The same goes for `_nohq`, `_smdi` and `_as`.
 
 ### Sourcing image files and PBR map pairing (added 2026-11-30)
 

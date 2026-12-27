@@ -32,6 +32,27 @@ Evidence:
 - Vanilla vehicle example: `P:\DZ\vehicles\wheeled\van_01\data\van_01_body.rvmat:7` to `:83`.
 - Vanilla weapon example: `P:\DZ\weapons\shotguns\saiga\data\saiga.rvmat:7` to `:77`.
 
+### How often vanilla uses a detail or a macro map (added 2026-12-27)
+
+(claim: CLAIM-TEX-DETAIL-MACRO-CENSUS) 3,640 vanilla `Super` materials that are not damage states. The rest of them carry the neutral constants
+`color(0.5,0.5,0.5,1,dt)` and `color(0,0,0,0,mc)`:
+
+| Materials | Detail map in Stage2 | Macro map in Stage3 |
+| --- | ---: | ---: |
+| All (3,640) | 5.5 % | 12.0 % |
+| Weapons (391) | 1.0 % | 9.0 % |
+| Gear (688) | 0.1 % | 7.6 % |
+| Characters (431) | 0 | 3.9 % |
+| Vehicles (235) | 5.1 % | 22.6 % |
+| Structures (1,231) | 10.2 % | 9.7 % |
+| Structures of Livonia (355) | 13.0 % | 31.0 % |
+| Structures of Sakhal (195) | 0.5 % | 25.6 % |
+
+- A vanilla detail map is grey around the middle (mean level 122 of 255, standard deviation 22) and repeats about 7 times per axis (1 to 20 between
+  the 10th and the 90th percentile). A macro map is nearly always used once.
+- So vanilla keeps tiled detail for walls and rocks, and a weapon takes its fine relief from its own `_co`, `_nohq` and `_smdi`. A detail map only
+  multiplies the colour; it changes neither the gloss nor the relief (`pbr-to-super.md`).
+
 ### [DESIGN] Surface presets (starting points, not measured vanilla) (added 2026-11-30)
 
 A per-class table is useful to pick a first `specularPower`, Stage6 fresnel and `_smdi` dielectric level, but it is
@@ -200,6 +221,21 @@ Use an on/off material pair when a config or script swaps material state. Vanill
 - on: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights_e.rvmat:4` has `emmisive[]={1,1,1,120}`.
 - off: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights.rvmat:4` has `emmisive[]={1,1,1,0}`.
 
+### What the four numbers of `emmisive[]` do (measured in game, added 2026-12-27)
+
+(claim: CLAIM-TEX-EMISSIVE-RUNTIME) Spheres with a `Super` material each, photographed at midday, with a low sun, overcast and at night:
+
+- **The light is `_co` × RGB.** It is white on a white `_co`, red on a red one and next to nothing on a nearly black one. To keep part of an
+  object dark, darken its `_co`; a level strong enough to light a dark `_co` burns the pale parts to white.
+- **By day the fourth number multiplies RGB.** `{0.03,0.03,0.03,10}` and `{0.3,0.3,0.3,1}` gave the same picture, and 0 is off.
+- **At night a fourth number under 1 counts as 1.** 0, 0.1 and 1 gave the same glow, and 10 still multiplied by ten. So `{r,g,b,0}` is off by
+  day and lit at night. Vanilla writes it on lit windows (`P:\DZ\structures\residential\houseblocks\data\a1_windows_lights.rvmat`) and on
+  the phosphor of the compass (`P:\DZ\data\data\kompas_fosfor.rvmat`). It is also in the switched-off lamps above; whether a vanilla car
+  shows it at night was not photographed. **To switch a light off for good, write 0 in RGB.** The moment between day and night at which this
+  changes was not measured.
+- **Strength.** `{0.3,0.3,0.3,1}` on a `_co` of 0.8 adds 16 % of the light that a white surface gets from the midday sun, 36 % with a low sun, and 1.4
+  to 2 times the light of a white surface when overcast. It grows in proportion.
+
 ### Emissive strength is family-specific (added 2026-11-30)
 
 In the two light pairs below the on/off pair keeps RGB at `{1,1,1,...}` and changes only the fourth component.
@@ -215,9 +251,9 @@ pair below is different: it changes the RGB components as well as the fourth.
   (`P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_dashboard_light.rvmat:4` and
   `niva_dashboard.rvmat:4`).
 
-Copy the exact on/off pair of the nearest vanilla light of the same kind and change one field at a time. Do not move
-the energy into RGB (a pair such as `{6,6,5.5,1}` leaves the fourth component at 1, far below the on values
-cited above). Do not reuse `120` across families: it is one light's value.
+Copy the exact on/off pair of the nearest vanilla light of the same kind and change one field at a time. What counts is
+RGB times the fourth component, so `{6,6,5.5,1}` is `{1,1,0.92,6}`, far below the on values cited above. Do not reuse
+`120` across families: it is one light's value.
 
 In Blender the tool reads the Principled `Emission Color` socket first and falls back to `Emission` (4.0 renamed
 the socket); when the largest emission component is above 0.01 and `Emission Strength` is above 0 it writes
@@ -314,6 +350,23 @@ rvmat inherited it.
 - For mirror, chrome or silver with a high G, a neutral env such as `env_land_chrome_co`.
 - The image is a flat picture of a sphere fixed to the world, not to the camera, and the images are not equally bright: see "Which environment
   image" in `pbr-to-super.md` (measured in game 2026-12-26).
+
+## Plants, skin and hair (vanilla census, added 2026-12-27)
+
+(claim: CLAIM-TEX-PLANT-SKIN-CENSUS) What vanilla writes; most of it was not tried in game. The constants of each shader work as a set, so copy the
+nearest vanilla material whole and change only the maps. Constants are medians.
+
+| Shader (materials) | Maps | `ambient[]` / `diffuse[]` | `forcedDiffuse[]` / `emmisive[]` | `specular[]`, power |
+| --- | --- | --- | --- | --- |
+| `TreeAdv` (821), crowns and bushes | 1 `_no` or `_nohq`; 2 `_mca`, mostly on `tex1`; 3 `_dxt5` on `WorldPos` (419); 4 `_co` with data in red only (502) | 0.1, 0.55, 0.39, 0.2 / 0.7, 0.7, 0.5, 1 | 0.565, 0.556, 0.47, 0.55 / 1, 1, 0.95, 0.25 | 0.034, 300 |
+| `TreeAdvTrunk` (318), trunks | 1 `_no` or `_nohq`; 2 `_mc` on `tex1`; 3 `_dxt5` on `WorldPos` (111) | 0.02, 0.56, 0.15, 0.15 / 0.55, 0.5, 0.42, 1 | 0.129, 0.129, 0.13, 0 / 0, 0, 0, 1 | 0, 1 |
+| `Grass` (122) | 2 `_nohq`; 3 `_co` on `tex1`; 256² | 0.45, 0.45, 0.325, 2 / 0.4, 0.4, 0.25, 1 | 0, 0, 0, 0 / 0, 0, 0, 1 | 0, 1 |
+| `Skin` (244), survivor heads only | 1 `_nohq`; 2 `_mc`; 3 `_co`; 4 neutral `AS`; 5 `_smdi` (G 12, B 74 of 255); 6 `fresnel(0.5,0.3)`; 2048 × 1024 | 2, 2, 2, 1 / 0.29, 0.27, 0.25, 1 | 0.2, 0.4, 0.4, 0.1 / 0.8, 0.3, 0.65, 0.7 | 0.8, 30 |
+| `SuperHair` (122) | the seven of `Super`; 5 `_smdi` (G 4.5, B 106 of 255) | 2, 2, 2, 1 / 1, 1, 1, 1 | 0, 0, 0, 0 / 0, 0, 0, 1 | 0.2, 80 |
+
+- Animals are plain `Super`; infected use `SuperHair` and `Super`. `Skin` appears only under `dz\characters\heads`.
+- Photographed on a sphere, `SuperHair` answers like `Super`. `Skin` puts 3 to 5 times more light on its shaded side than a matt surface: that is
+  what its `ambient[]`, `forcedDiffuse[]` and `emmisive[]` are for.
 
 ## Penetration materials
 

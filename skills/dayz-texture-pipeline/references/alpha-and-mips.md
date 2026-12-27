@@ -24,7 +24,8 @@ and intended result. A normal map's alpha is not an opacity mask.
 3. **Choose the right measurement.**
    - **Cutout (leaves, lettering, mesh):** for each sampled level, report the
      fraction of texels in the region whose 8-bit alpha is at least 64, 128
-     and 192, separately. These are sensitivity probes, **not DayZ cutoffs**.
+     and 192, separately. These are sensitivity probes; the cutoff that the
+     game applies is in the rvmat (next section).
      Compare with the control and inspect the silhouette: equal area can
      still hide a closed hole. If only small levels diverge, compare the
      mip-generation settings before changing the material.
@@ -44,6 +45,20 @@ Average each 2x2 block and round halves up: the 4x4 level is uniformly 128.
 Coverage is now **100%, 100%, 0%**, despite almost the same mean alpha.
 A control split into four black columns and four white ones stays at 50%
 for all three. This is synthetic arithmetic, not a converter prediction.
+
+## The cutoff is in the rvmat (measured in game, added 2026-12-27)
+
+(claim: CLAIM-TEX-ALPHATEST-RUNTIME) On a `Super` material, `renderFlags[]={"AlphaTest32"};` hides
+the texels whose alpha is under 32 of 255 and draws the rest solid. `AlphaTest64` cuts at 64 and
+`AlphaTest128` at 128. Photographed with one flat alpha on each side of the cut: 0.09 and 0.17, 0.20 and
+0.30, 0.45 and 0.55; the ones that passed looked the same whatever their alpha.
+
+With the flag known, count the texels at or over that value and leave the other probes. A lower cut
+keeps thin things (leaves, wires) at a distance and lets their edges grow; a higher one thins them out.
+
+Vanilla (claim: CLAIM-TEX-ALPHATEST-CENSUS): all 122 `Grass` materials use 32; of 122 `SuperHair`, 33 use 128 and 32 use 32;
+of 5,607 `Super`, 16 use 32, two 128, one 64 and one 256. 178 `Super` materials carry `NoZWrite`, the flag
+that blends by the alpha (decals, glass).
 
 ## Why names and tags are not a test
 

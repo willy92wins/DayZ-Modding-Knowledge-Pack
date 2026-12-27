@@ -11,7 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Super shader to `_co`, `_smdi`, `_as`, Stage6, Stage7 and `specularPower` was measured in game (2026-12-26, DayZDiag 1.30.164.484).
   `physical` inverts it, so that the game shows the PBR source for any opaque material, with a `specularPower` taken from the roughness
   map; `weapon` and `tool` copy the levels of 27 vanilla metals. Also: vanilla levels of 13 other kinds of material, how ImageToPAA
-  makes the smaller copies, and MatPBR measured in game. Without the option the output does not change.
+  makes the smaller copies, and MatPBR measured in game. Without the option the output does not change. The rule of `physical` was
+  photographed on 2026-12-27 in six kinds of light: 12.0, 5.9 and 10.5 levels of error on metal and 6.4, 3.0 and 7.9 on the rest.
+- `dayz-texture-pipeline`, measured in game on 2026-12-27: what the four numbers of `emmisive[]` do by day and at night, the cutoff of
+  `AlphaTest32/64/128`, how `Multi`, `Skin`, `NormalMapSpecularMap` and other shaders answer to light, and lacquered paint. New vanilla censuses:
+  `Multi` materials, detail and macro maps, damage states, plants, skin and hair, worn edges, atlas padding, and pixels per centimetre. Also what each kind of
+  fault in a PBR source costs, what DXT costs each map, and why an AO of 0 is black in game.
+- `dayz-texture-pipeline`: `paa_convert.py` refuses a greyscale PNG. ImageToPAA converts one with exit code 0 and writes a broken texture.
 - `dayz-texture-pipeline`: `scripts/super_preview.py` draws how a `Super` `.rvmat` will look in DayZ under three measured lights, next to
   its PBR source, without opening the game. Checked against 108 photographed spheres per light (2.2 to 6.8 levels of 255 per pixel).
 - `dayz-object-placement`: new playbook to find, look at, measure and place game and mod objects with dayzmake's
@@ -107,6 +113,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-texture-pipeline`, corrections (2026-12-27): the alpha of a `_nohq` holds 255 − X, not X. The skeleton of a `Multi` material uses `_dtsmdi` in stages
+  5 to 8, as vanilla does, instead of `_smdi`. The checklist no longer asks every `Multi` mask to read `tex1` (vanilla vehicles read `tex`), nor
+  every map of an `.emat` to be a Resource ID. The `Multi` guide of `dayz-model-pipeline` says now what the shader cannot do.
 - `dayz-mod-workflow`: E04, E05 and E10 of the error catalog are withdrawn. They called errors the `AS` tag of a Stage4
   color, alpha 1 in the Stage2 `DT` color and alpha 0 in `forcedDiffuse[]`, which is what most vanilla `Super` materials
   have. Section 4.6 and the checklist in `knowledge/vault-notes` say so too. Counted over the extracted game data

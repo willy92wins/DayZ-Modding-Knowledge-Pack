@@ -169,14 +169,13 @@ MatPBR {
 **Without `EnvReflMap` a metal is a pale, flat object** whose roughness changes almost nothing: steel of roughness 0.05 to 0.95 shows at
 232 to 242 at midday, where the reference goes from 66 to 144. Error against the source, midday / overcast / low sun:
 
-| | `MatPBR`, no cube | `MatPBR` with a cube | Super, `--profile physical` at a power of 300 |
-| --- | ---: | ---: | ---: |
-| eight textured metals | 98 / 21 / 100 | 52 / 15 / 32 | 17 / 8 / 14 |
-| steel, roughness 0.05 to 0.25 | 160 / 45 / 147 | 63 / 16 / 48 | |
-| steel, roughness 0.35 to 0.95 | 110 / 29 / 122 | 47 / 10 / 37 | |
-| grey non-metal | 38 / 13 / 37 | 21 / 6 / 10 | |
+| Maps as they come from a PBR tool | `MatPBR`, no cube | `MatPBR` with a cube |
+| --- | ---: | ---: |
+| steel, roughness 0.05 to 0.25 | 160 / 45 / 147 | 63 / 16 / 48 |
+| steel, roughness 0.35 to 0.95 | 110 / 29 / 122 | 47 / 10 / 37 |
+| grey non-metal | 38 / 13 / 37 | 21 / 6 / 10 |
 
-The tested materials used the maps as they come from a PBR tool. Why it is off, fitted on steel spheres:
+Why it is off, fitted on steel spheres:
 
 - **The roughness map is used unsquared.** The highlight is as wide as GGX with alpha equal to the value of the map (0.35 gives 0.35,
   0.5 gives 0.5), where PBR tools square it. Everything looks rougher in the sun than the source.
@@ -184,8 +183,20 @@ The tested materials used the maps as they come from a PBR tool. Why it is off, 
 - **Rougher surfaces read smaller levels of the cube**: with a 64² cube, level 1.25 up to a roughness of 0.35, 2 at 0.5, 3 at 0.65 and
   about 3.4 from 0.8. The levels have to be blurred beforehand; the plain halves that a tool makes stay too sharp.
 
-[DESIGN] Not photographed yet: square the roughness map before converting it, set `SpecularMul 0.5`, and blur level L of the cube for a
-roughness of √(L / 4).
+**Maps corrected for it help a lot and still lose to Super.** Square the roughness map before converting it, and blur level L of the cube
+for a roughness of √(L / 4). Photographed, next to the Super conversion of the same sources:
+
+| Corrected maps | `MatPBR` | Super, `--profile physical` |
+| --- | ---: | ---: |
+| steel, roughness 0.2 to 1, `SpecularMul 1` | 27 / 12 / 25 | 10 / 5 / 9 |
+| the same with `SpecularMul 0.5` | 17 / 19 / 19 | |
+| five textures that are metal all over (half of each sphere, see below), `SpecularMul 0.5` | 16 / 18 / 20 | 14 / 7 / 12 |
+| five textured non-metals, `SpecularMul 0.5` | 12 / 8 / 14 | 7 / 3 / 7 |
+
+With `SpecularMul 1` steel is 25 levels too bright in the sun and 9 too dark under clouds; with 0.5 it is 13 to 18 too dark in all three
+lights. [DESIGN] About 0.7 should split the difference; not photographed. The metallic maps of the textured metals came from greyscale PNG files,
+which ImageToPAA breaks without an error (see SKILL.md), so only the half of each sphere that they left sound counts, and an earlier
+row of this section about textured metals was removed.
 
 **A cube without Workbench.** Uncompressed 32-bit BGRA, six square faces in the order +X −X +Y −Y +Z −Z, with all levels down to 1×1:
 

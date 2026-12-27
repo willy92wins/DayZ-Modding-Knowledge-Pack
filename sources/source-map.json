@@ -4302,9 +4302,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Unreleased entry for pbr-to-super.md and pbr_to_dayz.py --profile. (2026-12-26)",
+          "decision_evidence": "Unreleased entries for pbr-to-super.md, pbr_to_dayz.py --profile, the measurements and censuses of 2026-12-27 and the greyscale PNG check. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "33822cb9f3baa622950806641741269aa5f357e8ed0fdd15ca6d2f29a1867dbd",
+          "source_hash": "3b39db591116230a36c4621ccea12011f2b3e67f2aac77031f36eaf810c91742",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -4312,7 +4312,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "33822cb9f3baa622950806641741269aa5f357e8ed0fdd15ca6d2f29a1867dbd",
+      "output_hash": "3b39db591116230a36c4621ccea12011f2b3e67f2aac77031f36eaf810c91742",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -17348,10 +17348,20 @@
           "source_path": "skills/dayz-model-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Limits of Multi measured in game, with a pointer to the numbers (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "a2def37cb74294a6f390a51e861cb0d2fa5384db1665a0531743f183bd6ae36e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "b18cdda0a5deed13f341a55f0bbc9e40bdf6013f1a93499e01ff573c86528d2b",
+      "output_hash": "a2def37cb74294a6f390a51e861cb0d2fa5384db1665a0531743f183bd6ae36e",
       "output_path": "skills/dayz-model-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -23149,7 +23159,7 @@
           "decision": "merge",
           "decision_evidence": "Routes PBR work to pbr-to-super.md, names the --profile option and puts the Super conversion before MatPBR. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "0dd14d3f47b281143b647a461d37078fc3c801112dd6ff96056479355d6bad61",
+          "source_hash": "cc68c9c56e7f6b3da8261038bca48fd20c156f4b37d45625ba0294e1d94d80f7",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23157,7 +23167,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0dd14d3f47b281143b647a461d37078fc3c801112dd6ff96056479355d6bad61",
+      "output_hash": "cc68c9c56e7f6b3da8261038bca48fd20c156f4b37d45625ba0294e1d94d80f7",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23176,10 +23186,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
           "source_revision": "texture-alpha-mip-qa@2026-12-12",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Cutoff of AlphaTest32, 64 and 128 measured in game, and which vanilla materials use them. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "c0cdc74fc52e8b6fe04dbb47b72df4dadb38568530a229b645616855c73dad50",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "06269bd36d14101a259182337cbb2fd80e14602441d431c330222416d383ee75",
+      "output_hash": "c0cdc74fc52e8b6fe04dbb47b72df4dadb38568530a229b645616855c73dad50",
       "output_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -23218,10 +23238,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "moon-review@2026-12-08",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Census of what vanilla changes in damage and destruct materials. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "5dd4d0cba980482fd94e2da5d339e4be9add4cb00fd89030043ec8d5bb634c2a",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "301cd6e823f3cc2a676bc56a90f564dfd9dcbea267ee739daac9edfde9898738",
+      "output_hash": "5dd4d0cba980482fd94e2da5d339e4be9add4cb00fd89030043ec8d5bb634c2a",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23395,7 +23425,7 @@
           "decision": "merge",
           "decision_evidence": "Corrects the sRGB assumption about _smdi G with the measured response, points to pbr-to-super.md, and adds a table of how ImageToPAA builds the smaller levels under each suffix. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "393d819b42e81b188b542b0b76a284241dbf099809cbb36e4610cf79c8811790",
+          "source_hash": "79eb0f509324ca60eaa94031657b2fbe05c4fe73443a5ab7efc1ae9c678adde3",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23403,7 +23433,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "393d819b42e81b188b542b0b76a284241dbf099809cbb36e4610cf79c8811790",
+      "output_hash": "79eb0f509324ca60eaa94031657b2fbe05c4fe73443a5ab7efc1ae9c678adde3",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23457,7 +23487,7 @@
           "decision": "merge",
           "decision_evidence": "MatPBR measured in game; census of vanilla .emat files corrects an earlier statement. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "bab9c597182f64c89e15656dec6ac923d501c872e3f048902648748caaabaf4d",
+          "source_hash": "3edb7a117a8f8ac3925e5c2f64405c31f6d7d9f1f8acf6c38374ee89db6b7351",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23465,7 +23495,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "bab9c597182f64c89e15656dec6ac923d501c872e3f048902648748caaabaf4d",
+      "output_hash": "3edb7a117a8f8ac3925e5c2f64405c31f6d7d9f1f8acf6c38374ee89db6b7351",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23479,7 +23509,7 @@
           "decision": "adopt",
           "decision_evidence": "Original measurements: response of the Super shader in game, levels of vanilla files, and the conversion derived from both, 2026-12-26. No third-party payload.",
           "license": "MIT",
-          "source_hash": "507e5fa11ad0730585088e2b5a2400934ea934d4cbc7480e23216169285c0f32",
+          "source_hash": "194adb2d625254aa8a553e10fc6582a9b16222171b8e5dd17ce937e33878168d",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23487,7 +23517,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "507e5fa11ad0730585088e2b5a2400934ea934d4cbc7480e23216169285c0f32",
+      "output_hash": "194adb2d625254aa8a553e10fc6582a9b16222171b8e5dd17ce937e33878168d",
       "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -23526,10 +23556,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "texture-prop-material-boundaries@2026-12-12",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Multi measured in game and census of the vanilla materials; the skeleton uses _dtsmdi in stages 5 to 8. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "5e750871a184ae84829ebe4dd792391dea1a94f8f1038b5ffdfa6ce1b797fdf7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f7db697a39149ea6da627ad8da9f01394ea28cb0a738728f7f8aefb3a4dbfec9",
+      "output_hash": "5e750871a184ae84829ebe4dd792391dea1a94f8f1038b5ffdfa6ce1b797fdf7",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23601,9 +23641,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "specularPower sets the strength of the sun highlight; pointer to the measured environment images. (2026-12-26)",
+          "decision_evidence": "specularPower sets the strength of the sun highlight; pointer to the measured environment images; what emmisive[] does, measured in game; censuses of detail and macro maps and of plant, skin and hair shaders. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "57d0f39ca8f0619ec538e5db56dc860220feefcd5c1701eb26d6ca08e68f77b1",
+          "source_hash": "9b2038cf484cc64bbe95592fa40d4b415d148cd8764e0d7bd5ab9765f78526c2",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23611,7 +23651,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "57d0f39ca8f0619ec538e5db56dc860220feefcd5c1701eb26d6ca08e68f77b1",
+      "output_hash": "9b2038cf484cc64bbe95592fa40d4b415d148cd8764e0d7bd5ab9765f78526c2",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23660,10 +23700,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
           "source_revision": "texture-alpha-mip-qa@2026-12-12",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Corrected lines on _nohq packing, Multi masks and .emat maps; new lines on greyscale PNG and black AO. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "aa831c37f2a63110266c7589555c58ea6118882d3241289e0614955b18ee2523",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "db878526a209a9cee21487fb1a593112891f1e25279be41c6abc9d3b4ed427c5",
+      "output_hash": "aa831c37f2a63110266c7589555c58ea6118882d3241289e0614955b18ee2523",
       "output_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23702,10 +23752,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/vehicle-materials-and-color-variants.md",
           "source_revision": "claude/h2r-2810-texturas-review1@2026-11-02",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "How other pixel shaders answer to light, measured in game. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "387f219ebe475bc5d7cee53e6c71817b14571c9c671408ac9768bd6a61af4001",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/vehicle-materials-and-color-variants.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0dc3b35af5533a2573c653c9bad0af3ef4cfcb5b3f64b5d1f2a16206cbdac703",
+      "output_hash": "387f219ebe475bc5d7cee53e6c71817b14571c9c671408ac9768bd6a61af4001",
       "output_path": "skills/dayz-texture-pipeline/references/vehicle-materials-and-color-variants.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23969,9 +24029,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Checklist item 3 points at pbr-to-super.md; why a high G reads as shiny plastic. (2026-12-26)",
+          "decision_evidence": "Checklist item 3 points at pbr-to-super.md; why a high G reads as shiny plastic; census of worn edges. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "c42d5077d3396c5265ba2e823b466633e4cc8d3c4ad76fe01710ab4902441fb4",
+          "source_hash": "2f739904f60fda8fa4788d1007721721a902f78559a5683bcbe2dd5251c8fd86",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23979,7 +24039,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c42d5077d3396c5265ba2e823b466633e4cc8d3c4ad76fe01710ab4902441fb4",
+      "output_hash": "2f739904f60fda8fa4788d1007721721a902f78559a5683bcbe2dd5251c8fd86",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24096,10 +24156,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/paa_convert.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuses a greyscale PNG without alpha before ImageToPAA runs, because the tool converts it into a broken texture with exit code 0. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "5d0e9eeea491a2ddff7ad8e623a30e719474c215128015ed9f891533e8e348cd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/paa_convert.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4d1a4712a0bd52f6ad2e4eba0ee778983c71551e34e987932b388435302fbe80",
+      "output_hash": "5d0e9eeea491a2ddff7ad8e623a30e719474c215128015ed9f891533e8e348cd",
       "output_path": "skills/dayz-texture-pipeline/scripts/paa_convert.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24304,10 +24374,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_paa_convert.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Tests for the refusal of greyscale PNG and for the types that still convert. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "0669a304f9b44e8d06c38d1b197edec5fabb17aacf049d6939f992eb09ad4c72",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_paa_convert.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "50f165c60cd637f38dbeea4dcdc46aefee1b6f284d7c6d9a7ed256a6cf0e870e",
+      "output_hash": "0669a304f9b44e8d06c38d1b197edec5fabb17aacf049d6939f992eb09ad4c72",
       "output_path": "skills/dayz-texture-pipeline/tests/test_paa_convert.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -34022,7 +34102,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "3848c2624bf8320318a8d4419d85ef211ce476e0976c1399da3f5285bceda83a",
+          "source_hash": "4ead0b6adb34d9d987ab58bc239d16d30dd437386b8048ea8dac018a8f05555b",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -34030,7 +34110,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "3848c2624bf8320318a8d4419d85ef211ce476e0976c1399da3f5285bceda83a",
+      "output_hash": "4ead0b6adb34d9d987ab58bc239d16d30dd437386b8048ea8dac018a8f05555b",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

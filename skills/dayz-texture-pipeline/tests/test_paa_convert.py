@@ -337,6 +337,38 @@ def test_paa_r3_parent_that_is_a_file_is_a_clean_cli_error(tmp_path, capsys):
     assert blocker.read_text(encoding="utf-8") == "preserve"
 
 
+def _png_header(colour_type: int, depth: int = 8) -> bytes:
+    """Signature and IHDR of a 512 x 512 PNG, which is all the guard reads."""
+    return (b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR"
+            + (512).to_bytes(4, "big") * 2 + bytes([depth, colour_type, 0, 0, 0]))
+
+
+@pytest.mark.parametrize("depth", [1, 8, 16])
+def test_greyscale_png_is_refused_before_the_tool_runs(tmp_path, depth):
+    # ImageToPAA exits 0 on a greyscale PNG and writes a readable but damaged
+    # texture, so the exit status and the PAA check cannot catch it.
+    src = tmp_path / "rough.png"
+    src.write_bytes(_png_header(0, depth))
+    dest = tmp_path / "rough.paa"
+    dest.write_bytes(b"OLD-PAA")
+    ran = tmp_path / "ran"
+    body = f"open({str(ran)!r}, 'w').close(); " + OK
+    with pytest.raises(pc.PaaConvertError) as exc:
+        pc.convert(str(src), str(dest), tool=[sys.executable, str(_tool(tmp_path, body))])
+    assert "greyscale" in str(exc.value) and "RGB" in str(exc.value)
+    assert not ran.exists()
+    assert dest.read_bytes() == b"OLD-PAA"
+
+
+@pytest.mark.parametrize("colour_type", [2, 4, 6])
+def test_png_with_colour_or_alpha_still_converts(tmp_path, colour_type):
+    src = tmp_path / "map.png"
+    src.write_bytes(_png_header(colour_type))
+    out = pc.convert(str(src), str(tmp_path / "map.paa"),
+                     tool=[sys.executable, str(_tool(tmp_path, OK))])
+    assert Path(out).read_bytes() == b"PAA-DATA"
+
+
 def test_cli_exit_codes(tmp_path, capsys):
     src = _src(tmp_path)
     dest = tmp_path / "cli.paa"

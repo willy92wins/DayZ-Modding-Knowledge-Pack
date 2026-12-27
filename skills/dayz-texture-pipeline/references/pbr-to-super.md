@@ -1,13 +1,12 @@
 # From a PBR set to the Super shader: metal, wood, plastic, cloth and the rest (added 2026-12-27)
 
 How to turn a metallic/roughness set into `_co`, `_smdi`, `_as` and rvmat constants. The response of the shader was measured
-in game (DayZDiag 1.30.164.484): charts of 40 spheres with known maps, about 350 pictures by day, under clouds, with a low sun,
+in game (DayZDiag 1.30.164.484): charts of 40 spheres with known maps, about 400 pictures by day, under clouds, with a low sun,
 in the shade, at night and in the rain.
 The engine was treated as a black box; nothing here comes from its code.
 
-**State on 2026-12-27.** The response of the shader and every number marked "photographed" come from the game. The rule of `physical`
-with the power taken from the roughness is **computed** with that response and still has to be photographed; the same rule with a
-fixed power of 300 was photographed.
+**State on 2026-12-27.** The response of the shader, the rule of `physical` and every number marked "photographed" come from the game.
+A number marked "computed" comes from that response, without a photograph of its own.
 
 ## The short version
 
@@ -22,9 +21,12 @@ fixed power of 300 was photographed.
    300 for chrome, 125 for r 0.2, 55 for r 0.3, 20 for r 0.5, 10 for anything rougher than 0.7.
 4. **Keep polished and matt parts in different rvmats.** One section has one `specularPower`.
 5. **Every non-metal reflects about 4 % head-on.** Wood, plastic, cloth and paint differ in colour and in roughness, not in G.
-6. **Put the AO in `_smdi` G, and its square root in `_as`.** `_as` never reaches the reflection, and it darkens the direct sun too.
+6. **Put the AO in `_smdi` G, and its square root in `_as`.** `_as` never reaches the reflection, and it darkens the direct sun too:
+   a face with an AO of 0 is black in DayZ at midday.
 7. **Coloured metal** (brass, copper, gold) needs its own section, with the hue in `specular[]`: `--tint-specular`.
 8. **Do not raise `specular[]` on its own** to make something shinier. Lower `specularPower` at the same time or it turns to plastic.
+9. **Look for faults in the source before tuning constants.** A metallic map that is half grey, or a roughness read as sRGB, costs more
+   than any constant can win back: see "What a wrong source map costs".
 
 ```powershell
 python .\scripts\pbr_to_dayz.py --base-color gun_BaseColor.png --normal gun_Normal.png --normal-convention gl --metallic gun_Metallic.png --roughness gun_Roughness.png --ao gun_AO.png --profile physical --stem gun --out out
@@ -54,7 +56,9 @@ colour = _co × AS.G × ( ambient(n) + (1 − G × F) × sun × n·l × diffuse[
 | `_smdi` R changes nothing | Leave it at 255 |
 | `_as` acts through G alone, on ambient and sunlit diffuse, never on reflections | Put the occlusion in `_smdi` G as well |
 | G removes sunlit diffuse (by G × F) but no ambient light | Metal needs a dark `_co`; a high G alone leaves it pale, most of all under clouds |
-| `diffuse[]` scales sunlight only | Do not darken metal with it: it goes pale again when overcast |
+| `diffuse[]` scales sunlight only: 2 gives 1.85 times the light at midday and 1.44 overcast | Do not darken metal with it: it goes pale again when overcast |
+| `ambient[]` scales about half of the light in the shade: at 0 the shaded side keeps 47 to 61 % | Leave it at 1 |
+| `forcedDiffuse[]` adds `_co × value × sun` on every side, whatever the angle: 0.3 made the shaded side 4 to 6 times brighter | Leave it at 0, or the object looks lit from inside |
 | The strength of the sun highlight is proportional to P and does not depend on B; B × P is its exponent, within 2 % | A matt surface needs a low P. A low B with a high P is a wide glare |
 | The strength stops growing at P 137 in clear weather and at 31 under clouds | Above 137 more P only narrows the highlight |
 | The Stage7 mip depends on B × P: 1000 reads the full image, 300 a quarter of its width, 150 a sixteenth, 64 or less the last two mips | A metal shows a reflected horizon only when it is very polished |
@@ -101,8 +105,8 @@ polymer, rubber, canvas, leather, concrete, enamel) against their own source und
 | `pbr_to_dayz.py` without a profile, photographed | 57.5 | 17.0 | 32.6 | 10.8 | 5.7 | 12.7 |
 | Vanilla levels, photographed (metal: `weapon`; rest: the table below) | 29.6 | 18.0 | 35.0 | 9.8 | 4.9 | 11.3 |
 | The same rule with P fixed at 300, photographed | 16.7 | 7.9 | 14.4 | 10.2 | 3.3 | 8.8 |
-| **`physical`**, computed | 10.1 | 5.2 | 10.4 | 4.9 | 1.9 | 6.3 |
-| **`physical --tint-specular`** on the brass and the copper, computed | 8.8 | 4.5 | 9.0 | | | |
+| **`physical`**, photographed | 12.0 | 5.9 | 10.5 | 6.4 | 3.0 | 7.9 |
+| **`physical --tint-specular`** on the brass and the copper, photographed | 10.9 | 5.2 | 9.1 | | | |
 
 The vanilla levels are not meant to score well here: they copy vanilla, not the source. On surfaces of one even material the rule
 leaves 9.6 levels of error on metal and 1.9 on non-metal, and the best free choice of maps and power leaves 9.2 and 1.9, so what
@@ -111,10 +115,61 @@ is left is the shader and not the maps (computed).
 **A low average error likes blur.** Look at the picture as well: with P at 300 the errors of raw wood or canvas were small
 numbers, and the glints still stood out.
 
+The photographs of the rule came out worse than computed: by 2.1, 0.5 and 0.1 levels on metal and by 1.9, 1.0 and 1.8 on the rest. The
+same spheres in light that was not used to fit anything, photographed:
+
+| Light | Metals | Non-metals |
+| --- | ---: | ---: |
+| Summer noon, sun at 55° | 10.5 | 9.2 |
+| The sides in shade, at two hours around dawn | 8.9 and 9.2 | 4.2 and 4.9 |
+| Night, one spotlight | 24.5 (19 with `--tint-specular`) | 10.4 |
+
 **On a real weapon.** An SMG with five parts (2048² to 4096²) and `physical` gets 104, 107, 193, 93 and 37 as `specularPower`; the last one
-is the polymer. With 300 on all of them, the polymer grip showed pale bands in the sun (photographed). Against their
-PBR source, the five parts leave an error of 13.7, 4.6 and 10.8 (midday, overcast, low sun) with the maps it shipped with, and 7.4, 2.1 and
-6.0 with `physical` (computed with `super_preview.py`).
+is the polymer. With 300 on all of them, the polymer grip showed pale bands in the sun; with these powers they are gone (both
+photographed). Against their PBR source, the five parts leave an error of 13.7, 4.6 and 10.8 (midday, overcast, low sun) with the maps
+it shipped with, and 7.4, 2.1 and 6.0 with `physical` (computed with `super_preview.py`). It does not get brighter with distance: from
+1.5 to 4.5 m its mean level fell by 2.5 (photographed).
+
+**On 21 production sets** (guns, a helicopter, a turret, a door, a canister; copies at 1024²) the error is 7.8, 2.0 and 6.0 with
+`physical` and 23.8, 6.7 and 19.1 without a profile, and it is lower in each of the 21 and in each light (computed with
+`super_preview.py`). The sources were not clean: 13 of the 21 have more than a tenth of the atlas partly metallic; the median base colour
+of the metal goes from 0.01 to 0.36 (steel is 0.56); and in 15 of the 20 with non-metal its median is under 0.02, darker than coal.
+All of that arrives in the game as it is.
+
+### What a wrong source map costs
+
+(claim: CLAIM-TEX-SOURCE-MAP-COST) The sixteen materials of the table above with one source map damaged at a time, converted with
+`physical` and compared with the intact source. Mean error of the three lights, computed:
+
+| Fault in the source | Metals | Non-metals |
+| --- | ---: | ---: |
+| None | 8.6 | 4.2 |
+| No metallic map | 37.6 | 4.2 |
+| Metallic × 0.9, × 0.7, × 0.5 | 9.8, 15.6, 22.1 | 4.2 |
+| Metallic + 0.1, + 0.3 | 8.7, 9.3 | 5.1, 8.6 |
+| Roughness inverted (a gloss map) | 22.6 | 5.7 |
+| Roughness read as sRGB | 20.0 | 5.4 |
+| Roughness 0.2 too high, 0.2 too low | 16.6, 17.9 | 4.6, 5.3 |
+| Roughness 0.1 too high, 0.1 too low | 10.6, 13.2 | 4.3, 4.6 |
+| Roughness flat, at its own mean | 9.8 | 4.2 |
+| Colour 20 levels too bright, too dark | 11.2, 13.5 | 10.8, 12.2 |
+| Colour flat, at its own mean | 13.3 | 5.9 |
+| AO baked into the colour as well | 9.0 | 5.0 |
+| No AO | 8.7 | 4.2 |
+| Green of the normal inverted | 12.0 | 10.3 |
+| No normal map | 9.9 | 7.0 |
+
+Metallic and the level of the roughness decide how a metal looks. The colour and the normal decide the rest. The right average of the
+roughness is worth more than its detail.
+
+### An AO of 0 is black in the sun too
+
+(claim: CLAIM-TEX-BLACK-AO) `_as` darkens the direct sun, so a face with an AO of 0 stays black in DayZ at midday. In a PBR viewer the AO
+takes only ambient light away and the same face looks right, so the fault does not show until the game. In two magazines of the 21 sets, 36 and
+20 % of the atlas had an AO under 5 %; with those texels at 1 their error at midday fell from 29.9 to 3.2 and from 17.3 to 10.0
+(computed). [DESIGN] Bake a part that comes off (magazine, door, wheel) on its own, so that the faces hidden in its place are not black
+when it is out. Black in the atlas is not a fault by itself: in vanilla the median asset has 6.5 % of its `_as` under 5 % on weapons
+and about 8 % on vehicles and gear.
 
 ## Look at it before opening the game
 
@@ -150,8 +205,8 @@ light of the scene (1 is coherent), and the same towards the ground at midday:
 - `env_land_co` is the right default. The chrome images make a metal brighter than the scene that lights it, which is a look and
   not a mistake. The last column is why the images without a dark ground light up the underside of an object.
 - All of them fall short under clouds, so metal looks darker than it should when overcast. In shade the reflection is not
-  switched off: metal with no direct sun still shows the sky of the image. Even so every recipe came out too dark there: `physical` with P at
-  300 left an error of 18 on metal and 9 on the rest (photographed late in the afternoon).
+  switched off: metal with no direct sun still shows the sky of the image. There `physical` leaves plain steel 6 levels darker than its
+  source, textured metal 2 brighter and the rest 2 darker (photographed at dawn).
 - **A custom image did not pay.** One with every mip blurred for its gloss took 1 to 2 levels off the error of metal while P was 300
   (photographed). With P from the roughness it takes off nothing (8.9 against 8.5, computed).
 
@@ -266,27 +321,49 @@ Vanilla tints the reflection in `specular[]` too (870 of 5,509 `Super` materials
 | `weapons\pistols\de\data\deagle_g.rvmat` (diffuse 0.5) | 1, 1, 1 | 350 | `fresnel(1.2887,2.4191)` | `env_gold_co`, coloured |
 | `weapons\pistols\de\data\deagle.rvmat` (diffuse 0.5) | 1.15, 1.15, 1.15 | 550 | `fresnel(4.15,0.14)` | `env_land_chrome_co` |
 
+## Surfaces with more than one highlight
+
+A Super material has one highlight per texel. Where the real surface has two, choose which one to keep.
+
+(claim: CLAIM-TEX-LACQUER-RUNTIME) **Paint under a clear coat** (car paint, varnish, polished plastic): use the roughness of the paint, not
+of the coat. On a red lacquer that left an error of 5.1, 2.9 and 6.6 (midday, overcast, low sun), against 8.0, 3.8 and 8.1 with the roughness
+of the coat. By hand, with the colour as it is, a power of 300 and G at 0.17 (`specular[]` × G × F0 of about 0.1), 5.6, 1.8 and 5.9
+(photographed). The order is the same in silver paint (9.3 against 26.0), blue metallic paint (15.5 against 21.6), waxed green paint (6.8
+against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean of the three lights.
+
+[DESIGN] The next two are computed, not photographed:
+
+- **Cloth with a nap** (wool, felt) shines at the edges, and the rule does not draw that. Against a reference with a layer of sheen,
+  `fresnel(1.5,0.01)`, G 0.5, `specularPower` 2, `specular[]` in the tone of the nap with its largest channel at 1, and `_co` × 1.6 for the
+  wool and × 1.4 for the felt (linear) take the error from 10.3 to 5.1 and from 13.2 to 7.3. A lighter `_co` alone leaves 7.8 and
+  8.8. Velvet has no good match (15.2 to 11.3) and cotton does not need one (4.5).
+- **Brushed metal**: Super cannot stretch a highlight. If the source has one roughness along the brushing and another across it, use the
+  smaller one, or at most their geometric mean, and never the larger one: 10.6 to 20.0 against 18.2 to 32.3, with an anisotropic GGX
+  as the reference.
+
 ## Night, rain, detail, damage and glass
 
 (claim: CLAIM-TEX-SUPER-OTHER-INPUTS) Measured on the same charts:
 
 - **Lamps.** A spot light at night follows the formula with `0.031 × P` instead of `0.105 × min(P, 137)`: weaker than the sun and with no
   ceiling up to 300. Bright highlights also bloom. `physical` is closer to the source than the same rule with P at 300 there too: 13.6
-  against 15.5 for metal and 5.7 against 7.2 for the rest (computed).
+  against 15.5 for metal and 5.7 against 7.2 for the rest (computed). In the photographs under the spotlight the error is larger, 24.5 and
+  10.4, and `--tint-specular` pays more than by day: the brass goes from 53.5 to 18.4.
 - **Rain does not change a material.** Objects at rest kept their brightness, 0.99 to 1.05 of the overcast photograph. A wet look has
   to come from the maps or from another rvmat.
 - **`_dt` multiplies the colour by twice its value**, so 0.5 is neutral; its alpha does nothing. **`_mc` blends by its alpha.** Neither of
   them, nor the vanilla weapon damage macros, touches the reflection (1.00 to 1.02): worn paint keeps shining like new
   unless its `_smdi` changes too.
 - **Normal maps are exact and DirectX.** A map that leans 5, 10 or 20° leans the surface by 5.0, 10.0 and 19.5°.
-- **Emissive** adds `emmisive[]` to the colour as it is: 0.3 came out as 0.30 to 0.32 on a dark sphere at midday.
+- **Emissive light is multiplied by `_co`**: a black texel hardly glows. By day the fourth number multiplies it too. Levels, and what
+  changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do".
 - **Glass**: the alpha of `_co` is the opacity, exact from 0.05 to 1, and the reflection keeps 86 to 106 % of its strength whatever the
   alpha, so a clear pane still reflects.
 
 ## MatPBR, the native PBR shader
 
-It runs, and with the source maps as they are it is further from the source than `physical`. Numbers and the reasons in
-`matpbr-emat-pipeline.md`, "Measured in game".
+It runs, and it stays further from the source than `physical`, both with the source maps as they are and with maps corrected for it
+(photographed). Numbers and the reasons in `matpbr-emat-pipeline.md`, "Measured in game".
 
 ## Taking comparable photos in game
 
@@ -299,6 +376,11 @@ It runs, and with the source maps as they are it is further from the source than
 - Watch the shadows between neighbours. Spheres 12 cm apart shaded each other, and the light had to be measured again on the part of
   each sphere that nothing shades.
 - Metals clip at midday. The screen stops separating levels above about 222 of 255, so judge polished metal with a lower sun.
+- The light is in text files: `P:\DZ\data\lighting\lighting_default.txt` and one more for each of the other ids of
+  `P:\scripts\3_game\worldlighting.c:3-6` (dark night, Sakhal, Nasdara). In the default file the sun is 4 to 8 times as strong as
+  the ambient light when it stands at 4 to 12°, 14 times at 16°, 18 at 35° and 21 at 60°; overcast, 0.3 to 0.8. With those numbers the
+  error of `physical` stays between 9.5 and 10.9 on metal and between 4.8 and 7.4 on the rest at every height of the sun (computed).
+- Shading does not follow a sun lower than about 15°. At 06:01 and 06:27 on 22 September the highlights sat where a sun at 15.5° puts them.
 
 ## Limits
 
@@ -308,5 +390,6 @@ It runs, and with the source maps as they are it is further from the source than
   coloured (sRGB 66, 53, 53) in its own base colour.
 - **A painted metal part is not metal** in a PBR set: its metallic is near 0 and no profile darkens it. Check that the metallic
   map really has white texels before choosing one.
-- Partly metallic texels are blended linearly, so a metallic map that is grey all over darkens everything partway.
+- Partly metallic texels are blended linearly, so a metallic map that is grey all over darkens everything partway. A correction for those
+  texels was photographed and dropped: 4.9 levels of error with it, 5.2 without it.
 - Glass, skin, hair, foliage and terrain use other shaders or other curves, and `physical` does not cover them.

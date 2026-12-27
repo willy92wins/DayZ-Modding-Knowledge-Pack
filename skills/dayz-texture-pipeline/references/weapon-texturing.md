@@ -89,6 +89,21 @@ A6 albedo is a third to a half darker than vanilla's, and SNAFU sits between the
 are close in all three. These are sanity ranges, not targets: a weapon calibrated to the A6 medians reads darker
 than the vanilla guns beside it.
 
+### Worn edges in numbers (added 2026-12-27)
+
+(claim: CLAIM-TEX-EDGE-WEAR-CENSUS) 93 vanilla materials of weapons, attachments and tools, drawn at random. Convex edges and hollows were found in the `_nohq`,
+and the other maps read there, relative to the flat surface around them. Medians, quartiles in brackets:
+
+| | `_smdi` G | `_co` luma | `_smdi` B |
+| --- | --- | --- | --- |
+| Convex edges, all 93 | × 1.21 (1.03–1.79) | × 1.19 (1.06–1.50) | × 1.00 (0.90–1.04) |
+| Convex edges, the 48 with clear wear | × 1.78 (1.38–2.59) | × 1.41 (1.23–1.72) | × 1.00 |
+| Hollows, all 93 | × 0.83 (0.52–0.97) | × 0.88 (0.69–1.03) | × 1.00 |
+
+- **Vanilla draws wear with G and colour, and leaves B alone.** The line is 1 or 2 texels wide on each side of the edge at 1024.
+- Pistols and melee weapons are worn the most (G × 1.79 and × 1.76), long guns and attachments less (× 1.21 and × 1.22).
+- [DESIGN] Raise G together with the colour. Super lights a pale `_co` like plaster, so an edge that is only paler reads as chalk and not as bare metal.
+
 ### Common port trap: `_smdi` `G = B = _SpecMap` (plastic firearms)
 
 Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) before calibration:
@@ -164,7 +179,7 @@ Constants follow the author more than the surface:
 - SNAFU spreads specularPower over 40 to 100 (50 in 116 materials, 40 in 105, 100 in 84). 105 materials set
   ambient, diffuse and forcedDiffuse to 0.1882353 (`SNAFU:GCGN_Guns/Data/Attachements/FAL_magazine/data/magazine_fal_drum.rvmat:1-3`),
   and 81 set ambient alpha to 0.01 (`SNAFU:Guns_01/Data/Spas12/Textures/NEW/MattMetal.rvmat:1`). What either
-  does on screen was not tested.
+  does on screen was not tested; `forcedDiffuse[]` by itself lights the shaded side as if the sun reached it (`pbr-to-super.md`).
 - In vanilla, the most common values are specular `{1,1,1,1}` (95 materials) and specularPower 100 (97) or
   120 (49).
 
@@ -298,9 +313,10 @@ it.
    `color(1,1,1,1,AS)` is fine, as vanilla uses it in 332 materials. A procedural Stage5 on a firearm body has
    no vanilla precedent.
 2. Size by category, as vanilla does: 2048 for weapon bodies, 1024 for attachments and magazines, 512 to 1024
-   for ammunition.
+   for ammunition. That is about 40 pixels per centimetre (`map-conventions.md`, "Pixels per centimetre in vanilla").
 3. Copy the rvmat of the closest vanilla weapon, including its fresnel and env, then check the AVGC medians
-   against the vanilla column, not a mod's. From a PBR set, convert with `pbr-to-super.md`.
+   against the vanilla column, not a mod's. From a PBR set, convert with `pbr-to-super.md`, and look for faces with
+   an AO of 0 that show when a magazine or an attachment comes off: they are black in game.
 4. Each base material gets `_damage` and `_destruct` that change Stage3 to the generic weapon macro. Both
    may also darken Stage2 DT, as vanilla does (0.4 at damage, 0.3 at destruct).
 5. Write one `camo` hidden selection per swappable zone. A `reddot` slot starts as `""`. `healthLevels[]` lists
