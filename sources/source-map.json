@@ -15973,7 +15973,7 @@
           "decision": "merge",
           "decision_evidence": "Without DAYZ_MCP_KEYFILE, the default is the key file of a clone if that file exists, as before, and otherwise the one of a 2.0 install without a clone, %LOCALAPPDATA%\\DayZ_MCP\\dayz_mcp.key. The three cases were run; nothing else changed.",
           "license": "MIT",
-          "source_hash": "f08aa7df5ecb214df24076c9e8064d617418b2520638d802cabf1a80039a7839",
+          "source_hash": "7ef18dca9fdbeb07fd36e367920217820b94458eddd9cc342651b527321eecfc",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
           "source_revision": "input-override-reach@2026-12-27",
@@ -15981,7 +15981,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "f08aa7df5ecb214df24076c9e8064d617418b2520638d802cabf1a80039a7839",
+      "output_hash": "7ef18dca9fdbeb07fd36e367920217820b94458eddd9cc342651b527321eecfc",
       "output_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -34444,7 +34444,7 @@
           "decision": "merge",
           "decision_evidence": "Registers CLAIM-MCPV-INPUT-OVERRIDE-REACH-130, CLAIM-ENFORCE-DEFINES-LOAD-ORDER-130 and CLAIM-TEST-DIAG-CLIENT-REFUSED-130, and moves the line ranges of the existing claims below the new text by the lines it adds.",
           "license": "MIT",
-          "source_hash": "20addb670076a99cd5812fa2f5db68a60780ab1ba02aca14ed9cc61283203b13",
+          "source_hash": "a2bf73bb1eb98b874167aa95fe06789064acdecf97399d589f11aff47d07eb4e",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "input-override-reach@2026-12-27",
@@ -34452,7 +34452,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "20addb670076a99cd5812fa2f5db68a60780ab1ba02aca14ed9cc61283203b13",
+      "output_hash": "a2bf73bb1eb98b874167aa95fe06789064acdecf97399d589f11aff47d07eb4e",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
