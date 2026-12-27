@@ -8151,6 +8151,58 @@
       "source_id": "pack-r21-authored",
       "source_revision": "anchored-item-choices@2026-12-27d",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-ATTACHMENT-DEPTH-131",
+      "evidence_locator": "scripts/3_game/systems/inventory/inventory.c:443-447, scripts/3_game/entities/entityai.c:1685-1710 and scripts/3_game/constants.c:1120 in the inspected build.",
+      "license": "MIT",
+      "line_end": 189,
+      "line_start": 189,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27d",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-ATTACHMENT-ORIGIN-131",
+      "evidence_locator": "scripts/4_World/entities/itembase.c:4178-4204. Checked the current location guard on receive and the order of the inherited and access checks on release.",
+      "license": "MIT",
+      "line_end": 191,
+      "line_start": 191,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27d",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-BATTERY-REACH-131",
+      "evidence_locator": "Compared the same attachment branch on the ground and in hands with its support detached on the ground. Checked location depth, slot visibility, accessibility and battery admission on the server.",
+      "license": "MIT",
+      "line_end": 193,
+      "line_start": 193,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27d",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-BATTERY-RESTORE-131",
+      "evidence_locator": "Compared persistent identity, parent slot, charge, connection and switch state across a save and reload on the dedicated server.",
+      "license": "MIT",
+      "line_end": 197,
+      "line_start": 197,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27d",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1

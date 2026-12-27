@@ -183,3 +183,17 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [runtime_verified] A diagnostic mission failed to compile with a local variable named `reference`. After renaming only that variable and its uses, the mission compiled and reached its final test event. <!-- claim: CLAIM-WEAPONS-LOCAL-REFERENCE-130 -->
 
 [DESIGN] Record the failing declaration and compiler output. When checking a suspected identifier conflict, change the name in isolation, compile through the game and confirm that the original test reaches the intended observation.
+
+## Diagnose a visible slot that refuses an existing item
+
+[source_verified] In the inspected scripts, `GameInventory.AreChildrenAccessible` delegates to the inventory owner. `EntityAI.AreChildrenAccessible` starts with the receiving object and walks up the hierarchy. For valid locations, `CARGO` or `PROXYCARGO` blocks access. Both `ATTACHMENT` and `HANDS` add one level. The check accepts a depth at or below `GameConstants.INVENTORY_MAX_REACHABLE_DEPTH_ATT`, which was 2 in this build. <!-- claim: CLAIM-WEAPONS-ATTACHMENT-DEPTH-131 -->
+
+[source_verified] `ItemBase.CanReceiveAttachment` applies this check when the incoming object has a valid current location. `ItemBase.CanReleaseAttachment` checks access after the inherited release check succeeds. Other conditions can still reject the operation. <!-- claim: CLAIM-WEAPONS-ATTACHMENT-ORIGIN-131 -->
+
+[runtime_verified] On a dedicated server, an existing battery could be fitted to a lamp at depth 2 with its support on the ground. With the support installed on another object, the battery slot remained visible but access failed at depth 3 on the ground and depth 4 in hands. <!-- claim: CLAIM-WEAPONS-BATTERY-REACH-131 -->
+
+[DESIGN] Log the receiving object, each ancestor, location validity and type, slot visibility, and the actual move result. Count from the lamp when fitting the battery. A successful spawn directly in the slot does not prove that the player can move an existing battery into it. Test insertion and removal separately. Repeat with the parent on the ground, held and in cargo.
+
+[runtime_verified] After a server restart, the installed battery kept its identity and partial charge. It was still connected and the light was off. <!-- claim: CLAIM-WEAPONS-BATTERY-RESTORE-131 -->
+
+[DESIGN] For an upgrade, save one earlier assembly unchanged and one with the new child. After loading, compare identities, parent slots, condition, stored charge and switch state. Test changing the consumable with the support detached before changing access rules.
