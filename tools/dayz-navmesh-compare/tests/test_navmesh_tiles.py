@@ -79,6 +79,46 @@ class TestRead(_Case):
             mesh.tile(0, 0).to_json(),
         )
 
+    def test_bounds_at_representable_coordinates_within_tolerance_are_read(self):
+        # 50 m and 100 m are exact in float32; this margin is 262 float32 steps
+        # at 50 m and stays just inside the 1 mm tolerance.
+        margin = 0.00099945068359375
+        outward = tile_bytes(
+            1, 1, 50.0,
+            bmin=(50.0 - margin, 0.0, 50.0 - margin),
+            bmax=(100.0 + margin, 10.0, 100.0 + margin),
+        )
+        inward = tile_bytes(
+            0, 1, 50.0,
+            bmin=(margin, 0.0, 50.0 + margin),
+            bmax=(50.0 - margin, 10.0, 100.0 - margin),
+        )
+        path = self.nm(2, 2, 50.0, {(1, 1): outward, (0, 1): inward})
+
+        mesh = read_navmesh(path)
+
+        for x, z in ((1, 1), (0, 1)):
+            with self.subTest(tile=(x, z)):
+                record = mesh.tile(x, z)
+                self.assertEqual((x, z), (record.x, record.z))
+                self.assertEqual((0.0, 10.0), (record.y_min, record.y_max))
+
+    def test_reordered_tiles_with_bounds_near_tolerance_are_read(self):
+        margin = 0.00099945068359375
+        shifted = tile_bytes(
+            2, 1, 12.5,
+            y=(-7.5, 42.25),
+            bmin=(25.0 + margin, -7.5, 12.5 - margin),
+            bmax=(37.5 - margin, 42.25, 25.0 + margin),
+        )
+        order = [(2, 1), (0, 0), (2, 0), (1, 1), (0, 1), (1, 0)]
+
+        mesh = read_navmesh(self.nm(3, 2, 12.5, {(2, 1): shifted}, order=order))
+
+        self.assertEqual(grid(3, 2), [(t.x, t.z) for t in mesh.tiles])
+        record = mesh.tile(2, 1)
+        self.assertEqual((-7.5, 42.25), (record.y_min, record.y_max))
+
 
 class TestEnvelope(unittest.TestCase):
     def test_measured_layouts_are_inside(self):

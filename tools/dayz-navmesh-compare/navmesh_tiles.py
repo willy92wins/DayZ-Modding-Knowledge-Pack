@@ -210,14 +210,25 @@ def _parse(path: Path, data: bytes) -> Navmesh:
         if tiles[slot] is not None:
             raise _error(path, f"table entry {index}: duplicate tile ({x}, {z})")
         bounds = floats[3:9]
-        if not all(math.isfinite(value) for value in bounds):
+        bmin_x, bmin_y, bmin_z, bmax_x, bmax_y, bmax_z = bounds
+        if not (
+            math.isfinite(bmin_x)
+            and math.isfinite(bmin_y)
+            and math.isfinite(bmin_z)
+            and math.isfinite(bmax_x)
+            and math.isfinite(bmax_y)
+            and math.isfinite(bmax_z)
+        ):
             raise _error(path, f"table entry {index}: tile ({x}, {z}) has non-finite bounds {bounds}")
-        actual = (floats[3], floats[5], floats[6], floats[8])
-        expected = (width * x, width * z, width * (x + 1), width * (z + 1))
-        if any(abs(got - want) > BOUNDS_TOLERANCE_M for got, want in zip(actual, expected)):
+        if (
+            abs(bmin_x - width * x) > BOUNDS_TOLERANCE_M
+            or abs(bmin_z - width * z) > BOUNDS_TOLERANCE_M
+            or abs(bmax_x - width * (x + 1)) > BOUNDS_TOLERANCE_M
+            or abs(bmax_z - width * (z + 1)) > BOUNDS_TOLERANCE_M
+        ):
             raise _error(
                 path,
-                f"table entry {index}: bounds x [{floats[3]}, {floats[6]}] z [{floats[5]}, {floats[8]}] "
+                f"table entry {index}: bounds x [{bmin_x}, {bmax_x}] z [{bmin_z}, {bmax_z}] "
                 f"do not match tile ({x}, {z}) at {width} m",
             )
         tiles[slot] = TileRecord(
@@ -227,8 +238,8 @@ def _parse(path: Path, data: bytes) -> Navmesh:
             sha256=hashlib.sha256(view[header:end]).digest(),
             polygons=ints[6],
             vertices=ints[7],
-            y_min=floats[4],
-            y_max=floats[7],
+            y_min=bmin_y,
+            y_max=bmax_y,
         )
 
     # count == tiles_x * tiles_z, every tile in range and none twice: every cell is filled.
