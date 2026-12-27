@@ -61476,10 +61476,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
           "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline UV raster proposal from local DeepSeek; independently validated synthetic Blender report and dense-grid parity.",
+          "license": "MIT",
+          "source_hash": "edba8bc973845748712c8061fbc27f961af84dad9cc5c961d3b4cf0b66cfac48",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
+          "source_revision": "51ef63038679d2eb215c2f4c425c18fee4a9a30c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
+      "output_hash": "edba8bc973845748712c8061fbc27f961af84dad9cc5c961d3b4cf0b66cfac48",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -63517,6 +63527,28 @@
       "license": "MIT",
       "output_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
       "output_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_uv_stats_sparse_grid.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored ordinary offline UV raster proposal from local DeepSeek; independently validated synthetic Blender report and dense-grid parity.",
+          "license": "MIT",
+          "source_hash": "e62630467d41c74e5b02d1d8bb2785c173798b28ec91afa36d954c18ce49e964",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_uv_stats_sparse_grid.py",
+          "source_revision": "51ef63038679d2eb215c2f4c425c18fee4a9a30c",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "e62630467d41c74e5b02d1d8bb2785c173798b28ec91afa36d954c18ce49e964",
+      "output_path": "tools/dayz-auto-remesh/tests/test_uv_stats_sparse_grid.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
