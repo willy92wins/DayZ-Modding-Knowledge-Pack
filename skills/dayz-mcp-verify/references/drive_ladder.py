@@ -37,10 +37,13 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-# With a clone of dayz-mcp, set DAYZ_MCP_KEYFILE to its key file (tools\.dayz_mcp.key).
+# The key file of a clone of dayz-mcp if there is one; otherwise where an install without a clone leaves it.
+_CLONE_KEYFILE = r"<dayz-projects>\DayZ_MCP_dev\tools\.dayz_mcp.key"
 DEF_KEYFILE = os.environ.get(
     "DAYZ_MCP_KEYFILE",
-    os.path.join(os.environ.get("LOCALAPPDATA", ""), "DayZ_MCP", "dayz_mcp.key"),
+    _CLONE_KEYFILE
+    if os.path.isfile(_CLONE_KEYFILE)
+    else os.path.join(os.environ.get("LOCALAPPDATA", ""), "DayZ_MCP", "dayz_mcp.key"),
 )
 
 # first_block (MCPBridge.c:589-708) -> SUB_BRZ taxonomy fix anchor (skill dayz-vehicles, references/).

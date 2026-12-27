@@ -4364,7 +4364,7 @@
           "decision": "merge",
           "decision_evidence": "One Unreleased entry for the new section, the qualified description, the aviation and defines notes, the 0x00020017 row and the keyfile default.",
           "license": "MIT",
-          "source_hash": "fb20d8e8d79c5e54210ec38894902043fa42872001b93487d64a8b83bbca4444",
+          "source_hash": "6ce2de482eff5dc81bc5439a3aa1996998a2b7d7590c77d8891368ab1ac95de4",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "input-override-reach@2026-12-27",
@@ -4372,7 +4372,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "fb20d8e8d79c5e54210ec38894902043fa42872001b93487d64a8b83bbca4444",
+      "output_hash": "6ce2de482eff5dc81bc5439a3aa1996998a2b7d7590c77d8891368ab1ac95de4",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -15971,9 +15971,9 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "The default keyfile is now the 2.0 setup one, %LOCALAPPDATA%\\DayZ_MCP\\dayz_mcp.key built from LOCALAPPDATA, with a comment telling a clone to set DAYZ_MCP_KEYFILE; nothing else changed.",
+          "decision_evidence": "Without DAYZ_MCP_KEYFILE, the default is the key file of a clone if that file exists, as before, and otherwise the one of a 2.0 install without a clone, %LOCALAPPDATA%\\DayZ_MCP\\dayz_mcp.key. The three cases were run; nothing else changed.",
           "license": "MIT",
-          "source_hash": "afcd5f96f64b37ff6f0db3e98f6b0dcc78b510a49cfa418485adaf7e5a4e8299",
+          "source_hash": "c2a21dba48334e06a1d4b6daa1d77a3540d9e17510a4decfbfe9406719dde74e",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
           "source_revision": "input-override-reach@2026-12-27",
@@ -15981,7 +15981,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "afcd5f96f64b37ff6f0db3e98f6b0dcc78b510a49cfa418485adaf7e5a4e8299",
+      "output_hash": "c2a21dba48334e06a1d4b6daa1d77a3540d9e17510a4decfbfe9406719dde74e",
       "output_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
