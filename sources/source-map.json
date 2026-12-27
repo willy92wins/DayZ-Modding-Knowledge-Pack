@@ -36350,10 +36350,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
           "source_revision": "88b7d125234c9cd99852700f7e3247a245f0c14a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation writing: local DeepSeek proposal independently validated offline; exact serialization and validation preserved.",
+          "license": "MIT",
+          "source_hash": "b879222f713924b691d5ac69daa2472934b0bf233bf03b7bf1119aa46764abb4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
+          "source_revision": "989eabea9bab9ec6bc477cdde75073b4a7a1af95",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8f43eaa0d19622e775225ea3309eeb12943e5fe2c6beadd425bfb45555352850",
+      "output_hash": "b879222f713924b691d5ac69daa2472934b0bf233bf03b7bf1119aa46764abb4",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36676,10 +36686,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_rtm.py",
           "source_revision": "88b7d125234c9cd99852700f7e3247a245f0c14a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation writing: local DeepSeek proposal independently validated offline; exact serialization and validation preserved.",
+          "license": "MIT",
+          "source_hash": "011036a81637af99339a1ad74e8807c33904e4d085334427ee6a20fddee8163c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_rtm.py",
+          "source_revision": "989eabea9bab9ec6bc477cdde75073b4a7a1af95",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b68da434dcc44564d0a738d1c41d5a9f0171f3d105c644f47a3d3299924434da",
+      "output_hash": "011036a81637af99339a1ad74e8807c33904e4d085334427ee6a20fddee8163c",
       "output_path": "tools/dayz-animation-formats/tests/test_rtm.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
