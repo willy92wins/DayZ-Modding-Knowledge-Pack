@@ -61486,10 +61486,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic no-op UV measurement DeepSeek proposal independently validated using actual Blender and standard Python fixtures.",
+          "license": "MIT",
+          "source_hash": "1e2dd67fc1c4cc8b062a18e95609b6cc83d68f7af4dc549b40d7484fb3bbdf59",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
+          "source_revision": "b99ebbe211c38fac107f2987cacafeb87b372bf2",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c4dc035c9b70075a3ddcd0802e80ae568a5625a768e9e037941e7a747a1d4c1b",
+      "output_hash": "1e2dd67fc1c4cc8b062a18e95609b6cc83d68f7af4dc549b40d7484fb3bbdf59",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -61623,6 +61633,38 @@
       "license": "MIT",
       "output_hash": "0c9537fc2ddbdb0e4a884944d218dcef2b3b078653fa5b4d09b9a615f87e736b",
       "output_path": "tools/dayz-auto-remesh/tests/test_engine_run.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_uv_none.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored actual Blender and Python measurement/aliasing fixtures.",
+          "license": "MIT",
+          "source_hash": "5c8687212f9a234077122356a7d6709b8e0e0d1d744efa34d868ab53ba8c3c28",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_uv_none.py",
+          "source_revision": "b99ebbe211c38fac107f2987cacafeb87b372bf2",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored fixture correction following independent Sol review; explicitly verifies UV layer count on both no-op paths.",
+          "license": "MIT",
+          "source_hash": "07836e2e81145bbd3d9ab0aadf3047a12a9ed475e5016f7a3ddb79e8251e64c9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_uv_none.py",
+          "source_revision": "77c93dfb28f9d8981603b42d0a9da1b19f76c3a5",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "07836e2e81145bbd3d9ab0aadf3047a12a9ed475e5016f7a3ddb79e8251e64c9",
+      "output_path": "tools/dayz-auto-remesh/tests/test_uv_none.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },
