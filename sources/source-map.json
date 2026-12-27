@@ -4304,7 +4304,7 @@
           "decision": "merge",
           "decision_evidence": "Unreleased entries for pbr-to-super.md, pbr_to_dayz.py --profile, the measurements and censuses of 2026-12-27 and the greyscale PNG check. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "1e7586198384e938a89f75ec6371dfab481065ba4477f6e6265cafae20a7a21a",
+          "source_hash": "cb6bbda8a28f21c868315103781299cedccfb77a2b73ab7acd87601f20064c5a",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -4312,7 +4312,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "1e7586198384e938a89f75ec6371dfab481065ba4477f6e6265cafae20a7a21a",
+      "output_hash": "cb6bbda8a28f21c868315103781299cedccfb77a2b73ab7acd87601f20064c5a",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23169,7 +23169,7 @@
           "decision": "merge",
           "decision_evidence": "Routes PBR work to pbr-to-super.md, names the --profile option and puts the Super conversion before MatPBR. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "bc80bdb4dbcaf6ddb9a95b06df11e8b6c8ceff31e8b0a5c7c3336431c3b4ef5d",
+          "source_hash": "cbc0616c2ec74e9c6314d2d595155fe6076d0020bc1f6e649ec87f117b067f71",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23177,7 +23177,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "bc80bdb4dbcaf6ddb9a95b06df11e8b6c8ceff31e8b0a5c7c3336431c3b4ef5d",
+      "output_hash": "cbc0616c2ec74e9c6314d2d595155fe6076d0020bc1f6e649ec87f117b067f71",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23435,7 +23435,7 @@
           "decision": "merge",
           "decision_evidence": "Corrects the sRGB assumption about _smdi G with the measured response, points to pbr-to-super.md, and adds how ImageToPAA builds the smaller levels, formats and sizes per suffix, the height in _nopx, and what a wrong blue channel or suffix does to a _nohq. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "9bcafd6dc7095c253dbf0d4c89a1f74efeefd08e1722dd1680e1eab2360f9a5c",
+          "source_hash": "bce257298ab4943c8abd127bb0635307c36e92b90cbbe61c55ab8a1bd1d12b9e",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23443,7 +23443,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "9bcafd6dc7095c253dbf0d4c89a1f74efeefd08e1722dd1680e1eab2360f9a5c",
+      "output_hash": "bce257298ab4943c8abd127bb0635307c36e92b90cbbe61c55ab8a1bd1d12b9e",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -34112,7 +34112,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "5e287b710137b651567c808d8d33e55462368de43dc8b3907122c552ea79c90d",
+          "source_hash": "6ddad3cab39c5b6ccf0804ba94f4de875f7964cb386923a93e4c90577802d259",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -34120,7 +34120,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "5e287b710137b651567c808d8d33e55462368de43dc8b3907122c552ea79c90d",
+      "output_hash": "6ddad3cab39c5b6ccf0804ba94f4de875f7964cb386923a93e4c90577802d259",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

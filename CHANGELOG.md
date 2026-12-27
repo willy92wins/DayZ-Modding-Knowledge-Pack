@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-texture-pipeline`: a clean glass recipe with the exact curve of a pane, what each `renderFlags[]` is used for in vanilla, a colour map with holes at
   half the size of a `_ca`, formats, sizes and memory per suffix, what the distant LODs of vanilla keep, and what a wrong blue channel, a wrong suffix or X kept in the
   alpha does to a normal map.
+- `dayz-texture-pipeline`, new vanilla data: 52 glass materials, the 21,363 ground cells of the three worlds, and the tangent frame that the binarizer writes for
+  each vertex, with what a MikkTSpace bake loses under it (0.3° on weapons, 1.5° on clothes).
 - `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
   `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.
 - `dayz-texture-pipeline`: `paa_convert.py` refuses a greyscale PNG. ImageToPAA converts one with exit code 0 and writes a broken texture.

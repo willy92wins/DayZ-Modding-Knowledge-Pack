@@ -63,6 +63,47 @@ Canon for this skill:
   A good file starts with the bytes `05 FF`; `01 FF` is DXT1. In a folder of downloaded and own mods, 941 of 7,273 `_nohq` were DXT1.
 - `_novhq` drops blue and is read correctly, but it is not worth a change: 0.58° of mean error on 12 real maps against 0.61° for `_nohq`, at the same size.
 
+### The frame that the relief is read in (added 2026-12-27)
+
+(claim: CLAIM-TEX-TANGENT-FRAME) The slopes of a `_nohq` are relative to a frame on the surface: the directions of U and V, and the normal. The baking
+program has its own, usually MikkTSpace (Blender bakes with it). The game has one per vertex, written in the `.p3d` by the binarizer. Where the two differ, the
+relief leans the wrong way. This rule of the binarizer reproduces the frames stored in 139 vanilla models (59 tools, 40 weapons, 40 garments;
+451,000 vertices) with a median error of 0.03 to 0.13°:
+
+```text
+e1, e2 = edges of the face from the vertex to its next and its previous corner;   (u1,v1), (u2,v2) = the same in UV;   det = u1·v2 − u2·v1
+s = norm((e1·v2 − e2·v1)/det),  t = norm((e2·u1 − e1·u2)/det),  then both without their part along the normal n
+H = norm(s + t),  Q = (n × H)·sign((s × t)·n),  S = (H − Q)/√2,  T = (H + Q)/√2          S follows U, T follows V
+```
+
+- **One face decides**: the last one of the file that uses the vertex. MikkTSpace averages all of them by angle. And where U and V do not cross at right angles,
+  the game shares the difference between both, while MikkTSpace follows U.
+- So the skew of the UV decides how far the two frames are from each other, in the same 139 models:
+
+| U and V off a right angle by | vertices | median | worst 10 % |
+|---|---:|---:|---:|
+| less than 1° | 56 % | 0.2° | 2.2° |
+| 1 to 3° | 14 % | 1.2° | 6.4° |
+| 3 to 10° | 18 % | 3.2° | 10.6° |
+| 10 to 30° | 9 % | 7.7° | 18.6° |
+| more than 30° | 2 % | 20° | 38° |
+
+- What that does to the lit surface depends on the relief, because a flat texel does not notice. With the `_nohq` of each model (medians of the models):
+
+| Models | mean error | area off by more than 2° | by more than 5° |
+|---|---:|---:|---:|
+| 13 weapons | 0.3° | 2.5 % | 0.7 % |
+| 11 vehicle parts | 0.9° (worst 2.9°) | 5.5 % | 1.8 % |
+| 10 garments | 1.5° (worst 2.4°) | 18 % | 6.8 % |
+
+  The compression of a `_nohq` costs 0.6°. So a MikkTSpace bake is good enough for a weapon, and on clothes it costs more than the compression.
+- Unwrap with a method that keeps the angles (conformal, angle based) and do not shear an island to pack it.
+- Two halves of a symmetric model on the same UV: where they touch, the binarizer keeps one vertex if position, normal and UV are equal, and that vertex holds
+  the frame of one half (2,289 of them in the 139 models). `[DESIGN]` Moving one half by a whole unit of UV keeps the texture and should keep the vertices apart.
+- The file keeps the normals pointing into the surface (104 of 105 closed models), 0.9° off the true one: 0.5/127.5 against S and 2/127.5 against T, which is
+  what DXT5 adds to a neutral texel. A model taken back from ODOL carries that lean.
+- Not photographed yet: that the game lights with this frame.
+
 ### Fixed green flip and "calming" a normal (added 2026-11-30)
 
 A Blender exporter may flip the green channel of every normal it writes as a fixed `flip_green=True` step. That is correct only when every source map is OpenGL/Y+ by construction (for example, all normals baked in the same scene). If the pipeline can ingest a DirectX/Y- normal (a downloaded FBX, a Substance bake set to DirectX), the fixed flip inverts only the green channel: it turns into a ridge a groove whose relief varies along V, while a groove that runs along V, whose gradient is in the red channel, is not turned by that flip. Keep the measure-and-confirm gate above before the flip, and state the source assumption next to the exporter option.
