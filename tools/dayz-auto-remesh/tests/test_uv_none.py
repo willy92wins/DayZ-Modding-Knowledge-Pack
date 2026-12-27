@@ -71,6 +71,7 @@ def test_actual_blender_none():
                 u = mesh.uv_layers.new()
                 for i, coord in enumerate(((.1,.1),(.4,.1),(.4,.4),(.1,.4))):
                     u.data[i].uv = coord
+            assert len(mesh.uv_layers) == int(has_uv)
             before_uv = tuple(tuple(d.uv) for d in mesh.uv_layers.active.data) if has_uv else None
             expected = metrics.uv_stats(obj)
             with patch.object(metrics, 'uv_stats', wraps=metrics.uv_stats) as measure:
@@ -81,6 +82,7 @@ def test_actual_blender_none():
                 assert detail['before'] == after and detail['before'] is not after
                 if has_uv:
                     assert detail['before']['uv_bounds'] is not after['uv_bounds']
+            assert len(mesh.uv_layers) == int(has_uv)
             assert (tuple(tuple(d.uv) for d in mesh.uv_layers.active.data) if has_uv else None) == before_uv
             assert tuple(tuple(p.vertices) for p in mesh.polygons) == ((0,1,2,3),)
     finally:
