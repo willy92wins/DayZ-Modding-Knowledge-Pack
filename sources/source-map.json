@@ -32216,10 +32216,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/audit_partuv.py",
           "source_revision": "1ca034cc67cd532a335a03ee3238c9ff92128f7c",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic OBJ audit output path DeepSeek proposal independently validated using real Blender imports and isolated blend saves.",
+          "license": "MIT",
+          "source_hash": "9087453b604c0d4d94189cbc1aad25b514f2288145a6b2456e92e19463cdd712",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/audit_partuv.py",
+          "source_revision": "07ea4959a75842bb18a4b1c957d56a12dc24615f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1c6dd2bc7270c75ea602b74f333534caf15d991d8980078d7e6afb10a33bbd03",
+      "output_hash": "9087453b604c0d4d94189cbc1aad25b514f2288145a6b2456e92e19463cdd712",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/audit_partuv.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -61486,10 +61496,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic no-op UV measurement DeepSeek proposal independently validated using actual Blender and standard Python fixtures.",
+          "license": "MIT",
+          "source_hash": "1e2dd67fc1c4cc8b062a18e95609b6cc83d68f7af4dc549b40d7484fb3bbdf59",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
+          "source_revision": "b99ebbe211c38fac107f2987cacafeb87b372bf2",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c4dc035c9b70075a3ddcd0802e80ae568a5625a768e9e037941e7a747a1d4c1b",
+      "output_hash": "1e2dd67fc1c4cc8b062a18e95609b6cc83d68f7af4dc549b40d7484fb3bbdf59",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/uv.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -61627,24 +61647,34 @@
       "verification_level": "offline_tested"
     },
     {
-      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_uv_none.py",
       "distribution_role": "payload",
       "hash_policy": "sha256",
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Pack-authored exact report block branch and nested aliasing fixtures.",
+          "decision_evidence": "Pack-authored actual Blender and Python measurement/aliasing fixtures.",
           "license": "MIT",
-          "source_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+          "source_hash": "5c8687212f9a234077122356a7d6709b8e0e0d1d744efa34d868ab53ba8c3c28",
           "source_id": "pack-r22-authored",
-          "source_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
-          "source_revision": "1aea1103ecf82f8f97a19489b26f826e0baf8ab8",
+          "source_path": "tools/dayz-auto-remesh/tests/test_uv_none.py",
+          "source_revision": "b99ebbe211c38fac107f2987cacafeb87b372bf2",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored fixture correction following independent Sol review; explicitly verifies UV layer count on both no-op paths.",
+          "license": "MIT",
+          "source_hash": "07836e2e81145bbd3d9ab0aadf3047a12a9ed475e5016f7a3ddb79e8251e64c9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_uv_none.py",
+          "source_revision": "77c93dfb28f9d8981603b42d0a9da1b19f76c3a5",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
-      "output_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "output_hash": "07836e2e81145bbd3d9ab0aadf3047a12a9ed475e5016f7a3ddb79e8251e64c9",
+      "output_path": "tools/dayz-auto-remesh/tests/test_uv_none.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },
@@ -62990,10 +63020,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_partuv_audit_scope.py",
           "source_revision": "1ca034cc67cd532a335a03ee3238c9ff92128f7c",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic OBJ audit output path DeepSeek proposal independently validated using real Blender imports and isolated blend saves.",
+          "license": "MIT",
+          "source_hash": "ff1141c48827393a4b28b923373efe2b3a8b7b37206b5a9543c7b68ba9087e21",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_partuv_audit_scope.py",
+          "source_revision": "07ea4959a75842bb18a4b1c957d56a12dc24615f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3694dd233a5e1f15a6b7314901599c021e0213f27965373a52a61c8f6e947fe9",
+      "output_hash": "ff1141c48827393a4b28b923373efe2b3a8b7b37206b5a9543c7b68ba9087e21",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_partuv_audit_scope.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
@@ -63018,6 +63058,28 @@
       "output_hash": "3ce3428a3c5f2799ca21580d6a9239917941acbb10374d162d5807d35ea61322",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_final_sat_coverage.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored exact report block branch and nested aliasing fixtures.",
+          "license": "MIT",
+          "source_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+          "source_revision": "1aea1103ecf82f8f97a19489b26f826e0baf8ab8",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+      "output_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
   ]
