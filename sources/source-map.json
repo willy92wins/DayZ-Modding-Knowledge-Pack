@@ -24347,6 +24347,50 @@
       "verification_level": "cross_checked"
     },
     {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/pbr-to-super.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Original measurements: response of the Super shader in game, levels of vanilla files, and the conversion derived from both, 2026-12-26. No third-party payload.",
+          "license": "MIT",
+          "source_hash": "53a134ff9266e778e212d7a654c6f92c7384d71ec2d8468315f17a964f459a21",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "53a134ff9266e778e212d7a654c6f92c7384d71ec2d8468315f17a964f459a21",
+      "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/engine-visual-levers.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Original notes: photographs in the diagnostic build of visual features outside the seven stages of Super, with own counts over the vanilla files and scripts. No game files included. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "bfc0f3a95e02e6dbf6e55d1fc954f6ed2c7f9ad58376427dfc74214f61582110",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "bfc0f3a95e02e6dbf6e55d1fc954f6ed2c7f9ad58376427dfc74214f61582110",
+      "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "source_verified"
+    },
+    {
       "artifact_id": "file/skills/dayz-texture-pipeline/scripts/calm_normals.py",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -24621,6 +24665,38 @@
       "license": "MIT",
       "output_hash": "67f4226d6b1ace2242d8d00b79a96f5cdcd18d3b92b8e7f2a2d43971c0472449",
       "output_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/scripts/super_preview.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "New tool: predicts a Super material under three lights measured in game, next to its PBR source. Own code and own measurements, no third-party payload. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "f5db1635305692937e711a3256ec4acd78b7bb65a0d096e873d5727658fa0a2f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "read_material keeps the fourth number of emmisive[] and super_light adds _co x RGB x fourth, the law measured in game (by day it multiplies, 0 turns it off). A switched-off vanilla emissive no longer draws a dark colour white. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
+      "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     },
@@ -24963,6 +25039,38 @@
       "license": "MIT",
       "output_hash": "bf6f72ca078f3d209ab4fbb3acd02f46c7caa92028eda4b890f7fb9b82cdd51a",
       "output_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_super_preview.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Offline tests of super_preview.py with synthetic maps, a synthetic .paa and a stand-in converter; no game data. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "51ba6d55a1700117fd84b641d4a32960848c96397986398bef9e5bdb2a02d6c0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Tests for the emissive law (co x RGB x fourth; 0 turns it off) and for keeping the fourth number when reading emmisive[]. Synthetic fixtures. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "c3ca1d344e70250bdae12d427bac4cc3354e1a79bde22d116b087770327c50ab",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "c3ca1d344e70250bdae12d427bac4cc3354e1a79bde22d116b087770327c50ab",
+      "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     },
@@ -61670,10 +61778,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic no-bake UV report reuse DeepSeek proposal independently validated using actual Blender report block and Python fixtures.",
+          "license": "MIT",
+          "source_hash": "4fa43dc7fd9c3ac1894ad0a442ba83fc905097a2b9d4a0d0b4eabc6b4a5214e3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
+          "source_revision": "1aea1103ecf82f8f97a19489b26f826e0baf8ab8",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f6076a05c87ff141a94f6d209bd78515fa5929194c7276fe846c448ab4043418",
+      "output_hash": "4fa43dc7fd9c3ac1894ad0a442ba83fc905097a2b9d4a0d0b4eabc6b4a5214e3",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -63301,112 +63419,26 @@
       "verification_level": "offline_tested"
     },
     {
-      "artifact_id": "file/skills/dayz-texture-pipeline/references/pbr-to-super.md",
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
       "distribution_role": "payload",
       "hash_policy": "sha256",
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Original measurements: response of the Super shader in game, levels of vanilla files, and the conversion derived from both, 2026-12-26. No third-party payload.",
+          "decision_evidence": "Pack-authored exact report block branch and nested aliasing fixtures.",
           "license": "MIT",
-          "source_hash": "53a134ff9266e778e212d7a654c6f92c7384d71ec2d8468315f17a964f459a21",
-          "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
-          "source_revision": "pbr-to-super@2026-12-26",
+          "source_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+          "source_revision": "1aea1103ecf82f8f97a19489b26f826e0baf8ab8",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "53a134ff9266e778e212d7a654c6f92c7384d71ec2d8468315f17a964f459a21",
-      "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
-      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "output_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+      "output_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
-    },
-    {
-      "artifact_id": "file/skills/dayz-texture-pipeline/scripts/super_preview.py",
-      "distribution_role": "payload",
-      "hash_policy": "sha256",
-      "inputs": [
-        {
-          "decision": "adopt",
-          "decision_evidence": "New tool: predicts a Super material under three lights measured in game, next to its PBR source. Own code and own measurements, no third-party payload. (2026-12-27)",
-          "license": "MIT",
-          "source_hash": "f5db1635305692937e711a3256ec4acd78b7bb65a0d096e873d5727658fa0a2f",
-          "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
-          "source_revision": "pbr-to-super@2026-12-26",
-          "verification_level": "offline_tested"
-        },
-        {
-          "decision": "merge",
-          "decision_evidence": "read_material keeps the fourth number of emmisive[] and super_light adds _co x RGB x fourth, the law measured in game (by day it multiplies, 0 turns it off). A switched-off vanilla emissive no longer draws a dark colour white. (2026-12-27)",
-          "license": "MIT",
-          "source_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
-          "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
-          "source_revision": "pbr-to-super@2026-12-27",
-          "verification_level": "offline_tested"
-        }
-      ],
-      "license": "MIT",
-      "output_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
-      "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
-      "routing_artifact_id": "skill/dayz-texture-pipeline",
-      "verification_level": "offline_tested"
-    },
-    {
-      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_super_preview.py",
-      "distribution_role": "payload",
-      "hash_policy": "sha256",
-      "inputs": [
-        {
-          "decision": "adopt",
-          "decision_evidence": "Offline tests of super_preview.py with synthetic maps, a synthetic .paa and a stand-in converter; no game data. (2026-12-27)",
-          "license": "MIT",
-          "source_hash": "51ba6d55a1700117fd84b641d4a32960848c96397986398bef9e5bdb2a02d6c0",
-          "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
-          "source_revision": "pbr-to-super@2026-12-26",
-          "verification_level": "offline_tested"
-        },
-        {
-          "decision": "merge",
-          "decision_evidence": "Tests for the emissive law (co x RGB x fourth; 0 turns it off) and for keeping the fourth number when reading emmisive[]. Synthetic fixtures. (2026-12-27)",
-          "license": "MIT",
-          "source_hash": "c3ca1d344e70250bdae12d427bac4cc3354e1a79bde22d116b087770327c50ab",
-          "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
-          "source_revision": "pbr-to-super@2026-12-27",
-          "verification_level": "offline_tested"
-        }
-      ],
-      "license": "MIT",
-      "output_hash": "c3ca1d344e70250bdae12d427bac4cc3354e1a79bde22d116b087770327c50ab",
-      "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
-      "routing_artifact_id": "skill/dayz-texture-pipeline",
-      "verification_level": "offline_tested"
-    },
-    {
-      "artifact_id": "file/skills/dayz-texture-pipeline/references/engine-visual-levers.md",
-      "distribution_role": "payload",
-      "hash_policy": "sha256",
-      "inputs": [
-        {
-          "decision": "adopt",
-          "decision_evidence": "Original notes: photographs in the diagnostic build of visual features outside the seven stages of Super, with own counts over the vanilla files and scripts. No game files included. (2026-12-27)",
-          "license": "MIT",
-          "source_hash": "bfc0f3a95e02e6dbf6e55d1fc954f6ed2c7f9ad58376427dfc74214f61582110",
-          "source_id": "pack-r21-authored",
-          "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
-          "source_revision": "pbr-to-super@2026-12-26",
-          "verification_level": "source_verified"
-        }
-      ],
-      "license": "MIT",
-      "output_hash": "bfc0f3a95e02e6dbf6e55d1fc954f6ed2c7f9ad58376427dfc74214f61582110",
-      "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
-      "routing_artifact_id": "skill/dayz-texture-pipeline",
-      "verification_level": "source_verified"
     }
   ]
 }
