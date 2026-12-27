@@ -702,6 +702,21 @@ def test_metal_tint_keeps_hue_out_of_the_grey_channel():
     assert pz.metal_tint(colour, metal * 0) == (1.0, 1.0, 1.0)
 
 
+def test_tint_with_a_zero_channel_stays_finite():
+    """Saturated metals with a channel at zero: no 0 / 0 in the tint."""
+    gold = np.tile(np.array([255, 204, 0], np.float32) / 255.0, (2, 2, 1))
+    one = np.ones((2, 2), np.float32)
+    tint = np.array(pz.metal_tint(gold, one), dtype=np.float32)
+    assert tint[2] == 0 and tint[0] > tint[1] > 0
+    level = pz.specular_level(gold, one, f0=0.65, least=1.0, tint=tint)
+    assert np.isfinite(level) and level > 1.0
+    co, g, b, occ = pz.measured_super_maps(
+        gold, one, one * 0.4, one, specular=level, power=150.0, f0=0.65,
+        tint=tint)
+    assert all(np.isfinite(a).all() for a in (co, g, b, occ))
+    assert co[0, 0].max() > 0 and g[0, 0] > 0
+
+
 def test_specular_level_only_grows_when_metal_needs_it():
     steel = np.full((4, 4, 3), float(pz._to_srgb(np.float64(0.56))), np.float32)
     one = np.ones((4, 4), np.float32)

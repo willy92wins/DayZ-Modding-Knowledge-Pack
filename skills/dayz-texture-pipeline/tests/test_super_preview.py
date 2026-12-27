@@ -65,7 +65,7 @@ def _rvmat(folder: Path, *, shader="Super", power=50, specular=1.0, stage2=None,
 
 def _material(**change) -> dict:
     values = dict(curve=(0.9, 1.8, False), power=50.0, specular=np.ones(3),
-                  diffuse=np.ones(3), emissive=np.zeros(3),
+                  diffuse=np.ones(3), emissive=np.zeros(4),
                   env=[np.zeros((4, 4, 3))])
     values.update(change)
     return values
@@ -101,6 +101,24 @@ def test_occlusion_never_reaches_the_reflection():
     lit, shaded = (sp.super_light(NOON, FRONT, _texels(g=0.0, shade=s), material)
                    for s in (1.0, 0.2))
     assert shaded[0] == pytest.approx(0.2 * lit[0], rel=1e-6)
+
+
+def test_emissive_follows_the_measured_law():
+    """By day the light is _co x RGB x the fourth number, and 0 turns it off."""
+    texels = _texels(co=0.2, g=0.0)
+    dark = dict(specular=np.zeros(3))
+
+    def light(emissive):
+        return sp.super_light(
+            NOON, FRONT, texels,
+            _material(emissive=np.array(emissive, dtype=float), **dark))[0]
+
+    plain = light([0.0, 0.0, 0.0, 1.0])
+    assert np.allclose(light([1.0, 1.0, 1.0, 0.0]), plain)
+    strong = light([0.03, 0.03, 0.03, 10.0])
+    equal = light([0.3, 0.3, 0.3, 1.0])
+    assert np.allclose(strong, equal, atol=1e-6)
+    assert equal[0] - plain[0] == pytest.approx(0.2 * 0.3, rel=1e-6)
 
 
 @pytest.mark.parametrize("light, cap", [("midday", 137), ("overcast", 31)])
@@ -248,6 +266,32 @@ def test_detail_and_macro(tmp_path):
     assert np.allclose(halved["co"], plain["co"] / 2)
     assert np.allclose(black["co"], plain["co"] / 4)
     assert np.allclose(noted["co"], plain["co"]) and "Stage3" in noted["notes"][0]
+
+
+def test_read_material_keeps_the_fourth_emissive_number(tmp_path):
+    _flat(tmp_path / "thing_co.png", (10, 10, 10))
+    env = _sky(tmp_path / "env.png")
+    off = sp.read_material(_rvmat(tmp_path, extra="emmisive[]={1,1,1,0};\n"),
+                           env=env)
+    assert list(off["emissive"]) == [1.0, 1.0, 1.0, 0.0]
+    lit = sp.read_material(
+        _rvmat(tmp_path, extra="emmisive[]={0.03,0.03,0.03,10};\n"), env=env)
+    assert list(lit["emissive"]) == [0.03, 0.03, 0.03, 10.0]
+    plain = sp.read_material(_rvmat(tmp_path), env=env)
+    assert list(plain["emissive"]) == [0.0, 0.0, 0.0, 0.0]
+
+
+def test_switched_off_emissive_does_not_light_a_dark_colour(tmp_path):
+    _flat(tmp_path / "thing_co.png", (10, 10, 10))
+    env = _sky(tmp_path / "env.png")
+    material = sp.read_material(
+        _rvmat(tmp_path, specular=0, extra="emmisive[]={1,1,1,0};\n"), env=env)
+    shape = sp.ball(64)
+    normal = sp.bumped(shape, material["nohq"])
+    texels = {k: sp._tap(material[k], shape["u"], shape["v"])
+              for k in ("co", "g", "b", "as")}
+    levels = sp.to_screen(NOON, sp.super_light(NOON, normal, texels, material))
+    assert float(np.median(levels)) < 40
 
 
 def test_paa_maps_go_through_the_converter(tmp_path):

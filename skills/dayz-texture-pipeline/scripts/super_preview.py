@@ -235,9 +235,10 @@ def read_material(rvmat, *, co=None, env=None, root=None, tool=None) -> dict:
             return np.array([[flat[:3]]], dtype=np.float64)
         return _fitted(_read_map(_find(texture, folder, root), tool))
 
-    def vector(name: str, default):
+    def vector(name: str, default, size: int = 3):
         value = rv.vector_value(text, name)
-        return np.array((value or default)[:3], dtype=np.float64)
+        values = list(value) if value else list(default)
+        return np.array((values + [0.0] * size)[:size], dtype=np.float64)
 
     if co is None:
         near = [folder / f"{rvmat.stem}{end}" for end in
@@ -277,7 +278,8 @@ def read_material(rvmat, *, co=None, env=None, root=None, tool=None) -> dict:
         "as": stage_map(4, 1.0)[..., 1:2], "g": smdi[..., 1:2],
         "b": smdi[..., 2:3], "specular": vector("specular", (1, 1, 1)),
         "diffuse": vector("diffuse", (1, 1, 1)),
-        "emissive": vector("emmisive", (0, 0, 0)), "power": power,
+        # RGB plus the fourth number: by day it multiplies the light.
+        "emissive": vector("emmisive", (0, 0, 0, 0), 4), "power": power,
         "curve": curve,
         "env": levels, "notes": notes,
     }
@@ -404,8 +406,9 @@ def super_light(light: dict, normal, texels: dict, material: dict):
     glint = (reflectance(material["curve"], np.array(1.0)) * _SUN_HIGHLIGHT
              * min(power, light["cap"]) * direct
              * (near_sun ** sharp * (sunlit > 0))[..., None])
+    emissive = material["emissive"]
     return (diffuse + material["specular"] * texels["g"] * (mirror + glint)
-            + material["emissive"])
+            + texels["co"] * emissive[:3] * emissive[3])
 
 
 def blurred_env(levels, normal, roughness, samples: int = 64):

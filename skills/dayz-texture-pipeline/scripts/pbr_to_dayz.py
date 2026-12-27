@@ -170,6 +170,21 @@ def metal_tint(colour, metallic) -> tuple[float, float, float]:
     return tuple(c / luma for c in mean)
 
 
+def _tinted_grey(base, hue):
+    """Largest grey that fits under ``base`` when multiplied by ``hue``.
+
+    Channels where ``hue`` is zero carry no light and constrain nothing, so
+    they are skipped instead of dividing zero by zero; a saturated metal
+    (gold, copper, anodised red) has one of them at zero.
+    """
+    _load_dependencies()
+    allowed = hue > 0
+    if not allowed.any():
+        return np.min(base, axis=-1)
+    safe = np.where(allowed, hue, np.float32(1.0))
+    return np.where(allowed, base / safe, np.float32(np.inf)).min(axis=-1)
+
+
 def specular_level(colour, metallic, *, f0: float, least: float,
                    tint=(1.0, 1.0, 1.0)) -> float:
     """``specular[]`` that lets G reach the brightest metal without clipping.
@@ -182,7 +197,7 @@ def specular_level(colour, metallic, *, f0: float, least: float,
     if not metal.any():
         return float(least)
     linear = _to_linear(np.asarray(colour, dtype=np.float32)[metal])
-    grey = (linear / np.asarray(tint, dtype=np.float32)).min(axis=-1)
+    grey = _tinted_grey(linear, np.asarray(tint, dtype=np.float32))
     need = 1.05 * float(np.percentile(grey, 99)) / f0
     return max(float(least), float(np.ceil(need * 100.0) / 100.0))
 
@@ -217,7 +232,7 @@ def measured_super_maps(colour, metallic, roughness, ao, *, specular: float,
     rough = np.clip(np.asarray(roughness, dtype=np.float32), 0.0, 1.0)
     shade = np.clip(np.asarray(ao, dtype=np.float32), 0.0, 1.0)
     hue = np.asarray(tint, dtype=np.float32)
-    grey = (base / hue).min(axis=-1)           # what a grey G can reflect
+    grey = _tinted_grey(base, hue)             # what a grey G can reflect
     excess = base - grey[..., None] * hue      # the hue that it cannot
     square = rough * rough
     ramp = np.clip((rough - 0.23) / 0.53, 0.0, 1.0)

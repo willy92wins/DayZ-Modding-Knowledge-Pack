@@ -7479,9 +7479,9 @@
     {
       "artifact_id": "file/skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "claim_id": "CLAIM-TEX-EMAT-VANILLA-CENSUS",
-      "evidence_locator": "Text search of every .emat in the extracted vanilla tree (P:/graphics, P:/system, P:/DZ), 2026-12-26: 197 files, none with MatPBR. P:/DZ/data/data/antiwater.emat and antiwater.rvmat read directly.",
+      "evidence_locator": "Text search of every .emat in the extracted vanilla tree (P:/graphics, P:/system, P:/DZ), 2026-12-27: 207 files (191 under P:/graphics, 5 under P:/system, 11 under P:/DZ: data/data/antiwater.emat, 4 in water_bliss, 3 in water_sakhal and 3 MatOceanOld sakhal_sea*.emat in worlds/sakhal), none with MatPBR. P:/DZ/data/data/antiwater.emat and antiwater.rvmat read directly.",
       "license": "MIT",
-      "line_end": 280,
+      "line_end": 279,
       "line_start": 275,
       "observed_at": "2026-12-26",
       "promotion_artifact_id": "skill/dayz-texture-pipeline",

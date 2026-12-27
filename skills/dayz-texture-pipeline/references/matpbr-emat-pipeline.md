@@ -272,9 +272,10 @@ Workshop installed on one machine found none (2026-12-26).
 - `PixelShaderID="CalmWater"` confirmed as a real, currently-used vanilla shader ID via
   local grep: `P:\DZ\water\ponds\data\water_lake.rvmat:1-2` (and 12 other vanilla water
   `.rvmat` files in the same tree).
-- [EXACT][CLAIM-TEX-EMAT-VANILLA-CENSUS] `.emat` is a vanilla format, but no vanilla file uses `MatPBR` (corrected 2026-12-26; an
-  earlier version said that `.emat` does not appear under `P:\DZ`). The extracted vanilla tree has 197: 191 under `P:\graphics`, 5 under
-  `P:\system` and one under `P:\DZ`. The classes under `P:\graphics` are `Particle`, `ParticleSprite`, `material`, `MatWaterPool`,
+- [EXACT][CLAIM-TEX-EMAT-VANILLA-CENSUS] `.emat` is a vanilla format, but no vanilla file uses `MatPBR` (corrected 2026-12-26 and 2026-12-27; an
+  earlier version said that `.emat` does not appear under `P:\DZ`). The extracted vanilla tree has 207: 191 under `P:\graphics`, 5 under
+  `P:\system` and 11 under `P:\DZ` (`data\data\antiwater.emat`, 4 in `water_bliss`, 3 in `water_sakhal` and 3 `MatOceanOld`
+  `sakhal_sea*.emat` in `worlds\sakhal`). The classes under `P:\graphics` are `Particle`, `ParticleSprite`, `material`, `MatWaterPool`,
   `MatOceanOld` and post-process effects.
 - The same-name pairing has a vanilla precedent: `P:\DZ\data\data\antiwater.emat` (`MatWaterPool { Color 1 1 1 1 / AntiWater 1 }`) sits
   next to `antiwater.rvmat`, whose only content is `PixelShaderID="CalmWater"` and `VertexShaderID="CalmWater"`, the same stub as here.

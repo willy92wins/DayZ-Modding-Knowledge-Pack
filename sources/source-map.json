@@ -23734,10 +23734,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Vanilla .emat census corrected after a review: 207 files in the extracted tree (191 under P:/graphics, 5 under P:/system, 11 under P:/DZ: antiwater, 4 in water_bliss, 3 in water_sakhal and 3 MatOceanOld sakhal_sea* in worlds/sakhal), none with MatPBR; CLAIM-TEX-EMAT-VANILLA-CENSUS updated in sources/claims.json. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "bbfd16bebc6bcdd5599f94a0a58074e2724558ab86ee794a244de7fbe4a073b1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4d84b50b222af5201925697537121062688540b5feb601c0bbba73a1eab25054",
+      "output_hash": "bbfd16bebc6bcdd5599f94a0a58074e2724558ab86ee794a244de7fbe4a073b1",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24520,10 +24530,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Physical profile with --tint-specular no longer divides zero by zero when a tint channel is zero: specular_level and measured_super_maps skip channels whose hue is zero, so saturated metals (gold, copper, anodised red) give finite maps and a non-black colour instead of NaN. Offline tests added. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "f710d0043f543b87325c9f12449916f13462d60649f0fb808c86142dde8269dc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "312aeb40df46839e31e5ef476e4d3ad88af12f5440aea9208e7e6db4774c09bd",
+      "output_hash": "f710d0043f543b87325c9f12449916f13462d60649f0fb808c86142dde8269dc",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24778,10 +24798,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Test for a tint with a zero channel: specular_level and measured_super_maps stay finite and keep a non-black colour and a non-zero G. Synthetic fixture. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "b5232ba0ec5c44cfc5f7292e3fc816c33f4092726ec5260fe22d69216e102323",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4aed548cc81fc2ca7c725d52287908394c4fb6e2f72d53498c56057569014eaf",
+      "output_hash": "b5232ba0ec5c44cfc5f7292e3fc816c33f4092726ec5260fe22d69216e102323",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -34549,10 +34579,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "CLAIM-TEX-EMAT-VANILLA-CENSUS corrected: the extracted vanilla tree has 207 .emat (191 in P:/graphics, 5 in P:/system, 11 in P:/DZ); the claim range now points at the new [EXACT] block in matpbr-emat-pipeline.md. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "23d2d9216511a41c844cb8cb3e2892550dab33dd604f26a5f276ee566c62951d",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "634e99c6776aed9058bda66f8d39e89e07c9803932bd452dc1dcc1b51588fe2b",
+      "output_hash": "23d2d9216511a41c844cb8cb3e2892550dab33dd604f26a5f276ee566c62951d",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -62836,10 +62876,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "read_material keeps the fourth number of emmisive[] and super_light adds _co x RGB x fourth, the law measured in game (by day it multiplies, 0 turns it off). A switched-off vanilla emissive no longer draws a dark colour white. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f5db1635305692937e711a3256ec4acd78b7bb65a0d096e873d5727658fa0a2f",
+      "output_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
       "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -62858,10 +62908,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Tests for the emissive law (co x RGB x fourth; 0 turns it off) and for keeping the fourth number when reading emmisive[]. Synthetic fixtures. (2026-12-27)",
+          "license": "MIT",
+          "source_hash": "c3ca1d344e70250bdae12d427bac4cc3354e1a79bde22d116b087770327c50ab",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+          "source_revision": "pbr-to-super@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "51ba6d55a1700117fd84b641d4a32960848c96397986398bef9e5bdb2a02d6c0",
+      "output_hash": "c3ca1d344e70250bdae12d427bac4cc3354e1a79bde22d116b087770327c50ab",
       "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
