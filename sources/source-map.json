@@ -51494,7 +51494,7 @@
           "decision": "merge",
           "decision_evidence": "New section after the roboclients one on what an input override reaches on DayZDiag 1.30.164484: the view actions, a mod's own reads staying 0, the server returning false, the door for a mod's own key with the ReadAction function, and what was not measured.",
           "license": "MIT",
-          "source_hash": "ccf0ed4c2e311c6274bcca4ee590d13540fee202e2150b807b19d4d05501785b",
+          "source_hash": "bf196746b814bd7b4db217f8366c617056b264915a9c344106af629903f64154",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "input-override-reach@2026-12-27",
@@ -51502,7 +51502,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ccf0ed4c2e311c6274bcca4ee590d13540fee202e2150b807b19d4d05501785b",
+      "output_hash": "bf196746b814bd7b4db217f8366c617056b264915a9c344106af629903f64154",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"
