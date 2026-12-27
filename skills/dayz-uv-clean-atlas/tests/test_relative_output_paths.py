@@ -8,13 +8,15 @@ from pathlib import Path
 try:
     import bpy
 except ImportError:
-    import pytest
-    pytest.skip("requires Blender's bpy", allow_module_level=True)
+    bpy = None
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 
 
 def test_export_paths():
+    if bpy is None:
+        import pytest
+        pytest.skip("requires Blender's bpy")
     with tempfile.TemporaryDirectory() as d:
         folder = Path(d)
         old_cwd = Path.cwd()
@@ -31,19 +33,21 @@ def test_export_paths():
             for path in ('tile.obj', 'nested/tile.obj', str(folder/'absolute'/'tile.obj')):
                 prior = set(bpy.data.objects)
                 prior_meshes = set(bpy.data.meshes)
-                sys.argv = ['blender', '--', obj.name, path]
-                runpy.run_path(str(SCRIPTS/'export_objs_tri.py'), run_name='__main__')
-                output = folder / path
-                assert output.is_file(), path
-                lines = output.read_text(encoding='utf-8').splitlines()
-                assert sum(line.startswith('v ') for line in lines) == 4
-                faces = [line for line in lines if line.startswith('f ')]
-                assert len(faces) == 2 and all(len(line.split()) == 4 for line in faces)
-                assert tuple(tuple(p.vertices) for p in mesh.polygons) == before
-                for created in set(bpy.data.objects) - prior:
-                    bpy.data.objects.remove(created, do_unlink=True)
-                for created in set(bpy.data.meshes) - prior_meshes:
-                    bpy.data.meshes.remove(created)
+                try:
+                    sys.argv = ['blender', '--', obj.name, path]
+                    runpy.run_path(str(SCRIPTS/'export_objs_tri.py'), run_name='__main__')
+                    output = folder / path
+                    assert output.is_file(), path
+                    lines = output.read_text(encoding='utf-8').splitlines()
+                    assert sum(line.startswith('v ') for line in lines) == 4
+                    faces = [line for line in lines if line.startswith('f ')]
+                    assert len(faces) == 2 and all(len(line.split()) == 4 for line in faces)
+                    assert tuple(tuple(p.vertices) for p in mesh.polygons) == before
+                finally:
+                    for created in set(bpy.data.objects) - prior:
+                        bpy.data.objects.remove(created, do_unlink=True)
+                    for created in set(bpy.data.meshes) - prior_meshes:
+                        bpy.data.meshes.remove(created)
         finally:
             sys.argv = old_argv
             os.chdir(old_cwd)
