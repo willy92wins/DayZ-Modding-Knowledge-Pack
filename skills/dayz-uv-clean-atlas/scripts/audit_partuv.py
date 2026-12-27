@@ -37,7 +37,8 @@ uv_metrics.score_and_render(ob, OUT_DIR, TAG + "_raw")
 
 n_isl, n_pan, n_str, n_spk = uv_shelf_pack.shelf_pack(ob.data)
 print(f"SHELF_PACK: islands={n_isl} panels={n_pan} strips={n_str} specks={n_spk}")
-os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
+out_blend_dir = os.path.dirname(OUT_BLEND) or "."
+os.makedirs(out_blend_dir, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 uv_metrics.score_and_render(ob, OUT_DIR, TAG + "_shelf")
 print("DONE_AUDIT_PARTUV")
