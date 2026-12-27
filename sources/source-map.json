@@ -23479,7 +23479,7 @@
           "decision": "adopt",
           "decision_evidence": "Original measurements: response of the Super shader in game, levels of vanilla files, and the conversion derived from both, 2026-12-26. No third-party payload.",
           "license": "MIT",
-          "source_hash": "6cf1d8f40da1278b1bf61b35b297b6fc46476faffff9fb90f00a74b40e4266ab",
+          "source_hash": "507e5fa11ad0730585088e2b5a2400934ea934d4cbc7480e23216169285c0f32",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23487,7 +23487,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6cf1d8f40da1278b1bf61b35b297b6fc46476faffff9fb90f00a74b40e4266ab",
+      "output_hash": "507e5fa11ad0730585088e2b5a2400934ea934d4cbc7480e23216169285c0f32",
       "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -34022,7 +34022,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "72fcb540edb595b832eeb835fa298c33ca319e6daede659d20429e8a279d9ff2",
+          "source_hash": "3848c2624bf8320318a8d4419d85ef211ce476e0976c1399da3f5285bceda83a",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -34030,7 +34030,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "72fcb540edb595b832eeb835fa298c33ca319e6daede659d20429e8a279d9ff2",
+      "output_hash": "3848c2624bf8320318a8d4419d85ef211ce476e0976c1399da3f5285bceda83a",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

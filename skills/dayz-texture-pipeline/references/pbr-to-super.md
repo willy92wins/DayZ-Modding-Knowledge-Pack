@@ -87,6 +87,10 @@ AS   = sqrt(AO)
   gains 0.2 levels at most.
 - Rough metal keeps some `_co` because the lowest mips of the env are darker than what a rough surface gathers.
 - With P at 30 or less B is 255 everywhere. That is right, and not a missing map.
+- **The square root of the AO is a middle ground.** `_as` darkens the sunlit part as well, so an asset with strong baked AO comes out
+  darker than its source in the sun: 4 levels at midday on a gun whose AO averages 0.63 to 0.83. A softer `_as` gains there what it loses
+  in the shade. Over three lights with sun and the same three without it, any exponent from 0.15 to 0.5 stays within 0.2 levels, and the
+  plain AO is 0.4 to 0.7 worse (computed).
 - The percentile counts the empty parts of the atlas too. If they hold white or black roughness, set `--specular-power` by hand.
 
 Eight metals and eight non-metals (brushed, blued, rusted and painted steel, brass, copper, zinc, chrome; varnished and raw wood,
@@ -105,10 +109,12 @@ leaves 9.6 levels of error on metal and 1.9 on non-metal, and the best free choi
 is left is the shader and not the maps (computed).
 
 **A low average error likes blur.** Look at the picture as well: with P at 300 the errors of raw wood or canvas were small
-numbers, and the glints were what everybody saw.
+numbers, and the glints still stood out.
 
 **On a real weapon.** An SMG with five parts (2048² to 4096²) and `physical` gets 104, 107, 193, 93 and 37 as `specularPower`; the last one
-is the polymer. With 300 on all of them, the polymer grip showed pale bands in the sun (photographed).
+is the polymer. With 300 on all of them, the polymer grip showed pale bands in the sun (photographed). Against their
+PBR source, the five parts leave an error of 13.7, 4.6 and 10.8 (midday, overcast, low sun) with the maps it shipped with, and 7.4, 2.1 and
+6.0 with `physical` (computed with `super_preview.py`).
 
 ## Look at it before opening the game
 
@@ -121,8 +127,9 @@ python .\scripts\super_preview.py out\gun.rvmat --root P:\ --out gun_preview.png
 
 - Without the source maps it only draws the material. With `--tool ImageToPAA.exe --co <its _co.paa>` it reads any `Super` rvmat,
   vanilla ones included, which is the quick way to compare a level with the asset next to it.
-- Checked against 108 photographed textured spheres in each light: 6.4 levels of difference per pixel at midday, 2.2 overcast and 6.8
-  with a low sun, correlation 0.98, 0.99 and 0.98. The mean brightness of a sphere is off by 1 to 4 levels.
+- Checked against 108 photographed textured spheres in each light, on the part that no neighbour shades: 6.4 levels of difference per
+  pixel at midday, 2.2 overcast and 6.8 with a low sun, correlation 0.98, 0.99 and 0.98. The mean brightness of a sphere is off by 1 to 4
+  levels.
 - It knows nothing about the shape of the object, shadows, lamps, `uvTransform`, damage and detail textures, or relief finer than a
   pixel. It chooses between recipes; the game has the last word.
 
