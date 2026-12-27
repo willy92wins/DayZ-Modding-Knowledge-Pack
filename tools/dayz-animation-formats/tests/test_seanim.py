@@ -371,3 +371,103 @@ def test_seanim_many_unique_bone_names_round_trip_unchanged():
     animation = read_seanim_bytes(data)
     serialized = write_seanim_bytes(animation)
     assert serialized[_NAME_TABLE_OFFSET:] == data[_NAME_TABLE_OFFSET:]
+
+
+def _mixed_channel_document(precision):
+    channels = (
+        ("position_keys", 3),
+        ("rotation_keys", 4),
+        ("scale_keys", 3),
+    )
+    bones = []
+    for bone_index, key_counts in enumerate(((2, 1, 3), (0, 2, 0))):
+        bone = {
+            "flags": 0,
+            "modifier": None,
+            "name": "bone%d" % bone_index,
+        }
+        for (channel, components), key_count in zip(channels, key_counts):
+            bone[channel] = [
+                {
+                    "frame": frame,
+                    "value": [
+                        float(frame + component)
+                        for component in range(components)
+                    ],
+                }
+                for frame in range(key_count)
+            ]
+        bones.append(bone)
+    return {
+        "anim_type": 2,
+        "bones": bones,
+        "format": "seanim",
+        "frame_count": 3,
+        "framerate": 30.0,
+        "looped": False,
+        "notes": [],
+        "presence_flags": 7,
+        "precision": precision,
+        "version": 1,
+    }
+
+
+@pytest.mark.parametrize("precision", ["float32", "float64"])
+def test_synthetic_mixed_channel_counts_roundtrip_exact(precision):
+    document = _mixed_channel_document(precision)
+    raw = write_seanim_bytes(document)
+    assert read_seanim_bytes(raw) == document
+
+
+@pytest.mark.parametrize("precision", ["float32", "float64"])
+@pytest.mark.parametrize(
+    ("presence_flag", "key_name", "components", "bad_component"),
+    [
+        (1, "position_keys", 3, 1),
+        (2, "rotation_keys", 4, 3),
+        (4, "scale_keys", 3, 2),
+    ],
+)
+def test_synthetic_nonfinite_component_reports_exact_channel_label(
+    precision, presence_flag, key_name, components, bad_component
+):
+    scalar_format = "d" if precision == "float64" else "f"
+    scalar_size = 8 if precision == "float64" else 4
+    values = [0.0] * components
+    values[bad_component] = math.nan
+    payload = struct.pack(
+        "<6BfII4BI",
+        2,
+        0,
+        presence_flag,
+        1 if precision == "float64" else 0,
+        0,
+        0,
+        30.0,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
+    raw = bytearray(b"SEAnim" + struct.pack("<hH", 1, 28) + payload)
+    raw.extend(b"b\0")
+    raw.append(0)
+    raw.extend(struct.pack("<B", 1))
+    raw.extend(struct.pack("<B", 0))
+    values_offset = len(raw)
+    raw.extend(
+        struct.pack("<" + str(components) + scalar_format, *values)
+    )
+    with pytest.raises(AnimationFormatError) as raised:
+        read_seanim_bytes(bytes(raw))
+    assert raised.value.code == "ANIM_VALUE_INVALID"
+    assert raised.value.message == (
+        "%s component %d must be a finite number"
+        % (key_name, bad_component)
+    )
+    assert raised.value.offset == (
+        values_offset + bad_component * scalar_size
+    )
