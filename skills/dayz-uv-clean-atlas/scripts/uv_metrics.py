@@ -62,6 +62,7 @@ def mc_overlap(obj, spf=4):
     def area(a, b, c):
         return abs((b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]))*0.5
     valid = [t for t in tris if area(*t) > 1e-12]
+    valid = [(tuple(a), tuple(b), tuple(c)) for a, b, c in valid]
     N = 128
     from collections import defaultdict
     grid = defaultdict(list)
@@ -150,7 +151,8 @@ def draw_layout(obj, path, size=1400):
     for (ax, ay, bx, by) in segs:
         line(ax, ay, bx, by)
     img = bpy.data.images.new("Lay", size, size, alpha=True)
-    img.pixels = [c/255.0 for c in buf]
+    lut = [v/255.0 for v in range(256)]
+    img.pixels = [lut[c] for c in buf]
     img.filepath_raw = path; img.file_format = 'PNG'; img.save()
     bpy.data.images.remove(img)
 

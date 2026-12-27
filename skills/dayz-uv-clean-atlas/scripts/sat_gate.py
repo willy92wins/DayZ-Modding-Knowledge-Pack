@@ -1,5 +1,5 @@
 # Exact zero-overlap gate: SAT tri-tri over the active UV layer (grid-accelerated).
-# MC has a ~0.06% noise floor; "zero overlap" is only provable with SAT pairs == 0.
+# MC has a noise floor; SAT pairs == 0 is bounded by the reported coverage and tolerances.
 # Ported from LFQuad_dev\uv_spike_20260706\G13_topological\uv_topological_unwrap.py:433-483.
 # Usage: blender -b <file.blend> -P sat_gate.py -- <object_name>
 import bpy, bmesh, sys
@@ -13,15 +13,35 @@ bm.faces.ensure_lookup_table()
 uv = bm.loops.layers.uv.active
 
 tris = []
+total_fan_tris = 0
 for f in bm.faces:
     loops = f.loops[:]
     p2 = [l[uv].uv.copy() for l in loops]
     for i in range(1, len(p2) - 1):
+        total_fan_tris += 1
         a, b, c = p2[0], p2[i], p2[i + 1]
         area = abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) * 0.5
         if area > 1e-14:
             tris.append((f.index, ((a[0], a[1]), (b[0], b[1]), (c[0], c[1]))))
 bm.free()
+
+evaluated_tris = len(tris)
+excluded_tris = total_fan_tris - evaluated_tris
+print(
+    f"COVERAGE: FAN_TRIANGLES total={total_fan_tris} evaluated={evaluated_tris} "
+    f"excluded={excluded_tris} (configured thresholds: area_threshold=1e-14, "
+    "SAT_projection_epsilon=1e-9; excluded counts filtered fan triangles, not "
+    "collapsed faces; non-finite UV values may also fail the area test; "
+    "pairs are between distinct faces only)"
+)
+if not tris:
+    if total_fan_tris == 0:
+        reason = "mesh produced no fan triangles"
+    else:
+        reason = f"all {total_fan_tris} fan triangles failed the area threshold"
+    status = f"FAILED - INCOMPLETE COVERAGE: {reason}; overlap was not evaluated"
+    print(f"STATUS: {status}")
+    raise ValueError(f"no evaluated fan triangles ({reason}); SAT overlap gate cannot run")
 
 def sat_tri_overlap(t1, t2, eps=1e-9):
     for tri_a, tri_b in ((t1, t2), (t2, t1)):
@@ -71,7 +91,23 @@ for lst in grid.values():
 faces = set()
 for a, b in pairs:
     faces.add(a); faces.add(b)
-print(f"SAT_PAIRS: {len(pairs)}  SAT_FACES: {len(faces)}  ({'ZERO OVERLAP PROVEN' if not pairs else 'residual overlap'})")
+if not pairs and excluded_tris:
+    status = (
+        f"INCOMPLETE COVERAGE: 0 SAT pairs among evaluated fan triangles, but "
+        f"{excluded_tris} excluded fan triangles were not evaluated; "
+        "zero overlap not established"
+    )
+elif not pairs:
+    status = "no inter-face overlap at configured tolerances"
+elif excluded_tris:
+    status = (
+        f"residual overlap AND INCOMPLETE COVERAGE: {excluded_tris} excluded "
+        "fan triangles were not evaluated"
+    )
+else:
+    status = "residual overlap"
+print(f"STATUS: {status}")
+print(f"SAT_PAIRS: {len(pairs)}  SAT_FACES: {len(faces)}  ({status})")
 
 if faces:
     bm = bmesh.new()
