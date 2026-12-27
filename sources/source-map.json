@@ -37172,10 +37172,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "01171d07e44c57e0966602a67e87915310e65a52",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation key reader proposal, local DeepSeek correction and independently validated synthetic finite/diagnostic parity.",
+          "license": "MIT",
+          "source_hash": "ff8a4d3842c4807fa47b53389fbe84f7578b145e11b1a7db4ad20526e2aeb687",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "ae0c097d94d3e3fc1aaa6e003e1bce4779d371f2",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "875973f6ae0088a40697cd35f4d3af3e8122bbd3733f72307a6c0a17839a23df",
+      "output_hash": "ff8a4d3842c4807fa47b53389fbe84f7578b145e11b1a7db4ad20526e2aeb687",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -63582,6 +63592,28 @@
       "license": "MIT",
       "output_hash": "e62630467d41c74e5b02d1d8bb2785c173798b28ec91afa36d954c18ce49e964",
       "output_path": "tools/dayz-auto-remesh/tests/test_uv_stats_sparse_grid.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored independent regression for ordinary signed zero and first nonfinite component labels and offsets.",
+          "license": "MIT",
+          "source_hash": "5b85904b15c2594091c7c8bd90b9197c860b5ff842f6bad800443c1d216eb25a",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
+          "source_revision": "ae0c097d94d3e3fc1aaa6e003e1bce4779d371f2",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "5b85904b15c2594091c7c8bd90b9197c860b5ff842f6bad800443c1d216eb25a",
+      "output_path": "tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
