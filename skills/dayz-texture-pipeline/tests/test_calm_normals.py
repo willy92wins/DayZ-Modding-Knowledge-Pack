@@ -3,6 +3,7 @@
 
 Run: python -m pytest skills/dayz-texture-pipeline/tests/test_calm_normals.py -q
 """
+import math
 import sys
 from pathlib import Path
 
@@ -113,6 +114,96 @@ def test_calm_r3_11_nonfinite_threshold_and_limit_are_rejected():
                    {"limit": float("nan")}, {"limit": float("inf")}):
         with pytest.raises(ValueError):
             cn.calm_normals(img, **kwargs)
+
+
+def _scalar_reference(array, *, limit=0.35, strength=0.7, threshold=0.2):
+    rgb = np.asarray(array, dtype=np.uint8)
+    height, width = rgb.shape[:2]
+
+    def reflect(index, size):
+        if size == 1:
+            return 0
+        period = 2 * (size - 1)
+        index %= period
+        return index if index < size else period - index
+
+    def encode(value):
+        scaled = (value + 1.0) * 127.5
+        if scaled < 0.0:
+            scaled = 0.0
+        elif scaled > 255.0:
+            scaled = 255.0
+        return int(round(scaled))
+
+    out = np.empty((height, width, 3), dtype=np.uint8)
+    for y in range(height):
+        for x in range(width):
+            x_orig = (2.0 * float(rgb[y, x, 0]) - 255.0) / 255.0
+            y_orig = (2.0 * float(rgb[y, x, 1]) - 255.0) / 255.0
+            quiet = math.sqrt(x_orig * x_orig + y_orig * y_orig) <= threshold
+            if quiet:
+                x_value = x_orig
+                y_value = y_orig
+            else:
+                x_smooth = 0.0
+                y_smooth = 0.0
+                for row in (-1, 0, 1):
+                    for col in (-1, 0, 1):
+                        weight = 4.0 if row == 0 and col == 0 else 1.0
+                        sy = reflect(y + row, height)
+                        sx = reflect(x + col, width)
+                        x_smooth += weight * (
+                            (2.0 * float(rgb[sy, sx, 0]) - 255.0) / 255.0)
+                        y_smooth += weight * (
+                            (2.0 * float(rgb[sy, sx, 1]) - 255.0) / 255.0)
+                x_smooth /= 12.0
+                y_smooth /= 12.0
+                length = math.sqrt(x_smooth * x_smooth + y_smooth * y_smooth)
+                rescale = limit / length if length > limit else 1.0
+                x_value = x_smooth * rescale * strength
+                y_value = y_smooth * rescale * strength
+            z_value = math.sqrt(
+                max(1.0 - x_value * x_value - y_value * y_value, 0.0))
+            out[y, x] = (encode(x_value), encode(y_value), encode(z_value))
+    return out
+
+
+def test_calm_quiet_image_skips_smoothing_and_rebuilds_z(monkeypatch):
+    arr = np.tile(np.array((128, 128, 0), dtype=np.uint8), (8, 8, 1))
+    source = arr.copy()
+
+    def fail_smooth(*args, **kwargs):
+        raise AssertionError("_smooth must not run for an all-quiet image")
+
+    monkeypatch.setattr(cn, "_smooth", fail_smooth)
+    out = _px(cn.calm_normals(_img(arr)))
+    assert (arr == source).all()
+    assert (out[:, :, 0] == 128).all()
+    assert (out[:, :, 1] == 128).all()
+    assert (out[:, :, 2] == 255).all()
+
+
+def test_calm_mixed_image_smooths_and_matches_scalar_reference(monkeypatch):
+    arr = np.tile(np.array(FLAT, dtype=np.uint8), (8, 8, 1))
+    arr[3, 3] = (255, 128, 255)
+    arr[4, 4] = (0, 128, 255)
+
+    calls = []
+    real_smooth = cn._smooth
+
+    def spy_smooth(np_module, channel):
+        calls.append(channel.shape)
+        return real_smooth(np_module, channel)
+
+    monkeypatch.setattr(cn, "_smooth", spy_smooth)
+    out = _px(cn.calm_normals(_img(arr), limit=0.1, strength=0.6))
+    assert calls == [(8, 8), (8, 8)]
+    assert (out == _scalar_reference(arr, limit=0.1, strength=0.6)).all()
+
+
+def test_calm_empty_image_still_raises_smoothing_error():
+    with pytest.raises(ValueError, match="empty axis"):
+        cn.calm_normals(Image.new("RGB", (0, 0)))
 
 
 def test_calm_r3_11_cli_nan_threshold_fails_before_writing(tmp_path):
