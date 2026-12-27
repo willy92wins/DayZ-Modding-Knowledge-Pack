@@ -37164,10 +37164,20 @@
           "source_path": "tools/dayz-model-preflight/dayz_model_preflight/winding.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic decorative quad winding matching; local DeepSeek proposal independently validated offline.",
+          "license": "MIT",
+          "source_hash": "448935b9ae348334876dc2ecbb52152d4e10f59b4560362619d27a585e9dedb5",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-model-preflight/dayz_model_preflight/winding.py",
+          "source_revision": "6aea784c2aa82fab5d8b6248bae6d349f1b6a1ff",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "601e0de0d7858fb525c9dc48389b6f060b454dd23c9c1ea6651a9041829cb047",
+      "output_hash": "448935b9ae348334876dc2ecbb52152d4e10f59b4560362619d27a585e9dedb5",
       "output_path": "tools/dayz-model-preflight/dayz_model_preflight/winding.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -37340,10 +37350,20 @@
           "source_path": "tools/dayz-model-preflight/tests/test_winding.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic decorative quad winding matching; local DeepSeek proposal independently validated offline.",
+          "license": "MIT",
+          "source_hash": "8398876b6f4170cdaaa39de1ec96cdf9b461018adcfc6b84f0195cd1b5b8ef6f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-model-preflight/tests/test_winding.py",
+          "source_revision": "6aea784c2aa82fab5d8b6248bae6d349f1b6a1ff",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a46827eb76b96fe4f708ffc16731b73494940ea76d1f88c00f1853d2f6dc52cc",
+      "output_hash": "8398876b6f4170cdaaa39de1ec96cdf9b461018adcfc6b84f0195cd1b5b8ef6f",
       "output_path": "tools/dayz-model-preflight/tests/test_winding.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
