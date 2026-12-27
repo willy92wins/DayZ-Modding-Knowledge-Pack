@@ -4332,6 +4332,36 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "One Unreleased Added entry for the control-byte check of packctl validate: what it reports, the damage that motivated it and what it cannot see. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bbe2edae8544d4427bd6f4beba2af3eb74cdb525b8912f589980c6199dd140d1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "01ab2ee711bdfd9bb7ac30436c5d9dcc72023d7e5893681c22bd77f51e67500b",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Changelog entry for the dayz-motorbikes references that cite the vanilla data instead of copying it. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3da3bbbf96ac8d42a82dc3efbbc4b4cec8d6fb7f57a90f47ff1498e608969d2e",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Add an Unreleased entry for anchored-item-choices.",
           "license": "MIT",
           "source_hash": "e6d437f5df9bbc1f54b9787a7e6c931f87d81a3cd5129ad141aa0cbc46a82b89",
@@ -4389,10 +4419,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "assembled-item-checks@2026-12-27b",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Retain all existing entries and record the six documentation additions under the first Added heading.",
+          "license": "MIT",
+          "source_hash": "9f5a0134ce6a4d56444b9dc82c86fd51f561b7c3c3fab84461957374fd8c5f4c",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "item-guides-index@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ab9e724e1346ac0f040668d04c420261e06e3bb45c1ccba966f5bb23ac2b963d",
+      "output_hash": "9f5a0134ce6a4d56444b9dc82c86fd51f561b7c3c3fab84461957374fd8c5f4c",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7821,10 +7861,40 @@
           "source_path": "packctl/validation.py",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3e5958a65984cf3f7c9933935964318d9dc56e7f72a8947d2df1e50d6a77e9c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark): a lone ``` inside ````text no longer closes it, a five-backtick fence does, and tildes never close backticks. tests/packctl/test_validation.py adds three tests; the two four-backtick tests fail on the previous code (TEXT-STRAY-TAB reported on line 3 instead of line 5). Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "43038db0e5df63a30347ec371520f49e7eec2d9bb2832142603b75f2a08d8aa6",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8fe191000ed28e0fe7f5c9d4a1b7ce3c3819d5d7b0bb7fa7c281225ba2af0d1",
+      "output_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -17222,10 +17292,20 @@
           "source_path": "dayz-model-pipeline/references/lfpg-recipes.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a488a57658af90fc47b2b7b00d2762cbde22c8be7110fe01aa4f5d84e247b5b2",
+      "output_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
       "output_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -23924,10 +24004,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary material text reuse and regression test, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "7a266c50c2549252b5df8d4541bbe9607a8b65418fd330f203c0faf657a8392e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "e1efe270402a31efa469d7e1bdbed7aa66f04a0c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3eccd6b4874ceaa24c0445dbb5c94513b18f9b7acdd95c26603b40358cfc2de8",
+      "output_hash": "7a266c50c2549252b5df8d4541bbe9607a8b65418fd330f203c0faf657a8392e",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23978,10 +24068,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
           "source_revision": "kp-update-inbc-normal-convention@2026-10-03",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art analysis: local DeepSeek proposal independently validated offline; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "9ee8eb6cc0b1a2f19d56fc079d24f5530c2036f53619808dc029dee64a15208c",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
+          "source_revision": "20719e6aa7ae7b19377dd3b5b031a810fe35baf0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fee9d6d0cc59ec09e9617f761eaeb902b5d2705fb792e4b37e078f713601654d",
+      "output_hash": "9ee8eb6cc0b1a2f19d56fc079d24f5530c2036f53619808dc029dee64a15208c",
       "output_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24000,10 +24100,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
           "source_revision": "kp-update-inbc-normal-convention@2026-10-03",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art analysis: local DeepSeek proposal independently validated offline; no detector or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "ce2e21200a80b3a8a27017d5128608fe5e9965a80a04c225de9256fc5f965969",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
+          "source_revision": "20719e6aa7ae7b19377dd3b5b031a810fe35baf0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "afa0990de2de486ea5aa9f25031df039c141dd00f86c7fd34cd1353cc656f4bc",
+      "output_hash": "ce2e21200a80b3a8a27017d5128608fe5e9965a80a04c225de9256fc5f965969",
       "output_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24170,10 +24280,40 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; local DeepSeek candidate with 15 focused offline tests; independent checks found numeric type compatibility regressions, draft pending correction.",
+          "license": "MIT",
+          "source_hash": "6fe8d71b706480869c40c5d333ddd14b69a435d88bfef766c4e8c55935006b91",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
+          "source_revision": "2a39ee97fb0d7c805dcfc83d470267c3cb02c0ca",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; second local DeepSeek candidate passed 29 focused tests and scalar type parity, but NumPy underflow diagnostic fallback remains pending in draft.",
+          "license": "MIT",
+          "source_hash": "e8aa5c4c4a5c09c0bc567c6e4a0f882d3d4d1090a087d7cac2f08b75b60348b0",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
+          "source_revision": "6d9d4c9e4e77457e29f5adde5b28c1b39ffc6cb6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; third local DeepSeek candidate independently validated offline with 48 focused tests, 429 scalar/configuration comparisons, 20 underflow policy comparisons and exact-pixel paired timings.",
+          "license": "MIT",
+          "source_hash": "289ca7d2daf03ee6422f29652ae05313be5cbf238ad5d271fbde2ad088c45f09",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
+          "source_revision": "8693ff7381de2dc605059e2689cc972affcb6958",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6637f1c465a33af9cad7e15874584179c3a13d0833d7af2a5ac0af4640f40cda",
+      "output_hash": "289ca7d2daf03ee6422f29652ae05313be5cbf238ad5d271fbde2ad088c45f09",
       "output_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24356,10 +24496,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary prop texture filename index pruning; local DeepSeek proposal independently validated offline by Dot; no gameplay or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "67f4226d6b1ace2242d8d00b79a96f5cdcd18d3b92b8e7f2a2d43971c0472449",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
+          "source_revision": "068a9511832c03f9dcd1458401701f0a2e0bbf04",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fad872a62571172ea148ac27ff40133c0a7da7a576daae56f57137ef5cf419f7",
+      "output_hash": "67f4226d6b1ace2242d8d00b79a96f5cdcd18d3b92b8e7f2a2d43971c0472449",
       "output_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24378,10 +24528,40 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; local DeepSeek candidate with 15 focused offline tests; independent checks found numeric type compatibility regressions, draft pending correction.",
+          "license": "MIT",
+          "source_hash": "6bf97fb53f94e581c493f8fbef61a1bd5f1e3d3755837f4c2fe8206a83428b28",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
+          "source_revision": "2a39ee97fb0d7c805dcfc83d470267c3cb02c0ca",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; second local DeepSeek candidate passed 29 focused tests and scalar type parity, but NumPy underflow diagnostic fallback remains pending in draft.",
+          "license": "MIT",
+          "source_hash": "c7dfe3ed39ab410eefcbfa540b0ead507d551622927213327e088569f8f8279c",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
+          "source_revision": "6d9d4c9e4e77457e29f5adde5b28c1b39ffc6cb6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; third local DeepSeek candidate independently validated offline with 48 focused tests, 429 scalar/configuration comparisons, 20 underflow policy comparisons and exact-pixel paired timings.",
+          "license": "MIT",
+          "source_hash": "8710bf67c0a0dbc5423f4359532ec1a63c8722442a0e21257db334fd30e8b5d9",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
+          "source_revision": "8693ff7381de2dc605059e2689cc972affcb6958",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ef6fd65dd01fa201fd3c633d7c1236ddb969ada307669a47e53b7242a8377d24",
+      "output_hash": "8710bf67c0a0dbc5423f4359532ec1a63c8722442a0e21257db334fd30e8b5d9",
       "output_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24552,10 +24732,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary material text reuse and regression test, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "076853c0c8b4e0f2c65fce4eb917d736af84dfc1b80bcfe3ef38f3c2f08ab635",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
+          "source_revision": "e1efe270402a31efa469d7e1bdbed7aa66f04a0c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7e26d0b085541f1e91c732817c276bbfeee8726c261fa7a17e3451b2bfaff2a",
+      "output_hash": "076853c0c8b4e0f2c65fce4eb917d736af84dfc1b80bcfe3ef38f3c2f08ab635",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24618,10 +24808,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary prop texture filename index pruning; local DeepSeek proposal independently validated offline by Dot; no gameplay or runtime policy change.",
+          "license": "MIT",
+          "source_hash": "bf6f72ca078f3d209ab4fbb3acd02f46c7caa92028eda4b890f7fb9b82cdd51a",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
+          "source_revision": "068a9511832c03f9dcd1458401701f0a2e0bbf04",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a228c25e386046382375576f3a48c3b0a674cde76b14dd93d6003853a50650fd",
+      "output_hash": "bf6f72ca078f3d209ab4fbb3acd02f46c7caa92028eda4b890f7fb9b82cdd51a",
       "output_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -27960,10 +28160,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One phrase in each file: they point to the dayz-motorbikes references, which no longer quote the vanilla config or list the whole contents of the models. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a636c138c2233993349c6460352bb31035300364a661dc3bba8d3cf7fa93c003",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "1c8f3c5cc7edcd12c219969801ec2b3254c232c1d72a2bd4ee77211d2d823b83",
+      "output_hash": "a636c138c2233993349c6460352bb31035300364a661dc3bba8d3cf7fa93c003",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -35095,10 +35305,40 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a385709f76a8658f17f42f74a3239d5c40a2429e87bc8062a3d5b44940225320",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks in packctl/validation.py kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark). tests/packctl/test_validation.py adds three tests: the exact four-backtick notes.md case reports TEXT-STRAY-TAB only on line 5 with evidence 'Use \\\\x09ry here.'; a four-backtick fence closed by five backticks while a line of three inside does not close it; tildes do not close a backtick fence. The first two fail on the previous code. Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "81c8cd93bb947f32e871b42a12ad98251ab734b5eaac54916876a207fa4b4ab5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fc00ab5875e12ddb7797b52c5e50a0782dd51a6493be68f3f9bbc374f925b3b6",
+      "output_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -35794,10 +36034,30 @@
           "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
           "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline texture inventory proposal from local DeepSeek, corrected and independently validated in 77 viewer tests, 13 raw-root cases and full synthetic output parity; no runtime or detector changes.",
+          "license": "MIT",
+          "source_hash": "b2f3222090f3ca7c283185f2f2233adf6e4403bba5e90a94c3b2490b3c33ea45",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
+          "source_revision": "010c49a7cc4e535f65065e408ad11fecf7b0d617",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer path parity correction, local DeepSeek proposal independently validated offline by Dot; no runtime change.",
+          "license": "MIT",
+          "source_hash": "73008ae2720e6e99f5dee998d6cbf47596eec33916e83288e3aee932fd37ce1e",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
+          "source_revision": "28041fe5b2c6dd34b7edb912a603c7aee81725b3",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9bdbaaab19f8e9bb898e30091b7d93dcd7d74d470fb9c15f204ebc9df99b98cf",
+      "output_hash": "73008ae2720e6e99f5dee998d6cbf47596eec33916e83288e3aee932fd37ce1e",
       "output_path": "tools/dayz-3d-viewer/dayz_3d_viewer/pipeline.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -35998,10 +36258,30 @@
           "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
           "source_revision": "37be136ad62cb4cd1cbf4676934c8a46e17614dd",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline texture inventory proposal from local DeepSeek, corrected and independently validated in 77 viewer tests, 13 raw-root cases and full synthetic output parity; no runtime or detector changes.",
+          "license": "MIT",
+          "source_hash": "7e77721bae99af75947744a69f75db741f02bb3403265ca72cb08d2fb6589a7c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
+          "source_revision": "010c49a7cc4e535f65065e408ad11fecf7b0d617",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline viewer path parity correction, local DeepSeek proposal independently validated offline by Dot; no runtime change.",
+          "license": "MIT",
+          "source_hash": "2d255606ac459582af20373f6e2fc2dd9f89292bb9bbccd87e33eb93fdac5cad",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
+          "source_revision": "28041fe5b2c6dd34b7edb912a603c7aee81725b3",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "756febc9bef07eead857a7d2f062d79bf8a11a7a8faf447cda8073399b82ab59",
+      "output_hash": "2d255606ac459582af20373f6e2fc2dd9f89292bb9bbccd87e33eb93fdac5cad",
       "output_path": "tools/dayz-3d-viewer/tests/test_determinism.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36350,10 +36630,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
           "source_revision": "88b7d125234c9cd99852700f7e3247a245f0c14a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation writing: local DeepSeek proposal independently validated offline; exact serialization and validation preserved.",
+          "license": "MIT",
+          "source_hash": "b879222f713924b691d5ac69daa2472934b0bf233bf03b7bf1119aa46764abb4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
+          "source_revision": "989eabea9bab9ec6bc477cdde75073b4a7a1af95",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8f43eaa0d19622e775225ea3309eeb12943e5fe2c6beadd425bfb45555352850",
+      "output_hash": "b879222f713924b691d5ac69daa2472934b0bf233bf03b7bf1119aa46764abb4",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/rtm.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36392,10 +36682,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "119311815531689c41f1e34c020fa0a6eb7fbd94",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation analysis: local DeepSeek proposal independently validated offline; validation and diagnostics unchanged.",
+          "license": "MIT",
+          "source_hash": "875973f6ae0088a40697cd35f4d3af3e8122bbd3733f72307a6c0a17839a23df",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "01171d07e44c57e0966602a67e87915310e65a52",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4fea8321d8679c92d0793562fc573fab02248422310e5e10899656fb8fff79f6",
+      "output_hash": "875973f6ae0088a40697cd35f4d3af3e8122bbd3733f72307a6c0a17839a23df",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36666,10 +36966,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_rtm.py",
           "source_revision": "88b7d125234c9cd99852700f7e3247a245f0c14a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation writing: local DeepSeek proposal independently validated offline; exact serialization and validation preserved.",
+          "license": "MIT",
+          "source_hash": "011036a81637af99339a1ad74e8807c33904e4d085334427ee6a20fddee8163c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_rtm.py",
+          "source_revision": "989eabea9bab9ec6bc477cdde75073b4a7a1af95",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b68da434dcc44564d0a738d1c41d5a9f0171f3d105c644f47a3d3299924434da",
+      "output_hash": "011036a81637af99339a1ad74e8807c33904e4d085334427ee6a20fddee8163c",
       "output_path": "tools/dayz-animation-formats/tests/test_rtm.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -36698,10 +37008,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_seanim.py",
           "source_revision": "119311815531689c41f1e34c020fa0a6eb7fbd94",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation analysis: local DeepSeek proposal independently validated offline; validation and diagnostics unchanged.",
+          "license": "MIT",
+          "source_hash": "ea66c30d2e951cf3bd37b6eb33848c75c348120388af885e0821a0a8fd8c76f9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim.py",
+          "source_revision": "01171d07e44c57e0966602a67e87915310e65a52",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b664a2cbfdd5cf3b96458f98c62b205a783e62ffc7a7df348d0aca45dc7b411e",
+      "output_hash": "ea66c30d2e951cf3bd37b6eb33848c75c348120388af885e0821a0a8fd8c76f9",
       "output_path": "tools/dayz-animation-formats/tests/test_seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -43942,10 +44262,30 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "dot-wide-overlap-edges@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary UI source ordering reuse and regression test, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "dd9cfdae3be0ba04d8f79fa0459aa6cf5ea717aa03b7c01f14a437d6f1023d20",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "2706e7425c3d45b84c8d4022e6b2defd45926aab",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline semantic UI analysis local DeepSeek proposal independently validated on first-party fixtures.",
+          "license": "MIT",
+          "source_hash": "30e778fc8a4a2effb4d307c22e5b7474d93dd32a7ca4286237f53c96cfa8766e",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "caa5f64d421afcbfacb7fc89262b3e5742f2d05e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "87d8ee1b877a59cefa51c0f411b52c5c474b943e3cfba39c9c0f600343873094",
+      "output_hash": "30e778fc8a4a2effb4d307c22e5b7474d93dd32a7ca4286237f53c96cfa8766e",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -44688,10 +45028,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "dot-wide-overlap-edges@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary UI source ordering reuse and regression test, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "78b9b354f49671055440afe5cb4303c4c0c579ac5202b9ce5464981c4120cb94",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "2706e7425c3d45b84c8d4022e6b2defd45926aab",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored offline semantic UI analysis local DeepSeek proposal independently validated on first-party fixtures.",
+          "license": "MIT",
+          "source_hash": "224d9524fb6e1a436f4e45d38d5e428e1cfe46eed4662d914ecd5d7f53a4b369",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "caa5f64d421afcbfacb7fc89262b3e5742f2d05e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "293de77fa9d8e6179b4c7c816bfcc1b9b667e663fe78ca162096a7e772fdd860",
+      "output_hash": "224d9524fb6e1a436f4e45d38d5e428e1cfe46eed4662d914ecd5d7f53a4b369",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -51619,10 +51979,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6535465ff86fa79d6fb38c72b15be100ad651a16a4d70725ff453c3047839609",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "0420dace04b1cc0f06ab893be0b5a8894643a94541a80ef6092957e24f4ada28",
+      "output_hash": "6535465ff86fa79d6fb38c72b15be100ad651a16a4d70725ff453c3047839609",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51743,10 +52113,20 @@
           "source_path": "skills/dayz-motorbikes/references/config-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9ff9bb154a850a7b480b4e5da88044339678d7eda3979121034ec7b3d28fedfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/config-contract.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ea5919ec01258240df645e4eb12ac3d37eff4225ae347a15259ce7d41d159368",
+      "output_hash": "9ff9bb154a850a7b480b4e5da88044339678d7eda3979121034ec7b3d28fedfa",
       "output_path": "skills/dayz-motorbikes/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51805,10 +52185,20 @@
           "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "87c4db7079d8fbbce494237b12d1fda3f05dac381c1b6d064db9373c905dfd98",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "80893f095d48978e2e538464160797ecc203831b0a0955d90fdb3bb4d8ee5c21",
+      "output_hash": "87c4db7079d8fbbce494237b12d1fda3f05dac381c1b6d064db9373c905dfd98",
       "output_path": "skills/dayz-motorbikes/references/forward-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51943,10 +52333,20 @@
           "source_path": "dayz-motorbikes/references/vanilla-p3d-anatomy.md",
           "source_revision": "filesystem@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0999777f9acd86a6061cb41a5aa03fc12bf0458afe4923fb55a21e2036f23d8b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/vanilla-p3d-anatomy.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "102c7cbfe0abfe44726ccf4a43e6379f74fd69b5dd4886a540f6b00f54b051ea",
+      "output_hash": "0999777f9acd86a6061cb41a5aa03fc12bf0458afe4923fb55a21e2036f23d8b",
       "output_path": "skills/dayz-motorbikes/references/vanilla-p3d-anatomy.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -52595,10 +52995,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One phrase in each file: they point to the dayz-motorbikes references, which no longer quote the vanilla config or list the whole contents of the models. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e3bec5b7905ac87df16b488547a18c731a9f553f4081cef5f0525ed06038a516",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "historical"
         }
       ],
       "license": "MIT",
-      "output_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
+      "output_hash": "e3bec5b7905ac87df16b488547a18c731a9f553f4081cef5f0525ed06038a516",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -56193,10 +56603,20 @@
           "source_path": "tools/dayz-navmesh-compare/navmesh_tiles.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline terrain asset reader improvement proposed by local DeepSeek; independently validated with the existing synthetic tests and paired timings.",
+          "license": "MIT",
+          "source_hash": "3e1ceed976b1a8bf3732301e69272773d1cfaf063392cf3f33ffcfaed8374801",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/navmesh_tiles.py",
+          "source_revision": "327accd813e24438a8a3642b9abc15dfe77aca70",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d4ff6bf88cef8ba5f05253c2a3824fc81eec2b415cd954547b05e84030bb318c",
+      "output_hash": "3e1ceed976b1a8bf3732301e69272773d1cfaf063392cf3f33ffcfaed8374801",
       "output_path": "tools/dayz-navmesh-compare/navmesh_tiles.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -56301,10 +56721,20 @@
           "source_path": "tools/dayz-navmesh-compare/tests/test_navmesh_tiles.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline terrain asset reader improvement proposed by local DeepSeek; independently validated with the existing synthetic tests and paired timings.",
+          "license": "MIT",
+          "source_hash": "0ed10590cf02a90d452e87bd63924940744934701e6e5692ca8b227d0e4ce49c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/tests/test_navmesh_tiles.py",
+          "source_revision": "327accd813e24438a8a3642b9abc15dfe77aca70",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "58bf4540e989aa00ff1beb6592f53becbda460a0705e5e03c817966d3bcaa3cc",
+      "output_hash": "0ed10590cf02a90d452e87bd63924940744934701e6e5692ca8b227d0e4ce49c",
       "output_path": "tools/dayz-navmesh-compare/tests/test_navmesh_tiles.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -57109,10 +57539,30 @@
           "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
           "source_revision": "f018e0376082a0742f8b1de4272866d3816d5970",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored CSV quote guard candidate from local DeepSeek; independently validated offline by Dot with synthetic and public versioned CSV data; no native or runtime claim.",
+          "license": "MIT",
+          "source_hash": "56c072314f0bd45c3abe042484640ab2d65a9dda8f634b8d0929bd6d059380a1",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+          "source_revision": "b21c7c1c62fbb0156d6761d69a7c457b96b0f88f",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored CSV scanner state guard correction, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "d788aa4141a2288afb198daecadfade345985848075b97062b0de6bd8dbfee47",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+          "source_revision": "49e346c5ee6a46a70a17a1a6efe60effede76707",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "05672040eacf57cbc17a134794ed6c50864e7b4d4b84f24f3987576cc9c7aad2",
+      "output_hash": "d788aa4141a2288afb198daecadfade345985848075b97062b0de6bd8dbfee47",
       "output_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -57161,10 +57611,30 @@
           "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
           "source_revision": "f018e0376082a0742f8b1de4272866d3816d5970",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored CSV quote guard candidate from local DeepSeek; independently validated offline by Dot with synthetic and public versioned CSV data; no native or runtime claim.",
+          "license": "MIT",
+          "source_hash": "41ab1d1fc130fcc4f738ed9f4ab32fc8f3ae2757b4f36d5b6edec85f1b1dead6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+          "source_revision": "b21c7c1c62fbb0156d6761d69a7c457b96b0f88f",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored CSV scanner state guard correction, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "c3937d49241331f9f2922c9a906583dc4b572a5c9aa7561ec4881199763589e1",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+          "source_revision": "49e346c5ee6a46a70a17a1a6efe60effede76707",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "99f0fb560d10562d9a51e0c9da0e5e3faee2d6864a959cbb7b03d0c6c0628170",
+      "output_hash": "c3937d49241331f9f2922c9a906583dc4b572a5c9aa7561ec4881199763589e1",
       "output_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -60476,10 +60946,30 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh topology metrics: local DeepSeek proposal independently validated on a disposable Blender fixture; metric contract preserved.",
+          "license": "MIT",
+          "source_hash": "9b0dbac8e5b13e99ead3d252c92aede154beeaa22d6b3bb8a868f5fc79b55766",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
+          "source_revision": "6abe8de064ceb7547106a60d9ced0128f743389a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic UV bounds reuse; local DeepSeek proposal independently validated using disposable decorative Blender planes.",
+          "license": "MIT",
+          "source_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
+          "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d52c473d76a95af5e32760b2ee7665a61ea4e83b5c790490293ccb1366421357",
+      "output_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -60586,10 +61076,40 @@
           "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh topology metrics: local DeepSeek proposal independently validated on a disposable Blender fixture; metric contract preserved.",
+          "license": "MIT",
+          "source_hash": "8acadc8f729cc3d1b2f2518c18811e0d82931e1f7e033ce8ffefd4c96de8127f",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
+          "source_revision": "6abe8de064ceb7547106a60d9ced0128f743389a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary mesh fixture expands coverage of a manifold edge in the local DeepSeek proposal after independent review.",
+          "license": "MIT",
+          "source_hash": "d6a56bf9353e89c21042be20bcdc6ed5ee6d361c23711b5df5c429d68b4c2b52",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
+          "source_revision": "30771db33744577fac635702f3f921562e82bce6",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic UV bounds reuse; local DeepSeek proposal independently validated using disposable decorative Blender planes.",
+          "license": "MIT",
+          "source_hash": "dda3565d99a35821345427914b4838affb42113cf6a966a13d0f23af3356d952",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
+          "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2d39bd50dd62efbbdef0d7966b1e438932990ac0484d573dbb8d35dd5e45a264",
+      "output_hash": "dda3565d99a35821345427914b4838affb42113cf6a966a13d0f23af3356d952",
       "output_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

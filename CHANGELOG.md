@@ -118,6 +118,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The rule, the two client crashes with the book proxy, the footstep vegetation query that reaches it, a census of the
   installed `structures*.pbo` (3,562 models read, 0 unreadable) and what to do instead. From the dumps and the files;
   walking next to the corrected building was not tried.
+- `packctl validate` reports control bytes in tracked text files (`TEXT-CONTROL-BYTE`): what a double-quoted PowerShell
+  string leaves where a code span lost its backtick and first letter, as when `` `for` `` is written as a form feed and
+  `or`. It also reports a tab between words of a Markdown line outside fenced blocks (`TEXT-STRAY-TAB`, from `` `t ``).
+  Commits of 2026-09-02 and 2026-09-07 left such text in two skills, and no check saw it before #10 repaired it. On the
+  tree before #10 the check reports 10 lines; on this one, none. It cannot see a `` `n ``, which only splits the line:
+  that tree has 4 more lines broken that way.
 
 ### Changed
 
@@ -141,6 +147,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the source of both builds and not exercised in the game. Also corrected: `vehicle_enter` needs a `uid` for the server
   seat, the get-in step of `dayz-motorbikes` runs the player's action and not the MCP seat, which skips it, and the
   CivilianSedan figures of `dayz-vehicles` say that they were almost certainly measured on 1.29.
+- `dayz-motorbikes`: `references/config-contract.md` no longer copies the `config.cpp` of the vanilla motorbikes, and
+  `references/vanilla-p3d-anatomy.md` no longer lists the whole contents of their models (2026-12-27). Both are now
+  tables of names, values on the two bikes, lines and who reads each, with the way to read the source in your own copy
+  of the game. They were read again on 1.30.164484, and that corrected the skill: `geotohide` holds the lower boxes of
+  the body and not the kickstand; neither vanilla bike has the `ptcEnginePos` point; no animation of their models uses
+  the sources `damper_1`, `damper_2`, `HideDestroyed_*` and `AnimHitWheel_*`; `crewDriver` and `crewCoDriver` are
+  bones, not Memory points; and `GUIInventoryAttachmentsProps` goes next to `DamageSystem`. Nothing was run in the
+  game for this change.
 - `dayz-vehicles`, `references/binarize-vertex-budget.md`, and `dayz-pbo-build`: the binarize stall is not about the drive.
   Timed on 2026-12-24 with binarize.exe of DayZ Tools 1.30.164484, one 6.8 KB MLOD in a folder under `P:\temp`: without
   `-addon` it had written nothing after 100 s, and with `-addon=<source folder>` it ended in 5 s with exit code 0. The note
@@ -186,6 +200,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `stdio_entry`. That entry is the wiring of `.mcp.example.json` for other MCP clients. `dayz-mcp-verify` now names the
   keyfile of both install shapes: `%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key` of the 2.0 setup and `tools\.dayz_mcp.key` of a
   clone.
+- `packctl validate` finds fenced blocks by one rule in all its checks: a fence is closed only by a bare run of its own
+  character, at least as long as the opening one. Before, any line that began with three backticks closed the block, so
+  a block that shows another one was read inside out. `lfpg-recipes.md` of `dayz-model-pipeline` had one with equal
+  marks, and GitHub showed the end of that file as code; its outer fence has four backticks now.
 
 ## [2.0.0] - 2026-12-23
 

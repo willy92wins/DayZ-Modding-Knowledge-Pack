@@ -290,3 +290,102 @@ def test_transform_matrix_reports_first_of_two_nonfinite_components():
     assert raised.value.code == expected.code == "ANIM_VALUE_INVALID"
     assert raised.value.message == expected.message
     assert raised.value.offset == values_offset + first_component * 4
+
+
+class _EncodingString(str):
+    calls = 0
+
+    def encode(self, *args, **kwargs):
+        type(self).calls += 1
+        return super().encode(*args, **kwargs)
+
+
+def _ordinary_prop_document():
+    bones = ["PropRoot", "PropLid_é", "PropTip_漢"]
+    frames = []
+    for frame_index in range(4):
+        transforms = []
+        for bone_index, bone in enumerate(bones):
+            transforms.append({
+                "bone": bone,
+                "matrix": [
+                    [frame_index + 0.25, 0.5, -0.75, 1.25],
+                    [2.5, bone_index + 0.5, -3.25, 4.75],
+                    [
+                        -5.5, 6.25,
+                        frame_index + bone_index + 0.125, -7.5,
+                    ],
+                    [0.0, 0.0, 0.0, 1.0],
+                ],
+            })
+        frames.append({
+            "phase": frame_index + 0.5,
+            "transforms": transforms,
+        })
+    return {
+        "bones": bones,
+        "format": "rtm",
+        "frames": frames,
+        "mdat_present": False,
+        "metadata": [],
+        "motion": [1.5, -2.25, 3.75],
+        "version": "RTM_0101",
+    }
+
+
+def test_ordinary_prop_animation_roundtrip_is_byte_exact():
+    """Rompe si la caché de huesos altera props ordinarios multibyte."""
+    document = _ordinary_prop_document()
+
+    raw = write_rtm_bytes(document)
+
+    assert read_rtm_bytes(raw) == document
+    assert write_rtm_bytes(read_rtm_bytes(raw)) == raw
+
+
+def test_transform_string_subclass_falls_back_to_original_encoder():
+    """Rompe si la caché sustituye el encode de un subtipo str."""
+    document = _ordinary_prop_document()
+    document["frames"] = document["frames"][:2]
+    probe = _EncodingString(document["bones"][0])
+    for frame in document["frames"]:
+        frame["transforms"][0]["bone"] = probe
+    plain_document = _ordinary_prop_document()
+    plain_document["frames"] = plain_document["frames"][:2]
+
+    _EncodingString.calls = 0
+    raw = write_rtm_bytes(document)
+
+    assert _EncodingString.calls == len(document["frames"])
+    assert raw == write_rtm_bytes(plain_document)
+    assert read_rtm_bytes(raw) == plain_document
+
+
+def test_header_string_subclass_is_not_reused_by_plain_transform(monkeypatch):
+    """Rompe si un subtipo str en cabecera cachea bytes para transforms str."""
+    import dayz_animation_formats.rtm as rtm_module
+
+    document = _ordinary_prop_document()
+    document["frames"] = document["frames"][:2]
+    first_bone = document["bones"][0]
+    document["bones"][0] = _EncodingString(first_bone)
+    expected_document = _ordinary_prop_document()
+    expected_document["frames"] = expected_document["frames"][:2]
+
+    calls = []
+    original = rtm_module.encode_fixed_cstring
+
+    def recording(value, size):
+        calls.append((value, type(value) is str, size))
+        return original(value, size)
+
+    monkeypatch.setattr(rtm_module, "encode_fixed_cstring", recording)
+    raw = write_rtm_bytes(document)
+    transform_calls = [
+        call for call in calls
+        if call[0] == first_bone and call[1] and call[2] == 32
+    ]
+
+    assert len(transform_calls) == len(document["frames"])
+    assert raw == write_rtm_bytes(expected_document)
+    assert read_rtm_bytes(raw) == expected_document

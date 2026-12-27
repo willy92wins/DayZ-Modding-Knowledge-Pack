@@ -12,7 +12,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Callable
 
 
 MODULE_DIR = Path(__file__).resolve().parent
@@ -102,10 +102,19 @@ def _source(widget: dict[str, Any]) -> str:
     )
 
 
-def _source_key(widget: dict[str, Any]) -> tuple[str, int, int, str]:
+def _source_key(
+    widget: dict[str, Any],
+    resolver: Callable[[str], str] | None = None,
+) -> tuple[str, int, int, str]:
     location = widget["source"]
+    path = location["path"]
+    displayed_path = (
+        resolver(path)
+        if type(path) is str and resolver is not None
+        else _display_path(path)
+    )
     return (
-        _display_path(location["path"]),
+        displayed_path,
         location["line"],
         location["column"],
         widget["id"],
@@ -609,6 +618,7 @@ def _state_findings(
     document: dict[str, Any],
     widgets: dict[str, dict[str, Any]],
     scenario_document: dict[str, Any],
+    ordered_widgets: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     scenario = document["scenario_id"]
     state_name = document["state"]
@@ -630,10 +640,12 @@ def _state_findings(
         ]
 
     by_name: dict[str, list[dict[str, Any]]] = {}
-    for widget in widgets.values():
+    ordered = widgets.values() if ordered_widgets is None else ordered_widgets
+    for widget in ordered:
         by_name.setdefault(widget["name"], []).append(widget)
-    for matches in by_name.values():
-        matches.sort(key=_source_key)
+    if ordered_widgets is None:
+        for matches in by_name.values():
+            matches.sort(key=_source_key)
 
     findings: list[dict[str, Any]] = []
 
@@ -747,7 +759,20 @@ def analyze_document(
     visibility: dict[str, bool] = {}
     # Both passes read the same widget snapshot. Share its source ordering
     # within this analysis only; path resolution assumes a stable filesystem.
-    ordered_widgets = sorted(widgets.values(), key=_source_key)
+    displayed_paths: dict[str, str] = {}
+
+    def resolve_source_path(path: str) -> str:
+        try:
+            return displayed_paths[path]
+        except KeyError:
+            displayed_path = _display_path(path)
+            displayed_paths[path] = displayed_path
+            return displayed_path
+
+    ordered_widgets = sorted(
+        widgets.values(),
+        key=lambda widget: _source_key(widget, resolver=resolve_source_path),
+    )
     findings = _reference_findings(document, widgets, ordered_widgets=ordered_widgets)
     findings.extend(
         _containment_findings(
@@ -755,7 +780,11 @@ def analyze_document(
         )
     )
     findings.extend(_overlap_findings(document, widgets, visibility))
-    findings.extend(_state_findings(document, widgets, scenario_document))
+    findings.extend(
+        _state_findings(
+            document, widgets, scenario_document, ordered_widgets=ordered_widgets
+        )
+    )
     return sorted(findings, key=_finding_sort_key)
 
 

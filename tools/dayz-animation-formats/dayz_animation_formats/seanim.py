@@ -185,9 +185,22 @@ def read_seanim_bytes(data):
     scalar_format = "d" if precision == "float64" else "f"
     scalar_size = 8 if precision == "float64" else 4
     channels = (
-        ("position_keys", PRESENCE_POSITION, 3),
-        ("rotation_keys", PRESENCE_ROTATION, 4),
-        ("scale_keys", PRESENCE_SCALE, 3),
+        ("position_keys", PRESENCE_POSITION, 3, (
+            "position_keys component 0",
+            "position_keys component 1",
+            "position_keys component 2",
+        )),
+        ("rotation_keys", PRESENCE_ROTATION, 4, (
+            "rotation_keys component 0",
+            "rotation_keys component 1",
+            "rotation_keys component 2",
+            "rotation_keys component 3",
+        )),
+        ("scale_keys", PRESENCE_SCALE, 3, (
+            "scale_keys component 0",
+            "scale_keys component 1",
+            "scale_keys component 2",
+        )),
     )
     bones = []
     for bone_index, name in enumerate(names):
@@ -200,7 +213,7 @@ def read_seanim_bytes(data):
             "rotation_keys": [],
             "scale_keys": [],
         }
-        for key_name, presence_flag, components in channels:
+        for key_name, presence_flag, components, labels in channels:
             if not presence & presence_flag:
                 continue
             key_count = reader.unpack(frame_format)[0]
@@ -223,7 +236,7 @@ def read_seanim_bytes(data):
                     values.append(
                         _finite_at(
                             value,
-                            "%s component %d" % (key_name, component),
+                            labels[component],
                             value_offset,
                         )
                     )
