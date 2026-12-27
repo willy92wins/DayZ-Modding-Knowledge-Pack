@@ -180,6 +180,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `stdio_entry`. That entry is the wiring of `.mcp.example.json` for other MCP clients. `dayz-mcp-verify` now names the
   keyfile of both install shapes: `%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key` of the 2.0 setup and `tools\.dayz_mcp.key` of a
   clone.
+- `packctl validate` finds fenced blocks by one rule in all its checks: a fence is closed only by a bare run of its own
+  character, at least as long as the opening one. Before, any line that began with three backticks closed the block, so
+  a block that shows another one was read inside out. `lfpg-recipes.md` of `dayz-model-pipeline` had one with equal
+  marks, and GitHub showed the end of that file as code; its outer fence has four backticks now.
 
 ## [2.0.0] - 2026-12-23
 

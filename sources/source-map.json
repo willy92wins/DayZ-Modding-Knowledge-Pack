@@ -4339,10 +4339,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "control-bytes@2026-12-27",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "01ab2ee711bdfd9bb7ac30436c5d9dcc72023d7e5893681c22bd77f51e67500b",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "bbe2edae8544d4427bd6f4beba2af3eb74cdb525b8912f589980c6199dd140d1",
+      "output_hash": "01ab2ee711bdfd9bb7ac30436c5d9dcc72023d7e5893681c22bd77f51e67500b",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7771,10 +7781,20 @@
           "source_path": "packctl/validation.py",
           "source_revision": "control-bytes-fence@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "43038db0e5df63a30347ec371520f49e7eec2d9bb2832142603b75f2a08d8aa6",
+      "output_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -17172,10 +17192,20 @@
           "source_path": "dayz-model-pipeline/references/lfpg-recipes.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a488a57658af90fc47b2b7b00d2762cbde22c8be7110fe01aa4f5d84e247b5b2",
+      "output_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
       "output_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -35105,10 +35135,20 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "control-bytes-fence@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "81c8cd93bb947f32e871b42a12ad98251ab734b5eaac54916876a207fa4b4ab5",
+      "output_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"

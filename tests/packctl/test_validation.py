@@ -951,6 +951,30 @@ def test_control_bytes_tildes_do_not_close_a_backtick_fence(repo_factory) -> Non
     ]
 
 
+def test_a_marker_line_with_text_does_not_close_the_fence(repo_factory) -> None:
+    # Only a bare run of the fence character closes a fence; one with text after
+    # it is content, even when it is as long as the opening one.
+    root = repo_factory(
+        {"notes.md": "````md\n````python\nalfa\tbeta\n````\nUse \try here.\n"}
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", 5),
+    ]
+
+
+def test_a_code_span_of_three_backticks_opens_no_fence(repo_factory) -> None:
+    root = repo_factory({"notes.md": "```alfa``` is code.\nUse \try here.\n"})
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", 2),
+    ]
+
+
 def test_control_bytes_are_reported_in_code_and_in_any_text_file(
     repo_factory,
 ) -> None:
@@ -1215,6 +1239,28 @@ def test_wikilinks_inside_code_are_ignored(repo_factory) -> None:
     )
 
     assert validate_links(root) == []
+
+
+@pytest.mark.parametrize("inner", ["```", "````python"])
+def test_links_and_code_spans_agree_on_where_a_fence_ends(
+    repo_factory, inner: str
+) -> None:
+    # The mask of code spans and the filter of fenced lines each found the fences
+    # on their own. When they disagreed, a link shown as code was checked.
+    root = repo_factory(
+        {
+            "notes.md": (
+                f"````md\n{inner}\n[fenced](fenced.md)\n````\n\n"
+                "Written as `[text](example.md)`, and [a real one](missing.md).\n"
+            )
+        }
+    )
+
+    findings = validate_links(root)
+
+    assert [(item["code"], item["line"], item["evidence"]) for item in findings] == [
+        ("LINK-BROKEN", 6, "missing.md"),
+    ]
 
 
 def test_a_backtick_inside_a_fence_does_not_hide_following_links(

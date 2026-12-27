@@ -671,20 +671,31 @@ def validate_skills(root: Path) -> list[dict[str, object]]:
     return sort_findings(findings)
 
 
+_FENCE_MARKER_PATTERN = re.compile(r"\s*(`{3,}|~{3,})(.*)", re.DOTALL)
+
+
+def _fence_after(line: str, fence: str | None) -> str | None:
+    """The fence that is open after *line*, given the one open before it.
+
+    A fence is closed by a run of its own character, at least as long and with
+    nothing after it. A backtick in the rest of an opening line makes that line
+    a code span, not a fence.
+    """
+    match = _FENCE_MARKER_PATTERN.match(line)
+    if match is None:
+        return fence
+    marker, rest = match.groups()
+    if fence is None:
+        return None if marker[0] == "`" and "`" in rest else marker
+    closes = marker[0] == fence[0] and len(marker) >= len(fence) and not rest.strip()
+    return None if closes else fence
+
+
 def _without_fenced_blocks(lines: Iterable[str]) -> Iterable[tuple[int, str]]:
     fence: str | None = None
     for line_number, line in enumerate(lines, 1):
-        stripped = line.lstrip()
-        marker_match = re.match(r"(`{3,}|~{3,})", stripped)
-        if marker_match:
-            marker = marker_match.group(1)
-            if fence is None:
-                fence = marker
-            elif marker[0] == fence[0] and len(marker) >= len(fence):
-                fence = None
-            yield line_number, ""
-            continue
-        yield line_number, "" if fence else line
+        before, fence = fence, _fence_after(line, fence)
+        yield line_number, line if before is None and fence is None else ""
 
 
 # A Markdown code span: an opening backtick run, content, and a closing run of
@@ -720,19 +731,11 @@ def _mask_inline_code_outside_fences(text: str) -> str:
             outside.clear()
 
     for line in lines:
-        marker_match = re.match(r"(`{3,}|~{3,})", line.lstrip())
-        if marker_match:
-            flush()
-            result.append(line)
-            marker = marker_match.group(1)
-            if fence is None:
-                fence = marker[0]
-            elif marker[0] == fence:
-                fence = None
-            continue
-        if fence is None:
+        before, fence = fence, _fence_after(line, fence)
+        if before is None and fence is None:
             outside.append(line)
         else:
+            flush()
             result.append(line)
     flush()
     return "\n".join(result)
