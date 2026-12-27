@@ -34404,7 +34404,7 @@
           "decision": "merge",
           "decision_evidence": "Registers CLAIM-MCPV-INPUT-OVERRIDE-REACH-130, CLAIM-ENFORCE-DEFINES-LOAD-ORDER-130 and CLAIM-TEST-DIAG-CLIENT-REFUSED-130, and moves the line ranges of the existing claims below the new text by the lines it adds.",
           "license": "MIT",
-          "source_hash": "bb6704a4d80b144865e20a517d03ef52adf62f509c24a1355ec6d150f053a1d9",
+          "source_hash": "20addb670076a99cd5812fa2f5db68a60780ab1ba02aca14ed9cc61283203b13",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "input-override-reach@2026-12-27",
@@ -34412,7 +34412,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "bb6704a4d80b144865e20a517d03ef52adf62f509c24a1355ec6d150f053a1d9",
+      "output_hash": "20addb670076a99cd5812fa2f5db68a60780ab1ba02aca14ed9cc61283203b13",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -51526,7 +51526,7 @@
           "decision": "merge",
           "decision_evidence": "New section after the roboclients one on what an input override reaches on DayZDiag 1.30.164484: the view actions, a mod's own reads staying 0, the server returning false, the door for a mod's own key with the ReadAction function, and what was not measured.",
           "license": "MIT",
-          "source_hash": "d082a7bb44f4436b45c5cbf27fb50e859e78c373bc666ceed883db0fe4b16d94",
+          "source_hash": "92f33f2c21cdb79b1b034d6c6a3c51e816212dd8de516e2a28700fa992ae9d16",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "input-override-reach@2026-12-27",
@@ -51534,7 +51534,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "d082a7bb44f4436b45c5cbf27fb50e859e78c373bc666ceed883db0fe4b16d94",
+      "output_hash": "92f33f2c21cdb79b1b034d6c6a3c51e816212dd8de516e2a28700fa992ae9d16",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"

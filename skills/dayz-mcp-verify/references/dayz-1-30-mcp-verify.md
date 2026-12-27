@@ -197,8 +197,9 @@ The mod calls it in place of reading the key directly. Without the addon loaded 
 `defines[]` entry of the addon's `config.cpp`) is undefined and the mod stays as it was. The door is
 `MCPHeldInput.Get(player, action, value)`, filled by `input_trigger(kind="input")`: `authority="client"`
 (the default) holds on the client, and `authority="server"` holds only in `MCPHeldInput` on the server for
-the player that `uid` names (empty is the first player), which is what a mod vehicle that the server
-simulates reads. On the server only `phase="press"` (with `ttl_s`) and `phase="release"` are accepted;
+the player that `uid` names (empty is the first player). Hold the action on the side where the mod reads it,
+which is not always the side that moves the vehicle: a mod whose vehicle the server simulates can still read
+the keys on the pilot's client and send them in its own move. On the server only `phase="press"` (with `ttl_s`) and `phase="release"` are accepted;
 `click` and `hold` are `bad_args`. There is no engine call in it, so it should not depend on DayZDiag, but it was not
 tried on a `DayZServer_x64.exe`. It answers in the same tick with `window_active` false.
 
@@ -214,9 +215,9 @@ to the server.
 Seen in the second game with a mod that read its keys through that function: the client read the held value
 (1.0, 0.4, 0.25) and the server read its own 0.6; in one phase the client read 1.0 and the server 0.6, each
 side with its own value. The server's release freed only the server's value, and during a `click` and during
-a `hold` the mod's read reached 1.0. A mod helicopter whose axes went through that function took
-off (15.4 m above ground), held 19.4 to 19.5 m, moved forward (8.4 km/h, 6.9 m), turned 96.9 degrees,
-stopped at 0.1 km/h and landed without damage.
+a `hold` the mod's read reached 1.0. A mod helicopter whose axes went through that function, held on the server
+because that build read them there, took off (15.4 m above ground), held 19.4 to 19.5 m, moved forward
+(8.4 km/h, 6.9 m), turned 96.9 degrees, stopped at 0.1 km/h and landed without damage.
 
 ### What does not work
 
