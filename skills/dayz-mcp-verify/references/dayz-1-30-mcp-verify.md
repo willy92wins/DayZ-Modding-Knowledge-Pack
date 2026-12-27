@@ -160,16 +160,16 @@ calls at `:179-180` and `:187-188`). DayZDiag 1.30 compiles it on both ends. The
 it on the client, on foot and seated, in first person: `UAAimRight` at 0.1, 0.5, 1.0 and 2.0 turned the
 camera about 18, 91, 183 and 365 degrees per second; `UAAimUp` and `UAAimDown` at 0.3, about 55 either way
 (54.5 to 54.9 up, -54.5 to -55.1 down); that is about 182 degrees per second for a held value of 1.0. In a
-seat the turn stops at the seat's limit: in a `CivilianSedan` the right turn from the passenger seat fell to
-6.7 degrees per second at 1.0 and to nothing at 2.0 (driver: 8.6, then nothing), and with the right limit
-reached `UAAimLeft` at 0.5 still gave -91. `SyncedRemoveOverride` returned true on the client and nothing
+seat the turn stops at the seat's limit: in a `CivilianSedan`, one step after another without looking back to the
+front, 0.1 and 0.5 turned as on foot, 1.0 met the limit (an average of 6.7 degrees per second for the passenger
+and 8.6 for the driver) and 2.0 turned nothing more. From there `UAAimLeft` at 0.5 still gave -91. `SyncedRemoveOverride` returned true on the client and nothing
 stayed after it.
 
 In the version after 2.0, `input_trigger(kind="input", phase="hold", inputs={"UAAimRight": 0.5}, hold_s=1)`
 makes that call on the client (the default `authority="client"`) and turns the view about 91 degrees in that
-second; `UAAimLeft` turns the other way, `UAAimUp` and `UAAimDown` tilt up and down. It needs DayZDiag 1.30
-(the retail client and `DayZServer_x64.exe` do not compile `INPUT_OVERRIDE`; the answer there is
-`input_override_unavailable`) and a PBO that announces `input_override`. It is the way to aim when
+second; `UAAimLeft` turns the other way, `UAAimUp` and `UAAimDown` tilt up and down. It needs a game
+that compiles `INPUT_OVERRIDE`, as DayZDiag 1.30 does (without it the answer is `input_override_unavailable`), and
+a PBO that announces `input_override`. It is the way to aim when
 `weapon_aim` or `player_look_at` refuses a seated player (`player_in_vehicle`, `in_vehicle`): read
 `camera_get` before and after. Each entry of `inputs` in the answer carries `name`, `input_id` and `value`
 (what was asked); beside them, `window_active` is `GetGame().IsAppActive()` on the client while the override
@@ -199,8 +199,8 @@ The mod calls it in place of reading the key directly. Without the addon loaded 
 (the default) holds on the client, and `authority="server"` holds only in `MCPHeldInput` on the server for
 the player that `uid` names (empty is the first player), which is what a mod vehicle that the server
 simulates reads. On the server only `phase="press"` (with `ttl_s`) and `phase="release"` are accepted;
-`click` and `hold` are `bad_args`. There is no engine call, so it also works on `DayZServer_x64.exe`, and it
-answers in the same tick with `window_active` false.
+`click` and `hold` are `bad_args`. There is no engine call in it, so it should not depend on DayZDiag, but it was not
+tried on a `DayZServer_x64.exe`. It answers in the same tick with `window_active` false.
 
 On the client, `input_trigger(kind="input", phase="press", inputs={"UAMyCollectiveUp": 1.0, "UAMyCyclicForward": 0.3}, ttl_s=5)`
 holds those actions. A new `press` releases the actions that the new map drops, gives the rest the new
@@ -234,6 +234,9 @@ stopped at 0.1 km/h and landed without damage.
 - **`UAInput.ForceEnable(true)`** on the client is not the override: `UAInput.LocalValue()` read 1.0 and
   `UAInput.LocalHold()` true on the client while it was on, and `SyncedValue` stayed 0 on both sides;
   `UAMoveForward` with it on did not walk the player.
+
+**Read in the tool's source, not seen in the two games:** the answer `input_override_unavailable`, the release on a
+death, a player change, a shutdown and a lease close, and that `restore_gameplay` is not sent to the server.
 
 **Not measured:** the game window behind another window, a retail client or a `DayZServer_x64.exe` server, a
 third person camera, the view from a seat of any vehicle other than a `CivilianSedan`,

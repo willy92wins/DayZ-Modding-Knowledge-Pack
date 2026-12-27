@@ -38,6 +38,8 @@ import urllib.request
 from pathlib import Path
 
 # The key file of a clone of dayz-mcp if there is one; otherwise where an install without a clone leaves it.
+# Installing the Pack with packctl writes the real folder in the placeholder. If you run this file straight from
+# the repository and use a clone, set DAYZ_MCP_KEYFILE.
 _CLONE_KEYFILE = r"<dayz-projects>\DayZ_MCP_dev\tools\.dayz_mcp.key"
 DEF_KEYFILE = os.environ.get(
     "DAYZ_MCP_KEYFILE",
