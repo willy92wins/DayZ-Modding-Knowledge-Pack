@@ -62,6 +62,7 @@ def mc_overlap(obj, spf=4):
     def area(a, b, c):
         return abs((b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]))*0.5
     valid = [t for t in tris if area(*t) > 1e-12]
+    valid = [(tuple(a), tuple(b), tuple(c)) for a, b, c in valid]
     N = 128
     from collections import defaultdict
     grid = defaultdict(list)
