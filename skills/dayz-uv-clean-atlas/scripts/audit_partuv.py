@@ -16,7 +16,19 @@ for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 bpy.ops.wm.obj_import(filepath=IN_OBJ)
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-ob = max(meshes, key=lambda o: len(o.data.polygons))
+if len(meshes) != 1:
+    raise RuntimeError(
+        f"Expected exactly one imported mesh object with at least one polygon, "
+        f"but found {len(meshes)} mesh object(s). "
+        "Supply an OBJ containing one mesh object."
+    )
+ob = meshes[0]
+if len(ob.data.polygons) == 0:
+    raise RuntimeError(
+        f"Expected exactly one imported mesh object with at least one polygon, "
+        f"but mesh '{ob.name}' has 0 polygons (mesh objects=1). "
+        "Supply an OBJ containing one mesh object with at least one polygon."
+    )
 bpy.context.view_layer.objects.active = ob
 ob.select_set(True)
 print(f"IMPORTED: {ob.name} polys={len(ob.data.polygons)} uv_layers={[l.name for l in ob.data.uv_layers]}")
