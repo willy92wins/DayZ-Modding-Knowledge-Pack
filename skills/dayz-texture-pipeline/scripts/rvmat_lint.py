@@ -279,8 +279,8 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
     # Declarations are located in active code only: comments and quoted-string
     # bodies are blanked first, preserving offsets, so a commented-out
     # ``class uvTransform`` or ``emissive[]`` never counts (REVIEW #13).
-    code = active_code(text)
     no_comments = strip_comments(text)
+    code = mask_strings(no_comments)
     stage_blocks = find_class_blocks(code, ("Stage",), body_text=no_comments)
     texgen_blocks = find_class_blocks(code, ("TexGen",), body_text=no_comments)
 
