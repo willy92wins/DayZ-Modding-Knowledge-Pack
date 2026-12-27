@@ -494,5 +494,215 @@ def test_relief_outside_the_masks_does_not_vote(base):
     assert result["blocks_stable"] is True, result
 
 
+def _ref_corr(a, b, mask):
+    a, b = a[mask], b[mask]
+    a = a - a.mean()
+    b = b - b.mean()
+    denom = math.sqrt(float((a * a).sum()) * float((b * b).sum()))
+    if denom == 0.0:
+        return float("nan")
+    return float((a * b).sum() / denom)
+
+
+def _ref_albedo_fields(nx, ny, albedo_img, blur_radius, detail_min, luma_min):
+    alb_rgb = albedo_img.convert("RGB")
+    alb = np.asarray(alb_rgb).astype(np.float64) / 255.0
+    luma = 0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]
+    smooth = np.asarray(alb_rgb.convert("L").filter(nc.ImageFilter.GaussianBlur(blur_radius))).astype(np.float64) / 255.0
+    hollow = smooth - luma
+    dnx_dx = np.gradient(nx, axis=1)
+    dny_dy = np.gradient(ny, axis=0)
+    mask = ((np.abs(nx) + np.abs(ny)) > detail_min) & (luma > luma_min)
+    return dnx_dx, dny_dy, hollow, mask
+
+
+def _ref_curl_fields(nx, ny, nz, detail_min):
+    nz = np.clip(nz, nc.NZ_MIN, None)
+    p = -nx / nz
+    q = ny / nz
+    dp_drow = np.gradient(p, axis=0)
+    dq_dcol = np.gradient(q, axis=1)
+    mask = (np.abs(nx) + np.abs(ny)) > detail_min
+    return np.abs(dp_drow + dq_dcol), np.abs(dp_drow - dq_dcol), mask
+
+
+def _ref_albedo_reading(fields, window, min_corr):
+    dnx_dx, dny_dy, hollow, mask = fields
+    m = mask[window]
+    red = _ref_corr(dnx_dx[window], hollow[window], m) if m.any() else float("nan")
+    green = _ref_corr(dny_dy[window], hollow[window], m) if m.any() else float("nan")
+    return {"verdict": nc._albedo_verdict(red, green, min_corr), "corr_red": red, "corr_green": green,
+            "pixels": int(m.sum())}
+
+
+def _ref_curl_reading(fields, window, curl_ratio, curl_floor):
+    res_dx, res_gl, mask = fields
+    m = mask[window]
+    if not m.any():
+        return {"verdict": nc.INCONCLUSIVE, "residual_directx": float("nan"), "residual_opengl": float("nan")}
+    res_opengl = float(np.median(res_gl[window][m]))
+    res_directx = float(np.median(res_dx[window][m]))
+    verdict = nc._curl_verdict(res_directx, res_opengl, curl_ratio, curl_floor)
+    return {"verdict": verdict, "residual_directx": res_directx, "residual_opengl": res_opengl}
+
+
+def _reference_detect(normal_img, albedo_img, **kwargs):
+    saved = (nc._albedo_fields, nc._curl_fields, nc._corr, nc._curl_reading)
+    nc._albedo_fields, nc._curl_fields, nc._corr, nc._curl_reading = (
+        _ref_albedo_fields, _ref_curl_fields, _ref_corr, _ref_curl_reading)
+    try:
+        return nc.detect(normal_img, albedo_img, **kwargs)
+    finally:
+        nc._albedo_fields, nc._curl_fields, nc._corr, nc._curl_reading = saved
+
+
+def _json_text(result):
+    return json.dumps(nc._json_safe(result), sort_keys=True, allow_nan=False)
+
+
+def _assert_bits_equal(actual, expected):
+    assert actual.dtype == expected.dtype
+    assert actual.shape == expected.shape
+    assert actual.tobytes() == expected.tobytes()
+
+
+def _random_pair(rows, cols, seed):
+    rng = np.random.default_rng(seed)
+    normal = Image.fromarray(rng.integers(0, 256, (rows, cols, 3), dtype=np.uint8), "RGB")
+    albedo = Image.fromarray(rng.integers(0, 256, (rows, cols, 3), dtype=np.uint8), "RGB")
+    return normal, albedo
+
+
+def test_optimized_fields_match_reference_bits_and_leave_inputs_alone(maps):
+    nrm = np.asarray(maps["DirectX"]).astype(np.float64)
+    nx = (2.0 * nrm[:, :, 0] - 255.0) / 255.0
+    ny = (2.0 * nrm[:, :, 1] - 255.0) / 255.0
+    nz = (2.0 * nrm[:, :, 2] - 255.0) / 255.0
+    before = (nx.tobytes(), ny.tobytes(), nz.tobytes())
+    albedo_before = np.asarray(maps["albedo"]).tobytes()
+    got_a = nc._albedo_fields(nx, ny, maps["albedo"], nc.BLUR_RADIUS, nc.DETAIL_MIN, nc.LUMA_MIN)
+    exp_a = _ref_albedo_fields(nx, ny, maps["albedo"], nc.BLUR_RADIUS, nc.DETAIL_MIN, nc.LUMA_MIN)
+    for got, exp in zip(got_a, exp_a):
+        _assert_bits_equal(got, exp)
+    got_c = nc._curl_fields(nx, ny, nz, nc.DETAIL_MIN)
+    exp_c = _ref_curl_fields(nx, ny, nz, nc.DETAIL_MIN)
+    for got, exp in zip(got_c, exp_c):
+        _assert_bits_equal(got, exp)
+    assert (nx.tobytes(), ny.tobytes(), nz.tobytes()) == before
+    assert np.asarray(maps["albedo"]).tobytes() == albedo_before
+
+
+def test_detect_json_matches_reference_for_pits_flat_and_random(maps):
+    rand_normal, rand_albedo = _random_pair(SIZE, SIZE, 20261227)
+    flat_normal = Image.new("RGB", (SIZE, SIZE), (128, 128, 255))
+    flat_albedo = Image.new("RGB", (SIZE, SIZE), (140, 140, 140))
+    cases = [
+        (maps["DirectX"], maps["albedo"]),
+        (maps["OpenGL"], maps["albedo"]),
+        (maps["DirectX"], maps["flat_albedo"]),
+        (flat_normal, flat_albedo),
+        (rand_normal, rand_albedo),
+    ]
+    for normal_img, albedo_img in cases:
+        assert _json_text(nc.detect(normal_img, albedo_img)) == _json_text(
+            _reference_detect(normal_img, albedo_img))
+
+
+def test_boundary_shapes_and_sparse_masks_match_reference():
+    for rows, cols, seed in ((7, 11, 31), (SIZE + 1, SIZE - 1, 32), (65, 33, 33)):
+        normal_img, albedo_img = _random_pair(rows, cols, seed)
+        assert _json_text(nc.detect(normal_img, albedo_img)) == _json_text(
+            _reference_detect(normal_img, albedo_img))
+
+    rng = np.random.default_rng(20261228)
+    shape = (13, 17)
+    dnx_dx = rng.standard_normal(shape)
+    dny_dy = rng.standard_normal(shape)
+    hollow = rng.standard_normal(shape)
+    res_dx = np.abs(rng.standard_normal(shape))
+    res_gl = np.abs(rng.standard_normal(shape))
+    mask = np.zeros(shape, dtype=bool)
+    mask[1, 2] = mask[5, 7] = mask[12, 16] = True
+    albedo_fields = (dnx_dx, dny_dy, hollow, mask)
+    curl_fields = (res_dx, res_gl, mask)
+    for window in ((slice(0, 1), slice(0, 1)), (slice(2, 9), slice(4, 15)), (slice(None), slice(None))):
+        assert _json_text(nc._albedo_reading(albedo_fields, window, nc.MIN_CORR)) == _json_text(
+            _ref_albedo_reading(albedo_fields, window, nc.MIN_CORR))
+        assert _json_text(nc._curl_reading(curl_fields, window, nc.CURL_RATIO, nc.CURL_FLOOR)) == _json_text(
+            _ref_curl_reading(curl_fields, window, nc.CURL_RATIO, nc.CURL_FLOOR))
+
+
+class _NoInPlace(np.ndarray):
+    def __isub__(self, other):
+        raise AssertionError("in-place center used on a subclass")
+
+
+def test_corr_guards_fall_back_without_mutating_inputs():
+    rng = np.random.default_rng(20261229)
+    a = rng.standard_normal((17, 13))
+    b = rng.standard_normal((17, 13))
+    mask = rng.random((17, 13)) > 0.7
+    a0, b0, m0 = a.tobytes(), b.tobytes(), mask.tobytes()
+    got = nc._corr(a, b, mask)
+    exp = _ref_corr(a, b, mask)
+    assert np.float64(got).tobytes() == np.float64(exp).tobytes()
+    assert (a.tobytes(), b.tobytes(), mask.tobytes()) == (a0, b0, m0)
+    expected_slice = _ref_corr(a, b, slice(2, 9))
+    assert np.float64(nc._corr(a, b, slice(2, 9))).tobytes() == np.float64(expected_slice).tobytes()
+    assert (a.tobytes(), b.tobytes()) == (a0, b0)
+    a1 = rng.standard_normal(23)
+    b1 = rng.standard_normal(23)
+    list_mask = [i % 3 == 0 for i in range(23)]
+    a10, b10 = a1.tobytes(), b1.tobytes()
+    assert np.float64(nc._corr(a1, b1, list_mask)).tobytes() == np.float64(_ref_corr(a1, b1, list_mask)).tobytes()
+    assert (a1.tobytes(), b1.tobytes()) == (a10, b10)
+    a32 = a.astype(np.float32)
+    b32 = b.astype(np.float32)
+    a320, b320 = a32.tobytes(), b32.tobytes()
+    assert np.float64(nc._corr(a32, b32, mask)).tobytes() == np.float64(_ref_corr(a32, b32, mask)).tobytes()
+    assert (a32.tobytes(), b32.tobytes()) == (a320, b320)
+    sub_a = a.view(_NoInPlace)
+    sub_b = b.view(_NoInPlace)
+    sub_a0, sub_b0 = sub_a.tobytes(), sub_b.tobytes()
+    assert np.float64(nc._corr(sub_a, sub_b, mask)).tobytes() == np.float64(_ref_corr(sub_a, sub_b, mask)).tobytes()
+    assert (sub_a.tobytes(), sub_b.tobytes()) == (sub_a0, sub_b0)
+
+
+def test_curl_median_does_not_mutate_inputs_and_matches_reference():
+    rng = np.random.default_rng(20261230)
+    shape = (SIZE, SIZE)
+    res_dx = np.abs(rng.standard_normal(shape))
+    res_gl = np.abs(rng.standard_normal(shape))
+    mask = rng.random(shape) > 0.8
+    fields = (res_dx, res_gl, mask)
+    before = (res_dx.tobytes(), res_gl.tobytes(), mask.tobytes())
+    for window in ((slice(None), slice(None)), (slice(5, 70), slice(10, 90))):
+        got = nc._curl_reading(fields, window, nc.CURL_RATIO, nc.CURL_FLOOR)
+        assert (res_dx.tobytes(), res_gl.tobytes(), mask.tobytes()) == before
+        exp = _ref_curl_reading(fields, window, nc.CURL_RATIO, nc.CURL_FLOOR)
+        assert _json_text(got) == _json_text(exp)
+
+
+def test_curl_median_guard_and_order(monkeypatch):
+    rng = np.random.default_rng(20261231)
+    shape = (9, 11)
+    mask = rng.random(shape) > 0.5
+    exact = rng.standard_normal(shape)
+    other = exact.astype(np.float32)
+    calls = []
+    real_median = np.median
+
+    def spy(a, *args, **kwargs):
+        calls.append(kwargs.get("overwrite_input", False))
+        return real_median(a, *args, **kwargs)
+
+    monkeypatch.setattr(nc.np, "median", spy)
+    nc._curl_reading((exact, exact, mask), (slice(None), slice(None)), nc.CURL_RATIO, nc.CURL_FLOOR)
+    assert calls == [True, True]
+    calls.clear()
+    nc._curl_reading((other, exact, mask), (slice(None), slice(None)), nc.CURL_RATIO, nc.CURL_FLOOR)
+    assert calls == [True, False]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

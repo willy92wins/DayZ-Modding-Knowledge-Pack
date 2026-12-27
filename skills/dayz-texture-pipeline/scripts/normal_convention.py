@@ -97,9 +97,16 @@ DIRECTX, OPENGL, INCONCLUSIVE = "DirectX", "OpenGL", "INCONCLUSIVE"
 
 
 def _corr(a: np.ndarray, b: np.ndarray, mask: np.ndarray) -> float:
+    private = (type(a) is np.ndarray and type(b) is np.ndarray and type(mask) is np.ndarray
+               and a.dtype == np.dtype(np.float64) and b.dtype == np.dtype(np.float64)
+               and mask.dtype == np.dtype(bool))
     a, b = a[mask], b[mask]
-    a = a - a.mean()
-    b = b - b.mean()
+    if private:
+        a -= a.mean()
+        b -= b.mean()
+    else:
+        a = a - a.mean()
+        b = b - b.mean()
     denom = math.sqrt(float((a * a).sum()) * float((b * b).sum()))
     if denom == 0.0:
         return float("nan")
@@ -108,10 +115,13 @@ def _corr(a: np.ndarray, b: np.ndarray, mask: np.ndarray) -> float:
 
 def _albedo_fields(nx, ny, albedo_img, blur_radius, detail_min, luma_min) -> tuple:
     alb_rgb = albedo_img.convert("RGB")
-    alb = np.asarray(alb_rgb).astype(np.float64) / 255.0
+    alb = np.asarray(alb_rgb).astype(np.float64)
+    alb /= 255.0
     luma = 0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]
-    smooth = np.asarray(alb_rgb.convert("L").filter(ImageFilter.GaussianBlur(blur_radius))).astype(np.float64) / 255.0
-    hollow = smooth - luma            # > 0 where the pixel is darker than its surroundings
+    smooth = np.asarray(alb_rgb.convert("L").filter(ImageFilter.GaussianBlur(blur_radius))).astype(np.float64)
+    smooth /= 255.0
+    smooth -= luma
+    hollow = smooth                   # > 0 where the pixel is darker than its surroundings
 
     dnx_dx = np.gradient(nx, axis=1)
     dny_dy = np.gradient(ny, axis=0)
@@ -145,7 +155,19 @@ def _curl_fields(nx, ny, nz, detail_min) -> tuple:
     dq_dcol = np.gradient(q, axis=1)
     mask = (np.abs(nx) + np.abs(ny)) > detail_min
     # DirectX residual per pixel, OpenGL residual per pixel, detail mask
-    return np.abs(dp_drow + dq_dcol), np.abs(dp_drow - dq_dcol), mask
+    exact = (type(dp_drow) is np.ndarray and dp_drow.dtype == np.dtype(np.float64)
+             and type(dq_dcol) is np.ndarray and dq_dcol.dtype == np.dtype(np.float64))
+    res_dx = dp_drow + dq_dcol
+    if exact and type(res_dx) is np.ndarray and res_dx.dtype == np.dtype(np.float64):
+        np.abs(res_dx, out=res_dx)
+    else:
+        res_dx = np.abs(res_dx)
+    res_gl = dp_drow - dq_dcol
+    if exact and type(res_gl) is np.ndarray and res_gl.dtype == np.dtype(np.float64):
+        np.abs(res_gl, out=res_gl)
+    else:
+        res_gl = np.abs(res_gl)
+    return res_dx, res_gl, mask
 
 
 def _curl_reading(fields, window, curl_ratio, curl_floor) -> dict:
@@ -153,8 +175,12 @@ def _curl_reading(fields, window, curl_ratio, curl_floor) -> dict:
     m = mask[window]
     if not m.any():
         return {"verdict": INCONCLUSIVE, "residual_directx": float("nan"), "residual_opengl": float("nan")}
-    res_opengl = float(np.median(res_gl[window][m]))
-    res_directx = float(np.median(res_dx[window][m]))
+    exact_m = (type(mask) is np.ndarray and type(m) is np.ndarray
+               and mask.dtype == np.dtype(bool) and m.dtype == np.dtype(bool))
+    gl_private = exact_m and type(res_gl) is np.ndarray and res_gl.dtype == np.dtype(np.float64)
+    dx_private = exact_m and type(res_dx) is np.ndarray and res_dx.dtype == np.dtype(np.float64)
+    res_opengl = float(np.median(res_gl[window][m], overwrite_input=True) if gl_private else np.median(res_gl[window][m]))
+    res_directx = float(np.median(res_dx[window][m], overwrite_input=True) if dx_private else np.median(res_dx[window][m]))
     verdict = _curl_verdict(res_directx, res_opengl, curl_ratio, curl_floor)
     return {"verdict": verdict, "residual_directx": res_directx, "residual_opengl": res_opengl}
 
