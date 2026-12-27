@@ -4364,7 +4364,7 @@
           "decision": "merge",
           "decision_evidence": "One Unreleased entry for the new section, the qualified description, the aviation and defines notes, the 0x00020017 row and the keyfile default.",
           "license": "MIT",
-          "source_hash": "aac5547c46f158f62a502c76884f44a1acacf0eb491191dd781add77a543590c",
+          "source_hash": "fb20d8e8d79c5e54210ec38894902043fa42872001b93487d64a8b83bbca4444",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "input-override-reach@2026-12-27",
@@ -4372,7 +4372,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "aac5547c46f158f62a502c76884f44a1acacf0eb491191dd781add77a543590c",
+      "output_hash": "fb20d8e8d79c5e54210ec38894902043fa42872001b93487d64a8b83bbca4444",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -34372,7 +34372,7 @@
           "decision": "merge",
           "decision_evidence": "Registers CLAIM-MCPV-INPUT-OVERRIDE-REACH-130, CLAIM-ENFORCE-DEFINES-LOAD-ORDER-130 and CLAIM-TEST-DIAG-CLIENT-REFUSED-130, and moves the line ranges of the existing claims below the new text by the lines it adds.",
           "license": "MIT",
-          "source_hash": "a5b903f6764b3cdd4e2a8502dbfd0228915439bde18008751618e399a4ccc8ed",
+          "source_hash": "fa4b5959635f3088950fa89f631cf30f9ad818f434f7809fbe9949a2ff1c62bc",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "input-override-reach@2026-12-27",
@@ -34380,7 +34380,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a5b903f6764b3cdd4e2a8502dbfd0228915439bde18008751618e399a4ccc8ed",
+      "output_hash": "fa4b5959635f3088950fa89f631cf30f9ad818f434f7809fbe9949a2ff1c62bc",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -51464,7 +51464,7 @@
           "decision": "merge",
           "decision_evidence": "New section after the roboclients one on what an input override reaches on DayZDiag 1.30.164484: the view actions, a mod's own reads staying 0, the server returning false, the door for a mod's own key with the ReadAction function, and what was not measured.",
           "license": "MIT",
-          "source_hash": "6eea9ed194d0f17a95f836345776aca3cd716b44e442b9daac64220b99579d2a",
+          "source_hash": "ccf0ed4c2e311c6274bcca4ee590d13540fee202e2150b807b19d4d05501785b",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "input-override-reach@2026-12-27",
@@ -51472,7 +51472,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6eea9ed194d0f17a95f836345776aca3cd716b44e442b9daac64220b99579d2a",
+      "output_hash": "ccf0ed4c2e311c6274bcca4ee590d13540fee202e2150b807b19d4d05501785b",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"

@@ -147,10 +147,10 @@ authority.
 [EXACT][CLAIM-MCPV-INPUT-OVERRIDE-REACH-130] To drive the game's view, hold its view actions on the client
 with `input_trigger(kind="input")` ("Turn the view"). To drive a mod's own key, the mod has to read it
 through one function that asks the test tool first ("Press a mod's own key"). What does not work is listed
-after both, so that nobody loses a day on it. The calls are those of the dayz-mcp version after 2.0, which
-is not published yet; in 2.0 `input_trigger(kind="input")` does not drive an action and answers
+after both, so that nobody loses a day on it. The calls are those of the dayz-mcp version after 2.0 (not
+published on 2026-12-27); in 2.0 `input_trigger(kind="input")` does not drive an action and answers
 `input_not_drivable`. All the measurements are DayZDiag 1.30.164484, client and `-server` server on one PC,
-first person, the game window in front (`activa` 1), from two games of 2026-12-27 and one of 2026-12-26.
+first person, the game window in front, from two games of 2026-12-27.
 
 ### Turn the view
 
@@ -163,7 +163,7 @@ camera about 18, 91, 183 and 365 degrees per second; `UAAimUp` and `UAAimDown` a
 seat the turn stops at the seat's limit: in a `CivilianSedan` the right turn from the passenger seat fell to
 6.7 degrees per second at 1.0 and to nothing at 2.0 (driver: 8.6, then nothing), and with the right limit
 reached `UAAimLeft` at 0.5 still gave -91. `SyncedRemoveOverride` returned true on the client and nothing
-stayed after it (`queda` 0.0 in every phase).
+stayed after it.
 
 In the version after 2.0, `input_trigger(kind="input", phase="hold", inputs={"UAAimRight": 0.5}, hold_s=1)`
 makes that call on the client (the default `authority="client"`) and turns the view about 91 degrees in that
@@ -171,9 +171,9 @@ second; `UAAimLeft` turns the other way, `UAAimUp` and `UAAimDown` tilt up and d
 (the retail client and `DayZServer_x64.exe` do not compile `INPUT_OVERRIDE`; the answer there is
 `input_override_unavailable`) and a PBO that announces `input_override`. It is the way to aim when
 `weapon_aim` or `player_look_at` refuses a seated player (`player_in_vehicle`, `in_vehicle`): read
-`camera_get` before and after. Each entry of `inputs` in the answer carries `name`, `input_id`, `value` (what
-was asked) and `window_active` (`GetGame().IsAppActive()`), read while the override is held on the client;
-the server answers `window_active` false.
+`camera_get` before and after. Each entry of `inputs` in the answer carries `name`, `input_id` and `value`
+(what was asked); beside them, `window_active` is `GetGame().IsAppActive()` on the client while the override
+is held, and false on the server.
 
 ### Press a mod's own key
 
@@ -214,9 +214,9 @@ to the server.
 Seen in the second game with a mod that read its keys through that function: the client read the held value
 (1.0, 0.4, 0.25) and the server read its own 0.6; in one phase the client read 1.0 and the server 0.6, each
 side with its own value. The server's release freed only the server's value, and during a `click` and during
-a `hold` the mod's read reached 1.0 (`ra_max`). A mod helicopter whose axes went through that function took
+a `hold` the mod's read reached 1.0. A mod helicopter whose axes went through that function took
 off (15.4 m above ground), held 19.4 to 19.5 m, moved forward (8.4 km/h, 6.9 m), turned 96.9 degrees,
-stopped at 0.1 km/h and landed whole (`agl` 0.05, `state` 2, `vida` 1.0, `store_crashed` false).
+stopped at 0.1 km/h and landed without damage.
 
 ### What does not work
 
@@ -236,7 +236,8 @@ stopped at 0.1 km/h and landed whole (`agl` 0.05, `state` 2, `vida` 1.0, `store_
   `UAMoveForward` with it on did not walk the player.
 
 **Not measured:** the game window behind another window, a retail client or a `DayZServer_x64.exe` server, a
-third person camera, any vehicle other than a `CivilianSedan`, and any build other than DayZDiag 1.30.164484.
+third person camera, the view from a seat of any vehicle other than a `CivilianSedan`,
+and any build other than DayZDiag 1.30.164484.
 
 ## Action injection vs 1.30 SP pending
 
