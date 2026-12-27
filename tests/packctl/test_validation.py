@@ -19,6 +19,7 @@ from packctl.common import git_tracked_files
 from packctl.validation import (
     validate_claims,
     validate_conflict_markers,
+    validate_control_bytes,
     validate_declared_counts,
     validate_licenses,
     validate_links,
@@ -827,6 +828,212 @@ def test_validate_repo_fails_on_a_conflict_marker(repo_factory) -> None:
     }
 
 
+# Lines that #10 had to repair: PowerShell had read the backticks of `for`, `try`,
+# `throw`, `break` and `array.Remove` as escapes, and another tool the `\v` of
+# two paths.
+ESCAPED_TEXT = (
+    "| No do…while | Use while / \x0cor | same |\n"
+    "| No \try/catch/\throw | Fail-closed returns | same |\n"
+    "| switch/case without \x08reak | Always \x08reak | same |\n"
+    "| \x07rray.Remove is **unordered** | Confirm the order | 23 |\n"
+    "Read with `odol_reader.py` from `DZ\x0behicles\\wheeled`\n"
+)
+
+
+def test_control_bytes_find_the_damage_that_was_published(repo_factory) -> None:
+    root = repo_factory({"skills/a/SKILL.md": "# Notes\n\n" + ESCAPED_TEXT})
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-CONTROL-BYTE", "skills/a/SKILL.md", 3),
+        ("TEXT-CONTROL-BYTE", "skills/a/SKILL.md", 5),
+        ("TEXT-CONTROL-BYTE", "skills/a/SKILL.md", 6),
+        ("TEXT-CONTROL-BYTE", "skills/a/SKILL.md", 7),
+        ("TEXT-STRAY-TAB", "skills/a/SKILL.md", 4),
+    ]
+    # The evidence shows the byte as an escape and never repeats it raw.
+    assert findings[0]["evidence"] == (
+        "| No do…while | Use while / \\x0cor | same |"
+    )
+    assert findings[4]["evidence"] == (
+        "| No \\x09ry/catch/\\x09hrow | Fail-closed returns | s"
+    )
+
+
+@pytest.mark.parametrize(
+    ("escape", "written", "expected"),
+    [
+        ("`0", "\x00", ["TEXT-CONTROL-BYTE"]),
+        ("`a", "\x07", ["TEXT-CONTROL-BYTE"]),
+        ("`b", "\x08", ["TEXT-CONTROL-BYTE"]),
+        ("`e", "\x1b", ["TEXT-CONTROL-BYTE"]),
+        ("`f", "\x0c", ["TEXT-CONTROL-BYTE"]),
+        ("`r", "\r", ["TEXT-CONTROL-BYTE"]),
+        ("`v", "\x0b", ["TEXT-CONTROL-BYTE"]),
+        ("`t", "\t", ["TEXT-STRAY-TAB"]),
+        # The known gap: a line feed only splits the line, which text may do.
+        ("`n", "\n", []),
+    ],
+)
+def test_control_bytes_cover_the_powershell_escapes(
+    repo_factory, escape: str, written: str, expected: list[str]
+) -> None:
+    # "see `name` in the table", written from a double-quoted string.
+    root = repo_factory({"notes.md": f"see {written}ame in the table\n"})
+
+    assert codes(validate_control_bytes(root)) == expected, escape
+
+
+def test_control_bytes_accept_ordinary_text(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "notes.md": (
+                "# Título\r\n"
+                "\tindented with a tab\t\r\n"
+                "```cpp\n"
+                "class A\t{ scope = 2;\t};\n"
+                "```\n"
+                "last line, with no line feed"
+            ),
+            "scripts/a.c": "int\ta;\t// aligned with tabs\n",
+            "data/table.txt": "one\ttwo\n",
+        }
+    )
+
+    assert validate_control_bytes(root) == []
+
+
+def test_control_bytes_do_not_close_a_four_backtick_fence_with_three(
+    repo_factory,
+) -> None:
+    # A four-backtick fence is only closed by four or more backticks, so the
+    # tab inside it is fenced and the tab after it is outside.
+    root = repo_factory(
+        {"notes.md": "````text\n```\nalfa\tbeta\n````\nUse \try here.\n"}
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", "notes.md", 5),
+    ]
+    assert findings[0]["evidence"] == "Use \\x09ry here."
+
+
+def test_control_bytes_close_a_four_backtick_fence_with_five(repo_factory) -> None:
+    # Three backticks inside do not close the fence; five do, since the closing
+    # fence may be longer than the opening one.
+    root = repo_factory(
+        {
+            "notes.md": "````text\n```\nalfa\tbeta\n`````\nUse \try here.\n",
+        }
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", "notes.md", 5),
+    ]
+
+
+def test_control_bytes_tildes_do_not_close_a_backtick_fence(repo_factory) -> None:
+    root = repo_factory(
+        {
+            "notes.md": "````text\n~~~\nalfa\tbeta\n~~~~\n````\nUse \try here.\n",
+        }
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["path"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", "notes.md", 6),
+    ]
+
+
+def test_a_marker_line_with_text_does_not_close_the_fence(repo_factory) -> None:
+    # Only a bare run of the fence character closes a fence; one with text after
+    # it is content, even when it is as long as the opening one.
+    root = repo_factory(
+        {"notes.md": "````md\n````python\nalfa\tbeta\n````\nUse \try here.\n"}
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", 5),
+    ]
+
+
+def test_a_code_span_of_three_backticks_opens_no_fence(repo_factory) -> None:
+    root = repo_factory({"notes.md": "```alfa``` is code.\nUse \try here.\n"})
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["code"], item["line"]) for item in findings] == [
+        ("TEXT-STRAY-TAB", 2),
+    ]
+
+
+def test_control_bytes_are_reported_in_code_and_in_any_text_file(
+    repo_factory,
+) -> None:
+    root = repo_factory(
+        {
+            "notes.md": "```\nP:\\DZ\x0behicles\n```\n",
+            "ui/menu.layout": "Frame {\n\x7f}\n",
+        }
+    )
+    (root / "latin1.cfg").write_bytes(b"caf\xe9\x0c\n")
+    run_git(root, "add", "latin1.cfg")
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["path"], item["line"]) for item in findings] == [
+        ("latin1.cfg", 1),
+        ("notes.md", 2),
+        ("ui/menu.layout", 2),
+    ]
+
+
+def test_control_bytes_skip_untracked_and_binary_files(repo_factory) -> None:
+    root = repo_factory()
+    (root / "untracked.md").write_bytes(b"\x0cor\n")
+    # Git calls both binary: they have a NUL byte among the first 8000 bytes. A
+    # Markdown file never is, so the NUL that `0 writes is reported there.
+    (root / "model.p3d").write_bytes(b"ODOL\0\x0c\n")
+    (root / "notes.md").write_bytes(b"a \0 zone\n")
+    run_git(root, "add", "model.p3d", "notes.md")
+
+    findings = validate_control_bytes(root)
+
+    assert [(item["path"], item["line"]) for item in findings] == [("notes.md", 1)]
+
+
+def test_control_bytes_number_lines_as_git_does(repo_factory) -> None:
+    # A form feed and a lone CR end lines for str.splitlines(), not for git. Nor
+    # does a second CR before the line feed, or a CR that ends the file.
+    root = repo_factory(
+        {"notes.md": "one\x0ctwo\rthree\nfour\r\nfive\r\r\nsix\r"}
+    )
+
+    findings = validate_control_bytes(root)
+
+    assert [item["line"] for item in findings] == [1, 3, 4]
+
+
+def test_validate_repo_fails_on_a_control_byte(repo_factory) -> None:
+    root = repo_factory({"notes.md": ESCAPED_TEXT})
+
+    report = validate_repo(root)
+
+    assert report["verdict"] == "FAIL"
+    assert report["checks"]["control_bytes"] == {
+        "finding_count": 5,
+        "verdict": "FAIL",
+    }
+
+
 SKILL_TEMPLATE = (
     "---\n"
     "name: {name}\n"
@@ -1032,6 +1239,28 @@ def test_wikilinks_inside_code_are_ignored(repo_factory) -> None:
     )
 
     assert validate_links(root) == []
+
+
+@pytest.mark.parametrize("inner", ["```", "````python"])
+def test_links_and_code_spans_agree_on_where_a_fence_ends(
+    repo_factory, inner: str
+) -> None:
+    # The mask of code spans and the filter of fenced lines each found the fences
+    # on their own. When they disagreed, a link shown as code was checked.
+    root = repo_factory(
+        {
+            "notes.md": (
+                f"````md\n{inner}\n[fenced](fenced.md)\n````\n\n"
+                "Written as `[text](example.md)`, and [a real one](missing.md).\n"
+            )
+        }
+    )
+
+    findings = validate_links(root)
+
+    assert [(item["code"], item["line"], item["evidence"]) for item in findings] == [
+        ("LINK-BROKEN", 6, "missing.md"),
+    ]
 
 
 def test_a_backtick_inside_a_fence_does_not_hide_following_links(

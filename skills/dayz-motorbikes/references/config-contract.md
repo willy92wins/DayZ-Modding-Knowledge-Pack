@@ -1,513 +1,245 @@
 # Motorbike Configuration Contract (`vehicles_singletrack`)
 
-This document contains the literal (`[EXACT]`) configuration blocks for single-track vehicles extracted from `exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp` (in-game `DZ\vehicles\singletrack\config.cpp`), along with the table of analyzed parameters and their readers in Enforce Script.
+What the vanilla `config.cpp` of the motorbikes declares: each field, the value both bikes give it, its line and who reads it. The configuration itself is Bohemia's game data and is not copied here; read it in your own copy of the game.
+
+> **Lines**: a bare `:N` is a line of `DZ\vehicles\singletrack\config.cpp` on 1.30.164484 (1,106 lines). On stable 1.30.164200 only `:495-517` differ (§4). The lines are those that Mikero's DeRap writes; another converter puts classes on other lines, so look for the class or key name.
+> **"native"** under *Read by*: no script of the game reads the field, so only the engine can. Its unit and exact effect cannot be checked in the files.
+
+**Read the source**: `dayzmake cat vehicles_singletrack.pbo config.bin | dayzmake derapify` (`pbo_cat` and `config_derapify` in its [MCP server](../../_shared/dayzmake-mcp.md)), or unpack the PBO and run `DeRap.exe -P config.bin`. This file was made with DeRap; the dayzmake route was not run for it.
+
+**Shape of a bike**: a `CfgVehicles` class that inherits `MotorbikeScript` (§1) and holds, at its own level, `SimulationModule: SimulationModule` (§2), `AnimationSources: AnimationSources` (§3), `DamageSystem` and `GUIInventoryAttachmentsProps` (§4). The wheels are `CfgVehicles` classes of their own, each with a proxy class in `CfgNonAIVehicles` (§5).
 
 ---
 
-## EXACT config.cpp Blocks
+### 1. `MotorbikeScript`, the base class
 
-### 1. `MotorbikeScript` Base Class
-```cpp
-// [EXACT] exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp:38-154
-	class MotorbikeScript: Motorbike
-	{
-		rotationFlags = 64;
-		storageCategory = 4;
-		debug_ItemCategory = 8;
-		displayWeight = 0;
-		insideSoundCoef = 0.9;
-		fuelCapacity = 50;
-		brakeFluidCapacity = 1;
-		oilCapacity = 4;
-		coolantCapacity = 6;
-		brakeFluidLeakDebit[] = {0.0,0.0};
-		oilLeakDebit[] = {0.0,0.0};
-		coolantLeakDebit[] = {0.0,0.0};
-		brakeFluidForceCoef[] = {0.0,1.0,1.0,1.0};
-		damageFromOil[] = {0.0,0.0,1.0,0.0};
-		damageFromCoolant[] = {0.0,0.0,1.0,0.0};
-		engineBeltSlot = "EngineBelt";
-		batterySlot = "CarBattery";
-		electricPowerResName = "power";
-		electricConsumptionIgnition = 3001;
-		electricConsumptionEngine = 0.0;
-		electricConsumptionLights = 0.0;
-		electricOutputEngine = 5.0;
-		selectionDashboard = "light_dashboard";
-		selectionLightFrontL = "light_left";
-		selectionLightFrontR = "light_right";
-		selectionBrakeLights = "light_break";
-		hasHistory = 1;
-		class Crew
-		{
-			class Driver
-			{
-				actionSel = "seat_driver";
-				proxyPos = "crewDriver";
-				getInPos = "pos_driver";
-				getInDir = "pos_driver_dir";
-				isDriver = 1;
-			};
-			class CoDriver: Driver
-			{
-				actionSel = "seat_driver";
-				proxyPos = "crewCoDriver";
-				getInPos = "pos_codriver";
-				getInDir = "pos_codriver_dir";
-				isDriver = 1;
-			};
-		};
-		class SimulationModule
-		{
-			class Wheels
-			{
-				class Front
-				{
-					inventorySlot = "";
-					animTurn = "turnfront";
-					animRotation = "wheelfront";
-					animDamper = "damperfront";
-					wheelHub = "wheel_1_damper_land";
-				};
-				class Rear
-				{
-					inventorySlot = "";
-					animTurn = "turnback";
-					animRotation = "wheelback";
-					animDamper = "damperback";
-					wheelHub = "wheel_2_damper_land";
-				};
-			};
-		};
-		attachments[] = {"CarBattery","Reflector_1_1","Reflector_2_1"};
-		hiddenSelections[] = {""};
-		hiddenSelectionsTextures[] = {""};
-		hiddenSelectionsMaterials[] = {""};
-		class AnimationSources
-		{
-			class HideDestroyed_1_1
-			{
-				source = "user";
-				initPhase = 0;
-				animPeriod = 0.001;
-			};
-			class HideDestroyed_1_2
-			{
-				source = "user";
-				initPhase = 0;
-				animPeriod = 0.001;
-			};
-			class HideDestroyed_2_1
-			{
-				source = "user";
-				initPhase = 0;
-				animPeriod = 0.001;
-			};
-			class HideDestroyed_2_2
-			{
-				source = "user";
-				initPhase = 0;
-				animPeriod = 0.001;
-			};
-			class AnimHitWheel_1
-			{
-				source = "Hit";
-				hitpoint = "HitWheel_1";
-				raw = 1;
-			};
-			class AnimHitWheel_2: AnimHitWheel_1
-			{
-				hitpoint = "HitWheel_2";
-			};
-		};
-		class NoiseCarHorn
-		{
-			strength = 30.0;
-			type = "sound";
-		};
-	};
-```
+[EXACT] `class MotorbikeScript: Motorbike` (`:38-154`). `class Motorbike: Transport`, with `simulation = "motorbike"`, is in the game's `bin\config.cpp` (`:1054`, `:1059`). Both bikes inherit what follows.
 
----
+| Field | Value | Line | Read by |
+|---|---|---|---|
+| `brakeFluidCapacity`, `oilCapacity`, `coolantCapacity` | 1, 4, 6 | `:46-48` | native |
+| `brakeFluidLeakDebit[]`, `oilLeakDebit[]`, `coolantLeakDebit[]` | all 0 | `:49-51` | native |
+| `brakeFluidForceCoef[]`, `damageFromOil[]`, `damageFromCoolant[]` | four numbers each | `:52-54` | native |
+| `engineBeltSlot`, `batterySlot` | `EngineBelt`, `CarBattery` | `:55-56` | native |
+| `electricPowerResName` | `power` | `:57` | native |
+| `electricConsumptionIgnition`, `electricConsumptionEngine`, `electricConsumptionLights`, `electricOutputEngine` | 3001, 0, 0, 5 | `:58-61` | native |
+| `selectionDashboard`, `selectionLightFrontL`, `selectionLightFrontR`, `selectionBrakeLights` | `light_dashboard`, `light_left`, `light_right`, `light_break` | `:62-65` | native. Neither vanilla model has a selection with one of these names: the lights go through `hiddenSelections[]` (next table) |
+| `attachments[]` | `CarBattery`, `Reflector_1_1`, `Reflector_2_1` | `:108` | engine and script; each bike replaces it |
+| `hiddenSelections[]`, `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]` | one empty string each | `:109-111` | `hiddenselectionsdata.c:9-13`; each bike replaces them |
+| `NoiseCarHorn` | §6 | `:149-153` | `VehicleHornComponent.c:86` |
+| `rotationFlags`, `storageCategory`, `insideSoundCoef`, `hasHistory` | 64, 4, 0.9, 1 | `:40`, `:41`, `:44`, `:66` | native |
+| `displayWeight`, `debug_ItemCategory` | 0, 8 | `:43`, `:42` | `entityaitype.c:50`, `plugindeveloper.c:101` |
 
-### 2. Complete `SimulationModule` of `Motorbike_01_ColorBase`
-```cpp
-// [EXACT] exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp:232-347
-		class SimulationModule: SimulationModule
-		{
-			neutralGearMaxSpeed = 1.3;
-			class Steering
-			{
-				tipoverAngle = 50.0;
-				maxSteeringAngle[] = {1,40,5,40,15,20,30,5,40,3,80,1};
-				maxLeanAngle[] = {1,0,5,8,15,10,30,17,40,22,80,30};
-				steerIncreaseSpeed[] = {0,80,40,60,80,40,120,20};
-				steerDecreaseSpeed[] = {0,80,40,60,80,40,120,20};
-				steerCenteringSpeed[] = {0,40,40,25,80,15,120,10};
-				leanAngleMultiplier[] = {0,1,120,1};
-				leanTargetResponsiveness[] = {0,2,120,2};
-				leanVelocityResponsiveness[] = {0,8,120,8};
-				directControl[] = {0.0,1.0,5.0,1.0,30.0,0.6,60.0,0.2,80.0,0.0};
-			};
-			class Throttle
-			{
-				reactionTime = 0.15;
-				defaultThrust = 0.82;
-				gentleThrust = 0.3;
-				turboCoef = 1.5;
-				gentleCoef = 0.8;
-				slopeCoef = 0.75;
-			};
-			class Brakes
-			{
-				class Front
-				{
-					input = 1;
-					pressureBySpeed[] = {0,0.85,10,0.7,40,0.6,60,0.5,80,0.5};
-					gentleCoef = 0.5;
-					minPressure = 0.15;
-					reactionTime = 0.25;
-					driverless = 0.2;
-				};
-				class Rear
-				{
-					input = 0;
-					pressureBySpeed[] = {0,0.95,10,0.1,20,0.1,40,0.1,50,0.1};
-					gentleCoef = 0.5;
-					minPressure = 0.05;
-					reactionTime = 0.25;
-					driverless = 0.2;
-				};
-			};
-			class Aerodynamics
-			{
-				frontalArea = 0.8;
-				dragCoefficient = 0.85;
-				downforceCoefficient = 0.0;
-				downforceOffset[] = {0,0.2,0.5};
-			};
-			class Engine
-			{
-				torqueCurve[] = {400,0,1100,4,2500,7,4500,8,5500,7,6000,5,7000,0};
-				inertia = 0.03;
-				frictionTorque = 1;
-				rollingFriction = 0.1;
-				viscousFriction = 0.5;
-				rpmIdle = 1200;
-				rpmMin = 1400;
-				rpmClutch = 1500;
-				rpmRedline = 6000;
-			};
-			class Clutch
-			{
-				maxTorqueTransfer = 30;
-				uncoupleTime = 0.2;
-				coupleTime = 0.6;
-			};
-			class Gearbox
-			{
-				type = "GEARBOX_MANUAL";
-				reverse = 2.94;
-				ratios[] = {3.93,2.43,0.83};
-			};
-			class Wheels: Wheels
-			{
-				class Front: Front
-				{
-					maxBrakeTorque = 800;
-					wheelHubMass = 10;
-					wheelHubRadius = 0.15;
-					casterOffset = 0.0;
-					casterAngle = 25.0;
-					class Suspension
-					{
-						stiffness = 5500;
-						compression = 600;
-						damping = 1150;
-						travelMaxUp = 0.066;
-						travelMaxDown = 0.066;
-					};
-					animDamper = "damperfront";
-					inventorySlot = "Motorbike_01_Wheel_1";
-				};
-				class Rear: Rear
-				{
-					maxBrakeTorque = 1200;
-					wheelHubMass = 10;
-					wheelHubRadius = 0.15;
-					driveRatio = 10.2789;
-					class Suspension
-					{
-						stiffness = 7000;
-						compression = 750;
-						damping = 1350;
-						travelMaxUp = 0.058;
-						travelMaxDown = 0.043;
-					};
-					animDamper = "damperback";
-					inventorySlot = "Motorbike_01_Wheel_2";
-				};
-			};
-		};
-```
+**What each bike sets at its own level** (`:215-520`, `:721-1047`):
 
----
+| Field | `Motorbike_01` | `Motorbike_02` | Lines | Read by |
+|---|---|---|---|---|
+| `scope` | 1 | 1 | `:217`, `:723` | engine and script. The colours are subclasses with `scope = 2` and their own textures: Blue, Yellow, Red (`:521-534`) and Red, Yellow, Blue, Green (`:1048-1066`) |
+| `attachments[]` | `SparkPlug`, `Reflector_1_1`, `Motorbike_01_Wheel_1`, `Motorbike_01_Wheel_2` | `SparkPlug`, `Reflector_1_1`, `Motorbike_02_Wheel_1`, `Motorbike_02_Wheel_2`, `Motorbike_02_ShieldFront`, `Motorbike_02_ShieldLeft`, `Motorbike_02_ShieldRight` | `:220`, `:726` | engine and script |
+| `hiddenSelections[]` | `camo1`, `camo_fender`, `lights_brake`, `lights_front`, `lights_rear` | `camo`, `camo_exhaust`, `camo_fenderfront`, `camo_fenderrear`, `lights_front`, `lights_rear`, `lights_brake` | `:221`, `:727` | `hiddenselectionsdata.c:9-13`; the script lights `lights_front` and `lights_brake` by their index in this list (`Motorbike_01.c:19-22`, `Motorbike_02.c:20-23`), so a new order needs new numbers there |
+| `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]` | one per selection | one per selection | `:222`, `:729`, `:223`, `:728` | `hiddenselectionsdata.c:9-13` |
+| `frontReflectorMatOn`, `frontReflectorMatOff`, `brakeReflectorMatOn`, `brakeReflectorMatOff` | an rvmat each | an rvmat each | `:224-227`, `:730-733` | `VehicleLightsComponent.c:77`; the tail light and dashboard materials that `MotorbikeScript.c:117-121` also registers are not declared |
+| `fuelCapacity` | 3.5 | 13.5 | `:228`, `:734` (base 50, `:45`) | native; a bike spawned by the economy gets up to 35 % of it (`MotorbikeScript.c:441-448`) |
+| `fuelConsumption` | 1.8 | 3.5 | `:229`, `:735` | native |
+| `speedGeomActivation`, `speedGeoms[]` | §6 | §6 | `:230`, `:736`, `:231`, `:737` | native |
 
-### 3. Animation Sources in `Motorbike_01_ColorBase`
-```cpp
-// [EXACT] exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp:348-368
-		class AnimationSources: AnimationSources
-		{
-			class damper_1
-			{
-				source = "user";
-				initPhase = 0.64;
-				animPeriod = 1;
-			};
-			class damper_2
-			{
-				source = "user";
-				initPhase = 0.607;
-				animPeriod = 1;
-			};
-			class SeatDriver
-			{
-				source = "user";
-				initPhase = 0.0;
-				animPeriod = 1.0;
-			};
-		};
-```
-*(In `Motorbike_02_ColorBase`, lines 847-867, `class coolant` is defined instead of `SeatDriver`).*
+**`Crew`** (`:67-85`). One rider and two ways on: `pos_driver` and `pos_codriver` are on opposite sides of the bike. For a bike with only `Driver`, see §One-seat motorbikes in `SKILL.md`.
 
----
+| Field | `Driver` | `CoDriver: Driver` | What it names in the model | Read by |
+|---|---|---|---|---|
+| `actionSel` | `seat_driver` `:71` | `seat_driver` `:79` | a View Geometry selection, and a Memory point with the same name | native (`CrewPositionIndex`, `Transport.c:197`); `ActionGetInTransport.c:45-66`; `MotorbikeScript.c:492-512` wants the player within 1 m of the Memory point, height ignored |
+| `proxyPos` | `crewDriver` `:72` | `crewCoDriver` `:80` | the bone with the crew proxy | native (`CrewTransform`, `Transport.c:218`) |
+| `getInPos` | `pos_driver` `:73` | `pos_codriver` `:81` | a Memory point | native (`CrewEntry`, `Transport.c:212`) |
+| `getInDir` | `pos_driver_dir` `:74` | `pos_codriver_dir` `:82` | a Memory point | the same |
+| `isDriver` | 1 `:75` | 1 `:83` | – | native |
 
-### 4. `DamageSystem` and `DamageZones` of `Motorbike_01_ColorBase`
-```cpp
-// [EXACT] exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp:369-519
-		class DamageSystem
-		{
-			class GlobalHealth
-			{
-				class Health
-				{
-					hitpoints = 1000;
-					healthLevels[] = {{1.0,{}},{0.7,{}},{0.5,{}},{0.3,{}},{0.0,{}}};
-				};
-			};
-			class DamageZones
-			{
-				class Chassis
-				{
-					displayName = "$STR_CfgVehicleDmg_Chassis0";
-					fatalInjuryCoef = -1;
-					componentNames[] = {"dmgZone_chassis"};
-					class Health
-					{
-						hitpoints = 1000;
-						transferToGlobalCoef = 0;
-						RefTexsMats[] = {"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat"};
-						healthLevels[] = {{1.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat"}},{0.7,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat"}},{0.5,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat"}},{0.3,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat"}},{0.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_destruct.rvmat"}}};
-					};
-					inventorySlots[] = {};
-				};
-				class Fender
-				{
-					displayName = "$STR_CfgVehicleDmg_Fender0";
-					fatalInjuryCoef = -1;
-					componentNames[] = {"dmgZone_fender"};
-					class Health
-					{
-						hitpoints = 200;
-						transferToGlobalCoef = 0;
-						RefTexsMats[] = {"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_fender.rvmat"};
-						healthLevels[] = {{1.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_fender.rvmat"}},{0.7,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_fender.rvmat"}},{0.5,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_fender_damage.rvmat"}},{0.3,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_fender_damage.rvmat"}},{0.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_fender_destruct.rvmat"}}};
-					};
-					inventorySlots[] = {};
-					inventorySlotsCoefs[] = {};
-				};
-				class Engine
-				{
-					displayName = "$STR_CfgVehicleDmg_Engine0";
-					fatalInjuryCoef = 0.001;
-					memoryPoints[] = {"dmgZone_engine"};
-					componentNames[] = {"dmgZone_engine"};
-					class Health
-					{
-						hitpoints = 1000;
-						transferToGlobalCoef = 1;
-						RefTexsMats[] = {"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat"};
-						healthLevels[] = {{1.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat"}},{0.7,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat"}},{0.5,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat"}},{0.3,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat"}},{0.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_destruct.rvmat"}}};
-					};
-					inventorySlots[] = {"SparkPlug"};
-					inventorySlotsCoefs[] = {0.03};
-				};
-				class Front
-				{
-					displayName = "$STR_Motorbike_Front0";
-					fatalInjuryCoef = -1;
-					memoryPoints[] = {"dmgZone_front"};
-					componentNames[] = {"dmgZone_front"};
-					class Health
-					{
-						hitpoints = 700;
-						transferToGlobalCoef = 0;
-						RefTexsMats[] = {"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat"};
-						healthLevels[] = {{1.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat"}},{0.7,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat"}},{0.5,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat"}},{0.3,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat"}},{0.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_destruct.rvmat"}}};
-					};
-					transferToZonesNames[] = {"Engine","Fender","Chassis"};
-					transferToZonesCoefs[] = {0.75,0.6,0.8};
-					inventorySlots[] = {"Motorbike_01_Wheel_1"};
-					inventorySlotsCoefs[] = {0.5};
-				};
-				class Reflector_1_1
-				{
-					displayName = "$STR_CfgVehicleDmg_Reflector0";
-					fatalInjuryCoef = -1;
-					memoryPoints[] = {"dmgZone_lights_1_1"};
-					componentNames[] = {"dmgZone_lights_1_1"};
-					class Health
-					{
-						hitpoints = 10;
-						transferToGlobalCoef = 0;
-						RefTexsMats[] = {"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_glass.rvmat"};
-						healthLevels[] = {{1.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_glass.rvmat"}},{0.7,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_glass.rvmat"}},{0.5,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_glass_damage.rvmat"}},{0.3,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_glass_damage.rvmat"}},{0.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_destruct.rvmat","hidden"}}};
-					};
-					transferToZonesNames[] = {"Front"};
-					transferToZonesCoefs[] = {1.0};
-					inventorySlots[] = {"Reflector_1_1"};
-					inventorySlotsCoefs[] = {1.0};
-				};
-				class Back
-				{
-					displayName = "$STR_Motorbike_Back0";
-					fatalInjuryCoef = -1;
-					memoryPoints[] = {"dmgZone_back"};
-					componentNames[] = {"dmgZone_back"};
-					class Health
-					{
-						hitpoints = 1000;
-						transferToGlobalCoef = 0;
-						RefTexsMats[] = {"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_wheel.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_rear_brake.rvmat"};
-						healthLevels[] = {{1.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_wheel.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_rear_brake.rvmat"}},{0.7,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_wheel.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_rear_brake.rvmat"}},{0.5,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_wheel_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_rear_brake_damage.rvmat"}},{0.3,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_wheel_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_damage.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_rear_brake_damage.rvmat"}},{0.0,{"dz\vehicles\singletrack\motorbike_01\data\motorbike_01_colorized_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_noncolorized_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_wheel_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_destruct.rvmat","dz\vehicles\singletrack\motorbike_01\data\motorbike_01_lights_rear_brake_destruct.rvmat"}}};
-					};
-					transferToZonesNames[] = {"Engine","FuelTank"};
-					transferToZonesCoefs[] = {0.05,0.3};
-					inventorySlots[] = {"Motorbike_01_Wheel_2"};
-					inventorySlotsCoefs[] = {0.1};
-				};
-				class FuelTank
-				{
-					displayName = "$STR_CfgVehicleDmg_FuelTank0";
-					fatalInjuryCoef = -1;
-					componentNames[] = {"dmgZone_fuelTank"};
-					class Health
-					{
-						hitpoints = 400;
-						transferToGlobalCoef = 0;
-						healthLevels[] = {{1.0,{}},{0.7,{}},{0.5,{}},{0.3,{}},{0.0,{}}};
-					};
-					inventorySlots[] = {};
-					inventorySlotsCoefs[] = {};
-				};
-			};
-			class GUIInventoryAttachmentsProps
-			{
-				class Engine
-				{
-					name = "$STR_attachment_Engine0";
-					description = "";
-					icon = "set:dayz_inventory image:cat_vehicle_engine";
-					attachmentSlots[] = {"SparkPlug"};
-				};
-				class Body
-				{
-					name = "$STR_attachment_Body0";
-					description = "";
-					icon = "set:dayz_inventory_additional image:motorcycle_body";
-					attachmentSlots[] = {"Reflector_1_1"};
-				};
-				class Chassis
-				{
-					name = "$STR_attachment_Chassis0";
-					description = "";
-					icon = "set:dayz_inventory_additional image:motorcycle_chassis";
-					attachmentSlots[] = {"Motorbike_01_Wheel_1","Motorbike_01_Wheel_2"};
-				};
-			};
-		};
-```
+**`SimulationModule.Wheels`** (`:88-106`): the names that `Front` and `Rear` of both bikes inherit.
 
----
+| Field | `Front` | `Rear` | What it names in the model |
+|---|---|---|---|
+| `animTurn` | `turnfront` `:93` | `turnback` `:101` | the animation source of the steering; no animation of either vanilla model uses `turnback` |
+| `animRotation` | `wheelfront` `:94` | `wheelback` `:102` | the source of the wheel's spin |
+| `animDamper` | `damperfront` `:95` | `damperback` `:103` | the source of the suspension |
+| `wheelHub` | `wheel_1_damper_land` `:96` | `wheel_2_damper_land` `:104` | a Geometry selection: one box per wheel |
+| `inventorySlot` | empty `:92` | empty `:100` | nothing; each bike sets its wheel slot (§2) |
 
-### 5. Wheel Classes (Normal and Ruined)
-```cpp
-// [EXACT] exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp:155-214
-	class Motorbike_01_Wheel_1: MotorbikeWheel
-	{
-		scope = 2;
-		displayName = "$STR_MotorbikeWheel0";
-		descriptionShort = "$STR_MotorbikeWheel1";
-		model = "\DZ\vehicles\singletrack\Motorbike_01\proxy\Motorbike_01_wheel_1.p3d";
-		inventorySlot[] = {"Motorbike_01_Wheel_1"};
-		rotationFlags = 8;
-		radius = 0.29;
-		width = 0.06;
-		tyreType = 1;
-		tyreOffroadResistance = 0.7;
-		tyreRollResistance = 0.01;
-		tyreGrip = 0.85;
-		tyreRoughness = 1.0;
-		tyreLongitudinalFriction = 0.85;
-		tyreLateralFriction = 3.0;
-	};
-	class Motorbike_01_Wheel_1_Ruined: Motorbike_01_Wheel_1
-	{
-		model = "\DZ\vehicles\singletrack\Motorbike_01\proxy\Motorbike_01_wheel_1_ruined.p3d";
-		radius = 0.22;
-		width = 0.2;
-		tyreOffroadResistance = 0.02;
-		tyreRollResistance = 0.7;
-		tyreGrip = 0.25;
-		tyreRoughness = 1.0;
-		tyreLongitudinalFriction = 0.5;
-		tyreLateralFriction = 0.5;
-	};
-	class Motorbike_01_Wheel_2: MotorbikeWheel
-	{
-		scope = 2;
-		displayName = "$STR_MotorbikeWheel0";
-		descriptionShort = "$STR_MotorbikeWheel1";
-		model = "\DZ\vehicles\singletrack\Motorbike_01\proxy\Motorbike_01_wheel_2.p3d";
-		inventorySlot[] = {"Motorbike_01_Wheel_2"};
-		rotationFlags = 8;
-		radius = 0.29;
-		width = 0.14;
-		tyreType = 1;
-		tyreOffroadResistance = 0.7;
-		tyreRollResistance = 0.008;
-		tyreGrip = 0.85;
-		tyreRoughness = 1.0;
-		tyreLongitudinalFriction = 0.85;
-		tyreLateralFriction = 6.0;
-	};
-	class Motorbike_01_Wheel_2_Ruined: Motorbike_01_Wheel_2
-	{
-		model = "\DZ\vehicles\singletrack\Motorbike_01\proxy\Motorbike_01_wheel_2_ruined.p3d";
-		radius = 0.22;
-		width = 0.2;
-		tyreOffroadResistance = 0.02;
-		tyreRollResistance = 0.8;
-		tyreGrip = 0.35;
-		tyreRoughness = 0.5;
-		tyreLongitudinalFriction = 0.5;
-		tyreLateralFriction = 0.5;
-	};
-```
+### 2. `SimulationModule`
 
----
+[EXACT] `:232-347` and `:738-853`. There is no `Axles`: the wheels are in `Wheels: Wheels`, as `Front: Front` and `Rear: Rear`. Both bikes declare the same fields, all native (no script names `SimulationModule`), so this is the whole list. A curve is pairs of x and value; here only its first and last pair, so read the source before you copy one. What the names shared with cars mean is in `dayz-vehicles` `references/vehicle-config-and-modelcfg.md` §3.
 
-## Complete Parameter Table: Motorbike_01 vs Motorbike_02
+| Field | `Motorbike_01` | `Motorbike_02` | Lines |
+|---|---|---|---|
+| `neutralGearMaxSpeed` | 1.3 | 0.8 | `:234`, `:740` |
+| `Steering.tipoverAngle` | §6 | §6 | `:237`, `:743` |
+| `Steering.maxSteeringAngle[]` | §6 | §6 | `:238`, `:744` |
+| `Steering.maxLeanAngle[]` | §6 | §6 | `:239`, `:745` |
+| `Steering.steerIncreaseSpeed[]` | 80 at 0 → 20 at 120 (4 points) | 80 at 0 → 1 at 120 (4 points) | `:240`, `:746` |
+| `Steering.steerDecreaseSpeed[]` | 80 at 0 → 20 at 120 (4 points) | 80 at 0 → 35 at 120 (4 points) | `:241`, `:747` |
+| `Steering.steerCenteringSpeed[]` | 40 at 0 → 10 at 120 (4 points) | 60 at 0 → 15 at 120 (4 points) | `:242`, `:748` |
+| `Steering.leanAngleMultiplier[]` | 1 throughout | 1.5 throughout | `:243`, `:749` |
+| `Steering.leanTargetResponsiveness[]` | 2 throughout | 2 throughout | `:244`, `:750` |
+| `Steering.leanVelocityResponsiveness[]` | 8 throughout | 8 throughout | `:245`, `:751` |
+| `Steering.directControl[]` | §6 | §6 | `:246`, `:752` |
+| `Throttle.reactionTime` | 0.15 | 0.15 | `:250`, `:756` |
+| `Throttle.defaultThrust` | 0.82 | 0.82 | `:251`, `:757` |
+| `Throttle.gentleThrust` | 0.3 | 0.3 | `:252`, `:758` |
+| `Throttle.turboCoef` | 1.5 | 2 | `:253`, `:759` |
+| `Throttle.gentleCoef` | 0.8 | 0.8 | `:254`, `:760` |
+| `Throttle.slopeCoef` | 0.75 | 0.75 | `:255`, `:761` |
+| `Brakes.Front.input` | §6 | §6 | `:261`, `:767` |
+| `Brakes.Front.pressureBySpeed[]` | 0.85 at 0 → 0.5 at 80 (5 points) | 0.53 at 0 → 0.78 at 120 (6 points) | `:262`, `:768` |
+| `Brakes.Front.gentleCoef` | 0.5 | 0.6 | `:263`, `:769` |
+| `Brakes.Front.minPressure` | 0.15 | 0.2 | `:264`, `:770` |
+| `Brakes.Front.reactionTime` | 0.25 | 0.25 | `:265`, `:771` |
+| `Brakes.Front.driverless` | 0.2 | 0.1 | `:266`, `:772` |
+| `Brakes.Rear.input` | §6 | §6 | `:270`, `:776` |
+| `Brakes.Rear.pressureBySpeed[]` | 0.95 at 0 → 0.1 at 50 (5 points) | 0.63 at 0 → 0.1 at 120 (6 points) | `:271`, `:777` |
+| `Brakes.Rear.gentleCoef` | 0.5 | 0.6 | `:272`, `:778` |
+| `Brakes.Rear.minPressure` | 0.05 | 0.05 | `:273`, `:779` |
+| `Brakes.Rear.reactionTime` | 0.25 | 0.25 | `:274`, `:780` |
+| `Brakes.Rear.driverless` | 0.2 | 0.1 | `:275`, `:781` |
+| `Aerodynamics.frontalArea` | 0.8 | 1.25 | `:280`, `:786` |
+| `Aerodynamics.dragCoefficient` | 0.85 | 0.25 | `:281`, `:787` |
+| `Aerodynamics.downforceCoefficient` | 0 | 0 | `:282`, `:788` |
+| `Aerodynamics.downforceOffset[]` | 0, 0.2, 0.5 | 0, 0.4, 0.5 | `:283`, `:789` |
+| `Engine.torqueCurve[]` | §6 | §6 | `:287`, `:793` |
+| `Engine.inertia` | 0.03 | 0.05 | `:288`, `:794` |
+| `Engine.frictionTorque` | 1 | 1 | `:289`, `:795` |
+| `Engine.rollingFriction` | 0.1 | 0.1 | `:290`, `:796` |
+| `Engine.viscousFriction` | 0.5 | 0.5 | `:291`, `:797` |
+| `Engine.rpmIdle` | §6 | §6 | `:292`, `:798` |
+| `Engine.rpmMin` | 1400 | 1400 | `:293`, `:799` |
+| `Engine.rpmClutch` | 1500 | 1700 | `:294`, `:800` |
+| `Engine.rpmRedline` | §6 | §6 | `:295`, `:801` |
+| `Clutch.maxTorqueTransfer` | 30 | 100 | `:299`, `:805` |
+| `Clutch.uncoupleTime` | 0.2 | 0.3 | `:300`, `:806` |
+| `Clutch.coupleTime` | 0.6 | 0.2 | `:301`, `:807` |
+| `Gearbox.type` | `GEARBOX_MANUAL` | `GEARBOX_MANUAL` | `:305`, `:811` |
+| `Gearbox.reverse` | 2.94 | 2.94 | `:306`, `:812` |
+| `Gearbox.ratios[]` | §6 | §6 | `:307`, `:813` |
+| `Wheels.Front.maxBrakeTorque` | 800 | 2800 | `:313`, `:819` |
+| `Wheels.Front.wheelHubMass` | 10 | 10 | `:314`, `:820` |
+| `Wheels.Front.wheelHubRadius` | 0.15 | 0.15 | `:315`, `:821` |
+| `Wheels.Front.casterOffset` | 0 | 0.038 | `:316`, `:822` |
+| `Wheels.Front.casterAngle` | §6 | §6 | `:317`, `:823` |
+| `Wheels.Front.Suspension.stiffness` | 5500 | 5150 | `:320`, `:826` |
+| `Wheels.Front.Suspension.compression` | 600 | 900 | `:321`, `:827` |
+| `Wheels.Front.Suspension.damping` | 1150 | 1900 | `:322`, `:828` |
+| `Wheels.Front.Suspension.travelMaxUp` | 0.066 | 0.25 | `:323`, `:829` |
+| `Wheels.Front.Suspension.travelMaxDown` | 0.066 | 0.01 | `:324`, `:830` |
+| `Wheels.Front.animDamper` | §6 | §6 | `:326`, `:832` |
+| `Wheels.Front.inventorySlot` | `Motorbike_01_Wheel_1` | `Motorbike_02_Wheel_1` | `:327`, `:833` |
+| `Wheels.Rear.maxBrakeTorque` | 1200 | 3800 | `:331`, `:837` |
+| `Wheels.Rear.wheelHubMass` | 10 | 10 | `:332`, `:838` |
+| `Wheels.Rear.wheelHubRadius` | 0.15 | 0.15 | `:333`, `:839` |
+| `Wheels.Rear.driveRatio` | 10.2789 | 10.2789 | `:334`, `:840` |
+| `Wheels.Rear.Suspension.stiffness` | 7000 | 1650 | `:337`, `:843` |
+| `Wheels.Rear.Suspension.compression` | 750 | 600 | `:338`, `:844` |
+| `Wheels.Rear.Suspension.damping` | 1350 | 800 | `:339`, `:845` |
+| `Wheels.Rear.Suspension.travelMaxUp` | 0.058 | 0.313 | `:340`, `:846` |
+| `Wheels.Rear.Suspension.travelMaxDown` | 0.043 | 0.187 | `:341`, `:847` |
+| `Wheels.Rear.animDamper` | §6 | §6 | `:343`, `:849` |
+| `Wheels.Rear.inventorySlot` | `Motorbike_01_Wheel_2` | `Motorbike_02_Wheel_2` | `:344`, `:850` |
+
+- **`Brakes`**: `input` 0 is what `SetBrake` drives, the rear brake, and 1 what `SetHandbrake` drives, the front one (`Motorbike.c:129-139`).
+- **Suspension travel has to match the model**: in both vanilla models the damper animations run from −`travelMaxDown` to +`travelMaxUp`, in metres ([vanilla-p3d-anatomy.md](vanilla-p3d-anatomy.md) §2). Change one and the other has to follow.
+
+### 3. `AnimationSources`
+
+[EXACT] Values are `source`, `initPhase`, `animPeriod`. The third column is measured in the vanilla models.
+
+| Source | Declared | Used by an animation of the model | Driven by |
+|---|---|---|---|
+| `HideDestroyed_1_1`, `_1_2`, `_2_1`, `_2_2` | base class, `:114-137`: `user`, 0, 0.001 | no | nothing in script |
+| `AnimHitWheel_1`, `AnimHitWheel_2` | base class, `:138-147`: `Hit` on hitpoints `HitWheel_1` and `HitWheel_2`, `raw = 1` | no | native |
+| `damper_1` | both bikes, `:350`, `:856`: `user`, 0.64, 1 | no | nothing in script |
+| `damper_2` | both bikes, `:356`, `:862`: `user`, 0.607, 1 | no | nothing in script |
+| `SeatDriver` | `Motorbike_01`, `:362`: `user`, 0, 1 | yes, the seat that flips up | `Motorbike_01.c:73, 94, 112`, `ActionAnimateMotorbikeSeat.c:34` |
+| `coolant` | `Motorbike_02`, `:868`: `user`, 0, 1 | yes, the temperature needle | nothing in script |
+
+What moves a new bike is not in this block: the engine drives the sources named in `animTurn`, `animRotation` and `animDamper` (§1), and the model needs an animation for each one it uses: neither vanilla model has one for `turnback`.
+
+### 4. `DamageSystem` and `GUIInventoryAttachmentsProps`
+
+[EXACT] `Motorbike_01`, `:369-495`. A number after a name is its coefficient.
+
+| Zone | HP | Passes damage to | Attachments it damages | Lines |
+|---|---|---|---|---|
+| `GlobalHealth` | 1000 | | | `:371-378` |
+| `Chassis` | 1000 | none | none | `:381-394` |
+| `Fender` | 200 | none | none | `:395-409` |
+| `Engine` | 1000 | none | `SparkPlug` 0.03 | `:410-425` |
+| `Front` | 700 | `Engine` 0.75, `Fender` 0.6, `Chassis` 0.8 | `Motorbike_01_Wheel_1` 0.5 | `:426-443` |
+| `Reflector_1_1` | 10 | `Front` 1 | `Reflector_1_1` 1 | `:444-461` |
+| `Back` | 1000 | `Engine` 0.05, `FuelTank` 0.3 | `Motorbike_01_Wheel_2` 0.1 | `:462-479` |
+| `FuelTank` | 400 | none | none | `:480-493` |
+
+[EXACT] `Motorbike_02`, `:875-1022`:
+
+| Zone | HP | Passes damage to | Attachments it damages | Lines |
+|---|---|---|---|---|
+| `GlobalHealth` | 1000 | | | `:877-884` |
+| `Chassis` | 1000 | none | none | `:887-900` |
+| `Front` | 1000 | `Engine` 0.8, `FenderFront` 0.1 | `Motorbike_02_Wheel_1` 0.15, `Motorbike_02_ShieldFront` 0.15 | `:901-918` |
+| `FenderFront` | 100 | `Engine` 0.5 | none | `:919-936` |
+| `Reflector_1_1` | 10 | `Front` 1 | `Reflector_1_1` 1 | `:937-954` |
+| `Back` | 1000 | none | `Motorbike_02_Wheel_2` 0.15, `Motorbike_02_ShieldLeft` 0.15, `Motorbike_02_ShieldRight` 0.15 | `:955-972` |
+| `FenderRear` | 100 | none | none | `:973-990` |
+| `Engine` | 1500 | none | `SparkPlug` 0.03 | `:991-1005` |
+| `FuelTank` | 400 | none | none | `:1006-1020` |
+
+- **Whole vehicle**: only `Engine` passes damage to it (`transferToGlobalCoef` 1, `fatalInjuryCoef` 0.001: `:419`, `:1000`, `:413`, `:994`). Every other zone has 0 and −1.
+- **`componentNames[]`**: one selection per zone, which both vanilla models have in LOD 1, Memory, View and Fire Geometry: `dmgZone_chassis`, `dmgZone_fender`, `dmgZone_engine`, `dmgZone_front`, `dmgZone_lights_1_1`, `dmgZone_back`, `dmgZone_fuelTank` and `dmgZone_chassis`, `dmgZone_front`, `dmgzone_fenderfront`, `dmgZone_lights_1_1`, `dmgZone_back`, `dmgzone_fenderrear`, `dmgZone_engine`, `dmgZone_fuelTank`. The script lower-cases the config name before it compares (`damagesystem.c:91-92`).
+- **Zone names in script**: `Engine` and `FuelTank` (`MotorbikeScript.c:1263-1267`, `MotorBikeHud.c:113-114`, `Transport.c:163`) and `Reflector_1_1`, which takes the health of the headlight fitted in the slot of that name (`MotorbikeScript.c:542-546`). Keep those three names in a new bike.
+- **Materials**: `healthLevels[]` has the steps 1.0, 0.7, 0.5, 0.3 and 0.0. The base material stays until 0.7, the `_damage` one is at 0.5 and 0.3 and the `_destruct` one at 0.0. The glass goes to `"hidden"` at 0.0: `Reflector_1_1` of `Motorbike_01` (`:455`), and `Front`, `Reflector_1_1` and `FuelTank` of `Motorbike_02` (`:912`, `:948`, `:1016`). `Engine` of `Motorbike_02` lists materials (`:1001`) but has no `RefTexsMats[]`.
+
+**`GUIInventoryAttachmentsProps`** (`:496-519`, `:1023-1046`): the groups of the inventory screen.
+
+| Group | `Motorbike_01` | `Motorbike_02` | Lines |
+|---|---|---|---|
+| `Engine` | `SparkPlug` | `SparkPlug` | `:503`, `:1030` |
+| `Body` | `Reflector_1_1` | `Reflector_1_1`, `Motorbike_02_ShieldFront`, `Motorbike_02_ShieldLeft`, `Motorbike_02_ShieldRight` | `:510`, `:1037` |
+| `Chassis` | `Motorbike_01_Wheel_1`, `Motorbike_01_Wheel_2` | `Motorbike_02_Wheel_1`, `Motorbike_02_Wheel_2` | `:517`, `:1044` |
+
+- Declare it at the level of the vehicle class, next to `DamageSystem`: the script only looks there (`typeattachmentgroupdataholders.c:39-41`). On 1.30.164014 and 1.30.164200 `Motorbike_01` had it inside `DamageSystem`, where that path does not find it. Do not copy that older form.
+- A group without `attachmentSlots[]` is dropped (`typeattachmentgroupdata.c:33-37`); `name`, `icon` and `selection` are optional (`:42-55`).
+
+### 5. Wheels, shields and proxies
+
+[EXACT] The four whole wheels inherit `MotorbikeWheel` (`:37`, an empty child of `CarWheel`) and each ruined one inherits its whole wheel. All have `tyreType = 1`, and the slot has the name of the whole wheel's class.
+
+| Class | `radius` | `width` | `tyreOffroadResistance` | `tyreRollResistance` | `tyreGrip` | `tyreRoughness` | `tyreLongitudinalFriction` | `tyreLateralFriction` | Lines |
+|---|---|---|---|---|---|---|---|---|---|
+| `Motorbike_01_Wheel_1` | 0.29 | 0.06 | 0.7 | 0.01 | 0.85 | 1 | 0.85 | 3 | `:155-172` |
+| `Motorbike_01_Wheel_1_Ruined` | 0.22 | 0.2 | 0.02 | 0.7 | 0.25 | 1 | 0.5 | 0.5 | `:173-184` |
+| `Motorbike_01_Wheel_2` | 0.29 | 0.14 | 0.7 | 0.008 | 0.85 | 1 | 0.85 | 6 | `:185-202` |
+| `Motorbike_01_Wheel_2_Ruined` | 0.22 | 0.2 | 0.02 | 0.8 | 0.35 | 0.5 | 0.5 | 0.5 | `:203-214` |
+| `Motorbike_02_Wheel_1` | 0.315 | 0.046 | 0.85 | 0.008 | 0.95 | – | 1.8 | 3.5 | `:535-552` |
+| `Motorbike_02_Wheel_1_Ruined` | 0.27 | 0.074 | 0.02 | 0.7 | 0.25 | – | 0.5 | 0.5 | `:553-563` |
+| `Motorbike_02_Wheel_2` | 0.315 | 0.068 | 0.85 | 0.008 | 0.95 | – | 1.8 | 7 | `:564-581` |
+| `Motorbike_02_Wheel_2_Ruined` | 0.27 | 0.092 | 0.02 | 0.7 | 0.25 | – | 0.5 | 0.5 | `:582-592` |
+
+- `Motorbike_02` also gives its whole wheels a `radiusByDamage[]` curve, 0.34 at 0 → 0.2 at 0.9999 (4 points) (`:543`, `:572`); `Motorbike_01` has none.
+- **A new wheel needs its `_Ruined` twin**: the script builds the name `<class>_Ruined`, logs `No config class entry for wheel entity` if there is no such class (`4_World` `inventoryitemtype.c:17-46`) and swaps the wheel for it at 0 health (`inventoryitem.c:215-248`).
+- **It also needs two script classes**, as vanilla has: one that extends `MotorbikeWheel` and one that extends `MotorbikeWheel_Ruined` (`inventoryitem.c:476-484`). The burst sound is only for the vanilla names (`inventoryitem.c:301-318`).
+
+`Motorbike_02` has three shields as attachments, `Inventory_Base` items of 500 HP and weight 500: `Motorbike_02_ShieldFront_ColorBase` (`:593-619`), which is the windscreen, and `_ShieldLeft_` (`:639-660`) and `_ShieldRight_` (`:680-701`), which inherit it.
+
+Proxies in `CfgNonAIVehicles` (`:1068-1106`), each `ProxyVehiclePart` with the `model` of the attachment:
+
+| Proxy class | `inventorySlot[]` | Lines |
+|---|---|---|
+| `ProxyMotorbike_01_wheel_1` | `Motorbike_01_Wheel_1` | `:1071-1075` |
+| `ProxyMotorbike_01_wheel_2` | `Motorbike_01_Wheel_2` | `:1076-1080` |
+| `ProxyMotorbike_02_wheel_1` | `Motorbike_02_Wheel_1` | `:1081-1085` |
+| `ProxyMotorbike_02_wheel_2` | `Motorbike_02_Wheel_2` | `:1086-1090` |
+| `ProxyMotorbike_02_windshield` | `Motorbike_02_ShieldFront` | `:1091-1095` |
+| `ProxyMotorbike_02_shieldleft` | `Motorbike_02_ShieldLeft` | `:1096-1100` |
+| `ProxyMotorbike_02_shieldright` | `Motorbike_02_ShieldRight` | `:1101-1105` |
+
+The ruined wheels have no proxy class of their own here.
+
+### 6. Complete Parameter Table: Motorbike_01 vs Motorbike_02
 
 | Parameter / Block | Physical / functional meaning | Motorbike_01 value | Motorbike_02 value | Who reads / consumes it (Citation) |
 |---|---|---|---|---|
@@ -534,5 +266,4 @@ This document contains the literal (`[EXACT]`) configuration blocks for single-t
 | `GetTransportCameraDistance()` | 3rd person camera distance (script override, not config key) | `2.5` | `3.0` | `DayZPlayerCameraVehicles.c:279`; value in `Motorbike_01.c:37`, `Motorbike_02.c:38` |
 | `GetTransportCameraOffset()` | Camera offset in model space (script override, not config key) | `"0 1.3 -0.25"` | `"0 1.4 -0.3"` | `DayZPlayerCameraVehicles.c:280`; value in `Motorbike_01.c:42`, `Motorbike_02.c:43` |
 
-> Table verified row by row on 2026-09-19 against `exp\vehicles_singletrack\DZ\vehicles\singletrack\config.cpp` (48,853 bytes, sha256 `a33166fb0893b9078e376169d6997a4c3ce1ab0d0b34ce9c45c0309780b62e4e`) and cited scripts from 1.30.164014. Motorbike_02 values for tipover, steering, lean, torque, idle, redline, and ratios were corrected, along with shifted line citations in both columns. Units and meanings are not verifiable in config.cpp. Previous copy: `config-contract.md.bak-20260919`.
-> Lines re-checked on 2026-10-28 against stable 1.30.164200, where the values in this table are unchanged. That `config.cpp` gained the front and brake reflector materials of both bikes (`:224-227`, `:730-733`) and lost `itemBehaviour = 0` from `Motorbike_02_ShieldFront_ColorBase`, so the line citations above moved.
+> **Verified** on 2026-12-27 against 1.30.164484: every value and line of `config.cpp` in this file, with a script, and the citations of game scripts and of `Vehicles.agf`, by reading them. Those that name 1.30.164289 keep the lines of that build. Units and meanings of native fields are not verifiable in the config, and nothing here was tested in game.

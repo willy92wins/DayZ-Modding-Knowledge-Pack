@@ -40,11 +40,29 @@ class TableError(Exception):
 
 _START, _UNQ, _QUO, _QQ, _TAIL = range(5)
 
+# One physical line whose every field is quoted, with "" for embedded quotes.
+_QUOTED_LINE = re.compile(
+    r'"[^"\r\n]*(?:""[^"\r\n]*)*"'
+    r'(?:,"[^"\r\n]*(?:""[^"\r\n]*)*")*'
+    r'(?:\r\n|\r|\n)'
+)
+
 
 def _quote_guard(lines):
     state, field, n = _START, 1, 0
     for line in lines:
         n += 1
+        if state == _START and type(line) is str and line.endswith(("\r", "\n")):
+            if (line.startswith('"')
+                    and line.endswith(('"\r\n', '"\n', '"\r'))
+                    and _QUOTED_LINE.fullmatch(line)):
+                state, field = _START, 1
+                yield line
+                continue
+            if '"' not in line:
+                state, field = _START, 1
+                yield line
+                continue
         for ch in line:
             if state == _QUO:                      # inside quoted text: anything goes
                 if ch == '"':

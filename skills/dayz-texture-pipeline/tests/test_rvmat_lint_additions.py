@@ -52,6 +52,31 @@ def test_correct_emmisive_spelling_is_quiet():
     assert "EMMISIVE_SPELLING" not in _codes(text)
 
 
+def test_lint_text_strips_comments_once_for_battery_lamp(monkeypatch):
+    text = (
+        "// Generic battery lamp prop material.\n"
+        'PixelShaderID="Super";\n'
+        'VertexShaderID="Super";\n'
+        'texture="ca//props//battery_lamp_ca.paa";\n'
+        "/*\n"
+        "emissive[]={1,1,1,1};\n"
+        "*/\n"
+        "emissive[]={1,1,1,1};\n"
+    )
+    calls = []
+    original = rl.strip_comments
+
+    def counting_strip_comments(source):
+        calls.append(source)
+        return original(source)
+
+    monkeypatch.setattr(rl, "strip_comments", counting_strip_comments)
+    findings = rl.lint_text(text, "battery_lamp.rvmat")
+    assert len(calls) == 1
+    hits = [f for f in findings if f.code == "EMMISIVE_SPELLING"]
+    assert [(f.severity, f.line) for f in hits] == [("WARN", 8)]
+
+
 def test_emissive_spelling_fires_even_beside_correct_key():
     text = ('emmisive[]={0,0,0,1};\nemissive[]={1,1,1,1};\n'
             'PixelShaderID="Super";\nVertexShaderID="Super";\n')

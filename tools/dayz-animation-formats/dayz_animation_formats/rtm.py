@@ -174,13 +174,24 @@ def write_rtm_bytes(document):
             "<II", len(normalized["frames"]), len(normalized["bones"])
         )
     )
+    encoded_bone_names = {}
     for bone in normalized["bones"]:
-        output.extend(encode_fixed_cstring(bone, 32))
+        encoded_bone = encode_fixed_cstring(bone, 32)
+        output.extend(encoded_bone)
+        if type(bone) is str:
+            encoded_bone_names[bone] = encoded_bone
     for frame in normalized["frames"]:
         output.extend(struct.pack("<f", frame["phase"]))
         for transform in frame["transforms"]:
             matrix = transform["matrix"]
-            output.extend(encode_fixed_cstring(transform["bone"], 32))
+            bone_name = transform["bone"]
+            if type(bone_name) is str:
+                encoded_bone = encoded_bone_names.get(bone_name)
+            else:
+                encoded_bone = None
+            if encoded_bone is None:
+                encoded_bone = encode_fixed_cstring(bone_name, 32)
+            output.extend(encoded_bone)
             output.extend(
                 struct.pack(
                     "<12f",
