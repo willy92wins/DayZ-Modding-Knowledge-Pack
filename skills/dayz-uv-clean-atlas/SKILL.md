@@ -146,7 +146,7 @@ SAT_PRE_FINISH: pairs=3 faces=6     # mm2-slivers, expected small
 STRAIGHTEN: loops=17 corners=1072   # panels whose outlines were smoothed
 EXCISE: 9 residual offender faces   # or STRAIGHTEN_ROLLBACK_EARLY on hostile meshes
 SHELF_PACK: islands=54 panels=30 strips=9 specks=15
-SAT_VERDICT: pairs=0 total=N evaluated=N excluded=0 ... (no inter-face overlap at configured tolerances) # N is the measured fan-triangle count, illustrative
+SAT_VERDICT: pairs=0 total=N evaluated=N excluded=0 ... (no inter-face overlap at configured tolerances) # N is an illustrative placeholder for the fan-triangle count
 METRICS[...] islands=54 overlap=0.09% density_p05/p50/p95=0.85/1.00/1.20
 ```
 

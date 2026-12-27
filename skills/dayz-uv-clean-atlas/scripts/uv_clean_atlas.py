@@ -247,7 +247,7 @@ def restore_uvs(buf):
 
 # (straightening runs AFTER the SAT finisher: the pinned re-solve re-packs the
 # unpinned islands over the pinned ones, which is phantom cross-island overlap
-# that the shelf pack removes anyway â€” judge only the FINAL packed SAT)
+# that the shelf pack removes anyway — judge only the FINAL packed SAT)
 
 # --- 5. SAT finisher ---
 def sat_offenders():
@@ -383,7 +383,7 @@ def sat_finish(label):
 
 sat_finish("PRE_FINISH")
 
-# --- 5b. boundary straightening (panels only, local diffusion â€” no solver) ---
+# --- 5b. boundary straightening (panels only, local diffusion — no solver) ---
 snap = snapshot_uvs()
 n_loops, n_corners = uv_straighten.straighten_boundaries(me, iters=10, lam=0.5, rings=5)
 print(f"STRAIGHTEN: loops={n_loops} corners={n_corners}")
