@@ -142,6 +142,107 @@ and soak tests. (The last two were built later and are now `bot(op="start")` and
 is not a way to offload simulation: dummies and roboclients alike run under server
 authority.
 
+## What an input override reaches, and the door for a mod's own key (measured 2026-12-27)
+
+[EXACT][CLAIM-MCPV-INPUT-OVERRIDE-REACH-130] To drive the game's view, hold its view actions on the client
+with `input_trigger(kind="input")` ("Turn the view"). To drive a mod's own key, the mod has to read it
+through one function that asks the test tool first ("Press a mod's own key"). What does not work is listed
+after both, so that nobody loses a day on it. The calls are those of the dayz-mcp version after 2.0 (not
+published on 2026-12-27); in 2.0 `input_trigger(kind="input")` does not drive an action and answers
+`input_not_drivable`. All the measurements are DayZDiag 1.30.164484, client and `-server` server on one PC,
+first person, the game window in front, from two games of 2026-12-27.
+
+### Turn the view
+
+`UAInterface.SyncedOverride(action, value, type, oneTime)`, `SyncedRemoveOverride` and `OverrideInputType`
+sit under `#ifdef INPUT_OVERRIDE` (`3_game/inputapi/uainput.c:4`, `:172`, `:201`; the enum at `:5-12`, the
+calls at `:179-180` and `:187-188`). DayZDiag 1.30 compiles it on both ends. The game's own view actions obey
+it on the client, on foot and seated, in first person: `UAAimRight` at 0.1, 0.5, 1.0 and 2.0 turned the
+camera about 18, 91, 183 and 365 degrees per second; `UAAimUp` and `UAAimDown` at 0.3, about 55 either way
+(54.5 to 54.9 up, -54.5 to -55.1 down); that is about 182 degrees per second for a held value of 1.0. In a
+seat the turn stops at the seat's limit. In a `CivilianSedan`, with the steps one after another and the view never
+turned back, 0.1 and 0.5 turned as on foot, 1.0 met the limit (an average of 6.7 degrees per second for the
+passenger and 8.6 for the driver) and 2.0 turned nothing more. From there `UAAimLeft` at 0.5 still gave -91.
+`SyncedRemoveOverride` returned true on the client and nothing stayed after it.
+
+In the version after 2.0, `input_trigger(kind="input", phase="hold", inputs={"UAAimRight": 0.5}, hold_s=1)`
+makes that call on the client (the default `authority="client"`) and turns the view about 91 degrees in that
+second; `UAAimLeft` turns the other way, `UAAimUp` and `UAAimDown` tilt up and down. It needs a game
+that compiles `INPUT_OVERRIDE`, as DayZDiag 1.30 does (without it the answer is `input_override_unavailable`), and
+a PBO that announces `input_override`. It is the way to aim when
+`weapon_aim` or `player_look_at` refuses a seated player (`player_in_vehicle`, `in_vehicle`): read
+`camera_get` before and after. Each entry of `inputs` in the answer carries `name`, `input_id` and `value`
+(what was asked); beside them, `window_active` is `GetGame().IsAppActive()` on the client while the override
+is held, and false on the server.
+
+### Press a mod's own key
+
+The engine does not show the override to the mod's script: a mod's own action stays at 0 for it. The version
+after 2.0 has a second door, and the mod has to have it: one function that every read goes through, which
+asks the test tool first and the key after.
+
+```c
+static float ReadAction(Man player, string action)
+{
+#ifdef DAYZ_MCP_HELD_INPUT
+    float held;
+    if (MCPHeldInput.Get(player, action, held))
+        return held;
+#endif
+    return player.GetInputInterface().SyncedValue(action);
+}
+```
+
+The mod calls it in place of reading the key directly. Without the addon loaded `DAYZ_MCP_HELD_INPUT` (a
+`defines[]` entry of the addon's `config.cpp`) is undefined and the mod stays as it was. The door is
+`MCPHeldInput.Get(player, action, value)`, filled by `input_trigger(kind="input")`: `authority="client"`
+(the default) holds on the client, and `authority="server"` holds only in `MCPHeldInput` on the server for
+the player that `uid` names (empty is the first player). Hold the action on the side where the mod reads it,
+which is not always the side that moves the vehicle: a mod whose vehicle the server simulates can still read
+the keys on the pilot's client and send them in its own move. On the server only `phase="press"` (with `ttl_s`) and `phase="release"` are accepted;
+`click` and `hold` are `bad_args`. There is no engine call in it, so it should not depend on DayZDiag, but it was not
+tried on a `DayZServer_x64.exe`. It answers in the same tick with `window_active` false.
+
+On the client, `input_trigger(kind="input", phase="press", inputs={"UAMyCollectiveUp": 1.0, "UAMyCyclicForward": 0.3}, ttl_s=5)`
+holds those actions. A new `press` releases the actions that the new map drops, gives the rest the new
+value and restarts `ttl_s`. End with `input_trigger(kind="input", phase="release")`; `restore_gameplay`, a
+player change or death, shutdown and the lease close release them too, and `ttl_s` releases them on its own.
+On the server use `input_trigger(kind="input", authority="server", phase="press", ...)` and
+`input_trigger(kind="input", authority="server", phase="release")`. If the mod reads on both sides, make one
+call per side: each side holds its own table and releases it on its own, and `restore_gameplay` is not sent
+to the server.
+
+Seen in the second game with a mod that read its keys through that function: the client read the held value
+(1.0, 0.4, 0.25) and the server read its own 0.6; in one phase the client read 1.0 and the server 0.6, each
+side with its own value. The server's release freed only the server's value, and during a `click` and during
+a `hold` the mod's read reached 1.0. A mod helicopter whose axes went through that function, held on the server
+because that build read them there, took off (15.4 m above ground), held 19.4 to 19.5 m, moved forward
+(8.4 km/h, 6.9 m), turned 96.9 degrees, stopped at 0.1 km/h and landed without damage.
+
+### What does not work
+
+- **A mod's own key through the override.** On the client and on the server, for the mod's two actions (one
+  with a default key, one without), `SyncedValue(action)`, `SyncedValue(action, false)`, `SyncedPress`,
+  `SyncedHold`, `SyncedClick`, `SyncedRelease`, `SyncedDbl` and `UAInput.LocalValue`, `LocalPress`,
+  `LocalHold`, `LocalClick`, `LocalRelease` stayed 0 or false, while every call on the client returned true.
+  Across the two actions these were tried: the five `OverrideInputType` values (`PRESS`, `HOLD`, `CLICK`,
+  `DBL_CLICK`, `RELEASE`), `oneTime` true and false, and the values 1.0, 0.4, 2.5 and -1.0. A mod helicopter
+  that read `SyncedValue` did not move.
+- **`UAMoveForward` and `UAGetOver`.** `UAMoveForward` did not walk the player and `UAGetOver` did not jump.
+  On foot use `player_move`.
+- **On the server (`DayZDiag -server`)** `SyncedOverride` returned false every time it was tried, and so did
+  `SyncedRemoveOverride`.
+- **`UAInput.ForceEnable(true)`** on the client is not the override: `UAInput.LocalValue()` read 1.0 and
+  `UAInput.LocalHold()` true on the client while it was on, and `SyncedValue` stayed 0 on both sides;
+  `UAMoveForward` with it on did not walk the player.
+
+**Read in the tool's source, not seen in the two games:** the answer `input_override_unavailable`, the release on a
+death, a player change, a shutdown and a lease close, and that `restore_gameplay` is not sent to the server.
+
+**Not measured:** the game window behind another window, a retail client or a `DayZServer_x64.exe` server, a
+third person camera, the view from a seat of any vehicle other than a `CivilianSedan`,
+and any build other than DayZDiag 1.30.164484.
+
 ## Action injection vs 1.30 SP pending
 
 MCP `action_use` / `PerformActionStart` in singleplayer now no-ops if

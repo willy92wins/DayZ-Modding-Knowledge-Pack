@@ -4369,10 +4369,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One Unreleased entry for the new section, the qualified description, the aviation and defines notes, the 0x00020017 row and the keyfile default.",
+          "license": "MIT",
+          "source_hash": "8b1399bcc22f7b4ddf4a81c9dec86ed5487a74a7a272219efbbe5d50c510fe5c",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8742e69f29c17902a88211b4df2546d4b7b84c859e5bcd2c54b86dcae4a7d5ea",
+      "output_hash": "8b1399bcc22f7b4ddf4a81c9dec86ed5487a74a7a272219efbbe5d50c510fe5c",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -12546,10 +12556,20 @@
           "source_path": "skills/dayz-aviation/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One sentence at the end of the custom vehicle inputs bullet: to fly the aircraft from a test, the reads of the axes need the door for a mod's own key, with a link to the new section.",
+          "license": "MIT",
+          "source_hash": "d73770af53edb38fc28f120c2857d9754eac642df507886c471b53a484745775",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/SKILL.md",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "0b65719892f0bb61e741b7eb827a5b8715ebacaf1bfc8d772051f9c5c182fa5f",
+      "output_hash": "d73770af53edb38fc28f120c2857d9754eac642df507886c471b53a484745775",
       "output_path": "skills/dayz-aviation/SKILL.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -15804,10 +15824,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The Player input bullet says through which release UAInput keys stay manual and what the version after 2.0 does for a mod that reads through MCPHeldInput, with a link to the new section; the description qualifies 'UAInput keys stay manual' with 'through 2.0' (12 more characters).",
+          "license": "MIT",
+          "source_hash": "f426f18515d51bce404c4b77513be97643ffeb97bec7b6aca4b8e78cadd4e824",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "c9babbcf0726a490e0a660834bde3d2533a5ec35e2b6cde26255872f6dbe6f40",
+      "output_hash": "f426f18515d51bce404c4b77513be97643ffeb97bec7b6aca4b8e78cadd4e824",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -15948,10 +15978,20 @@
           "source_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
           "source_revision": "r21-phase01@2026-07-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Without DAYZ_MCP_KEYFILE, the default is the key file of a clone if that file exists, as before, and otherwise the one of a 2.0 install without a clone, %LOCALAPPDATA%\\DayZ_MCP\\dayz_mcp.key. The three cases were run; nothing else changed.",
+          "license": "MIT",
+          "source_hash": "7ef18dca9fdbeb07fd36e367920217820b94458eddd9cc342651b527321eecfc",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e04ee8e9543a9fccf263fdce58e0cefb5d10e1a804ef7fb0d6415eefc29127b4",
+      "output_hash": "7ef18dca9fdbeb07fd36e367920217820b94458eddd9cc342651b527321eecfc",
       "output_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -22864,10 +22904,20 @@
           "source_path": "skills/dayz-test-ingame/SKILL.md",
           "source_revision": "skill/retired-mcp-tools-20261225@2026-12-25",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New TROUBLESHOOTING row next to 0x00020005 for a DayZDiag client refused by a DayZServer_x64.exe server with 0x00020017 (EConnectErrorServer.CLIENT_DIAG), with the fix.",
+          "license": "MIT",
+          "source_hash": "47aa3647728ccf017bd0ff607215837496a7d359e0289251466fe357b61b0a6f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-test-ingame/SKILL.md",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "10c59fd040de34e03665286421af5baa712625e8fc52848d417f4939746bb34a",
+      "output_hash": "47aa3647728ccf017bd0ff607215837496a7d359e0289251466fe357b61b0a6f",
       "output_path": "skills/dayz-test-ingame/SKILL.md",
       "routing_artifact_id": "skill/dayz-test-ingame",
       "verification_level": "cross_checked"
@@ -30334,10 +30384,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One sentence under the defines[] array section: load order does not hide a CfgMods define from a mod loaded before it in -mod=, on the client and on the server (measured 2026-12-27).",
+          "license": "MIT",
+          "source_hash": "68e035a6eb0a1ca62b50f0d39b7e4b55604133a01d565a763b919bb347e179d6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "b4d1cfaa6a3fe74905c0bf7572480f245d5ccc828ae9d30628cb80c736a52daa",
+      "output_hash": "68e035a6eb0a1ca62b50f0d39b7e4b55604133a01d565a763b919bb347e179d6",
       "output_path": "skills/dayz-enforce-script-reference/references/pitfalls-advanced.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -34867,10 +34927,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Registers CLAIM-MCPV-INPUT-OVERRIDE-REACH-130, CLAIM-ENFORCE-DEFINES-LOAD-ORDER-130 and CLAIM-TEST-DIAG-CLIENT-REFUSED-130, and moves the line ranges of the existing claims below the new text by the lines it adds.",
+          "license": "MIT",
+          "source_hash": "28e0a11d38c8d44a983b8f80529c8a9f17911eec7010447d8a546b49070decf6",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "23d2d9216511a41c844cb8cb3e2892550dab33dd604f26a5f276ee566c62951d",
+      "output_hash": "28e0a11d38c8d44a983b8f80529c8a9f17911eec7010447d8a546b49070decf6",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -51989,10 +52059,20 @@
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "historical"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section after the roboclients one on what an input override reaches on DayZDiag 1.30.164484: the view actions, a mod's own reads staying 0, the server returning false, the door for a mod's own key with the ReadAction function, and what was not measured.",
+          "license": "MIT",
+          "source_hash": "92f33f2c21cdb79b1b034d6c6a3c51e816212dd8de516e2a28700fa992ae9d16",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
+          "source_revision": "input-override-reach@2026-12-27",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "d1cf2d6bfc630ee108cb26e021a5ed94f0bde5fccc75075fd246f526da33a0e9",
+      "output_hash": "92f33f2c21cdb79b1b034d6c6a3c51e816212dd8de516e2a28700fa992ae9d16",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"
