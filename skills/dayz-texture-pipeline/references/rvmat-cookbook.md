@@ -225,9 +225,12 @@ Use an on/off material pair when a config or script swaps material state. Vanill
 - on: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights_e.rvmat:4` has `emmisive[]={1,1,1,120}`.
 - off: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights.rvmat:4` has `emmisive[]={1,1,1,0}`.
 
+**To light only part of a surface** (cracks, dials, windows), give `Super` an emissive map in `Stage8`, as those headlights and 84 more vanilla
+materials do: `engine-visual-levers.md`, "Emissive map".
+
 ### What the four numbers of `emmisive[]` do (measured in game, added 2026-12-27)
 
-(claim: CLAIM-TEX-EMISSIVE-RUNTIME) Spheres with a `Super` material each, photographed at midday, with a low sun, overcast and at night:
+(claim: CLAIM-TEX-EMISSIVE-RUNTIME) Spheres with a `Super` material each and no `Stage8`, photographed at midday, with a low sun, overcast and at night:
 
 - **The light is `_co` × RGB.** It is white on a white `_co`, red on a red one and next to nothing on a nearly black one. To keep part of an
   object dark, darken its `_co`; a level strong enough to light a dark `_co` burns the pale parts to white.
@@ -406,12 +409,13 @@ nearest vanilla material whole and change only the maps. Constants are medians.
 
 | Shader (materials) | Maps | `ambient[]` / `diffuse[]` | `forcedDiffuse[]` / `emmisive[]` | `specular[]`, power |
 | --- | --- | --- | --- | --- |
-| `TreeAdv` (821), crowns and bushes | 1 `_no` or `_nohq`; 2 `_mca`, mostly on `tex1`; 3 `_dxt5` on `WorldPos` (419); 4 `_co` with data in red only (502) | 0.1, 0.55, 0.39, 0.2 / 0.7, 0.7, 0.5, 1 | 0.565, 0.556, 0.47, 0.55 / 1, 1, 0.95, 0.25 | 0.034, 300 |
+| `TreeAdv` (821), crowns and bushes | 1 `_no` or `_nohq`; 2 `_mca`, mostly on `tex1`; 3 `_dxt5` on `WorldPos` (419); 4 `_co` with data in red only (502), the wind mask | 0.1, 0.55, 0.39, 0.2 / 0.7, 0.7, 0.5, 1 | 0.565, 0.556, 0.47, 0.55 / 1, 1, 0.95, 0.25 | 0.034, 300 |
 | `TreeAdvTrunk` (318), trunks | 1 `_no` or `_nohq`; 2 `_mc` on `tex1`; 3 `_dxt5` on `WorldPos` (111) | 0.02, 0.56, 0.15, 0.15 / 0.55, 0.5, 0.42, 1 | 0.129, 0.129, 0.13, 0 / 0, 0, 0, 1 | 0, 1 |
 | `Grass` (122) | 2 `_nohq`; 3 `_co` on `tex1`; 256² | 0.45, 0.45, 0.325, 2 / 0.4, 0.4, 0.25, 1 | 0, 0, 0, 0 / 0, 0, 0, 1 | 0, 1 |
 | `Skin` (244), survivor heads only | 1 `_nohq`; 2 `_mc`; 3 `_co`; 4 neutral `AS`; 5 `_smdi` (G 12, B 74 of 255); 6 `fresnel(0.5,0.3)`; 2048 × 1024 | 2, 2, 2, 1 / 0.29, 0.27, 0.25, 1 | 0.2, 0.4, 0.4, 0.1 / 0.8, 0.3, 0.65, 0.7 | 0.8, 30 |
 | `SuperHair` (122) | the seven of `Super`; 5 `_smdi` (G 4.5, B 106 of 255) | 2, 2, 2, 1 / 1, 1, 1, 1 | 0, 0, 0, 0 / 0, 0, 0, 1 | 0.2, 80 |
 
+- `TreeAdv` and `Tree` also move flags, nets and tarps with the wind: `engine-visual-levers.md`, "Cloth moved by the wind".
 - Animals are plain `Super`; infected use `SuperHair` and `Super`. `Skin` appears only under `dz\characters\heads`.
 - Photographed on a sphere, `SuperHair` answers like `Super`. `Skin` puts 3 to 5 times more light on its shaded side than a matt surface: that is
   what its `ambient[]`, `forcedDiffuse[]` and `emmisive[]` are for.

@@ -26,6 +26,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   alpha does to a normal map.
 - `dayz-texture-pipeline`, new vanilla data: 52 glass materials, the 21,363 ground cells of the three worlds, and the tangent frame that the binarizer writes for
   each vertex, with what a MikkTSpace bake loses under it (0.3° on weapons, 1.5° on clothes).
+- `dayz-texture-pipeline`: `references/engine-visual-levers.md`, what the engine offers beyond the seven stages of `Super`, read in vanilla and in the strings of
+  DayZDiag 1.30.164.484 and not photographed in game: an emissive map in `Stage8`, cloth that the wind moves with `plantWind[]`, a layer of snow or dust from above,
+  water, material values from script, the light of each map, night vision, BC7 images, keys and model properties that vanilla hardly uses, and the menu of DayZDiag that shows what a
+  material does.
 - `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
   `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.
 - `dayz-texture-pipeline`: `paa_convert.py` refuses a greyscale PNG. ImageToPAA converts one with exit code 0 and writes a broken texture.
@@ -127,6 +131,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-texture-pipeline`, corrections (2026-12-27): the alpha of a `_nohq` holds 255 − X, not X. The skeleton of a `Multi` material uses `_dtsmdi` in stages
   5 to 8, as vanilla does, instead of `_smdi`. The checklist no longer asks every `Multi` mask to read `tex1` (vanilla vehicles read `tex`), nor
   every map of an `.emat` to be a Resource ID. The `Multi` guide of `dayz-model-pipeline` says now what the shader cannot do.
+- `dayz-texture-pipeline` and `dayz-vehicles`: `Stage8` of `Super` is the emissive map, in 85 vanilla materials. The vehicle guide gave it to `SuperExt` and
+  advised to skip it, and the texture guide said that lighting only part of a surface needed a separate selection.
 - `dayz-mod-workflow`: E04, E05 and E10 of the error catalog are withdrawn. They called errors the `AS` tag of a Stage4
   color, alpha 1 in the Stage2 `DT` color and alpha 0 in `forcedDiffuse[]`, which is what most vanilla `Super` materials
   have. Section 4.6 and the checklist in `knowledge/vault-notes` say so too. Counted over the extracted game data

@@ -105,5 +105,7 @@ Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); no
 - Damage the item or force health state where applicable.
 - For lights, test on/off transitions.
 - For penetration surfaces, test bullet impact sound/material behavior.
+- Read a text or a number on the finished object (serial, calibre): a mirrored model or UV shows there first.
+- Look at it with the light of the map it is for; Nasdara and Sakhal have their own (`engine-visual-levers.md`).
 - For Multi, verify each mask color and blend boundary in engine.
 

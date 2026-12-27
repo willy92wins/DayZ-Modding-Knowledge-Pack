@@ -241,6 +241,10 @@ Vanilla vehicle `_nohq` (`hatchback_02_rust_body_nohq.paa`, `sedan_02_rust_body_
 (claim: CLAIM-TEX-NOHQ-ALPHA-INVERTED) The inversion was missing here until 2026-12-27: 1,470 vanilla `_nohq` share that type and that tag, and in twelve
 of them, decoded both ways, the alpha is 255 − X within 0.03 levels. A reader that takes the alpha as X mirrors the relief from left to right.
 
+**A normal map taken from another game can come in either layout** (added 2026-12-27): X in alpha, or plain RGB with X in red and an alpha of 255. Look at the
+alpha before you choose the channel. A converter that always read alpha tilted the whole relief of a grenade to one side: its X was 1 everywhere. The
+other 1,963 normal maps of that pack were right, so one good result does not prove the next.
+
 Measure amplitude `mean(sqrt((R-128)^2+(G-128)^2))` and relief (percent of pixels with amplitude >25) on the **ImageToPAA-decoded PNG**. Derive packing from the current file and a vanilla `_nohq`, not from the suffix.
 
 ### Height-from-luminance (only if you have no baked normal)
@@ -514,6 +518,7 @@ file with the right suffix comes out like these.
 | `_no` (old normal map) | 104 | DXT1 | `08 01 02 03` | 2048, 512 |
 | `_nopx` | 36 | DXT5 | `05 00 02 03` | 2048 |
 
+- The blue of `_ads` is a shadow coefficient in `Multi`, by the description of the engine; in `Super` it does nothing (`engine-visual-levers.md`).
 - **All 28,026 are powers of two, and they need not be square.** 17 % of the `_co` are not: 906 are 2:1, 80 are 4:1, and two reach 64:1.
 - **4096 is rare**: 12 of the 5,998 `_co`, six of them characters.
 - **The companion maps have the size of the colour**: 93 % of the `_nohq` and 91 % of the `_smdi`. `_as` is smaller in 30 %.

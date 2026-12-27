@@ -222,7 +222,8 @@ takes only ambient light away and the same face looks right, so the fault does n
 20 % of the atlas had an AO under 5 %; with those texels at 1 their error at midday fell from 29.9 to 3.2 and from 17.3 to 10.0
 (computed). [DESIGN] Bake a part that comes off (magazine, door, wheel) on its own, so that the faces hidden in its place are not black
 when it is out. Black in the atlas is not a fault by itself: in vanilla the median asset has 6.5 % of its `_as` under 5 % on weapons
-and about 8 % on vehicles and gear.
+and about 8 % on vehicles and gear. Before you raise it, look at where those texels are on the model: in a third magazine 24.5 % of the atlas was under
+5 % and none of it on a face that can be seen, only inside the body, so there was nothing to fix.
 
 ## Distant LODs keep the material
 
@@ -435,7 +436,8 @@ against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean o
   unless its `_smdi` changes too.
 - **Normal maps are exact and DirectX.** A map that leans 5, 10 or 20° leans the surface by 5.0, 10.0 and 19.5°.
 - **Emissive light is multiplied by `_co`**: a black texel hardly glows. By day the fourth number multiplies it too. Levels, and what
-  changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do".
+  changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do". Measured without `Stage8`, the map that vanilla uses to
+  light only some parts (`engine-visual-levers.md`, "Emissive map").
 - **Glass**: the alpha of `_co` is the opacity, exact from 0.05 to 1, and the reflection keeps 86 to 106 % of its strength whatever the
   alpha, so a clear pane still reflects. At alpha 0 nothing is drawn, not even the reflection. Recipe in `rvmat-cookbook.md`, "A clean pane".
 

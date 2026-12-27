@@ -1,6 +1,6 @@
 ---
 name: dayz-texture-pipeline
-description: Use when working with DayZ textures, .paa files, .rvmat materials, _co/_nohq/_smdi/_as/_mc/_dt maps, hiddenSelectionsTextures, hiddenSelectionsMaterials, material swaps, damage/destruct materials, emissive lights, glass, penetration materials, Multi shader masks, uvTransform, TexView/ImageToPAA, Blender/Substance texture export, or native PBR materials (MatPBR shader, .emat files, metallic/roughness/albedo maps) for DayZ.
+description: Use when working with DayZ textures, .paa files, .rvmat materials, _co/_nohq/_smdi/_as/_mc/_dt maps, hiddenSelectionsTextures, hiddenSelectionsMaterials, material swaps, damage/destruct materials, emissive lights and emissive maps, glass, cloth that waves with the wind (plantWind), projected snow, penetration materials, Multi shader masks, uvTransform, TexView/ImageToPAA, Blender/Substance texture export, or native PBR materials (MatPBR shader, .emat files, metallic/roughness/albedo maps) for DayZ.
 ---
 
 # DayZ Texture Pipeline
@@ -87,6 +87,7 @@ Then replace every placeholder with verified real paths.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
 - `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented; its section "Measured in game" has what was photographed in DayZ (metal without an `EnvReflMap` comes out nearly white).
 - `references/pbr-to-super.md`: from a metallic/roughness set to `_co`, `_smdi`, `_as` and rvmat constants, for metal, wood, plastic, cloth and any other opaque material. Read it before converting a PBR source or choosing `_smdi` levels or `specularPower`. It has the response of the Super shader measured in game, the `--profile physical|weapon|tool` option, the levels that vanilla ships per material, constants for an even material that needs no maps, what to do when there is no metallic or roughness map, and why PBR metal comes out like plaster and matt things like wet plastic.
+- `references/engine-visual-levers.md`: what the engine offers beyond the seven stages, read in vanilla and in the program: emissive map (`Stage8`), cloth moved by the wind (`plantWind[]`), a layer of snow or dust from above, water, material values from script, the light of each map (the same textures serve on the three), night vision, BC7, keys that will not help, and the menu and inspector of DayZDiag that show what a material does.
 - `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
 
 ## Stop and ask
@@ -635,9 +636,9 @@ pixel numbers come from game captures; "visible" and "washed out" are the Pack o
 - **`emmisive[]` lights the whole `_co`, not only its hot cracks.** With a `Super` rvmat and `emmisive[]` of
   `{1,0.62,0.12,30}`, or a fourth component between 10 and 20, the weapon washed out to yellow or white in
   daylight. With the vanilla `m4_body.rvmat` (`emmisive[]={0,0,0,1}`, `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:4`)
-  the cracks read only by their colour, and at night the weapon is dark. The owner chose no emissive. Making
-  only the cracks glow would need a separate selection or mask; not tested. Measured since (2026-12-27): the light is `_co` × `emmisive[]`, so
-  a `_co` that is nearly black outside the cracks stays dark at a moderate level (`references/rvmat-cookbook.md`, "What the four numbers of
-  `emmisive[]` do").
+  the cracks read only by their colour, and at night the weapon is dark. The owner chose no emissive. To light
+  only the cracks, paint them in an emissive map in `Stage8`, as 85 vanilla materials do (`references/engine-visual-levers.md`); not tried on
+  this weapon. Without that map the light is `_co` × `emmisive[]` (measured 2026-12-27), so a `_co` that is nearly black outside the cracks stays
+  dark at a moderate level (`references/rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do").
 - The clock that makes every client show the same frame is in `dayz-enforce-script-reference`,
   `references/networking.md` §Shared clock for a frame index.
