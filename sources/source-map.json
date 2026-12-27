@@ -8437,10 +8437,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "vanilla-citations-receipt@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 9df71ce advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "4ab3684ae316b0726cf702852ba675e7347ddc0ea0cbb2e73d119e1ac9aa4d7f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "pbr-to-super-receipt@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7b47c7d0255fe711c6a16dbe9566ad8bf09923388eeb4ca6ffa413d1df64f95b",
+      "output_hash": "4ab3684ae316b0726cf702852ba675e7347ddc0ea0cbb2e73d119e1ac9aa4d7f",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -37165,6 +37175,16 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary animation key reader proposal, local DeepSeek correction and independently validated synthetic finite/diagnostic parity.",
+          "license": "MIT",
+          "source_hash": "ff8a4d3842c4807fa47b53389fbe84f7578b145e11b1a7db4ad20526e2aeb687",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "ae0c097d94d3e3fc1aaa6e003e1bce4779d371f2",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Pack-authored ordinary animation writer proposal from local DeepSeek; independently validated exact bytes and synthetic timings in isolated Python.",
           "license": "MIT",
           "source_hash": "a61ed371a946736183e03fe091825fc70d8b4e82351c0ec25d7335400e4f7740",
@@ -37175,7 +37195,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a61ed371a946736183e03fe091825fc70d8b4e82351c0ec25d7335400e4f7740",
+      "output_hash": "1429e171f842f3fc86e5cd9d8b2caf611bb9505301e44d16fccbc8c506f09ba8",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -62857,6 +62877,29 @@
       "output_path": "promotions/receipts/d3876ad26ab13e39314e0e48.json"
     },
     {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/94266da0d13b9e9bbaf3af46.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 9df71ce (dayz-model-pipeline, dayz-texture-pipeline, dayz-vehicles). Receipt 94266da0d13b9e9bbaf3af46 completed at 2026-12-27T21:32:21.292921+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "ad0707ec0ed5e264442fefe2e50f90b345bb5a5f30a066b7839ea60b0fdbe3bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/94266da0d13b9e9bbaf3af46.json",
+          "source_revision": "pbr-to-super-receipt@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "ad0707ec0ed5e264442fefe2e50f90b345bb5a5f30a066b7839ea60b0fdbe3bb",
+      "output_path": "promotions/receipts/94266da0d13b9e9bbaf3af46.json"
+    },
+    {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -63559,6 +63602,28 @@
       "license": "MIT",
       "output_hash": "e62630467d41c74e5b02d1d8bb2785c173798b28ec91afa36d954c18ce49e964",
       "output_path": "tools/dayz-auto-remesh/tests/test_uv_stats_sparse_grid.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored independent regression for ordinary signed zero and first nonfinite component labels and offsets.",
+          "license": "MIT",
+          "source_hash": "5b85904b15c2594091c7c8bd90b9197c860b5ff842f6bad800443c1d216eb25a",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
+          "source_revision": "ae0c097d94d3e3fc1aaa6e003e1bce4779d371f2",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "5b85904b15c2594091c7c8bd90b9197c860b5ff842f6bad800443c1d216eb25a",
+      "output_path": "tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },

@@ -1,6 +1,7 @@
 from enum import IntEnum
 from pathlib import Path
 import struct
+import math
 
 from .binary import (
     BinaryReader,
@@ -217,6 +218,7 @@ def read_seanim_bytes(data):
             if not presence & presence_flag:
                 continue
             key_count = reader.unpack(frame_format)[0]
+            vector_format = str(components) + scalar_format
             record_size = frame_size + components * scalar_size
             reader.require_count(key_count, record_size, key_name)
             for _ in range(key_count):
@@ -229,17 +231,11 @@ def read_seanim_bytes(data):
                         % (frame, frame_count),
                         frame_offset,
                     )
-                values = []
-                for component in range(components):
-                    value_offset = reader.offset
-                    value = reader.unpack(scalar_format)[0]
-                    values.append(
-                        _finite_at(
-                            value,
-                            labels[component],
-                            value_offset,
-                        )
-                    )
+                value_offset = reader.offset
+                values = list(reader.unpack(vector_format))
+                if not all(map(math.isfinite, values)):
+                    for component, value in enumerate(values):
+                        _finite_at(value, labels[component], value_offset + component * scalar_size)
                 bone[key_name].append({"frame": frame, "value": values})
         bones.append(bone)
 
