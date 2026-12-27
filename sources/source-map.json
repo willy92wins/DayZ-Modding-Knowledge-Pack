@@ -15973,7 +15973,7 @@
           "decision": "merge",
           "decision_evidence": "Without DAYZ_MCP_KEYFILE, the default is the key file of a clone if that file exists, as before, and otherwise the one of a 2.0 install without a clone, %LOCALAPPDATA%\\DayZ_MCP\\dayz_mcp.key. The three cases were run; nothing else changed.",
           "license": "MIT",
-          "source_hash": "c2a21dba48334e06a1d4b6daa1d77a3540d9e17510a4decfbfe9406719dde74e",
+          "source_hash": "f08aa7df5ecb214df24076c9e8064d617418b2520638d802cabf1a80039a7839",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
           "source_revision": "input-override-reach@2026-12-27",
@@ -15981,7 +15981,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c2a21dba48334e06a1d4b6daa1d77a3540d9e17510a4decfbfe9406719dde74e",
+      "output_hash": "f08aa7df5ecb214df24076c9e8064d617418b2520638d802cabf1a80039a7839",
       "output_path": "skills/dayz-mcp-verify/references/drive_ladder.py",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -34404,7 +34404,7 @@
           "decision": "merge",
           "decision_evidence": "Registers CLAIM-MCPV-INPUT-OVERRIDE-REACH-130, CLAIM-ENFORCE-DEFINES-LOAD-ORDER-130 and CLAIM-TEST-DIAG-CLIENT-REFUSED-130, and moves the line ranges of the existing claims below the new text by the lines it adds.",
           "license": "MIT",
-          "source_hash": "fa4b5959635f3088950fa89f631cf30f9ad818f434f7809fbe9949a2ff1c62bc",
+          "source_hash": "bb6704a4d80b144865e20a517d03ef52adf62f509c24a1355ec6d150f053a1d9",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "input-override-reach@2026-12-27",
@@ -34412,7 +34412,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "fa4b5959635f3088950fa89f631cf30f9ad818f434f7809fbe9949a2ff1c62bc",
+      "output_hash": "bb6704a4d80b144865e20a517d03ef52adf62f509c24a1355ec6d150f053a1d9",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -51526,7 +51526,7 @@
           "decision": "merge",
           "decision_evidence": "New section after the roboclients one on what an input override reaches on DayZDiag 1.30.164484: the view actions, a mod's own reads staying 0, the server returning false, the door for a mod's own key with the ReadAction function, and what was not measured.",
           "license": "MIT",
-          "source_hash": "bf196746b814bd7b4db217f8366c617056b264915a9c344106af629903f64154",
+          "source_hash": "d082a7bb44f4436b45c5cbf27fb50e859e78c373bc666ceed883db0fe4b16d94",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "input-override-reach@2026-12-27",
@@ -51534,7 +51534,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "bf196746b814bd7b4db217f8366c617056b264915a9c344106af629903f64154",
+      "output_hash": "d082a7bb44f4436b45c5cbf27fb50e859e78c373bc666ceed883db0fe4b16d94",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"

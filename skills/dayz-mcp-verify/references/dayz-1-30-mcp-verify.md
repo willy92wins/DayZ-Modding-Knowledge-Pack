@@ -160,10 +160,10 @@ calls at `:179-180` and `:187-188`). DayZDiag 1.30 compiles it on both ends. The
 it on the client, on foot and seated, in first person: `UAAimRight` at 0.1, 0.5, 1.0 and 2.0 turned the
 camera about 18, 91, 183 and 365 degrees per second; `UAAimUp` and `UAAimDown` at 0.3, about 55 either way
 (54.5 to 54.9 up, -54.5 to -55.1 down); that is about 182 degrees per second for a held value of 1.0. In a
-seat the turn stops at the seat's limit: in a `CivilianSedan`, one step after another without looking back to the
-front, 0.1 and 0.5 turned as on foot, 1.0 met the limit (an average of 6.7 degrees per second for the passenger
-and 8.6 for the driver) and 2.0 turned nothing more. From there `UAAimLeft` at 0.5 still gave -91. `SyncedRemoveOverride` returned true on the client and nothing
-stayed after it.
+seat the turn stops at the seat's limit. In a `CivilianSedan`, with the steps one after another and the view never
+turned back, 0.1 and 0.5 turned as on foot, 1.0 met the limit (an average of 6.7 degrees per second for the
+passenger and 8.6 for the driver) and 2.0 turned nothing more. From there `UAAimLeft` at 0.5 still gave -91.
+`SyncedRemoveOverride` returned true on the client and nothing stayed after it.
 
 In the version after 2.0, `input_trigger(kind="input", phase="hold", inputs={"UAAimRight": 0.5}, hold_s=1)`
 makes that call on the client (the default `authority="client"`) and turns the view about 91 degrees in that
