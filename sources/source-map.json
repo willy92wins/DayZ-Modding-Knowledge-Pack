@@ -23844,10 +23844,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary material text reuse and regression test, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "7a266c50c2549252b5df8d4541bbe9607a8b65418fd330f203c0faf657a8392e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "e1efe270402a31efa469d7e1bdbed7aa66f04a0c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3eccd6b4874ceaa24c0445dbb5c94513b18f9b7acdd95c26603b40358cfc2de8",
+      "output_hash": "7a266c50c2549252b5df8d4541bbe9607a8b65418fd330f203c0faf657a8392e",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24472,10 +24482,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary material text reuse and regression test, local DeepSeek proposal independently validated offline by Dot.",
+          "license": "MIT",
+          "source_hash": "076853c0c8b4e0f2c65fce4eb917d736af84dfc1b80bcfe3ef38f3c2f08ab635",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
+          "source_revision": "e1efe270402a31efa469d7e1bdbed7aa66f04a0c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7e26d0b085541f1e91c732817c276bbfeee8726c261fa7a17e3451b2bfaff2a",
+      "output_hash": "076853c0c8b4e0f2c65fce4eb917d736af84dfc1b80bcfe3ef38f3c2f08ab635",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_lint_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
