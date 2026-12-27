@@ -332,6 +332,9 @@ def test_calm_quiet_mixed_decimal_fraction_errors_match_original(
     {"limit": 1, "strength": 1, "threshold": 0},
     {"limit": np.int64(1), "strength": np.int64(1),
      "threshold": np.int64(0)},
+    {"limit": np.longdouble("0.350000000000000000001"),
+     "strength": np.longdouble("0.699999999999999999999"),
+     "threshold": np.longdouble("0.200000000000000000001")},
     {"strength": _FloatSubclass(0.7)},
 ])
 @pytest.mark.parametrize("mixed", [False, True])
@@ -341,3 +344,107 @@ def test_calm_numpy_scalar_integer_and_float_subclass_match_original(
     if mixed:
         arr[1, 1] = (255, 128, 255)
     _assert_matches_original(_img(arr), **kwargs)
+
+
+def _outcome_with_warning_policy(func, image, **kwargs):
+    import warnings
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        with np.errstate(under="warn"):
+            outcome = _outcome(func, image, **kwargs)
+    return ([(item.category, str(item.message)) for item in caught],
+            outcome)
+
+
+class _ThresholdComparator:
+    def __init__(self, value):
+        self.value = value
+
+    def __float__(self):
+        return self.value
+
+    def __lt__(self, other):
+        return self.value < other
+
+    def __ge__(self, other):
+        return other <= self.value
+
+
+@pytest.mark.parametrize("kwargs", [{"strength": 5e-324},
+                                    {"limit": 5e-324}])
+def test_calm_underflow_default_policy_matches_original(kwargs):
+    arr = np.tile(np.array((128, 128, 0), dtype=np.uint8), (2, 2, 1))
+    _assert_matches_original(_img(arr), **kwargs)
+    out = _px(cn.calm_normals(_img(arr), **kwargs))
+    expected = np.tile(np.array((128, 128, 255), dtype=int), (2, 2, 1))
+    assert (out == expected).all()
+
+
+@pytest.mark.parametrize("kwargs, message", [
+    ({"strength": 5e-324}, "underflow encountered in multiply"),
+    ({"limit": 5e-324}, "underflow encountered in divide"),
+])
+def test_calm_underflow_raise_policy_matches_original(kwargs, message):
+    img = _img(np.tile(np.array((128, 128, 0), dtype=np.uint8), (2, 2, 1)))
+    with np.errstate(under="raise"):
+        for func in (_original_calm_normals, cn.calm_normals):
+            with pytest.raises(FloatingPointError) as excinfo:
+                func(img, **kwargs)
+            assert str(excinfo.value) == message
+
+
+@pytest.mark.parametrize("kwargs", [{"strength": 5e-324},
+                                    {"limit": 5e-324}])
+def test_calm_underflow_warn_policy_matches_original(kwargs):
+    img = _img(np.tile(np.array((128, 128, 0), dtype=np.uint8), (2, 2, 1)))
+    expected_warnings, expected = _outcome_with_warning_policy(
+        _original_calm_normals, img, **kwargs)
+    actual_warnings, actual = _outcome_with_warning_policy(
+        cn.calm_normals, img, **kwargs)
+    assert actual_warnings == expected_warnings
+    assert actual[0] == expected[0] == "ok"
+    assert (actual[1] == expected[1]).all()
+
+
+def test_calm_quiet_extreme_z_clipping_with_threshold_two():
+    arr = np.tile(np.array((255, 255, 0), dtype=np.uint8), (4, 4, 1))
+    _assert_matches_original(_img(arr), threshold=2.0)
+    out = _px(cn.calm_normals(_img(arr), threshold=2.0))
+    expected = np.tile(np.array((255, 255, 128), dtype=int), (4, 4, 1))
+    assert (out == expected).all()
+
+
+def test_calm_input_pillow_bytes_unchanged_even_modifying_result():
+    arr = np.tile(np.array(FLAT, dtype=np.uint8), (4, 4, 1))
+    arr[1, 1] = (255, 128, 255)
+    img = _img(arr)
+    before = img.tobytes()
+    out = cn.calm_normals(img)
+    assert img.tobytes() == before
+    out.putpixel((0, 0), (1, 2, 3))
+    assert img.tobytes() == before
+
+
+@pytest.mark.parametrize("size", [(0, 4), (4, 0), (1, 8), (8, 1), (1, 1),
+                                  (2, 1), (1, 2)])
+def test_calm_empty_rectangular_and_thin_shapes_match_original(size):
+    width, height = size
+    if width and height:
+        arr = np.tile(np.array(FLAT, dtype=np.uint8), (height, width, 1))
+        arr[0, 0] = (255, 128, 255)
+        arr[height - 1, width - 1] = (0, 128, 255)
+        image = _img(arr)
+    else:
+        image = Image.new("RGB", size)
+    expected = _assert_matches_original(image)
+    if not (width and height):
+        assert expected[0] == "err"
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_calm_custom_threshold_comparator_matches_original(mixed):
+    arr = np.tile(np.array(FLAT, dtype=np.uint8), (4, 4, 1))
+    if mixed:
+        arr[1, 1] = (255, 128, 255)
+    _assert_matches_original(_img(arr), threshold=_ThresholdComparator(0.2),
+                             limit=0.1, strength=0.6)

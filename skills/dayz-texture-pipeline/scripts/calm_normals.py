@@ -84,8 +84,9 @@ def calm_normals(image, *, limit: float = 0.35, strength: float = 0.7,
 
     exact_float = (type(limit) is float and type(strength) is float
                    and type(threshold) is float)
+    optimized = exact_float and np.geterr().get("under") == "ignore"
 
-    if exact_float and quiet.size and quiet.all():
+    if optimized and quiet.size and quiet.all():
         x_out = x_orig
         y_out = y_orig
     else:
@@ -95,10 +96,10 @@ def calm_normals(image, *, limit: float = 0.35, strength: float = 0.7,
         rescale = np.ones_like(length_smooth)
         over = length_smooth > limit
         rescale[over] = limit / length_smooth[over]
-        if exact_float:
+        if optimized:
             x_smooth *= rescale
-            y_smooth *= rescale
             x_smooth *= strength
+            y_smooth *= rescale
             y_smooth *= strength
             x_out = np.where(quiet, x_orig, x_smooth)
             y_out = np.where(quiet, y_orig, y_smooth)
