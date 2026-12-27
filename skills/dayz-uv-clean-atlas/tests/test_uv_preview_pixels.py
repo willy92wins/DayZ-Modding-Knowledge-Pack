@@ -16,7 +16,7 @@ try:
 finally:
     random.setstate(_import_state)
 
-def check(size):
+def check(size, pattern="square"):
     mesh = bpy.data.meshes.new("decorative_preview_fixture")
     obj = None
     image = None
@@ -25,6 +25,10 @@ def check(size):
         mesh.update()
         layer = mesh.uv_layers.new(name="UVMap")
         pts = [(0.25,0.25),(0.75,0.25),(0.75,0.75),(0.25,0.75)]
+        if pattern == "diamond":
+            pts = [(0.5,0.25),(0.75,0.5),(0.5,0.75),(0.25,0.5)]
+        elif pattern == "offtile":
+            pts = [(-0.25,0.25),(0.5,0.25),(0.5,0.75),(-0.25,0.75)]
         for i, p in enumerate(pts):
             layer.data[i].uv = p
         obj = bpy.data.objects.new("decorative_preview_fixture", mesh)
@@ -42,6 +46,12 @@ def check(size):
                 for x in range(size):
                     dark = ((x in (lo,hi) and lo<=y<=hi) or
                             (y in (lo,hi) and lo<=x<=hi))
+                    if pattern == "diamond":
+                        mid = (size-1)//2
+                        dark = abs(x-mid) + abs(y-mid) == (size-1)//4
+                    elif pattern == "offtile":
+                        mid = (size-1)//2
+                        dark = (y in (lo,hi) and 0<=x<=mid) or (x==mid and lo<=y<=hi)
                     rgb = 0.0 if dark else 1.0
                     i = (y*size+x)*4
                     assert pixels[i:i+4] == (rgb,rgb,rgb,1.0), (size,x,y,pixels[i:i+4])
@@ -58,7 +68,10 @@ def check(size):
 def test_exact_layout_pixels():
     for size in (16,32):
         check(size)
+    for size in (17,33):
+        for pattern in ("diamond", "offtile"):
+            check(size, pattern)
 
 if __name__ == "__main__":
     test_exact_layout_pixels()
-    print("PASS: exact 16px and 32px UV preview pixels and unchanged UV data")
+    print("PASS: six exact UV preview pixel fixtures, including diagonal and off-tile lines")

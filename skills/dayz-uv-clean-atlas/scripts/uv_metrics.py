@@ -142,14 +142,13 @@ def draw_layout(obj, path, size=1400):
             segs.append((a.x, a.y, b.x, b.y))
     bpy.ops.object.mode_set(mode='OBJECT')
     buf = bytearray([255]) * (size*size*4)
-    def setpx(x, y):
-        if 0 <= x < size and 0 <= y < size:
-            o = (y*size+x)*4; buf[o]=0; buf[o+1]=0; buf[o+2]=0; buf[o+3]=255
     def line(x0, y0, x1, y1):
         x0=int(x0*(size-1)); y0=int(y0*(size-1)); x1=int(x1*(size-1)); y1=int(y1*(size-1))
+        b = buf; s = size
         dx=abs(x1-x0); dy=-abs(y1-y0); sx=1 if x0<x1 else -1; sy=1 if y0<y1 else -1; err=dx+dy
         while True:
-            setpx(x0, y0)
+            if 0 <= x0 < s and 0 <= y0 < s:
+                o = (y0*s+x0)*4; b[o]=0; b[o+1]=0; b[o+2]=0
             if x0==x1 and y0==y1:
                 break
             e2=2*err
