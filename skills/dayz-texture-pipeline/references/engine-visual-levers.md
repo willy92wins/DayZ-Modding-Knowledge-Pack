@@ -13,6 +13,7 @@ deduction say so. Each lever that vanilla uses can be copied from the file cited
 | [Emissive map](#emissive-map-stage8-of-super), `Stage8` of `Super` | 85 materials | whether `_co` still multiplies the light |
 | [Wind on cloth](#cloth-moved-by-the-wind), `TreeNoFade` + `plantWind[]` | flags, camouflage nets, tarps, hat braids | how far each number moves the cloth |
 | [Layer from above](#a-layer-from-above-snow-dust-moss) | 25 `Super`, 35 `Multi` | on a small object |
+| [Moving UVs](#textures-that-move-by-themselves) | nobody | everything |
 | [Values from script](#material-values-from-script) | post-process only | on the material of an object |
 | [BC7 images](#image-formats) | the engine's own images | on an object |
 
@@ -134,6 +135,19 @@ class Stage12 { texture="#(argb,8,8,3)color(1,0.5,0.25,1,SMDI)"; texGen="1"; };
 The final image (bloom, grain, colour grading, depth of field) is changed with `PPEManager`: see `dayz-environment-hazards`,
 `references/ppe-requester-lifecycle.md`.
 
+## Textures that move by themselves
+
+(claim: CLAIM-TEX-MOVING-UV) The way that was tried in game is to swap `_co` frames from script (`SKILL.md`, "Animated texture by swapping `_co` frames"). The engine has three more that no vanilla object uses.
+All are leads:
+
+- **`uvSource="TexWaterAnim"` and `"TexShoreAnim"`** in a stage of an `.rvmat`: coordinates that move with the water, going by their names. The list of the engine is `Tex`, `Tex1`, `None`, `WorldPos`,
+  `WorldNorm`, `Norm` and these two. Vanilla reads `Tex` in 38,814 stages, `Tex1` in 2,945 and `WorldPos` in 530, always for the colour of trees in `Stage3`; the other four words, in none.
+- **`TCModFuncs`** in an `.emat`: `TCModShift` (`ShiftU`, `ShiftV`), `TCModScale` (`ScaleU`, `ScaleV`, `CenterU`, `CenterV`) and `TCModRotate` (`Rotate`), each for one `UVChannel`. No vanilla file shows how
+  to write them.
+- **Numbered images** (`name.01.paa`, `name.02.paa`), the animated texture of Arma: the program still has its class, and the pattern `%s%02d%s` next to the text of its texture loader.
+
+The tracks of a tank do not scroll by themselves as in Arma: the config words that did it there (`selectionLeftOffset`, `selectionRightOffset`) are not in the program.
+
 ## Water, and a hole in the water
 
 (claim: CLAIM-TEX-WATER-MATERIAL) Ponds, rivers and frozen lakes are flat models with an `.emat` of class `MatWaterPool` and a stub `.rvmat` of the same name whose two shaders are `CalmWater`. To
@@ -202,6 +216,21 @@ with a BC7 encoder that uses one of its eight modes, next to ImageToPAA:
 
 It takes twice the memory of DXT1 and the same as DXT5. Nobody has checked here whether an object accepts it, so `.paa` is still the rule.
 
+## Procedural textures
+
+(claim: CLAIM-TEX-PROCEDURAL-CENSUS) Textures that are a formula, `#(format,width,height,mips)function(arguments)`. Vanilla objects use four:
+
+| Function | Stages | Where |
+|---|---:|---|
+| `color(r,g,b,a,suffix)` | 26,829 | any stage: the neutral value of a map that is not needed |
+| `fresnel(n,k)` | 5,732 | `Stage6` (`pbr-to-super.md`) |
+| `fresnelGlass(n)` | 201 | `Stage6` of glass (`rvmat-cookbook.md`) |
+| `irradiance(power)` | 35 | `Stage6` in 34 of them, with power 3 |
+
+The program still parses five more from Arma, going by the message it keeps for bad arguments in each: `perlinNoise`, `dither`, `treeCrown`, `treeCrownAmb` and `waterIrradiance`. No vanilla object uses them, so
+they are leads. In Arma `perlinNoise(xScale,yScale,min,max)` draws noise: here it could give a cheap detail map in `Stage2` or a macro map in `Stage3`. `R2T`, the live image of Arma, is only a name in
+that list, with no message of its own.
+
 ## Keys that exist and will not help an object
 
 (claim: CLAIM-TEX-RARE-KEYS-CENSUS) From the 9,624 vanilla `.rvmat` that are not terrain:
@@ -260,5 +289,6 @@ One photograph each, next to the same object without the lever, as in `pbr-to-su
 - A sphere with the projected layer: at what slope does it start, and does it follow the object when it turns?
 - `SetParam("Emissive", …)` on the `.rvmat` of an object, and on an `.emat`.
 - One image as `.paa` and as BC7 `.edds` on the same face.
+- `perlinNoise` in `Stage2` and in `Stage3`: does the engine draw it?
 - The spheres of `pbr-to-super.md` with the light table of Sakhal and with that of Nasdara.
 - A red, a green and a white lamp through goggles.

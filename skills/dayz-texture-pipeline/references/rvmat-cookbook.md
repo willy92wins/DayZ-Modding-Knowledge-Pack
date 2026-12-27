@@ -50,6 +50,8 @@ Evidence:
 
 - A vanilla detail map is grey around the middle (mean level 122 of 255, standard deviation 22) and repeats about 7 times per axis (1 to 20 between
   the 10th and the 90th percentile). A macro map is nearly always used once.
+- **Stage2 also takes a map with colour.** Bloody trousers put `dz\characters\data\blood_co.paa` there (21 materials), and five quarry, sawmill and mound materials a `_cdt`.
+  The colour is multiplied by twice the map (measured with grey), so a red one should tint without touching the `_co` (deduced).
 - So vanilla keeps tiled detail for walls and rocks, and a weapon takes its fine relief from its own `_co`, `_nohq` and `_smdi`. A detail map only
   multiplies the colour; it changes neither the gloss nor the relief (`pbr-to-super.md`).
 

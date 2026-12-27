@@ -4304,7 +4304,7 @@
           "decision": "merge",
           "decision_evidence": "Unreleased entries for pbr-to-super.md, pbr_to_dayz.py --profile, the measurements and censuses of 2026-12-27, engine-visual-levers.md and the greyscale PNG check. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "558b358741699d539cc3fd5c592d2772b2dc796ac68a8eea27b870b8b5bca721",
+          "source_hash": "54210144d14fa66db04d43d6477c6a47ae9f930315fd7621081163710d7da62b",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -4312,7 +4312,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "558b358741699d539cc3fd5c592d2772b2dc796ac68a8eea27b870b8b5bca721",
+      "output_hash": "54210144d14fa66db04d43d6477c6a47ae9f930315fd7621081163710d7da62b",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23169,7 +23169,7 @@
           "decision": "merge",
           "decision_evidence": "Routes PBR work to pbr-to-super.md, names the --profile option and puts the Super conversion before MatPBR. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "6e8921eba7522af95442c64f355153c7a11c3405674cfbae9907adf588c4f725",
+          "source_hash": "2648d9c3eec676fd72b0016942d5ff4fbfd92b08e7d041bec489bba1da8e77dc",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23177,7 +23177,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "6e8921eba7522af95442c64f355153c7a11c3405674cfbae9907adf588c4f725",
+      "output_hash": "2648d9c3eec676fd72b0016942d5ff4fbfd92b08e7d041bec489bba1da8e77dc",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23653,7 +23653,7 @@
           "decision": "merge",
           "decision_evidence": "specularPower sets the strength of the sun highlight; pointer to the measured environment images; what emmisive[] does, measured in game; censuses of detail and macro maps and of plant, skin and hair shaders. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "64855dcaac70b793bc8aae6db47a7e6223f94a860021abef40d2568fee4a9bd6",
+          "source_hash": "ee9e1b5a0d18195376e53e6d843cf78995636df557a9662dcdb8f178b05ad27b",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23661,7 +23661,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "64855dcaac70b793bc8aae6db47a7e6223f94a860021abef40d2568fee4a9bd6",
+      "output_hash": "ee9e1b5a0d18195376e53e6d843cf78995636df557a9662dcdb8f178b05ad27b",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -34122,7 +34122,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "a98ea473f8ba6631469e98a7334e0c078e63fdb806fc4d6103862d1a298108b3",
+          "source_hash": "f7c035ae061c713dd84d644c996c095ee2a7fd835ef973d8a76230c540080e6f",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -34130,7 +34130,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "a98ea473f8ba6631469e98a7334e0c078e63fdb806fc4d6103862d1a298108b3",
+      "output_hash": "f7c035ae061c713dd84d644c996c095ee2a7fd835ef973d8a76230c540080e6f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -62045,7 +62045,7 @@
           "decision": "adopt",
           "decision_evidence": "Original notes: what vanilla files, vanilla scripts and the text strings of the diagnostic build say about visual features outside the seven stages of Super, with own counts and calculations. No game files included. (2026-12-27)",
           "license": "MIT",
-          "source_hash": "612f8d06f228f3a44ae1ab1c710bbc8a1bbd67466e2d38317342a3720086d542",
+          "source_hash": "b3c52ed85de9a20025ca6ee8f98a676e39d220d12ec30b68426fc20ae5413721",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -62053,7 +62053,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "612f8d06f228f3a44ae1ab1c710bbc8a1bbd67466e2d38317342a3720086d542",
+      "output_hash": "b3c52ed85de9a20025ca6ee8f98a676e39d220d12ec30b68426fc20ae5413721",
       "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "source_verified"
