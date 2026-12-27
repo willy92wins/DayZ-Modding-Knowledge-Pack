@@ -32308,10 +32308,20 @@
           "source_path": "uv-clean-atlas/scripts/uv_shelf_pack.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV atlas optimization proposed by local DeepSeek and validated offline in Blender.",
+          "license": "MIT",
+          "source_hash": "cc52607654413a076405d527d971bd17c421dce4a1ca01b55b80f16376a4f186",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_shelf_pack.py",
+          "source_revision": "e5722040f15e6ea6942e92543a8b78c29ffc197d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f2e56b18215bcd1034090ba5e5b4fada6da0465197f0b64be372e1b3b41d85c2",
+      "output_hash": "cc52607654413a076405d527d971bd17c421dce4a1ca01b55b80f16376a4f186",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_shelf_pack.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -62588,6 +62598,28 @@
       "output_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
       "output_path": "skills/dayz-object-placement/tests/test_place_object.py",
       "routing_artifact_id": "skill/dayz-object-placement",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Dot-authored focused regression fixtures for connected and seamed decorative tiles and rotated strips; golden coordinates from the prior packer.",
+          "license": "MIT",
+          "source_hash": "7971efc5c6d16b0bb580f50bd60d6ad37a6b9a328ee82ace16c15d394eef1879",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
+          "source_revision": "e5722040f15e6ea6942e92543a8b78c29ffc197d",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7971efc5c6d16b0bb580f50bd60d6ad37a6b9a328ee82ace16c15d394eef1879",
+      "output_path": "skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
+      "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
     }
   ]
