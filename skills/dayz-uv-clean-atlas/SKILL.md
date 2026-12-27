@@ -29,10 +29,10 @@ professional game livery template (whole car side = ONE island, roof, hood, door
 
 1. **Islands = semantic panels.** ~15–45 meaningful islands for a full vehicle body.
    A human must identify each island ("that's the left fender") without a legend.
-2. **Zero overlap, proven.** Monte-Carlo overlap has a noise floor (~0.06–0.15%);
-   "no overlap" may only be claimed from an exact SAT check with **0 pairs**
-   (`scripts/sat_gate.py`). Never claim it from MC numbers.
-   **A SAT=0 is bounded by the triangles that entered the test - see 2b.**
+2. **No detected inter-face overlap with complete coverage.** Monte-Carlo overlap has a noise floor (~0.06–0.15%);
+   require SAT **0 pairs**, **excluded=0** and nonempty evaluated coverage
+   (`scripts/sat_gate.py`). Never infer it from MC numbers or a numeric-only pair count.
+   **The result is bounded by distinct faces, area and projection tolerances - see 2b.**
 3. **Moderate stretch is acceptable.** Uniform texel density (p05/p95 within roughly
    0.8–1.5 of median) beats zero distortion. Chasing zero distortion is exactly what
    fragments atlases into confetti — that trade is the root failure this skill fixes.
@@ -46,10 +46,10 @@ professional game livery template (whole car side = ONE island, roof, hood, door
 
 **LL-371** — Any gate that filters part of its input must publish total / evaluated / filtered in verdict; non-zero filtered bounds PASS to what entered. SAT=0 is not atlas-done if collapsed faces were skipped.
 
-`scripts/sat_gate.py:22` skips any triangle whose UV area is `<= 1e-14` before pairing it,
-because a degenerate triangle cannot overlap anything. So an unwrap that COLLAPSES faces to
-zero UV area does not fail the gate - it vanishes from it, and the worse the collapse the
-cleaner the verdict reads.
+`scripts/sat_gate.py` admits fan triangles with UV area `> 1e-14`; smaller, collapsed or
+other filtered triangles do not enter pair testing. Previously an unwrap that collapsed faces to
+zero UV area could read clean; the report now exposes total/evaluated/excluded fan triangles
+and incomplete coverage. These are triangle counts, not collapsed face counts.
 
 Measured on the LFQuad material groups: a chrome group was shipped as "done, zero overlap
 proven by exact SAT, 17 islands, 14140 px/m" while **31.0% of its faces were collapsed**; the
@@ -146,11 +146,11 @@ SAT_PRE_FINISH: pairs=3 faces=6     # mm2-slivers, expected small
 STRAIGHTEN: loops=17 corners=1072   # panels whose outlines were smoothed
 EXCISE: 9 residual offender faces   # or STRAIGHTEN_ROLLBACK_EARLY on hostile meshes
 SHELF_PACK: islands=54 panels=30 strips=9 specks=15
-SAT_VERDICT: pairs=0 (ZERO OVERLAP PROVEN)   # the release gate
+SAT_VERDICT: pairs=0 total=N evaluated=N excluded=0 ... (no inter-face overlap at configured tolerances) # N is the measured fan-triangle count, illustrative
 METRICS[...] islands=54 overlap=0.09% density_p05/p50/p95=0.85/1.00/1.20
 ```
 
-- `overlap` (MC) at 0.0–0.15% with `SAT_VERDICT: pairs=0` = clean; report the SAT.
+- `overlap` (MC) at 0.0–0.15% is an indicator only; report SAT pair count, nonempty coverage, excluded=0, and distinct-face/tolerance scope.
 - `STRAIGHTEN_ROLLBACK*` lines are the safety valves working, not failures: the
   mesh keeps the (already validated) un-straightened layout.
 - `islands` far above `3× SHELLS` → `min_faces` too small, or mesh health junk.
@@ -166,8 +166,8 @@ METRICS[...] islands=54 overlap=0.09% density_p05/p50/p95=0.85/1.00/1.20
 
 ## Auditing an existing UV set
 
-- `scripts/sat_gate.py` — exact overlap verdict + offender face diagnostics:
-  `blender -b <file.blend> -P sat_gate.py -- <object_name>`
+- `scripts/sat_gate.py` — inter-face overlap, coverage status and offender face diagnostics; check status as well as numeric pairs/exit code:
+  `blender -b <file.blend> --python-exit-code 1 -P sat_gate.py -- <object_name>`
 - `scripts/uv_metrics.py` — import and call `score_and_render(obj, out_dir, tag)`
   for islands / MC overlap / density + layout render (headless-safe rasterizer).
 - For DayZ `.p3d` files audit with `LFQuad_dev\tools\uv_audit.py` instead (works on
@@ -210,7 +210,7 @@ why each was descartado or shortlisted): `references/tool-research.md`.
   Same for `loop.index`: not guaranteed initialized — key corners by
   `(face.index, vert.index)`.
 - Zero-length face normals exist in real meshes; guard every `Vector.angle()`.
-- MC overlap has a noise floor; only SAT=0 proves zero overlap (July 2026 lesson).
+- MC overlap has a noise floor; SAT=0 only supports no detected inter-face overlap at the configured tolerances and complete, nonempty coverage.
 - One guard round only — fold-guard iteration cascades island count (32→84 measured).
 - Boundary smoothing: pure closed-curve Laplacian is curve-shortening flow — it
   collapses boundaries into the island (measured 605k SAT pairs). Use Taubin

@@ -247,7 +247,7 @@ def restore_uvs(buf):
 
 # (straightening runs AFTER the SAT finisher: the pinned re-solve re-packs the
 # unpinned islands over the pinned ones, which is phantom cross-island overlap
-# that the shelf pack removes anyway — judge only the FINAL packed SAT)
+# that the shelf pack removes anyway â€” judge only the FINAL packed SAT)
 
 # --- 5. SAT finisher ---
 def sat_offenders():
@@ -255,16 +255,35 @@ def sat_offenders():
     bm2.from_mesh(me)
     bm2.faces.ensure_lookup_table()
     uv = bm2.loops.layers.uv.active
+    total_tris = 0
     tris = []
     for f in bm2.faces:
         loops = f.loops[:]
         p2 = [l[uv].uv.copy() for l in loops]
         for i in range(1, len(p2) - 1):
+            total_tris += 1
             a, b, c2 = p2[0], p2[i], p2[i + 1]
             area = abs((b[0] - a[0]) * (c2[1] - a[1]) - (c2[0] - a[0]) * (b[1] - a[1])) * 0.5
             if area > 1e-14:
                 tris.append((f.index, ((a[0], a[1]), (b[0], b[1]), (c2[0], c2[1]))))
     bm2.free()
+    evaluated = len(tris)
+    coverage = {
+        "total": total_tris,
+        "evaluated": evaluated,
+        "excluded": total_tris - evaluated,
+    }
+    if not tris:
+        print(
+            f"SAT_COVERAGE: total={coverage['total']} evaluated={coverage['evaluated']} "
+            f"excluded={coverage['excluded']} area_threshold=1e-14 "
+            f"projection_epsilon=1e-9 scope=distinct_faces unit=fan_triangles"
+        )
+        raise ValueError(
+            f"sat_offenders: no evaluable triangles "
+            f"(total={coverage['total']} evaluated={coverage['evaluated']} "
+            f"excluded={coverage['excluded']})"
+        )
     def sat(t1, t2, eps=1e-9):
         for ta, tb in ((t1, t2), (t2, t1)):
             for i in range(3):
@@ -310,13 +329,33 @@ def sat_offenders():
     faces = set()
     for a, b in pairs:
         faces.add(a); faces.add(b)
-    return pairs, faces
+    return pairs, faces, coverage
+
+def sat_verdict(pairs, coverage):
+    total = coverage["total"]
+    excluded = coverage["excluded"]
+    fields = (
+        f"total={total} evaluated={coverage['evaluated']} excluded={excluded} "
+        f"area_threshold=1e-14 projection_epsilon=1e-9 scope=distinct_faces unit=fan_triangles"
+    )
+    if pairs:
+        state = "residual overlap"
+        if excluded:
+            state += f"; INCOMPLETE COVERAGE ({excluded}/{total} triangles excluded)"
+    elif excluded:
+        state = (
+            f"INCOMPLETE COVERAGE ({excluded}/{total} triangles excluded); "
+            "zero-overlap not proven"
+        )
+    else:
+        state = "no inter-face overlap at configured tolerances"
+    return f"SAT_VERDICT: pairs={len(pairs)} {fields} ({state})"
 
 def sat_finish(label):
     """Isolate exact-overlap offender faces as speck islands and re-solve.
     Offender faces get their pins cleared so they can relocate; every other pin
     (the straightened boundaries) is respected by the re-unwrap."""
-    pairs, offender_faces = sat_offenders()
+    pairs, offender_faces, _ = sat_offenders()
     print(f"SAT_{label}: pairs={len(pairs)} faces={len(offender_faces)}")
     if len(offender_faces) > 0.01 * nfaces:
         print(f"SAT_FINISHER_{label}_SKIPPED: offender count above safety cap")
@@ -344,7 +383,7 @@ def sat_finish(label):
 
 sat_finish("PRE_FINISH")
 
-# --- 5b. boundary straightening (panels only, local diffusion — no solver) ---
+# --- 5b. boundary straightening (panels only, local diffusion â€” no solver) ---
 snap = snapshot_uvs()
 n_loops, n_corners = uv_straighten.straighten_boundaries(me, iters=10, lam=0.5, rings=5)
 print(f"STRAIGHTEN: loops={n_loops} corners={n_corners}")
@@ -367,7 +406,7 @@ def excise_faces(faces):
     bm2.free()
     me.update()
 
-pairs3, faces3 = sat_offenders()
+pairs3, faces3, _ = sat_offenders()
 EXCISE_CAP = max(40, int(0.001 * nfaces))
 # a large offender set means straightening hurt this mesh: rolling back beats
 # butchering hundreds of faces into specks (measured on the rip: 179 excisions)
@@ -375,7 +414,7 @@ if did_straighten and len(faces3) > EXCISE_CAP:
     print(f"STRAIGHTEN_ROLLBACK_EARLY: {len(faces3)} offenders > cap {EXCISE_CAP}")
     restore_uvs(snap)
     did_straighten = False
-    pairs3, faces3 = sat_offenders()
+    pairs3, faces3, _ = sat_offenders()
 if pairs3 and len(faces3) <= EXCISE_CAP:
     print(f"EXCISE: {len(faces3)} residual offender faces -> micro specks")
     excise_faces(faces3)
@@ -386,16 +425,21 @@ elif pairs3:
 n_isl, n_pan, n_str, n_spk = uv_shelf_pack.shelf_pack(me)
 print(f"SHELF_PACK: islands={n_isl} panels={n_pan} strips={n_str} specks={n_spk}")
 
-pairs2, faces2 = sat_offenders()
-print(f"SAT_FINAL: pairs={len(pairs2)} faces={len(faces2)}")
+pairs2, faces2, coverage2 = sat_offenders()
 if did_straighten and len(pairs2) > 50:
     print(f"STRAIGHTEN_ROLLBACK: final SAT {len(pairs2)} pairs > 50; restoring pre-straighten UVs")
     restore_uvs(snap)
     uv_straighten.clear_pins(me)
     n_isl, n_pan, n_str, n_spk = uv_shelf_pack.shelf_pack(me)
     print(f"SHELF_PACK_AFTER_ROLLBACK: islands={n_isl} panels={n_pan} strips={n_str} specks={n_spk}")
-    pairs2, faces2 = sat_offenders()
-print(f"SAT_VERDICT: pairs={len(pairs2)} ({'ZERO OVERLAP PROVEN' if not pairs2 else 'residual overlap'})")
+    pairs2, faces2, coverage2 = sat_offenders()
+print(
+    f"SAT_FINAL: pairs={len(pairs2)} faces={len(faces2)} "
+    f"total={coverage2['total']} evaluated={coverage2['evaluated']} "
+    f"excluded={coverage2['excluded']} area_threshold=1e-14 "
+    f"projection_epsilon=1e-9 scope=distinct_faces unit=fan_triangles"
+)
+print(sat_verdict(pairs2, coverage2))
 
 os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
