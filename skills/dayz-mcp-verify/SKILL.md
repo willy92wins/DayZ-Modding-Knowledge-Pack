@@ -10,7 +10,7 @@ description: >
   ve/colisiona", automated spawn+capture+raycast, or the vehicle acceptance
   ladder (spawn→render→get-in→drive→wheel direction). Covers static objects,
   items/weapons, buildings without doors and vehicle placement/drivability.
-  Doors, inventory, firing and UI clicks have verbs by dayz-mcp version; UAInput keys stay manual.
+  Doors, inventory, firing and UI clicks have verbs by dayz-mcp version; UAInput keys stay manual through 2.0.
   Also: ScriptConsoleTabRegistry, IsHeadless roboclient, UA_AM_INIT action inject.
 ---
 
@@ -575,8 +575,12 @@ Key takeaways:
 
 ## WHAT IT DOES NOT COVER (ALWAYS declare in report)
 
-- **Player input**: nothing sends OS input, so what a mod reads through `UAInput` stays a manual test;
-  `input_trigger` only reaches script key handlers. The rest of what this list called manual has verbs now
+- **Player input**: nothing sends OS input, so through dayz-mcp 2.0 what a mod reads through `UAInput` stays
+  a manual test and `input_trigger` only reaches script key handlers. The version after 2.0 drives the
+  game's own view actions with `input_trigger(kind="input")` and holds values for a mod that reads its keys
+  through `MCPHeldInput.Get` under `#ifdef DAYZ_MCP_HELD_INPUT` (the dayz-mcp addon loaded), with
+  `authority="server"` for the server: [Turn the view and a mod's own key](references/dayz-1-30-mcp-verify.md#what-an-input-override-reaches-and-the-door-for-a-mods-own-key-measured-2026-12-27).
+  The rest of what this list called manual has verbs now
   (updated 2026-12-26) [EXACT][CLAIM-MCPV-VERBS-BY-RELEASE]. Look for them in your own tool list before you
   declare anything manual:
   - since dayz-mcp 1.0: UI widgets (`ui_tree`, `ui_click`) and giving the game back (`restore_gameplay`);

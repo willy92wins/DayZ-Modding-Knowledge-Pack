@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-mcp-verify`: `references/dayz-1-30-mcp-verify.md` gains what an input override of DayZDiag reaches
+  (DayZDiag 1.30.164484, 2026-12-27): the game's own view actions obey `UAInterface.SyncedOverride` on the
+  client, on foot and seated, but a mod's own script reads 0, `UAMoveForward` and `UAGetOver` do not move the
+  player, the server returns false, and `UAInput.ForceEnable` only feeds `Local*`. In the dayz-mcp version after
+  2.0 `input_trigger(kind="input")` drives actions, and `MCPHeldInput` is what a mod asks for its own key: with it
+  a mod helicopter took off, hovered, turned and landed. `SKILL.md` says when `UAInput` keys stay manual, and
+  without a clone of dayz-mcp `references/drive_ladder.py` uses the key file of a 2.0 install
+  (`%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key`). `dayz-aviation` links the door for a test flight,
+  `dayz-enforce-script-reference` adds that a `defines[]` entry is seen by a mod loaded before the one that
+  declares it in `-mod=`, and `dayz-test-ingame` adds the refusal `0x00020017` to its troubleshooting table.
 - `dayz-texture-pipeline`: `references/pbr-to-super.md` and `pbr_to_dayz.py --profile physical|weapon|tool`. The response of the
   Super shader to `_co`, `_smdi`, `_as`, Stage6, Stage7 and `specularPower` was measured in game (2026-12-26, DayZDiag 1.30.164.484).
   `physical` inverts it, so that the game shows the PBR source for any opaque material, with a `specularPower` taken from the roughness
