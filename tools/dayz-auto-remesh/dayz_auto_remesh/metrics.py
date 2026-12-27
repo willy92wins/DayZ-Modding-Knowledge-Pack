@@ -87,10 +87,20 @@ def topo_stats(obj):
 
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    nonmanifold_edges = sum(1 for edge in bm.edges if not edge.is_manifold)
-    boundary = sum(1 for edge in bm.edges if len(edge.link_faces) == 1)
-    multi = sum(1 for edge in bm.edges if len(edge.link_faces) > 2)
-    loose = sum(1 for edge in bm.edges if len(edge.link_faces) == 0)
+    nonmanifold_edges = 0
+    boundary = 0
+    multi = 0
+    loose = 0
+    for edge in bm.edges:
+        if not edge.is_manifold:
+            nonmanifold_edges += 1
+        linked = len(edge.link_faces)
+        if linked == 1:
+            boundary += 1
+        elif linked > 2:
+            multi += 1
+        elif linked == 0:
+            loose += 1
     nonmanifold_verts = sum(1 for vert in bm.verts if not vert.is_manifold)
 
     seen = set()
