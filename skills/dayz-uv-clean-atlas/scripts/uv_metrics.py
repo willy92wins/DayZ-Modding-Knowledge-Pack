@@ -12,6 +12,9 @@ def count_uv_islands(obj):
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
     uv = bm.loops.layers.uv.active
+    if uv is None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        raise ValueError("No active UV layer")
     bm.faces.ensure_lookup_table(); bm.edges.ensure_lookup_table()
     parent = list(range(len(bm.faces)))
     def find(x):
@@ -53,6 +56,9 @@ def _uv_tris(obj, need_3d=True):
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
     uv = bm.loops.layers.uv.active
+    if uv is None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        raise ValueError("No active UV layer")
     tris3d = []; trisuv = []
     for f in bm.faces:
         loops = f.loops[:]
@@ -134,6 +140,9 @@ def draw_layout(obj, path, size=1400):
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
     uv = bm.loops.layers.uv.active
+    if uv is None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        raise ValueError("No active UV layer")
     segs = []
     for f in bm.faces:
         loops = f.loops[:]; n = len(loops)
