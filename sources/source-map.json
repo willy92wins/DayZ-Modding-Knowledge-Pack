@@ -32068,10 +32068,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored reporting guidance reconciles existing coverage criterion with actual standalone and final atlas output; no new runtime claim.",
+          "license": "MIT",
+          "source_hash": "e939cb08284711a58bba1df331dd80aa7e443d661c906c0bf9085fd4386fa685",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/SKILL.md",
+          "source_revision": "c4e7dbb0188373b16d30947316f07c282b12908e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3ba9a5ddc9172e74da73ea0e494ec8523d14c761a1baff49f1fb8671101522ca",
+      "output_hash": "e939cb08284711a58bba1df331dd80aa7e443d661c906c0bf9085fd4386fa685",
       "output_path": "skills/dayz-uv-clean-atlas/SKILL.md",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -32274,10 +32284,20 @@
           "source_path": "uv-clean-atlas/scripts/uv_clean_atlas.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV atlas SAT coverage reporting proposed by local DeepSeek; Dot clarified fan-triangle unit and verified extracted reporting and mocked rollback offline.",
+          "license": "MIT",
+          "source_hash": "5896a1564f7c21be36f2b3aec13dd1abdabff19ec32921e4262ee0a9ed09ba1f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
+          "source_revision": "c4e7dbb0188373b16d30947316f07c282b12908e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b35d8074f2e10921295243cef91c6a0e50b0ae5dc79d958f2d3f51ee3957c529",
+      "output_hash": "5896a1564f7c21be36f2b3aec13dd1abdabff19ec32921e4262ee0a9ed09ba1f",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -62725,6 +62745,28 @@
       "license": "MIT",
       "output_hash": "7544317536d473238b07673b3fde48d87c30c9e5464d75f86fee1009012f581b",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_sat_coverage.py",
+      "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_final_sat_coverage.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Dot-authored extracted SAT report and mocked rollback regression fixtures, without executing the full unwrap pipeline.",
+          "license": "MIT",
+          "source_hash": "3ce3428a3c5f2799ca21580d6a9239917941acbb10374d162d5807d35ea61322",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_final_sat_coverage.py",
+          "source_revision": "c4e7dbb0188373b16d30947316f07c282b12908e",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "3ce3428a3c5f2799ca21580d6a9239917941acbb10374d162d5807d35ea61322",
+      "output_path": "skills/dayz-uv-clean-atlas/tests/test_final_sat_coverage.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
     }
