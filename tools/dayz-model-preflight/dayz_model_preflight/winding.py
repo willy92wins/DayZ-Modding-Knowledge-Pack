@@ -103,15 +103,9 @@ def check_winding(source_model, target_model, winding):
         target_positions = [
             _position(vertex.point.coords) for vertex in target_face.vertices
         ]
-        matches = [
-            permutation
-            for permutation in itertools.permutations(range(source_arity))
-            if all(
-                math.dist(source_positions[index],
-                          target_positions[permutation[index]]) <= tolerance
-                for index in range(source_arity)
-            )
-        ]
+        matches = _match_permutations(
+            source_positions, target_positions, tolerance, source_arity
+        )
         if len(matches) != 1:
             raise PreflightError(
                 "PREFLIGHT_WINDING_GEOMETRY_MISMATCH",
@@ -146,6 +140,35 @@ def check_winding(source_model, target_model, winding):
                 source_lod_index=source_lod_index,
             ))
     return sort_findings(findings)
+
+
+def _match_permutations(
+    source_positions, target_positions, tolerance, source_arity
+):
+    if source_arity == 4:
+        compatible = [
+            tuple(
+                target_index
+                for target_index in range(source_arity)
+                if math.dist(source_positions[source_index],
+                             target_positions[target_index]) <= tolerance
+            )
+            for source_index in range(source_arity)
+        ]
+        if all(len(options) == 1 for options in compatible):
+            candidate = tuple(options[0] for options in compatible)
+            if len(set(candidate)) == source_arity:
+                return [candidate]
+            return []
+    return [
+        permutation
+        for permutation in itertools.permutations(range(source_arity))
+        if all(
+            math.dist(source_positions[index],
+                      target_positions[permutation[index]]) <= tolerance
+            for index in range(source_arity)
+        )
+    ]
 
 
 def _address(value):
