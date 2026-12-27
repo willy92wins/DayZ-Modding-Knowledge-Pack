@@ -56273,10 +56273,20 @@
           "source_path": "tools/dayz-navmesh-compare/navmesh_tiles.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline terrain asset reader improvement proposed by local DeepSeek; independently validated with the existing synthetic tests and paired timings.",
+          "license": "MIT",
+          "source_hash": "3e1ceed976b1a8bf3732301e69272773d1cfaf063392cf3f33ffcfaed8374801",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/navmesh_tiles.py",
+          "source_revision": "327accd813e24438a8a3642b9abc15dfe77aca70",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d4ff6bf88cef8ba5f05253c2a3824fc81eec2b415cd954547b05e84030bb318c",
+      "output_hash": "3e1ceed976b1a8bf3732301e69272773d1cfaf063392cf3f33ffcfaed8374801",
       "output_path": "tools/dayz-navmesh-compare/navmesh_tiles.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -56381,10 +56391,20 @@
           "source_path": "tools/dayz-navmesh-compare/tests/test_navmesh_tiles.py",
           "source_revision": "kp-update-9821@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline terrain asset reader improvement proposed by local DeepSeek; independently validated with the existing synthetic tests and paired timings.",
+          "license": "MIT",
+          "source_hash": "0ed10590cf02a90d452e87bd63924940744934701e6e5692ca8b227d0e4ce49c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-navmesh-compare/tests/test_navmesh_tiles.py",
+          "source_revision": "327accd813e24438a8a3642b9abc15dfe77aca70",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "58bf4540e989aa00ff1beb6592f53becbda460a0705e5e03c817966d3bcaa3cc",
+      "output_hash": "0ed10590cf02a90d452e87bd63924940744934701e6e5692ca8b227d0e4ce49c",
       "output_path": "tools/dayz-navmesh-compare/tests/test_navmesh_tiles.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
