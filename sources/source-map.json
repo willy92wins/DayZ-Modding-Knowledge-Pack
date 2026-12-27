@@ -62754,10 +62754,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
           "source_revision": "52a43ae30bc07b5b2add8e142eb4a863e7384b0a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Independent Sol fixture feedback: per-case cleanup in finally, isolated atlas AST test runs in standard Python.",
+          "license": "MIT",
+          "source_hash": "968d77301018e717b4d828481cfac253870969146b0e6162cafb2da19bc061aa",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
+          "source_revision": "8245a4160634415f3ded5c874c68287b806932bc",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "32b1d41ed62bedbd9748df4e247498e48fdbd8c5cd22a60c0e0217213337eac7",
+      "output_hash": "968d77301018e717b4d828481cfac253870969146b0e6162cafb2da19bc061aa",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
