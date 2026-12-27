@@ -8,7 +8,12 @@ except ImportError:
     import pytest
     pytest.skip("requires Blender's bpy", allow_module_level=True)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from uv_metrics import mc_overlap
+# Preserve the runner RNG when the legacy module seeds on first import.
+_import_state = random.getstate()
+try:
+    from uv_metrics import mc_overlap
+finally:
+    random.setstate(_import_state)
 
 # Golden scores from the original function at seed 123, spf 17.
 CASES = ((0, False, 100.0), (.6, False, 0.0), (.2, False, 100.0*36/68),
