@@ -237,6 +237,19 @@ class QuoteGuardTests(unittest.TestCase):
                         r"line 3: field 1: stray double quote in unquoted field"):
                     next(guard)
 
+    def test_fast_paths_reset_state_and_field_after_partial_line(self):
+        tool = self.load_tool()
+        for middle in ('x,y\n', '""\n'):
+            with self.subTest(middle=middle):
+                chunks = ['a,', middle, 'bad"quote\n']
+                guard = tool._quote_guard(iter(chunks))
+                self.assertIs(next(guard), chunks[0])
+                self.assertIs(next(guard), chunks[1])
+                with self.assertRaisesRegex(
+                        tool.TableError,
+                        r"^line 3: field 1: stray double quote in unquoted field$"):
+                    next(guard)
+
     def test_stray_quote_after_skipped_plain_rows_keeps_line_and_field(self):
         tool = self.load_tool()
         chunks = [

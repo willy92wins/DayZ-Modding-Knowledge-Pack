@@ -52,16 +52,15 @@ def _quote_guard(lines):
     state, field, n = _START, 1, 0
     for line in lines:
         n += 1
-        if type(line) is str and line.endswith(("\r", "\n")):
-            if (state == _START and line.startswith('"')
+        if state == _START and type(line) is str and line.endswith(("\r", "\n")):
+            if (line.startswith('"')
                     and line.endswith(('"\r\n', '"\n', '"\r'))
                     and _QUOTED_LINE.fullmatch(line)):
                 state, field = _START, 1
                 yield line
                 continue
             if '"' not in line:
-                if state != _QUO:              # only an open quote can survive
-                    state, field = _START, 1
+                state, field = _START, 1
                 yield line
                 continue
         for ch in line:
