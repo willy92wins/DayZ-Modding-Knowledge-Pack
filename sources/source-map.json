@@ -32238,10 +32238,20 @@
           "source_path": "uv-clean-atlas/scripts/export_objs_tri.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic Blender output path DeepSeek proposal independently validated with actual decorative OBJ export and isolated atlas directory statement.",
+          "license": "MIT",
+          "source_hash": "d2745be0fc0a19a70c5f959e43c72ae6db9fcecb51894449437ea02a556119bd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/export_objs_tri.py",
+          "source_revision": "52a43ae30bc07b5b2add8e142eb4a863e7384b0a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e7ef0e815cb6ceb17b74f7c5e65205b67934ec3876e57525a78c6b57dc7391b1",
+      "output_hash": "d2745be0fc0a19a70c5f959e43c72ae6db9fcecb51894449437ea02a556119bd",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/export_objs_tri.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -32334,10 +32344,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
           "source_revision": "9f84608c9ecdebf9d58c712355fb51ba3184e31b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic Blender output path DeepSeek proposal independently validated with actual decorative OBJ export and isolated atlas directory statement.",
+          "license": "MIT",
+          "source_hash": "b14968196b138d5fa86788a76424dbb3211a0eedaeafe99ff40c44501e426f5e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
+          "source_revision": "52a43ae30bc07b5b2add8e142eb4a863e7384b0a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "333aef3e18824b63d4e382d584751ff09940a542235f462da589a672ae4f22e4",
+      "output_hash": "b14968196b138d5fa86788a76424dbb3211a0eedaeafe99ff40c44501e426f5e",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -62718,6 +62738,38 @@
       "output_hash": "f8008b5e7be0da07b6ded35686891de3981179fe5c3a47ecb7c2ecffedb9a4e6",
       "output_path": "skills/dayz-object-placement/tests/test_place_object.py",
       "routing_artifact_id": "skill/dayz-object-placement",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored actual Blender exporter and isolated atlas output directory path fixtures.",
+          "license": "MIT",
+          "source_hash": "32b1d41ed62bedbd9748df4e247498e48fdbd8c5cd22a60c0e0217213337eac7",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
+          "source_revision": "52a43ae30bc07b5b2add8e142eb4a863e7384b0a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Independent Sol fixture feedback: per-case cleanup in finally, isolated atlas AST test runs in standard Python.",
+          "license": "MIT",
+          "source_hash": "968d77301018e717b4d828481cfac253870969146b0e6162cafb2da19bc061aa",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
+          "source_revision": "8245a4160634415f3ded5c874c68287b806932bc",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "968d77301018e717b4d828481cfac253870969146b0e6162cafb2da19bc061aa",
+      "output_path": "skills/dayz-uv-clean-atlas/tests/test_relative_output_paths.py",
+      "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
     },
     {
