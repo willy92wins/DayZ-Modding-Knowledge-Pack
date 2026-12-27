@@ -60626,10 +60626,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
           "source_revision": "6abe8de064ceb7547106a60d9ced0128f743389a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic UV bounds reuse; local DeepSeek proposal independently validated using disposable decorative Blender planes.",
+          "license": "MIT",
+          "source_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
+          "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9b0dbac8e5b13e99ead3d252c92aede154beeaa22d6b3bb8a868f5fc79b55766",
+      "output_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -60756,10 +60766,20 @@
           "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
           "source_revision": "30771db33744577fac635702f3f921562e82bce6",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic UV bounds reuse; local DeepSeek proposal independently validated using disposable decorative Blender planes.",
+          "license": "MIT",
+          "source_hash": "dda3565d99a35821345427914b4838affb42113cf6a966a13d0f23af3356d952",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
+          "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d6a56bf9353e89c21042be20bcdc6ed5ee6d361c23711b5df5c429d68b4c2b52",
+      "output_hash": "dda3565d99a35821345427914b4838affb42113cf6a966a13d0f23af3356d952",
       "output_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
