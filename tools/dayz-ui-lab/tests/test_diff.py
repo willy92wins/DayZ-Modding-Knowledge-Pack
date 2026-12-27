@@ -113,6 +113,110 @@ class DiffTests(unittest.TestCase):
         )
         self.assertEqual(old_visibility, new_visibility)
 
+    def test_analysis_caches_displayed_paths_within_one_sort_only(self) -> None:
+        from unittest.mock import patch
+
+        diff = self.diff
+        document = self.positive_document()
+        distinct_paths = {
+            widget["source"]["path"] for widget in document["widgets"]
+        }
+        self.assertEqual(3, len(distinct_paths))
+        # The overlap pass has its own unchanged sort; isolate the shared order
+        # computed by analyze_document.
+        with patch.object(diff, "_display_path", wraps=diff._display_path) as display:
+            with patch.object(diff, "_overlap_findings", return_value=[]):
+                diff.analyze_document(document, THREE_CARDS)
+                diff.analyze_document(document, THREE_CARDS)
+        self.assertEqual(2 * len(distinct_paths), display.call_count)
+        displayed = [call.args[0] for call in display.call_args_list]
+        count = len(distinct_paths)
+        self.assertEqual(sorted(distinct_paths), sorted(displayed[:count]))
+        self.assertEqual(sorted(distinct_paths), sorted(displayed[count:]))
+        self.assertTrue(all(type(path) is str for path in displayed))
+
+    def test_source_key_optional_resolver_caches_nothing_and_falls_back(self) -> None:
+        from unittest.mock import patch
+
+        diff = self.diff
+        widget = copy.deepcopy(self.positive_document()["widgets"][0])
+        path = widget["source"]["path"]
+        resolved: list[str] = []
+
+        def resolver(value: str) -> str:
+            resolved.append(value)
+            return f"resolved:{value}"
+
+        source_tail = (
+            widget["source"]["line"],
+            widget["source"]["column"],
+            widget["id"],
+        )
+        with patch.object(
+            diff,
+            "_display_path",
+            side_effect=lambda value: f"fallback:{value}",
+        ) as display:
+            self.assertEqual(
+                (f"resolved:{path}", *source_tail),
+                diff._source_key(widget, resolver=resolver),
+            )
+            self.assertEqual(
+                (f"resolved:{path}", *source_tail),
+                diff._source_key(widget, resolver=resolver),
+            )
+            self.assertEqual([path, path], resolved)
+            self.assertEqual(0, display.call_count)
+
+            path_widget = copy.deepcopy(widget)
+            path_widget["source"]["path"] = Path(path)
+            self.assertEqual(
+                (f"fallback:{path_widget['source']['path']}", *source_tail),
+                diff._source_key(path_widget, resolver=resolver),
+            )
+            self.assertEqual([path, path], resolved)
+            self.assertEqual(1, display.call_count)
+
+            class StrPath(str):
+                pass
+
+            subclass_widget = copy.deepcopy(widget)
+            subclass_widget["source"]["path"] = StrPath(path)
+            self.assertEqual(
+                (f"fallback:{subclass_widget['source']['path']}", *source_tail),
+                diff._source_key(subclass_widget, resolver=resolver),
+            )
+            self.assertEqual([path, path], resolved)
+            self.assertEqual(2, display.call_count)
+
+            self.assertEqual(
+                (f"fallback:{path}", *source_tail),
+                diff._source_key(widget),
+            )
+            self.assertEqual(3, display.call_count)
+
+    def test_analysis_path_cache_preserves_findings_and_validation_errors(self) -> None:
+        from unittest.mock import patch
+
+        diff = self.diff
+        document = self.defect_document()
+        original = copy.deepcopy(document)
+        baseline = diff.analyze_document(copy.deepcopy(document), DEFECT_SCENARIO)
+        with patch.object(diff, "_display_path", wraps=diff._display_path):
+            actual = diff.analyze_document(document, DEFECT_SCENARIO)
+        self.assertEqual(baseline, actual)
+        self.assertEqual(EXPECTED_SC009_CODES, self.codes(actual))
+        self.assertEqual(original, document)
+
+        invalid = copy.deepcopy(original)
+        invalid.pop("widgets")
+        with patch.object(diff, "_display_path", wraps=diff._display_path) as display:
+            with self.assertRaises(self.diff.DiffError) as raised:
+                diff.analyze_document(invalid, DEFECT_SCENARIO)
+        self.assertEqual("DIFF-INPUT-INVALID", raised.exception.code)
+        self.assertIn("observed render is invalid", raised.exception.message)
+        self.assertEqual(0, display.call_count)
+
     def test_state_findings_preserves_order_and_fallback(self) -> None:
         diff = self.diff
         for unknown_state in (False, True):
