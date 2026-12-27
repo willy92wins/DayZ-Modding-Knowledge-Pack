@@ -82,7 +82,10 @@ def calm_normals(image, *, limit: float = 0.35, strength: float = 0.7,
     length_orig = np.sqrt(x_orig * x_orig + y_orig * y_orig)
     quiet = length_orig <= threshold
 
-    if quiet.size and quiet.all():
+    exact_float = (type(limit) is float and type(strength) is float
+                   and type(threshold) is float)
+
+    if exact_float and quiet.size and quiet.all():
         x_out = x_orig
         y_out = y_orig
     else:
@@ -92,12 +95,18 @@ def calm_normals(image, *, limit: float = 0.35, strength: float = 0.7,
         rescale = np.ones_like(length_smooth)
         over = length_smooth > limit
         rescale[over] = limit / length_smooth[over]
-        x_smooth *= rescale
-        y_smooth *= rescale
-        x_smooth *= strength
-        y_smooth *= strength
-        x_out = np.where(quiet, x_orig, x_smooth)
-        y_out = np.where(quiet, y_orig, y_smooth)
+        if exact_float:
+            x_smooth *= rescale
+            y_smooth *= rescale
+            x_smooth *= strength
+            y_smooth *= strength
+            x_out = np.where(quiet, x_orig, x_smooth)
+            y_out = np.where(quiet, y_orig, y_smooth)
+        else:
+            x_processed = x_smooth * rescale * strength
+            y_processed = y_smooth * rescale * strength
+            x_out = np.where(quiet, x_orig, x_processed)
+            y_out = np.where(quiet, y_orig, y_processed)
 
     # Z is rebuilt from the output X/Y for every texel, quiet ones included:
     # a stored negative or near-zero Z is never carried through.

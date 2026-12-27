@@ -5,6 +5,8 @@ Run: python -m pytest skills/dayz-texture-pipeline/tests/test_calm_normals.py -q
 """
 import math
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -255,3 +257,87 @@ def test_cli_roundtrip(tmp_path):
     assert _px(Image.open(dst)).shape == (16, 16, 3)
     assert cn.main(["--input", str(tmp_path / "nope.png"),
                     "--output", str(dst)]) == 1
+
+
+def _original_calm_normals(image, *, limit=0.35, strength=0.7,
+                           threshold=0.2):
+    if not math.isfinite(limit) or limit < 0:
+        raise ValueError("limit must be finite and >= 0")
+    if not math.isfinite(strength) or not 0.0 <= strength <= 1.0:
+        raise ValueError("strength must be finite and in [0, 1]")
+    if not math.isfinite(threshold) or threshold < 0:
+        raise ValueError("threshold must be finite and >= 0")
+    rgb = np.asarray(image.convert("RGB"), dtype=np.float64)
+    red = rgb[:, :, 0]
+    green = rgb[:, :, 1]
+    x_orig = (2.0 * red - 255.0) / 255.0
+    y_orig = (2.0 * green - 255.0) / 255.0
+    length_orig = np.sqrt(x_orig * x_orig + y_orig * y_orig)
+    quiet = length_orig <= threshold
+    x_smooth = cn._smooth(np, x_orig)
+    y_smooth = cn._smooth(np, y_orig)
+    length_smooth = np.sqrt(x_smooth * x_smooth + y_smooth * y_smooth)
+    rescale = np.ones_like(length_smooth)
+    over = length_smooth > limit
+    rescale[over] = limit / length_smooth[over]
+    x_processed = x_smooth * rescale * strength
+    y_processed = y_smooth * rescale * strength
+    x_out = np.where(quiet, x_orig, x_processed)
+    y_out = np.where(quiet, y_orig, y_processed)
+    z_out = np.sqrt(np.clip(1.0 - x_out * x_out - y_out * y_out, 0.0, None))
+    result = np.stack([cn._encode(np, x_out), cn._encode(np, y_out),
+                       cn._encode(np, z_out)], axis=2)
+    return Image.fromarray(result, "RGB")
+
+
+def _outcome(func, image, **kwargs):
+    try:
+        return ("ok", _px(func(image, **kwargs)))
+    except Exception as exc:  # noqa: BLE001
+        return ("err", type(exc), str(exc))
+
+
+def _assert_matches_original(image, **kwargs):
+    expected = _outcome(_original_calm_normals, image, **kwargs)
+    actual = _outcome(cn.calm_normals, image, **kwargs)
+    assert actual[0] == expected[0]
+    if expected[0] == "err":
+        assert actual == expected
+    else:
+        assert (actual[1] == expected[1]).all()
+    return expected
+
+
+class _FloatSubclass(float):
+    pass
+
+
+@pytest.mark.parametrize("strength", [Decimal("0.7"), Fraction(7, 10)])
+@pytest.mark.parametrize("mixed", [False, True])
+def test_calm_quiet_mixed_decimal_fraction_errors_match_original(
+        mixed, strength):
+    arr = np.tile(np.array(FLAT, dtype=np.uint8), (4, 4, 1))
+    if mixed:
+        arr[1, 1] = (255, 128, 255)
+    outcome = _assert_matches_original(_img(arr), strength=strength)
+    assert outcome[0] == "err"
+    assert issubclass(outcome[1], TypeError)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"limit": np.float64(0.35), "strength": np.float64(0.7),
+     "threshold": np.float64(0.2)},
+    {"limit": np.float32(0.35), "strength": np.float32(0.7),
+     "threshold": np.float32(0.2)},
+    {"limit": 1, "strength": 1, "threshold": 0},
+    {"limit": np.int64(1), "strength": np.int64(1),
+     "threshold": np.int64(0)},
+    {"strength": _FloatSubclass(0.7)},
+])
+@pytest.mark.parametrize("mixed", [False, True])
+def test_calm_numpy_scalar_integer_and_float_subclass_match_original(
+        mixed, kwargs):
+    arr = np.tile(np.array(FLAT, dtype=np.uint8), (4, 4, 1))
+    if mixed:
+        arr[1, 1] = (255, 128, 255)
+    _assert_matches_original(_img(arr), **kwargs)
