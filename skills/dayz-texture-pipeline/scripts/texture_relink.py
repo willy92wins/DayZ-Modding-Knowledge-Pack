@@ -50,10 +50,13 @@ def build_index(root, *, extensions=None, max_depth: int = 3) -> dict:
     allowed = _extension_set(extensions)
     by_name: dict[str, list[str]] = {}
     by_stem: dict[str, list[str]] = {}
+    exact_int_cap = type(max_depth) is int
 
-    for current_dir, _dirs, files in os.walk(root_path):
+    for current_dir, dirs, files in os.walk(root_path):
         relative_dir = os.path.relpath(current_dir, root_path)
         depth = 0 if relative_dir == "." else len(Path(relative_dir).parts)
+        if exact_int_cap and depth >= max_depth:
+            dirs.clear()
         if depth > max_depth:
             continue
         for filename in files:
