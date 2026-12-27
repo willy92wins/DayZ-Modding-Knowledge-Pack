@@ -125,3 +125,19 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [runtime_verified] A client diagnostic ended in an access violation while attempting a level lookup for an inventory item without a separate mesh. The host already displayed that part. The last call site identifies the failing probe. It does not establish a general engine rule about every item without a model. <!-- claim: CLAIM-UI-ITEM-ABSENT-MODEL-130 -->
 
 [DESIGN] Inspect the effective model property in the right configuration branch, including inheritance. Keep logical children in the inventory trace even when they have no standalone geometry. Skip level and vertex probes for those children. Measure the host separately and report unavailable geometric evidence explicitly.
+
+## Refresh a calculated row when its inputs change
+
+[runtime_verified] In a dedicated server test, changing the ammunition in the same item changed the weight returned by the menu's data source. The assembly revision stayed the same. Repainting on a remote client was outside that test. <!-- claim: CLAIM-UI-CONTENTS-INVALIDATION-130 -->
+
+[DESIGN] Track the inputs that determine the displayed value. For a loading operation, include both weight and permission to edit. These can change independently. Invalidate the affected calculation when either changes. Keep this refresh separate from the server acknowledgement of a pending operation. Recheck the permission before accepting an edit.
+
+[DESIGN] For a client check, leave the panel open and vary the contents of the same item. Compare the dry and current values, the availability of dependent rows and the enabled state of the controls. Record the server revision and the pending request before and after each change. Include an unknown value followed by recovery, and a transition to a state that forbids editing.
+
+## Prove that a capture belongs to the displayed state
+
+[runtime_verified] A capture service returned `null` for `frame_stale` on its first image, when no previous frame was available for comparison. In a separate run with an unscored reference capture, the scored images returned `false`. Another trial stopped at an all-black reference before the action. <!-- claim: CLAIM-UI-FRAME-REFERENCE-130 -->
+
+[DESIGN] Take an unscored reference before triggering the action. Validate the target client, resolution and visible state. If freshness is unknown, collect another observation within the same stable state or mark the sample inconclusive. Keep the raw response. Never substitute a later frame for a time-sensitive sample after the event.
+
+[DESIGN] To investigate a grey preview, compare the same item in the same scene twice, first on a reused widget and then on a fresh one. Include an item that renders in colour and a colour reference outside the preview. Compare equal delays from assignment. A grey silhouette alone cannot distinguish a texture problem from a lighting, streaming or capture problem.

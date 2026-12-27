@@ -8047,6 +8047,32 @@
       "source_id": "pack-r21-authored",
       "source_revision": "assembled-item-checks@2026-12-27b",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-CONTENTS-INVALIDATION-130",
+      "evidence_locator": "Compared weight measurements from the menu data source with attachment revisions across repeated changes of ammunition on the same host. Server data only.",
+      "license": "MIT",
+      "line_end": 131,
+      "line_start": 131,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27c",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-FRAME-REFERENCE-130",
+      "evidence_locator": "Compared the first observation without a previous frame to a later capture sequence with a separate reference. Inspected another trial that stopped at an all-black reference before the action.",
+      "license": "MIT",
+      "line_end": 139,
+      "line_start": 139,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27c",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1
