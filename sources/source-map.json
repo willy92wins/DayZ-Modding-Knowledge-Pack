@@ -32242,10 +32242,20 @@
           "source_path": "uv-clean-atlas/scripts/sat_gate.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV SAT coverage reporting proposed by local DeepSeek; Dot clarified distinct-face scope and validated offline in Blender.",
+          "license": "MIT",
+          "source_hash": "57a57f376592b44cd437977ec1a42a29f6005c5cc2a70749966bfd879b10c190",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/sat_gate.py",
+          "source_revision": "d0f7cc0bf1cfd9c2fc5da9f05995e6f1dd9bb9a9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5f60c82b98f32f087d2f808f8a06983cdf8d89e9e9e45af67a6bf12a258ebc2e",
+      "output_hash": "57a57f376592b44cd437977ec1a42a29f6005c5cc2a70749966bfd879b10c190",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/sat_gate.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -62693,6 +62703,28 @@
       "license": "MIT",
       "output_hash": "ef91a74139f28bbb02ac2f36c27795907049dc3c69fba3299abd02f1a0c24cfb",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+      "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_sat_coverage.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Dot-authored focused regression fixtures for exact retained and excluded fan triangle counts, non-success verdicts, pair counts and unchanged UV data.",
+          "license": "MIT",
+          "source_hash": "7544317536d473238b07673b3fde48d87c30c9e5464d75f86fee1009012f581b",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_sat_coverage.py",
+          "source_revision": "d0f7cc0bf1cfd9c2fc5da9f05995e6f1dd9bb9a9",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7544317536d473238b07673b3fde48d87c30c9e5464d75f86fee1009012f581b",
+      "output_path": "skills/dayz-uv-clean-atlas/tests/test_sat_coverage.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
     }
