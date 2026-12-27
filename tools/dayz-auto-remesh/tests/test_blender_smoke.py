@@ -179,3 +179,64 @@ def test_topo_stats_edge_categories(tmp_path):
     assert stats["boundary_edges"] == 11
     assert stats["multi_edges"] == 1
     assert stats["loose_edges"] == 1
+
+
+def test_uv_stats_bounds_normal_and_flipped(tmp_path):
+    if not BLENDER:
+        pytest.skip("DAYZ_AUTO_REMESH_BLENDER is not set")
+    if not os.path.isfile(BLENDER):
+        pytest.skip("configured Blender executable does not exist")
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    probe = tmp_path / "probe_uv_stats.py"
+    probe.write_text(
+        "import json\n"
+        "import sys\n"
+        "sys.path.insert(0, %r)\n"
+        "import bpy\n"
+        "from dayz_auto_remesh.metrics import uv_stats\n"
+        "def make(name, uvs):\n"
+        "    mesh = bpy.data.meshes.new(name)\n"
+        "    mesh.from_pydata(\n"
+        "        [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)],\n"
+        "        [], [(0, 1, 2, 3)],\n"
+        "    )\n"
+        "    layer = mesh.uv_layers.new(name='UVMap')\n"
+        "    for index, uv in enumerate(uvs):\n"
+        "        layer.data[index].uv = uv\n"
+        "    mesh.update()\n"
+        "    obj = bpy.data.objects.new(name, mesh)\n"
+        "    bpy.context.collection.objects.link(obj)\n"
+        "    return uv_stats(obj, res=64)\n"
+        "normal = make('normal_uv', [\n"
+        "    (0.1, 0.2), (0.9, 0.2), (0.9, 0.8), (0.1, 0.8),\n"
+        "])\n"
+        "flipped = make('flipped_uv', [\n"
+        "    (1.1, -0.3), (1.1, 0.3), (1.9, 0.3), (1.9, -0.3),\n"
+        "])\n"
+        "print('UV_STATS=' + json.dumps("
+        "{'normal': normal, 'flipped': flipped}))\n" % root,
+        encoding="utf-8",
+    )
+    completed = _run_blender(probe, timeout=120)
+    assert completed.returncode == 0, completed.stderr
+    found = [
+        line
+        for line in completed.stdout.splitlines()
+        if line.startswith("UV_STATS=")
+    ]
+    assert found, completed.stdout
+    stats = json.loads(found[0].split("=", 1)[1])
+    normal = stats["normal"]
+    assert normal["has_uv"] is True
+    assert normal["uv_layers"] == 1
+    assert normal["islands"] == 1
+    assert normal["uv_bounds"] == [0.1, 0.2, 0.9, 0.8]
+    assert normal["uv_in_0_1"] is True
+    assert normal["flipped_uv_tris"] == 0
+    assert normal["uv_coverage_pct"] > 0
+    flipped = stats["flipped"]
+    assert flipped["uv_bounds"] == [1.1, -0.3, 1.9, 0.3]
+    assert flipped["uv_in_0_1"] is False
+    assert flipped["flipped_uv_tris"] == 2
+    assert flipped["uv_coverage_pct"] == 0

@@ -210,12 +210,14 @@ def uv_stats(obj, res=1024):
             if area < 0:
                 flipped += 1
             triangle = np.array([a, b, c])
-            umin = np.minimum(umin, triangle.min(0))
-            umax = np.maximum(umax, triangle.max(0))
-            x0 = max(0, int(math.floor(triangle[:, 0].min() * res)))
-            x1 = min(res - 1, int(math.ceil(triangle[:, 0].max() * res)))
-            y0 = max(0, int(math.floor(triangle[:, 1].min() * res)))
-            y1 = min(res - 1, int(math.ceil(triangle[:, 1].max() * res)))
+            lo = triangle.min(0)
+            hi = triangle.max(0)
+            umin = np.minimum(umin, lo)
+            umax = np.maximum(umax, hi)
+            x0 = max(0, int(math.floor(lo[0] * res)))
+            x1 = min(res - 1, int(math.ceil(hi[0] * res)))
+            y0 = max(0, int(math.floor(lo[1] * res)))
+            y1 = min(res - 1, int(math.ceil(hi[1] * res)))
             if x1 < x0 or y1 < y0:
                 continue
             xs, ys = np.meshgrid(
