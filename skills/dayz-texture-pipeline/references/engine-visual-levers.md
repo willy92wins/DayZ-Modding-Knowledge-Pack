@@ -233,7 +233,7 @@ that list, with no message of its own.
 
 ## Keys that exist and will not help an object
 
-(claim: CLAIM-TEX-RARE-KEYS-CENSUS) From the 9,624 vanilla `.rvmat` that are not terrain:
+(claim: CLAIM-TEX-RARE-KEYS-CENSUS) From the 9,617 vanilla `.rvmat` that are not terrain:
 
 | Key | Files | Where |
 |---|---:|---|

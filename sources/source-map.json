@@ -4304,7 +4304,7 @@
           "decision": "merge",
           "decision_evidence": "Unreleased entries for pbr-to-super.md, pbr_to_dayz.py --profile, the measurements and censuses of 2026-12-27, engine-visual-levers.md and the greyscale PNG check. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "54210144d14fa66db04d43d6477c6a47ae9f930315fd7621081163710d7da62b",
+          "source_hash": "e4a044e745b59c4dd50fd3b81bc832c31c0878482d5083b3ee68f34279a0028a",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -4312,7 +4312,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "54210144d14fa66db04d43d6477c6a47ae9f930315fd7621081163710d7da62b",
+      "output_hash": "e4a044e745b59c4dd50fd3b81bc832c31c0878482d5083b3ee68f34279a0028a",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23201,7 +23201,7 @@
           "decision": "merge",
           "decision_evidence": "Cutoff of AlphaTest32, 64 and 128 measured in game, and which vanilla materials use them. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "11200061415799404814cb236ecbeaf6bf8910e4f6de986a6fe8fd8491258b46",
+          "source_hash": "334b11e51a257621a986f3a6f1ce5ee49c09e6789aac6239c0f9b547dfa306a6",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -23209,7 +23209,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "11200061415799404814cb236ecbeaf6bf8910e4f6de986a6fe8fd8491258b46",
+      "output_hash": "334b11e51a257621a986f3a6f1ce5ee49c09e6789aac6239c0f9b547dfa306a6",
       "output_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -23834,10 +23834,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
           "source_revision": "rvmat-rules-sp587@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "MULTI_MASK_NOT_TEX1 is a warning instead of an error: 99 % of the vanilla vehicle Multi materials read the mask with tex. Run over the 9,617 vanilla .rvmat that are not terrain; its self-test and its tests pass. (2026-12-26)",
+          "license": "MIT",
+          "source_hash": "6cfae53873cb791997f16ac8f898e349e406b7b81fc476015f570db5b098ef5f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
+          "source_revision": "pbr-to-super@2026-12-26",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3eccd6b4874ceaa24c0445dbb5c94513b18f9b7acdd95c26603b40358cfc2de8",
+      "output_hash": "6cfae53873cb791997f16ac8f898e349e406b7b81fc476015f570db5b098ef5f",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_lint.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -34122,7 +34132,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of pbr-to-super.md and of the .emat census; line ranges of SKILL.md claims moved with the diff. (2026-12-26)",
           "license": "MIT",
-          "source_hash": "f7c035ae061c713dd84d644c996c095ee2a7fd835ef973d8a76230c540080e6f",
+          "source_hash": "b065dc6e4dd4b0708ecdc03872e9165106653b441d2fb719451bd6018037fb20",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -34130,7 +34140,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "f7c035ae061c713dd84d644c996c095ee2a7fd835ef973d8a76230c540080e6f",
+      "output_hash": "b065dc6e4dd4b0708ecdc03872e9165106653b441d2fb719451bd6018037fb20",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -62045,7 +62055,7 @@
           "decision": "adopt",
           "decision_evidence": "Original notes: what vanilla files, vanilla scripts and the text strings of the diagnostic build say about visual features outside the seven stages of Super, with own counts and calculations. No game files included. (2026-12-27)",
           "license": "MIT",
-          "source_hash": "b3c52ed85de9a20025ca6ee8f98a676e39d220d12ec30b68426fc20ae5413721",
+          "source_hash": "050a98789739cc411070bb35a67dd16d94a540d06fad6cd926bbfe806bebb8af",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
           "source_revision": "pbr-to-super@2026-12-26",
@@ -62053,7 +62063,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "b3c52ed85de9a20025ca6ee8f98a676e39d220d12ec30b68426fc20ae5413721",
+      "output_hash": "050a98789739cc411070bb35a67dd16d94a540d06fad6cd926bbfe806bebb8af",
       "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "source_verified"

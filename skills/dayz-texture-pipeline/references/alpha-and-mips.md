@@ -66,7 +66,7 @@ opacities of 0.05, 0.09, 0.20, 0.29, 0.50, 0.73, 0.95 and 1 (photographed, set b
 opaque colour). Vanilla does it on cars too: `truck_02_windows`, `van_01_glass` and the glass of `transitbus` have no flags. If a decal or
 a pane comes out solid, look first at the file: only `_ca` keeps eight bits of alpha.
 
-What vanilla uses each flag for (claim: CLAIM-TEX-RENDERFLAGS-CENSUS); 454 of 9,624 materials have one:
+What vanilla uses each flag for (claim: CLAIM-TEX-RENDERFLAGS-CENSUS); 454 of 9,617 materials have one:
 
 | Flag | Materials | Use |
 |---|---|---|

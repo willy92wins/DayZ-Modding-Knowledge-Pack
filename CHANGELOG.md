@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   DayZDiag 1.30.164.484 and not photographed in game: an emissive map in `Stage8`, cloth that the wind moves with `plantWind[]`, a layer of snow or dust from above,
   textures that move by themselves, water, material values from script, the light of each map, night vision, BC7 images, procedural textures, keys and model properties that vanilla hardly uses, and the menu of DayZDiag that shows what a
   material does.
+- `dayz-texture-pipeline`: `rvmat_lint.py` gives a warning, not an error, for a `Multi` mask that does not read `tex1`: 99 % of the vanilla vehicles read it with `tex`.
 - `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
   `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.
 - `dayz-texture-pipeline`: `paa_convert.py` refuses a greyscale PNG. ImageToPAA converts one with exit code 0 and writes a broken texture.

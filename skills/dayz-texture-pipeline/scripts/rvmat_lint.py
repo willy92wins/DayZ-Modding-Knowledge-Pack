@@ -388,7 +388,7 @@ def lint_text(text: str, file_path: str, pdrive_root: Path | None = None) -> lis
                 texgen = texgens.get(str(texgen_ref))
                 uses_tex1 = uses_tex1 or (str((texgen or {}).get("uvSource") or "").lower() == "tex1")
             if not uses_tex1:
-                add(findings, file_path, int(stage4["line"]), "ERROR", "MULTI_MASK_NOT_TEX1", "Multi Stage4 mask should use UVSet1 / tex1.")
+                add(findings, file_path, int(stage4["line"]), "WARN", "MULTI_MASK_NOT_TEX1", "Multi Stage4 mask does not use UVSet1 / tex1: right for a vehicle (99 % of the vanilla ones read tex), wrong for a building (98.5 % read tex1).")
 
     # New warn-only checks. None of these proves an engine failure on its own.
     # The whitespace between the token and ``[]`` may span a newline; the
