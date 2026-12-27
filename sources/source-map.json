@@ -4329,10 +4329,40 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One Unreleased Added entry for the control-byte check of packctl validate: what it reports, the damage that motivated it and what it cannot see. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bbe2edae8544d4427bd6f4beba2af3eb74cdb525b8912f589980c6199dd140d1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "01ab2ee711bdfd9bb7ac30436c5d9dcc72023d7e5893681c22bd77f51e67500b",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Changelog entry for the dayz-motorbikes references that cite the vanilla data instead of copying it. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3da3bbbf96ac8d42a82dc3efbbc4b4cec8d6fb7f57a90f47ff1498e608969d2e",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9568db02f50ad2b57bc71a09fc29afc3f65a038724536d01cc7de60276fc8942",
+      "output_hash": "3da3bbbf96ac8d42a82dc3efbbc4b4cec8d6fb7f57a90f47ff1498e608969d2e",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7741,10 +7771,40 @@
           "source_path": "packctl/validation.py",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3e5958a65984cf3f7c9933935964318d9dc56e7f72a8947d2df1e50d6a77e9c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark): a lone ``` inside ````text no longer closes it, a five-backtick fence does, and tildes never close backticks. tests/packctl/test_validation.py adds three tests; the two four-backtick tests fail on the previous code (TEXT-STRAY-TAB reported on line 3 instead of line 5). Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "43038db0e5df63a30347ec371520f49e7eec2d9bb2832142603b75f2a08d8aa6",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8fe191000ed28e0fe7f5c9d4a1b7ce3c3819d5d7b0bb7fa7c281225ba2af0d1",
+      "output_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -8347,10 +8407,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "world-save-files-receipt@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of e72b462 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded. e72b462 is a local merge of main 02157be with dayz-ui-development and dayz-weapons as they were already installed from a branch not merged yet (receipt 020d7d63), so this promotion left those two as they were.",
+          "license": "MIT",
+          "source_hash": "7b47c7d0255fe711c6a16dbe9566ad8bf09923388eeb4ca6ffa413d1df64f95b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "vanilla-citations-receipt@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7a4d9c640eef5a4b98e248c85d0059d299775b32691520c6f96a864e0d12abb",
+      "output_hash": "7b47c7d0255fe711c6a16dbe9566ad8bf09923388eeb4ca6ffa413d1df64f95b",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -17142,10 +17212,20 @@
           "source_path": "dayz-model-pipeline/references/lfpg-recipes.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a488a57658af90fc47b2b7b00d2762cbde22c8be7110fe01aa4f5d84e247b5b2",
+      "output_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
       "output_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -27990,10 +28070,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One phrase in each file: they point to the dayz-motorbikes references, which no longer quote the vanilla config or list the whole contents of the models. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a636c138c2233993349c6460352bb31035300364a661dc3bba8d3cf7fa93c003",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "1c8f3c5cc7edcd12c219969801ec2b3254c232c1d72a2bd4ee77211d2d823b83",
+      "output_hash": "a636c138c2233993349c6460352bb31035300364a661dc3bba8d3cf7fa93c003",
       "output_path": "skills/dayz-vehicles/references/vehicle-config-and-modelcfg.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -35055,10 +35145,40 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a385709f76a8658f17f42f74a3239d5c40a2429e87bc8062a3d5b44940225320",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks in packctl/validation.py kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark). tests/packctl/test_validation.py adds three tests: the exact four-backtick notes.md case reports TEXT-STRAY-TAB only on line 5 with evidence 'Use \\\\x09ry here.'; a four-backtick fence closed by five backticks while a line of three inside does not close it; tildes do not close a backtick fence. The first two fail on the previous code. Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "81c8cd93bb947f32e871b42a12ad98251ab734b5eaac54916876a207fa4b4ab5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fc00ab5875e12ddb7797b52c5e50a0782dd51a6493be68f3f9bbc374f925b3b6",
+      "output_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -37174,10 +37294,20 @@
           "source_path": "tools/dayz-model-preflight/dayz_model_preflight/winding.py",
           "source_revision": "6aea784c2aa82fab5d8b6248bae6d349f1b6a1ff",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored R2 restores original triangle path; local DeepSeek proposal independently validated against synthetic ordinary decorative meshes.",
+          "license": "MIT",
+          "source_hash": "aedd8cfe9eb227570aead8b12ddbe2fed23f7d4e35e78b405f28e685620c8721",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-model-preflight/dayz_model_preflight/winding.py",
+          "source_revision": "d903630ba815310bedbeb367b06d79b16a895202",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "448935b9ae348334876dc2ecbb52152d4e10f59b4560362619d27a585e9dedb5",
+      "output_hash": "aedd8cfe9eb227570aead8b12ddbe2fed23f7d4e35e78b405f28e685620c8721",
       "output_path": "tools/dayz-model-preflight/dayz_model_preflight/winding.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -51719,10 +51849,20 @@
           "source_path": "skills/dayz-motorbikes/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "6535465ff86fa79d6fb38c72b15be100ad651a16a4d70725ff453c3047839609",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/SKILL.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "0420dace04b1cc0f06ab893be0b5a8894643a94541a80ef6092957e24f4ada28",
+      "output_hash": "6535465ff86fa79d6fb38c72b15be100ad651a16a4d70725ff453c3047839609",
       "output_path": "skills/dayz-motorbikes/SKILL.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51843,10 +51983,20 @@
           "source_path": "skills/dayz-motorbikes/references/config-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "9ff9bb154a850a7b480b4e5da88044339678d7eda3979121034ec7b3d28fedfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/config-contract.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ea5919ec01258240df645e4eb12ac3d37eff4225ae347a15259ce7d41d159368",
+      "output_hash": "9ff9bb154a850a7b480b4e5da88044339678d7eda3979121034ec7b3d28fedfa",
       "output_path": "skills/dayz-motorbikes/references/config-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -51905,10 +52055,20 @@
           "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
           "source_revision": "reanchor-1.30.164423-changed@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "87c4db7079d8fbbce494237b12d1fda3f05dac381c1b6d064db9373c905dfd98",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/forward-contract.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "80893f095d48978e2e538464160797ecc203831b0a0955d90fdb3bb4d8ee5c21",
+      "output_hash": "87c4db7079d8fbbce494237b12d1fda3f05dac381c1b6d064db9373c905dfd98",
       "output_path": "skills/dayz-motorbikes/references/forward-contract.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -52043,10 +52203,20 @@
           "source_path": "dayz-motorbikes/references/vanilla-p3d-anatomy.md",
           "source_revision": "filesystem@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Copied vanilla config blocks and model contents replaced by tables with citations. The config values and lines were checked by script against vehicles_singletrack.pbo of the installed DayZ 1.30.164484, converted with DeRap; the model names and measures against its ODOL v56 files, read with an unpublished reader; the script lines against the scripts of that build. Not run in the game. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "0999777f9acd86a6061cb41a5aa03fc12bf0458afe4923fb55a21e2036f23d8b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-motorbikes/references/vanilla-p3d-anatomy.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "102c7cbfe0abfe44726ccf4a43e6379f74fd69b5dd4886a540f6b00f54b051ea",
+      "output_hash": "0999777f9acd86a6061cb41a5aa03fc12bf0458afe4923fb55a21e2036f23d8b",
       "output_path": "skills/dayz-motorbikes/references/vanilla-p3d-anatomy.md",
       "routing_artifact_id": "skill/dayz-motorbikes",
       "verification_level": "cross_checked"
@@ -52695,10 +52865,20 @@
           "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
           "source_revision": "method-named-like-class@2026-12-24",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One phrase in each file: they point to the dayz-motorbikes references, which no longer quote the vanilla config or list the whole contents of the models. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "e3bec5b7905ac87df16b488547a18c731a9f553f4081cef5f0525ed06038a516",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
+          "source_revision": "motorbikes-citations@2026-12-27",
+          "verification_level": "historical"
         }
       ],
       "license": "MIT",
-      "output_hash": "ffd52b2ad0bd4df8c6ff22b10a0682700c13a2a7637078ef764e5bc5b67b86ed",
+      "output_hash": "e3bec5b7905ac87df16b488547a18c731a9f553f4081cef5f0525ed06038a516",
       "output_path": "skills/dayz-vehicles/references/dayz-1-30-vehicles.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "historical"
@@ -61940,6 +62120,29 @@
       ],
       "output_hash": "ebca837ecef0530e8cda1fb93261738d3f3508c77bbfd90ba030f42fcd36b40e",
       "output_path": "promotions/receipts/ffeb7da74ce03c5fdf97b229.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/d3876ad26ab13e39314e0e48.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of e72b462 (dayz-mcp-verify, dayz-model-pipeline, dayz-motorbikes, dayz-texture-pipeline, dayz-vehicles). Receipt d3876ad26ab13e39314e0e48 completed at 2026-12-27T14:57:14.707580+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest. e72b462 is a local merge of main 02157be with dayz-ui-development and dayz-weapons as they were already installed from a branch not merged yet (receipt 020d7d63), so this promotion left those two as they were.",
+          "license": "MIT",
+          "source_hash": "4897fe298e13e07beb4e48953d1db740bb9537226579828b6ad5c7737ddcd844",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/d3876ad26ab13e39314e0e48.json",
+          "source_revision": "vanilla-citations-receipt@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "4897fe298e13e07beb4e48953d1db740bb9537226579828b6ad5c7737ddcd844",
+      "output_path": "promotions/receipts/d3876ad26ab13e39314e0e48.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
