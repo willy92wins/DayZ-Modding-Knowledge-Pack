@@ -32078,10 +32078,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/SKILL.md",
           "source_revision": "c4e7dbb0188373b16d30947316f07c282b12908e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Preserve original UTF-8 comments and clarify illustrative count after independent review.",
+          "license": "MIT",
+          "source_hash": "ea8582bc81f4c22e2ffa3c3f3f2002eef80a7e9414866902d7e9731bc3fb2c4b",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/SKILL.md",
+          "source_revision": "9f84608c9ecdebf9d58c712355fb51ba3184e31b",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e939cb08284711a58bba1df331dd80aa7e443d661c906c0bf9085fd4386fa685",
+      "output_hash": "ea8582bc81f4c22e2ffa3c3f3f2002eef80a7e9414866902d7e9731bc3fb2c4b",
       "output_path": "skills/dayz-uv-clean-atlas/SKILL.md",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -32294,10 +32304,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
           "source_revision": "c4e7dbb0188373b16d30947316f07c282b12908e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Preserve original UTF-8 comments and clarify illustrative count after independent review.",
+          "license": "MIT",
+          "source_hash": "333aef3e18824b63d4e382d584751ff09940a542235f462da589a672ae4f22e4",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
+          "source_revision": "9f84608c9ecdebf9d58c712355fb51ba3184e31b",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5896a1564f7c21be36f2b3aec13dd1abdabff19ec32921e4262ee0a9ed09ba1f",
+      "output_hash": "333aef3e18824b63d4e382d584751ff09940a542235f462da589a672ae4f22e4",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_clean_atlas.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
