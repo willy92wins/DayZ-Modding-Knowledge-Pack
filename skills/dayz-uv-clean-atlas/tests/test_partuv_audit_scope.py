@@ -1,4 +1,5 @@
 """Run in a disposable Blender process: actual OBJ imports, mocked scoring/packing."""
+import os
 import runpy
 import sys
 import tempfile
@@ -39,13 +40,15 @@ l 1 2
 '''
 
 
-def run(text, expected_error):
+def run(text, expected_error, output_path="absolute"):
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         source = d / 'tile.obj'
         source.write_text(text, encoding='utf-8')
         output = d / 'reports'
-        blend = d / 'result.blend'
+        blend = d / ('nested/result.blend' if output_path == 'nested' else 'result.blend')
+        blend_arg = str(blend) if output_path == 'absolute' else str(blend.relative_to(d))
+        saved_cwd = Path.cwd()
         events = []
         saved_argv = sys.argv[:]
         saved_path = sys.path[:]
@@ -59,9 +62,10 @@ def run(text, expected_error):
             events.append('pack')
             return (1, 1, 0, 0)
         try:
+            os.chdir(d)
             sys.modules['uv_metrics'] = SimpleNamespace(score_and_render=score)
             sys.modules['uv_shelf_pack'] = SimpleNamespace(shelf_pack=pack)
-            sys.argv = ['blender', '--', str(source), str(output), 'test', str(blend)]
+            sys.argv = ['blender', '--', str(source), str(output), 'test', blend_arg]
             try:
                 runpy.run_path(str(SCRIPT), run_name='__main__')
             except RuntimeError as exc:
@@ -72,6 +76,7 @@ def run(text, expected_error):
             assert events == ['test_raw', 'pack', 'test_shelf']
             assert blend.is_file()
         finally:
+            os.chdir(saved_cwd)
             sys.argv = saved_argv
             sys.path[:] = saved_path
             for name, old in modules.items():
@@ -82,7 +87,8 @@ def run(text, expected_error):
 
 
 def test_audit_scope():
-    run(ONE, None)
+    for output_path in ("absolute", "bare", "nested"):
+        run(ONE, None, output_path)
     run(TWO, 'found 2 mesh object(s)')
     run(WIRE, 'has 0 polygons')
     run('# empty OBJ\n', 'found 0 mesh object(s)')
@@ -90,4 +96,4 @@ def test_audit_scope():
 
 if __name__ == '__main__':
     test_audit_scope()
-    print('PASS: one valid mesh; multiple, zero-face and zero-mesh inputs fail before outputs')
+    print('PASS: single mesh absolute/bare/nested blend save; invalid scopes fail before outputs')
