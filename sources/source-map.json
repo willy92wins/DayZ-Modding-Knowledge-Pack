@@ -8427,10 +8427,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "vanilla-citations-receipt@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 9df71ce advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "4ab3684ae316b0726cf702852ba675e7347ddc0ea0cbb2e73d119e1ac9aa4d7f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "pbr-to-super-receipt@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7b47c7d0255fe711c6a16dbe9566ad8bf09923388eeb4ca6ffa413d1df64f95b",
+      "output_hash": "4ab3684ae316b0726cf702852ba675e7347ddc0ea0cbb2e73d119e1ac9aa4d7f",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -62755,6 +62765,29 @@
       ],
       "output_hash": "4897fe298e13e07beb4e48953d1db740bb9537226579828b6ad5c7737ddcd844",
       "output_path": "promotions/receipts/d3876ad26ab13e39314e0e48.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/94266da0d13b9e9bbaf3af46.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 9df71ce (dayz-model-pipeline, dayz-texture-pipeline, dayz-vehicles). Receipt 94266da0d13b9e9bbaf3af46 completed at 2026-12-27T21:32:21.292921+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "ad0707ec0ed5e264442fefe2e50f90b345bb5a5f30a066b7839ea60b0fdbe3bb",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/94266da0d13b9e9bbaf3af46.json",
+          "source_revision": "pbr-to-super-receipt@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "ad0707ec0ed5e264442fefe2e50f90b345bb5a5f30a066b7839ea60b0fdbe3bb",
+      "output_path": "promotions/receipts/94266da0d13b9e9bbaf3af46.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
