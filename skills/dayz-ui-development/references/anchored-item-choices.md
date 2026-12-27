@@ -141,3 +141,13 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [DESIGN] Take an unscored reference before triggering the action. Validate the target client, resolution and visible state. If freshness is unknown, collect another observation within the same stable state or mark the sample inconclusive. Keep the raw response. Never substitute a later frame for a time-sensitive sample after the event.
 
 [DESIGN] To investigate a grey preview, compare the same item in the same scene twice, first on a reused widget and then on a fresh one. Include an item that renders in colour and a colour reference outside the preview. Compare equal delays from assignment. A grey silhouette alone cannot distinguish a texture problem from a lighting, streaming or capture problem.
+
+## Keep comparison separate from removal
+
+[offline_tested] In an event replay, a player selected a replacement for an occupied slot while comparing parts. Pressing the action button twice sent a removal request to the test double. Requiring an explicit empty choice before confirmation prevented that request. The test exercised the menu handlers with injected events. It did not measure physical input, rendering or network delivery. <!-- claim: CLAIM-UI-COMPARISON-REMOVE-131 -->
+
+[DESIGN] Track the installed object, the proposed replacement, the explicit choice to empty a slot and any request in progress separately. When the user hides a proposal with a filter, disable its action or clear the proposal. Opening a slot, hovering and comparing should leave the installed object alone. Name the action after the change the player is about to confirm.
+
+[DESIGN] Record requests as well as visible state. Start with an occupied slot. Compare another item, press the action twice, then change the filter and try again. Expect zero removal requests. Select the empty choice, cancel, and check that the original item remains. Next, confirm removal once and press the button again before the reply. Expect a single request. Repeat with the secondary mouse button and with editing disabled.
+
+[DESIGN] Check both mouse-down and click on the real widget tree. If both fire for one gesture, verify that they agree on the button and that only one handler commits the change. Use a separate in-game check for focus, propagation through child widgets and the reply from the server.
