@@ -401,7 +401,7 @@ Sources: Tyson89/Landrover `config.cpp` (curl-fetch verbatim 2026-07-07); DayZ-E
 
 [EXACT][CLAIM-VEH-GLASS-HIDDEN-SLOT-130] Vanilla motorbikes put `"hidden"` in the glass slot of a zone
 with `RefTexsMats[]` (§6): Motorbike_02 `Front`, `Reflector_1_1` and `FuelTank`, and Motorbike_01
-`Reflector_1_1` (quoted in `dayz-motorbikes` `references/config-contract.md` §4). In the Motorbike_02
+`Reflector_1_1` (listed in `dayz-motorbikes` `references/config-contract.md` §4). In the Motorbike_02
 ODOL that glass rvmat sits on three LOD 0 sections, one in each of its three zones, with a procedural
 texture at 10% alpha (`#(argb,8,8,3)color(0.000,0.000,0.000,0.100,ca)`); `motorbike_02_glass.rvmat`
 itself sets `renderFlags[] = {"NoZWrite"}` and the `Super` shaders (`:16-18`). The Motorbike_02
