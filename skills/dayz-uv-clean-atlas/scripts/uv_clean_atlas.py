@@ -441,7 +441,7 @@ print(
 )
 print(sat_verdict(pairs2, coverage2))
 
-os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
+os.makedirs(os.path.dirname(BLEND_OUT) or ".", exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
 uv_metrics.score_and_render(ob, OUT_DIR, TAG)
 print("DONE_CLEAN_ATLAS_V8")
