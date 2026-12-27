@@ -151,7 +151,8 @@ def draw_layout(obj, path, size=1400):
     for (ax, ay, bx, by) in segs:
         line(ax, ay, bx, by)
     img = bpy.data.images.new("Lay", size, size, alpha=True)
-    img.pixels = [c/255.0 for c in buf]
+    lut = [v/255.0 for v in range(256)]
+    img.pixels = [lut[c] for c in buf]
     img.filepath_raw = path; img.file_format = 'PNG'; img.save()
     bpy.data.images.remove(img)
 
