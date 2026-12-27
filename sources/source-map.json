@@ -4332,9 +4332,29 @@
         },
         {
           "decision": "merge",
+          "decision_evidence": "One Unreleased Added entry for the control-byte check of packctl validate: what it reports, the damage that motivated it and what it cannot see. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bbe2edae8544d4427bd6f4beba2af3eb74cdb525b8912f589980c6199dd140d1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "01ab2ee711bdfd9bb7ac30436c5d9dcc72023d7e5893681c22bd77f51e67500b",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
           "decision_evidence": "Changelog entry for the dayz-motorbikes references that cite the vanilla data instead of copying it. Written by Claude (Anthropic).",
           "license": "MIT",
-          "source_hash": "fc5720299652d2e72b95013f0dfe26e61e4f8849eda191d7d02783fdd25afb21",
+          "source_hash": "3da3bbbf96ac8d42a82dc3efbbc4b4cec8d6fb7f57a90f47ff1498e608969d2e",
           "source_id": "pack-r21-authored",
           "source_path": "CHANGELOG.md",
           "source_revision": "motorbikes-citations@2026-12-27",
@@ -4342,7 +4362,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "fc5720299652d2e72b95013f0dfe26e61e4f8849eda191d7d02783fdd25afb21",
+      "output_hash": "3da3bbbf96ac8d42a82dc3efbbc4b4cec8d6fb7f57a90f47ff1498e608969d2e",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7751,10 +7771,40 @@
           "source_path": "packctl/validation.py",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3e5958a65984cf3f7c9933935964318d9dc56e7f72a8947d2df1e50d6a77e9c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark): a lone ``` inside ````text no longer closes it, a five-backtick fence does, and tildes never close backticks. tests/packctl/test_validation.py adds three tests; the two four-backtick tests fail on the previous code (TEXT-STRAY-TAB reported on line 3 instead of line 5). Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "43038db0e5df63a30347ec371520f49e7eec2d9bb2832142603b75f2a08d8aa6",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8fe191000ed28e0fe7f5c9d4a1b7ce3c3819d5d7b0bb7fa7c281225ba2af0d1",
+      "output_hash": "af4e8214132c1b79584a9542e05c726c976e5b2a570a7caf7606b6039316dbe3",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -17152,10 +17202,20 @@
           "source_path": "dayz-model-pipeline/references/lfpg-recipes.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a488a57658af90fc47b2b7b00d2762cbde22c8be7110fe01aa4f5d84e247b5b2",
+      "output_hash": "61c8779fb8992867b0ccb1aba203694e4ab81f79f51dc61d0ab4f34181d29446",
       "output_path": "skills/dayz-model-pipeline/references/lfpg-recipes.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -35075,10 +35135,40 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a385709f76a8658f17f42f74a3239d5c40a2429e87bc8062a3d5b44940225320",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "_without_fenced_blocks in packctl/validation.py kept only the fence character, so a four-backtick fence closed on a three-backtick line and the wrong lines were checked. It now keeps the whole opening marker and closes only on a fence of the same character with at least as many characters (CommonMark). tests/packctl/test_validation.py adds three tests: the exact four-backtick notes.md case reports TEXT-STRAY-TAB only on line 5 with evidence 'Use \\\\x09ry here.'; a four-backtick fence closed by five backticks while a line of three inside does not close it; tildes do not close a backtick fence. The first two fail on the previous code. Written by DeepSeek (Hermes Agent).",
+          "license": "MIT",
+          "source_hash": "81c8cd93bb947f32e871b42a12ad98251ab734b5eaac54916876a207fa4b4ab5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-fence@2026-12-27",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One rule for fenced blocks: closed only by a bare run of the same character, at least as long; used by the link check, the claim check and the control-byte check. The recipe document gets a longer outer fence. Tests written first. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes-one-fence-rule@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fc00ab5875e12ddb7797b52c5e50a0782dd51a6493be68f3f9bbc374f925b3b6",
+      "output_hash": "f4c2c08150bc37cff559996582025540555ee2caa440f47503189e1b0d1dd163",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -60696,10 +60786,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
           "source_revision": "6abe8de064ceb7547106a60d9ced0128f743389a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic UV bounds reuse; local DeepSeek proposal independently validated using disposable decorative Blender planes.",
+          "license": "MIT",
+          "source_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
+          "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9b0dbac8e5b13e99ead3d252c92aede154beeaa22d6b3bb8a868f5fc79b55766",
+      "output_hash": "96d7abb52a7dccb4e86abb5e6e11410fd38ab84341cd4fdaab492d81da3d41b7",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/metrics.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -60826,10 +60926,20 @@
           "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
           "source_revision": "30771db33744577fac635702f3f921562e82bce6",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic UV bounds reuse; local DeepSeek proposal independently validated using disposable decorative Blender planes.",
+          "license": "MIT",
+          "source_hash": "dda3565d99a35821345427914b4838affb42113cf6a966a13d0f23af3356d952",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
+          "source_revision": "2f3a572d8ba1add751624a474d8eaa135fef0d1e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d6a56bf9353e89c21042be20bcdc6ed5ee6d361c23711b5df5c429d68b4c2b52",
+      "output_hash": "dda3565d99a35821345427914b4838affb42113cf6a966a13d0f23af3356d952",
       "output_path": "tools/dayz-auto-remesh/tests/test_blender_smoke.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
