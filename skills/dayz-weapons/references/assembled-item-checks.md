@@ -161,3 +161,25 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [runtime_verified] A server compiler rejected a local variable called `owned`. Renaming only that variable and its references allowed the same diagnostic mission to compile. <!-- claim: CLAIM-WEAPONS-RESERVED-LOCAL-130 -->
 
 [DESIGN] Preserve the original log verdict. When diagnostics appear before the first test event, compare their exact messages, channels and timing with a control. Report the observed behavior and the remaining diagnostics separately. Do not waive new errors or attribute a warning to the base game solely because it preceded the test.
+
+## Weigh ammunition in its current location
+
+[source_verified] The item type reads `weight` as an integer. A loose pile multiplies its count by the modified item weight, which includes the wetness factor. A detachable magazine adds its count times the floating-point `weightPerQuantityUnit` to its own modified weight. <!-- claim: CLAIM-WEAPONS-PILE-MAGAZINE-WEIGHT-130 -->
+
+[source_verified] The weapon script visits each muzzle. A nonempty chamber uses the floating-point weight of the magazine class returned by `GetChamberAmmoTypeName`. An internal magazine visits its cartridges individually. Each bullet type leads through `CfgAmmo` and `spawnPileType` to a weight in `CfgMagazines`. <!-- claim: CLAIM-WEAPONS-CHAMBER-INTERNAL-WEIGHT-130 -->
+
+[runtime_verified] Moving one cartridge from a detachable magazine into the chamber changed the measured total weight of an otherwise unchanged assembly. In a separate case, a fired chamber still contributed weight until extraction. These observations concern inventory accounting. They give no measure of projectile mass. <!-- claim: CLAIM-WEAPONS-LOAD-POSITION-MASS-130 -->
+
+[DESIGN] Start with a dry weapon and its empty magazine. Keep the same physical items for each measurement. Record the change from the empty total for a loose stack, a filled magazine, one round transferred to the chamber, a spent case and extraction. Test each chamber and include a mixed internal load. Count a shared detachable magazine only once. Compare the calculated contribution with an independent, forced inventory weight reading. Keep full precision until display.
+
+[DESIGN] Mark a missing class, an unreadable cartridge or an unsynchronized count as unknown. Keep the dry value available. Check which calculations consume the loaded value before deciding which rows to hide.
+
+## Check the slot order and the physical tree separately
+
+[offline_tested] Two nested attachments had different physical slots but shared one category in a calculation. The calculation treated the second entry as a duplicate. The predicted total fell short by one component's mass. <!-- claim: CLAIM-WEAPONS-ATTACHMENT-WEIGHT-KEY-130 -->
+
+[DESIGN] Map each occupied position to the actual object. Compare the ordered list of numerical slot indices with a previously shipped version whenever the message format uses indices. Test that an old attachment loads into its original slot after an upgrade. For a new branch, verify both the assembly and a detached parent with its children still installed. Distinguish menu positions, physical attachments and components counted by the statistics.
+
+[runtime_verified] A diagnostic mission failed to compile with a local variable named `reference`. After renaming only that variable and its uses, the mission compiled and reached its final test event. <!-- claim: CLAIM-WEAPONS-LOCAL-REFERENCE-130 -->
+
+[DESIGN] Record the failing declaration and compiler output. When checking a suspected identifier conflict, change the name in isolation, compile through the game and confirm that the original test reaches the intended observation.

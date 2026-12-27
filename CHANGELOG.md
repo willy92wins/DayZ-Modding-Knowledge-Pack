@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover the weight of ammunition in each location, slot ordering and a diagnostic compiler case.
+
 - [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover changing inputs, freshness of captured frames and a control for grey models.
 
 - [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) include mixed loads, nested factory parts, dry and loaded mass and controlled loot comparisons.

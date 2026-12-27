@@ -8073,6 +8073,71 @@
       "source_id": "pack-r21-authored",
       "source_revision": "anchored-item-choices@2026-12-27c",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-PILE-MAGAZINE-WEIGHT-130",
+      "evidence_locator": "VANILLA/3_game/entities/entityaitype.c:49, VANILLA/3_game/entities/entityai.c:3572-3574, VANILLA/4_world/entities/itembase/magazine/ammunitionpiles.c:32-42, VANILLA/4_world/entities/itembase/magazine/magazine.c:297-306. Checked the numeric reads and count multipliers.",
+      "license": "MIT",
+      "line_end": 167,
+      "line_start": 167,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27c",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-CHAMBER-INTERNAL-WEIGHT-130",
+      "evidence_locator": "VANILLA/4_world/entities/firearms/weapon_base.c:173-231, VANILLA/4_world/entities/itembase/magazine/ammunitionpiles.c:6-24. Followed the chamber lookup and internal cartridge loop through the cached bullet type lookup.",
+      "license": "MIT",
+      "line_end": 169,
+      "line_start": 169,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27c",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-LOAD-POSITION-MASS-130",
+      "evidence_locator": "Matched measured inventory differences on a dry assembly with a magazine, a chambered cartridge and a spent case. Preserved intermediate states and compared equal total counts.",
+      "license": "MIT",
+      "line_end": 171,
+      "line_start": 171,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27c",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-ATTACHMENT-WEIGHT-KEY-130",
+      "evidence_locator": "Compared the per-component sum to a simulation of the actual calculation before and after assigning the child a distinct category. Checked with and without a consumable.",
+      "license": "MIT",
+      "line_end": 179,
+      "line_start": 179,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27c",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-LOCAL-REFERENCE-130",
+      "evidence_locator": "Matched the failing server token to a local declaration. Verified a source diff containing only a rename and compared the compile and terminal outcomes.",
+      "license": "MIT",
+      "line_end": 183,
+      "line_start": 183,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-27c",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1
