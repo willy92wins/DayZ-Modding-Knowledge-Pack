@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+"""Contract tests for scripts/super_preview.py (numpy + Pillow, no game data).
+
+Run: python -m pytest skills/dayz-texture-pipeline/tests/test_super_preview.py -q
+"""
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+np = pytest.importorskip("numpy")
+Image = pytest.importorskip("PIL.Image")
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import pbr_to_dayz as pz  # noqa: E402
+import super_preview as sp  # noqa: E402
+
+sp._load_dependencies()
+NOON = sp.LIGHTS["midday"]
+FRONT = np.array([[0.0, 0.0, -1.0]])
+
+
+def _png(path: Path, pixels) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.asarray(pixels, dtype=np.uint8)).save(path)
+    return path
+
+
+def _flat(path: Path, rgb, size=16) -> Path:
+    return _png(path, np.tile(np.array(rgb, dtype=np.uint8), (size, size, 1)))
+
+
+def _sky(path: Path) -> Path:
+    """Stage7 image: bright upper half, dark lower half."""
+    pixels = np.full((64, 64, 3), 40)
+    pixels[:32] = (150, 175, 200)
+    return _png(path, pixels)
+
+
+def _rvmat(folder: Path, *, shader="Super", power=50, specular=1.0, stage2=None,
+           stage3=None, stage7="env.paa", extra="") -> Path:
+    stages = {
+        1: "#(argb,8,8,3)color(0.5,0.5,1,1,NOHQ)",
+        2: stage2 or "#(argb,8,8,3)color(0.5,0.5,0.5,1,DT)",
+        3: stage3 or "#(argb,8,8,3)color(0,0,0,0,MC)",
+        4: "#(argb,8,8,3)color(1,1,1,1,AS)",
+        5: "#(argb,8,8,3)color(1,0.5,1,1,SMDI)",
+        6: "#(ai,64,64,1)fresnel(0.9,1.8)",
+        7: stage7,
+    }
+    text = (f'ambient[]={{1,1,1,1}};\ndiffuse[]={{1,1,1,1}};\n{extra}'
+            f'specular[]={{{specular},{specular},{specular},1}};\n'
+            f'specularPower={power};\nPixelShaderID="{shader}";\n'
+            f'VertexShaderID="{shader}";\n')
+    for number, texture in stages.items():
+        text += (f'class Stage{number}\n{{\n\ttexture="{texture}";\n'
+                 '\tuvSource="tex";\n};\n')
+    path = folder / "thing.rvmat"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _material(**change) -> dict:
+    values = dict(curve=(0.9, 1.8, False), power=50.0, specular=np.ones(3),
+                  diffuse=np.ones(3), emissive=np.zeros(4),
+                  env=[np.zeros((4, 4, 3))])
+    values.update(change)
+    return values
+
+
+def _texels(co=0.2, g=0.5, b=1.0, shade=1.0, count=1) -> dict:
+    one = np.ones((count, 1))
+    return {"co": np.full((count, 3), co), "g": g * one, "b": b * one,
+            "as": shade * one}
+
+
+def _facing_highlight(light=NOON):
+    """The normal half way between the camera and the sun."""
+    half = np.array(light["sun"]) + np.array([0.0, 0.0, -1.0])
+    return (half / np.linalg.norm(half))[None]
+
+
+# --- shader ------------------------------------------------------------------
+
+def test_without_gloss_level_only_the_diffuse_is_left():
+    got = sp.super_light(NOON, FRONT, _texels(g=0.0), _material(
+        env=[np.ones((4, 4, 3))]))
+    lambert = (np.array(NOON["ground"]) + np.array(NOON["direct"])
+               * -NOON["sun"][2])
+    assert got[0] == pytest.approx(0.2 * lambert, rel=1e-6)
+
+
+def test_occlusion_never_reaches_the_reflection():
+    material = _material(env=[np.ones((4, 4, 3))])
+    black = _texels(co=0.0, shade=1.0), _texels(co=0.0, shade=0.2)
+    a, b = (sp.super_light(NOON, FRONT, t, material) for t in black)
+    assert np.allclose(a, b) and a.min() > 0
+    lit, shaded = (sp.super_light(NOON, FRONT, _texels(g=0.0, shade=s), material)
+                   for s in (1.0, 0.2))
+    assert shaded[0] == pytest.approx(0.2 * lit[0], rel=1e-6)
+
+
+def test_emissive_follows_the_measured_law():
+    """By day the light is _co x RGB x the fourth number, and 0 turns it off."""
+    texels = _texels(co=0.2, g=0.0)
+    dark = dict(specular=np.zeros(3))
+
+    def light(emissive):
+        return sp.super_light(
+            NOON, FRONT, texels,
+            _material(emissive=np.array(emissive, dtype=float), **dark))[0]
+
+    plain = light([0.0, 0.0, 0.0, 1.0])
+    assert np.allclose(light([1.0, 1.0, 1.0, 0.0]), plain)
+    strong = light([0.03, 0.03, 0.03, 10.0])
+    equal = light([0.3, 0.3, 0.3, 1.0])
+    assert np.allclose(strong, equal, atol=1e-6)
+    assert equal[0] - plain[0] == pytest.approx(0.2 * 0.3, rel=1e-6)
+
+
+@pytest.mark.parametrize("light, cap", [("midday", 137), ("overcast", 31)])
+def test_highlight_grows_with_specular_power_up_to_the_cap(light, cap):
+    where = _facing_highlight(sp.LIGHTS[light])
+
+    def peak(power, b=1.0):
+        return sp.super_light(sp.LIGHTS[light], where, _texels(co=0.0, b=b),
+                              _material(power=float(power)))[0, 1]
+
+    assert peak(cap / 2) == pytest.approx(peak(cap) / 2, rel=1e-6)
+    assert peak(cap * 2) == pytest.approx(peak(cap), rel=1e-6)
+    assert peak(cap, b=0.3) == pytest.approx(peak(cap), rel=1e-6)
+
+
+def test_b_only_widens_the_highlight():
+    aside = _facing_highlight() + np.array([[0.2, 0.0, 0.0]])
+    aside /= np.linalg.norm(aside)
+    narrow, wide = (sp.super_light(NOON, aside, _texels(co=0.0, b=b), _material())
+                    for b in (1.0, 0.3))
+    assert wide[0, 1] > narrow[0, 1] > 0
+
+
+def test_fresnel_head_on_matches_the_converter():
+    assert float(sp.fresnel(0.9, 1.8, np.array(1.0))) == pytest.approx(
+        pz.fresnel_f0(0.9, 1.8), rel=1e-9)
+
+
+def test_fresnel_is_exact_for_glass():
+    # At Brewster's angle one polarisation vanishes and the other is
+    # ((n2 - 1) / (n2 + 1)) ** 2.
+    brewster = np.array(1.0 / np.sqrt(1.0 + 1.5 ** 2))
+    assert float(sp.fresnel(1.5, 0.0, brewster)) == pytest.approx(
+        (1.25 / 3.25) ** 2 / 2, rel=1e-6)
+
+
+@pytest.mark.parametrize("texture, n", [
+    ("#(ai,64,64,1)fresnelGlass(1.5)", 1.5), ("#(ai,64,64,1)fresnelglass()", 1.7)])
+def test_fresnel_glass_counts_both_faces(texture, n):
+    one = ((n - 1) / (n + 1)) ** 2
+    assert float(sp.reflectance(sp._curve(texture), np.array(1.0))) == (
+        pytest.approx(2 * one / (1 + one), rel=1e-9))
+
+
+@pytest.mark.parametrize("texture", [
+    "", "#(ai,64,64,1)fresnelGlass(0.9,0.9)", "#(ai,16,64,1)irradiance(8)"])
+def test_other_curves_are_not_guessed(texture):
+    assert sp._curve(texture) is None
+
+
+@pytest.mark.parametrize("light", list(sp.LIGHTS))
+def test_tone_curve_rises_and_ends_in_white(light):
+    curve = sp.LIGHTS[light]["curve"]
+    assert len(curve) == len(sp._SCREEN) and list(curve) == sorted(curve)
+    levels = sp.to_screen(sp.LIGHTS[light], np.array([0.0, 0.05, 0.5, 100.0]))
+    assert levels[0] == 0 and levels[-1] == 255 and (np.diff(levels) > 0).all()
+
+
+def test_blurred_env_keeps_a_uniform_image():
+    env = [np.full((n, n, 3), 0.4) for n in (64, 32, 16, 8, 4)]
+    got = sp.blurred_env(env, FRONT.repeat(3, 0), np.array([0.1, 0.5, 1.0]))
+    assert got == pytest.approx(np.full((3, 3), 0.4), rel=1e-6)
+
+
+# --- ball --------------------------------------------------------------------
+
+def test_ball_shows_the_texture_upright_and_not_mirrored(tmp_path):
+    pixels = np.zeros((16, 16, 3))
+    pixels[:, :8, 0] = pixels[:8, 8:, 1] = pixels[8:, 8:, 2] = 220
+    _png(tmp_path / "thing_co.png", pixels)
+    material = sp.read_material(_rvmat(tmp_path, specular=0),
+                                env=_sky(tmp_path / "env.png"))
+    sheet, _ = sp.preview(material, size=96)
+    tile = np.asarray(sheet)[22 + 8:22 + 8 + 96, 8:8 + 96].astype(int)
+    assert tile[48, 20].argmax() == 0       # red on the left
+    assert tile[24, 66].argmax() == 1       # green up on the right
+    assert tile[60, 70].argmax() == 2       # blue down on the right
+
+
+def test_normal_map_is_directx():
+    shape = sp.ball(64)
+    middle = np.argmin(np.abs(shape["normal"][:, :2]).sum(1))
+    right = sp.bumped(shape, np.array([[[1.0, 0.5, 0.75]]]))[middle]
+    down = sp.bumped(shape, np.array([[[0.5, 1.0, 0.75]]]))[middle]
+    assert right[0] > 0.5 and abs(right[1]) < 0.1
+    assert down[1] < -0.5 and abs(down[0]) < 0.1
+
+
+# --- files -------------------------------------------------------------------
+
+def _paa(path: Path, kind=0xFF01) -> Path:
+    """Three levels of one colour: 16 px marked as packed, then 8 and 4 px."""
+    data = struct.pack("<H", kind) + b"GGATCGVA" + struct.pack("<I", 4) + b"\0" * 4
+    data += struct.pack("<H", 0)
+    for size, colour in ((16 | 0x8000, None), (8, 0xF800), (4, 0x001F)):
+        blocks = max(1, (size & 0x7FFF) // 4) ** 2
+        body = b"junk" if colour is None else struct.pack(
+            "<HHI", colour, 0, 0) * blocks
+        data += struct.pack("<HH", size, size & 0x7FFF)
+        data += struct.pack("<I", len(body))[:3] + body
+    path.write_bytes(data + b"\0" * 6)
+    return path
+
+
+def test_env_levels_of_a_paa_are_read_as_stored(tmp_path):
+    levels = sp.read_env(_paa(tmp_path / "env.paa"))
+    assert [a.shape[0] for a in levels] == [16, 8, 4]
+    assert np.allclose(levels[0], [1, 0, 0]) and np.allclose(levels[1], [1, 0, 0])
+    assert np.allclose(levels[2], [0, 0, 1])
+
+
+def test_env_refuses_what_it_cannot_read(tmp_path):
+    with pytest.raises(ValueError, match="DXT1"):
+        sp.read_env(_paa(tmp_path / "env.paa", kind=0xFF05))
+    with pytest.raises(ValueError, match="not square"):
+        sp.read_env(_png(tmp_path / "wide.png", np.zeros((8, 16, 3))))
+
+
+def test_other_shaders_are_refused(tmp_path):
+    _flat(tmp_path / "thing_co.png", (90, 90, 90))
+    with pytest.raises(ValueError, match="only Super"):
+        sp.read_material(_rvmat(tmp_path, shader="Glass"))
+
+
+def test_missing_texture_names_the_places_searched(tmp_path):
+    _flat(tmp_path / "thing_co.png", (90, 90, 90))
+    with pytest.raises(FileNotFoundError, match=r"env\.paa.*no --root"):
+        sp.read_material(_rvmat(tmp_path))
+    (tmp_path / "root" / "dz").mkdir(parents=True)
+    _sky(tmp_path / "root" / "dz" / "sky.png")
+    found = sp.read_material(_rvmat(tmp_path, stage7="dz\\sky.paa"),
+                             root=tmp_path / "root")
+    assert found["env"][0].shape == (64, 64, 3)
+
+
+def test_detail_and_macro(tmp_path):
+    _flat(tmp_path / "thing_co.png", (128, 128, 128))
+    env = _sky(tmp_path / "env.png")
+    plain = sp.read_material(_rvmat(tmp_path), env=env)
+    halved = sp.read_material(_rvmat(
+        tmp_path, stage2="#(argb,8,8,3)color(0.25,0.25,0.25,1,DT)"), env=env)
+    black = sp.read_material(_rvmat(
+        tmp_path, stage3="#(argb,8,8,3)color(0,0,0,0.75,MC)"), env=env)
+    noted = sp.read_material(_rvmat(tmp_path, stage3="dz\\dirt_mc.paa"), env=env)
+    assert np.allclose(halved["co"], plain["co"] / 2)
+    assert np.allclose(black["co"], plain["co"] / 4)
+    assert np.allclose(noted["co"], plain["co"]) and "Stage3" in noted["notes"][0]
+
+
+def test_read_material_keeps_the_fourth_emissive_number(tmp_path):
+    _flat(tmp_path / "thing_co.png", (10, 10, 10))
+    env = _sky(tmp_path / "env.png")
+    off = sp.read_material(_rvmat(tmp_path, extra="emmisive[]={1,1,1,0};\n"),
+                           env=env)
+    assert list(off["emissive"]) == [1.0, 1.0, 1.0, 0.0]
+    lit = sp.read_material(
+        _rvmat(tmp_path, extra="emmisive[]={0.03,0.03,0.03,10};\n"), env=env)
+    assert list(lit["emissive"]) == [0.03, 0.03, 0.03, 10.0]
+    plain = sp.read_material(_rvmat(tmp_path), env=env)
+    assert list(plain["emissive"]) == [0.0, 0.0, 0.0, 0.0]
+
+
+def test_switched_off_emissive_does_not_light_a_dark_colour(tmp_path):
+    _flat(tmp_path / "thing_co.png", (10, 10, 10))
+    env = _sky(tmp_path / "env.png")
+    material = sp.read_material(
+        _rvmat(tmp_path, specular=0, extra="emmisive[]={1,1,1,0};\n"), env=env)
+    shape = sp.ball(64)
+    normal = sp.bumped(shape, material["nohq"])
+    texels = {k: sp._tap(material[k], shape["u"], shape["v"])
+              for k in ("co", "g", "b", "as")}
+    levels = sp.to_screen(NOON, sp.super_light(NOON, normal, texels, material))
+    assert float(np.median(levels)) < 40
+
+
+def test_paa_maps_go_through_the_converter(tmp_path):
+    paa = tmp_path / "thing_co.paa"
+    paa.write_bytes(b"stand-in")
+    env = _sky(tmp_path / "env.png")
+    with pytest.raises(ValueError, match="--tool"):
+        sp.read_material(_rvmat(tmp_path), env=env)
+    tool = tmp_path / "converter.py"
+    tool.write_text("import sys\nfrom PIL import Image\n"
+                    "Image.new('RGB', (8, 8), (255, 0, 0)).save(sys.argv[2])\n",
+                    encoding="utf-8")
+    assert np.allclose(sp.read_material(_rvmat(tmp_path), env=env, tool=tool)
+                       ["co"], [1, 0, 0])
+    tool.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="could not read"):
+        sp.read_material(_rvmat(tmp_path), env=env, tool=tool)
+
+
+# --- the point of it ---------------------------------------------------------
+
+def _score(folder: Path, base, metal, rough, profile) -> float:
+    maps = {k: _flat(folder / f"{k}.png", (v, v, v)) for k, v in
+            (("base", base), ("metal", metal), ("rough", rough))}
+    out = folder / str(profile)
+    pz.convert(base_color=maps["base"], metallic=maps["metal"],
+               roughness=maps["rough"], out_dir=out, stem="x", surface="METAL",
+               profile=profile)
+    material = sp.read_material(out / "x.rvmat", env=_sky(folder / "env.png"))
+    source = sp.read_source(maps["base"], metallic=maps["metal"],
+                            roughness=maps["rough"])
+    errors = sp.preview(material, source, size=48)[1]
+    assert set(errors) == set(sp.LIGHTS)
+    return sum(e for e, _ in errors.values()) / len(errors)
+
+
+@pytest.mark.parametrize("base, metal, rough", [(198, 255, 90), (198, 255, 170),
+                                                (90, 0, 90), (90, 0, 230)])
+def test_physical_profile_is_closer_to_the_source(tmp_path, base, metal, rough):
+    physical = _score(tmp_path, base, metal, rough, "physical")
+    assert physical < _score(tmp_path, base, metal, rough, None)
+
+
+def test_command_line(tmp_path):
+    _flat(tmp_path / "thing_co.png", (90, 90, 90))
+    rvmat, env = _rvmat(tmp_path), _sky(tmp_path / "env.png")
+    grey = _flat(tmp_path / "grey.png", (128, 128, 128))
+    out = tmp_path / "new" / "sheet.png"
+    command = [sys.executable, str(SCRIPTS / "super_preview.py"), str(rvmat),
+               "--env", str(env), "--out", str(out), "--size", "64"]
+    alone = subprocess.run(command, capture_output=True, text=True)
+    assert alone.returncode == 0 and "error" not in alone.stdout, alone.stderr
+    assert Image.open(out).size == (3 * 72 + 8, 64 + 40 + 8)
+    pair = subprocess.run(command + ["--base-color", str(grey), "--roughness",
+                                     str(grey)], capture_output=True, text=True)
+    assert pair.returncode == 0 and pair.stdout.count("mean error") == 3
+    assert Image.open(out).size == (3 * 72 + 8, 2 * (64 + 40) + 8)
+    broken = subprocess.run(command + ["--base-color", str(grey)],
+                            capture_output=True, text=True)
+    assert broken.returncode == 1 and "roughness" in broken.stderr
+
+
+def test_help_needs_no_numpy():
+    run = subprocess.run(
+        [sys.executable, "-c",
+         "import sys; sys.modules['numpy'] = None; sys.modules['PIL'] = None; "
+         f"sys.path.insert(0, {str(SCRIPTS)!r}); import super_preview; "
+         "super_preview.main(['--help'])"], capture_output=True, text=True)
+    assert run.returncode == 0 and "--base-color" in run.stdout, run.stderr

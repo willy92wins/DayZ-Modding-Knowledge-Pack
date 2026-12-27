@@ -189,6 +189,24 @@ def _has_whole_mip(data: bytes, offset: int) -> bool:
     return False
 
 
+def _is_greyscale_png(path: Path) -> bool:
+    """Return True for a PNG of colour type 0: greyscale without alpha.
+
+    ImageToPAA converts it with exit status 0 and writes a readable PAA with the
+    picture squeezed into the first three quarters of every row and the last
+    quarter black (all black with 1 bit per pixel). Nothing after the
+    conversion can tell, so the source is what has to be checked.
+    """
+    with path.open("rb") as handle:
+        head = handle.read(26)
+    return (
+        len(head) == 26
+        and head[:8] == b"\x89PNG\r\n\x1a\n"
+        and head[12:16] == b"IHDR"
+        and head[25] == 0
+    )
+
+
 def _is_valid_paa(path: Path) -> bool:
     """Return True when *path* holds bytes the Pack reader can decode."""
     try:
@@ -215,15 +233,20 @@ def convert(
     """Convert *source* to *dest* with the injected converter command.
 
     Raises ``FileNotFoundError`` for a missing source or a missing single-file
-    tool, and ``PaaConvertError`` on timeout, non-zero exit, a missing, empty or
-    invalid PAA output, an unprepared destination parent, or a failed
-    replacement. The previous destination is only ever replaced by a validated
+    tool, and ``PaaConvertError`` on a greyscale PNG source, timeout, non-zero
+    exit, a missing, empty or invalid PAA output, an unprepared destination
+    parent, or a failed replacement. The previous destination is only ever replaced by a validated
     result and is never deleted on a failure path; pre-validation errors (a
     missing tool or a source aliased to the destination) leave it untouched.
     """
     source_path = Path(source)
     if not source_path.is_file():
         raise FileNotFoundError(f"source file not found: {source_path}")
+    if _is_greyscale_png(source_path):
+        raise PaaConvertError(
+            f"greyscale PNG: {source_path}. ImageToPAA damages it without an "
+            "error (last quarter of every row black); save it as 8-bit RGB"
+        )
 
     prefix = _resolve_prefix(tool)
 

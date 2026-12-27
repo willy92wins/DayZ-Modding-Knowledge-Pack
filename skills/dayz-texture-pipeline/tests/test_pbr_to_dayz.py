@@ -149,6 +149,58 @@ def test_normal_green_flip_and_opt_out(tmp_path):
     assert Image.open(out2["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 200, 30)
 
 
+def _slopes(blue=None):
+    """Four slopes of 30 degrees; blue is Z unless a number replaces it."""
+    pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    pixels[..., :2] = 128
+    pixels[:8, :, 0], pixels[8:, :, 0] = 191, 64
+    pixels[..., 2] = 238 if blue is None else blue
+    return pixels
+
+
+@pytest.mark.parametrize("blue", [0, 128, 255, "other"])
+def test_blue_is_rebuilt_when_it_is_not_z(tmp_path, blue):
+    # ImageToPAA would store X 90 degrees steep with a blue of 128.
+    color, _ = _base_files(tmp_path)
+    source = _slopes(0 if blue == "other" else blue)
+    if blue == "other":                             # occlusion packed in blue
+        source[..., 2] = np.arange(16) * 8
+    Image.fromarray(source).save(tmp_path / "two.png")
+    with pytest.warns(UserWarning, match="not Z"):
+        out = _convert(tmp_path, base_color=str(color), flip_green=False,
+                       normal=str(tmp_path / "two.png"),
+                       out_dir=str(tmp_path / "out"))
+    got = np.asarray(Image.open(out["nohq"]).convert("RGB")).astype(int)
+    assert np.abs(got - _slopes().astype(int)).max() <= 1
+
+
+def test_x_is_taken_from_alpha_when_red_is_empty(tmp_path):
+    # DXT5nm of other games: red full, X in alpha. Converted as it comes,
+    # every normal lies on its side.
+    color, _ = _base_files(tmp_path)
+    right = _slopes()
+    source = np.dstack([np.full((16, 16), 255, np.uint8), right[..., 1],
+                        np.full((16, 16), 128, np.uint8), right[..., 0]])
+    Image.fromarray(source).save(tmp_path / "packed.png")
+    with pytest.warns(UserWarning, match="X in its alpha"):
+        out = _convert(tmp_path, base_color=str(color), flip_green=False,
+                       normal=str(tmp_path / "packed.png"),
+                       out_dir=str(tmp_path / "out"))
+    got = np.asarray(Image.open(out["nohq"]).convert("RGB")).astype(int)
+    assert np.abs(got - right.astype(int)).max() <= 1
+
+
+def test_a_right_normal_map_is_left_alone(tmp_path, recwarn):
+    color, _ = _base_files(tmp_path)
+    Image.fromarray(_slopes()).save(tmp_path / "right.png")
+    out = _convert(tmp_path, base_color=str(color), flip_green=False,
+                   normal=str(tmp_path / "right.png"),
+                   out_dir=str(tmp_path / "out"))
+    assert (np.asarray(Image.open(out["nohq"]).convert("RGB"))
+            == _slopes()).all()
+    assert not [w for w in recwarn if "not Z" in str(w.message)]
+
+
 def test_missing_normal_gives_flat_nohq(tmp_path):
     color, _ = _base_files(tmp_path)
     out = _convert(tmp_path, base_color=str(color), normal=None,
@@ -507,3 +559,254 @@ def test_pbr_r3_07_no_normal_needs_no_convention_cli(tmp_path):
         assert (out_dir / name).exists(), name
     assert Image.open(out_dir / f"{stem}_nohq.png").convert(
         "RGB").getpixel((0, 0)) == (128, 128, 255)
+
+
+def _half_metal(tmp_path):
+    """8x4 set: left half dielectric, right half metal; roughness 0.2."""
+    metal = np.zeros((4, 8), np.uint8)
+    metal[:, 4:] = 255
+    return dict(
+        base_color=_save(_uniform("RGB", (8, 4), (150, 100, 50)), tmp_path / "b.png"),
+        metallic=_save(Image.fromarray(metal, "L"), tmp_path / "m.png"),
+        roughness=_save(_uniform("L", (8, 4), 51), tmp_path / "r.png"),
+        out_dir=tmp_path / "out",
+    )
+
+
+@pytest.mark.parametrize("name", ["weapon", "tool"])
+def test_profile_darkens_only_metal_and_raises_specular(tmp_path, name):
+    prof = pz.PROFILES[name]
+    paths = _convert(tmp_path, profile=name, **_half_metal(tmp_path))
+    co = np.asarray(Image.open(paths["color"]).convert("RGB")).astype(int)
+    smdi = np.asarray(Image.open(paths["smdi"]).convert("RGB")).astype(int)
+    assert tuple(co[0, 0]) == (150, 100, 50)
+    assert np.allclose(co[0, 7], np.array([150, 100, 50]) * prof["diffuse"], atol=1)
+    scale = 0.35 + 0.65 * 0.8
+    assert abs(smdi[0, 0, 1] - 255 * prof["base"] * scale) <= TOL
+    assert abs(smdi[0, 7, 1] - 255 * prof["peak"] * scale) <= TOL
+    assert abs(smdi[0, 7, 2] - 204) <= TOL  # gloss is untouched
+    text = paths["rvmat"].read_text(encoding="utf-8")
+    assert "specular[]={0.8,0.8,0.8,1};" in text
+    assert "specularPower=150;" in text and "fresnel(0.7,0.8)" in text
+
+
+def test_profile_is_opt_in(tmp_path):
+    paths = _convert(tmp_path, **_half_metal(tmp_path))
+    co = np.asarray(Image.open(paths["color"]).convert("RGB"))
+    assert (co == (150, 100, 50)).all()
+    assert "specular[]={0.4,0.4,0.4,1};" in paths["rvmat"].read_text(encoding="utf-8")
+
+
+def test_profile_rejects_missing_metallic_and_unknown_name(tmp_path):
+    kwargs = _half_metal(tmp_path)
+    with pytest.raises(ValueError, match="profile must be"):
+        _convert(tmp_path, profile="chrome", **kwargs)
+    kwargs.pop("metallic")
+    with pytest.raises(ValueError, match="metallic source"):
+        _convert(tmp_path, profile="weapon", **kwargs)
+    assert not kwargs["out_dir"].exists()
+
+
+def test_physical_profile_without_metallic_needs_a_non_metal_surface(tmp_path):
+    """Wood, plastic or cloth sets often come without a metallic map."""
+    k = _half_metal(tmp_path)
+    k.pop("metallic")
+    with pytest.raises(ValueError, match="not metal"):
+        _convert(tmp_path, profile="physical", **k)          # surface METAL: all of it would be metal
+    assert not k["out_dir"].exists()
+    paths = _convert(tmp_path, profile="physical", surface="WOOD", **k)
+    prof = pz.PROFILES["physical"]
+    peak = prof["specular"] * pz.fresnel_f0(*prof["nk"])
+    smdi = np.asarray(Image.open(paths["smdi"]).convert("RGB")) / 255.0
+    source = np.asarray(Image.open(k["base_color"]).convert("RGB")).astype(int)
+    colour = np.asarray(Image.open(paths["color"]).convert("RGB")).astype(int)
+    assert np.allclose(peak * smdi[:, :, 1], 0.04 * (1 - 0.2 ** 4), atol=0.5 / 255 * peak + 1e-6)
+    assert abs(colour - source).max() <= 1
+    text = paths["rvmat"].read_text(encoding="utf-8")
+    assert "specularPower=125;" in text and prof["fresnel"] in text   # 5 / 0.2**2
+
+
+def test_profile_cli(tmp_path):
+    k = _half_metal(tmp_path)
+    rc = pz.main(["--base-color", str(k["base_color"]), "--metallic", str(k["metallic"]),
+                  "--roughness", str(k["roughness"]), "--profile", "weapon",
+                  "--stem", "gun", "--out", str(k["out_dir"])])
+    assert rc == 0
+    co = np.asarray(Image.open(k["out_dir"] / "gun_co.png").convert("RGB"))
+    assert abs(int(co[0, 7, 0]) - 57) <= 1
+
+
+@pytest.mark.parametrize("n,k,expected", [(0.7, 0.8, 0.207), (3.31, 4.4, 0.651)])
+def test_fresnel_f0(n, k, expected):
+    assert pz.fresnel_f0(n, k) == pytest.approx(expected, abs=1e-3)
+
+
+def test_physical_profile_reflects_the_source(tmp_path):
+    """specular[] x G x F0 has to give 4 % on paint and the metal's own reflectance."""
+    prof = pz.PROFILES["physical"]
+    f0 = pz.fresnel_f0(*prof["nk"])
+    k = _half_metal(tmp_path)
+    _save(_uniform("RGB", (8, 4), (120, 120, 120)), tmp_path / "b.png")
+    paths = _convert(tmp_path, profile="physical", **k)
+    co = np.asarray(Image.open(paths["color"]).convert("RGB")).astype(int)
+    smdi = np.asarray(Image.open(paths["smdi"]).convert("RGB")) / 255.0
+    metal = float(pz._to_linear(np.float64(120 / 255)))
+    step = 0.5 / 255 * prof["specular"] * f0 + 1e-6
+    assert prof["specular"] * f0 * smdi[0, 0, 1] == pytest.approx(0.04 * (1 - 0.2 ** 4), abs=step)
+    assert prof["specular"] * f0 * smdi[0, 7, 1] == pytest.approx(
+        metal * 1.05 * (1 - 0.75 * 0.2 ** 2), abs=step)
+    assert abs(co[0, 0] - 120).max() <= 1      # paint keeps its colour
+    assert co[0, 7].max() < 40                 # metal has almost no diffuse
+    text = paths["rvmat"].read_text(encoding="utf-8")
+    assert "specularPower=125;" in text and prof["fresnel"] in text   # 5 / 0.2**2
+
+
+def test_measured_maps_occlusion_and_lobe():
+    one = np.ones((1, 4), np.float32)
+    rough = np.array([[0.1, 0.35, 0.6, 1.0]], np.float32)
+    grey = np.full((1, 4, 3), 0.5, np.float32)
+    args = dict(specular=1.0, power=150.0, f0=0.65)
+    co, g, b, occ = pz.measured_super_maps(grey, one, rough, one, **args)
+    co_dark, g_dark, b_dark, occ_dark = pz.measured_super_maps(
+        grey, one, rough, one * 0.5, **args)
+    assert np.allclose(g_dark, g * 0.5)        # _as does not reach the reflection
+    assert np.allclose(co_dark, co) and np.allclose(b_dark, b)
+    assert np.allclose(occ, 1.0) and np.allclose(occ_dark, 0.5 ** 0.5)
+    assert np.allclose(b[0] * 150.0, [150.0, 8 / 0.35 ** 2, 30.0, 30.0], atol=1e-3)
+    assert (np.diff(co[0, 1:, 0]) >= 0).all() and co[0, 0, 0] < co[0, 1, 0]
+    assert (np.diff(g[0]) < 0).all()           # rough metal: less mirror, more matte
+    # a matte material keeps B at 1: its low specularPower does the work
+    _, _, b, _ = pz.measured_super_maps(grey, one, rough, one, specular=1.0, power=20.0, f0=0.65)
+    assert np.allclose(b, 1.0)
+
+
+def test_metal_tint_keeps_hue_out_of_the_grey_channel():
+    brass = np.array([0.91, 0.78, 0.42])
+    colour = np.tile(pz._to_srgb(brass), (2, 2, 1))
+    metal = np.array([[1.0, 1.0], [0.0, 0.0]])
+    colour[1] = (0.0, 0.0, 1.0)                # paint does not count
+    tint = np.array(pz.metal_tint(colour, metal))
+    assert float(tint @ np.array(pz._LUMA)) == pytest.approx(1.0, abs=1e-4)
+    assert np.allclose(tint / tint.max(), brass / brass.max(), atol=1e-3)
+    one = np.ones((2, 2), np.float32)
+    level = pz.specular_level(colour, metal, f0=0.65, least=1.0, tint=tint)
+    assert level > 1.0                         # brass reflects more than G = 1 allows
+    _, g, _, _ = pz.measured_super_maps(
+        colour, metal, one * 0.2, one, specular=level, power=150.0, f0=0.65, tint=tint)
+    assert np.allclose(level * g[0, 0] * tint * 0.65, brass * 1.05 * 0.97, atol=5e-3)
+    # without a tint the hue that G cannot carry goes to the colour map
+    co, _, _, _ = pz.measured_super_maps(
+        colour, metal, one * 0.2, one, specular=1.0, power=150.0, f0=0.65)
+    assert co[0, 0, 0] > co[0, 0, 1] > co[0, 0, 2]
+    assert pz.metal_tint(np.full((2, 2, 3), 0.5), one) == (1.0, 1.0, 1.0)
+    assert pz.metal_tint(colour, metal * 0) == (1.0, 1.0, 1.0)
+
+
+def test_tint_with_a_zero_channel_stays_finite():
+    """Saturated metals with a channel at zero: no 0 / 0 in the tint."""
+    gold = np.tile(np.array([255, 204, 0], np.float32) / 255.0, (2, 2, 1))
+    one = np.ones((2, 2), np.float32)
+    tint = np.array(pz.metal_tint(gold, one), dtype=np.float32)
+    assert tint[2] == 0 and tint[0] > tint[1] > 0
+    level = pz.specular_level(gold, one, f0=0.65, least=1.0, tint=tint)
+    assert np.isfinite(level) and level > 1.0
+    co, g, b, occ = pz.measured_super_maps(
+        gold, one, one * 0.4, one, specular=level, power=150.0, f0=0.65,
+        tint=tint)
+    assert all(np.isfinite(a).all() for a in (co, g, b, occ))
+    assert co[0, 0].max() > 0 and g[0, 0] > 0
+
+
+def test_specular_level_only_grows_when_metal_needs_it():
+    steel = np.full((4, 4, 3), float(pz._to_srgb(np.float64(0.56))), np.float32)
+    one = np.ones((4, 4), np.float32)
+    assert pz.specular_level(steel, one, f0=0.651, least=1.0) == 1.0
+    level = pz.specular_level(steel, one, f0=0.207, least=1.5)
+    assert level == pytest.approx(1.05 * 0.56 / 0.207, abs=0.02)
+    # paint is never a reason to raise it
+    assert pz.specular_level(steel, one * 0, f0=0.207, least=1.5) == 1.5
+
+
+def test_physical_profile_does_not_clip_bright_metal(tmp_path):
+    k = _half_metal(tmp_path)
+    _save(_uniform("RGB", (8, 4), (244, 244, 244)), tmp_path / "b.png")  # aluminium
+    paths = _convert(tmp_path, profile="physical", **k)
+    smdi = np.asarray(Image.open(paths["smdi"]).convert("RGB"))
+    text = paths["rvmat"].read_text(encoding="utf-8")
+    level = float(re.search(r"specular\[\]=\{([\d.]+),", text)[1])
+    prof = pz.PROFILES["physical"]
+    assert level > prof["specular"] and smdi[0, 7, 1] < 255
+    shown = level * pz.fresnel_f0(*prof["nk"]) * smdi[0, 7, 1] / 255
+    metal = float(pz._to_linear(np.float64(244 / 255)))
+    assert shown == pytest.approx(1.05 * 0.97 * metal, abs=0.01)
+
+
+@pytest.mark.parametrize("rough,power,gloss", [
+    (0.05, 300, 255),   # polished: as high as it goes
+    (0.35, 41, 255),    # 5 / 0.35**2
+    (0.50, 20, 255),
+    (0.90, 10, 255),    # as low as it goes
+])
+def test_physical_profile_power_follows_the_roughness(tmp_path, rough, power, gloss):
+    size = (8, 8)
+    base = _save(_uniform("RGB", size, (90, 60, 40)), tmp_path / "c_co.png")
+    ro = _save(_uniform("L", size, round(rough * 255)), tmp_path / "c_r.png")
+    out = tmp_path / "out"
+    assert pz.main(["--base-color", str(base), "--roughness", str(ro), "--surface", "WOOD",
+                    "--profile", "physical", "--stem", "c", "--out", str(out)]) == 0
+    text = (out / "c.rvmat").read_text(encoding="utf-8")
+    assert float(re.search(r"specularPower=([\d.]+);", text)[1]) == pytest.approx(power, abs=1)
+    smdi = np.asarray(Image.open(out / "c_smdi.png"))
+    assert abs(int(smdi[0, 0, 2]) - gloss) <= 6
+    # the damage materials keep the same power
+    assert f"specularPower={re.search(r'specularPower=([^;]+);', text)[1]};" in (
+        out / "c_damage.rvmat").read_text(encoding="utf-8")
+
+
+def test_fitted_power_uses_the_glossier_quarter():
+    rough = np.full((10, 10), 0.9)
+    rough[:3] = 0.4
+    assert pz.fitted_power(rough) == pytest.approx(np.rint(5 / 0.4 ** 2))
+    rough[2:] = 0.9
+    assert pz.fitted_power(rough) == 10.0
+
+
+def test_physical_profile_options(tmp_path):
+    k = _half_metal(tmp_path)
+    argv = ["--base-color", str(k["base_color"]), "--metallic", str(k["metallic"]),
+            "--roughness", str(k["roughness"]), "--stem", "gun",
+            "--out", str(k["out_dir"])]
+    for extra in (["--tint-specular"], ["--specular-power", "300"],
+                  ["--profile", "weapon", "--specular-power", "300"],
+                  ["--profile", "weapon", "--specular-power", "auto"],
+                  ["--profile", "physical", "--specular-power", "4"],
+                  ["--profile", "physical", "--specular-power", "sharp"]):
+        assert pz.main(argv + extra) == 1, extra
+        assert not k["out_dir"].exists()
+    assert pz.main(argv + ["--profile", "physical", "--tint-specular",
+                           "--specular-power", "1000"]) == 0
+    text = (k["out_dir"] / "gun.rvmat").read_text(encoding="utf-8")
+    assert "specularPower=1000;" in text
+    red, green, blue = (float(v) for v in re.search(
+        r"specular\[\]=\{([^}]*)\}", text)[1].split(",")[:3])
+    assert red > 1.0 > blue and red > green > blue
+
+
+def test_physical_profile_softens_the_occlusion_map(tmp_path):
+    """_as also darkens the direct sun, so it carries the square root."""
+    size = (4, 4)
+    base = _save(_uniform("RGB", size, (90, 60, 40)), tmp_path / "o_co.png")
+    rough = _save(_uniform("L", size, 128), tmp_path / "o_r.png")
+    ao = _save(_uniform("L", size, 64), tmp_path / "o_ao.png")
+    argv = ["--base-color", str(base), "--roughness", str(rough), "--ao", str(ao),
+            "--surface", "WOOD", "--stem", "o"]
+    assert pz.main(argv + ["--profile", "physical", "--out", str(tmp_path / "p")]) == 0
+    assert pz.main(argv + ["--out", str(tmp_path / "d")]) == 0
+    soft, plain = (np.asarray(Image.open(tmp_path / d / "o_as.png"))[0, 0] for d in "pd")
+    assert abs(int(soft[1]) - 128) <= 1 and plain[1] == 64
+    assert soft[0] == soft[2] == 255
+    explicit = tmp_path / "e"
+    assert pz.main(argv + ["--profile", "physical", "--specular-power", "auto",
+                           "--out", str(explicit)]) == 0
+    assert (explicit / "o.rvmat").read_text(encoding="utf-8") == (
+        tmp_path / "p" / "o.rvmat").read_text(encoding="utf-8")
