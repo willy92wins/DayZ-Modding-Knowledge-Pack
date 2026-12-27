@@ -39,6 +39,85 @@ def test_index_respects_extensions_and_depth(tmp_path):
     assert "b.txt" not in png_only["by_name"]
 
 
+def _record_walk(monkeypatch, root):
+    visited = []
+    original_walk = tr.os.walk
+
+    def walk(top, *args, **kwargs):
+        for current_dir, dirs, files in original_walk(top, *args, **kwargs):
+            visited.append(Path(current_dir).relative_to(root).as_posix())
+            yield current_dir, dirs, files
+
+    monkeypatch.setattr(tr.os, "walk", walk)
+    return visited
+
+
+def test_build_index_prunes_exact_int_walk_at_boundary(tmp_path, monkeypatch):
+    _touch(tmp_path / "root.png")
+    _touch(tmp_path / "d1" / "boundary.png")
+    _touch(tmp_path / "d1" / "d2" / "deep.png")
+    visited = _record_walk(monkeypatch, tmp_path)
+    index = tr.build_index(str(tmp_path), max_depth=1)
+    assert visited == [".", "d1"]
+    assert any(p.endswith("root.png") for p in index["by_name"]["root.png"])
+    assert any(p.endswith("boundary.png") for p in index["by_name"]["boundary.png"])
+    assert "deep.png" not in index["by_name"]
+    visited.clear()
+    deeper = tr.build_index(str(tmp_path), max_depth=2)
+    assert visited == [".", "d1", "d1/d2"]
+    assert "deep.png" in deeper["by_name"]
+
+
+def test_build_index_depth_zero_and_negative_exact_int(tmp_path, monkeypatch):
+    _touch(tmp_path / "root.png")
+    _touch(tmp_path / "d1" / "boundary.png")
+    _touch(tmp_path / "d1" / "d2" / "deep.png")
+    visited = _record_walk(monkeypatch, tmp_path)
+    zero = tr.build_index(str(tmp_path), max_depth=0)
+    assert visited == ["."]
+    assert any(p.endswith("root.png") for p in zero["by_name"]["root.png"])
+    assert "boundary.png" not in zero["by_name"]
+    visited.clear()
+    negative = tr.build_index(str(tmp_path), max_depth=-1)
+    assert visited == ["."]
+    assert negative == {"by_name": {}, "by_stem": {}}
+
+
+def test_build_index_custom_depth_caps_fall_back_and_match(tmp_path, monkeypatch):
+    _touch(tmp_path / "root.png")
+    _touch(tmp_path / "d1" / "boundary.png")
+    _touch(tmp_path / "d1" / "d2" / "deep.png")
+    _touch(tmp_path / "d1" / "d2" / "d3" / "too_deep.png")
+    visited = _record_walk(monkeypatch, tmp_path)
+    expected = tr.build_index(str(tmp_path), max_depth=1)
+    visited.clear()
+
+    class CustomInt(int):
+        pass
+
+    class CustomCap:
+        def __init__(self, value):
+            self.value = value
+            self.calls = []
+        def __lt__(self, other):
+            self.calls.append("__lt__")
+            return self.value < other
+        def __le__(self, other):
+            self.calls.append("__le__")
+            return self.value <= other
+        def __eq__(self, other):
+            self.calls.append("__eq__")
+            return self.value == other
+
+    custom_cap = CustomCap(1)
+    for cap in (True, CustomInt(1), custom_cap):
+        visited.clear()
+        index = tr.build_index(str(tmp_path), max_depth=cap)
+        assert visited == [".", "d1", "d1/d2", "d1/d2/d3"]
+        assert index == expected
+    assert set(custom_cap.calls) == {"__lt__"}
+
+
 def test_plan_resolves_by_basename_and_by_stem(tmp_path):
     _touch(tmp_path / "textures" / "foo.png")
     _touch(tmp_path / "textures" / "bar.tga")
