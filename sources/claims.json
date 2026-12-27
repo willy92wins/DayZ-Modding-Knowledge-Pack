@@ -7917,6 +7917,71 @@
       "source_id": "pack-r21-authored",
       "source_revision": "assembled-item-checks@2026-12-27",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-ITEM-VECTOR-CONTRACT-130",
+      "evidence_locator": "VANILLA/3_game/gameplay.c:276-301. Checked the inherited offset getter and setter against the declaration of the item preview.",
+      "license": "MIT",
+      "line_end": 109,
+      "line_start": 109,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27b",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-ITEM-OFFSET-READBACK-130",
+      "evidence_locator": "Paired offset readbacks with client captures at a fixed angle, then compared each component with the initial image, a reset and a scaled rectangle.",
+      "license": "MIT",
+      "line_end": 111,
+      "line_start": 111,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-ITEM-HOLDOUT-SCALE-130",
+      "evidence_locator": "Reconstructed silhouettes from the same capture series. Compared a separate positive offset with the prediction from the first positive offset. Excluded frames at the viewport edge.",
+      "license": "MIT",
+      "line_end": 115,
+      "line_start": 115,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27b",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-ITEM-LOD-ORDER-130",
+      "evidence_locator": "VANILLA/3_game/entities/object.c:106-118. Confirmed the order of level enumeration, name lookup and comparison.",
+      "license": "MIT",
+      "line_end": 123,
+      "line_start": 123,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27b",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-ITEM-ABSENT-MODEL-130",
+      "evidence_locator": "Matched the last diagnostic call and client exception trace with a logical inventory child whose effective class had no independent model.",
+      "license": "MIT",
+      "line_end": 125,
+      "line_start": 125,
+      "observed_at": "2026-12-27",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-27b",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1

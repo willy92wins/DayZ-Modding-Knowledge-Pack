@@ -103,3 +103,25 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [offline_tested] A measured set of unrotated previews fit a perspective model with a focal length of half the screen height divided by the tangent of ten degrees. Projecting the corners of the active bounds and fitting the limiting dimension to about 92 percent of the widget predicted the reference outline. An attachment could alter the centre and distance together. These values are starting hypotheses for reproducing that camera. Validate them again on a different profile, screen height, view and game version. <!-- claim: CLAIM-UI-PREVIEW-CALIBRATION-130 -->
 
 [DESIGN] Take right, up and forward unit vectors from the verified camera basis. For a point relative to the assembled centre, compute depth as the camera distance minus the component pointing toward the camera. Reject invalid or nonpositive depths. Scale each transverse component by focal length divided by depth, then apply the measured screen signs and widget centre. Estimate distance from the dominant dimension, project all corners, and refine until each projected edge stays within its budget. Measure error on a second item before using the result to draw a guide. Recheck when changing the preview index, orbit, attachments or zoom.
+
+## Measure the effect of a preview offset
+
+[source_verified] In `VANILLA/3_game/gameplay.c:276-301`, `ItemPreviewWidget` inherits `SetModelPosition(vector)` and `GetModelPosition()` from `PreviewWidget`. The declarations give no conversion between a vector component and screen pixels. <!-- claim: CLAIM-UI-ITEM-VECTOR-CONTRACT-130 -->
+
+[runtime_verified] In a fixed client preview, small positive X and Y offsets read back correctly but produced no measurable translation of the silhouette. A positive Z offset reduced the silhouette. A negative one cut off the right edge. Changing the widget size also changed the image. These observations cover the tested object, pose and widget. <!-- claim: CLAIM-UI-ITEM-OFFSET-READBACK-130 -->
+
+[DESIGN] Bind the item, let the view settle and record the screen rectangle, orientation, reported offset, root and mounted children before and after each frame. Move one component at a time. Include a reset, a second rectangle with the same aspect ratio and a second assembly. Tie each image to the event that actually changed the displayed item.
+
+[offline_tested] For one complete silhouette, a scale law fitted from a positive Z offset predicted the measured scale at a second positive offset within 0.001. A second assembly with missing geometry produced a different estimate. That estimate cannot validate transfer across intact items. A clipped reference did not provide the full dimensions needed for this estimate. <!-- claim: CLAIM-UI-ITEM-HOLDOUT-SCALE-130 -->
+
+[DESIGN] With a complete reference at zero and a measured scale ratio s at a positive offset z, a candidate coefficient is k = (1/s - 1)/z. Predict another offset using s = 1/(1 + k z). Keep the prediction before measuring the held-out frame. Compare both axes, the fitted centre and the error along the outline. If zero is cropped, fit the reciprocal of an absolute width or height using two complete frames and reserve a third to check the fit.
+
+[DESIGN] Record clearance at each edge of the inner viewport. Allow for residual error, text overlays and the difference between the widget and the actual clip region. Keep screen-space panning separate. Recheck guide endpoints and hit targets at the new size. A cropped reference, invisible receiver or changed pose leaves the framing estimate unresolved.
+
+## Skip geometry reads on items without a model
+
+[source_verified] `GetLODByName` in `VANILLA/3_game/entities/object.c:106-118` enumerates levels before comparing names. A null result check in the caller runs after that enumeration. <!-- claim: CLAIM-UI-ITEM-LOD-ORDER-130 -->
+
+[runtime_verified] A client diagnostic ended in an access violation while attempting a level lookup for an inventory item without a separate mesh. The host already displayed that part. The last call site identifies the failing probe. It does not establish a general engine rule about every item without a model. <!-- claim: CLAIM-UI-ITEM-ABSENT-MODEL-130 -->
+
+[DESIGN] Inspect the effective model property in the right configuration branch, including inheritance. Keep logical children in the inventory trace even when they have no standalone geometry. Skip level and vertex probes for those children. Measure the host separately and report unavailable geometric evidence explicitly.

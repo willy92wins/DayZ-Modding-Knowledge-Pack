@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) include measured offsets, held-out scale checks and safe handling of items without a separate mesh.
+
 - [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) now cover ammunition, repeated slot queries, economy attachments, detail levels and saved-world tests.
 
 - [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) now cover camera framing, draw order, actual parent labels and independent image evidence.
