@@ -64,7 +64,7 @@ def _rvmat(folder: Path, *, shader="Super", power=50, specular=1.0, stage2=None,
 
 
 def _material(**change) -> dict:
-    values = dict(nk=(0.9, 1.8), power=50.0, specular=np.ones(3),
+    values = dict(curve=(0.9, 1.8, False), power=50.0, specular=np.ones(3),
                   diffuse=np.ones(3), emissive=np.zeros(3),
                   env=[np.zeros((4, 4, 3))])
     values.update(change)
@@ -127,6 +127,28 @@ def test_b_only_widens_the_highlight():
 def test_fresnel_head_on_matches_the_converter():
     assert float(sp.fresnel(0.9, 1.8, np.array(1.0))) == pytest.approx(
         pz.fresnel_f0(0.9, 1.8), rel=1e-9)
+
+
+def test_fresnel_is_exact_for_glass():
+    # At Brewster's angle one polarisation vanishes and the other is
+    # ((n2 - 1) / (n2 + 1)) ** 2.
+    brewster = np.array(1.0 / np.sqrt(1.0 + 1.5 ** 2))
+    assert float(sp.fresnel(1.5, 0.0, brewster)) == pytest.approx(
+        (1.25 / 3.25) ** 2 / 2, rel=1e-6)
+
+
+@pytest.mark.parametrize("texture, n", [
+    ("#(ai,64,64,1)fresnelGlass(1.5)", 1.5), ("#(ai,64,64,1)fresnelglass()", 1.7)])
+def test_fresnel_glass_counts_both_faces(texture, n):
+    one = ((n - 1) / (n + 1)) ** 2
+    assert float(sp.reflectance(sp._curve(texture), np.array(1.0))) == (
+        pytest.approx(2 * one / (1 + one), rel=1e-9))
+
+
+@pytest.mark.parametrize("texture", [
+    "", "#(ai,64,64,1)fresnelGlass(0.9,0.9)", "#(ai,16,64,1)irradiance(8)"])
+def test_other_curves_are_not_guessed(texture):
+    assert sp._curve(texture) is None
 
 
 @pytest.mark.parametrize("light", list(sp.LIGHTS))

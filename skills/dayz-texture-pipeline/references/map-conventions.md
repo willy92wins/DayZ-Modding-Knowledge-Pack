@@ -16,16 +16,20 @@ Use this reference when creating or auditing texture maps for DayZ `.rvmat` mate
 | `_as.paa` | Ambient shadow | Stage4 | Can be a map or procedural color depending on asset. |
 | `_smdi.paa` | Specular/gloss data | Stage5 | R usually white, G specular, B gloss/specular power. |
 
-**`_nopx` is the normal-map suffix of a terrain-layer material, and it ships as a pair.** [EXACT] A ground
+**`_nopx` is the normal map of a ground material with a height field inside (corrected 2026-12-27).**
+(claim: CLAIM-TEX-NOPX-HEIGHT) `TexConvert.cfg` of DayZ Tools calls it `normalmap_parallax` and takes the height from the **alpha** of the source image. A
+fixture converted with ImageToPAA stores the height in R, the green of the normal in G and 255 − X in A. A source without alpha gives a flat height
+of 255. Of the 36 vanilla `_nopx` in `P:\DZ\surfaces*\data\terrain`, 34 have relief in that channel and in 31 of those it agrees with the normal: white is
+high, and the green is DirectX. Two have it upside down, `cp_grass_tall` and `sakhal_grass_green`. What the engine does with the height was not tested in game.
+
+It ships as a pair. [EXACT] A ground
 material is two `.paa`: `<name>_nopx.paa` on the normal slot and `<name>_ca.paa` on the colour slot, referenced
 from the layer rvmat rather than from a Super material — `Stage3` `moon_dirt_nopx.paa`, `Stage4`
 `moon_dirt_ca.paa` in a cell file (Moon: data/layers/P_000-000_L02.rvmat:81). The standalone surface material
 repeats the pair on Stage1/Stage2, both tiled 10× (`aside[] = {10,0,0}`), under `PixelShaderID =
 "NormalMapDiffuse"` / `VertexShaderID = "VSTerrain"`, with `specular[]={0.5,0.5,0.5,1}` and `specularPower=1`
-(Moon: data/surfaces/data/moon_dirt.rvmat:11). `_nopx` is not in the table above and nothing else in the Pack
-defines it: by contrast with `_nohq` it reads as a normal without parallax, but the name is the only evidence.
-What is safe to copy is the pairing — one export per ground material, normal → `_nopx`, colour with alpha →
-`_ca`, both as `.paa`.
+(Moon: data/surfaces/data/moon_dirt.rvmat:11). Export one pair per ground material: normal with the height in its
+alpha → `_nopx`, colour with alpha → `_ca`, both as `.paa`.
 
 ### Choosing `_ca` and forcing opaque alpha (added 2026-11-30)
 
@@ -33,7 +37,7 @@ The add-on chooses `_ca` only inside the branch that requires a colour image and
 
 - That `_ca` gate depends on a Blender-only property: the add-on reads it with `getattr(material, 'blend_method', 'OPAQUE')`, so if the attribute is absent on the target Blender version the material defaults to opaque even when `Alpha` is linked. Check the attribute on the target version before relying on the gate; do not assume a replacement property from this reference.
 - Separately, the add-on's XNALara importer infers alpha from the filename: a stem containing `alpha` gets its `Alpha` output linked (and `HASHED` where the property exists), without inspecting the image. Do not copy that guess: inspect the image (an alpha channel whose minimum is below 1) and link `Alpha` only when the material uses it. A name-based guess can mark an opaque strap as blended and turn a real alpha decal into an opaque one.
-- `_ca` alone is not enough for a transparent decal on `Super`: the shader ignores its alpha unless the material also declares `renderFlags[]` with `nozwrite` (SP-376, refuted in game for vehicle decals; see `SKILL.md`). In that decal case, add the flag unless the exact vanilla target proves a different render state. Vanilla uses both spellings, so match the target: `"noZwrite"` in `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass.rvmat:11` and `"nozwrite"` in `P:\DZ\weapons\attachments\optics\data\lensglass_sepia.rvmat:11`.
+- (Corrected 2026-12-27) `Super` does use the alpha of a `_ca` without any flag (`alpha-and-mips.md`). Vanilla still gives most glass and decals `nozwrite`, so copy the closest target. It uses both spellings: `"noZwrite"` in `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva_glass.rvmat:11` and `"nozwrite"` in `P:\DZ\weapons\attachments\optics\data\lensglass_sepia.rvmat:11`.
 
 Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
@@ -46,6 +50,18 @@ Canon for this skill:
 - If source is OpenGL/Y+, invert the green channel before final DayZ export.
 - A source of unknown convention is not guessed from where it came from: `scripts/normal_convention.py` (below) proposes a candidate, and the candidate is confirmed another way.
 - Shipped `_nohq` is **DXT5nm**, not an RGB normal sitting in a DXT5 container. Do not audit the raw DXT block as `(X,Y,Z)` in RGB.
+- **Blue has to hold Z before the conversion** (claim: CLAIM-TEX-NORMAL-BLUE). The game ignores it: one slope of 20° with blue right, at 255 and at 0
+  leaned the surface by the same 19.5° (photographed). ImageToPAA does not: it divides the vector by its length before it stores X and Y. A two-channel
+  map, as many engines export, loses its relief there: with blue at 128 every slope came out as 90°, and with blue at 255 or 0 slopes of 30, 45 and 60°
+  came out as 26, 35 and 41°. Rebuild `Z = sqrt(1 − X² − Y²)` first; `scripts/pbr_to_dayz.py` does it and says so.
+- **A map taken from another game may keep X in its alpha**, with red full (DXT5nm). Converted as it is, the whole `_nohq` comes out salmon instead of
+  blue: every normal lies on its side. Move the alpha to red first; `scripts/pbr_to_dayz.py` does it and says so. Decode the `_nohq.paa` and look at it.
+- The game adds two channels to get X, `R + 1 − A`, so a swizzled `_nohq` and a plain RGB normal with full alpha read the same. In a procedural
+  `color(r,g,b,a,NOHQ)` keep the alpha at 1: 0.7 turned a slope of 20° into 71°, and 0 into 90° (photographed; the sum gives 70 and 90).
+- **The suffix has to be `_nohq` when it is converted, not after.** A relief map converted under another name and then renamed is DXT1. The game reads it right, but
+  the mean error on 12 real maps was 1.85° against 0.61°, and 9.3° against 2.3° in the worst 5 %; `_no`, the DXT1 rule of the converter, gave 1.50°.
+  A good file starts with the bytes `05 FF`; `01 FF` is DXT1. In a folder of downloaded and own mods, 941 of 7,273 `_nohq` were DXT1.
+- `_novhq` drops blue and is read correctly, but it is not worth a change: 0.58° of mean error on 12 real maps against 0.61° for `_nohq`, at the same size.
 
 ### Fixed green flip and "calming" a normal (added 2026-11-30)
 
@@ -202,29 +218,21 @@ Evidence:
 
 ## SMDI packing
 
-Operational default:
-
-| Channel | Meaning | Starting value |
+| Channel | Meaning in a `Super` material, measured in game (`pbr-to-super.md`) | Value |
 | --- | --- | --- |
-| R | Keep near white; ImageToPAA forces it to 255 for `*_smdi.*` anyway | 255 |
-| G | Specular intensity | dark matte, brighter shiny |
-| B | Gloss/specular power | roughness inverted |
-| A | Usually unused by the material | preserve/export safely |
+| R | Nothing | 255; ImageToPAA forces it for `*_smdi.*` anyway |
+| G | How much the texel reflects. Head-on that is `specular[]` × G × F0, with F0 from the Stage6 curve | 0 is no reflection; more is shinier |
+| B | Narrows the highlight: its exponent is B × `specularPower`. It does not make it weaker | 255 when `specularPower` already fits the material |
+| A | Not used by the material | preserve/export safely |
 
-Material starting points:
+**No level of G or B means "steel" or "rubber" by itself.** The rvmat multiplies both, so a number copied from another material is only right together
+with its `specular[]`, `specularPower` and Stage6. On the vanilla `motorbike_02` body the red paint has a median G of 5. Take the levels, constants included, from one
+of these:
 
-| Material | R | G | B | Notes |
-| --- | ---: | ---: | ---: | --- |
-| worn painted metal | 255 | 70-130 | 80-170 | Add edge wear in G/B. |
-| raw steel | 255 | 150-220 | 150-230 | Avoid mirror unless matching vanilla. |
-| black rubber | 255 | 20-60 | 30-80 | Low specular, broad highlight. |
-| matte plastic | 255 | 35-90 | 60-120 | Raise B for polished plastic. |
-| glass/chrome | 255 | 180-255 | 180-255 | Also needs appropriate shader/fresnel/env. |
-| wood | 255 | 20-70 | 30-90 | Usually low specular and broad roughness. |
-
-These rows are generic starting points, not measured vanilla values. On the vanilla `motorbike_02` body the red paint
-measures G median 5: calibrate against a vanilla asset of the same family before trusting a row (§Calibrating against a
-vanilla asset of the same family, below).
+- **the look of the PBR source**: `pbr_to_dayz.py --profile physical`, or for an even material the table in `pbr-to-super.md`, "A flat material, with
+  constants instead of maps";
+- **the look of vanilla**: the medians by material in `pbr-to-super.md`, "What vanilla ships";
+- **the object next to it**: §Calibrating against a vanilla asset of the same family, below.
 
 Evidence:
 
@@ -240,7 +248,6 @@ specular, its black (insulators: wood, cloth, plastic) becomes zero specular, wh
 4 % at normal incidence (2-16 %) and metals 70-100 %. Replace the black with **#383838** and keep the bright metal.
 
 - Arithmetic, checked offline: 4 % linear encoded to sRGB = 0.2209 → **56 = 0x38**; read back as sRGB it is 3.95 %.
-  56 sits inside the G ranges of the table above for rubber, plastic and wood (20-90).
 - **The assumption is wrong: Super reads `_smdi` as plain numbers** (measured in game 2026-12-26, `pbr-to-super.md`). 0x38 is 0.22 of
   full scale. What a texel reflects head-on is `specular[] × G × F0`, with F0 from the Stage6 curve, so there is no level of G that means
   4 % by itself: with `specular[]` 1.2 and `fresnel(0.9,1.8)` it is 18 of 255, and 56 would be 12.5 %. It fits the
@@ -254,7 +261,8 @@ specular, its black (insulators: wood, cloth, plastic) becomes zero specular, wh
 - Metal comes out at the metallic value (white = 255), not at the albedo's F0 colour. DayZ's G is a scalar, so that
   loss is inherent to the packing, not a tool bug.
 - The tool writes a greyscale `<name>_Specular.<ext>` beside the source. It is the **G source of `_smdi`**, not a
-  `_smdi`: pack R = 255, G = this map, B = gloss (inverted roughness) per the table above.
+  `_smdi`: pack R = 255, G = this map, B = the sharpness of the highlight. Plain inverted roughness is not that value: B multiplies
+  `specularPower`, and with 300 a roughness of 0.4 needs a B of 42, not 153 (`pbr-to-super.md`).
 - Third-party payload with unknown licence: cite it, do not vendor it into the pack.
 
 ### Combining metallic and roughness into one G (added 2026-11-30)
@@ -307,7 +315,8 @@ Strykar's second tool ("DayZ SMDI Channel Packer", DayZ Modders Discord, 2026-10
 `_Specular` from the name to get `<base>`, looks for `<base>_gloss`, `_glossy`, `_glossiness`, `_rough`,
 `_roughness` or `_r` **with the same extension**, and runs one ImageMagick `-combine`: R = the specular filled
 white, G = the specular as grey, B = the gloss as grey (`-negate` when it is roughness). Output `<base>_SMDI<ext>`.
-That matches the packing table above. What reading the script shows:
+That is the channel order of the packing table above; inverted roughness as B comes out too sharp (`pbr-to-super.md`). What reading the
+script shows:
 
 - **Roughness beats gloss.** The roughness loop runs after the gloss loop and overwrites the match, so with both
   `<base>_gloss` and `<base>_rough` present the B channel is the inverted roughness, whatever the user meant.
@@ -331,8 +340,8 @@ That matches the packing table above. What reading the script shows:
   564, 0 < R < 1 in 55, and 2 out of range (`color(100,100,100,1,SMDI)` in two `ww2monument` rvmats). 914 of them sit in
   `PixelShaderID="Super"` materials: R = 0 in 543, R = 1 in 325, 0 < R < 1 in 44, 2 out of range. The most common is
   `color(0,0,1,1,SMDI)` (297; e.g. `DZ/characters/bodies/data/jeans_f_grd.rvmat`, a Super material): G = 0, no
-  specular at all. Since Super materials ship R = 0 that often, R being white looks conventional rather than
-  required; its effect in the shader is not verified, and the census says nothing about which G is neutral for a
+  specular at all. Super materials ship R = 0 that often because R does nothing: in game it changed no sphere
+  (`pbr-to-super.md`). The census says nothing about which G is neutral for a
   given material. For a neutral dielectric without a metallic map, Strykar suggests a flat G of #383838 (same sRGB
   caveat as above).
 - **Bit depth: write 8 bits per channel.** A 16-bit greyscale PNG fails ImageToPAA (tested, see `SKILL.md`,
@@ -444,6 +453,34 @@ When baking `_smdi` and `_as`, take the output resolution from the largest contr
 
 Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
+### Format, size and memory of each suffix (census, added 2026-12-27)
+
+(claim: CLAIM-TEX-FORMAT-CENSUS) The headers of the 28,026 `.paa` under `P:\DZ`. ImageToPAA picks the format and the channel order from the file name, so a
+file with the right suffix comes out like these.
+
+| Suffix | Files | Format | `SWIZ` tag | Longest side, most used first |
+| --- | ---: | --- | --- | --- |
+| `_co` | 5,998 | DXT1 | none | 1024 (36 %), 2048 (34 %), 512 (25 %) |
+| `_ca` | 1,529 | DXT5 | none | 512, 1024, 2048 |
+| `_nohq` | 3,767 | DXT5 | `05 04 02 03` | 1024, 2048, 512 |
+| `_smdi` | 2,602 | DXT1 | `08 08 02 03` | 1024, 2048, 512 |
+| `_as` | 1,052 | DXT1 | `08 08 02 08` | 2048, 1024, 512 |
+| `_mc` | 1,173 | DXT5 | none | 1024, 2048, 512 |
+| `_dt` | 135 | DXT1 | `08 00 00 00` | 512, 1024 |
+| `_mask` | 922 | DXT1 | none | 2048, 1024, 512 |
+| `_dtsmdi` | 472 | DXT1 | `08 01 02 03` | 1024, 2048, 512 |
+| `_ads` | 431 | DXT1 | `08 08 02 03` | 2048, 1024 |
+| `_no` (old normal map) | 104 | DXT1 | `08 01 02 03` | 2048, 512 |
+| `_nopx` | 36 | DXT5 | `05 00 02 03` | 2048 |
+
+- **All 28,026 are powers of two, and they need not be square.** 17 % of the `_co` are not: 906 are 2:1, 80 are 4:1, and two reach 64:1.
+- **4096 is rare**: 12 of the 5,998 `_co`, six of them characters.
+- **The companion maps have the size of the colour**: 93 % of the `_nohq` and 91 % of the `_smdi`. `_as` is smaller in 30 %.
+- The smaller copies stop at 4 pixels on the short side.
+- Memory is arithmetic: DXT1 takes half a byte per pixel and DXT5 a whole one, plus a third for the smaller copies. A set of `_co`, `_nohq`, `_smdi` and
+  `_as` weighs 3.3 MB at 1024, 13.3 MB at 2048 and 53 MB at 4096, and 40 % of that is the normal map. The median vanilla set weighs 2.7 MB, and one in
+  ten passes 10.7 MB.
+
 ### Pixels per centimetre in vanilla (census, added 2026-12-27)
 
 (claim: CLAIM-TEX-TEXEL-DENSITY-CENSUS) Pixels of the `_co` per centimetre of surface, in the most detailed visual LOD of 797 vanilla models. A model counts
@@ -517,6 +554,30 @@ every level:
 172 the colour goes on for 8 px around each island at 1024 (2 to 22 between the 10th and 90th percentiles) and 14 px at 2048 (4 to 42), which
 survives three halvings. The islands cover 70 % of the atlas (34 to 84). [DESIGN] Fill the whole background when the baker can; if not, leave at
 least 8 px at 1024 and 14 px at 2048. The same goes for `_nohq`, `_smdi` and `_as`.
+
+### Vanilla ground (census, added 2026-12-27)
+
+(claim: CLAIM-TEX-TERRAIN-CENSUS) The 21,363 cell materials of Chernarus, Livonia and Sakhal (`P:\DZ\worlds\*\data\layers\p_*.rvmat`) follow one recipe:
+`PixelShaderID="TerrainX"`, `VertexShaderID="Terrain"`, no `renderFlags[]`, `specular[]` 0.
+
+| Stage | Texture | What it holds |
+|---|---|---|
+| 0 | `s_*_lco` | Satellite, 512² DXT1 over 512 m (427 m in Livonia): 1 to 1.2 pixels per metre |
+| 1 | `m_*_lca` | Which surface goes where, 512² DXT5 over the same area |
+| 2 | `#(rgb,1,1,1)color(0.5,0.5,0.5,1,cdt)` | Neutral |
+| 3, 5 … 13 | `_nopx` | Relief and height of up to six surfaces; four is the commonest number |
+| 4, 6 … 14 | `_ca` | Their colour |
+
+- **Mask**: black, red, green and blue with alpha 255 are the first four surfaces. Alpha 128 is the fifth and alpha 0 the sixth, whatever the colour.
+- **Surfaces**: 37 pairs, 2048² DXT5 both files (one pair is 4096²), repeated 10 times over `tex`. The `.wrp` gives texture cells of 60 m in Chernarus and
+  50 m in Livonia. If `tex` runs once over a cell, a repeat takes 6 or 5 m, which is 3.4 or 4.1 pixels per centimetre. Not measured in game.
+- **The constants belong to the world**: `ambient[]`, `diffuse[]` and `forcedDiffuse[]` are 0.9, 0.9 and 0.02 in Chernarus, 1, 0.7 and 0 in Livonia, and 1, 1
+  and 0.02 in Sakhal. Judge a ground texture with those of its own map.
+- **Colour**: mean of the `_ca` from 0 to 255, dirt 50,41,30; gravel 63,54,36; dry grass 73,58,28; forest floor 45 to 84, 34 to 59, 20 to 40; rock 36,41,33;
+  concrete 96,91,82; snow 225. Livonia's five grass and flower colours share one mean, 26,31,11.
+- **Height** (red of `_nopx`): mean 60 to 169, standard deviation 10 to 58. One relief can serve several colours: `en_grass1_nopx` goes under four.
+- **The alpha of the `_ca` is not coverage.** It averages 0 to 16 in 28 of the 37 and 255 in nine from Livonia, with the same shader. What it does was not
+  measured.
 
 ### Sourcing image files and PBR map pairing (added 2026-11-30)
 

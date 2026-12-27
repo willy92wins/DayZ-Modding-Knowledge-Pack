@@ -149,6 +149,58 @@ def test_normal_green_flip_and_opt_out(tmp_path):
     assert Image.open(out2["nohq"]).convert("RGB").getpixel((0, 0)) == (10, 200, 30)
 
 
+def _slopes(blue=None):
+    """Four slopes of 30 degrees; blue is Z unless a number replaces it."""
+    pixels = np.zeros((16, 16, 3), dtype=np.uint8)
+    pixels[..., :2] = 128
+    pixels[:8, :, 0], pixels[8:, :, 0] = 191, 64
+    pixels[..., 2] = 238 if blue is None else blue
+    return pixels
+
+
+@pytest.mark.parametrize("blue", [0, 128, 255, "other"])
+def test_blue_is_rebuilt_when_it_is_not_z(tmp_path, blue):
+    # ImageToPAA would store X 90 degrees steep with a blue of 128.
+    color, _ = _base_files(tmp_path)
+    source = _slopes(0 if blue == "other" else blue)
+    if blue == "other":                             # occlusion packed in blue
+        source[..., 2] = np.arange(16) * 8
+    Image.fromarray(source).save(tmp_path / "two.png")
+    with pytest.warns(UserWarning, match="not Z"):
+        out = _convert(tmp_path, base_color=str(color), flip_green=False,
+                       normal=str(tmp_path / "two.png"),
+                       out_dir=str(tmp_path / "out"))
+    got = np.asarray(Image.open(out["nohq"]).convert("RGB")).astype(int)
+    assert np.abs(got - _slopes().astype(int)).max() <= 1
+
+
+def test_x_is_taken_from_alpha_when_red_is_empty(tmp_path):
+    # DXT5nm of other games: red full, X in alpha. Converted as it comes,
+    # every normal lies on its side.
+    color, _ = _base_files(tmp_path)
+    right = _slopes()
+    source = np.dstack([np.full((16, 16), 255, np.uint8), right[..., 1],
+                        np.full((16, 16), 128, np.uint8), right[..., 0]])
+    Image.fromarray(source).save(tmp_path / "packed.png")
+    with pytest.warns(UserWarning, match="X in its alpha"):
+        out = _convert(tmp_path, base_color=str(color), flip_green=False,
+                       normal=str(tmp_path / "packed.png"),
+                       out_dir=str(tmp_path / "out"))
+    got = np.asarray(Image.open(out["nohq"]).convert("RGB")).astype(int)
+    assert np.abs(got - right.astype(int)).max() <= 1
+
+
+def test_a_right_normal_map_is_left_alone(tmp_path, recwarn):
+    color, _ = _base_files(tmp_path)
+    Image.fromarray(_slopes()).save(tmp_path / "right.png")
+    out = _convert(tmp_path, base_color=str(color), flip_green=False,
+                   normal=str(tmp_path / "right.png"),
+                   out_dir=str(tmp_path / "out"))
+    assert (np.asarray(Image.open(out["nohq"]).convert("RGB"))
+            == _slopes()).all()
+    assert not [w for w in recwarn if "not Z" in str(w.message)]
+
+
 def test_missing_normal_gives_flat_nohq(tmp_path):
     color, _ = _base_files(tmp_path)
     out = _convert(tmp_path, base_color=str(color), normal=None,

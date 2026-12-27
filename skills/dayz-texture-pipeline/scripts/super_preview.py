@@ -246,9 +246,10 @@ def read_material(rvmat, *, co=None, env=None, root=None, tool=None) -> dict:
         if co is None:
             raise FileNotFoundError(
                 f"no _co next to {rvmat}; give it with --co")
-    curve = re.search(r"fresnel\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)", stage(6))
+    curve = _curve(stage(6))
     if not curve:
-        raise ValueError(f"{rvmat}: Stage6 is not a fresnel(n,k) texture")
+        raise ValueError(f"{rvmat}: Stage6 is not a fresnel(n,k) or "
+                         "fresnelGlass(n) texture")
     power = re.search(r"\bspecularPower\s*=\s*([\d.]+)", text, re.IGNORECASE)
     colour = pbr._to_linear(_read_map(Path(co), tool))
     for number, kind, neutral in ((2, "DT", 0.5), (3, "MC", 0.0)):
@@ -277,7 +278,7 @@ def read_material(rvmat, *, co=None, env=None, root=None, tool=None) -> dict:
         "b": smdi[..., 2:3], "specular": vector("specular", (1, 1, 1)),
         "diffuse": vector("diffuse", (1, 1, 1)),
         "emissive": vector("emmisive", (0, 0, 0)), "power": power,
-        "nk": (float(curve.group(1)), float(curve.group(2))),
+        "curve": curve,
         "env": levels, "notes": notes,
     }
 
@@ -339,14 +340,34 @@ def _env(levels, direction, level):
     return out
 
 
+def _curve(texture: str):
+    """``(n, k, pane)`` of a Stage6 texture; None when it is another kind."""
+    found = re.search(r"\bfresnel\(\s*([\d.]+)\s*,\s*([\d.]+)\s*\)", texture,
+                      re.IGNORECASE)
+    if found:
+        return float(found.group(1)), float(found.group(2)), False
+    found = re.search(r"\bfresnelglass\(\s*([\d.]*)\s*\)", texture,
+                      re.IGNORECASE)
+    return (float(found.group(1) or 1.7), 0.0, True) if found else None
+
+
 def fresnel(n: float, k: float, cosine):
-    """The curve of ``fresnel(n,k)`` at the viewing angle."""
-    square = n * n + k * k
-    two = 2.0 * n * cosine
-    side = (square - two + cosine ** 2) / (square + two + cosine ** 2)
-    along = ((square * cosine ** 2 - two + 1)
-             / (square * cosine ** 2 + two + 1))
+    """The curve of ``fresnel(n,k)`` at the viewing angle: the exact one."""
+    sine = 1.0 - cosine ** 2
+    base = n * n - k * k - sine
+    size = np.sqrt(base ** 2 + (2.0 * n * k) ** 2)
+    two = cosine * np.sqrt(np.maximum(2.0 * (size + base), 0.0))
+    side = (size + cosine ** 2 - two) / (size + cosine ** 2 + two)
+    flat = size * cosine ** 2 + sine ** 2
+    along = side * (flat - two * sine) / (flat + two * sine)
     return (side + along) / 2.0
+
+
+def reflectance(curve, cosine):
+    """What Stage6 gives; ``fresnelGlass`` adds both faces of a pane."""
+    n, k, pane = curve
+    face = fresnel(n, k, cosine)
+    return 2.0 * face / (1.0 + face) if pane else face
 
 
 def _geometry(normal, sun):
@@ -368,7 +389,7 @@ def _ambient(light: dict, normal):
 def super_light(light: dict, normal, texels: dict, material: dict):
     """Light that leaves a Super surface, by the response measured in game."""
     facing, mirrored, near_sun, sunlit, _ = _geometry(normal, light["sun"])
-    curve = fresnel(*material["nk"], facing)[..., None]
+    curve = reflectance(material["curve"], facing)[..., None]
     power, gloss = material["power"], texels["b"][..., 0]
     sharp = np.maximum(power * gloss, 0.01)
     direct = np.array(light["direct"])
@@ -380,7 +401,7 @@ def super_light(light: dict, normal, texels: dict, material: dict):
         * material["diffuse"])
     mirror = curve * np.array(light["env"]) * _env(
         material["env"], mirrored, level)
-    glint = (pbr.fresnel_f0(*material["nk"]) * _SUN_HIGHLIGHT
+    glint = (reflectance(material["curve"], np.array(1.0)) * _SUN_HIGHLIGHT
              * min(power, light["cap"]) * direct
              * (near_sun ** sharp * (sunlit > 0))[..., None])
     return (diffuse + material["specular"] * texels["g"] * (mirror + glint)

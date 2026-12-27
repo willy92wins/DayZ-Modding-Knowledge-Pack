@@ -13,7 +13,7 @@ This is a second, parallel material route, not a replacement for the Super shade
 in `rvmat-cookbook.md`. It exists specifically for assets authored with a standard
 metallic-roughness PBR texture set (Substance Painter/Designer, Quixel, purchased PBR
 asset packs) where you want to plug the maps in with minimal channel-repacking, instead of
-converting into SMDI (see `map-conventions.md` SMDI packing table for that other path).
+converting into SMDI (see `pbr-to-super.md` for that other path).
 
 ## When to use this instead of Super/.rvmat
 

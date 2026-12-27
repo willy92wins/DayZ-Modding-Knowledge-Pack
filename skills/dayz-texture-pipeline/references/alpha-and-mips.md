@@ -57,8 +57,40 @@ With the flag known, count the texels at or over that value and leave the other 
 keeps thin things (leaves, wires) at a distance and lets their edges grow; a higher one thins them out.
 
 Vanilla (claim: CLAIM-TEX-ALPHATEST-CENSUS): all 122 `Grass` materials use 32; of 122 `SuperHair`, 33 use 128 and 32 use 32;
-of 5,607 `Super`, 16 use 32, two 128, one 64 and one 256. 178 `Super` materials carry `NoZWrite`, the flag
-that blends by the alpha (decals, glass).
+of 5,607 `Super`, 16 use 32, two 128, one 64 and one 256.
+
+## `Super` blends by the alpha without any flag (measured in game, added 2026-12-27)
+
+(claim: CLAIM-TEX-ALPHA-NO-FLAG) With a DXT5 colour and no `renderFlags[]`, alphas of 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9 and 1 gave
+opacities of 0.05, 0.09, 0.20, 0.29, 0.50, 0.73, 0.95 and 1 (photographed, set by `hiddenSelectionsTextures[]` on a model binarized with an
+opaque colour). Vanilla does it on cars too: `truck_02_windows`, `van_01_glass` and the glass of `transitbus` have no flags. If a decal or
+a pane comes out solid, look first at the file: only `_ca` keeps eight bits of alpha.
+
+What vanilla uses each flag for (claim: CLAIM-TEX-RENDERFLAGS-CENSUS); 454 of 9,624 materials have one:
+
+| Flag | Materials | Use |
+|---|---|---|
+| `NoZWrite` | 196, 178 of them `Super` | Glass and decals. The same pane with and without it looked alike in game |
+| `AlphaTest32`, `AlphaTest128` | 172 and 35 | Grass, leaves, hair |
+| `AddBlend` | 60 | Flames, muzzle flashes, lit lamps; with `NoZWrite`, the inner face of car windows (`glass_i.rvmat` of five cars) |
+| `NoReceiveShadow` | 22 | Flames, lights that are on, reticles |
+| `NoAlphaWrite` | 18 | Office windows and wall damage, with `NoZWrite` |
+| `AlwaysInShadow` | 7 | The MRDS sight and the TLS3 light |
+
+Only `NoZWrite` and the alpha tests have been tried in game here.
+
+## A `_co` can carry holes (added 2026-12-27)
+
+(claim: CLAIM-TEX-CO-HOLES) ImageToPAA reads the alpha of the PNG whatever the suffix. One texel under 255 is enough for a `FLAG` tag. A `_co`
+stays DXT1, and its transparent texels become black holes of one-bit alpha.
+
+- **On purpose** it is the cheap cut-out: 170 KB against 341 KB for a `_ca` of 512 px, with no `renderFlags[]`. Vanilla does it on barbed wire, the
+  fishing net, vineyard wires and carousel chains, all plain `Super`; 80 of the 167 `Super` materials without flags whose `_co` has the tag are more
+  than 10 % holes. On a wire mesh the colour stayed clean at every mip, and the cover grew with distance instead of vanishing: 0.21, 0.25, 0.28 and 0.34 at
+  mips 0 to 3.
+- **Give it an alpha of 0 and 255 only.** Up to 32 always made a hole and from 159 never; between them the converter jumped from one value to the next.
+- **By accident** it ruins an atlas exported with a transparent background: the padding turns black, and so do the texels that islands share with
+  it in the small mips. Save `_co`, `_nohq`, `_smdi` and `_as` without alpha. `scripts/pbr_to_dayz.py` does.
 
 ## Why names and tags are not a test
 

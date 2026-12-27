@@ -86,7 +86,7 @@ Then replace every placeholder with verified real paths.
 - `references/validation-checklist.md`: review gates before packaging or handing off.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
 - `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented; its section "Measured in game" has what was photographed in DayZ (metal without an `EnvReflMap` comes out nearly white).
-- `references/pbr-to-super.md`: from a metallic/roughness set to `_co`, `_smdi`, `_as` and rvmat constants, for metal, wood, plastic, cloth and any other opaque material. Read it before converting a PBR source or choosing `_smdi` levels or `specularPower`. It has the response of the Super shader measured in game, the `--profile physical|weapon|tool` option, the levels that vanilla ships per material, and why PBR metal comes out like plaster and matt things like wet plastic.
+- `references/pbr-to-super.md`: from a metallic/roughness set to `_co`, `_smdi`, `_as` and rvmat constants, for metal, wood, plastic, cloth and any other opaque material. Read it before converting a PBR source or choosing `_smdi` levels or `specularPower`. It has the response of the Super shader measured in game, the `--profile physical|weapon|tool` option, the levels that vanilla ships per material, constants for an even material that needs no maps, what to do when there is no metallic or roughness map, and why PBR metal comes out like plaster and matt things like wet plastic.
 - `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
 
 ## Stop and ask
@@ -538,12 +538,11 @@ was nowhere to be found. Use absolute path, and **check `os.path.isfile()` befor
 
 ### SP-376 — Vehicle alpha decal: `Super` + `renderFlags[]={"nozwrite"}`
 
-`PixelShaderID="Super"` alone IGNORES the alpha channel of section's `_ca`. Refuted in-game: SUB_BRZ
-labels with real alpha rendered opaque. The fix is not changing shader, it is
-completing the render state.
+(Corrected 2026-12-27.) `Super` does blend by the alpha of a `_ca` without any flag: photographed at eight
+alphas, and vanilla car glass such as `truck_02_windows` carries none (`references/alpha-and-mips.md`). The SUB_BRZ
+labels came out opaque for a cause that was not isolated: check first that the file is a DXT5 `_ca`.
 
-Vanilla pattern for an alpha decal on a vehicle is `Super`/`Super` +
-`renderFlags[]={"nozwrite"}`, verified in Offroad stickers
+Vanilla still writes `renderFlags[]={"nozwrite"}` on an alpha decal of a vehicle, verified in Offroad stickers
 (`DZ\vehicles\wheeled\offroad_02\data\offroad_02_decals.rvmat:7-12`).
 
 What the flag does NOT cover, and must be declared in in-game gate: alpha sorting against other

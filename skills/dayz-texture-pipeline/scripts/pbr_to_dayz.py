@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import warnings
 from pathlib import Path
 
 import rvmat_template
@@ -320,6 +321,36 @@ def _grey(image, size: tuple[int, int]):
     return rgb.mean(axis=2) / 255.0
 
 
+def _normal_rgb(image, size: tuple[int, int]):
+    """X, Y, Z of a normal map, also when another game keeps X in alpha."""
+    work = np.asarray(_resized(image, size, "RGBA"), dtype=np.uint8).copy()
+    if np.ptp(work[:, :, 0]) <= 2 and np.ptp(work[:, :, 3]) > 8:
+        warnings.warn("the normal map keeps X in its alpha channel and nothing "
+                      "in red; X taken from alpha", stacklevel=2)
+        work[:, :, 0] = work[:, :, 3]
+    return work[:, :, :3].copy()
+
+
+def _with_blue(normal_rgb):
+    """The normal map with Z in blue, rebuilt when the file keeps none there.
+
+    The game ignores blue, but ImageToPAA divides the vector by its length
+    before it stores X and Y: a two-channel map with blue at 128 turns every
+    slope into a wall, and with 255 or 0 it flattens the steep ones.
+    """
+    slopes = normal_rgb[:, :, :2] / 127.5 - 1.0
+    blue = np.rint((np.sqrt(np.clip(1.0 - (slopes ** 2).sum(-1), 0.0, 1.0))
+                    + 1.0) * 127.5)
+    off = np.abs(normal_rgb[:, :, 2] - blue)
+    flat = max(np.ptp(normal_rgb[:, :, 0]), np.ptp(normal_rgb[:, :, 1])) <= 8
+    constant = np.ptp(normal_rgb[:, :, 2]) <= 2 and off.max() > 2
+    if flat or not (constant or off.mean() > 12):
+        return normal_rgb
+    warnings.warn("the blue channel of the normal map is not Z; rebuilt from "
+                  "red and green", stacklevel=2)
+    return np.dstack([normal_rgb[:, :, :2], blue.astype(np.uint8)])
+
+
 def _packed(image, size: tuple[int, int]):
     """Read a packed RGB map as three channels in ``[0, 1]``."""
     if _is_wide(image):
@@ -530,12 +561,10 @@ def _convert_open(
     opaque = bool((color_rgba_arr[:, :, 3] == 255).all())
 
     if "normal" in opened:
-        normal_rgb = np.asarray(
-            _resized(opened["normal"], target, "RGB"), dtype=np.uint8
-        ).copy()
+        normal_rgb = _normal_rgb(opened["normal"], target)
         if convention == "gl":
             normal_rgb[:, :, 1] = 255 - normal_rgb[:, :, 1]
-        nohq = Image.fromarray(normal_rgb, "RGB")
+        nohq = Image.fromarray(_with_blue(normal_rgb), "RGB")
     else:
         nohq = Image.new("RGB", target, (128, 128, 255))
 

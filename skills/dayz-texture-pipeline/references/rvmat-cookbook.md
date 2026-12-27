@@ -63,17 +63,21 @@ fresnel and Stage7 env against the same-family vanilla material before shipping,
 families. `specularPower` sets how strong the sun highlight is, not only how narrow (measured in game, `pbr-to-super.md`): of the rows below,
 RUBBER and STONE are low enough for a matt surface.
 
-| Surface | `specularPower` | Stage6 fresnel | `_smdi` base factor | `_smdi` gloss factor |
-| --- | ---: | --- | ---: | ---: |
-| METAL | 100 | `#(ai,64,64,1)fresnel(1.82,0.71)` | 0.10 | 0.50 |
-| PAINT | 150 | `#(ai,64,64,1)fresnel(1,0.8)` | 0.22 | 0.65 |
-| PLASTIC | 80 | `#(ai,64,64,1)fresnel(1,0.8)` | 0.10 | 0.45 |
-| RUBBER | 30 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.05 | 0.25 |
-| WOOD | 50 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.06 | 0.35 |
-| LEATHER | 70 | `#(ai,64,64,1)fresnel(0.85,0.36)` | 0.09 | 0.40 |
-| CLOTH | 60 | `#(ai,64,64,1)fresnel(0.85,0.36)` | 0.05 | 0.25 |
-| STONE | 20 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.03 | 0.15 |
-| GLASS | 2500 | `#(ai,32,128,1)fresnel(2.86,0.1)` | 0.17 | 1.00 |
+| Surface | `specularPower` | Stage6 fresnel | `_smdi` base factor | `_smdi` gloss factor | Reflects head-on, % of `specular[]` | Equivalent roughness |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| METAL | 100 | `#(ai,64,64,1)fresnel(1.82,0.71)` | 0.10 | 0.50 | 1.4 | 0.44 |
+| PAINT | 150 | `#(ai,64,64,1)fresnel(1,0.8)` | 0.22 | 0.65 | 3.0 | 0.38 |
+| PLASTIC | 80 | `#(ai,64,64,1)fresnel(1,0.8)` | 0.10 | 0.45 | 1.4 | 0.48 |
+| RUBBER | 30 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.05 | 0.25 | 0.9 | 0.68 |
+| WOOD | 50 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.06 | 0.35 | 1.1 | 0.57 |
+| LEATHER | 70 | `#(ai,64,64,1)fresnel(0.85,0.36)` | 0.09 | 0.40 | 0.4 | 0.51 |
+| CLOTH | 60 | `#(ai,64,64,1)fresnel(0.85,0.36)` | 0.05 | 0.25 | 0.2 | 0.59 |
+| STONE | 20 | `#(ai,32,128,1)fresnel(0.6,0.6)` | 0.03 | 0.15 | 0.5 | 0.80 |
+| GLASS | 2500 | `#(ai,32,128,1)fresnel(2.86,0.1)` | 0.17 | 1.00 | 4.0 | 0.17 |
+
+The last two columns are computed with the formula measured in game. With the `specular[]` of 0.4 of the template below, every row reflects between 0.1 and
+1.6 %: near what vanilla ships and under the 4 % of a real non-metal. The METAL row is the part of the atlas that is not metal. To show what a PBR source shows, use
+`pbr-to-super.md` instead of these rows.
 
 Where the rows came from, checked against the vanilla copies:
 
@@ -297,7 +301,9 @@ for the Stage1 to Stage5 textures, `:75` for the fresnel and `:87` for `env_land
 family's preset: another vanilla glass may use a different `specularPower`, fresnel or env map — clone the nearest
 one.
 
-Glass damage does not add a Stage3 macro. It changes Stage1 and Stage5 and re-tunes the constants:
+The damaged states of glass come in two kinds (49 vanilla materials, 2026-12-27). Visors, goggles, bottles and syringes only swap Stage3 for a damage macro
+(`generic_damage_mc`, `generic_destruct_mc`). Car windows and the lenses of optics do not add that macro, except those of `offroad_02`: they change Stage1 and
+Stage5 and re-tune the constants. The Niva:
 
 - `_damage`: Stage1 `dz\vehicles\data\glass_ruined_nohq.paa`, Stage5 `dz\vehicles\data\glass_damaged_smdi.paa`,
   `specular[]={4,4,4,1}`, `specularPower=1500`, `fresnel(2.86,0.53)`, `env_land_chrome_co`
@@ -310,6 +316,48 @@ Both keep Stage3 as the base procedural MC and keep `renderFlags[]`. In `_damage
 changes (`:43` to `:44`, 1x to 3x); in `_destruct` the Stage3 `uvSource` also changes from `tex` to `tex1`
 (`:40`) alongside the same tiling lines.
 Copy the constants from the exact glass family; do not reuse the base glass `specularPower` for the damaged states.
+
+### A clean pane (added 2026-12-27)
+
+(claim: CLAIM-TEX-GLASS-RECIPE) Window glass has an index of 1.5 and two faces. It reflects 7.7 % of what it faces head-on, 16 % at 60° and 40 % at 75°,
+and `fresnelGlass(1.5)` is that curve. So `specular[]` and `_smdi` stay at 1:
+
+```cpp
+ambient[]={1,1,1,1};
+diffuse[]={1,1,1,1};
+forcedDiffuse[]={0,0,0,0};
+emmisive[]={0,0,0,1};
+specular[]={1,1,1,1};
+specularPower=1000;
+renderFlags[]={"NoZWrite"};
+PixelShaderID="Super";
+VertexShaderID="Super";
+// Stage1 color(0.5,0.5,1,1,NOHQ), Stage2 color(0.5,0.5,0.5,1,DT), Stage3 color(0,0,0,0,MC), Stage4 color(1,1,1,1,AS)
+// Stage5 color(1,1,1,1,SMDI), Stage6 #(ai,64,64,1)fresnelGlass(1.5), Stage7 dz\data\data\env_land_co.paa
+```
+
+- The face texture is a `_ca`, or `#(argb,8,8,3)color(0.02,0.02,0.02,0.05,CA)`: its colour is that of the dirt and its alpha, how much the pane hides.
+- **Keep the alpha at 0.05 or more.** The reflection does not depend on it, but at 0 the pane disappears, reflection included (photographed).
+- Tinted glass: colour near black, and alpha 1 minus the light that it lets through.
+- Dust: pale colour, alpha its cover, and `_smdi` G times 1 minus its cover, or the dust shines like the glass.
+- Car windows are two materials in vanilla: the outer face with `NoZWrite`, the inner one (`glass_i.rvmat`) with `AddBlend` and `NoZWrite`.
+- Photographed with `fresnelGlass(1.7)`, power 800 and alpha 0.1, it came out 1.0, 1.6 and 1.4 levels of 255 from the formula (overcast, midday, low sun).
+
+**Next to vanilla windows, reflect a third of that** (claim: CLAIM-TEX-GLASS-CENSUS). What 52 vanilla materials reflect, `specular[]` × G × the exact curve;
+medians, with the quartiles in brackets:
+
+| Glass | n | Head-on, % | At 75°, % | Exponent | Mean alpha of the `_ca` |
+|---|---|---|---|---|---|
+| The recipe above, a real pane | | 7.7 | 40 | 1000 | 0.05 |
+| Car window, outer face | 8 | 2.7 (2.3–4.5) | 14 (8–19) | 850 (400–1270) | 0.40 |
+| Car window, inner face | 8 | 0 | 0 | 150 | |
+| Building window | 14 | 2.6 (1.5–6.2) | 8 (3–15) | 460 (220–600) | 0.43 |
+| Lens of an optic | 4 | 1.8 (1.6–2.4) | 30 (15–62) | 2100 (1100–3700) | |
+| Visor, goggles, gas mask | 7 | 1.5 (1.0–3.2) | 13 (7–16) | 200 (60–270) | 0.72 |
+| Torch, headlamp and headlight glass | 5 | 3.1 (1.7–17) | 37 (36–52) | 800 (480–800) | |
+| Bottle, syringe, vial | 6 | 7.4 (7.2–24) | 25 (21–39) | 120 (100–180) | 0.64 |
+
+`specular[]={0.35,0.35,0.35,1}` in the recipe gives the level of a vanilla window at both angles.
 
 ### Procedural `_ca` glass without an alpha texture (added 2026-11-30)
 

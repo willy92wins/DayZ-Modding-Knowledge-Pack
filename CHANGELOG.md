@@ -16,7 +16,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-texture-pipeline`, measured in game on 2026-12-27: what the four numbers of `emmisive[]` do by day and at night, the cutoff of
   `AlphaTest32/64/128`, how `Multi`, `Skin`, `NormalMapSpecularMap` and other shaders answer to light, and lacquered paint. New vanilla censuses:
   `Multi` materials, detail and macro maps, damage states, plants, skin and hair, worn edges, atlas padding, and pixels per centimetre. Also what each kind of
-  fault in a PBR source costs, what DXT costs each map, and why an AO of 0 is black in game.
+  fault in a PBR source costs, what DXT costs each map, why an AO of 0 is black in game, a table of constants for flat materials, and how to convert a model that
+  has no metallic or roughness maps.
+- `dayz-texture-pipeline`, corrected: `_nopx` carries a height field (the guide took it for a normal without parallax), and the table of `_smdi` G and B by material is
+  gone, because those levels mean nothing without the constants of the rvmat. `Super` does blend by the alpha of the colour without any `renderFlags[]`
+  (the guide said that it ignored it).
+- `dayz-texture-pipeline`: a clean glass recipe with the exact curve of a pane, what each `renderFlags[]` is used for in vanilla, a colour map with holes at
+  half the size of a `_ca`, formats, sizes and memory per suffix, what the distant LODs of vanilla keep, and what a wrong blue channel, a wrong suffix or X kept in the
+  alpha does to a normal map.
+- `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
+  `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.
 - `dayz-texture-pipeline`: `paa_convert.py` refuses a greyscale PNG. ImageToPAA converts one with exit code 0 and writes a broken texture.
 - `dayz-texture-pipeline`: `scripts/super_preview.py` draws how a `Super` `.rvmat` will look in DayZ under three measured lights, next to
   its PBR source, without opening the game. Checked against 108 photographed spheres per light (2.2 to 6.8 levels of 255 per pixel).

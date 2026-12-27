@@ -27,6 +27,8 @@ A number marked "computed" comes from that response, without a photograph of its
 8. **Do not raise `specular[]` on its own** to make something shinier. Lower `specularPower` at the same time or it turns to plastic.
 9. **Look for faults in the source before tuning constants.** A metallic map that is half grey, or a roughness read as sRGB, costs more
    than any constant can win back: see "What a wrong source map costs".
+10. **No metallic or roughness maps at all?** A mask of what is metal and one roughness for each material get most of the look back: see
+    "Without metallic and roughness maps". Never call the whole model metal.
 
 ```powershell
 python .\scripts\pbr_to_dayz.py --base-color gun_BaseColor.png --normal gun_Normal.png --normal-convention gl --metallic gun_Metallic.png --roughness gun_Roughness.png --ao gun_AO.png --profile physical --stem gun --out out
@@ -62,6 +64,7 @@ colour = _co × AS.G × ( ambient(n) + (1 − G × F) × sun × n·l × diffuse[
 | The strength of the sun highlight is proportional to P and does not depend on B; B × P is its exponent, within 2 % | A matt surface needs a low P. A low B with a high P is a wide glare |
 | The strength stops growing at P 137 in clear weather and at 31 under clouds | Above 137 more P only narrows the highlight |
 | The Stage7 mip depends on B × P: 1000 reads the full image, 300 a quarter of its width, 150 a sixteenth, 64 or less the last two mips | A metal shows a reflected horizon only when it is very polished |
+| Stage6 `fresnel(n,k)` is the exact Fresnel curve of that index: 1 % from the photograph, against 7 to 8 % for the usual short formula. `fresnelGlass(n)` is a pane, both faces, `2F / (1 + F)`: 3 to 9 %; without a number, n is 1.7 | `fresnelGlass(1.5)` for a window. `fresnelGlass(0.9,0.9)`, in 8 vanilla materials, and `irradiance(8)` came out flat, 0.19 at every angle |
 | `specular[]` tints the reflection and accepts values over 1 | This is where the hue of a coloured metal goes |
 | Stage7 is a flat picture of a sphere fixed to the **world**: `u = 0.5 − 0.5 × r.x`, `v = 0.5 − 0.5 × r.y`, with r the reflected direction in world axes | Right for a camera that looks north or south; from the east or west the same picture is seen as rings. Avoid images with recognisable shapes |
 | `useWorldEnvMap` made no visible difference | Do not count on it |
@@ -131,10 +134,40 @@ it shipped with, and 7.4, 2.1 and 6.0 with `physical` (computed with `super_prev
 1.5 to 4.5 m its mean level fell by 2.5 (photographed).
 
 **On 21 production sets** (guns, a helicopter, a turret, a door, a canister; copies at 1024²) the error is 7.8, 2.0 and 6.0 with
-`physical` and 23.8, 6.7 and 19.1 without a profile, and it is lower in each of the 21 and in each light (computed with
+`physical` and 23.9, 6.7 and 19.1 without a profile, and it is lower in each of the 21 and in each light (computed with
 `super_preview.py`). The sources were not clean: 13 of the 21 have more than a tenth of the atlas partly metallic; the median base colour
 of the metal goes from 0.01 to 0.36 (steel is 0.56); and in 15 of the 20 with non-metal its median is under 0.02, darker than coal.
 All of that arrives in the game as it is.
+
+### A flat material, with constants instead of maps
+
+(claim: CLAIM-TEX-FLAT-MATERIAL) The rule for one even material. It needs no `_smdi` file: Stage5 takes
+`#(argb,8,8,3)color(1,G,1,1,SMDI)`, with `fresnel(0.9,1.8)` in Stage6 and `env_land_co` in Stage7. `specularPower` carries the roughness, so
+B stays at 1.
+
+| Roughness | `specularPower` | Non-metal: G, with `specular[]` 1.2 | Metal, with G 1: `specular[]` = reflectance × | Metal: `_co`, linear = reflectance × |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.1 | 300 | 0.070 | 2.20 | 0 |
+| 0.2 | 125 | 0.070 | 2.15 | 0 |
+| 0.3 | 56 | 0.070 | 2.06 | 0.02 |
+| 0.4 | 31 | 0.068 | 1.95 | 0.12 |
+| 0.5 | 20 | 0.066 | 1.80 | 0.26 |
+| 0.6 | 14 | 0.061 | 1.62 | 0.39 |
+| 0.7 | 10 | 0.053 | 1.40 | 0.48 |
+| 0.8 | 10 | 0.041 | 1.15 | 0.50 |
+| 0.9 | 10 | 0.024 | 0.87 | 0.50 |
+| 1.0 | 10 | 0 | 0.55 | 0.50 |
+
+- **Non-metal**: `_co` is the colour of the material.
+- **Metal**: the reflectance is the base colour of a PBR metal, linear, one value per channel, so a coloured metal comes out in its hue. A few,
+  from [Physically Based](https://physicallybased.info/) (read 2026-12-27): stainless steel 0.67, 0.64, 0.60; iron 0.53, 0.51, 0.49; aluminium
+  0.92, 0.92, 0.92; chromium 0.65, 0.69, 0.70; brass 0.91, 0.78, 0.42; copper 0.93, 0.62, 0.52; gold 1.06, 0.77, 0.31.
+- `_co` is given in linear light: 0.15 is sRGB 108.
+- Example, brass with a roughness of 0.3: `specular[]={1.87,1.60,0.87,1}`, `specularPower=56`, G 1 and an almost black `_co`.
+- Photographed at eight values of roughness, the error is 10.0, 5.0 and 8.7 levels for steel (midday, overcast, low sun) and 3.1, 1.7 and 4.5 for a
+  mid grey. Metal with a roughness of 1 is the weak spot: 15.5, 6.5 and 19.0. In those photographs the reflectance of the steel was in G; eight metals
+  written as in the table give 8.8, 6.8 and 9.3 (computed).
+- This shows what the PBR source shows. To blend in with vanilla, use the levels of "What vanilla ships".
 
 ### What a wrong source map costs
 
@@ -162,6 +195,26 @@ All of that arrives in the game as it is.
 Metallic and the level of the roughness decide how a metal looks. The colour and the normal decide the rest. The right average of the
 roughness is worth more than its detail.
 
+### Without metallic and roughness maps
+
+(claim: CLAIM-TEX-NO-PBR-MAPS) Generated, ripped and old models often bring a colour texture and nothing else. The maps of the 21 production sets were
+replaced by what a person can decide by eye, converted with `physical`, and compared with the intact source. Error, mean of the three lights and of
+the 21 sets, computed:
+
+| Metallic | Roughness | Error | Largest increase in one set |
+| --- | --- | ---: | ---: |
+| its map | its map | 4.9 | |
+| a mask, metal or not | one value for the metal and one for the rest, the right ones | 5.7 | 3.3 |
+| four clusters of the colour, each one metal or not | the right value for each cluster | 5.8 | 3.4 |
+| a mask | 0.4 for the metal, 0.6 for the rest, without looking | 7.0 | 6.3 |
+| a mask | 0.5 everywhere | 7.2 | 12.4 |
+| no metal anywhere | its map | 9.6 | 34.4 |
+| all metal | its map | 19.5 | 20.8 |
+
+So paint a mask of what is metal, give each material one roughness, write both as RGB images, and convert as usual. Splitting the atlas by colour is a good
+way to draw the mask: in these sets a colour was nearly always one material. "The right value" is the median of the real map; it went from 0.15 to 1 on
+the metal of the 21 sets and from 0 to 1 on the rest, so look at the object instead of using a typical number.
+
 ### An AO of 0 is black in the sun too
 
 (claim: CLAIM-TEX-BLACK-AO) `_as` darkens the direct sun, so a face with an AO of 0 stays black in DayZ at midday. In a PBR viewer the AO
@@ -170,6 +223,32 @@ takes only ambient light away and the same face looks right, so the fault does n
 (computed). [DESIGN] Bake a part that comes off (magazine, door, wheel) on its own, so that the faces hidden in its place are not black
 when it is out. Black in the atlas is not a fault by itself: in vanilla the median asset has 6.5 % of its `_as` under 5 % on weapons
 and about 8 % on vehicles and gear.
+
+## Distant LODs keep the material
+
+(claim: CLAIM-TEX-LOD-MATERIAL-CENSUS) 470 vanilla models, their last visual LOD against the first:
+
+| Kind | Triangles of the last LOD that keep the material of the first |
+| --- | ---: |
+| Weapons, attachments, magazines, melee, clothing, bags, camping gear, animals and infected, rocks | 90 to 100 % |
+| Optics, vehicles and their parts | 79 to 91 % |
+| Tools, containers, food, furniture, buildings | 55 to 67 % |
+| Medical and radio items | 43 % |
+
+Most of the rest goes to `dz\data\data\default.rvmat`, which has `specular[]` 0 and no maps. 60 of the 470 use it, 49 of them with the same `_co`,
+nearly always in the last two LODs and from a median of 117 triangles.
+
+**Never do that to a metal converted with this rule.** Its colour is in the reflection and its `_co` is almost black, so it would turn black in the
+distance. Computed, mean level on screen at midday, 0 to 255:
+
+| Material | With its rvmat | With `default.rvmat` |
+| --- | ---: | ---: |
+| Steel, roughness 0.2 | 103 | 0 |
+| Steel, roughness 0.4 | 132 | 77 |
+| Steel, roughness 0.6 | 155 | 136 |
+| Grey plastic, roughness 0.6 | 133 | 129 |
+
+Non-metals lose next to nothing. A material whose `_co` holds both keeps its rvmat all the way down.
 
 ## Look at it before opening the game
 
@@ -358,7 +437,7 @@ against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean o
 - **Emissive light is multiplied by `_co`**: a black texel hardly glows. By day the fourth number multiplies it too. Levels, and what
   changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do".
 - **Glass**: the alpha of `_co` is the opacity, exact from 0.05 to 1, and the reflection keeps 86 to 106 % of its strength whatever the
-  alpha, so a clear pane still reflects.
+  alpha, so a clear pane still reflects. At alpha 0 nothing is drawn, not even the reflection. Recipe in `rvmat-cookbook.md`, "A clean pane".
 
 ## MatPBR, the native PBR shader
 
