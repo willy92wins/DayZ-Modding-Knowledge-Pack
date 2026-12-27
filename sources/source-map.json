@@ -37192,6 +37192,16 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "61dd40f28696aef97a6f2b54868f0b0d179b5420",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored integration preserves reviewed reader and independently proposed writer functions in the exact combined output.",
+          "license": "MIT",
+          "source_hash": "1429e171f842f3fc86e5cd9d8b2caf611bb9505301e44d16fccbc8c506f09ba8",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "0ba875f6f238db20dba73c545442c5486667c030",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
