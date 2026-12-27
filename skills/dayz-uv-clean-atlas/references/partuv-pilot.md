@@ -63,3 +63,6 @@ Reusable idea: PartUV/PartField as an alternative CHART SOURCE (semantic parts)
 feeding uv_clean_atlas stages 4–7 (SLIM + guards + SAT + shelf pack) — audit any
 such experiment with `scripts/audit_partuv.py`, which imports a PartUV
 `final_packed.obj`, scores it, and re-packs it with the semantic shelf packer.
+The imported OBJ must contain exactly one mesh object with at least one polygon.
+The audit stops before scoring or writing output for zero, multiple, or empty
+mesh objects rather than silently reporting only part of the input.

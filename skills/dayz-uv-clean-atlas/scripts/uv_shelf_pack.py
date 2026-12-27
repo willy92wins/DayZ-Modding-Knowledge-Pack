@@ -125,7 +125,8 @@ def shelf_pack(me):
             kind = 'speck'
         elif aspect > STRIP_ASPECT:
             kind = 'strip'
-        entries.append(dict(fs=fs, w=w, h=h, area=area, kind=kind))
+        entries.append(dict(fs=fs, w=w, h=h, area=area, kind=kind,
+                            bbox=(x0, y0, x1, y1)))
 
     panels = sorted([e for e in entries if e['kind'] == 'panel'], key=lambda e: -e['area'])
     strips = sorted([e for e in entries if e['kind'] == 'strip'], key=lambda e: -max(e['w'], e['h']))
@@ -133,10 +134,11 @@ def shelf_pack(me):
 
     # strips vertical (portrait) once, before measuring for the dry runs
     for e in strips:
-        x0, y0, x1, y1 = _bbox(e['fs'], uv)
+        x0, y0, x1, y1 = e['bbox']
         _rotate(e['fs'], uv, math.pi / 2, ((x0 + x1) / 2, (y0 + y1) / 2))
         x0, y0, x1, y1 = _bbox(e['fs'], uv)
         e['w'], e['h'] = x1 - x0, y1 - y0
+        e['bbox'] = (x0, y0, x1, y1)
 
     total_panel_area = sum(e['area'] for e in panels) or 1e-12
     m = math.sqrt(total_panel_area) * 0.02
@@ -187,7 +189,7 @@ def shelf_pack(me):
 
     # apply: optional strip scale about bbox min, then translate bbox min -> pos
     for e in entries:
-        x0, y0, x1, y1 = _bbox(e['fs'], uv)
+        x0, y0, x1, y1 = e['bbox']
         sc = scale.get(id(e), 1.0)
         tx, ty = pos[id(e)]
         for luv in _loops(e['fs'], uv):
