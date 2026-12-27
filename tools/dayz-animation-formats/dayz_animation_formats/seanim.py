@@ -327,25 +327,24 @@ def write_seanim_bytes(document):
                                   bone_index, modifier))
 
     channels = (
-        ("position_keys", PRESENCE_POSITION, 3),
-        ("rotation_keys", PRESENCE_ROTATION, 4),
-        ("scale_keys", PRESENCE_SCALE, 3),
+        ("position_keys", PRESENCE_POSITION,
+         struct.Struct("<" + frame_format + "3" + scalar_format)),
+        ("rotation_keys", PRESENCE_ROTATION,
+         struct.Struct("<" + frame_format + "4" + scalar_format)),
+        ("scale_keys", PRESENCE_SCALE,
+         struct.Struct("<" + frame_format + "3" + scalar_format)),
     )
+    frame_struct = struct.Struct("<" + frame_format)
     for bone in bones:
         output.extend(struct.pack("<B", bone["flags"]))
-        for key_name, presence_flag, components in channels:
+        for key_name, presence_flag, key_struct in channels:
             if not presence & presence_flag:
                 continue
             keys = bone[key_name]
-            output.extend(struct.pack("<" + frame_format, len(keys)))
+            output.extend(frame_struct.pack(len(keys)))
             for key in keys:
-                values = key["value"]
                 output.extend(
-                    struct.pack(
-                        "<" + frame_format + str(components) + scalar_format,
-                        key["frame"],
-                        *values
-                    )
+                    key_struct.pack(key["frame"], *key["value"])
                 )
     for note in notes:
         output.extend(struct.pack("<" + frame_format, note["frame"]))
