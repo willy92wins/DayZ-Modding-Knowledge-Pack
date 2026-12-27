@@ -223,6 +223,7 @@ def uv_stats(obj, res=1024):
             xs, ys = np.meshgrid(
                 (np.arange(x0, x1 + 1) + 0.5) / res,
                 (np.arange(y0, y1 + 1) + 0.5) / res,
+                sparse=True,
             )
             determinant = (
                 (b[1] - c[1]) * (a[0] - c[0])
