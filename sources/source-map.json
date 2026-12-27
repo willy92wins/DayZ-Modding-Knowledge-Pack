@@ -61420,10 +61420,20 @@
           "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
           "source_revision": "auto-remesh@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic no-bake UV report reuse DeepSeek proposal independently validated using actual Blender report block and Python fixtures.",
+          "license": "MIT",
+          "source_hash": "4fa43dc7fd9c3ac1894ad0a442ba83fc905097a2b9d4a0d0b4eabc6b4a5214e3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
+          "source_revision": "1aea1103ecf82f8f97a19489b26f826e0baf8ab8",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f6076a05c87ff141a94f6d209bd78515fa5929194c7276fe846c448ab4043418",
+      "output_hash": "4fa43dc7fd9c3ac1894ad0a442ba83fc905097a2b9d4a0d0b4eabc6b4a5214e3",
       "output_path": "tools/dayz-auto-remesh/dayz_auto_remesh/open_backend/driver_open.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -63048,6 +63058,28 @@
       "output_hash": "3ce3428a3c5f2799ca21580d6a9239917941acbb10374d162d5807d35ea61322",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_final_sat_coverage.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored exact report block branch and nested aliasing fixtures.",
+          "license": "MIT",
+          "source_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+          "source_revision": "1aea1103ecf82f8f97a19489b26f826e0baf8ab8",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "e2960de6da3630604023b15ba23b9f2cb1a19ecc27046630611e5d1fbb559337",
+      "output_path": "tools/dayz-auto-remesh/tests/test_report_uv_reuse.py",
+      "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
   ]
