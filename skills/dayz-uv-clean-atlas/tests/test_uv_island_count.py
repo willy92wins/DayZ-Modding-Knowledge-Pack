@@ -34,7 +34,7 @@ def check(vertices, faces, face_offsets, expected):
         obj.select_set(True)
         assert count_uv_islands(obj) == expected
         assert obj.mode == 'OBJECT'
-        assert tuple(tuple(d.uv) for d in layer.data) == before_uv
+        assert tuple(tuple(d.uv) for d in mesh.uv_layers.active.data) == before_uv
         assert tuple(tuple(p.vertices) for p in mesh.polygons) == before_faces
     finally:
         if obj is not None:
