@@ -26306,13 +26306,45 @@
           "source_path": "dayz-ui-development/scripts/gen_panel_layout.py",
           "source_revision": "filesystem@2026-08-21",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary panel name-index optimization proposed by local DeepSeek and independently validated offline.",
+          "license": "MIT",
+          "source_hash": "acb1a606a9dfd8dc9fc4420ef5009efc67f49d0650ac6f21c00594663e9147da",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
+          "source_revision": "95b9d7a36198ee364febffbbc0f40c0d70d47203",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ffd9436baaef1c9475535f916318554481dddec610c7b071f1db6b69cd823578",
+      "output_hash": "acb1a606a9dfd8dc9fc4420ef5009efc67f49d0650ac6f21c00594663e9147da",
       "output_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/tests/test_gen_panel_layout.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Dot-authored focused offline tests for ordinary generated information panels and exact diagnostic order.",
+          "license": "MIT",
+          "source_hash": "26a4418b9e421b9eff696230805f4a2b6813058aa8af23028589adfb54b69474",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
+          "source_revision": "95b9d7a36198ee364febffbbc0f40c0d70d47203",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "26a4418b9e421b9eff696230805f4a2b6813058aa8af23028589adfb54b69474",
+      "output_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
+      "routing_artifact_id": "skill/dayz-ui-development",
+      "verification_level": "offline_tested"
     },
     {
       "artifact_id": "file/skills/dayz-ui-development/scripts/info_panel.layout",

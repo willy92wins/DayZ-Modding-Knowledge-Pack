@@ -305,35 +305,64 @@ def verify_layout_text(text, kind, rows, titled):
         errors.append(f"brace imbalance: {{={opens} }}={closes}")
 
     names = NAME_RE.findall(text)
-    if len(names) != len(set(names)):
-        dupes = sorted({n for n in names if names.count(n) > 1})
+    large = len(names) > 32
+    if large:
+        name_counts = {}
+        for widget_name in names:
+            name_counts[widget_name] = name_counts.get(widget_name, 0) + 1
+        has_duplicates = len(name_counts) != len(names)
+    else:
+        name_counts = None
+        has_duplicates = len(names) != len(set(names))
+    if has_duplicates:
+        if large:
+            dupes = sorted(n for n, count in name_counts.items() if count > 1)
+        else:
+            dupes = sorted({n for n in names if names.count(n) > 1})
         errors.append("duplicate name: " + ", ".join(dupes))
 
     class_names = [m[1] for m in CLASS_RE.findall(text)]
-    for widget_name in names:
-        if names.count(widget_name) != 1:
-            errors.append(f'name "{widget_name}" count={names.count(widget_name)}')
-        if widget_name not in class_names:
-            errors.append(f'name "{widget_name}" has no matching Class identifier')
+    if large:
+        class_name_set = set(class_names)
+        for widget_name in names:
+            count = name_counts[widget_name]
+            if count != 1:
+                errors.append(f'name "{widget_name}" count={count}')
+            if widget_name not in class_name_set:
+                errors.append(f'name "{widget_name}" has no matching Class identifier')
+    else:
+        for widget_name in names:
+            if names.count(widget_name) != 1:
+                errors.append(f'name "{widget_name}" count={names.count(widget_name)}')
+            if widget_name not in class_names:
+                errors.append(f'name "{widget_name}" has no matching Class identifier')
 
     expected = declared_row_names(kind, rows, titled)
-    for widget_name in expected:
-        count = names.count(widget_name)
-        if count != 1:
-            errors.append(f'declared {widget_name} appears {count} time(s)')
+    if large:
+        for widget_name in expected:
+            count = name_counts.get(widget_name, 0)
+            if count != 1:
+                errors.append(f'declared {widget_name} appears {count} time(s)')
+        expected_set = set(expected)
+    else:
+        for widget_name in expected:
+            count = names.count(widget_name)
+            if count != 1:
+                errors.append(f'declared {widget_name} appears {count} time(s)')
+        expected_set = expected
 
     if kind in (KIND_FEED, KIND_HUD):
         extra_feed = [
-            n for n in names if re.fullmatch(r"FeedLine\d+", n) and n not in expected
+            n for n in names if re.fullmatch(r"FeedLine\d+", n) and n not in expected_set
         ]
         if extra_feed:
             errors.append("unexpected FeedLine: " + ", ".join(extra_feed))
     if kind == KIND_INFO:
         extra_val = [
-            n for n in names if re.fullmatch(r"Value\d+", n) and n not in expected
+            n for n in names if re.fullmatch(r"Value\d+", n) and n not in expected_set
         ]
         extra_lab = [
-            n for n in names if re.fullmatch(r"Label\d+", n) and n not in expected
+            n for n in names if re.fullmatch(r"Label\d+", n) and n not in expected_set
         ]
         if extra_val:
             errors.append("unexpected Value: " + ", ".join(extra_val))
