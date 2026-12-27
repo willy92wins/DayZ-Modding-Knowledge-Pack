@@ -56989,10 +56989,20 @@
           "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
           "source_revision": "f018e0376082a0742f8b1de4272866d3816d5970",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored CSV quote guard candidate from local DeepSeek; independently validated offline by Dot with synthetic and public versioned CSV data; no native or runtime claim.",
+          "license": "MIT",
+          "source_hash": "56c072314f0bd45c3abe042484640ab2d65a9dda8f634b8d0929bd6d059380a1",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
+          "source_revision": "b21c7c1c62fbb0156d6761d69a7c457b96b0f88f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "05672040eacf57cbc17a134794ed6c50864e7b4d4b84f24f3987576cc9c7aad2",
+      "output_hash": "56c072314f0bd45c3abe042484640ab2d65a9dda8f634b8d0929bd6d059380a1",
       "output_path": "tools/dayz-script-validator/scripts/stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -57041,10 +57051,20 @@
           "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
           "source_revision": "f018e0376082a0742f8b1de4272866d3816d5970",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored CSV quote guard candidate from local DeepSeek; independently validated offline by Dot with synthetic and public versioned CSV data; no native or runtime claim.",
+          "license": "MIT",
+          "source_hash": "41ab1d1fc130fcc4f738ed9f4ab32fc8f3ae2757b4f36d5b6edec85f1b1dead6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
+          "source_revision": "b21c7c1c62fbb0156d6761d69a7c457b96b0f88f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "99f0fb560d10562d9a51e0c9da0e5e3faee2d6864a959cbb7b03d0c6c0628170",
+      "output_hash": "41ab1d1fc130fcc4f738ed9f4ab32fc8f3ae2757b4f36d5b6edec85f1b1dead6",
       "output_path": "tools/dayz-script-validator/tests/test_stringtable_placeholders.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
