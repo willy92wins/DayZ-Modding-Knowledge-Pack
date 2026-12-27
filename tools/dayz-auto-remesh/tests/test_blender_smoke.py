@@ -153,10 +153,12 @@ def test_topo_stats_edge_categories(tmp_path):
         "    (6, 0, 0),\n"
         "    (10, 0, 0), (10, 1, 0),\n"
         "    (9, 0, 1), (11, 0, 1), (10, 0, -1),\n"
+        "    (0.5, -1, 0),\n"
         "]\n"
         "mesh = bpy.data.meshes.new('topo_stats_probe')\n"
         "mesh.from_pydata(verts, [(4, 5)], [\n"
         "    (0, 1, 2, 3), (7, 8, 9), (7, 8, 10), (7, 8, 11),\n"
+        "    (1, 0, 12),\n"
         "])\n"
         "mesh.update()\n"
         "obj = bpy.data.objects.new('topo_stats_probe', mesh)\n"
@@ -173,7 +175,7 @@ def test_topo_stats_edge_categories(tmp_path):
     ]
     assert found, completed.stdout
     stats = json.loads(found[0].split("=", 1)[1])
-    assert stats["nonmanifold_edges"] == 12
-    assert stats["boundary_edges"] == 10
+    assert stats["nonmanifold_edges"] == 13
+    assert stats["boundary_edges"] == 11
     assert stats["multi_edges"] == 1
     assert stats["loose_edges"] == 1
