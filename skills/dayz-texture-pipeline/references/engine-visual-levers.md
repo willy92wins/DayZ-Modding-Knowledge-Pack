@@ -1,43 +1,55 @@
 # Beyond the seven stages: what else the engine offers
 
 Levers that DayZ keeps from Arma 2, or that its engine describes itself, and that the other files of this skill do not cover: an emissive
-map, cloth that moves with the wind, a layer projected from above, water, material values changed from script, the light of each map, night vision,
-other image formats, and the tools of the diagnostic build to look inside a material.
+map, cloth that moves with the wind, a layer projected from above, water, material values changed from script, the light of each map, the light
+indoors and underground, night vision, other image formats, what a material costs to draw, and the tools of the diagnostic build to look inside one.
 
-**Evidence.** Read on 2026-12-27 in the vanilla files under `P:\DZ` and `P:\scripts` and in the text strings of `DayZDiag_x64.exe`
-1.30.164.484, or computed from them. **Nothing in this file has been photographed in game**, unlike `pbr-to-super.md`. Sentences that are a
-deduction say so. Each lever that vanilla uses can be copied from the file cited; the rest are leads.
+**Evidence.** Read on 2026-12-27 in the vanilla files under `P:\DZ` and `P:\scripts` and in the text strings of `DayZDiag_x64.exe` 1.30.164.484, and then
+photographed that same day in that build, on spheres next to a white, a grey and a black reference, as in `pbr-to-super.md`. "Photographed" marks what was
+seen in game. Its brightness is linear, on a scale where the grey reference is 0.5. What is only read, computed or deduced says so.
 
-| Lever | Who uses it in vanilla | What nobody has checked |
+| Lever | In game | Keep in mind |
 |---|---|---|
-| [Emissive map](#emissive-map-stage8-of-super), `Stage8` of `Super` | 85 materials | whether `_co` still multiplies the light |
-| [Wind on cloth](#cloth-moved-by-the-wind), `TreeNoFade` + `plantWind[]` | flags, camouflage nets, tarps, hat braids | how far each number moves the cloth |
-| [Layer from above](#a-layer-from-above-snow-dust-moss) | 25 `Super`, 35 `Multi` | on a small object |
-| [Moving UVs](#textures-that-move-by-themselves) | nobody | everything |
-| [Values from script](#material-values-from-script) | post-process only | on the material of an object |
-| [BC7 images](#image-formats) | the engine's own images | on an object |
+| [Emissive map](#emissive-map-stage8-of-super), `Stage8` of `Super` | works | only in a material written with `TexGen` classes |
+| [Wind on cloth](#cloth-moved-by-the-wind), `TreeNoFade` + `plantWind[]` | works | needs its mask, and vertices |
+| [Layer from above](#a-layer-from-above-snow-dust-moss) | works, on a small object too | the alpha of the layer does nothing |
+| [Values from script](#material-values-from-script) | `.emat` yes, `.rvmat` no | it changes every object that shares the file |
+| [Moving UVs](#textures-that-move-by-themselves) | no | swap `_co` frames from script instead |
+| [`.edds` and `.dds`](#image-formats) | not in an `.rvmat`, not on a model | use `.paa` |
+| [`perlinNoise`](#procedural-textures) | works in `_dt`, `_mc` and `_smdi` | `dither` draws nothing |
 
 ## Emissive map: `Stage8` of `Super`
 
-(claim: CLAIM-TEX-EMISSIVE-MAP-CENSUS) `Super` takes an eighth stage with the parts that shine. It is how to light the cracks, the numbers of a
-dial or the windows of a lamp, and leave the rest of the object dark. Of the 5,614 vanilla `Super` materials 131 have it: 85 with a painted
-map, nearly all called `*_e_co.paa`, and the others with a neutral colour, a damage macro or nothing. `SuperExt` is not needed; no vanilla
-material uses that shader.
+(claim: CLAIM-TEX-EMISSIVE-MAP-RUNTIME) `Super` takes an eighth stage with the parts that shine. It is how to light the cracks, the numbers of a
+dial or the windows of a lamp, and leave the rest of the object dark.
+
+**It only works in a material written with `TexGen` classes.** In one whose stages carry `uvSource` and `uvTransform`, as most templates do, the game
+ignores `Stage8` without a word in the log, and the whole `_co` shines. Photographed at midday and at night with a map of four bands, red, green, blue
+and black. At night, red, green and blue of two of them:
+
+| How the material is written | Red band | Black band |
+|---|---|---|
+| `TexGen` classes | 1.24, 0.51, 0.52 | 0.49, 0.50, 0.51, as dark as without emission |
+| `uvSource` in each stage | 1.48, 1.23, 0.98 | 1.53, 1.33, 1.01, the same as with a black map or with no map |
 
 ```cpp
-emmisive[]={1,0.74999982,0.625,8};          // P:\DZ\gear\crafting\data\torch_on.rvmat:4
-// ... Stage1 to Stage7 as in any Super material ...
-class Stage8                                 // same file, line 137
+emmisive[]={1,0.75,0.625,8};
+class TexGen0
 {
-	texture="dz\gear\crafting\data\torch_e_co.paa";
-	texGen="0";
+	uvSource="tex";
+	class uvTransform { aside[]={1,0,0}; up[]={0,1,0}; dir[]={0,0,1}; pos[]={0,0,0}; };
 };
+// TexGen1 to TexGen7: the same class, one for each stage, with the repeats that the stage needs
+class Stage1 { texture="myaddon\data\lamp_nohq.paa"; texGen="1"; };
+// Stage2 to Stage7 as in any Super material, with texGen="2" to texGen="7" and without uvSource
+class Stage8 { texture="myaddon\data\lamp_e_co.paa"; texGen="0"; };
 ```
 
+- **The light is `_co` × map × `emmisive[]`.** A white map over a `_co` of 0.05 hardly shines, so keep the `_co` pale where the light is. The alpha of the
+  map does nothing. The fourth number of `emmisive[]` multiplies.
 - **Paint it like a `_co`**: the colour of the light where there is light, black everywhere else. 80 % of the torch map is black, and 83 % of the
   one of the burning broom.
-- **`emmisive[]` sets the strength.** The strongest channel times the fourth number goes from 0.2 to 1,000, so take the vanilla light that is most like
-  yours:
+- **How strong.** The strongest channel times the fourth number goes from 0.2 to 1,000 in vanilla, so take the light that is most like yours:
 
 | Object | `emmisive[]` |
 |---|---|
@@ -50,9 +62,14 @@ class Stage8                                 // same file, line 137
 
 - **One map, several colours.** Three materials of the reindeer lights share the map and differ in RGB: {100,0,0,1}, {0,100,0,1} and {0,0,100,1}
   (`animals\rangifer_tarandus\data\rangifer_tarandus_xlights_red.rvmat` and its `_green` and `_blue`).
-- **Switched off**: a second rvmat with `#(argb,8,8,3)color(0,0,0,1,co)` in `Stage8`, as in `gear\tools\data\broom.rvmat`, or with 0 in RGB.
-- The strings of the engine give its `Super` material an `EmissiveMap`. That it is this stage is a deduction from the names and the content of
-  the maps. The measurements in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do", were made without `Stage8`.
+- **Switched off**: a second rvmat with 0 in the RGB of `emmisive[]`, or with `#(argb,8,8,3)color(0,0,0,1,co)` in `Stage8`, as in `gear\tools\data\broom.rvmat`.
+- `Stage0` and `Stage9` do nothing in `Super`. `SuperExt` reads `Stage8` in the same way and nothing from `Stage9` and `Stage10`; no vanilla material uses
+  that shader. A damage macro in `Stage8` with `emmisive[]` at 0, as in the barrel of a vanilla rifle, does not show either.
+
+(claim: CLAIM-TEX-EMISSIVE-MAP-CENSUS) Of the 5,614 vanilla `Super` materials 131 have `Stage8`. The 82 that shine through a map are all written with `TexGen` from
+the first stage to the last. Start from one of them, such as `P:\DZ\gear\crafting\data\torch_on.rvmat`, which lights its map and nothing else (photographed).
+Eleven more with `TexGen` are switched off. Of the 38 written with `uvSource`, 36 do not emit, and the other two are `collimdot.rvmat` and `collimdot2.rvmat`,
+where the whole face shines. No file mixes the two ways, and whether `texGen` in `Stage8` alone is enough was not tried.
 
 ## Cloth moved by the wind
 
@@ -101,6 +118,23 @@ class Stage4 { texture="dz\gear\camping\data\flag_windmask_co.paa"; uvSource="te
   for cloth, leaves, paper or rope.
 - [DESIGN] Only the picture should move: collision and bullets use other levels of the model, which have no such material.
 
+(claim: CLAIM-TEX-WIND-CLOTH-RUNTIME) **Photographed** on cloths of 24 × 15 cm with 21 × 11 vertices a side and a mask that grows from the fixed edge to the
+loose one, three frames with a wind of 12 m/s and three with 2 m/s:
+
+| Change to the flag material | The cloth |
+|---|---|
+| none | folds that grow from the fixed edge to the loose one |
+| stiffness 0, or branch length 0 (`0.1` as the fourth number) | flat |
+| local speed 0, branch speed 0, or stiffness 0.3 | still waves |
+| branch length 0.50 (`50.1`) | folds so deep that it crosses itself |
+| mask red all over | the fixed edge moves too, and the cloth breaks into spikes |
+| mask black, mask painted in green, or no `Stage4` | flat |
+| `PixelShaderID="Super"` with `VertexShaderID="TreeNoFade"` | flat |
+
+- The numbers of the school flag and of the camouflage net gave small waves.
+- **The wind of the weather made no difference**: between one frame and the next the cloth moved as much with 2 m/s as with 12.
+- Those vanilla numbers are for cloth of metres. On something small start from the school flag, or lower the branch length.
+
 ## A layer from above: snow, dust, moss
 
 (claim: CLAIM-TEX-PROJECTED-LAYER) `Super` can lay a second material on the faces that look up, whatever the UV of the object. Vanilla snow on fallen trunks,
@@ -116,35 +150,69 @@ class Stage11 { texture="dz\surfaces_sakhal\data\objects\sakhal_snow_2_nohq.paa"
 class Stage12 { texture="#(argb,8,8,3)color(1,0.5,0.25,1,SMDI)"; texGen="1"; };
 ```
 
-- The engine calls the first angle "start of top layer blend (zero visibility)" and the second "end (max visibility)". Read as the slope of the face, with 90
-  for one that looks straight up (deduced). Most used: 50 to 60 (17 materials) and 60 to 80 (5).
+- The engine calls the first angle "start of top layer blend (zero visibility)" and the second "end (max visibility)". They are the slope of the face, with 90
+  for one that looks straight up. Most used: 50 to 60 (17 materials) and 60 to 80 (5).
 - `Multi` has its own keys, in 35 materials, all rocks and bridges: `multiTopProjectionLayer=3; degAngleTopProjectionStart=50; degAngleTopProjectionEnd=70;
   multiTopProjectionBlend=0; multiTopProjectionLayerNormal=-1;` (`P:\DZ\rocks\snow_rocks\data\rock_apart1\rock_apart1.rvmat:7-11`).
 - Bohemia documents it: <https://community.bistudio.com/wiki/DayZ:Projection_Layer>.
 
+(claim: CLAIM-TEX-PROJECTED-LAYER-RUNTIME) **Photographed** on spheres 10 cm wide, a layer of 0.9 over a grey of 0.5, at midday and overcast:
+
+- With 50 and 80 the top is covered (0.89 to 1.04) and half way down nothing shows (0.50 to 0.52). With 0 and 90 it fades in from the equator up.
+- An end below the start turns it over: 80 and 50 cover everything but the top. With −2 and −1 the layer covers the whole object.
+- **The alpha of `Stage10` does nothing**: 1, 0.5 and a map with steps gave the same picture. For a layer with gaps, use the angles.
+- `Stage11` gives it relief and `Stage12` gloss. `Stage10` alone is enough for a flat layer (0.78 to 0.95 at the top).
+- Without `superAllowProjectionLayer=1` nothing shows.
+- `projectionVector[]={0,-1,0};` puts it underneath and `{1,0,0}` on one side. In vanilla only `TreeAdvTrunk` has that key; `Super` reads it too.
+- It works both with `uvSource` in each stage and with `TexGen`, unlike the emissive map.
+- `Multi` with the keys above works too.
+- Whether the layer stays on top when the object turns was not photographed.
+
 ## Material values from script
 
-(claim: CLAIM-TEX-MATERIAL-FROM-SCRIPT) Two functions of the engine that vanilla scripts leave unused on objects. Both are leads:
+(claim: CLAIM-TEX-MATERIAL-FROM-SCRIPT) `g_Game.GetWorld().GetMaterial(path)` (`3_game\global\world.c:150`) returns a `Material` with `SetParam(name, value)`,
+`SetParamByIndex`, `GetParamIndex` and `ResetParam` (`1_core\proto\proto.c:267-295`). Vanilla uses it for post-process effects only, with paths under
+`Graphics/Materials/postprocess/`. Photographed on objects, from the script of the client:
 
-- `g_Game.GetWorld().GetMaterial(path)` (`3_game\global\world.c:150`) returns a `Material` with `SetParam(name, value)`, `SetParamByIndex`, `GetParamIndex` and
-  `ResetParam` (`1_core\proto\proto.c:267-295`). Vanilla uses it for post-process effects only, with paths under `Graphics/Materials/postprocess/`. If it
-  works on the material of an object, it should change every object that shares it. For one object, `SetObjectMaterial` with several rvmats is the known way.
-- `SetGUIWidget(entity, index, RTTextureWidget)` (`1_core\proto\enwidgets.c:634-637`): an interface drawn into a texture, "to which it is possible to reference in
-  shader as $rendertarget". It would be a live screen on a model. `SetRenderView`, the camera version, is compiled out (`1_core\proto\enentity.c:774-782`).
+- **An `.emat` changes at once.** `GetMaterial("MyAddon/data/x").SetParam("Color", four)`, with `float four[4]` holding 0, 1, 0, 1, turned a red sphere green. The
+  path works with and without the extension, and every object that uses the file should change with it.
+- **An `.rvmat` does not.** `GetMaterial` returned null for five of them, with and without the extension. For those the way is still `SetObjectMaterial` with several
+  rvmats.
+- `Emissive` shows only if the material has an `EmissiveMap`: {3,0,0,1} lit that sphere and did nothing to three others without the map, although `SetParam`
+  returned true.
+- `ResetParam` goes back to the default of the class, not to what the file says.
+- Not every property of the file is a parameter. `SpecularPower` has index −1 and `SetParam` returns false.
+- `SetGUIWidget(entity, index, RTTextureWidget)` (`1_core\proto\enwidgets.c:634-637`), an interface drawn into a texture, "to which it is possible to reference in
+  shader as $rendertarget": nothing appeared on the two objects tried. `SetRenderView`, the camera version, is compiled out (`1_core\proto\enentity.c:774-782`).
 
 The final image (bloom, grain, colour grading, depth of field) is changed with `PPEManager`: see `dayz-environment-hazards`,
 `references/ppe-requester-lifecycle.md`.
 
 ## Textures that move by themselves
 
-(claim: CLAIM-TEX-MOVING-UV) The way that was tried in game is to swap `_co` frames from script (`SKILL.md`, "Animated texture by swapping `_co` frames"). The engine has three more that no vanilla object uses.
-All are leads:
+(claim: CLAIM-TEX-MOVING-UV) None that works was found, so swap `_co` frames from script (`SKILL.md`, "Animated texture by swapping `_co` frames"). Photographed:
 
-- **`uvSource="TexWaterAnim"` and `"TexShoreAnim"`** in a stage of an `.rvmat`: coordinates that move with the water, going by their names. The list of the engine is `Tex`, `Tex1`, `None`, `WorldPos`,
-  `WorldNorm`, `Norm` and these two. Vanilla reads `Tex` in 38,814 stages, `Tex1` in 2,945 and `WorldPos` in 530, always for the colour of trees in `Stage3`; the other four words, in none.
-- **`TCModFuncs`** in an `.emat`: `TCModShift` (`ShiftU`, `ShiftV`), `TCModScale` (`ScaleU`, `ScaleV`, `CenterU`, `CenterV`) and `TCModRotate` (`Rotate`), each for one `UVChannel`. No vanilla file shows how
-  to write them.
-- **Numbered images** (`name.01.paa`, `name.02.paa`), the animated texture of Arma: the program still has its class, and the pattern `%s%02d%s` next to the text of its texture loader.
+- **`uvSource` of an `.rvmat`.** The engine lists `Tex`, `Tex1`, `None`, `WorldPos`, `WorldNorm`, `Norm`, `TexWaterAnim` and `TexShoreAnim`. In the `_mc` of a `Super`
+  material `Tex1` and `None` gave the same as `Tex` on a model with one UV set, and the other five a single flat colour: neither movement nor a projection
+  from the world. Vanilla reads `Tex` in 38,814 stages, `Tex1` in 2,945 and `WorldPos` in 530, always for the colour of trees in `Stage3`.
+- **`TCModFuncs` of an `.emat`** moves, scales and turns the image, but it stays where the numbers put it. No vanilla file shows how to write it. This works:
+
+```
+MatSuper {
+ AlbedoMap "MyAddon/data/x_dxt1.paa"
+ TCModFuncs {
+   TCModScale {
+    ScaleU 3
+    ScaleV 3
+   }
+ }
+}
+```
+
+  `TCModShift` takes `ShiftU` and `ShiftV`, and `TCModRotate` takes `Rotate` in degrees, `CenterU` and `CenterV`; every property goes on a line of its own. With one more pair
+  of braces around the function it does nothing. `AlbedoMapTexMat 3 0 0 0 3 0 0` scales the same. Changing these numbers from script was not tried.
+- **Numbered images** (`name.01.paa`, `name.02.paa`), the animated texture of Arma: the program still has its class, and one photograph showed the first frame.
+  Not settled.
 
 The tracks of a tank do not scroll by themselves as in Arma: the config words that did it there (`selectionLeftOffset`, `selectionRightOffset`) are not in the program.
 
@@ -152,7 +220,7 @@ The tracks of a tank do not scroll by themselves as in Arma: the config words th
 
 (claim: CLAIM-TEX-WATER-MATERIAL) Ponds, rivers and frozen lakes are flat models with an `.emat` of class `MatWaterPool` and a stub `.rvmat` of the same name whose two shaders are `CalmWater`. To
 make one, copy the nearest and change the numbers. Seven are under `P:\DZ\water_bliss` and `P:\DZ\water_sakhal`, with their stub; eleven more, without it, in `Graphics\Materials\Water` of
-`graphics.pbo`: `pond_veryclear`, `pond_clear`, `pond_dirty`, `pond_verydirty`, `pond_moss_1`, `water_lake`, `water_river`, `water_stream` and others.
+`graphics.pbo`: `pond_veryclear`, `pond_clear`, `pond_dirty`, `pond_verydirty`, `pond_moss_1`, `water_lake`, `water_river`, `water_stream` and others. The numbers below were read, not photographed.
 
 | Parameter | What the engine says of it | Vanilla |
 |---|---|---|
@@ -167,54 +235,61 @@ the hull (`P:\DZ\vehicles\water\boat_01\proxy\antiwater.p3d`).
 
 ## The light is not the same on every map
 
-(claim: CLAIM-TEX-LIGHT-PER-MAP) The game has a light table for Chernarus and by default, one for Sakhal and one for Nasdara (`3_game\worldlighting.c:3-6`). Computed from them,
-with a clear sky: how many times brighter the direct sun is than the shade, with the sun at each height, and how blue the shade is.
+(claim: CLAIM-TEX-LIGHT-PER-MAP) The game has a light table for Chernarus and by default, one for Sakhal and one for Nasdara (`3_game\worldlighting.c:3-6`). Each was loaded on
+Chernarus with `g_Game.GetWorld().LoadNewLightingCfg(path)`, the call of `worldlighting.c:17-29`, and the same spheres photographed. The maps themselves were not visited.
 
-| Map | 8° | 16° | 35° | 60° | Blue / red of the shade at 35° | Exposure target at 35° |
-|---|---:|---:|---:|---:|---:|---:|
-| Chernarus | 7.7 | 13.8 | 18.2 | 20.9 | 2.0 | 0.70 |
-| Sakhal | 7.7 | 11.7 | 17.7 | 20.4 | 2.5 | 0.70 |
-| Nasdara | 12.5 | 7.3 | 7.3 | 9.6 | 1.5 | 0.72 |
-
-- So with a high sun Nasdara has less than half the contrast of Chernarus, and the shade of Sakhal is bluer. `darknight` changes only the night.
-- **How far to trust it.** Under a clear sky the table gives 16.9 for the midday and 15.1 for the low sun of the photographs of `pbr-to-super.md`, taken on Chernarus, and a wall
-  measured 20.9 and 17.0. Overcast it does not hold (0.4 against 2.2), so use it there only to compare maps: Nasdara keeps about three times more sun under the clouds than
-  the other two, and Sakhal and Nasdara aim at a brighter picture (0.58 and 0.59 against 0.34).
-- **The same textures serve on the three** (computed). The light measured on Chernarus was scaled by those tables, and the 21 production sets of `pbr-to-super.md` compared with their
-  PBR source, 0 to 255:
-
-| Conversion | Light | Chernarus | Sakhal | Nasdara |
+| Light | | Chernarus | Sakhal | Nasdara |
 |---|---|---:|---:|---:|
-| `--profile physical` | midday / overcast / low sun | 7.9 / 2.0 / 6.1 | 7.8 / 2.7 / 5.9 | 6.9 / 3.5 / 5.2 |
-| no profile | midday / overcast / low sun | 23.9 / 6.7 / 19.1 | 23.8 / 9.0 / 18.8 | 21.6 / 10.7 / 17.1 |
+| Midday, sun at 30° | sun over the shade of a wall | 20 | 19 | 38 |
+| | blue / red of that shade | 2.3 | 2.6 | 1.7 |
+| Low sun, 22° | sun over shade | 16 | 15 | 35 |
+| | blue / red | 2.2 | 2.5 | 1.7 |
+| Overcast | sun over shade | 2.2 | 2.2 | 5.9 |
+| | blue / red | 1.8 | 1.8 | 1.2 |
 
-- [DESIGN] To look at an asset under the light of another map without changing map: `g_Game.GetWorld().LoadNewLightingCfg(path)`, the call of `worldlighting.c:17-29`, on the client. The
-  vanilla tunnels use a second function, `LoadUserLightingCfg(path, "Underground")` with `SetUserLightingLerp(0 to 1)` (`4_world\classes\undergroundhandlerclient.c:39`).
+- So the shade of Nasdara is darker and less blue, and the one of Sakhal the bluest. Sakhal and Nasdara aim at a brighter picture when overcast (0.58 and 0.59 against 0.34 in
+  `desiredLuminanceCoef`), and it shows.
+- **The numbers of a table do not give the shade.** Dividing `diffuse[]` by `ambient[]` gives 17 for Chernarus at midday and 7 for Nasdara, the opposite of what the
+  photographs show. Load the table and look.
+- **The same textures serve on the three.** Mean difference between the conversion of `pbr-to-super.md` (`--profile physical`) and its PBR source, photographed, 0 to 255:
+
+| Light | Materials | Chernarus | Sakhal | Nasdara |
+|---|---|---:|---:|---:|
+| Midday | metals / the rest | 12.0 / 6.4 | 11.9 / 6.6 | 12.3 / 7.0 |
+| Overcast | metals / the rest | 5.9 / 3.0 | 10.6 / 5.9 | 11.5 / 6.5 |
+| Low sun | metals / the rest | 10.5 / 7.9 | 10.5 / 7.9 | 10.7 / 8.1 |
+
+  Overcast, the error grows with the brightness of the picture, which is about twice as bright on the other two.
+- That call is the way to look at an asset under the light of another map without changing map, and back: the second visit to Chernarus was within 3 levels of the first.
+
+### Indoors and underground
+
+(claim: CLAIM-TEX-INDOOR-LIGHT) Photographed inside a vanilla aircraft hangar at midday, and with the light of the vanilla tunnels: `LoadUserLightingCfg(path, "Underground")` and
+`SetUserLightingLerp(1)` (`4_world\classes\undergroundhandlerclient.c:39`).
+
+- **Under a roof the sun goes and the reflection stays.** Everything is lit by the bluish light of the shade, but a polished metal still shows the sky and the fields of its `Stage7` image.
+  Next to a white sphere in the same photograph, the part of a steel ball that faces the camera goes from 0.05 outdoors to 0.38 inside at roughness 0.1, and from 0.47 to 0.84 at 0.5.
+  So metal stands out in a dark room and seems lit from within. No map can tell indoors from outdoors, so judge a metal in both places before raising its `_smdi` green.
+- **With the light of the tunnels everything is black, reflections too.** Only `emmisive[]` and lamps show.
 
 ### Night vision
 
-(claim: CLAIM-TEX-NIGHT-VISION) Read in `3_game\ppemanager\requesters\ppercameranv.c`. Goggles and night scopes raise the exposure by 7 stops at night, 128 times, and by 2 by day; multiply the
-strength of the light sources, by 2 with goggles and by 3 with scopes; add grain; and multiply the picture by {0,1,0}. The neutral value of that colour is {1,1,1}, so what is left is the green of
-the picture (deduced). For a texture that means:
+(claim: CLAIM-TEX-NIGHT-VISION) Read in `3_game\ppemanager\requesters\ppercameranv.c`: goggles and night scopes raise the exposure by 7 stops at night, 128 times, and by 2 by day; multiply the
+strength of the light sources, by 2 with goggles and by 3 with scopes; add grain; and multiply the picture by {0,1,0}. Photographed through the goggles:
 
-- a lamp or an emissive map that looks moderate at night can be a solid patch through goggles;
-- a pure red or blue light may hardly show, and one with some green in it will.
+- **Only the green channel of the picture is left.** Two colours that differ in red or blue alone look the same.
+- **An emissive that stands out at night hardly does through goggles.** One of 0.3 was at level 92 of 255 next to a grey at 25; through them, 197 next to 186. A pure red one falls to 64.
 
 ## Image formats
 
+(claim: CLAIM-TEX-EDDS-NOT-LOADED) **`.edds` and `.dds` do not load in an `.rvmat`, nor as the texture of a model.** The object is drawn in flat grey, and the log says nothing. Photographed
+with files written by hand: `_mc` as `.edds`, `.dds` and BC7 `.edds`; `_nohq` as BC7 `.edds`; the colour of the face as uncompressed `.edds`, BC7 `.edds` and BC7 `.dds`; and `.edds` through
+`hiddenSelectionsTextures[]`. The `.paa` of the same image showed in every case. One exported by Workbench was not tried. The same writer makes cubes that an `.emat` does load
+(`matpbr-emat-pipeline.md`).
+
 (claim: CLAIM-TEX-ENGINE-IMAGE-FORMATS) Object textures in vanilla are `.paa` in DXT1 or DXT5 (`map-conventions.md`). Of the 485 `.edds` images of the engine 50 are BC7
-(26 of them sRGB), 9 BC5, 2 BC4 and 325 have no compression. BC7 keeps far more colour than DXT1: mean error out of 255 against the source, offline,
-with a BC7 encoder that uses one of its eight modes, next to ImageToPAA:
-
-| Image | DXT1 | BC7 |
-|---|---:|---:|
-| Smooth ramp | 0.49 | 0.24 |
-| Ramp with fine noise | 1.19 | 0.22 |
-| Colour of a steel receiver | 1.60 | 0.32 |
-| Colour of a polymer part | 1.32 | 0.45 |
-| Colour of a painted receiver | 1.02 | 0.17 |
-
-It takes twice the memory of DXT1 and the same as DXT5. Nobody has checked here whether an object accepts it, so `.paa` is still the rule.
+(26 of them sRGB), 9 BC5, 2 BC4 and 325 have no compression. BC7 would keep more colour than DXT1, with a mean error of 0.2 to 0.45 of 255 against 0.5 to 1.6 (offline, five images), but
+there is no way to use it on an object.
 
 ## Procedural textures
 
@@ -227,9 +302,16 @@ It takes twice the memory of DXT1 and the same as DXT5. Nobody has checked here 
 | `fresnelGlass(n)` | 201 | `Stage6` of glass (`rvmat-cookbook.md`) |
 | `irradiance(power)` | 35 | `Stage6` in 34 of them, with power 3 |
 
-The program still parses five more from Arma, going by the message it keeps for bad arguments in each: `perlinNoise`, `dither`, `treeCrown`, `treeCrownAmb` and `waterIrradiance`. No vanilla object uses them, so
-they are leads. In Arma `perlinNoise(xScale,yScale,min,max)` draws noise: here it could give a cheap detail map in `Stage2` or a macro map in `Stage3`. `R2T`, the live image of Arma, is only a name in
-that list, with no message of its own.
+The program still parses five more from Arma, going by the message it keeps for bad arguments in each: `perlinNoise`, `dither`, `treeCrown`, `treeCrownAmb` and `waterIrradiance`. No vanilla
+object uses them. `R2T`, the live image of Arma, is only a name in that list, with no message of its own.
+
+(claim: CLAIM-TEX-PROCEDURAL-RUNTIME) Photographed:
+
+- **`perlinNoise(xScale,yScale,min,max)` works** as `_dt`, as `_mc` and as `_smdi`: `#(argb,64,64,1)perlinNoise(16,16,0.2,0.8)` in
+  `Stage2` breaks up an even surface at the cost of no file.
+- `dither` in `_mc` came out as flat grey.
+- **`Stage6` accepts `fresnel` and `fresnelGlass` only.** `irradiance(8)`, `treeCrown(0.5)` and a `.paa` with a ramp gave the same picture as each other, with about half
+  of the reflection that `fresnel(0.9,1.8)` gives (0.44 to 0.52).
 
 ## Keys that exist and will not help an object
 
@@ -244,8 +326,7 @@ that list, with no message of its own.
 | `treeAllowProjectionLayer`, `projectionVector` | 18 | `TreeAdvTrunk` |
 | `StageTI` | 261 | the thermal image of Arma; vanilla DayZ has no thermal view |
 
-The blue channel of an `_ads` map is described for `Multi` only: "shadow coefficient, multiplies specular and directional light". In `Super` the photographs of
-`pbr-to-super.md` show that `_as` works through its green alone, so a blue channel there does nothing.
+The blue channel of an `_ads` map is described for `Multi` only: "shadow coefficient, multiplies specular and directional light".
 
 **`class Wounds`** in the config of a character lists the material of the healthy body and the two of the injured one
 (`P:\DZ\characters\zombies\config.cpp:150-159`). Items use `healthLevels[]` instead (`config-and-damage.md`).
@@ -263,12 +344,58 @@ The blue channel of an `_ads` map is described for `Multi` only: "shadow coeffic
 | `forcenotalpha` | 11 | 1, on gear and weapons |
 | `animated`, `notl`, `keyframe`, `minlod` | 0 | the engine still knows the words |
 
+(claim: CLAIM-TEX-RARE-KEYS-RUNTIME) **Tried on `Super` spheres, no visible effect** next to the same sphere without them:
+
+- `renderFlags[]` with `AlwaysInShadow`, `LandShadow`, `NoReceiveShadow` or `SurfaceDecal`; `mainLight` with `None`, `Sky`, `Stars` or `Horizon`; `useWorldEnvMap="none"`;
+  a second material in `nextPass`; and `Filter="Point"` in a stage, where a map of a few pixels stayed as smooth as without it.
+- In `Multi`, the red and the blue of the `_as` map as well: like `Super`, it reads only the green.
+- **The lighting of the face from Object Builder** (no lighting, ambient, full, no shadow, both sides, sky lighting, reverse, flat): the same level to 1 of 255.
+- **The special flags of the points of Oxygen** (shining, in shadow, half and full lit, no fog, decal, user): a model that carried them was not drawn at all, not even the parts without flags.
+  Leave them at 0.
+- **A decal in the plane of its wall** came out clean seen from the front, with and without `NoZWrite`, `sortBias`, the z-bias of the face and `SurfaceDecal`. Seen at a slant it was not photographed.
+- `SuperAToC` with an alpha of 0.5 came out up to 1.3 times too bright at midday and 3 to 4 times overcast, next to `Super` with the same colour. For cut-out edges use `Super` with `AlphaTest` (`alpha-and-mips.md`).
+
+## What a material costs to draw
+
+(claim: CLAIM-TEX-DRAW-COST) Time per frame on an RTX 3070 Ti Laptop at 1920×1080, with the picture filled by one material and 30 copies of the model in the same place. The model has 20 materials.
+
+| Material that fills the picture | ms |
+|---|---:|
+| `Super`, metal or not | 9.9 to 10.7 |
+| `Super` with a projected layer | 9.8 to 10.2 |
+| `Skin`, `NormalMapDiffuse` | 10.2 to 10.5 |
+| `Super` with `AddBlend`; `SuperExt` | 11.5 to 11.8 |
+| `Multi` | 11.8 to 13.2 |
+| `Super` glass, blended | 12.0 to 12.2, next to 11.3 for steel on the same model |
+| any class of `.emat`, on a model with 20 of them | 24 to 30 |
+
+- **Shaders of `.rvmat` hardly differ.** With one copy of the model `Super` took 7.5 ms and an `.emat` model 9.0.
+- **An `.emat` is dear by the piece, not by the pixel.** `MatBasic`, the simplest class, took as long as `MatPBR` with a cube, so the time goes into drawing each material: about 0.035 ms each
+  against 0.005 for an `.rvmat` (deduced from the difference; whether it is processor or graphics card was not isolated). Keep them for one or two objects in view.
+- The number of sections of a static object did not show below 400: 9 to 10 ms with 200 and 400 copies of a small mesh, and 12 with 800.
+
 ## Looking inside a material with DayZDiag
 
-(claim: CLAIM-TEX-DIAG-MATERIAL-TOOLS) Entries of the diagnostic menu (Win + Alt) that answer "why does it look like that?", read from the program:
+(claim: CLAIM-TEX-DIAG-LIGHTS) **One light at a time.** The diagnostic build can switch off each part of the light, from the menu (Win + Alt, Diag render → Lights) or from the script of the
+client with `DiagMenu.SetEngineValue(id, 1)`, and back on with 0 (`1_core\proto\endebug.c:335-342`). In 1.30.164.484 the ids are:
 
-- **Diag render → Lights**: one switch each for ambient, ground, directional, bidirectional, specular and emission light, and for shadows. With all but one off,
-  the picture shows what that light and the map behind it bring.
+| Id | What it removes |
+|---:|---|
+| 132 | ambient light |
+| 133 | ground, the light that comes back from the terrain |
+| 134 | directional: the sun on the colour. It takes 135 with it |
+| 135 | bidirectional; nothing changed on the spheres |
+| 136 | specular: the highlight of the sun |
+| 137 | reflection: the `Stage7` image |
+| 138 | emission |
+
+Photograph the object with each one off and subtract: that is what that light and the map behind it bring. The parts add up to the whole picture (median 1.006 over 36 spheres, 0.987 to 1.055
+unless a highlight is burnt out). It is how the formula of `pbr-to-super.md` was checked term by term: the reflection came out at 1.00 of what it predicts and the highlight at 1.02. At midday a white matt surface
+gets 81 to 91 % of its light from the sun, and a steel of roughness 0.1 gets 77 to 83 % from the reflection. The numbers are the order of the entries in the menu, so
+check them again in another version. Names: <https://community.bistudio.com/wiki/DayZ:Diag_Menu>.
+
+(claim: CLAIM-TEX-DIAG-MATERIAL-TOOLS) Other entries, read from the program:
+
 - **RV Materials**: a switch per shader: `Super`, `Skin`, `Multi`, tree crown, tree trunk, water, sky.
 - **RV Materials Settings → Grass/Tree wind**: wind angle and speed, stiffness, smoothness, branch speed and branch length, moved with sliders. The inspector below
   prints them already packed as `plantWind[]`.
@@ -277,18 +404,12 @@ The blue channel of an `_ads` map is described for `Multi` only: "shadow coeffic
 - **An inspector of the object under the cross-hair**: level, section, `.rvmat`, engine class, pixel and vertex shader, every property with its value, and the texture
   of each stage with size, format and video memory. The entry is probably "Shape diagnostic".
 
-From script, on the client of a diagnostic build: `DiagMenu.GetEngineValue(id)`, `SetEngineValue(id, value)` and the `Range` pair for sliders
-(`1_core\proto\endebug.c:335-342`). The numbers are not published; the few that script names are in `3_game\enums\ediagmenugame.c`.
+Sliders take the `Range` pair of those functions; giving one a 1 or a 0 only writes an error in the log.
 
-## What would settle each doubt
+## Not settled
 
-One photograph each, next to the same object without the lever, as in `pbr-to-super.md`:
-
-- `Stage8` red over a white `_co` and over a black one: does the light pass through the colour?
-- The same cloth with each number of `plantWind[]` at 0, two frames a second apart.
-- A sphere with the projected layer: at what slope does it start, and does it follow the object when it turns?
-- `SetParam("Emissive", …)` on the `.rvmat` of an object, and on an `.emat`.
-- One image as `.paa` and as BC7 `.edds` on the same face.
-- `perlinNoise` in `Stage2` and in `Stage3`: does the engine draw it?
-- The spheres of `pbr-to-super.md` with the light table of Sakhal and with that of Nasdara.
-- A red, a green and a white lamp through goggles.
+- Whether `texGen` in `Stage8` alone lights the emissive map, in a material whose other stages keep `uvSource`.
+- Whether the projected layer stays on top when the object turns.
+- Water and plants, photographed on their own; parallax on an object; numbered images.
+- An `.edds` exported by Workbench.
+- `SetGUIWidget` with an interface that is already on screen, and `TCModFuncs` changed from script.

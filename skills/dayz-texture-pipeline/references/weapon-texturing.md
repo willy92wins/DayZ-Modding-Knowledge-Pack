@@ -185,7 +185,8 @@ Constants follow the author more than the surface:
 
 Two outliers are worth knowing. Four A6 glowing reticles put a zero `color(0,0,0,0,NOHQ)` in Stage1 instead of
 a neutral normal (`A6:A6_Optics/Optics/OpticReticleTextures/ScopeViews/AcogGlowing.rvmat:31`) and draw the
-emissive reticle in Stage8 with `texGen="0"` (`:106-109`); the effect on screen was not tested. A thermal
+emissive reticle in Stage8 with `texGen="0"` (`:106-109`). That is the only way in which the game reads the
+map of Stage8 (`engine-visual-levers.md`); those reticles themselves were not tested. A thermal
 `StageTI` appears in 3 vanilla weapon materials (`cmag100_ti_ca.paa`, `suppressor556_ti_ca.paa`,
 `herstal45tactical_ti_ca.paa`) and in neither mod.
 

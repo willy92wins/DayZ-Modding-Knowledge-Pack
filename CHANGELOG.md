@@ -26,10 +26,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   alpha does to a normal map.
 - `dayz-texture-pipeline`, new vanilla data: 52 glass materials, the 21,363 ground cells of the three worlds, and the tangent frame that the binarizer writes for
   each vertex, with what a MikkTSpace bake loses under it (0.3° on weapons, 1.5° on clothes).
-- `dayz-texture-pipeline`: `references/engine-visual-levers.md`, what the engine offers beyond the seven stages of `Super`, read in vanilla and in the strings of
-  DayZDiag 1.30.164.484 and not photographed in game: an emissive map in `Stage8`, cloth that the wind moves with `plantWind[]`, a layer of snow or dust from above,
-  textures that move by themselves, water, material values from script, the light of each map, night vision, BC7 images, procedural textures, keys and model properties that vanilla hardly uses, and the menu of DayZDiag that shows what a
-  material does.
+- `dayz-texture-pipeline`: `references/engine-visual-levers.md`, what the engine offers beyond the seven stages of `Super`, photographed in DayZDiag 1.30.164.484 on
+  2026-12-27: an emissive map in `Stage8` (only in a material written with `TexGen` classes), cloth that the wind moves with `plantWind[]`, a layer of snow or dust from
+  above, material values changed from script (`.emat` yes, `.rvmat` no), the light tables of Chernarus, Sakhal and Nasdara, the light indoors, underground and through night
+  vision, `.edds` and `.dds` (they do not load on objects), procedural noise, flags and keys that do nothing, the cost of drawing each kind of material, and the entries of the
+  DayZDiag menu that switch off one light at a time. Water materials were only read.
+- `dayz-texture-pipeline`, measured in game on 2026-12-27: the game lights normal maps with the tangent frame stored in the `.p3d`; polished metal goes black under the
+  torches of the game (4 % of a white surface at roughness 0.1, 26 % at midday); each term of the `Super` formula on its own.
 - `dayz-texture-pipeline`: `rvmat_lint.py` gives a warning, not an error, for a `Multi` mask that does not read `tex1`: 99 % of the vanilla vehicles read it with `tex`.
 - `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
   `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.

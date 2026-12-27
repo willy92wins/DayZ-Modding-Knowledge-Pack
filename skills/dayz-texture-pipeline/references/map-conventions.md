@@ -102,7 +102,9 @@ H = norm(s + t),  Q = (n × H)·sign((s × t)·n),  S = (H − Q)/√2,  T = (H 
   the frame of one half (2,289 of them in the 139 models). `[DESIGN]` Moving one half by a whole unit of UV keeps the texture and should keep the vertices apart.
 - The file keeps the normals pointing into the surface (104 of 105 closed models), 0.9° off the true one: 0.5/127.5 against S and 2/127.5 against T, which is
   what DXT5 adds to a neutral texel. A model taken back from ODOL carries that lean.
-- Not photographed yet: that the game lights with this frame.
+- **The game lights with the stored frame** (photographed 2026-12-27). A vanilla beanie got a `_nohq` that turns every texel towards one direction, so that
+  under the right frame its folds disappear. The light left on it varied by 7 % on steel and 6 % on matt grey with the map made for the stored frame, by
+  26 % and 11 % with the map made for MikkTSpace, and by 85 % and 65 % without relief.
 
 ### Fixed green flip and "calming" a normal (added 2026-11-30)
 
@@ -616,7 +618,8 @@ least 8 px at 1024 and 14 px at 2048. The same goes for `_nohq`, `_smdi` and `_a
 
 - **Mask**: black, red, green and blue with alpha 255 are the first four surfaces. Alpha 128 is the fifth and alpha 0 the sixth, whatever the colour.
 - **Surfaces**: 37 pairs, 2048² DXT5 both files (one pair is 4096²), repeated 10 times over `tex`. The `.wrp` gives texture cells of 60 m in Chernarus and
-  50 m in Livonia. If `tex` runs once over a cell, a repeat takes 6 or 5 m, which is 3.4 or 4.1 pixels per centimetre. Not measured in game.
+  50 m in Livonia. If `tex` runs once over a cell, a repeat takes 6 or 5 m, which is 3.4 or 4.1 pixels per centimetre. Four
+  photographs from 22 m above the ground showed no repeat that could be measured, so this stays computed.
 - **The constants belong to the world**: `ambient[]`, `diffuse[]` and `forcedDiffuse[]` are 0.9, 0.9 and 0.02 in Chernarus, 1, 0.7 and 0 in Livonia, and 1, 1
   and 0.02 in Sakhal. Judge a ground texture with those of its own map.
 - **Colour**: mean of the `_ca` from 0 to 255, dirt 50,41,30; gravel 63,54,36; dry grass 73,58,28; forest floor 45 to 84, 34 to 59, 20 to 40; rock 36,41,33;

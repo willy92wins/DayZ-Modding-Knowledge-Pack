@@ -4,7 +4,7 @@ Status: **community-verified, not Bohemia-documented**. Everything below comes f
 practitioner tutorial plus two real `.emat`/`.rvmat` example files, cross-checked against
 one confirmed local fact (`PixelShaderID="CalmWater"` is a real vanilla shader ID, see
 `P:\DZ\water\ponds\data\water_lake.rvmat`). **The section "Measured in game" is the exception:
-it was photographed in DayZ on 2026-12-26.** Nothing here has been run through Workbench, so
+it was photographed in DayZ on 2026-12-26 and 2026-12-27.** Nothing here has been run through Workbench, so
 treat the rest as `[DESIGN]` until your own import confirms it. **For a metallic/roughness set,
 start with the Super conversion of `pbr-to-super.md`:** photographed under the same light it
 came out closer to the source than MatPBR did.
@@ -214,8 +214,21 @@ What the other properties do, as the mean level of a steel sphere of roughness 0
 | `SpecularMul 0` | 96 | 73 | 98 |
 | no maps at all: `Color`, `RoughnessDebMul 0.35`, `MetalnessDebMul 1` | 151 | 43 | 132 |
 
-At night a sphere with a cube does not glow, and it answers to a spotlight. Other classes tried in place of `MatPBR`: `MatSuper` renders,
-`MatSimplePBR` renders dark, `MatGeneric` comes out broken. No published mod seems to use `MatPBR`: a text search of 4,136 PBOs of the
+At night a sphere with a cube does not glow, and it answers to a spotlight.
+
+**Added on 2026-12-27**, photographed in the same way:
+
+- **`EnvReflMap "$nearestCube"` and `"$currentCube"` gave no reflection** out in the open. Ship a cube.
+- `Emissive 0.3 0.05 0.05 1` added the same light to the three channels, not red.
+- **Other classes, with the same stub**: `MatSuper`, `MatSuperExt`, `MatSkin`, `MatTreeCrown` and `MatBasic` draw. `MatSimplePBR` is dark or black without a
+  cube. `MatGeneric` comes out broken.
+- **`MatSuper` is the `Super` shader with names instead of stages**: `AlbedoMap`, `DetailMap`, `MacroMap`, `ASMap`, `SMDIMap`, `EnvReflMap "dz/data/data/env_land_co.paa"`,
+  `EmissiveMap`, `Color`, `Specular`, `SpecularPower` and `Emissive`. The reason to write one instead of an `.rvmat` is that a script can change its values while the
+  game runs (`engine-visual-levers.md`, "Material values from script").
+- **Any `.emat` is dearer to draw than an `.rvmat`.** 30 copies of a model with 20 materials took 24 to 30 ms a frame against 8 to 13 (same file, "What a
+  material costs to draw").
+
+No published mod seems to use `MatPBR`: a text search of 4,136 PBOs of the
 Workshop installed on one machine found none (2026-12-26).
 
 ## Known limitations (from source tutorial — treat as hard constraints, not tips)

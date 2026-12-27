@@ -75,6 +75,10 @@ its PBR source, as predicted and as photographed, differ by 0.9 levels of 255 at
 (correlation 0.999, 0.999 and 0.996). On non-metals the photographs came out worse than predicted, by 1 level on average and 2 at
 most.
 
+Each term was also photographed alone at midday, by switching off one light at a time in the diagnostic build (`engine-visual-levers.md`,
+"Looking inside a material with DayZDiag"). The reflection came out at 1.00 of the formula and the sun highlight at 1.02. The light on `_co` was 0.82 to
+0.84 of it for nearly every material, which points to the clouds of that moment. The six parts add up to the whole picture.
+
 ## From metallic and roughness to `_co` and `_smdi`
 
 (claim: CLAIM-TEX-PHYSICAL-RULE) `physical` inverts that formula against a GGX reference. Colours are linear, `m` is
@@ -126,6 +130,8 @@ same spheres in light that was not used to fit anything, photographed:
 | Summer noon, sun at 55° | 10.5 | 9.2 |
 | The sides in shade, at two hours around dawn | 8.9 and 9.2 | 4.2 and 4.9 |
 | Night, one spotlight | 24.5 (19 with `--tint-specular`) | 10.4 |
+| The light table of Sakhal: midday, overcast, low sun | 11.9, 10.6, 10.5 | 6.6, 5.9, 7.9 |
+| The light table of Nasdara: midday, overcast, low sun | 12.3, 11.5, 10.7 | 7.0, 6.5, 8.1 |
 
 **On a real weapon.** An SMG with five parts (2048² to 4096²) and `physical` gets 104, 107, 193, 93 and 37 as `specularPower`; the last one
 is the polymer. With 300 on all of them, the polymer grip showed pale bands in the sun; with these powers they are gone (both
@@ -429,6 +435,18 @@ against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean o
   ceiling up to 300. Bright highlights also bloom. `physical` is closer to the source than the same rule with P at 300 there too: 13.6
   against 15.5 for metal and 5.7 against 7.2 for the rest (computed). In the photographs under the spotlight the error is larger, 24.5 and
   10.4, and `--tint-specular` pays more than by day: the brass goes from 53.5 to 18.4.
+- **With a torch, polished metal goes black.** Mean light of a steel ball next to a white one, photographed at midday and at night with the Flashlight of
+  the game 2 m away (the Universallight gave the same):
+
+  | Roughness of the steel | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.8 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Midday | 0.26 | 0.32 | 0.39 | 0.47 | 0.53 | 0.58 | 0.52 |
+  | Flashlight | 0.04 | 0.07 | 0.12 | 0.23 | 0.33 | 0.43 | 0.50 |
+
+  Only the small highlight is left, because there is no sky to reflect. Wood, polymer, cloth and paint keep their level or gain a little. [DESIGN] What has to
+  be recognised at night needs zones of roughness 0.4 or more: wear, paint, a sticker.
+- **The torches of the game are warm**: grey comes out with 1.14 times more red than blue under the Flashlight and the Universallight, and 1.48 under the Headtorch. The
+  light follows the angle as `n·l`, and the automatic exposure hides the distance: from 2 to 10 m only the Headtorch faded, to 0.55.
 - **Rain does not change a material.** Objects at rest kept their brightness, 0.99 to 1.05 of the overcast photograph. A wet look has
   to come from the maps or from another rvmat.
 - **`_dt` multiplies the colour by twice its value**, so 0.5 is neutral; its alpha does nothing. **`_mc` blends by its alpha.** Neither of
@@ -436,8 +454,9 @@ against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean o
   unless its `_smdi` changes too.
 - **Normal maps are exact and DirectX.** A map that leans 5, 10 or 20° leans the surface by 5.0, 10.0 and 19.5°.
 - **Emissive light is multiplied by `_co`**: a black texel hardly glows. By day the fourth number multiplies it too. Levels, and what
-  changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do". Measured without `Stage8`, the map that vanilla uses to
-  light only some parts (`engine-visual-levers.md`, "Emissive map").
+  changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do". A map in `Stage8` lights only some parts, if the material is
+  written with `TexGen` classes (`engine-visual-levers.md`, "Emissive map").
+- **Indoors the reflection of the sky stays**, so polished metal stands out in a dark room (`engine-visual-levers.md`, "Indoors and underground").
 - **Glass**: the alpha of `_co` is the opacity, exact from 0.05 to 1, and the reflection keeps 86 to 106 % of its strength whatever the
   alpha, so a clear pane still reflects. At alpha 0 nothing is drawn, not even the reflection. Recipe in `rvmat-cookbook.md`, "A clean pane".
 
@@ -461,6 +480,8 @@ It runs, and it stays further from the source than `physical`, both with the sou
   `P:\scripts\3_game\worldlighting.c:3-6` (dark night, Sakhal, Nasdara). In the default file the sun is 4 to 8 times as strong as
   the ambient light when it stands at 4 to 12°, 14 times at 16°, 18 at 35° and 21 at 60°; overcast, 0.3 to 0.8. With those numbers the
   error of `physical` stays between 9.5 and 10.9 on metal and between 4.8 and 7.4 on the rest at every height of the sun (computed).
+  The ratio between the two only holds for the default table: on the one of Nasdara the numbers give 7 and the photographs 38
+  (`engine-visual-levers.md`, "The light is not the same on every map").
 - Shading does not follow a sun lower than about 15°. At 06:01 and 06:27 on 22 September the highlights sat where a sun at 15.5° puts them.
 
 ## Limits

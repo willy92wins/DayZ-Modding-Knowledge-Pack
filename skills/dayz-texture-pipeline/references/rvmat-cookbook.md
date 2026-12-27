@@ -10,6 +10,7 @@ Use this reference for `.rvmat` authoring patterns. Always clone the nearest wor
 | Change normal/specular/gloss | Super `.rvmat` with `_nohq` and `_smdi` | Baking specular into `_co`. |
 | Health visual states | Normal, damage, destruct `.rvmat` through `healthLevels[]` | Procedural Stage3 tint-only damage unless deliberate. |
 | Light on/off | Config material swap to emissive/non-emissive `.rvmat` | Runtime texture swaps for material properties only. |
+| Light only in some parts | `Stage8` emissive map in a material written with `TexGen` classes | The same map in a material with `uvSource` in its stages: the game ignores it. |
 | Glass/chrome | Clone vanilla glass/chrome `.rvmat` | Generic opaque Super material. |
 | Bullet/surface response | Penetration `.rvmat` assigned to collision faces | Visual-only `.rvmat` on collision LOD. |
 | One mesh with many tiled materials | Multi shader after UV/mask verification | Multi for small items where selections are simpler. |
@@ -23,8 +24,9 @@ Use this reference for `.rvmat` authoring patterns. Always clone the nearest wor
 | Stage3 | `_mc.paa` or procedural `MC` | Macro texture, damage/destruct overlay, or tint. |
 | Stage4 | `_as.paa` or procedural `AS` | Ambient shadow. |
 | Stage5 | `_smdi.paa` | Specular/gloss response. |
-| Stage6 | procedural `fresnel(...)` | Fresnel response. |
+| Stage6 | procedural `fresnel(n,k)`, or `fresnelGlass(n)` on glass | Fresnel response. Any other function, or a `.paa`, leaves about half of the reflection (photographed). |
 | Stage7 | environment texture | Reflection/environment contribution. |
+| Stage8 | `_e_co.paa`, only with `TexGen` classes | Emissive map (`engine-visual-levers.md`). |
 
 Evidence:
 
@@ -51,7 +53,8 @@ Evidence:
 - A vanilla detail map is grey around the middle (mean level 122 of 255, standard deviation 22) and repeats about 7 times per axis (1 to 20 between
   the 10th and the 90th percentile). A macro map is nearly always used once.
 - **Stage2 also takes a map with colour.** Bloody trousers put `dz\characters\data\blood_co.paa` there (21 materials), and five quarry, sawmill and mound materials a `_cdt`.
-  The colour is multiplied by twice the map (measured with grey), so a red one should tint without touching the `_co` (deduced).
+  It tints without touching the `_co`: in game a grey `_co` of 0.30 with `color(0.8,0.5,0.2,1,DT)` came out 0.37, 0.31, 0.19, that is, every channel times twice the map in linear
+  light. The suffix `CDT` gave the same.
 - So vanilla keeps tiled detail for walls and rocks, and a weapon takes its fine relief from its own `_co`, `_nohq` and `_smdi`. A detail map only
   multiplies the colour; it changes neither the gloss nor the relief (`pbr-to-super.md`).
 
@@ -227,15 +230,16 @@ Use an on/off material pair when a config or script swaps material state. Vanill
 - on: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights_e.rvmat:4` has `emmisive[]={1,1,1,120}`.
 - off: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights.rvmat:4` has `emmisive[]={1,1,1,0}`.
 
-**To light only part of a surface** (cracks, dials, windows), give `Super` an emissive map in `Stage8`, as those headlights and 84 more vanilla
-materials do: `engine-visual-levers.md`, "Emissive map".
+**To light only part of a surface** (cracks, dials, windows), give `Super` an emissive map in `Stage8`, as those headlights and 81 more vanilla
+materials do. It needs a material written with `TexGen` classes; the template of this file, with `uvSource` in every stage, ignores the map and the whole
+`_co` shines (photographed). How to write it: `engine-visual-levers.md`, "Emissive map".
 
 ### What the four numbers of `emmisive[]` do (measured in game, added 2026-12-27)
 
 (claim: CLAIM-TEX-EMISSIVE-RUNTIME) Spheres with a `Super` material each and no `Stage8`, photographed at midday, with a low sun, overcast and at night:
 
 - **The light is `_co` × RGB.** It is white on a white `_co`, red on a red one and next to nothing on a nearly black one. To keep part of an
-  object dark, darken its `_co`; a level strong enough to light a dark `_co` burns the pale parts to white.
+  object dark, darken its `_co` or use an emissive map; a level strong enough to light a dark `_co` burns the pale parts to white.
 - **By day the fourth number multiplies RGB.** `{0.03,0.03,0.03,10}` and `{0.3,0.3,0.3,1}` gave the same picture, and 0 is off.
 - **At night a fourth number under 1 counts as 1.** 0, 0.1 and 1 gave the same glow, and 10 still multiplied by ten. So `{r,g,b,0}` is off by
   day and lit at night. Vanilla writes it on lit windows (`P:\DZ\structures\residential\houseblocks\data\a1_windows_lights.rvmat`) and on

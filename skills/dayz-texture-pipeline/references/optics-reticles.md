@@ -39,7 +39,7 @@ This was read in the `P:\scripts` copy behind the pack's DayZ 1.30.164423 line n
 | --- | --- | --- |
 | `nodiffuse.rvmat` | Super, no diffuse, procedural CA, `NoReceiveShadow` | `P:\DZ\weapons\attachments\optics\data\nodiffuse.rvmat:2-12`, `:15` |
 | `opticview_default.rvmat` | Super, procedural CA/NOHQ/DT/MC/AS/SMDI plus fresnel and CO stages | `P:\DZ\weapons\attachments\optics\data\opticview_default.rvmat:7-99` |
-| `collimdot.rvmat` | Super + `AddBlend`, `emmisive[]={8,8,8,1}`, red dot in Stage8 | `P:\DZ\weapons\attachments\optics\data\collimdot.rvmat:4`, `:9-12`, `:97-99` |
+| `collimdot.rvmat` | Super + `AddBlend`, `emmisive[]={8,8,8,1}`. It names a red dot in Stage8, but its stages carry `uvSource`, and then the game ignores Stage8: on a sphere the whole surface shone (photographed 2026-12-27, `engine-visual-levers.md`). The shape of the reticle has to come from the texture of the face | `P:\DZ\weapons\attachments\optics\data\collimdot.rvmat:4`, `:9-12`, `:97-99` |
 | `nodiffuse_glowing.rvmat` | Super, `emmisive[]={3,3,3,1}`, `NoReceiveShadow` | `P:\DZ\weapons\attachments\optics\data\nodiffuse_glowing.rvmat:4`, `:8-11` |
 | `tritium_medium.rvmat` | Super + `AddBlend`, `emmisive[]={1.25,1.25,1.25,1}` | `P:\DZ\weapons\attachments\optics\data\tritium_medium.rvmat:5`, `:10-13` |
 | `lensglass_clearer.rvmat` | lens glass; `renderFlags[]={"NoZWrite"}` (keyword lower-case, value capitalised) | `P:\DZ\weapons\attachments\optics\data\lensglass_clearer.rvmat:9-12` |
