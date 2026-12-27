@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 # Preserve the runner RNG when the legacy module seeds on first import.
 _import_state = random.getstate()
 try:
-    from uv_metrics import mc_overlap
+    from uv_metrics import _uv_tris, mc_overlap, stretch_stats
 finally:
     random.setstate(_import_state)
 
@@ -35,6 +35,19 @@ def check(delta, degenerate, expected):
         unchanged = tuple(tuple(d.uv) for d in layer.data)
         obj = bpy.data.objects.new("decorative_overlap_fixture", mesh)
         bpy.context.collection.objects.link(obj)
+        before_faces = tuple(tuple(p.vertices) for p in mesh.polygons)
+        default_xyz, default_uv = _uv_tris(obj)
+        explicit_xyz, explicit_uv = _uv_tris(obj, need_3d=True)
+        unused_xyz, uv_only = _uv_tris(obj, need_3d=False)
+        assert len(default_xyz) == len(default_uv) == 4
+        assert (default_xyz, default_uv) == (explicit_xyz, explicit_uv)
+        assert unused_xyz == [] and uv_only == default_uv
+        assert obj.mode == 'OBJECT'
+        assert tuple(tuple(p.vertices) for p in mesh.polygons) == before_faces
+        assert tuple(tuple(d.uv) for d in mesh.uv_layers.active.data) == unchanged
+        # All triangles have positive 3D area, even when some UVs collapse.
+        density = stretch_stats(obj)
+        assert density[1] == 1.0
         reference_rng = random.Random(123)
         for _ in range((2 if degenerate else 4) * 17 * 2):
             reference_rng.random()
@@ -58,4 +71,4 @@ def test_exact_overlap_scores_and_rng():
 
 if __name__ == "__main__":
     test_exact_overlap_scores_and_rng()
-    print("PASS: five UV overlap fixtures with exact score and RNG state; spf=0 controls")
+    print("PASS: five UV overlap fixtures, exact score/RNG and optional coordinate extraction")

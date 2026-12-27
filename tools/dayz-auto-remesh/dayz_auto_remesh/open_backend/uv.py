@@ -7,6 +7,7 @@ overlap metrics before and after in ``result["uv_transfer"]``, while
 ``result["uv"]`` keeps the same flat metrics the Smart Remesh backend writes.
 """
 
+import copy
 import math
 
 
@@ -70,16 +71,24 @@ def apply_uv(original, product, mode, result=None):
     """Apply the requested UV mode and return the final ``metrics.uv_stats``."""
 
     mode = str(mode)
-    before = _before(product)
     detail = {"mode": mode}
-    if mode == "keep":
-        detail.update(_transfer(original, product))
-    elif mode == "new":
-        detail.update(_smart_project(product))
-    elif mode != "none":
-        detail["note"] = "unknown mode; no UV change"
-
-    after = _metrics().uv_stats(product)
+    if mode == "none":
+        stats = _metrics().uv_stats(product)
+        if isinstance(stats, dict):
+            before = copy.deepcopy(stats)
+            after = copy.deepcopy(stats)
+        else:
+            before = {"has_uv": False}
+            after = stats
+    else:
+        before = _before(product)
+        if mode == "keep":
+            detail.update(_transfer(original, product))
+        elif mode == "new":
+            detail.update(_smart_project(product))
+        else:
+            detail["note"] = "unknown mode; no UV change"
+        after = _metrics().uv_stats(product)
     detail["before"] = before
     detail["after"] = after
     if result is not None:
