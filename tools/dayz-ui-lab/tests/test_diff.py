@@ -89,7 +89,7 @@ class DiffTests(unittest.TestCase):
                     actual = diff.analyze_document(document)
                     new_calls = key.call_count
                 self.assertEqual(expected, actual)
-                self.assertEqual(old_calls - len(widgets), new_calls)
+                self.assertEqual(old_calls - 2 * len(widgets), new_calls)
                 self.assertEqual(original, document)
 
     def test_shared_source_order_preserves_helper_results(self) -> None:
@@ -112,6 +112,67 @@ class DiffTests(unittest.TestCase):
             ),
         )
         self.assertEqual(old_visibility, new_visibility)
+
+    def test_state_findings_preserves_order_and_fallback(self) -> None:
+        diff = self.diff
+        for unknown_state in (False, True):
+            with self.subTest(unknown_state=unknown_state):
+                document = self.positive_document()
+                scenario = self.render.scenario.load_scenario(THREE_CARDS)
+                target_name = None
+                if unknown_state:
+                    document["state"] = "Unknown"
+                else:
+                    selected = next(
+                        state
+                        for state in scenario["states"]
+                        if state["name"] == document["state"]
+                    )
+                    target_name = selected["bindings"][0]["widget"]
+                    selected["bindings"].append(
+                        {
+                            "widget": "SyntheticAbsentControl",
+                            "property": "text",
+                            "value": "unused",
+                        }
+                    )
+                widgets = diff._widget_map(document)
+                if target_name is None:
+                    target_name = next(iter(widgets.values()))["name"]
+                duplicate = copy.deepcopy(
+                    next(
+                        widget
+                        for widget in widgets.values()
+                        if widget["name"] == target_name
+                    )
+                )
+                duplicate["id"] = f"{duplicate['id']}-duplicate"
+                duplicate["source"]["line"] += 1
+                duplicate["state"] = []
+                widgets[duplicate["id"]] = duplicate
+                reversed_widgets = dict(reversed(list(widgets.items())))
+                ordered_widgets = sorted(widgets.values(), key=diff._source_key)
+                original_document = copy.deepcopy(document)
+                original_scenario = copy.deepcopy(scenario)
+                original_widgets = copy.deepcopy(widgets)
+
+                expected = diff._state_findings(document, widgets, scenario)
+                self.assertEqual(
+                    expected,
+                    diff._state_findings(document, reversed_widgets, scenario),
+                )
+                self.assertEqual(
+                    expected,
+                    diff._state_findings(
+                        document,
+                        reversed_widgets,
+                        scenario,
+                        ordered_widgets=ordered_widgets,
+                    ),
+                )
+                self.assertEqual(original_document, document)
+                self.assertEqual(original_scenario, scenario)
+                self.assertEqual(original_widgets, widgets)
 
     def test_equal_widgets_skip_property_walk(self) -> None:
         from unittest.mock import patch
