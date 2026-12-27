@@ -24120,10 +24120,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
           "source_revision": "6d9d4c9e4e77457e29f5adde5b28c1b39ffc6cb6",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; third local DeepSeek candidate independently validated offline with 48 focused tests, 429 scalar/configuration comparisons, 20 underflow policy comparisons and exact-pixel paired timings.",
+          "license": "MIT",
+          "source_hash": "289ca7d2daf03ee6422f29652ae05313be5cbf238ad5d271fbde2ad088c45f09",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
+          "source_revision": "8693ff7381de2dc605059e2689cc972affcb6958",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e8aa5c4c4a5c09c0bc567c6e4a0f882d3d4d1090a087d7cac2f08b75b60348b0",
+      "output_hash": "289ca7d2daf03ee6422f29652ae05313be5cbf238ad5d271fbde2ad088c45f09",
       "output_path": "skills/dayz-texture-pipeline/scripts/calm_normals.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24358,10 +24368,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
           "source_revision": "6d9d4c9e4e77457e29f5adde5b28c1b39ffc6cb6",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary art normal-map processing optimization; third local DeepSeek candidate independently validated offline with 48 focused tests, 429 scalar/configuration comparisons, 20 underflow policy comparisons and exact-pixel paired timings.",
+          "license": "MIT",
+          "source_hash": "8710bf67c0a0dbc5423f4359532ec1a63c8722442a0e21257db334fd30e8b5d9",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
+          "source_revision": "8693ff7381de2dc605059e2689cc972affcb6958",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c7dfe3ed39ab410eefcbfa540b0ead507d551622927213327e088569f8f8279c",
+      "output_hash": "8710bf67c0a0dbc5423f4359532ec1a63c8722442a0e21257db334fd30e8b5d9",
       "output_path": "skills/dayz-texture-pipeline/tests/test_calm_normals.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
