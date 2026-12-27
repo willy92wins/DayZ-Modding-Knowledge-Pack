@@ -4329,10 +4329,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "One Unreleased Added entry for the control-byte check of packctl validate: what it reports, the damage that motivated it and what it cannot see. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "bbe2edae8544d4427bd6f4beba2af3eb74cdb525b8912f589980c6199dd140d1",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9568db02f50ad2b57bc71a09fc29afc3f65a038724536d01cc7de60276fc8942",
+      "output_hash": "bbe2edae8544d4427bd6f4beba2af3eb74cdb525b8912f589980c6199dd140d1",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -7741,10 +7751,20 @@
           "source_path": "packctl/validation.py",
           "source_revision": "single-dayz-router-skill@2026-11-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "3e5958a65984cf3f7c9933935964318d9dc56e7f72a8947d2df1e50d6a77e9c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a8fe191000ed28e0fe7f5c9d4a1b7ce3c3819d5d7b0bb7fa7c281225ba2af0d1",
+      "output_hash": "3e5958a65984cf3f7c9933935964318d9dc56e7f72a8947d2df1e50d6a77e9c3",
       "output_path": "packctl/validation.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -35055,10 +35075,20 @@
           "source_path": "tests/packctl/test_validation.py",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl validate gains validate_control_bytes (TEXT-CONTROL-BYTE, TEXT-STRAY-TAB): control bytes in tracked text files and tabs between words of a Markdown line, as PowerShell backtick escapes leave. Tests written first; 14 mutants of the check fail them. Run on 9727ae83, the parent of #10, it reports the 10 damaged lines; on this tree, none. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "a385709f76a8658f17f42f74a3239d5c40a2429e87bc8062a3d5b44940225320",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_validation.py",
+          "source_revision": "control-bytes@2026-12-27",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fc00ab5875e12ddb7797b52c5e50a0782dd51a6493be68f3f9bbc374f925b3b6",
+      "output_hash": "a385709f76a8658f17f42f74a3239d5c40a2429e87bc8062a3d5b44940225320",
       "output_path": "tests/packctl/test_validation.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"

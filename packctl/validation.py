@@ -1422,6 +1422,84 @@ def validate_conflict_markers(root: Path) -> list[dict[str, object]]:
     return sort_findings(findings)
 
 
+# What UTF-8 text with LF or CRLF line endings never needs: the C0 controls other
+# than tab and line feed, a CR that does not end a line, and DEL.
+CONTROL_CHARACTER_PATTERN = re.compile(
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]|\r(?!\n)"
+)
+
+
+def _escaped_excerpt(text: str, at: int) -> str:
+    """The 40 characters on each side of *at*, control characters as \\xNN."""
+    return re.sub(
+        r"[\x00-\x1f\x7f]",
+        lambda match: f"\\x{ord(match.group(0)):02x}",
+        text[max(0, at - 40) : at + 41],
+    )
+
+
+def validate_control_bytes(root: Path) -> list[dict[str, object]]:
+    """Report the bytes a shell escape leaves where a word lost its first letter.
+
+    In a double-quoted PowerShell string a backtick starts an escape, so a code
+    span such as `for`, written that way, reaches the file as a form feed and
+    "or", with no error.
+
+    TEXT-CONTROL-BYTE: a control byte in a tracked text file, fenced blocks
+    included. A file is binary when it has a NUL byte in its first 8000 bytes,
+    git's test, unless its suffix is in TEXT_SUFFIXES: `0 writes a NUL.
+
+    TEXT-STRAY-TAB: a tab between words in a Markdown file, outside fenced
+    blocks, which is what `t leaves. Indentation is not reported.
+
+    A `n only splits the line, and this check cannot tell it from a line ending;
+    the same goes for a `r that a later tool turned into one.
+    """
+    root = Path(root).resolve()
+    findings: list[dict[str, object]] = []
+    for relative in git_tracked_files(root):
+        path = root / relative
+        if not path.is_file():
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        suffix = path.suffix.lower()
+        if b"\0" in data[:8000] and suffix not in TEXT_SUFFIXES:
+            continue
+        text = data.decode("utf-8", "replace")
+        lines = text.split("\n")
+        if CONTROL_CHARACTER_PATTERN.search(text):
+            for line_number, line in enumerate(lines, 1):
+                ending = "\n" if line_number < len(lines) else ""
+                match = CONTROL_CHARACTER_PATTERN.search(line + ending)
+                if match:
+                    findings.append(
+                        finding(
+                            "TEXT-CONTROL-BYTE",
+                            path=relative,
+                            line=line_number,
+                            message="A tracked text file contains a control byte, as a PowerShell backtick escape leaves.",
+                            evidence=_escaped_excerpt(line, match.start()),
+                        )
+                    )
+        if suffix == ".md" and "\t" in text:
+            for line_number, line in _without_fenced_blocks(lines):
+                words = line.strip()
+                if "\t" in words:
+                    findings.append(
+                        finding(
+                            "TEXT-STRAY-TAB",
+                            path=relative,
+                            line=line_number,
+                            message="A Markdown line has a tab between words outside a fenced block, as a PowerShell `t leaves.",
+                            evidence=_escaped_excerpt(words, words.index("\t")),
+                        )
+                    )
+    return sort_findings(findings)
+
+
 def validate_router(root: Path) -> list[dict[str, object]]:
     """The generated install router renders, fits its description cap, lists every skill."""
     from .install import DESCRIPTION_LIMIT, TEMPLATE_PATH, render_router, router_description
@@ -1497,6 +1575,7 @@ def validate_repo(root: Path) -> dict[str, object]:
         "moved_exact": validate_moved_exact(root),
         "generated": validate_generated(root),
         "conflict_markers": validate_conflict_markers(root),
+        "control_bytes": validate_control_bytes(root),
         "claims": validate_claims(root),
         "declared_counts": validate_declared_counts(root),
         "links": validate_links(root),
