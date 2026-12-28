@@ -171,3 +171,27 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [offline_tested] In twelve client views with positive offsets, this estimate gave an intersection over union of at least 0.92. The 90th percentile of edge distance in both directions combined was at most three pixels. A second estimate that rounded the multiplier down to tenths also passed the outline check in eleven views. These measurements leave the exact conversion unresolved. Other assemblies, poses and resolutions need separate checks. <!-- claim: CLAIM-UI-OFFSET-OUTLINE-132 -->
 
 [DESIGN] Compare the predicted silhouette with a held-out frame before reusing guide positions. Measure overlap, edge error and clearance to each card separately. Count clear pixels between the object and the nearest card. Include empty slots and both directions of the expanded list. Only enable a guide after confirming the item, parent, socket, camera basis, screen resolution and the visible surface at its endpoint. Retain the framing measurement if a hidden endpoint fails its own check.
+
+## Give the diagnostic camera a clear lifetime
+
+[runtime_verified] The client reported two access violations while testing a held object. In the second run, the last logged call was a query for the current camera after the test camera had been deactivated. We removed that query while the test camera was inactive. Two subsequent sessions completed four observations each. A separate session stopped when a screenshot failed and the client shut down normally. These results leave the engine's internal cause open. <!-- claim: CLAIM-UI-CAMERA-AFTER-SWITCH-133 -->
+
+[DESIGN] Track the camera you created. Record its state immediately before switching views. After deactivation wait until the game has established the next active camera and you have confirmed which view it belongs to before reading axes or field of view. If that confirmation never arrives, end the observation at the last known state. Log the call site and the preceding state on separate lines so a failed lookup cannot erase the last observation.
+
+## Confirm the frame belongs to the action
+
+[DESIGN] Before measuring the first action, obtain a reference and check that a later frame is fresh. Keep both out of the results. Tie each measured screenshot to a unique session, an action number and matching client and server observations. A short visible marker outside the measured area helps detect an earlier frame. Retain the original picture. If the marker, fresh frame status or item identity is missing, leave the observation open. Check the final view only after both sides have confirmed it.
+
+## Check the picture inside each tile
+
+[runtime_verified] The client reported visible item previews in a row of tiles, but none of the eight expected pictures appeared. Hiding the backgrounds left all eight blank. Changing the sort order of the preview widgets brought back seven. Changing only their parent frames in a separate trial brought back all eight. One combination also hid every coloured guide point. The widget tree listed the same visible labels in both states. <!-- claim: CLAIM-UI-PREVIEW-DRAW-ORDER-133 -->
+
+[runtime_verified] In a follow-up test, three of five layer arrangements showed all eight icons, seven guide lines, eight points and seven labels. One used sort 100 for the lines, 101 for labels, 110 for cards, 111 for card previews, 120 for the popover and 121 for its previews. The choice frames stayed at zero. Two test lines drawn across the cards stopped at their borders. Another arrangement showed the icons but left the test lines on top. Restoring the original sort values brought back the original picture without restoring the order of every sibling. <!-- claim: CLAIM-UI-CHECK-POPOVER-OCCLUSION-133 -->
+
+[DESIGN] Treat these values as an example for this widget tree. Check the actual order and overlap again when a parent changes. Start from a fixed scene. Save the sort values of the slot, the popover, each choice and its ItemPreviewWidget. Change one level at a time. Compare the same tile with a known empty tile and with a picture of that item in the same position. Look for an icon, its neighbour, guide points and readable labels in the original pixels. Test a line that crosses a card and another that stays clear. Check both the closed and expanded selector. A call to SetSort can change sibling order. Verify the result in a fresh session with the final layout.
+
+## Measure the available label space
+
+[runtime_verified] A translated label measured 145 by 19 pixels on a 1920 by 1080 client. The widget was 148 by 24 pixels and the layout reserved five horizontal pixels. The available width fell two pixels short. The point was visible but the text was missing. <!-- claim: CLAIM-UI-MEASURE-LABEL-133 -->
+
+[DESIGN] Measure the rendered text with GetTextSize and the widget with GetScreenSize at the current scale. Apply the margin in the same units. If a single label needs a wider box, check the nearest screen edge, the next label and the open selector before changing other slots. Retest the longest translations at the smallest supported resolution. A failed label should leave its point and unrelated labels intact.

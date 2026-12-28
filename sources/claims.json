@@ -9334,6 +9334,58 @@
       "source_id": "pack-r21-authored",
       "source_revision": "assembled-item-checks@2026-12-28a",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-CAMERA-AFTER-SWITCH-133",
+      "evidence_locator": "Compared the last active state and camera lookup with the line in the client exception. In two further sessions after the change the client completed all four observations.",
+      "license": "MIT",
+      "line_end": 177,
+      "line_start": 177,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-PREVIEW-DRAW-ORDER-133",
+      "evidence_locator": "Compared eight client captures of a fixed item, popover and background with the tile identities, sort values, labels and guide locations logged for each state.",
+      "license": "MIT",
+      "line_end": 187,
+      "line_start": 187,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-CHECK-POPOVER-OCCLUSION-133",
+      "evidence_locator": "Compared the same scene under five sets of sort values and three controls. Counted the expected images, guides, points and label regions on screen. Compared deliberate line crossings inside and outside the cards and checked the sibling order again on return.",
+      "license": "MIT",
+      "line_end": 189,
+      "line_start": 189,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28b",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-MEASURE-LABEL-133",
+      "evidence_locator": "Compared the text dimensions measured on the client to the widget rectangle, the reserved margin and the corresponding screenshot at the same resolution.",
+      "license": "MIT",
+      "line_end": 195,
+      "line_start": 195,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28b",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1
