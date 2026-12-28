@@ -15,7 +15,7 @@ python super_preview.py <fresh-output>/panel.rvmat --env input/env.png --base-co
 
 No `--size`, so the default ball size is 256; this run produces an 800x600 preview. No PAA conversion or DayZ involvement.
 
-Method: one warm-up per snapshot, then seven paired alternating AB/BA process invocations; converter and preview wall clock; per-stage child peak RSS, not combined.
+Method: one warm-up per snapshot (excluded), then seven paired alternating AB/BA process invocations. Measure each converter and preview subprocess with `time.perf_counter()` and its own Linux `os.wait4` child peak RSS (KiB). For each run, whole-job time is the sum of the two stage times, not the sum of the stage medians. Each displayed time and RSS is the median of seven runs for the corresponding snapshot. Change is `100 * (merged median / pre-wave median - 1)`; a faster pair has strictly lower elapsed time (or lower RSS for the memory rows).
 
 | Stage | Pre-wave | Merged | Change | Faster pairs |
 |---|---:|---:|---:|---:|
@@ -25,7 +25,21 @@ Method: one warm-up per snapshot, then seven paired alternating AB/BA process in
 | Conversion peak RSS | 126312 KiB | 124020 KiB | -1.81% | 7/7 |
 | Preview peak RSS | 181508 KiB | 181608 KiB | ~flat | — |
 
-Conversion shows no demonstrated speedup. Preview dominates total time; helper gains do not sum into whole-job gains or imply FPS.
+Conversion shows no demonstrated speedup. Preview dominates total time; the preview stage measures the complete CLI invocation, which imports shared converter code and calls its packed-ORM helper. This comparison does not isolate individual patches or attribute the preview-stage gain to preview-only changes. Helper gains do not sum into whole-job gains or imply FPS.
+
+### Paired measurements
+
+These are the measured stage values (seconds rounded to seven decimals; RSS in KiB). Odd pairs ran A then B; even pairs B then A. Use the per-run sums and per-snapshot medians above to reproduce the displayed table. Harness and full JSON hashes identify retained benchmark receipts; the table below provides the measured values needed for recalculation without those artifacts.
+
+| Pair | A convert (s) | A preview (s) | A convert RSS | A preview RSS | B convert (s) | B preview (s) | B convert RSS | B preview RSS |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.9944759 | 3.1987481 | 126332 | 181696 | 1.1640980 | 2.9991990 | 124024 | 181580 |
+| 2 | 0.9342285 | 3.1572880 | 126248 | 181508 | 0.9129283 | 2.9165849 | 124020 | 181752 |
+| 3 | 0.9620668 | 3.2362286 | 126316 | 181508 | 0.8512725 | 2.8823987 | 124108 | 181856 |
+| 4 | 1.0680965 | 3.0106188 | 126312 | 181500 | 0.9969104 | 2.9238860 | 124016 | 181608 |
+| 5 | 0.9037918 | 3.0436355 | 126348 | 181464 | 0.9994427 | 3.0278698 | 123912 | 181608 |
+| 6 | 1.0147428 | 3.0327428 | 126292 | 181460 | 1.0318974 | 2.8882292 | 124028 | 181552 |
+| 7 | 0.9448170 | 3.1079319 | 126280 | 181544 | 0.9453775 | 3.0103717 | 123980 | 181560 |
 
 Equivalence: every pair produced 8 byte-identical outputs (5 PNG, 3 RVMAT); PNG pixel hashes, modes, and dimensions matched; diagnostics matched after only path/line normalization.
 
