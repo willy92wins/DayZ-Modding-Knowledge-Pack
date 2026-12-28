@@ -472,3 +472,49 @@ def test_ball_overflow_raises_like_reference():
 
     assert type(got_error.value) is type(expected_error.value)
     assert str(got_error.value) == str(expected_error.value)
+
+
+class _GridProvider:
+    def __init__(self, grid):
+        self.grid = grid
+
+    def __add__(self, value):
+        return self
+
+    def __truediv__(self, value):
+        return self
+
+    def __mul__(self, value):
+        return self
+
+    def __sub__(self, value):
+        return self.grid
+
+
+@pytest.mark.parametrize("grid", [
+    pytest.param(np.array([1e-200, 0.5], np.float64), id="underflow-repro"),
+    pytest.param(np.array([0.0, 0.5], np.float64), id="zero-safe"),
+    pytest.param(np.array([2.0 ** -511, 0.5], np.float64), id="safe-boundary"),
+    pytest.param(np.array([np.nextafter(2.0 ** -511, 0.0), 0.5], np.float64),
+                 id="underflow-boundary"),
+    pytest.param(np.array([-np.nextafter(2.0 ** -511, 0.0), 0.5], np.float64),
+                 id="negative-underflow-boundary"),
+])
+def test_ball_grid_provider_warning_sequence_matches_dense(
+        monkeypatch, grid):
+    width = grid.size
+
+    def fake_arange(size):
+        assert size == width
+        return _GridProvider(grid)
+
+    monkeypatch.setattr(np, "arange", fake_arange)
+    with np.errstate(under="warn"):
+        (got_kind, got), got_warnings = _call_capturing_warnings(
+            sp.ball, width)
+        (want_kind, want), want_warnings = _call_capturing_warnings(
+            _ball_meshgrid_reference, width)
+
+    assert got_kind == want_kind == "ok"
+    _assert_ball_exact(got, want)
+    assert got_warnings == want_warnings
