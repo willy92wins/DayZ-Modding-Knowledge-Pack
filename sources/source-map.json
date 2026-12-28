@@ -24902,10 +24902,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
           "source_revision": "pbr-to-super@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek local text-only R2 implementation of per-call LOD-weight and squared-alpha invariant reuse; Dot preserved empty-sample loop behavior. Same NumPy operations/index order, no shader law or rendering API change. Exact synthetic core and full preview pixel/metric parity, offline paired benchmark.",
+          "license": "MIT",
+          "source_hash": "12eacdabe9a5b489e3d4916cb603d41948f21b30e1437e00d30eba85d1ae81e2",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "b8cd92ee916f32275b163f052437930ec25333b6",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "213c30c3591b656f5b30e6ab2182e06dffdb87b6b3019b5217d9e63d64f1d8bf",
+      "output_hash": "12eacdabe9a5b489e3d4916cb603d41948f21b30e1437e00d30eba85d1ae81e2",
       "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -63938,6 +63948,28 @@
       "license": "MIT",
       "output_hash": "74cf33588888ffae8b7cd5846675f6029b00c39039d5a4b4a1d2cd10caf00f7f",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_siblings_parity.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_super_preview_blurred_env_parity.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "DeepSeek R2 synthetic reference parity tests, optional dependency handling and zero/negative sample parity added by Dot; no game data.",
+          "license": "MIT",
+          "source_hash": "647f110a3232ff9d95578d4e8dd2f796a6fdbefd23d850be25b23c9037f43ae8",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview_blurred_env_parity.py",
+          "source_revision": "b8cd92ee916f32275b163f052437930ec25333b6",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "647f110a3232ff9d95578d4e8dd2f796a6fdbefd23d850be25b23c9037f43ae8",
+      "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview_blurred_env_parity.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     }
