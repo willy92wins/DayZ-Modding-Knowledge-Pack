@@ -1335,6 +1335,14 @@
       "public_locator": "https://steamcommunity.com/sharedfiles/filedetails/?id=2866394785",
       "revision": "sha256:879bd7e4936ba2255c00c920b41ea0e43872fe690add197981adc9e39134c313",
       "source_id": "objects-free-mapping-props-2866394785"
+    },
+    {
+      "kind": "git",
+      "license": "Apache-2.0",
+      "notes": "Verified original bone matcher byte-for-byte; retargeting differs only by documented relative import and logging changes before the attribution header. Upstream LICENSE and NOTICE bundled unchanged.",
+      "public_locator": "https://github.com/Dev-GOM/claude-code-marketplace",
+      "revision": "0b282e7dc981ce8f5b15251926b284e3a194337e",
+      "source_id": "dev-gom-blender-toolkit"
     }
   ],
   "artifacts": [
@@ -4942,6 +4950,82 @@
       "verification_level": "cross_checked"
     },
     {
+      "artifact_id": "file/skills/dayz-mixamo-retarget/license",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Exact upstream license/notice bytes; retained for redistribution of existing code.",
+          "license": "Apache-2.0",
+          "source_hash": "18a3e97dd6d2a0d5747b4a868bdaac099f033a5aa817ee395be087cfb2c0195f",
+          "source_id": "dev-gom-blender-toolkit",
+          "source_path": "LICENSE",
+          "source_revision": "0b282e7dc981ce8f5b15251926b284e3a194337e",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "Apache-2.0",
+      "output_hash": "18a3e97dd6d2a0d5747b4a868bdaac099f033a5aa817ee395be087cfb2c0195f",
+      "output_path": "skills/dayz-mixamo-retarget/LICENSE",
+      "routing_artifact_id": "skill/dayz-mixamo-retarget",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-mixamo-retarget/notice",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Exact upstream license/notice bytes; retained for redistribution of existing code.",
+          "license": "Apache-2.0",
+          "source_hash": "0d992b8cc851ee8c37efe49f7087d0e9dbe6ec4ea9f7a7f0bf132c625539fc12",
+          "source_id": "dev-gom-blender-toolkit",
+          "source_path": "NOTICE",
+          "source_revision": "0b282e7dc981ce8f5b15251926b284e3a194337e",
+          "verification_level": "source_verified"
+        }
+      ],
+      "license": "Apache-2.0",
+      "output_hash": "0d992b8cc851ee8c37efe49f7087d0e9dbe6ec4ea9f7a7f0bf132c625539fc12",
+      "output_path": "skills/dayz-mixamo-retarget/NOTICE",
+      "routing_artifact_id": "skill/dayz-mixamo-retarget",
+      "verification_level": "source_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Synthetic offline regression cases for exact scores, aliases, duplicates, custom comparisons and matcher fallback.",
+          "license": "MIT",
+          "source_hash": "8c4cf22743f0913ca35a2f9b06bea1dad61fc093bf9898601cf5afb0887e75d1",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
+          "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek R2 tests masquerading threshold metaclass and in-place initializer replacement, plus Dot direct iterable metaclass and added class attribute regressions.",
+          "license": "MIT",
+          "source_hash": "f951507b5a634aaeb916797144bebff8008c118a364481b49689a39c34dd37cd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
+          "source_revision": "6afb8296c3a70009a3001111409aad4e4aa601ca",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "f951507b5a634aaeb916797144bebff8008c118a364481b49689a39c34dd37cd",
+      "output_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
+      "routing_artifact_id": "skill/dayz-mixamo-retarget",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/third_party_notices.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -5035,10 +5119,30 @@
           "source_path": "THIRD_PARTY_NOTICES.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link exact bundled Apache LICENSE and NOTICE and pin documented third-party source.",
+          "license": "MIT",
+          "source_hash": "c4bf5c51a2cf727c187dfb949b06cc63ec180f9a8a55e2fa363f36e5cdd9ee0a",
+          "source_id": "pack-r22-authored",
+          "source_path": "THIRD_PARTY_NOTICES.md",
+          "source_revision": "e7e1efaa68310ac63e93123d47fce0f946b0707b",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document the specific cosmetic bone-name matcher change and offline limitations.",
+          "license": "MIT",
+          "source_hash": "32736b6dfae49befb85f2bd65a67f7817216138d81082845a4b4cde165f7de09",
+          "source_id": "pack-r22-authored",
+          "source_path": "THIRD_PARTY_NOTICES.md",
+          "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6e9072d22d00175085e69ccee731f55cde940081586f2ec670ab96229aed69e2",
+      "output_hash": "32736b6dfae49befb85f2bd65a67f7817216138d81082845a4b4cde165f7de09",
       "output_path": "THIRD_PARTY_NOTICES.md",
       "routing_artifact_id": "root/third-party-notices",
       "verification_level": "cross_checked"
@@ -31318,10 +31422,30 @@
           "source_path": "skills/dayz-mixamo-retarget/SKILL.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link exact bundled Apache LICENSE and NOTICE and pin documented third-party source.",
+          "license": "MIT",
+          "source_hash": "d24675cb6bf5d547527c30f1840a45bbb2323c32c513ccc150e4f6e7c6df5389",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/SKILL.md",
+          "source_revision": "e7e1efaa68310ac63e93123d47fce0f946b0707b",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document the specific cosmetic bone-name matcher change and offline limitations.",
+          "license": "MIT",
+          "source_hash": "82f3f7578d8fbcd75cbf9556532cdd3f43eca2167a70a4a74aaf08658a4d1afa",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/SKILL.md",
+          "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f5e68faff77dc9d3e022bfad6a91257df7127724e695f8621d8ab9da0ec18526",
+      "output_hash": "82f3f7578d8fbcd75cbf9556532cdd3f43eca2167a70a4a74aaf08658a4d1afa",
       "output_path": "skills/dayz-mixamo-retarget/SKILL.md",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "cross_checked"
@@ -31355,17 +31479,57 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Adopted from the author's live store on 2026-08-17. Author-owned MIT skill previously unpublished in this pack.",
-          "license": "MIT",
+          "decision_evidence": "Historical installed snapshot, verified by SHA-256. Prior author-owned MIT claim corrected: this file is Dev GOM Apache-2.0 upstream or a documented adaptation.",
+          "license": "Apache-2.0",
           "source_hash": "f95ced13986529f254e0b9de6fbb8d6bf8e22290739a0b59628408da5ba1f5fd",
           "source_id": "installed-skills",
           "source_path": "mixamo-retarget/scripts/bone_matching.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Exact byte identity to Pack baseline.",
+          "license": "Apache-2.0",
+          "source_hash": "f95ced13986529f254e0b9de6fbb8d6bf8e22290739a0b59628408da5ba1f5fd",
+          "source_id": "dev-gom-blender-toolkit",
+          "source_path": "plugins/blender-toolkit/skills/addon/utils/bone_matching.py",
+          "source_revision": "0b282e7dc981ce8f5b15251926b284e3a194337e",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek candidate reuses target-side matcher state and normalized names; Dot added fallback guards for custom comparison/matcher behavior after independent reproduction. Prominent modification notice retained.",
+          "license": "Apache-2.0",
+          "source_hash": "192f03f2579b0cecae33cd9644ccde0be240da16a9b4ba14a2109e0e733ede24",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
+          "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Skip prepared matcher setup if alias phase already mapped all source names; baseline loop retained.",
+          "license": "Apache-2.0",
+          "source_hash": "cdb7ac8b89402579c7aa3a8d3818d32eb9388787b4173e6b5b9a465785408fb5",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
+          "source_revision": "60911fb917f86c2f56f29ab2f5b271813132e62f",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek R2 corrects identity-only type guards and guards existing matcher methods; Dot checks full original class namespace including additions, avoiding user-defined equality.",
+          "license": "Apache-2.0",
+          "source_hash": "c4bff2072a49ddf7f5f604a73b5d1f4dd104581e24f2cf363aeab1dbcc960e26",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
+          "source_revision": "6afb8296c3a70009a3001111409aad4e4aa601ca",
+          "verification_level": "offline_tested"
         }
       ],
-      "license": "MIT",
-      "output_hash": "f95ced13986529f254e0b9de6fbb8d6bf8e22290739a0b59628408da5ba1f5fd",
+      "license": "Apache-2.0",
+      "output_hash": "c4bff2072a49ddf7f5f604a73b5d1f4dd104581e24f2cf363aeab1dbcc960e26",
       "output_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "cross_checked"
@@ -31377,17 +31541,37 @@
       "inputs": [
         {
           "decision": "adopt",
-          "decision_evidence": "Adopted from the author's live store on 2026-08-17. Author-owned MIT skill previously unpublished in this pack.",
-          "license": "MIT",
+          "decision_evidence": "Historical installed snapshot, verified by SHA-256. Prior author-owned MIT claim corrected: this file is Dev GOM Apache-2.0 upstream or a documented adaptation.",
+          "license": "Apache-2.0",
           "source_hash": "c58801162d16d6ca01b29fd86377b3b7f048ff7aeafb0a57858ceb758e56d800",
           "source_id": "installed-skills",
           "source_path": "mixamo-retarget/scripts/retargeting.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pinned upstream file compared to Pack baseline; only relative-import flattening and stdlib-logger adaptation differ.",
+          "license": "Apache-2.0",
+          "source_hash": "d4702feb8f5aeea92fc1a079596cfb52bb0402ed951c4127f077e0c11d6ebfd8",
+          "source_id": "dev-gom-blender-toolkit",
+          "source_path": "plugins/blender-toolkit/skills/addon/retargeting.py",
+          "source_revision": "0b282e7dc981ce8f5b15251926b284e3a194337e",
+          "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Add prominent attribution and modification notice; no behavior change.",
+          "license": "Apache-2.0",
+          "source_hash": "fa06c0771cb5ce13220eb91ba92a05bbcbd0661bd272983606a7138d60c3626b",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/scripts/retargeting.py",
+          "source_revision": "e7e1efaa68310ac63e93123d47fce0f946b0707b",
+          "verification_level": "offline_tested"
         }
       ],
-      "license": "MIT",
-      "output_hash": "c58801162d16d6ca01b29fd86377b3b7f048ff7aeafb0a57858ceb758e56d800",
+      "license": "Apache-2.0",
+      "output_hash": "fa06c0771cb5ce13220eb91ba92a05bbcbd0661bd272983606a7138d60c3626b",
       "output_path": "skills/dayz-mixamo-retarget/scripts/retargeting.py",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "cross_checked"

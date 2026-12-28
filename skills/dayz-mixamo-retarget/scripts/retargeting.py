@@ -1,3 +1,5 @@
+# Copyright 2025 Dev GOM; Apache-2.0. See the skill LICENSE and NOTICE.
+# Modified for this pack: flattened relative imports and replaced the logger with stdlib logging.
 """
 Animation Retargeting Module
 Blender 애니메이션 리타게팅 관련 함수들
