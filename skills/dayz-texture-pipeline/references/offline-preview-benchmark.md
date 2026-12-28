@@ -40,7 +40,7 @@ For further measurement, choose an authorized team-owned generic decorative prop
 
 ## Synthetic input recipe
 
-Generate the four input files using the same NumPy and Pillow versions; verify the SHA-256 values above before comparing. The normal is deliberately synthetic and blue is deliberately too low, so this fixture exercises reconstruction; do not generalize its convention to unmeasured maps.
+Generate the four input files using the same Linux environment, NumPy and Pillow builds; verify the SHA-256 values above before reproducing this exact fixture. A Windows smoke run with NumPy 2.5.2 and Pillow 13.0.0 successfully generated all four PNG files, but their byte hashes differed from the Linux receipts. For a new host-specific comparison, freeze the locally generated inputs across both snapshots and record their hashes rather than claiming reproduction of the original input bytes. The normal is deliberately synthetic and blue is deliberately too low, so this fixture exercises reconstruction; do not generalize its convention to unmeasured maps.
 
 ```python
 import numpy as np
