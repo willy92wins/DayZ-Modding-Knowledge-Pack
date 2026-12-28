@@ -654,6 +654,46 @@ class DiffTests(unittest.TestCase):
         widgets["synthetic-0000"]["geometry"]["position"]["x"] = 15
         self.assertGreater(len(self._assert_overlap_parity(widgets)), 0)
 
+    def test_wide_overlap_horizontal_rejection_preserves_nonfinite_pairs(self) -> None:
+        # The plain-number path admits NaN and infinity. Keep the existing
+        # ordered min/max behavior, not a symmetric finite interval shortcut.
+        for value in (float("nan"), float("inf"), -float("inf"), -0.0, 0):
+            for axis, field in (("x", "width"), ("y", "height")):
+                with self.subTest(value=value, field=field):
+                    widgets = self._overlap_widgets(65)
+                    first = widgets["synthetic-0000"]
+                    first["geometry"]["size"][field] = value
+                    first["geometry"]["position"][axis] = -0.0
+                    self._assert_overlap_parity(widgets)
+
+    def test_wide_overlap_vertical_disjoint_and_callback_order(self) -> None:
+        from unittest.mock import patch
+        widgets = self._overlap_widgets(64)
+        for i, widget in enumerate(widgets.values()):
+            widget["geometry"]["position"]["x"] = 0.0
+            widget["geometry"]["position"]["y"] = i * 30.0
+        self.assertEqual([], self._assert_overlap_parity(widgets))
+        for i, widget in enumerate(widgets.values()):
+            widget["geometry"]["position"]["y"] = i * 15.0
+        calls = []
+        original = self.diff._finding
+
+        def record(*args, **kwargs):
+            calls.append((args[2]["id"], args[5]["sibling_widget_id"]))
+            if len(calls) == 5:
+                raise RuntimeError("fixture callback")
+            return original(*args, **kwargs)
+
+        with patch.object(self.diff, "_finding", side_effect=record):
+            with patch.object(self.diff, "_OVERLAP_WIDE_GROUP_THRESHOLD", 65):
+                with self.assertRaisesRegex(RuntimeError, "fixture callback"):
+                    self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
+            expected = calls[:]
+            calls.clear()
+            with self.assertRaisesRegex(RuntimeError, "fixture callback"):
+                self.diff._overlap_findings({"scenario_id": "synthetic"}, widgets, {})
+            self.assertEqual(expected, calls)
+
     def test_wide_overlap_nonplain_number_uses_original(self) -> None:
         from unittest.mock import patch
         class Scalar(float):

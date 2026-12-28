@@ -524,10 +524,12 @@ def _wide_overlap_findings(
         for second_index in range(first_index + 1, len(prepared)):
             second, second_x, second_y, second_right, second_bottom = prepared[second_index]
             left = max(first_x, second_x)
-            top = max(first_y, second_y)
             right = min(first_right, second_right)
+            if right <= left:
+                continue
+            top = max(first_y, second_y)
             bottom = min(first_bottom, second_bottom)
-            if right <= left or bottom <= top:
+            if bottom <= top:
                 continue
             findings.append(
                 _finding(
