@@ -884,3 +884,21 @@ def test_tinted_grey_measured_maps_match_legacy(monkeypatch):
     for left, right in zip(got, expected):
         assert left.dtype == right.dtype and left.shape == right.shape
         assert left.tobytes() == right.tobytes()
+
+
+def test_tinted_grey_default_filter_deduplicates_division_warning():
+    import warnings
+
+    base = np.array([np.finfo(np.float32).max, 0, 0], dtype=np.float32)
+    hues = [np.array(h, dtype=np.float32)
+            for h in ((.5, 1., 1.), (.5, 0., 1.), (.5, 1., 1.))]
+    seen = []
+    for fn in (pz._tinted_grey, _tinted_grey_legacy):
+        results = []
+        with warnings.catch_warnings(record=True) as caught, np.errstate(over="warn"):
+            warnings.simplefilter("default")
+            for hue in hues:
+                results.append(np.asarray(fn(base, hue)).tobytes())
+        seen.append((results, [(w.category, str(w.message)) for w in caught]))
+    assert seen[0] == seen[1]
+    assert seen[0][1] == [(RuntimeWarning, "overflow encountered in divide")]

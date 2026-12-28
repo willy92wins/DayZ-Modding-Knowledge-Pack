@@ -181,7 +181,7 @@ def _tinted_grey(base, hue):
     allowed = hue > 0
     if not allowed.any():
         return np.min(base, axis=-1)
-    if (
+    fast = (
         type(base) is np.ndarray
         and type(hue) is np.ndarray
         and base.dtype == np.float32
@@ -190,10 +190,12 @@ def _tinted_grey(base, hue):
         and base.shape[-1] == 3
         and hue.shape == (3,)
         and allowed.all()
-    ):
-        return (base / hue).min(axis=-1)
-    safe = np.where(allowed, hue, np.float32(1.0))
-    return np.where(allowed, base / safe, np.float32(np.inf)).min(axis=-1)
+    )
+    divisor = hue if fast else np.where(allowed, hue, np.float32(1.0))
+    quotient = base / divisor
+    if not fast:
+        quotient = np.where(allowed, quotient, np.float32(np.inf))
+    return quotient.min(axis=-1)
 
 
 def specular_level(colour, metallic, *, f0: float, least: float,
