@@ -143,9 +143,16 @@ def _albedo_reading(fields, window, min_corr) -> dict:
     m = mask[window]
     red = _corr(dnx_dx[window], hollow[window], m) if m.any() else float("nan")
     green = _corr(dny_dy[window], hollow[window], m) if m.any() else float("nan")
-    return {"verdict": _albedo_verdict(red, green, min_corr), "corr_red": red, "corr_green": green,
-            "pixels": int(m.sum())}
-
+    return {
+        "verdict": _albedo_verdict(red, green, min_corr),
+        "corr_red": red,
+        "corr_green": green,
+        "pixels": (
+            int(np.count_nonzero(m))
+            if type(m) is np.ndarray and m.dtype == np.dtype(bool)
+            else int(m.sum())
+        ),
+    }
 
 def _curl_fields(nx, ny, nz, detail_min) -> tuple:
     nz = np.clip(nz, NZ_MIN, None)
