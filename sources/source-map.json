@@ -24742,10 +24742,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_siblings.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek local R2 proposal, accepted-path construction deferred until classifier accepts and duplicate candidate name lookup eliminated. Preserves original Path.iterdir/is_file/stem/suffix, regex, claim ordering and file/error behavior. Ordinary synthetic building-material parity and paired benchmarks, no runtime claim.",
+          "license": "MIT",
+          "source_hash": "f2812073c59dbffb7d4254c7823512bb8b7771dd2c7f47d242e21e6795f4ad36",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/pbr_siblings.py",
+          "source_revision": "54c3185d39395737866c5df388d1b39d7b358a87",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "59d4abb7f3381015605d32bfb954b2022180642acf26571ce53cec601095f1e3",
+      "output_hash": "f2812073c59dbffb7d4254c7823512bb8b7771dd2c7f47d242e21e6795f4ad36",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_siblings.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -63907,6 +63917,28 @@
       "output_hash": "0510f85bec74e3126de62e3b65c60d8929e834af32df66a5974e87664762199c",
       "output_path": "tests/packctl/test_inline_code_masking.py",
       "routing_artifact_id": "repo/tests",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_pbr_siblings_parity.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "DeepSeek local R2 focused synthetic reference-oracle tests against original traversal, runtime pathlib semantics, Unicode, order, errors and symlinks where supported.",
+          "license": "MIT",
+          "source_hash": "74cf33588888ffae8b7cd5846675f6029b00c39039d5a4b4a1d2cd10caf00f7f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_siblings_parity.py",
+          "source_revision": "54c3185d39395737866c5df388d1b39d7b358a87",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "74cf33588888ffae8b7cd5846675f6029b00c39039d5a4b4a1d2cd10caf00f7f",
+      "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_siblings_parity.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     }
   ]
