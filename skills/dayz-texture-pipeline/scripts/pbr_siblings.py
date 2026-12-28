@@ -91,12 +91,14 @@ def resolve_siblings(color_path: str | Path, *, max_rest: int = 32) -> dict[str,
 
     stem = color_path.stem
     base_l = _derive_base(stem.lower())
+    color_name = color_path.name
 
     claims: dict[str, tuple] = {}
     for candidate in folder.iterdir():
         if not candidate.is_file():
             continue
-        if candidate.name == color_path.name:
+        name = candidate.name
+        if name == color_name:
             continue
         if candidate.suffix.lower() not in IMAGE_EXTENSIONS:
             continue
@@ -107,23 +109,28 @@ def resolve_siblings(color_path: str | Path, *, max_rest: int = 32) -> dict[str,
         rest_l = candidate_l[len(base_l):]
         if not (1 <= len(rest_l) <= max_rest):
             continue
-        path = str(folder / candidate.name)
 
         if ORM_RE.match(rest_l):
-            _claim(claims, "ao", PRIORITY_PACKED_ORM, candidate.name, path, 0, False)
-            _claim(claims, "rough", PRIORITY_PACKED_ORM, candidate.name, path, 1, False)
-            _claim(claims, "metal", PRIORITY_PACKED_ORM, candidate.name, path, 2, False)
+            path = str(folder / name)
+            _claim(claims, "ao", PRIORITY_PACKED_ORM, name, path, 0, False)
+            _claim(claims, "rough", PRIORITY_PACKED_ORM, name, path, 1, False)
+            _claim(claims, "metal", PRIORITY_PACKED_ORM, name, path, 2, False)
         elif MR_RE.match(rest_l):
-            _claim(claims, "rough", PRIORITY_PACKED_MR, candidate.name, path, 1, False)
-            _claim(claims, "metal", PRIORITY_PACKED_MR, candidate.name, path, 2, False)
+            path = str(folder / name)
+            _claim(claims, "rough", PRIORITY_PACKED_MR, name, path, 1, False)
+            _claim(claims, "metal", PRIORITY_PACKED_MR, name, path, 2, False)
         elif ROUGH_RE.match(rest_l) or ROUGH_LETTER_RE.match(rest_l):
-            _claim(claims, "rough", PRIORITY_SINGLE, candidate.name, path, -1, False)
+            path = str(folder / name)
+            _claim(claims, "rough", PRIORITY_SINGLE, name, path, -1, False)
         elif GLOSS_RE.match(rest_l) or GLOSS_LETTER_RE.match(rest_l):
-            _claim(claims, "gloss", PRIORITY_SINGLE, candidate.name, path, -1, True)
+            path = str(folder / name)
+            _claim(claims, "gloss", PRIORITY_SINGLE, name, path, -1, True)
         elif METAL_RE.match(rest_l) or METAL_LETTER_RE.match(rest_l):
-            _claim(claims, "metal", PRIORITY_SINGLE, candidate.name, path, -1, False)
+            path = str(folder / name)
+            _claim(claims, "metal", PRIORITY_SINGLE, name, path, -1, False)
         elif AO_RE.match(rest_l):
-            _claim(claims, "ao", PRIORITY_SINGLE, candidate.name, path, -1, False)
+            path = str(folder / name)
+            _claim(claims, "ao", PRIORITY_SINGLE, name, path, -1, False)
 
     return {key: (rec[3], rec[4], rec[5]) for key, rec in claims.items()}
 
