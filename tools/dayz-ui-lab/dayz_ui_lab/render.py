@@ -262,6 +262,44 @@ def normalize_composition(composition: dict[str, Any]) -> dict[str, Any]:
 
 
 def _iter_floats(value: Any):
+    # Avoid allocating a child generator for ordinary JSON scalar leaves.
+    # Subclasses and other objects keep the original isinstance traversal.
+    value_type = type(value)
+    if value_type is float:
+        yield value
+        return
+    if (value_type is str
+            or value_type is int
+            or value_type is bool
+            or value is None):
+        return
+    if value_type is dict:
+        for key in sorted(value):
+            child = value[key]
+            child_type = type(child)
+            if child_type is float:
+                yield child
+            elif (child_type is str
+                    or child_type is int
+                    or child_type is bool
+                    or child is None):
+                continue
+            else:
+                yield from _iter_floats(child)
+        return
+    if value_type is list:
+        for child in value:
+            child_type = type(child)
+            if child_type is float:
+                yield child
+            elif (child_type is str
+                    or child_type is int
+                    or child_type is bool
+                    or child is None):
+                continue
+            else:
+                yield from _iter_floats(child)
+        return
     if isinstance(value, float):
         yield value
     elif isinstance(value, dict):
