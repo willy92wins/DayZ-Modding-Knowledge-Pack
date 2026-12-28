@@ -258,5 +258,119 @@ class ProvenanceAuditTests(unittest.TestCase):
             self.assertEqual(findings, [])
 
 
+
+
+class IdentityIndexTests(unittest.TestCase):
+    def test_exact_name_last_match_and_findings(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write(root / "a" / "same.txt", "first")
+            write(root / "b" / "same.txt", "last")
+            wrong = write(root / "Caf\u00e9.txt", "abc")
+            write(root / "ignored.txt", "other")
+            last = [path for path in root.rglob("*") if path.is_file() and path.name == "same.txt"][-1]
+            entry = {"corpus_id": "synthetic", "identity_root_id": "test", "identity_files": [
+                {"name": last.name, "bytes": last.stat().st_size, "sha256": corpus.sha256_of(last)},
+                {"name": "cafe\u0301.txt", "bytes": 3, "sha256": corpus.sha256_of(wrong)},
+                {"name": wrong.name, "bytes": 4, "sha256": corpus.sha256_of(wrong)},
+                {"name": wrong.name, "bytes": 3, "sha256": "0" * 64},
+            ]}
+            findings = corpus.check_identity(entry, {"test": root})
+            self.assertEqual(findings, [
+                corpus.finding("CORPUS-IDENTITY-FILE-MISSING", "synthetic", "cafe\u0301.txt not found under the identity root.", str(root)),
+                corpus.finding("CORPUS-IDENTITY-MISMATCH", "synthetic", f"{wrong.name} size differs from the pinned manifest.", "expected=4 actual=3"),
+                corpus.finding("CORPUS-IDENTITY-MISMATCH", "synthetic", f"{wrong.name} sha256 differs from the pinned manifest.", f"expected={'0' * 64} actual={corpus.sha256_of(wrong)}"),
+            ])
+
+    def test_custom_root_mutation_retains_single_full_traversal(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            first = write(root / "first.txt", "a")
+            second = write(root / "second.txt", "b")
+            records = [{"name": first.name, "bytes": 1, "sha256": corpus.sha256_of(first)}]
+            calls = []
+            class Root:
+                def is_dir(self):
+                    return True
+                def rglob(self, pattern):
+                    calls.append(pattern)
+                    yield first
+                    records.append({"name": second.name, "bytes": 1, "sha256": corpus.sha256_of(second)})
+                    yield second
+            entry = {"corpus_id": "synthetic", "identity_root_id": "test", "identity_files": records}
+            self.assertEqual(corpus.check_identity(entry, {"test": Root()}), [])
+            self.assertEqual(calls, ["*"])
+
+
+class OwnedIdentityIndexTests(unittest.TestCase):
+    def test_public_identity_allows_manifest_mutation_during_digest(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            one = write(root / "one.txt", "one")
+            two = write(root / "two.txt", "two")
+            original_sha = corpus.sha256_of
+            def pin(path):
+                return {"name": path.name, "bytes": path.stat().st_size, "sha256": original_sha(path)}
+            rows = [pin(one)]
+            second = pin(two)
+            def mutating_sha(path):
+                if path == one and len(rows) == 1:
+                    rows.append(second)
+                return original_sha(path)
+            entry = {"corpus_id": "synthetic", "identity_root_id": "root", "identity_files": rows}
+            with patch.object(corpus, "sha256_of", side_effect=mutating_sha):
+                self.assertEqual(corpus.check_identity(entry, {"root": root}), [])
+            self.assertEqual(rows[1], second)
+
+    def test_owned_run_matches_public_and_uses_owned_route(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            pack = Path(temp_dir) / "pack"
+            root = Path(temp_dir) / "corpus"
+            first = write(root / "a" / "same.txt", "one")
+            write(root / "b" / "same.txt", "two")
+            write(root / "one.layout", LEAF_LAYOUT)
+            write(root / "ignored.txt", "ignored")
+            last = [path for path in root.rglob("*") if path.is_file() and path.name == first.name][-1]
+            entry = {"corpus_id": "synthetic", "role": "first-party-regression",
+                     "local_root_id": "root", "identity_root_id": "root",
+                     "expected_layout_count": 1, "expected_parse_ok": 1,
+                     "identity_files": [
+                         {"name": last.name, "bytes": last.stat().st_size, "sha256": corpus.sha256_of(last)},
+                         {"name": "absent.txt", "bytes": 1, "sha256": "0" * 64},
+                         {"name": last.name, "bytes": 99, "sha256": "0" * 64},
+                         {"name": last.name, "bytes": last.stat().st_size, "sha256": "0" * 64},
+                     ]}
+            manifest = write(pack / "manifest.json", json.dumps({"corpora": [entry]}))
+            write(pack / "sources" / "local-roots.json", json.dumps({"roots": {"root": {"path": str(root)}}}))
+            expected_result, expected_findings = corpus.measure_corpus(entry, {"root": root}, corpus._load_parser())
+            with patch.object(corpus, "_check_identity", wraps=corpus._check_identity) as spy:
+                report = corpus.run(pack, manifest)
+                self.assertEqual(spy.call_count, 1)
+                self.assertTrue(spy.call_args.kwargs.get("_owned_manifest"))
+            self.assertEqual(report["corpora"], [expected_result])
+            self.assertEqual(report["findings"], expected_findings)
+            self.assertEqual([x["code"] for x in report["findings"]], [
+                "CORPUS-IDENTITY-FILE-MISSING", "CORPUS-IDENTITY-MISMATCH", "CORPUS-IDENTITY-MISMATCH"])
+
+    def test_malformed_owned_manifest_preserves_error(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write(root / "one.txt", "one")
+            for rows in ([{}], [{"name": "one.txt"}], [None]):
+                entry = {"corpus_id": "synthetic", "identity_root_id": "root", "identity_files": rows}
+                with self.subTest(rows=rows):
+                    def outcome(fn):
+                        try:
+                            return fn()
+                        except Exception as exc:
+                            return type(exc), str(exc)
+                    self.assertEqual(outcome(lambda: corpus.check_identity(entry, {"root": root})),
+                                     outcome(lambda: corpus._check_identity(entry, {"root": root}, _owned_manifest=True)))
+
+
 if __name__ == "__main__":
     unittest.main()

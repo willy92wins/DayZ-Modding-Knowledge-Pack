@@ -109,10 +109,9 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def check_identity(
-    entry: dict[str, Any], roots: dict[str, Path]
+def _check_identity(
+    entry: dict[str, Any], roots: dict[str, Path], *, _owned_manifest: bool = False
 ) -> list[dict[str, str]]:
-    """Verify the pinned artifact hashes, when the corpus declares any."""
     corpus_id = str(entry["corpus_id"])
     identity_root_id = entry.get("identity_root_id")
     expected_files = entry.get("identity_files") or []
@@ -131,7 +130,27 @@ def check_identity(
         ]
 
     findings: list[dict[str, str]] = []
-    present = {path.name: path for path in root.rglob("*") if path.is_file()}
+    # Only run() owns the freshly decoded JSON manifest. Public callers can
+    # mutate their entries during traversal or hashing and use the full index.
+    # Malformed rows retain the original traversal and error order.
+    wanted_names: set[str] | None = None
+    if _owned_manifest and type(root) is type(Path()) and type(expected_files) is list:
+        names: set[str] = set()
+        for expected in expected_files:
+            if type(expected) is not dict or type(expected.get("name")) is not str:
+                break
+            names.add(expected["name"])
+        else:
+            wanted_names = names
+    if wanted_names is None:
+        present = {path.name: path for path in root.rglob("*") if path.is_file()}
+    else:
+        present = {}
+        for path in root.rglob("*"):
+            if path.is_file():
+                name = path.name
+                if name in wanted_names:
+                    present[name] = path
     for expected in expected_files:
         name = str(expected["name"])
         actual = present.get(name)
@@ -164,8 +183,15 @@ def check_identity(
     return findings
 
 
-def measure_corpus(
-    entry: dict[str, Any], roots: dict[str, Path], parse: Any
+def check_identity(
+    entry: dict[str, Any], roots: dict[str, Path]
+) -> list[dict[str, str]]:
+    """Verify the pinned artifact hashes, when the corpus declares any."""
+    return _check_identity(entry, roots)
+
+
+def _measure_corpus(
+    entry: dict[str, Any], roots: dict[str, Path], parse: Any, *, _owned_manifest: bool = False
 ) -> tuple[dict[str, Any], list[dict[str, str]]]:
     corpus_id = str(entry["corpus_id"])
     root_id = str(entry["local_root_id"])
@@ -196,7 +222,11 @@ def measure_corpus(
             )
         ]
 
-    findings = check_identity(entry, roots)
+    findings = (
+        _check_identity(entry, roots, _owned_manifest=True)
+        if _owned_manifest
+        else check_identity(entry, roots)
+    )
 
     layouts = sorted(root.rglob("*.layout"))
     result["layouts_found"] = len(layouts)
@@ -251,6 +281,12 @@ def measure_corpus(
             )
         )
     return result, findings
+
+
+def measure_corpus(
+    entry: dict[str, Any], roots: dict[str, Path], parse: Any
+) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    return _measure_corpus(entry, roots, parse)
 
 
 def audit_redistribution(
@@ -348,7 +384,8 @@ def run(pack_root: Path, manifest_path: Path) -> dict[str, Any]:
 
     results = []
     for entry in entries:
-        result, entry_findings = measure_corpus(entry, roots, parse)
+        # Entries come from local json.loads above, not caller-owned rows.
+        result, entry_findings = _measure_corpus(entry, roots, parse, _owned_manifest=True)
         results.append(result)
         findings.extend(entry_findings)
 

@@ -44990,10 +44990,30 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Retain only requested basenames for stable plain manifests and concrete filesystem roots, preserving full enumeration and existing verification; synthetic parity and memory measurement.",
+          "license": "MIT",
+          "source_hash": "974561fb1f88bf09709dfe354776c69f5c35b3532122f807b62af69a24384df3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "a316582b088694ac9fba83e3dbb8520e4b9d084c",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "R2 restricts smaller filename index to private run-owned JSON path; public mutable callers retain full traversal and lookup. Exact synthetic parity and full-run measurement.",
+          "license": "MIT",
+          "source_hash": "b866a5867eecab5575e7c5074dc12a89b2da23ac73a7732adb6f01a3c5b7a1c1",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "1acb3f0881802d33dda066a7dc9f71f809da4ee1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "89a75ccaec3a7e58a614b6711d3a88d8324d76af489abbd34aa333495877c10a",
+      "output_hash": "b866a5867eecab5575e7c5074dc12a89b2da23ac73a7732adb6f01a3c5b7a1c1",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45766,10 +45786,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Regression tests for exact-name duplicate handling, mismatched sizes/hashes and custom-root single traversal.",
+          "license": "MIT",
+          "source_hash": "8a727ca0daea7f813e5f04e635a843f10703d97cab46527bf7c499590f79b3f7",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "a316582b088694ac9fba83e3dbb8520e4b9d084c",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "R2 tests public mutation during digest, owned JSON run exact findings and malformed row parity.",
+          "license": "MIT",
+          "source_hash": "eea4597691b967b1a174541b9214f2536a27e7bb293a18ef0617483fc713d907",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "1acb3f0881802d33dda066a7dc9f71f809da4ee1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "90f0416083e2025028761596daa369c577502ba05e366adf2b243186fb0d0d0f",
+      "output_hash": "eea4597691b967b1a174541b9214f2536a27e7bb293a18ef0617483fc713d907",
       "output_path": "tools/dayz-ui-lab/tests/test_corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
