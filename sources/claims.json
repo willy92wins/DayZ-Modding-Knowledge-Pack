@@ -9295,6 +9295,45 @@
       "source_id": "pack-r21-authored",
       "source_revision": "anchored-item-choices@2026-12-28a",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-RENDER-SECTIONS-132",
+      "evidence_locator": "Compared the original section list, an empty list and three lists each omitting one entry in separate runs. Preserved the skeleton, poses, equipped items and an unchanged comparison object.",
+      "license": "MIT",
+      "line_end": 203,
+      "line_start": 203,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28a",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-RENDER-GEOMETRY-132",
+      "evidence_locator": "Read the compiled variants and compared selections, transforms, weights, oriented geometry, animations and bounds. Used projections of visible attachments to register the comparison regions.",
+      "license": "MIT",
+      "line_end": 205,
+      "line_start": 205,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28a",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-PROXY-FILENAME-132",
+      "evidence_locator": "Compared client views before and after a coordinated filename change. Recorded mounting, removal and the empty state, checking the inventory tree and the corresponding visible regions in each view.",
+      "license": "MIT",
+      "line_end": 211,
+      "line_start": 211,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28a",
+      "verification_level": "runtime_verified"
     }
   ],
   "schema_version": 1

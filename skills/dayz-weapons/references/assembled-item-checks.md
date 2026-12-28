@@ -197,3 +197,19 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [runtime_verified] After a server restart, the installed battery kept its identity and partial charge. It was still connected and the light was off. <!-- claim: CLAIM-WEAPONS-BATTERY-RESTORE-131 -->
 
 [DESIGN] For an upgrade, save one earlier assembly unchanged and one with the new child. After loading, compare identities, parent slots, condition, stored charge and switch state. Test changing the consumable with the support detached before changing access rules.
+
+## Isolate a missing receiver or magazine in the preview
+
+[runtime_verified] An assembled item displayed its attachments while the body and inserted magazine were invisible. A fresh preview showed the same fault. In separate client runs we changed only the parent model's `sections[]` list. Removing the entry covering the body brought back the body alone. Removing the entry covering the magazine proxy brought back the magazine alone. Removing a third entry that covered part of the body restored neither. An empty list restored both. A separate, unchanged object stayed visible across those runs. <!-- claim: CLAIM-WEAPONS-RENDER-SECTIONS-132 -->
+
+[offline_tested] The compiled variant with the empty list retained named selections, animation definitions, bone weights, oriented faces, proxy transforms and bounding boxes. We aligned each screenshot using unaffected attachments. This kept the features under test out of the alignment step. <!-- claim: CLAIM-WEAPONS-RENDER-GEOMETRY-132 -->
+
+[DESIGN] Start from a complete inventory tree and verify the actual loaded model. Separate membership of a named selection from its use as a render section. Change one declaration per experiment. Keep an untreated object in each run, include a real empty slot, and review insertion, removal, damage, material overrides and animations in hands before adopting the change. These observations apply to one asset. Clearing every model's sections could break intended visibility or retexturing.
+
+## Check whether a proxy responds to inventory changes
+
+[runtime_verified] In a controlled client comparison, some attachments stayed visible when their slots were empty, occupied and then empty again. In a second set of runs, each affected asset used an underscore in place of a hyphen in its filename. We updated the matching references. The visible geometry followed the slot contents throughout that cycle. <!-- claim: CLAIM-WEAPONS-PROXY-FILENAME-132 -->
+
+[DESIGN] Compare the model path, proxy selection, configuration and compiled entry together. Test one name change at a time with an unchanged item as a control. Photograph both sides if another part may hide the detail. Include an intentionally fixed detail in the control set. Changing its path can turn a permanent part into an empty slot on existing items. Check a save from before the change with occupied and empty slots.
+
+[DESIGN] If an exporter reorders faces, pair them by oriented geometry, UV coordinates, material and selection. Check tangents, section order and transparent surfaces independently. Mark results for geometry and appearance separately. Matching bounds support a framing comparison. Verify the lens material, sight picture and alignment in the client before accepting an optic.
