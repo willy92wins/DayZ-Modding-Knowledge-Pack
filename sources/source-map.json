@@ -4549,10 +4549,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "assembled-item-checks@2026-12-28b",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "List new checks for anchored-item-choices under Unreleased.",
+          "license": "MIT",
+          "source_hash": "face6c1dbdad2be5fc544a54b688eda7dcd8906324dddd56fe6e9c8010afb5f4",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "anchored-item-choices@2026-12-28c",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "c0cccfae91f0561e44df6dd90437b888ca8e1c097a60be104d9ca058d614466a",
+      "output_hash": "face6c1dbdad2be5fc544a54b688eda7dcd8906324dddd56fe6e9c8010afb5f4",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -35507,10 +35517,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "assembled-item-checks@2026-12-28b",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register individual observations and verification methods for anchored-item-choices without changing prior evidence ranges.",
+          "license": "MIT",
+          "source_hash": "5cfdd8f1b85b11ef3e9cc0930f8000e4e29422bfa950f42548588b2da6884228",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "anchored-item-choices@2026-12-28c",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "75d1f2ffd8cc51027470ca79559ea44802e154aeddccee414b16ca242a96a7ad",
+      "output_hash": "5cfdd8f1b85b11ef3e9cc0930f8000e4e29422bfa950f42548588b2da6884228",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -64595,10 +64615,20 @@
           "source_path": "skills/dayz-ui-development/references/anchored-item-choices.md",
           "source_revision": "anchored-item-choices@2026-12-28b",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Extend the field guide with observed behaviour, separate suggested checks and explicit limits. Distinguish observations in a game client from image measurements and hypotheses.",
+          "license": "MIT",
+          "source_hash": "ac565dc55edcf2b5baafbfc18f53fc58cae10c6ffc6b6c827a2117786a803978",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-ui-development/references/anchored-item-choices.md",
+          "source_revision": "anchored-item-choices@2026-12-28c",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "487ea026bbc39e934bec3df0d4763379e6a419bc2fb30bdd53a653e1a99f536c",
+      "output_hash": "ac565dc55edcf2b5baafbfc18f53fc58cae10c6ffc6b6c827a2117786a803978",
       "output_path": "skills/dayz-ui-development/references/anchored-item-choices.md",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"

@@ -195,3 +195,15 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [runtime_verified] A translated label measured 145 by 19 pixels on a 1920 by 1080 client. The widget was 148 by 24 pixels and the layout reserved five horizontal pixels. The available width fell two pixels short. The point was visible but the text was missing. <!-- claim: CLAIM-UI-MEASURE-LABEL-133 -->
 
 [DESIGN] Measure the rendered text with GetTextSize and the widget with GetScreenSize at the current scale. Apply the margin in the same units. If a single label needs a wider box, check the nearest screen edge, the next label and the open selector before changing other slots. Retest the longest translations at the smallest supported resolution. A failed label should leave its point and unrelated labels intact.
+
+## Verify the item name beside the fire mode
+
+[runtime_verified] In client HUD tests a long name extended into the firing mode. A second name reached the neighbouring text area. The layout reported a zero alpha on a parent during one sample. The corresponding capture still showed text. After the HUD used short labels, both names were readable in full at the tested size. The width of a third, unchanged label was the same in both runs. <!-- claim: CLAIM-UI-HUD-NEIGHBOURS-133 -->
+
+[DESIGN] Measure the right edge of the rendered name against the left edge of the closest occupied neighbour. Take both positions in screen pixels after the HUD update. Log the full string and the displayed string separately. A difference can be intentional. Check the original screenshot at native size for the final character, the firing mode and the range. Keep a short control label to catch accidental changes of font or scale.
+
+## Keep the evidence tied to the image
+
+[offline_tested] A log filter removed long strings of digits from a diagnostic sequence, including binary patterns used to identify individual pictures. The filtered records alone could no longer establish which picture belonged to which action. <!-- claim: CLAIM-UI-PICTURE-LOG-FILTER-133 -->
+
+[DESIGN] Use a short, nonpersonal identifier per capture. Test it through the same export and privacy filters used for reviews. Match the displayed mark, the corresponding log entry and the saved image before accepting a result. If the identifier is missing, keep the result unresolved. Preserve the filters and keep source logs private.

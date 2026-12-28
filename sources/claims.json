@@ -9477,6 +9477,32 @@
       "source_id": "pack-r21-authored",
       "source_revision": "assembled-item-checks@2026-12-28b",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-HUD-NEIGHBOURS-133",
+      "evidence_locator": "Measured the name, secondary line and mode in two sets of three client captures at the same resolution. Compared the last HUD layout readings to visible text and the short control.",
+      "license": "MIT",
+      "line_end": 201,
+      "line_start": 201,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28c",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-PICTURE-LOG-FILTER-133",
+      "evidence_locator": "Compared the diagnostic identifiers from a local test log with its filtered export. Matched the lost values against the binary patterns recorded for the images.",
+      "license": "MIT",
+      "line_end": 207,
+      "line_start": 207,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28c",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1

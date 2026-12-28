@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover short HUD labels, neighbouring controls and screenshot identifiers that survive log filtering.
+
 - [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover held items, transfers, coordinate frames, test scripts, saved attachments and power connections.
 
 - [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover thumbnail visibility, camera changes and how to link screenshots to the action that produced them.
