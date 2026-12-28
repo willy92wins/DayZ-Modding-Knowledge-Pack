@@ -274,3 +274,172 @@ def test_cli_reads_images_json(tmp_path, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["resolved"][missing].endswith("foo.png")
     assert out["unresolved"] == []
+
+
+def test_pick_candidate_all_ties_mixed_separators_and_case():
+    broken = tr._path_components(r"ref\Sac.DDS")
+    candidates = [r"z\SAC.DDS", "a/sac.dds", r"m\Sac.dds"]
+
+    assert tr._pick_candidate(candidates, broken) == (
+        None,
+        ["a/sac.dds", r"m\Sac.dds", r"z\SAC.DDS"],
+    )
+
+
+def test_pick_candidate_late_unique_winner_replaces_current_ties():
+    broken = tr._path_components(r"a\b\foo.dds")
+    candidates = ["x/foo.dds", "y/foo.dds", r"a\b\FOO.DDS", "z/foo.dds"]
+
+    assert tr._pick_candidate(candidates, broken) == (
+        candidates[2],
+        [],
+    )
+
+
+def test_pick_candidate_duplicate_best_entries_are_preserved():
+    broken = tr._path_components("z/dup.dds")
+    candidates = ["z/dup.dds", "a/dup.dds", "z/dup.dds"]
+
+    assert tr._pick_candidate(candidates, broken) == (
+        None,
+        ["z/dup.dds", "z/dup.dds"],
+    )
+
+
+def test_pick_candidate_empty_matches_builtin_max_error():
+    try:
+        max(())
+    except Exception as exc:
+        expected_type = type(exc)
+        expected_message = str(exc)
+    else:
+        pytest.fail("max(()) did not raise")
+
+    with pytest.raises(expected_type) as actual:
+        tr._pick_candidate([], ["foo.dds"])
+
+    assert str(actual.value) == expected_message
+
+
+def test_pick_candidate_single_candidate_bypasses_scoring(monkeypatch):
+    candidate = "Only/Path.DDS"
+    calls = []
+
+    def fail_if_scored(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("single candidate must not be scored")
+
+    monkeypatch.setattr(tr, "_trailing_suffix_len", fail_if_scored)
+
+    winner, tied = tr._pick_candidate([candidate], ["ignored"])
+
+    assert winner is candidate
+    assert tied == []
+    assert calls == []
+
+
+def test_pick_candidate_scores_each_entry_once_in_original_order(monkeypatch):
+    candidates = ["a/foo.dds", "b/foo.dds", "c/foo.dds", "a/foo.dds"]
+    scores = {"a/foo.dds": 1, "b/foo.dds": 3, "c/foo.dds": 3}
+    broken = ["x", "foo.dds"]
+    calls = []
+
+    def fake_score(candidate, broken_components):
+        calls.append((candidate, tuple(broken_components)))
+        return scores[candidate]
+
+    monkeypatch.setattr(tr, "_trailing_suffix_len", fake_score)
+
+    winner, tied = tr._pick_candidate(candidates, broken)
+
+    assert calls == [(candidate, ("x", "foo.dds")) for candidate in candidates]
+    assert winner is None
+    assert tied == ["b/foo.dds", "c/foo.dds"]
+
+
+def test_pick_candidate_malformed_entry_raises_and_stops_scoring(monkeypatch):
+    candidates = ["a/foo.dds", "bad/foo.dds", "c/foo.dds"]
+    calls = []
+
+    def fake_score(candidate, broken_components):
+        calls.append(candidate)
+        if candidate == "bad/foo.dds":
+            raise RuntimeError("malformed candidate")
+        return 1
+
+    monkeypatch.setattr(tr, "_trailing_suffix_len", fake_score)
+
+    with pytest.raises(RuntimeError, match="malformed candidate"):
+        tr._pick_candidate(candidates, ["foo.dds"])
+
+    assert calls == ["a/foo.dds", "bad/foo.dds"]
+
+
+def test_pick_candidate_mixed_separators_case_and_unicode():
+    broken = tr._path_components(
+        r"Textures\Characters/Équipement\Sac.DDS"
+    )
+    candidates = [
+        "OTHER/ÉQUIPEMENT/SAC.DDS",
+        r"textures\CHARACTERS\ÉQUIPEMENT\SAC.DDS",
+    ]
+
+    assert tr._pick_candidate(candidates, broken) == (
+        candidates[1],
+        [],
+    )
+
+
+def test_plan_relink_exact_output(tmp_path, monkeypatch):
+    root = tmp_path / "root"
+    root.mkdir()
+    existing = tmp_path / "AlreadyThere.DDS"
+    existing.write_text("")
+
+    existing_path = str(existing)
+    tie_path = str(tmp_path / "not-there" / "tie.dds")
+    late_path = str(tmp_path / "not-there" / "a" / "b" / "late.dds")
+    dup_path = str(tmp_path / "not-there" / "dup.dds")
+
+    combined = {
+        "by_name": {
+            "tie.dds": ["z/tie.dds", "a/tie.dds"],
+            "late.dds": ["x/late.dds", "y/late.dds", "a/b/late.dds"],
+            "dup.dds": ["z/dup.dds", "z/dup.dds"],
+        },
+        "by_stem": {
+            "stemonly": ["fallback/stemonly.dds"],
+        },
+    }
+
+    monkeypatch.setattr(
+        tr, "_search_roots", lambda root_path: [root_path]
+    )
+    monkeypatch.setattr(
+        tr, "build_index", lambda *args, **kwargs: {}
+    )
+    monkeypatch.setattr(
+        tr, "_merge_indexes", lambda indexes: combined
+    )
+
+    images = [
+        {"filepath": existing_path, "name": "direct"},
+        {"filepath": tie_path, "name": "tie"},
+        {"filepath": late_path, "name": "late"},
+        {"filepath": dup_path, "name": "dup"},
+        {"filepath": "", "name": "some/stemonly.dds"},
+        {"filepath": "", "name": "missing/nope.dds"},
+    ]
+
+    assert tr.plan_relink(root, images) == {
+        "resolved": {
+            existing_path: existing_path,
+            late_path: "a/b/late.dds",
+            "some/stemonly.dds": "fallback/stemonly.dds",
+        },
+        "unresolved": [tie_path, dup_path, "missing/nope.dds"],
+        "candidates": {
+            tie_path: ["a/tie.dds", "z/tie.dds"],
+            dup_path: ["z/dup.dds", "z/dup.dds"],
+        },
+    }

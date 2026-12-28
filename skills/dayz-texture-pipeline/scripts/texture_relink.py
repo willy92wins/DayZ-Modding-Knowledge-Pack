@@ -123,12 +123,22 @@ def _pick_candidate(candidates: list[str], broken_components: list[str]):
     """
     if len(candidates) == 1:
         return candidates[0], []
-    scored = [(_trailing_suffix_len(candidate, broken_components), candidate)
-              for candidate in candidates]
-    best = max(score for score, _candidate in scored)
-    winners = sorted(candidate for score, candidate in scored if score == best)
+    # _trailing_suffix_len returns a builtin nonnegative int.
+    best_score = -1
+    winners = []
+    for candidate in candidates:
+        score = _trailing_suffix_len(candidate, broken_components)
+        if score > best_score:
+            best_score = score
+            winners = [candidate]
+        elif score == best_score:
+            winners.append(candidate)
+    if not winners:
+        # Retain builtin max's Python-version-specific empty-iterable error.
+        max(())
     if len(winners) == 1:
         return winners[0], []
+    winners.sort()
     return None, winners
 
 
