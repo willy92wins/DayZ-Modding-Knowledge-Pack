@@ -91,3 +91,7 @@ The one-`data`-folder-per-item scheme above is the addon's clothing-package layo
 ### Engine preview before packaging (added 2026-11-30)
 
 For a visual check without launching the full game, open the P3D in Object Builder and start Buldozer from its View menu (`WM_COMMAND 33321`, “View > Viewers > Buldozer > Start/Restart”); the add-on first reuses an already built P3D when one exists, and only exports a new preview P3D, to `P:\DMT_Buldozer` (or the temp folder when there is no `P:\`), when none does. Object Builder reads the external viewer from `HKCU\Software\Bohemia Interactive\Dayz Tools\Object Builder\CConfig`, value `%External Viewer`; the addon writes that value only when it is missing or points at a missing executable, setting it to `<game>\DayZ_x64.exe -buldozer -noland -profiles=P:\Buldozer -window -nopause`. Keep the preview P3D out of the shipped addon, and do not treat the preview as a substitute for the in-game test. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+
+### Offline conversion and preview measurement
+
+For a reproducible synthetic CLI timing comparison with identical generated files, see [Offline preview benchmark](offline-preview-benchmark.md). This is a measurement of offline tools, not evidence of in-game performance.
