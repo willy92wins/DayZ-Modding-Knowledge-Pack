@@ -260,9 +260,30 @@ def measured_super_maps(colour, metallic, roughness, ao, *, specular: float,
 
 def _to_byte(values) -> np.ndarray:
     """Convert a float channel in ``[0, 1]`` to bytes, round-half-to-even."""
-    return np.rint(
-        np.clip(np.asarray(values, dtype=np.float64), 0.0, 1.0) * 255.0
-    ).astype(np.uint8)
+    source = np.asarray(values, dtype=np.float64)
+
+    # Preserve the exact original expression for scalar/0-D and empty
+    # inputs, where return-type/layout quirks and allocation savings do
+    # not justify taking the in-place path.
+    if source.ndim == 0 or source.size == 0:
+        return np.rint(
+            np.clip(source, 0.0, 1.0) * 255.0
+        ).astype(np.uint8)
+
+    clipped = np.clip(source, 0.0, 1.0)
+
+    # np.clip normally returns a fresh private buffer when out is omitted.
+    # If an unusual path returns the input, a view, or a read-only result,
+    # fall back to the original out-of-place chain instead of mutating it.
+    if clipped is source or clipped.base is not None or not clipped.flags.writeable:
+        return np.rint(clipped * 255.0).astype(np.uint8)
+
+    # Reuse the private clip result for the remaining full-size float64
+    # operations.  Operation order and rounding mode are unchanged:
+    # clip -> multiply 255 -> rint -> uint8 cast.
+    np.multiply(clipped, 255.0, out=clipped)
+    np.rint(clipped, out=clipped)
+    return clipped.astype(np.uint8)
 
 
 def _require_file(value, label: str) -> Path:
@@ -332,18 +353,22 @@ def _grey(image, size: tuple[int, int]):
         if work.size != size:
             work = work.resize(size, _bilinear())
         return np.asarray(work, dtype=np.float64) / 65535.0
-    rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.float64)
-    return rgb.mean(axis=2) / 255.0
+    rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.uint8)
+    total = np.add(rgb[:, :, 0], rgb[:, :, 1], dtype=np.uint16)
+    total += rgb[:, :, 2]
+    return (total / 3.0) / 255.0
 
 
 def _normal_rgb(image, size: tuple[int, int]):
     """X, Y, Z of a normal map, also when another game keeps X in alpha."""
-    work = np.asarray(_resized(image, size, "RGBA"), dtype=np.uint8).copy()
-    if np.ptp(work[:, :, 0]) <= 2 and np.ptp(work[:, :, 3]) > 8:
+    rgba = np.asarray(_resized(image, size, "RGBA"), dtype=np.uint8)
+    if np.ptp(rgba[:, :, 0]) <= 2 and np.ptp(rgba[:, :, 3]) > 8:
         warnings.warn("the normal map keeps X in its alpha channel and nothing "
                       "in red; X taken from alpha", stacklevel=2)
-        work[:, :, 0] = work[:, :, 3]
-    return work[:, :, :3].copy()
+        rgb = rgba[:, :, :3].copy()
+        rgb[:, :, 0] = rgba[:, :, 3]
+        return rgb
+    return rgba[:, :, :3].copy()
 
 
 def _with_blue(normal_rgb):
@@ -371,7 +396,8 @@ def _packed(image, size: tuple[int, int]):
     if _is_wide(image):
         grey = _grey(image, size)
         return np.repeat(grey[:, :, None], 3, axis=2)
-    return np.asarray(_resized(image, size, "RGB"), dtype=np.float64) / 255.0
+    rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.uint8)
+    return np.divide(rgb, 255.0, dtype=np.float64)
 
 
 def _scale_specular(text: str, factor: float, tint=(1.0, 1.0, 1.0)) -> str:
