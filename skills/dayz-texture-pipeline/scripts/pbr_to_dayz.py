@@ -378,6 +378,35 @@ def _with_blue(normal_rgb):
     before it stores X and Y: a two-channel map with blue at 128 turns every
     slope into a wall, and with 255 or 0 it flattens the steep ones.
     """
+    # For large byte RGB arrays, only 256 x 256 red/green pairs are
+    # possible. Keep the original path for small or nonstandard arrays.
+    if (type(normal_rgb) is np.ndarray
+            and normal_rgb.dtype == np.uint8
+            and normal_rgb.ndim == 3
+            and normal_rgb.shape[2] == 3
+            and normal_rgb.shape[0] * normal_rgb.shape[1] >= 262144):
+        flat = max(np.ptp(normal_rgb[:, :, 0]),
+                   np.ptp(normal_rgb[:, :, 1])) <= 8
+        if flat:
+            return normal_rgb
+
+        levels = np.arange(256, dtype=np.uint8)
+        red = levels[np.newaxis, :] / 127.5 - 1.0
+        green = levels[:, np.newaxis] / 127.5 - 1.0
+        blue_table = np.rint(
+            (np.sqrt(np.clip(1.0 - (red ** 2 + green ** 2), 0.0, 1.0))
+             + 1.0) * 127.5
+        ).astype(np.uint8)
+        blue = blue_table[normal_rgb[:, :, 1], normal_rgb[:, :, 0]]
+        off = np.abs(normal_rgb[:, :, 2].astype(np.int16)
+                     - blue.astype(np.int16))
+        constant = np.ptp(normal_rgb[:, :, 2]) <= 2 and off.max() > 2
+        if not (constant or off.mean() > 12):
+            return normal_rgb
+        warnings.warn("the blue channel of the normal map is not Z; rebuilt from "
+                      "red and green", stacklevel=2)
+        return np.dstack([normal_rgb[:, :, :2], blue])
+
     slopes = normal_rgb[:, :, :2] / 127.5 - 1.0
     blue = np.rint((np.sqrt(np.clip(1.0 - (slopes ** 2).sum(-1), 0.0, 1.0))
                     + 1.0) * 127.5)
