@@ -254,6 +254,8 @@ def _assert_same_behavior(builder):
                           a.flags.owndata)
     original_metadata = metadata(arr)
     actual_out, actual_exc, actual_warn = _run(_with_blue, arr)
+    if isinstance(arr, _ObservedArray):
+        assert _ObservedArray.ptp_calls > 0
     assert np.array_equal(arr, before)
     assert metadata(arr) == original_metadata
     reference_out, reference_exc, reference_warn = _run(
@@ -423,5 +425,3 @@ def test_lookup_gate_and_fallback(monkeypatch, kind, uses_lookup):
     assert bool(calls) is uses_lookup
     if uses_lookup:
         assert calls == [((256,), {"dtype": np.uint8})]
-    if kind == "subclass":
-        assert _ObservedArray.ptp_calls > 0
