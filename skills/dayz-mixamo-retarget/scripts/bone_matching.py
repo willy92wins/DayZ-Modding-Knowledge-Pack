@@ -238,6 +238,7 @@ def fuzzy_match_bones(
     use_prepared_targets = (
         type(source_bones) is list
         and type(target_bones) is list
+        and len(bone_map) < len(source_bones)
         and type(threshold) in (float, int, bool)
         and SequenceMatcher is _ORIGINAL_SEQUENCE_MATCHER
         and normalize_bone_name is _ORIGINAL_NORMALIZE_BONE_NAME
