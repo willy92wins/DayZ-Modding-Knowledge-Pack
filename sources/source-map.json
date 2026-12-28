@@ -24298,10 +24298,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
           "source_revision": "20719e6aa7ae7b19377dd3b5b031a810fe35baf0",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic normal image RGB decode; local DeepSeek proposal independently validated offline by Dot with exact channel bits, full report and synthetic performance; no game runtime or asset changes.",
+          "license": "MIT",
+          "source_hash": "cd6bf430dac0e2a2dfe32610249f281d48a58b388d1e46793115dc6a362b960b",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
+          "source_revision": "a8ddecf4972ba58ae4c1475e742c3f0dd8d49343",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9ee8eb6cc0b1a2f19d56fc079d24f5530c2036f53619808dc029dee64a15208c",
+      "output_hash": "cd6bf430dac0e2a2dfe32610249f281d48a58b388d1e46793115dc6a362b960b",
       "output_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24330,10 +24340,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
           "source_revision": "20719e6aa7ae7b19377dd3b5b031a810fe35baf0",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic normal image RGB decode; local DeepSeek proposal independently validated offline by Dot with exact channel bits, full report and synthetic performance; no game runtime or asset changes.",
+          "license": "MIT",
+          "source_hash": "038dd4c9577726a1bf37579d29c64c01bced934259a88dd35ca09363769fec55",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
+          "source_revision": "a8ddecf4972ba58ae4c1475e742c3f0dd8d49343",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ce2e21200a80b3a8a27017d5128608fe5e9965a80a04c225de9256fc5f965969",
+      "output_hash": "038dd4c9577726a1bf37579d29c64c01bced934259a88dd35ca09363769fec55",
       "output_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
