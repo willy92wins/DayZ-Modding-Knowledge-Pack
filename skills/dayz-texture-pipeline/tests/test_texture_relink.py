@@ -4,6 +4,7 @@
 Run: python -m pytest skills/dayz-texture-pipeline/tests/test_texture_relink.py -q
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -443,3 +444,49 @@ def test_plan_relink_exact_output(tmp_path, monkeypatch):
             dup_path: ["z/dup.dds", "z/dup.dds"],
         },
     }
+
+
+@pytest.mark.parametrize("filename", [
+    "photo.png", "PHOTO.PNG", "a.b.png", "photo..png", ".hidden",
+    "photo.", "photo.png.", "sub/photo.png", "Panel Ñ.PNG", ".png",
+])
+def test_build_index_matches_runtime_pathlib_names(tmp_path, monkeypatch, filename):
+    nested = tmp_path / "nested"
+    monkeypatch.setattr(tr.os, "walk", lambda root: iter([(str(nested), [], [filename])]))
+    file_path = Path(filename)
+    expected_path = str(tmp_path / os.path.relpath(os.path.join(nested, filename), tmp_path))
+    ext = file_path.suffix.lower()
+    result = tr.build_index(tmp_path, extensions=[ext])
+    assert result == {"by_name": {filename.lower(): [expected_path]},
+                      "by_stem": {file_path.stem.lower(): [expected_path]}}
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows drive-relative paths")
+def test_build_index_drive_relative_walk_name_keeps_nested_dir(tmp_path, monkeypatch):
+    nested = tmp_path / "nested"
+    drive = os.path.splitdrive(str(tmp_path))[0]
+    filename = f"{drive}foo.png"
+    monkeypatch.setattr(tr.os, "walk", lambda root: iter([(str(nested), [], [filename])]))
+    expected_path = str(tmp_path / os.path.relpath(os.path.join(nested, filename), tmp_path))
+    result = tr.build_index(tmp_path, extensions=[".png"])
+    assert result == {"by_name": {filename.lower(): [expected_path]},
+                      "by_stem": {Path(filename).stem.lower(): [expected_path]}}
+    assert Path(expected_path).parent == nested
+
+
+@pytest.mark.parametrize("extensions", [[".png"], [".png", "", "."]])
+def test_build_index_preserves_order_for_mixed_names(tmp_path, monkeypatch, extensions):
+    names = ["Z.PNG", "a.png", "z.png", "note.txt", ".hidden", "trail."]
+    monkeypatch.setattr(tr.os, "walk", lambda root: iter([(str(tmp_path), [], names)]))
+    expected_name = {}
+    expected_stem = {}
+    for name in names:
+        if Path(name).suffix.lower() not in extensions:
+            continue
+        path = str(tmp_path / os.path.relpath(os.path.join(tmp_path, name), tmp_path))
+        expected_name.setdefault(name.lower(), []).append(path)
+        expected_stem.setdefault(Path(name).stem.lower(), []).append(path)
+    result = tr.build_index(tmp_path, extensions=extensions)
+    for got, expected in [(result["by_name"], expected_name), (result["by_stem"], expected_stem)]:
+        assert list(got) == list(expected)
+        assert got == {key: sorted(values) for key, values in expected.items()}

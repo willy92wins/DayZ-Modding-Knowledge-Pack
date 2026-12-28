@@ -60,13 +60,14 @@ def build_index(root, *, extensions=None, max_depth: int = 3) -> dict:
         if depth > max_depth:
             continue
         for filename in files:
-            if Path(filename).suffix.lower() not in allowed:
+            filename_path = Path(filename)
+            if filename_path.suffix.lower() not in allowed:
                 continue
             relative_file = os.path.relpath(os.path.join(current_dir, filename),
                                             root_path)
             path = str(root_path / relative_file)
             by_name.setdefault(filename.lower(), []).append(path)
-            by_stem.setdefault(Path(filename).stem.lower(), []).append(path)
+            by_stem.setdefault(filename_path.stem.lower(), []).append(path)
 
     return {
         "by_name": {key: sorted(values) for key, values in by_name.items()},
