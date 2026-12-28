@@ -24864,10 +24864,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
           "source_revision": "f88bb84bf2d600dc172c246a5261903a1adf3873",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek R2 uses one division callsite for both paths after Sol warning deduplication review. Branch semantics and allocation shortcut retained; exact offline synthetic parity checks.",
+          "license": "MIT",
+          "source_hash": "fad7af2616dc3606d1253955ec62e4825bcc412c153d2caeb2ade6842a10b939",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
+          "source_revision": "a87c31335959c383bc5e257373ec9bebad4f4a9e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "451bea6075e1f8cd6656232c75e58c4279005736f10862002fcd5790f74df5b9",
+      "output_hash": "fad7af2616dc3606d1253955ec62e4825bcc412c153d2caeb2ade6842a10b939",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25194,10 +25204,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
           "source_revision": "f88bb84bf2d600dc172c246a5261903a1adf3873",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek R2 default warning filter sequential fast and fallback test proves identical deduplication with original; generic synthetic arrays only.",
+          "license": "MIT",
+          "source_hash": "0623aaa7b3d2a5c564a6106a75e1b9a557f72be9469d2c6c90b1642cef676cba",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
+          "source_revision": "a87c31335959c383bc5e257373ec9bebad4f4a9e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e07dc165cc55273726347cf44c27d9aef976658f13792e2fee442d9bb005dac3",
+      "output_hash": "0623aaa7b3d2a5c564a6106a75e1b9a557f72be9469d2c6c90b1642cef676cba",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
