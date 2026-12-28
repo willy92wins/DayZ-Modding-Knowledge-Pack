@@ -1026,3 +1026,81 @@ def test_flat_is_inconclusive_and_report_matches_fallback(monkeypatch):
     assert _raw_report(out) == _raw_report(fallback)
     assert (json.dumps(nc._json_safe(out), sort_keys=True)
             == json.dumps(nc._json_safe(fallback), sort_keys=True))
+
+
+@pytest.mark.parametrize("readonly", [False, True])
+def test_albedo_reading_preserves_mutating_callbacks(monkeypatch, readonly):
+    mask = np.array([[True, False], [False, False]])
+    alias = mask.view()
+    if readonly:
+        mask.flags.writeable = False
+    data = np.ones(mask.shape)
+    calls = []
+
+    def corr(a, b, m):
+        calls.append(("corr", int(m.sum())))
+        alias[:] = False
+        return 0.25
+
+    def verdict(red, green, min_corr):
+        calls.append(("verdict", red, math.isnan(green)))
+        alias[0, 1] = True
+        alias[1, 0] = True
+        return nc.INCONCLUSIVE
+
+    monkeypatch.setattr(nc, "_corr", corr)
+    monkeypatch.setattr(nc, "_albedo_verdict", verdict)
+    result = nc._albedo_reading((data, data, data, mask),
+                                (slice(None), slice(None)), 0.02)
+    assert calls == [("corr", 1), ("verdict", 0.25, True)]
+    assert result["corr_red"] == 0.25
+    assert math.isnan(result["corr_green"])
+    assert result["pixels"] == 2
+
+
+def test_albedo_reading_nonboolean_and_subclass_sum(monkeypatch):
+    data = np.ones((1, 3))
+    window = (slice(None), slice(None))
+    monkeypatch.setattr(nc, "_corr", lambda a, b, m: 0.25)
+    mask = np.array([[2, 0, 3]])
+    assert nc._albedo_reading((data, data, data, mask), window, 0.02)["pixels"] == 5
+
+    calls = []
+
+    class CustomMask(np.ndarray):
+        def sum(self, *args, **kwargs):
+            calls.append("sum")
+            return 17
+
+    custom = mask.astype(bool).view(CustomMask)
+    assert nc._albedo_reading((data, data, data, custom), window, 0.02)["pixels"] == 17
+    assert calls == ["sum"]
+
+
+def test_albedo_reading_bool_byte_values_and_strides(monkeypatch):
+    mask = np.array([[0, 1, 2, 127, 255]], dtype=np.uint8).view(bool)
+    data = np.ones(mask.shape)
+    monkeypatch.setattr(nc, "_corr", lambda a, b, m: 0.25)
+    for window in [(slice(None), slice(None)), (slice(None), slice(None, None, -2)),
+                   (slice(None), slice(0, 0))]:
+        expected = int(mask[window].sum())
+        assert nc._albedo_reading((data, data, data, mask), window, 0.02)["pixels"] == expected
+
+
+def test_albedo_reading_verdict_error_precedes_sum(monkeypatch):
+    calls = []
+    class CustomMask(np.ndarray):
+        def sum(self, *args, **kwargs):
+            calls.append("sum")
+            return 17
+    data = np.ones((1, 3))
+    mask = np.ones((1, 3), dtype=bool).view(CustomMask)
+    monkeypatch.setattr(nc, "_corr", lambda a, b, m: 0.25)
+    def verdict(*args):
+        calls.append("verdict")
+        raise ValueError("verdict")
+    monkeypatch.setattr(nc, "_albedo_verdict", verdict)
+    with pytest.raises(ValueError, match="verdict"):
+        nc._albedo_reading((data, data, data, mask),
+                           (slice(None), slice(None)), 0.02)
+    assert calls == ["verdict"]
