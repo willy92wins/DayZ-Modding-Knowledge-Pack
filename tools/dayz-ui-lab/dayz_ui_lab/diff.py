@@ -200,6 +200,7 @@ def _property_changes(
     observed: Any,
     prefix: str = "",
 ) -> list[tuple[str, Any, Any]]:
+    # Handle the root here to retain the original one-frame-per-node depth.
     if isinstance(expected, dict) and isinstance(observed, dict):
         changes: list[tuple[str, Any, Any]] = []
         for key in sorted(set(expected) | set(observed)):
@@ -209,13 +210,35 @@ def _property_changes(
             elif key not in observed:
                 changes.append((property_name, expected[key], MISSING_VALUE))
             else:
-                changes.extend(
-                    _property_changes(expected[key], observed[key], property_name)
+                _collect_property_changes(
+                    expected[key], observed[key], property_name, changes
                 )
         return changes
     if expected != observed:
         return [(prefix, expected, observed)]
     return []
+
+
+def _collect_property_changes(
+    expected: Any,
+    observed: Any,
+    prefix: str,
+    changes: list[tuple[str, Any, Any]],
+) -> None:
+    if isinstance(expected, dict) and isinstance(observed, dict):
+        for key in sorted(set(expected) | set(observed)):
+            property_name = f"{prefix}.{key}" if prefix else key
+            if key not in expected:
+                changes.append((property_name, MISSING_VALUE, observed[key]))
+            elif key not in observed:
+                changes.append((property_name, expected[key], MISSING_VALUE))
+            else:
+                _collect_property_changes(
+                    expected[key], observed[key], property_name, changes
+                )
+        return
+    if expected != observed:
+        changes.append((prefix, expected, observed))
 
 
 def compare_documents(
