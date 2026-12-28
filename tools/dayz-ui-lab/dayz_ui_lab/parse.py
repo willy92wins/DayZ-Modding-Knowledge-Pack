@@ -878,32 +878,37 @@ def resolve_geometry(
 
 
 def collect_stats(roots: list[WidgetNode]) -> dict[str, int]:
-    stats = {
-        "rootCount": len(roots),
-        "nodeCount": 0,
-        "widgetCount": 0,
-        "geometryWidgetCount": 0,
-        "renderedWidgetCount": 0,
-        "visualWidgetCount": 0,
-        "metadataCount": 0,
-    }
+    root_count = len(roots)
+    node_count = 0
+    widget_count = 0
+    rendered_widget_count = 0
+    metadata_count = 0
 
     def visit(node: WidgetNode) -> None:
-        stats["nodeCount"] = stats["nodeCount"] + 1
+        nonlocal node_count, widget_count
+        nonlocal rendered_widget_count, metadata_count
+        node_count += 1
         if is_metadata_node(node):
-            stats["metadataCount"] = stats["metadataCount"] + 1
+            metadata_count += 1
         if is_widget_node(node):
-            stats["widgetCount"] = stats["widgetCount"] + 1
-            stats["geometryWidgetCount"] = stats["geometryWidgetCount"] + 1
+            widget_count += 1
         if is_rendered_widget(node):
-            stats["renderedWidgetCount"] = stats["renderedWidgetCount"] + 1
-            stats["visualWidgetCount"] = stats["visualWidgetCount"] + 1
+            rendered_widget_count += 1
         for child in node.children:
             visit(child)
 
     for root in roots:
         visit(root)
-    return stats
+
+    return {
+        "rootCount": root_count,
+        "nodeCount": node_count,
+        "widgetCount": widget_count,
+        "geometryWidgetCount": widget_count,
+        "renderedWidgetCount": rendered_widget_count,
+        "visualWidgetCount": rendered_widget_count,
+        "metadataCount": metadata_count,
+    }
 
 
 def resolve_layout_path(layout_ref: str, layout_roots: list[Path]) -> Path:

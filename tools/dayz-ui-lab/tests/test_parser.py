@@ -443,5 +443,110 @@ class Phase1ParserPathTests(unittest.TestCase):
         self.assertEqual(parse.source_display_path(layout, root), "gui/day_z_hud.layout")
 
 
+
+class CollectStatsTests(unittest.TestCase):
+    def test_shared_nodes_and_key_order(self) -> None:
+        child = parse.WidgetNode("TextWidgetClass", name="Label")
+        root = parse.WidgetNode("FrameWidgetClass", children=[child, child])
+        stats = parse.collect_stats([root, child])
+        self.assertEqual(list(stats), [
+            "rootCount", "nodeCount", "widgetCount", "geometryWidgetCount",
+            "renderedWidgetCount", "visualWidgetCount", "metadataCount",
+        ])
+        self.assertEqual(stats, {
+            "rootCount": 2, "nodeCount": 4, "widgetCount": 4,
+            "geometryWidgetCount": 4, "renderedWidgetCount": 3,
+            "visualWidgetCount": 3, "metadataCount": 0,
+        })
+        stats["nodeCount"] = -1
+        self.assertEqual(parse.collect_stats([root, child])["nodeCount"], 4)
+
+    def test_callbacks_and_initial_root_count(self) -> None:
+        from unittest.mock import patch
+
+        events = []
+        first = parse.WidgetNode("Decor", name="first")
+        second = parse.WidgetNode("Decor", name="second")
+        roots = [first]
+
+        def metadata(node):
+            events.append(("meta", node.name))
+            if node is first:
+                roots.append(second)
+            return True
+
+        def widget(node):
+            events.append(("widget", node.name))
+            return False
+
+        def rendered(node):
+            events.append(("rendered", node.name))
+            return True
+
+        with patch.object(parse, "is_metadata_node", metadata), \
+                patch.object(parse, "is_widget_node", widget), \
+                patch.object(parse, "is_rendered_widget", rendered):
+            result = parse.collect_stats(roots)
+        self.assertEqual(events, [
+            ("meta", "first"), ("widget", "first"), ("rendered", "first"),
+            ("meta", "second"), ("widget", "second"), ("rendered", "second"),
+        ])
+        self.assertEqual(result, {
+            "rootCount": 1, "nodeCount": 2, "widgetCount": 0,
+            "geometryWidgetCount": 0, "renderedWidgetCount": 2,
+            "visualWidgetCount": 2, "metadataCount": 2,
+        })
+
+    def test_classifier_truth_table(self) -> None:
+        from itertools import product
+        from unittest.mock import patch
+
+        root = parse.WidgetNode("Decor")
+        for meta, widget, rendered in product((False, True), repeat=3):
+            with self.subTest(meta=meta, widget=widget, rendered=rendered):
+                with patch.object(parse, "is_metadata_node", return_value=meta), \
+                        patch.object(parse, "is_widget_node", return_value=widget), \
+                        patch.object(parse, "is_rendered_widget", return_value=rendered):
+                    result = parse.collect_stats([root])
+                self.assertEqual(list(result.values()), [
+                    1, 1, int(widget), int(widget), int(rendered),
+                    int(rendered), int(meta),
+                ])
+
+    def test_classifier_exception_stops_callback_chain(self) -> None:
+        from unittest.mock import patch
+
+        names = ["is_metadata_node", "is_widget_node", "is_rendered_widget"]
+        root = parse.WidgetNode("Decor")
+        for failure in names:
+            with self.subTest(failure=failure):
+                calls = []
+                error = ValueError(failure)
+
+                def callback(name):
+                    def invoke(node):
+                        calls.append(name)
+                        if name == failure:
+                            raise error
+                        return True
+                    return invoke
+
+                with patch.object(parse, names[0], callback(names[0])), \
+                        patch.object(parse, names[1], callback(names[1])), \
+                        patch.object(parse, names[2], callback(names[2])):
+                    with self.assertRaises(ValueError) as raised:
+                        parse.collect_stats([root])
+                self.assertIs(raised.exception, error)
+                self.assertEqual(calls, names[:names.index(failure) + 1])
+
+    def test_recursion_error_does_not_change_limit(self) -> None:
+        node = parse.WidgetNode("TextWidgetClass")
+        node.children.append(node)
+        limit = sys.getrecursionlimit()
+        with self.assertRaises(RecursionError):
+            parse.collect_stats([node])
+        self.assertEqual(sys.getrecursionlimit(), limit)
+
+
 if __name__ == "__main__":
     unittest.main()
