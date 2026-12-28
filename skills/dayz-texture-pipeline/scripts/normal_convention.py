@@ -227,6 +227,28 @@ def _stable(agree, opposed, max_opposed) -> bool:
     return agree >= 1 and opposed <= Fraction(max_opposed) * (agree + opposed)
 
 
+_NORMAL_DECODE_LUT = tuple(
+    float(v) for v in ((2.0 * np.arange(256, dtype=np.float64) - 255.0) / 255.0)
+)
+_NORMAL_LUT_MIN_PIXELS = 262144
+
+
+def _decode_normal_rgb(normal_img):
+    rgb = normal_img.convert("RGB")
+    arr = np.asarray(rgb)
+    if (type(rgb) is Image.Image and type(arr) is np.ndarray
+            and arr.dtype == np.dtype(np.uint8)
+            and arr.ndim == 3 and arr.shape[2] == 3
+            and arr.shape[0] * arr.shape[1] >= _NORMAL_LUT_MIN_PIXELS):
+        lut = np.asarray(_NORMAL_DECODE_LUT, dtype=np.float64)
+        return lut[arr[:, :, 0]], lut[arr[:, :, 1]], lut[arr[:, :, 2]]
+    nrm = arr.astype(np.float64)
+    nx = (2.0 * nrm[:, :, 0] - 255.0) / 255.0
+    ny = (2.0 * nrm[:, :, 1] - 255.0) / 255.0
+    nz = (2.0 * nrm[:, :, 2] - 255.0) / 255.0
+    return nx, ny, nz
+
+
 def detect(normal_img: Image.Image, albedo_img: Image.Image, *, blur_radius: float = BLUR_RADIUS,
            detail_min: float = DETAIL_MIN, luma_min: float = LUMA_MIN, min_corr: float = MIN_CORR,
            curl_ratio: float = CURL_RATIO, curl_floor: float = CURL_FLOOR,
@@ -237,10 +259,7 @@ def detect(normal_img: Image.Image, albedo_img: Image.Image, *, blur_radius: flo
         raise ValueError("normal map %s and albedo %s differ in size" % (normal_img.size, albedo_img.size))
     # (2c - 255) / 255 is exactly antisymmetric: a channel inverted as 255 - c decodes to exactly the
     # negated value, so an inverted-green copy flips every reading and keeps every block count.
-    nrm = np.asarray(normal_img.convert("RGB")).astype(np.float64)
-    nx = (2.0 * nrm[:, :, 0] - 255.0) / 255.0
-    ny = (2.0 * nrm[:, :, 1] - 255.0) / 255.0
-    nz = (2.0 * nrm[:, :, 2] - 255.0) / 255.0
+    nx, ny, nz = _decode_normal_rgb(normal_img)
 
     albedo_fields = _albedo_fields(nx, ny, albedo_img, blur_radius, detail_min, luma_min)
     curl_fields = _curl_fields(nx, ny, nz, detail_min)
