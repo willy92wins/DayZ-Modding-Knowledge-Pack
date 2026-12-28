@@ -5002,7 +5002,7 @@
           "decision": "adopt",
           "decision_evidence": "Synthetic offline regression cases for exact scores, aliases, duplicates, custom comparisons and matcher fallback.",
           "license": "MIT",
-          "source_hash": "66bfb860d630a7912aa6f4324440b4039920b950c8c73e81ff49ea66a2cddc82",
+          "source_hash": "8c4cf22743f0913ca35a2f9b06bea1dad61fc093bf9898601cf5afb0887e75d1",
           "source_id": "pack-r22-authored",
           "source_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
           "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
@@ -5010,7 +5010,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "66bfb860d630a7912aa6f4324440b4039920b950c8c73e81ff49ea66a2cddc82",
+      "output_hash": "8c4cf22743f0913ca35a2f9b06bea1dad61fc093bf9898601cf5afb0887e75d1",
       "output_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "offline_tested"
@@ -31496,10 +31496,20 @@
           "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
           "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Skip prepared matcher setup if alias phase already mapped all source names; baseline loop retained.",
+          "license": "Apache-2.0",
+          "source_hash": "cdb7ac8b89402579c7aa3a8d3818d32eb9388787b4173e6b5b9a465785408fb5",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
+          "source_revision": "60911fb917f86c2f56f29ab2f5b271813132e62f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "Apache-2.0",
-      "output_hash": "192f03f2579b0cecae33cd9644ccde0be240da16a9b4ba14a2109e0e733ede24",
+      "output_hash": "cdb7ac8b89402579c7aa3a8d3818d32eb9388787b4173e6b5b9a465785408fb5",
       "output_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "cross_checked"
