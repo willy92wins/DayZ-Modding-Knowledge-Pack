@@ -10,7 +10,7 @@ Use this reference for `.rvmat` authoring patterns. Always clone the nearest wor
 | Change normal/specular/gloss | Super `.rvmat` with `_nohq` and `_smdi` | Baking specular into `_co`. |
 | Health visual states | Normal, damage, destruct `.rvmat` through `healthLevels[]` | Procedural Stage3 tint-only damage unless deliberate. |
 | Light on/off | Config material swap to emissive/non-emissive `.rvmat` | Runtime texture swaps for material properties only. |
-| Light only in some parts | `Stage8` emissive map in a material written with `TexGen` classes | The same map in a material with `uvSource` in its stages: the game ignores it. |
+| Light only in some parts | `Stage8` emissive map with `texGen="0"`, in a material that has a `TexGen` class | The same map in a material without any `TexGen` class: the game ignores it. |
 | Glass/chrome | Clone vanilla glass/chrome `.rvmat` | Generic opaque Super material. |
 | Bullet/surface response | Penetration `.rvmat` assigned to collision faces | Visual-only `.rvmat` on collision LOD. |
 | One mesh with many tiled materials | Multi shader after UV/mask verification | Multi for small items where selections are simpler. |
@@ -26,7 +26,7 @@ Use this reference for `.rvmat` authoring patterns. Always clone the nearest wor
 | Stage5 | `_smdi.paa` | Specular/gloss response. |
 | Stage6 | procedural `fresnel(n,k)`, or `fresnelGlass(n)` on glass | Fresnel response. Any other function, or a `.paa`, leaves about half of the reflection (photographed). |
 | Stage7 | environment texture | Reflection/environment contribution. |
-| Stage8 | `_e_co.paa`, only with `TexGen` classes | Emissive map (`engine-visual-levers.md`). |
+| Stage8 | `_e_co.paa`, only if the material has a `TexGen` class | Emissive map (`engine-visual-levers.md`). |
 
 Evidence:
 

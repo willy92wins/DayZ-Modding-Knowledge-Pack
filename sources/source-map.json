@@ -23481,7 +23481,7 @@
           "decision": "merge",
           "decision_evidence": "Rules 6 and 7 rewritten: the interface draws the numbers of the file, and an .edds needs the mark of the game. (2026-12-28)",
           "license": "MIT",
-          "source_hash": "ce5972faa9903ecc907d71b8f6d86d2cad7440981412882d9596790102056ef7",
+          "source_hash": "af17dae97a847d6563e1fb28514b6199354bfd852b1dd51d97ec0970281a02d5",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "texture-open-questions@2026-12-28",
@@ -23489,7 +23489,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "ce5972faa9903ecc907d71b8f6d86d2cad7440981412882d9596790102056ef7",
+      "output_hash": "af17dae97a847d6563e1fb28514b6199354bfd852b1dd51d97ec0970281a02d5",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24003,7 +24003,7 @@
           "decision": "merge",
           "decision_evidence": "Second round in game: the two meanings of the fourth number of emmisive[], plants, skin, and a material with its own Stage0. (2026-12-28)",
           "license": "MIT",
-          "source_hash": "c5aa62129484e9a8723618d9c4e075a5a6c8839247e6ba8be4e0f8485e0f1eaf",
+          "source_hash": "5b8b4bcad07a8063da0935471e6b01d5091535a5913467aa487c1d9b7f58339f",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "texture-open-questions@2026-12-28",
@@ -24011,7 +24011,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "c5aa62129484e9a8723618d9c4e075a5a6c8839247e6ba8be4e0f8485e0f1eaf",
+      "output_hash": "5b8b4bcad07a8063da0935471e6b01d5091535a5913467aa487c1d9b7f58339f",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
