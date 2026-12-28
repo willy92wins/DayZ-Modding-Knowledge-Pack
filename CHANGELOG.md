@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The player animation guide covers missing parent keys, hand changes, action sampling and magazine setup for reload tests.
+
 - [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover missing optics in a preview, surface selection and dark areas in the sight picture.
 
 - [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover short HUD labels, neighbouring controls and screenshot identifiers that survive log filtering.

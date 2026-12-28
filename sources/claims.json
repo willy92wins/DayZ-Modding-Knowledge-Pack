@@ -9568,6 +9568,58 @@
       "source_id": "pack-r21-authored",
       "source_revision": "texture-dxt1-green-order@2026-12-28",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
+      "claim_id": "CLAIM-ANIM-REST-CHAIN-991",
+      "evidence_locator": "Independent local transforms in a synthetic parent and two descendants, with unkeyed parents and separate explicit translation, rotation and identity controls. The endpoint follows from rotating the sum of the two translations and adding the parent origin.",
+      "license": "MIT",
+      "line_end": 1025,
+      "line_start": 1025,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-animation-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "weapon-hand-actions@2026-12-28",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
+      "claim_id": "CLAIM-ANIM-HANDOFF-991",
+      "evidence_locator": "Synthetic eight-frame SET6 with hand changes at frames two and six. Fixed coordinate checks for each hand, a byte comparison of the event block and a negative control with the forward axis reversed.",
+      "license": "MIT",
+      "line_end": 1029,
+      "line_start": 1029,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-animation-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "weapon-hand-actions@2026-12-28",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
+      "claim_id": "CLAIM-ANIM-SAMPLED-ACTION-991",
+      "evidence_locator": "Client action markers and player-local model coordinates. The two original actions had 39 of 97 and 36 of 100 samples behind the player plane. The corrected actions had 0 of 105 and 0 of 123. A separate internal loading sequence still crossed the plane. This observation covers these actions only.",
+      "license": "MIT",
+      "line_end": 1033,
+      "line_start": 1033,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-animation-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "weapon-hand-actions@2026-12-28",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
+      "claim_id": "CLAIM-ANIM-MAG-STATE-991",
+      "evidence_locator": "VANILLA/scripts/4_World/entities/firearms/weapon_base.c:785-850 and VANILLA/scripts/4_World/entities/firearms/weaponfsm.c:450-477. Read the attachment, chamber, state initialization and synchronization sequence and the stable-state magazine comparison.",
+      "license": "MIT",
+      "line_end": 1039,
+      "line_start": 1039,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-animation-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "weapon-hand-actions@2026-12-28",
+      "verification_level": "source_verified"
     }
   ],
   "schema_version": 1

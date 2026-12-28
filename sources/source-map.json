@@ -4579,10 +4579,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-dxt1-green-order@2026-12-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document synthetic motion checks, observations from client samples and the magazine state check with separate evidence levels.",
+          "license": "MIT",
+          "source_hash": "2c66b3d84bf5a19a5bc873c6f9ac988ecdc4c65f2962f8a1f3f8cf56e827ec02",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "weapon-hand-actions@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "6707cb53a4c115c7192e5513510767752278bf94555ab267050c1b7c47c2153b",
+      "output_hash": "2c66b3d84bf5a19a5bc873c6f9ac988ecdc4c65f2962f8a1f3f8cf56e827ec02",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -12234,10 +12244,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document synthetic motion checks, observations from client samples and the magazine state check with separate evidence levels.",
+          "license": "MIT",
+          "source_hash": "d43471e62715752d3e646435b76ff8c7ea5b80ea58fb0ddf5f7c8e22764739f6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
+          "source_revision": "weapon-hand-actions@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "159bdbc7b8316996a0734d7281dce3d39ccd36fce430bd14ed8b67c778dbbe54",
+      "output_hash": "d43471e62715752d3e646435b76ff8c7ea5b80ea58fb0ddf5f7c8e22764739f6",
       "output_path": "skills/dayz-animation-pipeline/references/weapon-anim-blender-complete.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -35617,10 +35637,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "texture-dxt1-green-order@2026-12-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document synthetic motion checks, observations from client samples and the magazine state check with separate evidence levels.",
+          "license": "MIT",
+          "source_hash": "619d2e175e131fae7163258fc62ae5621bd09dd02c34a28fcf555fb089016731",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "weapon-hand-actions@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e65f85c836e52733441ed0d049d98b8111eb04b90a6b857f8673755a23bbf74e",
+      "output_hash": "619d2e175e131fae7163258fc62ae5621bd09dd02c34a28fcf555fb089016731",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
