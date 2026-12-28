@@ -202,29 +202,35 @@ def _derive_tsv(rows: list[dict[str, Any]]) -> str:
 
 
 def _collisions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    groups: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+    # Keep one (order, row) pair until the ID actually collides. Colliding
+    # groups keep the first order and append row references, not tuples.
+    seen: dict[str, Any] = {}
     for order, row in enumerate(rows):
         effective_id = row["effective_id"]
         if effective_id is None:
             continue
-        groups.setdefault(effective_id, []).append((order, row))
+        previous = seen.get(effective_id)
+        if previous is None:
+            seen[effective_id] = (order, row)
+        elif isinstance(previous, tuple):
+            seen[effective_id] = [previous[0], [previous[1], row]]
+        else:
+            previous[1].append(row)
 
     collisions: list[dict[str, Any]] = []
-    for effective_id, members in groups.items():
-        if len(members) < 2:
+    for effective_id, members in seen.items():
+        if isinstance(members, tuple):
             continue
-        members.sort(key=lambda item: item[0])
         collisions.append(
             {
                 "id": effective_id,
                 "widgets": [
                     {"line": row["line"], "name": row["name"]}
-                    for _, row in members
+                    for row in members[1]
                 ],
-                "order": members[0][0],
+                "order": members[0],
             }
         )
-    collisions.sort(key=lambda item: item["order"])
     return collisions
 
 
