@@ -436,7 +436,7 @@ unchanged sphere, in that order:
 | In `TreeAdv` (crowns) | Lit part | Note |
 | --- | --- | --- |
 | `diffuse[]` × 0.5 | 0.50, 0.57, 0.67 | the brightness of the leaf |
-| `diffuse[]`, fourth number 0 | 0.15, 0.12, 0.25 | keep it at 1 |
+| `diffuse[]`, fourth number 0 | 0.15, 0.12, 0.25 | keep it at 1: a flat leaf was not drawn at all |
 | `forcedDiffuse[]` 0 | 0.30, 0.47, 0.32 | most of the light of a leaf comes from here |
 | `forcedDiffuse[]` 1.5 instead of 0.55 | 1.07, 1.01, 1.16 | it is already near its ceiling |
 | `forcedDiffuse[]`, fourth number 0 | 0.06, 0.29, 0.12 | keep it over 0; 1 looks like 0.55 |

@@ -24003,7 +24003,7 @@
           "decision": "merge",
           "decision_evidence": "Second round in game: the two meanings of the fourth number of emmisive[], plants, skin, and a material with its own Stage0. (2026-12-28)",
           "license": "MIT",
-          "source_hash": "0c37ca4fe37df9a87716cad4833080798f2fda274a9499557a104e32ecdc1083",
+          "source_hash": "c5aa62129484e9a8723618d9c4e075a5a6c8839247e6ba8be4e0f8485e0f1eaf",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "texture-open-questions@2026-12-28",
@@ -24011,7 +24011,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "0c37ca4fe37df9a87716cad4833080798f2fda274a9499557a104e32ecdc1083",
+      "output_hash": "c5aa62129484e9a8723618d9c4e075a5a6c8839247e6ba8be4e0f8485e0f1eaf",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24557,7 +24557,7 @@
           "decision": "merge",
           "decision_evidence": "Second round in game: water, parallax, the inventory panel, interface images, render modes, the projected layer on turned objects, decals and what was left open. (2026-12-28)",
           "license": "MIT",
-          "source_hash": "7ad754561efdf21413995eea3a3894cee6af17e7c45d70cb968ede413da73605",
+          "source_hash": "7051db93b6002af5f26d61549ca90449f6e9a75ab9b16f3c415c4a1c43e50180",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
           "source_revision": "texture-open-questions@2026-12-28",
@@ -24565,7 +24565,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "7ad754561efdf21413995eea3a3894cee6af17e7c45d70cb968ede413da73605",
+      "output_hash": "7051db93b6002af5f26d61549ca90449f6e9a75ab9b16f3c415c4a1c43e50180",
       "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "source_verified"
@@ -35072,7 +35072,7 @@
           "decision": "merge",
           "decision_evidence": "Claims of the photographs of 2026-12-28 and line ranges moved with the diff. (2026-12-28)",
           "license": "MIT",
-          "source_hash": "15bf14f62b4dbacd4184ee3144a346a39aaa27508478c72dc3e53eed9b09299c",
+          "source_hash": "11f83193df96ac167502ae3911656582619cc64f2715aad91fe65baa578b366f",
           "source_id": "pack-r21-authored",
           "source_path": "sources/claims.json",
           "source_revision": "texture-open-questions@2026-12-28",
@@ -35080,7 +35080,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "15bf14f62b4dbacd4184ee3144a346a39aaa27508478c72dc3e53eed9b09299c",
+      "output_hash": "11f83193df96ac167502ae3911656582619cc64f2715aad91fe65baa578b366f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

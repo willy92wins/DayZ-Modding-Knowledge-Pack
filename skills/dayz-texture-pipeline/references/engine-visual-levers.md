@@ -262,7 +262,7 @@ make one, copy the nearest and change the numbers. Seven are under `P:\DZ\water_
 `graphics.pbo`: `pond_veryclear`, `pond_clear`, `pond_dirty`, `pond_verydirty`, `pond_moss_1`, `water_lake`, `water_river`, `water_stream` and others.
 
 (claim: CLAIM-TEX-WATER-RUNTIME) **It works on a model of your own.** Photographed: 32 trays of 1.6 m in two models of a test mod, each with a flat face over a chequered bottom that goes from 0.05 to 0.9 m
-deep, and one number of `enoch_50x50_clear.emat` changed in each. Without the `.emat`, with only the `CalmWater` `.rvmat`, the face is an opaque murky green. The vanilla pond model also shows when a script
+deep, and one number of `enoch_50x50_clear.emat` changed in each. Without the `.emat`, with only the `CalmWater` `.rvmat`, the face is a murky green that hides all but the shallowest bottom. The vanilla pond model also shows when a script
 creates it. Swimming, drinking and filling bottles were not tried: vanilla ponds carry `class=pond` in the properties of their Geometry LOD.
 
 | Parameter | What the engine says of it | Vanilla |
@@ -270,7 +270,7 @@ creates it. Swimming, drinking and filling bottles were not tried: vanilla ponds
 | `WaterExtinction` | extinction of the water, in metres. Photographed: 0.5 is opaque; with 5 a bottom under 1.3 m of water keeps about 60 % of its contrast; 50 is clean glass | very clear pond 9; pond and river of Livonia 3; dirty ponds 1 to 2; under moss 0.2; frozen lakes 100 |
 | `GeometryBlend` | metres of water, along the line of sight, in which the surface fades in from the shore. Photographed with 0.678: even with opaque water, the bottom shows until 0.7 m | 0.01 to 1 |
 | `Color` | tint of what is under the water. Photographed: red water with a red. The fourth number changes little: 0 tints somewhat more than 1 | 0.04, 0.05, 0.07, 0.37 in the pond of Livonia |
-| `ReflectionColor` | colour of the reflection. Photographed: with alpha 1 it covers the environment image and paints the whole surface; alpha 0 leaves only the image | alpha 0 to 0.74 |
+| `ReflectionColor` | colour of the reflection. Photographed: with alpha 1 it takes the place of the environment image, and a green one tinted the whole surface; alpha 0 leaves only the image | alpha 0 to 0.74 |
 | `EnvironmentMap` | the image it reflects. Photographed: the sky images of the game work, and a `.paa` of those for objects too | `.edds` |
 | `NormalPower`, `WindInfl` | strength of the waves, and how much the wind moves them. Photographed: at 1.5 the bottom is torn to pieces | 0.07 to 1.55; 0 on ice, 0.1 to 0.71 |
 | `RefractScale` | how far the waves bend what is under them. Photographed: 0.5 frays the edges of the tiles | 0 to 0.57 |
@@ -278,12 +278,14 @@ creates it. Swimming, drinking and filling bottles were not tried: vanilla ponds
 | `WetFloor` | light of the bottom. Photographed: 1.5 makes it 3 to 4 times brighter than 0.18 | 0.11 to 0.96 |
 | `DepthScattering` | blue of the deep parts. Photographed: with 0 they are greyer | 0.3 to 1 |
 | `SunInfluence` | strength of the glitter of the sun. Photographed: 5 gives white sparks where 0.158 shows none | 0.158 to 5 |
-| `Fresnel` | veil of reflection seen from above. Photographed: 0.5 whitens the whole surface | 0.09 and 0.25, on the ice of Sakhal; not written in the ponds |
+| `Fresnel` | veil of reflection seen from above. Photographed: 0.5 puts a pale veil over the surface, thicker away from the shore | 0.09 and 0.25, on the ice of Sakhal; not written in the ponds |
 
-`P:\DZ\data\data\antiwater.emat` is the same class with `AntiWater 1`: a surface that keeps the water out of what is behind it. In a tray, `AntiWater 1` in a water material left an opaque navy blue. The vanilla boat carries one so that the sea does not show inside
+`P:\DZ\data\data\antiwater.emat` is the same class with `AntiWater 1`: a surface that keeps the water out of what is behind it. In a tray, `AntiWater 1` in a water material painted all that was under it navy blue, bottom included. The vanilla boat carries one so that the sea does not show inside
 the hull (`P:\DZ\vehicles\water\boat_01\proxy\antiwater.p3d`).
 
-- **An oil slick or a pool of tar** came out well with a nearly black `Color`, `WaterExtinction` 0.05, `NormalPower` 0.01 and `WindInfl` 0: a dark, still mirror.
+- **Oil or tar.** A nearly black `Color` with `WaterExtinction` 0.05, `NormalPower` 0.01 and `WindInfl` 0 gave a black, opaque surface where the liquid was deep, with a dull reflection at a low angle and
+  fine ripples against the sun. **Where it was shallow the bottom showed untouched**, up to 0.7 m of liquid along the line of sight, because `GeometryBlend` was still 0.678. A puddle or a slick needs that number
+  low as well: 0.01, in another tray, drew the surface up to its edge. The two together were not photographed.
 - No difference was seen with a foam map, a picture in `AlbedoMap` over the clear water, `"Enable effect"` 0 (the reflections of the screen), `FresnelRange` 0.2, `RefractOffset` 0.3 or
   `ChromAberation` 1. The first two may need numbers that were not found: the moss of the vanilla pond is an `AlbedoMap` and it does show.
 
