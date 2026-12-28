@@ -45146,10 +45146,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek generic numeric-leaf traversal skips generator allocation for exact builtin scalars, preserving ordinary JSON order and values with original subclass fallback; independent synthetic parity, no runtime claim.",
+          "license": "MIT",
+          "source_hash": "6447521cd05432bb290bb6d5e2d474bf31d95c6965a8b4649aa9b42f1ee29ecd",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
+          "source_revision": "4a83dc50949855680dc36bc9e4829857b7bdda2b",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a0e55fad9d764014aa7d3a0358a319ed408debe56b5d60eb7258361a25e1c1a7",
+      "output_hash": "6447521cd05432bb290bb6d5e2d474bf31d95c6965a8b4649aa9b42f1ee29ecd",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45939,6 +45949,28 @@
       "license": "MIT",
       "output_hash": "b0bf3f43bccdf9bf12a0dcb509c1f76ed2b2706cd683a360ae7fe76cce87b8b8",
       "output_path": "tools/dayz-ui-lab/tests/test_render.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-ui-lab/tests/test_render_iter_floats.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "DeepSeek focused traversal tests; Dot adapted standalone module import to repository convention.",
+          "license": "MIT",
+          "source_hash": "7d5b24feeee6c96beb84bcf034c2b1eda2b19dcf03fbc6efae90870a30f393c6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_render_iter_floats.py",
+          "source_revision": "4a83dc50949855680dc36bc9e4829857b7bdda2b",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "7d5b24feeee6c96beb84bcf034c2b1eda2b19dcf03fbc6efae90870a30f393c6",
+      "output_path": "tools/dayz-ui-lab/tests/test_render_iter_floats.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },
