@@ -218,12 +218,13 @@ def read_seanim_bytes(data):
             if not presence & presence_flag:
                 continue
             key_count = reader.unpack(frame_format)[0]
-            vector_format = str(components) + scalar_format
+            key_format = frame_format + str(components) + scalar_format
             record_size = frame_size + components * scalar_size
             reader.require_count(key_count, record_size, key_name)
             for _ in range(key_count):
                 frame_offset = reader.offset
-                frame = reader.unpack(frame_format)[0]
+                record = reader.unpack(key_format)
+                frame = record[0]
                 if frame >= frame_count:
                     raise AnimationFormatError(
                         "SEANIM_FRAME_INDEX",
@@ -231,8 +232,8 @@ def read_seanim_bytes(data):
                         % (frame, frame_count),
                         frame_offset,
                     )
-                value_offset = reader.offset
-                values = list(reader.unpack(vector_format))
+                value_offset = frame_offset + frame_size
+                values = list(record[1:])
                 if not all(map(math.isfinite, values)):
                     for component, value in enumerate(values):
                         _finite_at(value, labels[component], value_offset + component * scalar_size)

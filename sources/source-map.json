@@ -37202,10 +37202,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
           "source_revision": "0ba875f6f238db20dba73c545442c5486667c030",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored generic animation record reader proposal from local DeepSeek; independently validated exact semantic and diagnostic parity, including combined writer integration.",
+          "license": "MIT",
+          "source_hash": "5be577a800e71dc99598684d72e3cd39ee7dca3e360b622628ed7e12a11b0127",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
+          "source_revision": "67c20a2340c4999ef53875916dde993228932aad",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1429e171f842f3fc86e5cd9d8b2caf611bb9505301e44d16fccbc8c506f09ba8",
+      "output_hash": "5be577a800e71dc99598684d72e3cd39ee7dca3e360b622628ed7e12a11b0127",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/seanim.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -63634,6 +63644,28 @@
       "license": "MIT",
       "output_hash": "5b85904b15c2594091c7c8bd90b9197c860b5ff842f6bad800443c1d216eb25a",
       "output_path": "tools/dayz-animation-formats/tests/test_seanim_key_scalars.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-animation-formats/tests/test_seanim_record_priority.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Pack-authored independent regression for first invalid frame before nonfinite scalar within each generic key record.",
+          "license": "MIT",
+          "source_hash": "1807f73c849d0200ac4e46f7d1987aa528d26da0cf9100f44f19007ef120e741",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_seanim_record_priority.py",
+          "source_revision": "67c20a2340c4999ef53875916dde993228932aad",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "1807f73c849d0200ac4e46f7d1987aa528d26da0cf9100f44f19007ef120e741",
+      "output_path": "tools/dayz-animation-formats/tests/test_seanim_record_priority.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     },
