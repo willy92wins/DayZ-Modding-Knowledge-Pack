@@ -56,7 +56,7 @@ Positive: import any Mixamo FBX, retarget onto a copy of its own armature with t
 
 ## Attribution
 
-Retargeting engine: `retargeting.py` + `bone_matching.py` from [Dev-GOM/claude-code-marketplace](https://github.com/Dev-GOM/claude-code-marketplace) `plugins/blender-toolkit`, Apache License 2.0. Pinned upstream revision: `0b282e7dc981ce8f5b15251926b284e3a194337e`. The retargeting script flattens relative imports and replaces the logger with stdlib logging. See the bundled [Apache-2.0 license](LICENSE) and original [NOTICE](NOTICE); the project's MIT license does not replace these notices. The original project additionally offers a WebSocket CLI control plane and UI confirmation panel not included here.
+Retargeting engine: `retargeting.py` + `bone_matching.py` from [Dev-GOM/claude-code-marketplace](https://github.com/Dev-GOM/claude-code-marketplace) `plugins/blender-toolkit`, Apache License 2.0. Pinned upstream revision: `0b282e7dc981ce8f5b15251926b284e3a194337e`. The retargeting script flattens relative imports and replaces the logger with stdlib logging. The bone matcher reuses normalized names and target matching state for ordinary inputs; synthetic offline parity tests do not establish Blender or game behavior. See the bundled [Apache-2.0 license](LICENSE) and original [NOTICE](NOTICE); the project's MIT license does not replace these notices. The original project additionally offers a WebSocket CLI control plane and UI confirmation panel not included here.
 
 ## Assets
 
