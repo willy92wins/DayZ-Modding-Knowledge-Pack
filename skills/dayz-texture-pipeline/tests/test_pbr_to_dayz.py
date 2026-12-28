@@ -810,3 +810,77 @@ def test_physical_profile_softens_the_occlusion_map(tmp_path):
                            "--out", str(explicit)]) == 0
     assert (explicit / "o.rvmat").read_text(encoding="utf-8") == (
         tmp_path / "p" / "o.rvmat").read_text(encoding="utf-8")
+
+
+def _tinted_grey_legacy(base, hue):
+    allowed = hue > 0
+    if not allowed.any():
+        return np.min(base, axis=-1)
+    safe = np.where(allowed, hue, np.float32(1.0))
+    return np.where(allowed, base / safe, np.float32(np.inf)).min(axis=-1)
+
+
+class _TintedGreyArray(np.ndarray):
+    pass
+
+
+def _tinted_grey_outcome(fn, base, hue, policy):
+    import warnings
+
+    with warnings.catch_warnings(record=True) as caught, np.errstate(all=policy):
+        warnings.simplefilter("always")
+        try:
+            result = fn(base, hue)
+            array = np.asarray(result)
+            outcome = (type(result), array.shape, array.dtype, array.strides,
+                       array.flags.writeable, array.tobytes())
+        except (ValueError, FloatingPointError, TypeError) as exc:
+            outcome = (type(exc), str(exc))
+    return outcome, [(w.category, str(w.message)) for w in caught]
+
+
+@pytest.mark.parametrize("policy", ["warn", "raise"])
+@pytest.mark.parametrize("hue", [
+    (1., 1., 1.), (.25, .5, .875), (0., .5, 1.), (-0., .5, 1.),
+    (-.25, .5, 1.), (np.nan, .5, 1.), (0., -1., np.nan),
+    (np.inf, .5, 2.), (np.inf, 0., .5), (1e-40, .5, np.inf),
+])
+def test_tinted_grey_positive_hue_and_fallbacks_match_legacy(hue, policy):
+    rows = np.array([[0., -0., 1.], [2., .5, np.inf],
+                     [np.nan, 3., 4.], [-np.inf, np.finfo(np.float32).max, 1e-40]],
+                    dtype=np.float32)
+    h = np.array(hue, dtype=np.float32)
+    for base in (rows, np.asfortranarray(rows), rows[::-1],
+                 np.repeat(rows, 2, axis=-1)[:, ::2], rows.astype(np.float64),
+                 rows.view(_TintedGreyArray), rows[:0], rows[0],
+                 np.array(.75, dtype=np.float32)):
+        before = base.tobytes(), h.tobytes()
+        assert _tinted_grey_outcome(pz._tinted_grey, base, h, policy) == (
+            _tinted_grey_outcome(_tinted_grey_legacy, base, h, policy))
+        assert (base.tobytes(), h.tobytes()) == before
+
+
+def test_tinted_grey_unusual_hue_shape_dtype_and_subclass():
+    base = np.arange(24, dtype=np.float32).reshape(8, 3)
+    hue = np.array([.25, .5, .9], dtype=np.float32)
+    for h in (hue.astype(np.float64), hue.astype(np.float16),
+              hue.view(_TintedGreyArray), hue.reshape(1, 3), hue[:2],
+              np.repeat(hue, 2)[::2]):
+        assert _tinted_grey_outcome(pz._tinted_grey, base, h, "warn") == (
+            _tinted_grey_outcome(_tinted_grey_legacy, base, h, "warn"))
+
+
+def test_tinted_grey_measured_maps_match_legacy(monkeypatch):
+    rng = np.random.default_rng(99)
+    base = rng.random((32, 32, 3), dtype=np.float32)
+    metal, rough, ao = (rng.random((32, 32), dtype=np.float32) for _ in range(3))
+    args = (base, metal, rough, ao)
+    kw = dict(specular=2., power=150., f0=.65, tint=(.7, 1.1, 1.2))
+    got = pz.measured_super_maps(*args, **kw)
+    with monkeypatch.context() as patch:
+        patch.setattr(pz, "_tinted_grey", _tinted_grey_legacy)
+        expected = pz.measured_super_maps(*args, **kw)
+    assert len(got) == len(expected)
+    for left, right in zip(got, expected):
+        assert left.dtype == right.dtype and left.shape == right.shape
+        assert left.tobytes() == right.tobytes()
