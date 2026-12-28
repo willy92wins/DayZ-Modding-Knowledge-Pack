@@ -786,5 +786,131 @@ class DiffTests(unittest.TestCase):
             self.assertEqual("PASS", report["verdict"])
 
 
+
+class PropertyWalkParityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.diff = load_module("dayz_ui_lab_property_walk_parity", MODULE_DIR / "diff.py")
+
+    def reference(self, expected, observed, prefix=""):
+        changes = []
+        if isinstance(expected, dict) and isinstance(observed, dict):
+            for key in sorted(set(expected) | set(observed)):
+                path = f"{prefix}.{key}" if prefix else key
+                if key not in expected:
+                    changes.append((path, self.diff.MISSING_VALUE, observed[key]))
+                elif key not in observed:
+                    changes.append((path, expected[key], self.diff.MISSING_VALUE))
+                else:
+                    changes.extend(self.reference(expected[key], observed[key], path))
+        elif expected != observed:
+            changes.append((prefix, expected, observed))
+        return changes
+
+    def assert_parity(self, expected, observed, prefix=""):
+        actual = self.diff._property_changes(expected, observed, prefix)
+        reference = self.reference(expected, observed, prefix)
+        self.assertEqual(len(actual), len(reference))
+        for got, want in zip(actual, reference):
+            self.assertEqual(got[0], want[0])
+            self.assertIs(got[1], want[1])
+            self.assertIs(got[2], want[2])
+        return actual
+
+    def test_seeded_nested_values(self):
+        import random
+        rng = random.Random(0x5EED)
+        keys = ["", "alpha", "a.b", "café", "日本", "x/y", "0"]
+        values = [None, True, False, 0, 1, -7, 3.5, "text", [], {}, [1, None]]
+        def node(depth):
+            if depth >= 3 or rng.random() < .35:
+                return rng.choice(values)
+            return {rng.choice(keys): node(depth + 1) for _ in range(rng.randrange(5))}
+        for seed in range(144):
+            with self.subTest(case=seed):
+                expected = node(0)
+                observed = node(0)
+                before = copy.deepcopy((expected, observed))
+                self.assert_parity(expected, observed, rng.choice(["", "payload", "a.b"]))
+                self.assertEqual((expected, observed), before)
+
+    def test_reference_aliases_and_atomic_lists(self):
+        shared = {"x": 1}; replacement = [1, {"inner": 2}]
+        expected = {"a": shared, "d": [1, 2], "gone": replacement, "empty": {}}
+        observed = {"a": shared, "d": [2, 1], "new": replacement, "empty": {}}
+        changes = self.assert_parity(expected, observed, "root")
+        self.assertEqual([x[0] for x in changes], ["root.d", "root.gone", "root.new"])
+        self.assertIs(changes[-1][2], replacement)
+        self.assertIs(changes[-1][1], self.diff.MISSING_VALUE)
+        self.assert_parity({"k": {"missing": True}}, {})
+        self.assert_parity({}, {"k": {"missing": True}})
+        self.assert_parity({"a": {}}, {"a": {}})
+
+    def test_subclasses_and_exception_order(self):
+        class Boom(Exception):
+            pass
+        class Traced(dict):
+            def __init__(self, value, trace, label, fail=None):
+                super().__init__(value); self.trace = trace; self.label = label; self.fail = fail
+            def record(self, operation):
+                self.trace.append((self.label, operation))
+                if self.fail == operation:
+                    raise Boom(str(operation))
+            def __iter__(self):
+                self.record("iter"); return super().__iter__()
+            def __contains__(self, key):
+                self.record(("contains", key)); return super().__contains__(key)
+            def __getitem__(self, key):
+                self.record(("getitem", key)); return super().__getitem__(key)
+            def __eq__(self, other):
+                raise AssertionError("dict equality shortcut")
+            def __ne__(self, other):
+                raise AssertionError("dict inequality shortcut")
+        def pair(trace, fail):
+            a = Traced({"a": Traced({"b": 1}, trace, "ac"), "gone": 1}, trace, "a")
+            b = Traced({"a": Traced({"b": 2}, trace, "bc", fail), "new": 2}, trace, "b")
+            return a, b
+        for fail in (None, "iter", ("contains", "b"), ("getitem", "b")):
+            with self.subTest(fail=fail):
+                ta, tb = [], []; a, b = pair(ta, fail); c, d = pair(tb, fail)
+                if fail is None:
+                    self.assertEqual(self.diff._property_changes(a,b), self.reference(c,d))
+                else:
+                    with self.assertRaises(Boom) as actual:
+                        self.diff._property_changes(a,b)
+                    with self.assertRaises(Boom) as reference:
+                        self.reference(c,d)
+                    self.assertEqual(actual.exception.args, reference.exception.args)
+                self.assertEqual(ta, tb)
+        class BadComparison:
+            def __ne__(self, other):
+                raise Boom("value-ne")
+        for fn in (self.diff._property_changes, self.reference):
+            with self.assertRaisesRegex(Boom, "value-ne"):
+                fn({"leaf": BadComparison()}, {"leaf": 0})
+            with self.assertRaises(TypeError):
+                fn({1: 0, "x": 1}, {1: 2, "x": 3})
+
+    def test_deep_recursion_contract(self):
+        class Loop(dict):
+            def __getitem__(self, key):
+                return self
+        for fn in (self.diff._property_changes, self.reference):
+            with self.assertRaises(RecursionError):
+                fn(Loop({"loop": 0}), Loop({"loop": 1}))
+        limit = sys.getrecursionlimit()
+        for depth in (160, min(400, limit // 2), max(1, limit - 80), limit + 20):
+            with self.subTest(depth=depth):
+                a, b = 0, 1
+                for _ in range(depth):
+                    a, b = {"k": a}, {"k": b}
+                def outcome(fn):
+                    try:
+                        return ("ok", fn(a, b))
+                    except RecursionError:
+                        return ("recursion-error",)
+                self.assertEqual(outcome(self.diff._property_changes), outcome(self.reference))
+
+
 if __name__ == "__main__":
     unittest.main()

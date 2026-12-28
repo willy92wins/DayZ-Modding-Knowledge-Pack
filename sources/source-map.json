@@ -45012,10 +45012,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "caa5f64d421afcbfacb7fc89262b3e5742f2d05e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek generic offline UI property diff accumulator retains root frame, order, references and original errors; Dot documented root-depth reason. Synthetic parity and benchmark.",
+          "license": "MIT",
+          "source_hash": "2ffebd2b42ec584cd8edfb41144e54b81b9426159acb99f80a2c7648f5a6e4ae",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "3c4527b2f685592ca7f9b25e22d265fc451e0066",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "30e778fc8a4a2effb4d307c22e5b7474d93dd32a7ca4286237f53c96cfa8766e",
+      "output_hash": "2ffebd2b42ec584cd8edfb41144e54b81b9426159acb99f80a2c7648f5a6e4ae",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45778,10 +45788,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "caa5f64d421afcbfacb7fc89262b3e5742f2d05e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek parity tests consolidated by Dot into existing unittest; deterministic alias, malformed/exception, traced subclass and deep recursion checks.",
+          "license": "MIT",
+          "source_hash": "ef66b0c323fe627c1dd528e9f3bf5466046ea79536ba22a5afb4edd189d28438",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "3c4527b2f685592ca7f9b25e22d265fc451e0066",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "224d9524fb6e1a436f4e45d38d5e428e1cfe46eed4662d914ecd5d7f53a4b369",
+      "output_hash": "ef66b0c323fe627c1dd528e9f3bf5466046ea79536ba22a5afb4edd189d28438",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
