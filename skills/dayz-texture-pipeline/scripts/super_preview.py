@@ -425,15 +425,39 @@ def blurred_env(levels, normal, roughness, samples: int = 64):
     alpha = np.maximum(roughness, 0.03) ** 2
     texel = 2.0 / levels[0].shape[0]
     level = np.log2(np.maximum(alpha * 2.0 / np.sqrt(samples), 1e-6) / texel)
+    if len(order) == 0:
+        total, weights = np.zeros(axis.shape), np.zeros((len(axis), 1))
+        return total / np.maximum(weights, 1e-6)
+    level = np.clip(level, 0, len(levels) - 1)
+    low = np.floor(level).astype(int)
+    part = (level - low)[..., None]
+    del level
+    lod_weights = [
+        (index, np.where(low == index, 1 - part[..., 0], 0.0)
+         + np.where(low + 1 == index, part[..., 0], 0.0))
+        for index in np.unique(np.concatenate([low.ravel(), low.ravel() + 1]))
+        if index < len(levels)
+    ]
+    del low, part
+    alpha_squared_minus_one = alpha ** 2 - 1
+    del alpha
+
+    def gathered(direction):
+        u, v = 0.5 - 0.5 * direction[..., 0], 0.5 - 0.5 * direction[..., 1]
+        out = np.zeros(direction.shape)
+        for index, weight in lod_weights:
+            out += _tap(levels[index], u, v) * weight[..., None]
+        return out
+
     total, weights = np.zeros(axis.shape), np.zeros((len(axis), 1))
     for part, angle in zip(order, turn):
-        cosine = np.sqrt((1 - part) / (1 + (alpha ** 2 - 1) * part))
+        cosine = np.sqrt((1 - part) / (1 + alpha_squared_minus_one * part))
         sine = np.sqrt(np.clip(1 - cosine ** 2, 0, 1))
         half = (axis * cosine[:, None] + side * (sine * np.cos(angle))[:, None]
                 + other * (sine * np.sin(angle))[:, None])
         lit = 2.0 * cosine[:, None] * half - axis
         weight = np.clip((lit * axis).sum(axis=1), 0.0, None)[:, None]
-        total += _env(levels, lit, level) * weight
+        total += gathered(lit) * weight
         weights += weight
     return total / np.maximum(weights, 1e-6)
 
