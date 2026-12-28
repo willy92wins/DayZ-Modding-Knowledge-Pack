@@ -637,6 +637,11 @@ def _stable_widget_id(ancestry: list[dict[str, Any]]) -> str:
     return "widget-" + hashlib.sha256(payload).hexdigest()
 
 
+_STABLE_WIDGET_ID_ORIGINAL = _stable_widget_id
+_WIDGET_JSON_DUMPS_ORIGINAL = json.dumps
+_WIDGET_SHA256_ORIGINAL = hashlib.sha256
+
+
 def _serialize_nodes(
     nodes: list[ComposedNode],
     parent_id: str | None,
@@ -644,8 +649,23 @@ def _serialize_nodes(
     parent_height: float,
     ancestry: list[dict[str, Any]],
     seen_ids: set[str],
+    *,
+    _widget_prefix: tuple[Any, bool] | None = None,
 ) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
+    fast_prefix = _widget_prefix
+    if (
+        _stable_widget_id is not _STABLE_WIDGET_ID_ORIGINAL
+        or json.dumps is not _WIDGET_JSON_DUMPS_ORIGINAL
+        or hashlib.sha256 is not _WIDGET_SHA256_ORIGINAL
+        or type(nodes) is not list
+        or type(seen_ids) is not set
+    ):
+        fast_prefix = None
+    elif fast_prefix is None and type(ancestry) is list and not ancestry and nodes:
+        # Only enter at an ordinary root. Direct calls with nonempty ancestry
+        # retain the original serializer and any custom JSON input semantics.
+        fast_prefix = (hashlib.sha256(b"["), False)
     for sibling_index, composed in enumerate(nodes):
         descriptor = {
             "sibling_index": sibling_index,
@@ -653,7 +673,45 @@ def _serialize_nodes(
             "type": composed.node.cls,
         }
         node_ancestry = [*ancestry, descriptor]
-        widget_id = _stable_widget_id(node_ancestry)
+        # A plain root leaf has no descendants to share prefix work with.
+        is_plain_leaf = (
+            type(composed) is ComposedNode
+            and type(composed.children) is list
+            and not composed.children
+        )
+        child_prefix: tuple[Any, bool] | None
+        if (
+            fast_prefix is None
+            or _stable_widget_id is not _STABLE_WIDGET_ID_ORIGINAL
+            or json.dumps is not _WIDGET_JSON_DUMPS_ORIGINAL
+            or hashlib.sha256 is not _WIDGET_SHA256_ORIGINAL
+            or (not fast_prefix[1] and is_plain_leaf)
+            or type(descriptor["name"]) is not str
+            or type(descriptor["type"]) is not str
+        ):
+            widget_id = _stable_widget_id(node_ancestry)
+            child_prefix = None
+        else:
+            prefix_hash, has_prefix_items = fast_prefix
+            try:
+                encoded_descriptor = json.dumps(
+                    descriptor,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                    sort_keys=True,
+                ).encode("utf-8")
+            except UnicodeEncodeError:
+                # Preserve the original error's full ancestry text and offset.
+                widget_id = _stable_widget_id(node_ancestry)
+                child_prefix = None
+            else:
+                hasher = prefix_hash.copy()
+                if has_prefix_items:
+                    hasher.update(b",")
+                hasher.update(encoded_descriptor)
+                child_prefix = None if is_plain_leaf else (hasher.copy(), True)
+                hasher.update(b"]")
+                widget_id = "widget-" + hasher.hexdigest()
         if widget_id in seen_ids:
             raise ScenarioError(
                 "SCENARIO-DUPLICATE-WIDGET-ID",
@@ -682,6 +740,7 @@ def _serialize_nodes(
                 child_height,
                 node_ancestry,
                 seen_ids,
+                _widget_prefix=child_prefix,
             ),
             "geometry": geometry,
             "id": widget_id,

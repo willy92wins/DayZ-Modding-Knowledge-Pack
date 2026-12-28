@@ -542,5 +542,68 @@ class ScenarioErrorAndCliTests(unittest.TestCase):
         self.assertEqual(report["composition"]["state"], "populated")
 
 
+class StableWidgetPrefixTests(unittest.TestCase):
+    @staticmethod
+    def _forest():
+        leaf = scenario.ComposedNode(
+            scenario.parse.WidgetNode("PanelWidgetClass", "café\\\"雪"), "synthetic.layout"
+        )
+        return [
+            scenario.ComposedNode(scenario.parse.WidgetNode("PanelWidgetClass", "root"),
+                                  "synthetic.layout", [leaf]),
+            scenario.ComposedNode(scenario.parse.WidgetNode("PanelWidgetClass", "root"),
+                                  "synthetic.layout"),
+        ]
+
+    def test_prefix_ids_and_full_serialization_equal_original(self):
+        original = scenario._stable_widget_id
+        nodes = self._forest()
+        fast = scenario._serialize_nodes(nodes, None, 100, 100, [], set())
+        with mock.patch.object(scenario, "_stable_widget_id", wraps=original) as legacy:
+            fallback = scenario._serialize_nodes(nodes, None, 100, 100, [], set())
+        self.assertEqual(legacy.call_count, 3)
+        self.assertEqual(fast, fallback)
+        self.assertEqual(json.dumps(fast, ensure_ascii=False), json.dumps(fallback, ensure_ascii=False))
+
+    def test_nonempty_direct_ancestry_preserves_custom_json_iterations(self):
+        calls = []
+        class ChangingDict(dict):
+            def items(self):
+                calls.append("items")
+                return [("value", len(calls))]
+        roots = self._forest()
+        roots[0].children = []
+        result = scenario._serialize_nodes(roots, None, 100, 100, [ChangingDict(value=0)], set())
+        self.assertEqual(calls, ["items", "items"])
+        self.assertEqual(result[0]["id"], scenario._stable_widget_id([
+            {"value": 1}, {"name": "root", "type": "PanelWidgetClass", "sibling_index": 0}]))
+        self.assertEqual(result[1]["id"], scenario._stable_widget_id([
+            {"value": 2}, {"name": "root", "type": "PanelWidgetClass", "sibling_index": 1}]))
+
+    def test_custom_node_collection_is_not_truth_tested(self):
+        class CustomNodes(list):
+            def __bool__(self):
+                raise AssertionError("baseline never truth-tests the collection")
+        roots = self._forest()
+        result = scenario._serialize_nodes(CustomNodes(roots), None, 100, 100, [], set())
+        self.assertEqual(len(result), 2)
+
+    def test_invalid_unicode_errors_and_preseeded_duplicate(self):
+        roots = self._forest()
+        roots[0].node.name = "bad\ud800"
+        with self.assertRaises(UnicodeEncodeError) as fast:
+            scenario._serialize_nodes(roots, None, 100, 100, [], set())
+        with mock.patch.object(scenario, "_stable_widget_id", wraps=scenario._stable_widget_id):
+            with self.assertRaises(UnicodeEncodeError) as fallback:
+                scenario._serialize_nodes(roots, None, 100, 100, [], set())
+        self.assertEqual(str(fast.exception), str(fallback.exception))
+        roots = self._forest()
+        first = scenario._stable_widget_id([{"sibling_index": 0, "name": "root", "type": "PanelWidgetClass"}])
+        with self.assertRaises(scenario.ScenarioError) as raised:
+            scenario._serialize_nodes(roots, None, 100, 100, [], {first})
+        self.assertEqual(raised.exception.code, "SCENARIO-DUPLICATE-WIDGET-ID")
+        self.assertEqual(raised.exception.source, "synthetic.layout")
+
+
 if __name__ == "__main__":
     unittest.main()
