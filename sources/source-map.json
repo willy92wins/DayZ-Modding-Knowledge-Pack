@@ -59093,10 +59093,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
           "source_revision": "699f6658f5492b44f71e3a44cb2008354236a69b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposed merging the three report count passes; Dot measured synthetic stock-row parity and paired helper workloads, with no established end-to-end CLI acceleration.",
+          "license": "MIT",
+          "source_hash": "5badee33451847790979ec0088e48efd7fa314ab6a69dad49fb7cc485c9c1976",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
+          "source_revision": "f259f141075c0520a862002eb84fd717f7422292",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f127c90eeb81d011c623161a7127b0e8f094e38a569c3f699a5f1665221831a9",
+      "output_hash": "5badee33451847790979ec0088e48efd7fa314ab6a69dad49fb7cc485c9c1976",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -59125,10 +59135,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
           "source_revision": "699f6658f5492b44f71e3a44cb2008354236a69b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot added exact mixed-file JSON count and parse-error regression coverage; existing suite and separate synthetic report comparisons passed.",
+          "license": "MIT",
+          "source_hash": "61040be5745aeef6181f9d46466a2745492bcebf2ae54c341ffdd7bae0305eb3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
+          "source_revision": "f259f141075c0520a862002eb84fd717f7422292",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "49c038cfcc08e283c263589944e5d1649e27fea971cc58b3b26c06d553254895",
+      "output_hash": "61040be5745aeef6181f9d46466a2745492bcebf2ae54c341ffdd7bae0305eb3",
       "output_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
