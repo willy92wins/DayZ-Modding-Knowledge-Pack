@@ -64385,10 +64385,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
           "source_revision": "37c0e0407b6adb6ab345931007da0eb1e53f6e0f",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Independent Sol review: document paired raw measurements, exact aggregation, shared converter path and attribution limits.",
+          "license": "MIT",
+          "source_hash": "a18f3640601b8d666a89d88399a4ce3863416ef9f7eefce129c7d361a6cfdb71",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
+          "source_revision": "018c3d6c99674b733e0a4bf5cef7ef990ed5e506",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "87b1f900ce9ae3bce2e45fd79c94dd171cd894b3bc49f586631186d2ab722be6",
+      "output_hash": "a18f3640601b8d666a89d88399a4ce3863416ef9f7eefce129c7d361a6cfdb71",
       "output_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
