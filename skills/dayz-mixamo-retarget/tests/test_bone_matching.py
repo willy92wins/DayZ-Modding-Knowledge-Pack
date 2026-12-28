@@ -103,3 +103,71 @@ def test_str_subclass_and_empty_unsupported_source():
         def lower(self):return 'special'
     assert m.find_best_match(Odd('x'),['no','special'],threshold=1.)=='special'
     assert m.find_best_match(None,[],return_score=True)==(None,0.)
+
+
+def test_threshold_type_identity_rejects_masquerading_metaclass():
+    m = load_module()
+    targets = ['ax', 'zz']
+
+    class AlwaysEqual(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+
+    class MutatingThreshold(metaclass=AlwaysEqual):
+        def __init__(self):
+            self.calls = 0
+
+        def __le__(self, score):
+            self.calls += 1
+            if self.calls == 1:
+                targets.append('cd')
+            return True
+
+    t = MutatingThreshold()
+    result = m.fuzzy_match_bones(['ab', 'cd'], targets, threshold=t)
+    assert list(result.items()) == [('ab', 'ax'), ('cd', 'cd')]
+    assert targets == ['ax', 'zz', 'cd']
+    assert t.calls == 2
+
+
+def test_in_place_sequence_matcher_init_patch_disables_fast_path(monkeypatch):
+    m = load_module()
+    calls = []
+    original_init = SequenceMatcher.__init__
+
+    def recording_init(self, isjunk=None, a='', b='', autojunk=True):
+        calls.append((a, b))
+        original_init(self, isjunk, a, b, autojunk)
+
+    monkeypatch.setattr(SequenceMatcher, '__init__', recording_init)
+    assert m.fuzzy_match_bones(['x', 'y'], ['a', 'b'], threshold=.6) == {}
+    assert calls == [('x', 'a'), ('x', 'b'), ('y', 'a'), ('y', 'b')]
+
+
+def test_target_type_identity_does_not_invoke_custom_metaclass():
+    m = load_module()
+    log = []
+
+    class MasqueradingMeta(type):
+        def __eq__(cls, other):
+            log.append('eq')
+            return True
+
+    class CustomTargets(list, metaclass=MasqueradingMeta):
+        def __iter__(self):
+            log.append('iter')
+            return super().__iter__()
+
+    assert m.find_best_match('a', CustomTargets(['a', 'b']), return_score=True) == ('a', 1.0)
+    assert log == ['iter']
+
+
+def test_added_matcher_class_attr_disables_preparation(monkeypatch):
+    m = load_module()
+    assert m._sequence_matcher_is_original()
+    with monkeypatch.context() as patch:
+        patch.setattr(SequenceMatcher, 'added_marker', object(), raising=False)
+        assert not m._sequence_matcher_is_original()
+        assert m.fuzzy_match_bones(['ab'], ['ax'], threshold=.1) == {'ab': 'ax'}
+    assert m._sequence_matcher_is_original()

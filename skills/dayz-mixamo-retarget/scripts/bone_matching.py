@@ -146,9 +146,13 @@ def find_best_match(
 
     use_fast_path = (
         type(source_bone) is str
-        and type(target_bones) in (list, tuple)
-        and type(threshold) in (float, int, bool)
-        and SequenceMatcher is _ORIGINAL_SEQUENCE_MATCHER
+        and (type(target_bones) is list or type(target_bones) is tuple)
+        and (
+            type(threshold) is float
+            or type(threshold) is int
+            or type(threshold) is bool
+        )
+        and _sequence_matcher_is_original()
         and normalize_bone_name is _ORIGINAL_NORMALIZE_BONE_NAME
         and calculate_similarity is _ORIGINAL_CALCULATE_SIMILARITY
         and all(type(target_bone) is str for target_bone in target_bones)
@@ -239,8 +243,12 @@ def fuzzy_match_bones(
         type(source_bones) is list
         and type(target_bones) is list
         and len(bone_map) < len(source_bones)
-        and type(threshold) in (float, int, bool)
-        and SequenceMatcher is _ORIGINAL_SEQUENCE_MATCHER
+        and (
+            type(threshold) is float
+            or type(threshold) is int
+            or type(threshold) is bool
+        )
+        and _sequence_matcher_is_original()
         and normalize_bone_name is _ORIGINAL_NORMALIZE_BONE_NAME
         and calculate_similarity is _ORIGINAL_CALCULATE_SIMILARITY
         and find_best_match is _ORIGINAL_FIND_BEST_MATCH
@@ -377,3 +385,19 @@ _ORIGINAL_SEQUENCE_MATCHER = SequenceMatcher
 _ORIGINAL_NORMALIZE_BONE_NAME = normalize_bone_name
 _ORIGINAL_CALCULATE_SIMILARITY = calculate_similarity
 _ORIGINAL_FIND_BEST_MATCH = find_best_match
+
+# Snapshot the full class namespace so in-place method replacements or added
+# special methods do not silently enter the prepared matcher route.
+_ORIGINAL_SEQUENCE_MATCHER_ATTRS = tuple(vars(_ORIGINAL_SEQUENCE_MATCHER).items())
+
+
+def _sequence_matcher_is_original() -> bool:
+    if SequenceMatcher is not _ORIGINAL_SEQUENCE_MATCHER:
+        return False
+    cls_dict = vars(SequenceMatcher)
+    if len(cls_dict) != len(_ORIGINAL_SEQUENCE_MATCHER_ATTRS):
+        return False
+    for name, original_attr in _ORIGINAL_SEQUENCE_MATCHER_ATTRS:
+        if name not in cls_dict or cls_dict[name] is not original_attr:
+            return False
+    return True
