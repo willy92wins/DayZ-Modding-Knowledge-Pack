@@ -76,11 +76,47 @@ Multi uses a mask to select four material families:
 | Green | Green family |
 | Blue | Blue family |
 
-Each family can have separate color, SMDI, and NOHQ data. This is the main advantage over a simple atlas: roughness/specular/normal response can differ per masked material.
+Each family can have separate color, gloss (`_dtsmdi`), and NOHQ data. This is the main advantage over a simple atlas: roughness/specular/normal response can differ per masked material.
+
+## Measured in game (added 2026-12-27)
+
+(claim: CLAIM-TEX-MULTI-RUNTIME) Spheres with a flat mask, one family each, photographed at midday, overcast and with a low sun:
+
+- **It never reflects the environment.** There is no fresnel and no environment stage, only the highlight of the sun. Bare metal, chrome and
+  glass need a `Super` section of their own.
+- **R of the gloss map is a detail map**: it multiplies the colour by about twice its value, so 0.5 is neutral. Going from 0.35 to 0.7 made the
+  colour 1.7 to 1.9 times brighter, and with R at 0, 0.5 and 1 a grey sphere gave 0.00, 0.34 and 0.66. That is why these stages take a
+  `_dtsmdi`: a `_smdi`, with R at 1, doubles the colour. If you must use one, halve its `_co` (linear) or `diffuse[]`.
+- **G takes colour away**, even with `specular[]` at 0: with G at 0.5, 55 to 70 % of the colour was left.
+- **B × `specularPower` is the exponent of the highlight** in the red family (37 where 40 was expected). **The blue family ignores its B**: the
+  exponent is about 0.15 × `specularPower` whatever its map says (11 to 12.5 at a power of 80, 46 at 320). Its highlight is always wide, so give
+  blue a G of 0 or a surface that can take the glare.
+
+## What vanilla writes (census, added 2026-12-27)
+
+(claim: CLAIM-TEX-MULTI-CENSUS) 1,946 vanilla `Multi` materials:
+
+| | Buildings (1,266) | Vehicles (530) |
+| --- | --- | --- |
+| Mask, Stage9 and Stage10 | `tex1` (98.5 %) | `tex` (99 %) |
+| Black family (stages 0, 5, 11) | `tex` | `tex` |
+| Red family (1, 6, 12) | `tex` | `tex1` (69 to 83 %) |
+| Green family (2, 7, 13) | `tex` | `tex1` (64 to 79 %) |
+| Blue family (3, 8, 14) | `tex` | `tex` |
+| Repeats per axis | 1 in about 87 % | 1, or 0.75 on red (26 %) and 1.21 × 1.0 on green (31 %) |
+| `specular[]`, power, `diffuse[]` (medians) | 1, 80, 1 | 0.675, 2,500, 2.5 (4 in 39 %) |
+
+- **The gloss stages are `_dtsmdi`**: 2,691 stages with a `_dtsmdi` texture against 593 with a `_smdi`; the constant is
+  `#(argb,8,8,3)color(0.5,0,1,1,dtsmdi)`. Medians of 397 textures: R 0.50 (three quarters between 0.45 and 0.55), G 0.07 (quartiles 0.03 and 0.14),
+  B 0.58 (0.37 and 1).
+- The blue family of 474 of the 530 vehicle materials is the constant `color(0.1,0,0,1,dtsmdi)`: G is 0, so no highlight.
+- Stage9 is `_mc` in 86 %; 194 vehicle materials put a `_ca` there.
+- Masks are 45 % black, 24 % red, 16 % green and 14 % blue, and 12 % of the texels blend families (25 % on vehicles). In the car paint masks
+  that were read no channel reaches 1 (0.72 to 0.87 at most), so 21 to 29 % of the black family is always there, and it carries the gloss of the paint.
 
 ## Stage mapping
 
-| Family | Color | SMDI | NOHQ |
+| Family | Color | Gloss (`_dtsmdi`) | NOHQ |
 | --- | --- | --- | --- |
 | Black | Stage0 | Stage5 | Stage11 |
 | Red | Stage1 | Stage6 | Stage12 |
@@ -97,7 +133,7 @@ Shared stages:
 
 ## UV requirements
 
-In the [DESIGN] skeleton below, the two sets have these roles:
+In the [DESIGN] skeleton below, the two sets have these roles, as in vanilla buildings (vehicles do it the other way round, see the census above):
 
 - UVSet0 / `tex`: tiling coordinates for material textures.
 - UVSet1 / `tex1`: non-overlapping mask placement coordinates.
@@ -150,12 +186,12 @@ class Stage2 { texture="myaddon\data\green_co.paa"; texGen="2"; };
 class Stage3 { texture="myaddon\data\blue_co.paa"; texGen="3"; };
 class Stage4 { texture="myaddon\data\asset_mask_co.paa"; texGen="4"; };
 
-class Stage5 { texture="myaddon\data\black_smdi.paa"; texGen="0"; };
-class Stage6 { texture="myaddon\data\red_smdi.paa"; texGen="1"; };
-class Stage7 { texture="myaddon\data\green_smdi.paa"; texGen="2"; };
-class Stage8 { texture="myaddon\data\blue_smdi.paa"; texGen="3"; };
+class Stage5 { texture="myaddon\data\black_dtsmdi.paa"; texGen="0"; };
+class Stage6 { texture="myaddon\data\red_dtsmdi.paa"; texGen="1"; };
+class Stage7 { texture="myaddon\data\green_dtsmdi.paa"; texGen="2"; };
+class Stage8 { texture="#(argb,8,8,3)color(0.5,0,1,1,dtsmdi)"; texGen="3"; };
 
-class Stage9 { texture="#(argb,8,8,3)color(0,0,0,0,MC)"; texGen="0"; };
+class Stage9 { texture="#(argb,8,8,3)color(0,0,0,0,MC)"; texGen="4"; };
 class Stage10 { texture="#(argb,8,8,3)color(1,1,1,1,AS)"; texGen="4"; };
 
 class Stage11 { texture="myaddon\data\black_nohq.paa"; texGen="0"; };
@@ -176,7 +212,8 @@ class Stage14 { texture="myaddon\data\blue_nohq.paa"; texGen="3"; };
 - Using Multi for a small item that would be simpler with selections.
 - Assuming the mask uses `tex1` because the model has two UV sets.
 - Assuming Stage9 is always MC. In the two vanilla examples above it samples `tex` through `TexGen4` but the resources differ. The same donors use `tex1` for Stages 1/2, 6/7 and 12/13; Stage10 uses `TexGen4`/`tex` (`sedan_02_body.rvmat:147-150`, `niva.rvmat:147-150`). Check the target file, not just the shader name.
-- Supplying only color maps and losing per-family SMDI/NOHQ, which removes most of the benefit of Multi.
+- Supplying only color maps and losing per-family gloss/NOHQ, which removes most of the benefit of Multi.
+- Taking the linter warning `MULTI_MASK_NOT_TEX1` as an error on a vehicle: vanilla vehicles read the mask with `tex`.
 - Treating a generic shader tutorial as evidence for a particular DayZ asset.
 - (added 2026-11-30) A newer read of `P:\DZ` does find vanilla Multi materials: `sedan_02_body.rvmat` and `niva.rvmat`, and their damage/destruct variants, declare `PixelShaderID="Multi"` / `VertexShaderID="Multi"` (`P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_body.rvmat:7-8`, `sedan_02_body_damage.rvmat:7-8`, `sedan_02_body_destruct.rvmat:7-8`; `P:\DZ\vehicles\wheeled\offroadhatchback\data\niva.rvmat:7-8`, `niva_damage.rvmat:7-8`, `niva_destruct.rvmat:7-8`). Treat those assets as local references; the tutorial is still documentation, not proof of a particular asset.
 - Exporting source `.png`/`.tga` paths into the `.rvmat` instead of final `.paa`.

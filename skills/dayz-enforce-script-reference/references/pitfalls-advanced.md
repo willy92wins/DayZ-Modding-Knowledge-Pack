@@ -631,6 +631,8 @@ Then in script:
 
 *(Version-gated — works only on DayZ 1.26 and later.)*
 
+[EXACT][CLAIM-ENFORCE-DEFINES-LOAD-ORDER-130] Load order does not hide a CfgMods define from another mod: a define in the `defines[]` of one mod was seen by the scripts of a mod loaded before it in `-mod=`, on the client and on the server (DayZDiag 1.30.164484, 2026-12-27).
+
 ### Cross-mod `#ifdef` gates: use the CfgMods auto-define, NOT a manual `#define`
 
 The CfgMods `defines[]` (or just the implicit `#define <ModClassName>` from

@@ -25,6 +25,7 @@ DayZ uses a standard PBR-inspired texture pipeline. All procedural generation ta
 - **Purpose**: Controls material properties in three channels (DayZ Super shader SMDI packing)
 - **Format**: PNG, RGB mode
 - **SSOT**: Channel meanings live in `dayz-texture-pipeline/references/map-conventions.md` (SMDI packing). This file keeps local generator presets aligned to that packing.
+- **The levels below are placeholders until the rvmat is fixed**: a texel reflects `specular[]` × G × F0 and its highlight has the exponent B × `specularPower` (measured in game), so the same G is dull in one rvmat and a mirror in another. For levels that come with their constants use `dayz-texture-pipeline/references/pbr-to-super.md`: "A flat material, with constants instead of maps" for the look of a PBR source, and "What vanilla ships" to blend in.
 - **R channel (≈255 fixed)**: Keep near white unless cloning a vanilla exception. Measured LFPG/`_smdi` PAAs and BI Super shader agree R stays ~255.
 - **G channel (Specular intensity)**: 0=matte, 255=mirror-like reflective
   - Painted metal: ~80–100

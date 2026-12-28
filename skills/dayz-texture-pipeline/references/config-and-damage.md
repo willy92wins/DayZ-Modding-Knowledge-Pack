@@ -159,10 +159,22 @@ healthLevels[]=
 };
 ```
 
-A single-material array may leave the other faces on the base material at every health state. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+A face whose material is not in the first level keeps it at every health (next section).
 Vanilla also shows two variants worth copying instead of inventing: a level can be an empty
 array (`{}` at `P:\DZ\vehicles\wheeled\config.cpp:940`), and the 0-health entry can be the
 literal string `"hidden"` to make the part vanish (`:960` to `:962`).
+
+#### What the first level has to name (added 2026-12-28)
+
+(claim: CLAIM-TEX-HEALTHLEVELS-MATCH) **The material written in the `.p3d`**, not the one that `hiddenSelectionsMaterials[]` puts over it. Photographed:
+
+- Three test items took the materials of their twenty selections from `hiddenSelectionsMaterials[]` and named exactly those in the first level. Nothing changed at 60, 40, 20 and 0 % of health.
+- An item whose first level named the `.rvmat` of its model changed at every level.
+- Vanilla variants that put on a material of their own, in no level, do show the damage of their parent: the model carries the parent's material, and the parent's levels name it.
+
+So look the material up in Object Builder and write that one in the first level, also when a variant always covers it. When a level changes, the new material replaces whatever the configuration or a script had put
+on that face. The entries of the other levels go in the same order as the first; vanilla always keeps it, and another order was not tried. To photograph a level, wait some seconds after `SetHealth01`: 2 s later an
+item on the ground still showed the one before.
 
 **A re-skin can ship without authoring damage materials.** [EXACT] Each level picks its own path, so your material
 can sit in the healthy levels and the vanilla parent's `_damage` / `_destruct` in the low ones: the mod's AK-101
@@ -192,6 +204,26 @@ Vanilla Saiga evidence:
 - damage material Stage3 uses `dz\weapons\data\weapons_damage_generic_mc.paa`: `P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:35`.
 - destruct material Stage3 uses `dz\weapons\data\weapons_destruct_generic_mc.paa`: `P:\DZ\weapons\shotguns\saiga\data\saiga_destruct.rvmat:35`.
 - damage/destruct Stage3 uses 4x tiling: `saiga_damage.rvmat:39` to `:40`, `saiga_destruct.rvmat:39` to `:40`.
+
+### What vanilla changes between a material and its damage states (census, added 2026-12-27)
+
+(claim: CLAIM-TEX-DAMAGE-CENSUS) 949 `_damage` and 955 `_destruct` materials with the `Super` shader, each against its base material:
+
+| What changes | `_damage` | `_destruct` |
+| --- | ---: | ---: |
+| Stage3, the macro overlay | 94 % | 94 % |
+| Nothing but that | 63 % | 61 % |
+| Stage2, the detail map | 19 % | 18 % |
+| `specular[]` (median factor) | 19 % (× 0.67) | 21 % (× 0.58) |
+| `specularPower` | 14 % (× 0.80) | 15 % (× 0.71) |
+| Stage5, the `_smdi` | 7 % | 10 % |
+| Stage1, the normal | 4 % | 4 % |
+
+- Weapons change more than the overlay in half of the cases: `specular[]` in 27 and 28 % (× 0.62 and × 0.50), Stage2 in 32 %.
+- The overlays used most are `generic_damage_mc` (328), `weapons_damage_generic_mc` (193), `tops_damage_mc` (113), `vests_damage_mc` (80) and
+  `weapons_damage_metal_mc` (47), with a `_destruct` twin each. They read `tex` in 99 % and repeat once per axis in 72 %; 2 × 2 in 9 %.
+- The overlay does not touch the reflection (`pbr-to-super.md`), so a wrecked surface keeps shining like new unless `specular[]` or the
+  `_smdi` drops as well.
 
 ### Damage macro family and specular scale vary per asset (added 2026-11-30)
 

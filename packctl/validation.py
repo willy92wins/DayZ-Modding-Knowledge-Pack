@@ -705,12 +705,13 @@ _INLINE_CODE_PATTERN = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", re.DOTAL
 
 
 def _mask_inline_code(text: str) -> str:
-    return _INLINE_CODE_PATTERN.sub(
-        lambda match: "".join(
-            "\n" if character == "\n" else " " for character in match.group(0)
-        ),
-        text,
-    )
+    def replace(match: re.Match[str]) -> str:
+        span = match.group(0)
+        if "\n" not in span:
+            return " " * len(span)
+        return "\n".join(" " * len(line) for line in span.split("\n"))
+
+    return _INLINE_CODE_PATTERN.sub(replace, text)
 
 
 def _mask_inline_code_outside_fences(text: str) -> str:

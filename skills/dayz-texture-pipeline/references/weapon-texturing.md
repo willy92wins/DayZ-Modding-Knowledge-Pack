@@ -89,6 +89,21 @@ A6 albedo is a third to a half darker than vanilla's, and SNAFU sits between the
 are close in all three. These are sanity ranges, not targets: a weapon calibrated to the A6 medians reads darker
 than the vanilla guns beside it.
 
+### Worn edges in numbers (added 2026-12-27)
+
+(claim: CLAIM-TEX-EDGE-WEAR-CENSUS) 93 vanilla materials of weapons, attachments and tools, drawn at random. Convex edges and hollows were found in the `_nohq`,
+and the other maps read there, relative to the flat surface around them. Medians, quartiles in brackets:
+
+| | `_smdi` G | `_co` luma | `_smdi` B |
+| --- | --- | --- | --- |
+| Convex edges, all 93 | × 1.21 (1.03–1.79) | × 1.19 (1.06–1.50) | × 1.00 (0.90–1.04) |
+| Convex edges, the 48 with clear wear | × 1.78 (1.38–2.59) | × 1.41 (1.23–1.72) | × 1.00 |
+| Hollows, all 93 | × 0.83 (0.52–0.97) | × 0.88 (0.69–1.03) | × 1.00 |
+
+- **Vanilla draws wear with G and colour, and leaves B alone.** The line is 1 or 2 texels wide on each side of the edge at 1024.
+- Pistols and melee weapons are worn the most (G × 1.79 and × 1.76), long guns and attachments less (× 1.21 and × 1.22).
+- [DESIGN] Raise G together with the colour. Super lights a pale `_co` like plaster, so an edge that is only paler reads as chalk and not as bare metal.
+
 ### Common port trap: `_smdi` `G = B = _SpecMap` (plastic firearms)
 
 Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) before calibration:
@@ -96,6 +111,7 @@ Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) befo
 - `_co` luma (`p50 = 49.1`), `_nohq` (`127 / 128 / 248`) and all `SWIZ` tags matched vanilla.
 - Yet **`_smdi` G (specular) sat at `p50 = 136` (`p10 = 109`, `p90 = 166`; M4A1 `151`, AKM `150`)** — **3×–4.2× above vanilla** (`DZ\weapons` `46`, M4 `36`, AKM `58`, SNAFU `53`, A6 `44`) — because the importer copied the single-channel `_SpecMap` luminance into **both** `G` and `B` (`G == B`).
 - Even with `.rvmat` `specular[]` lowered from `{1,1,1,1}` to vanilla `{0.72,0.72,0.72,1}`, effective specular stayed **2.4×–3.8× too high** and every firearm read like shiny plastic.
+- Why G hurts so much: the sun highlight is `specular[] × G × F0 × specularPower` strong, up to a power of 137, and B cannot dim it (measured in game, `pbr-to-super.md`). A matt polymer needs a low `specularPower` of its own, so keep it in a different rvmat from the metal.
 - **Fix without losing gloss contrast or re-baking from source:** scale only the 6-bit DXT1 **G** endpoint (`c0`, `c1`) by `~0.35` (skipping any block where the edit flips `c0 > c1`, keeping `B` gloss untouched, and recomputing `AVGC` G), bringing `p50` to `~48–54` (size delta `< 0.5%` when re-compressed with `lzokay`).
 - **Automated check:** run `python scripts/paa_avgc_audit.py <mod_data_dir>` to flag `_smdi` G medians above vanilla p90 (`84`), `G == B` copies, and unexpected `SWIZ` tags.
 - **Neutral `Stage4`:** write `color(1,1,1,1,AS)`, vanilla's usual form. `color(0,1,1,1)` is neutral too (occlusion is G, here 1) and vanilla ships it, so it is not an error. No vanilla Super material leaves G below 1 untagged, as in `color(0.5,0.5,0.5,1)`; `scripts/rvmat_lint.py` warns about that (`SUPER_STAGE4_MISSING_AS_TAG`).
@@ -162,14 +178,18 @@ Constants follow the author more than the surface:
 - A6 is a template: ambient `{1,1,1,1}` in 559 of 577, specularPower 120 in 466, specular between 0.2 and 0.5.
 - SNAFU spreads specularPower over 40 to 100 (50 in 116 materials, 40 in 105, 100 in 84). 105 materials set
   ambient, diffuse and forcedDiffuse to 0.1882353 (`SNAFU:GCGN_Guns/Data/Attachements/FAL_magazine/data/magazine_fal_drum.rvmat:1-3`),
-  and 81 set ambient alpha to 0.01 (`SNAFU:Guns_01/Data/Spas12/Textures/NEW/MattMetal.rvmat:1`). What either
-  does on screen was not tested.
+  and 81 set ambient alpha to 0.01 (`SNAFU:Guns_01/Data/Spas12/Textures/NEW/MattMetal.rvmat:1`).
+  (claim: CLAIM-TEX-WPN-CONSTANTS-RUNTIME) Photographed on spheres, 2026-12-28: the three at 0.188 leave 60 to 67 % of the light on the lit side and more than double the shade, so the weapon
+  looks darker and flatter; keep `{1,1,1,1}`, `{1,1,1,1}` and `{0,0,0,0}`. An ambient alpha of 0.01 looks like 1. **An ambient alpha of 0 turns the object black** in the three lights that were tried.
+  `forcedDiffuse[]` by itself lights the shaded side as if the sun reached it (`pbr-to-super.md`), and there its fourth number does nothing.
 - In vanilla, the most common values are specular `{1,1,1,1}` (95 materials) and specularPower 100 (97) or
   120 (49).
 
 Two outliers are worth knowing. Four A6 glowing reticles put a zero `color(0,0,0,0,NOHQ)` in Stage1 instead of
 a neutral normal (`A6:A6_Optics/Optics/OpticReticleTextures/ScopeViews/AcogGlowing.rvmat:31`) and draw the
-emissive reticle in Stage8 with `texGen="0"` (`:106-109`); the effect on screen was not tested. A thermal
+emissive reticle in Stage8 with `texGen="0"` (`:106-109`). That is the way in which the game reads the
+map of Stage8 (`engine-visual-levers.md`); those reticles themselves were not tested. The zero normal is harmless only because they emit: on a sphere
+lit by the world it gives wrong light, from 0.6 to 5 times that of a flat normal and with its shaded side 7 to 40 times too bright (photographed 2026-12-28). A thermal
 `StageTI` appears in 3 vanilla weapon materials (`cmag100_ti_ca.paa`, `suppressor556_ti_ca.paa`,
 `herstal45tactical_ti_ca.paa`) and in neither mod.
 
@@ -237,9 +257,9 @@ The `healthLevels[]` side is in `config-and-damage.md`.
     and 9 inherit levels that list only the parent's materials. `B95_Black` is one of them: it sets
     `b95_painted.rvmat` (`VANILLA:firearms/b95/config.cpp:321-332`).
 
-  `config-and-damage.md` warns that inherited levels switch a re-skin back to the donor's materials. What the
-  engine draws on those 9 vanilla variants once their health drops was not tested. [DESIGN] Redeclaring
-  `healthLevels[]` with the variant's own damage materials, as A6 does, is the explicit choice.
+  Variants of this last kind do show damage (photographed 2026-12-28): `Mosin9130_Black`, `SKS_Black` and `M4A1_Green` at 40 % of health wear the `_damage` of their parent under their own colour texture. The engine looks for
+  the material of the model, not for the one that the variant put on top (`config-and-damage.md`, "What the first level has to name"). So a variant that only changes the colour needs nothing more. One whose
+  material matters, by its gloss or its relief, loses it at the first level that changes: redeclare `healthLevels[]` with damage materials of its own, as A6 does.
 
 ## Optics, lenses, reticles and lasers
 
@@ -297,9 +317,10 @@ it.
    `color(1,1,1,1,AS)` is fine, as vanilla uses it in 332 materials. A procedural Stage5 on a firearm body has
    no vanilla precedent.
 2. Size by category, as vanilla does: 2048 for weapon bodies, 1024 for attachments and magazines, 512 to 1024
-   for ammunition.
+   for ammunition. That is about 40 pixels per centimetre (`map-conventions.md`, "Pixels per centimetre in vanilla").
 3. Copy the rvmat of the closest vanilla weapon, including its fresnel and env, then check the AVGC medians
-   against the vanilla column, not a mod's.
+   against the vanilla column, not a mod's. From a PBR set, convert with `pbr-to-super.md`, and look for faces with
+   an AO of 0 that show when a magazine or an attachment comes off: they are black in game.
 4. Each base material gets `_damage` and `_destruct` that change Stage3 to the generic weapon macro. Both
    may also darken Stage2 DT, as vanilla does (0.4 at damage, 0.3 at destruct).
 5. Write one `camo` hidden selection per swappable zone. A `reddot` slot starts as `""`. `healthLevels[]` lists

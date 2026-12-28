@@ -27,6 +27,55 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - [Anchored item choices](skills/dayz-ui-development/references/anchored-item-choices.md) covers open-state measurements, inventory identity, preview stability and the final Back handler.
 
+- `dayz-mcp-verify`: `references/dayz-1-30-mcp-verify.md` gains what an input override of DayZDiag reaches
+  (DayZDiag 1.30.164484, 2026-12-27): the game's own view actions obey `UAInterface.SyncedOverride` on the
+  client, on foot and seated, but a mod's own script reads 0, `UAMoveForward` and `UAGetOver` do not move the
+  player, the server returns false, and `UAInput.ForceEnable` only feeds `Local*`. In the dayz-mcp version after
+  2.0 `input_trigger(kind="input")` drives actions, and `MCPHeldInput` is what a mod asks for its own key: with it
+  a mod helicopter took off, hovered, turned and landed. `SKILL.md` says when `UAInput` keys stay manual, and
+  without a clone of dayz-mcp `references/drive_ladder.py` uses the key file of a 2.0 install
+  (`%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key`). `dayz-aviation` links the door for a test flight,
+  `dayz-enforce-script-reference` adds that a `defines[]` entry is seen by a mod loaded before the one that
+  declares it in `-mod=`, and `dayz-test-ingame` adds the refusal `0x00020017` to its troubleshooting table.
+- `dayz-texture-pipeline`: `references/pbr-to-super.md` and `pbr_to_dayz.py --profile physical|weapon|tool`. The response of the
+  Super shader to `_co`, `_smdi`, `_as`, Stage6, Stage7 and `specularPower` was measured in game (2026-12-26, DayZDiag 1.30.164.484).
+  `physical` inverts it, so that the game shows the PBR source for any opaque material, with a `specularPower` taken from the roughness
+  map; `weapon` and `tool` copy the levels of 27 vanilla metals. Also: vanilla levels of 13 other kinds of material, how ImageToPAA
+  makes the smaller copies, and MatPBR measured in game. Without the option the output does not change. The rule of `physical` was
+  photographed on 2026-12-27 in six kinds of light: 12.0, 5.9 and 10.5 levels of error on metal and 6.4, 3.0 and 7.9 on the rest.
+- `dayz-texture-pipeline`, measured in game on 2026-12-27: what the four numbers of `emmisive[]` do by day and at night, the cutoff of
+  `AlphaTest32/64/128`, how `Multi`, `Skin`, `NormalMapSpecularMap` and other shaders answer to light, and lacquered paint. New vanilla censuses:
+  `Multi` materials, detail and macro maps, damage states, plants, skin and hair, worn edges, atlas padding, and pixels per centimetre. Also what each kind of
+  fault in a PBR source costs, what DXT costs each map, why an AO of 0 is black in game, a table of constants for flat materials, and how to convert a model that
+  has no metallic or roughness maps.
+- `dayz-texture-pipeline`, corrected: `_nopx` carries a height field (the guide took it for a normal without parallax), and the table of `_smdi` G and B by material is
+  gone, because those levels mean nothing without the constants of the rvmat. `Super` does blend by the alpha of the colour without any `renderFlags[]`
+  (the guide said that it ignored it).
+- `dayz-texture-pipeline`: a clean glass recipe with the exact curve of a pane, what each `renderFlags[]` is used for in vanilla, a colour map with holes at
+  half the size of a `_ca`, formats, sizes and memory per suffix, what the distant LODs of vanilla keep, and what a wrong blue channel, a wrong suffix or X kept in the
+  alpha does to a normal map.
+- `dayz-texture-pipeline`, new vanilla data: 52 glass materials, the 21,363 ground cells of the three worlds, and the tangent frame that the binarizer writes for
+  each vertex, with what a MikkTSpace bake loses under it (0.3° on weapons, 1.5° on clothes).
+- `dayz-texture-pipeline`: `references/engine-visual-levers.md`, what the engine offers beyond the seven stages of `Super`, photographed in DayZDiag 1.30.164.484 on
+  2026-12-27: an emissive map in `Stage8` (only in a material written with `TexGen` classes), cloth that the wind moves with `plantWind[]`, a layer of snow or dust from
+  above, material values changed from script (`.emat` yes, `.rvmat` no), the light tables of Chernarus, Sakhal and Nasdara, the light indoors, underground and through night
+  vision, `.edds` and `.dds` (they do not load on objects), procedural noise, flags and keys that do nothing, the cost of drawing each kind of material, and the entries of the
+  DayZDiag menu that switch off one light at a time. Water materials were only read.
+- `dayz-texture-pipeline`, measured in game on 2026-12-27: the game lights normal maps with the tangent frame stored in the `.p3d`; polished metal goes black under the
+  torches of the game (4 % of a white surface at roughness 0.1, 26 % at midday); each term of the `Super` formula on its own.
+- `dayz-texture-pipeline`, second round in game (2026-12-27 and 2026-12-28, DayZDiag 1.30.164.484), which settles most of what the first left open:
+  - water on a model of your own, with what each number of its `.emat` does, and depth drawn on a flat face with `parallaxScale` (not in `Super`, only between −1 and +1, with the height in the alpha);
+  - a light that comes on by itself at night: `emmisive[]` with a fourth number under 1; and an emissive map in a material with `uvSource`, by adding one `class TexGen0`;
+  - what each constant does in plants and in skin, a recipe for wool and felt, `SpecularMul 0.7` for `MatPBR` metal, the three vanilla lens materials, and a material with a colour of its own in `Stage0`;
+  - relief: mirroring or turning the UV of the model is safe, turning the texture in the material lights it from the wrong side;
+  - tools: two render modes of DayZDiag that show the bare colour and the direction of each point, and the inspection window of the inventory as a studio whose light never changes;
+  - decals need a gap of 0.1 mm; the 4096 copy of a texture is really drawn; a syntax error in an `.rvmat` stops a dedicated server, and `CfgConvert.exe` finds it.
+- `dayz-texture-pipeline`: `rvmat_lint.py` gives a warning, not an error, for a `Multi` mask that does not read `tex1`: 99 % of the vanilla vehicles read it with `tex`.
+- `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
+  `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.
+- `dayz-texture-pipeline`: `paa_convert.py` refuses a greyscale PNG. ImageToPAA converts one with exit code 0 and writes a broken texture.
+- `dayz-texture-pipeline`: `scripts/super_preview.py` draws how a `Super` `.rvmat` will look in DayZ under three measured lights, next to
+  its PBR source, without opening the game. Checked against 108 photographed spheres per light (2.2 to 6.8 levels of 255 per pixel).
 - `dayz-persistence`: `references/world-save-files.md`, the layout of the world's files in `storage_1/data`
   (`dynamic_NNN`, `vehicles`), what the start log says about `.bin`, `.001` and `.002`, how to count and compare worlds
   without the game, and how to convert an earlier save when a mod that wrote in a base class is gone. Read offline from
@@ -135,6 +184,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-texture-pipeline`, corrected by photographs: the interface draws an image with the numbers of the file, so UI textures need no curve (the guide supposed that it took linear data), and an
+  `.edds` written by hand is drawn if it carries the `ENF1` mark; `healthLevels[]` looks for the material written in the `.p3d`, not for the one that `hiddenSelectionsMaterials[]` puts over it; and the
+  layer projected from above follows the world, not the object.
+- `dayz-texture-pipeline`, corrections (2026-12-27): the alpha of a `_nohq` holds 255 − X, not X. The skeleton of a `Multi` material uses `_dtsmdi` in stages
+  5 to 8, as vanilla does, instead of `_smdi`. The checklist no longer asks every `Multi` mask to read `tex1` (vanilla vehicles read `tex`), nor
+  every map of an `.emat` to be a Resource ID. The `Multi` guide of `dayz-model-pipeline` says now what the shader cannot do.
+- `dayz-texture-pipeline` and `dayz-vehicles`: `Stage8` of `Super` is the emissive map, in 85 vanilla materials. The vehicle guide gave it to `SuperExt` and
+  advised to skip it, and the texture guide said that lighting only part of a surface needed a separate selection.
 - `dayz-mod-workflow`: E04, E05 and E10 of the error catalog are withdrawn. They called errors the `AS` tag of a Stage4
   color, alpha 1 in the Stage2 `DT` color and alpha 0 in `forcedDiffuse[]`, which is what most vanilla `Super` materials
   have. Section 4.6 and the checklist in `knowledge/vault-notes` say so too. Counted over the extracted game data

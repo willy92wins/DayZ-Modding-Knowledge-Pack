@@ -1,6 +1,7 @@
 from enum import IntEnum
 from pathlib import Path
 import struct
+import math
 
 from .binary import (
     BinaryReader,
@@ -217,11 +218,13 @@ def read_seanim_bytes(data):
             if not presence & presence_flag:
                 continue
             key_count = reader.unpack(frame_format)[0]
+            key_format = frame_format + str(components) + scalar_format
             record_size = frame_size + components * scalar_size
             reader.require_count(key_count, record_size, key_name)
             for _ in range(key_count):
                 frame_offset = reader.offset
-                frame = reader.unpack(frame_format)[0]
+                record = reader.unpack(key_format)
+                frame = record[0]
                 if frame >= frame_count:
                     raise AnimationFormatError(
                         "SEANIM_FRAME_INDEX",
@@ -229,17 +232,11 @@ def read_seanim_bytes(data):
                         % (frame, frame_count),
                         frame_offset,
                     )
-                values = []
-                for component in range(components):
-                    value_offset = reader.offset
-                    value = reader.unpack(scalar_format)[0]
-                    values.append(
-                        _finite_at(
-                            value,
-                            labels[component],
-                            value_offset,
-                        )
-                    )
+                value_offset = frame_offset + frame_size
+                values = list(record[1:])
+                if not all(map(math.isfinite, values)):
+                    for component, value in enumerate(values):
+                        _finite_at(value, labels[component], value_offset + component * scalar_size)
                 bone[key_name].append({"frame": frame, "value": values})
         bones.append(bone)
 
@@ -327,25 +324,24 @@ def write_seanim_bytes(document):
                                   bone_index, modifier))
 
     channels = (
-        ("position_keys", PRESENCE_POSITION, 3),
-        ("rotation_keys", PRESENCE_ROTATION, 4),
-        ("scale_keys", PRESENCE_SCALE, 3),
+        ("position_keys", PRESENCE_POSITION,
+         struct.Struct("<" + frame_format + "3" + scalar_format)),
+        ("rotation_keys", PRESENCE_ROTATION,
+         struct.Struct("<" + frame_format + "4" + scalar_format)),
+        ("scale_keys", PRESENCE_SCALE,
+         struct.Struct("<" + frame_format + "3" + scalar_format)),
     )
+    frame_struct = struct.Struct("<" + frame_format)
     for bone in bones:
         output.extend(struct.pack("<B", bone["flags"]))
-        for key_name, presence_flag, components in channels:
+        for key_name, presence_flag, key_struct in channels:
             if not presence & presence_flag:
                 continue
             keys = bone[key_name]
-            output.extend(struct.pack("<" + frame_format, len(keys)))
+            output.extend(frame_struct.pack(len(keys)))
             for key in keys:
-                values = key["value"]
                 output.extend(
-                    struct.pack(
-                        "<" + frame_format + str(components) + scalar_format,
-                        key["frame"],
-                        *values
-                    )
+                    key_struct.pack(key["frame"], *key["value"])
                 )
     for note in notes:
         output.extend(struct.pack("<" + frame_format, note["frame"]))

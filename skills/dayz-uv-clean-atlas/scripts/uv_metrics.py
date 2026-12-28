@@ -12,6 +12,9 @@ def count_uv_islands(obj):
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
     uv = bm.loops.layers.uv.active
+    if uv is None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        raise ValueError("No active UV layer")
     bm.faces.ensure_lookup_table(); bm.edges.ensure_lookup_table()
     parent = list(range(len(bm.faces)))
     def find(x):
@@ -19,16 +22,24 @@ def count_uv_islands(obj):
             parent[x] = parent[parent[x]]; x = parent[x]
         return x
     EPS = 1e-5
+    def uv_pair(f, v1, v2):
+        a1 = a2 = None
+        for lo in f.loops:
+            if lo.vert == v1:
+                if a1 is None:
+                    a1 = lo[uv].uv
+            if lo.vert == v2:
+                if a2 is None:
+                    a2 = lo[uv].uv
+            if a1 is not None and a2 is not None:
+                break
+        return a1, a2
     for e in bm.edges:
         if len(e.link_faces) != 2:
             continue
         f1, f2 = e.link_faces; v1, v2 = e.verts
-        def uvp(f, v):
-            for lo in f.loops:
-                if lo.vert == v:
-                    return lo[uv].uv
-            return None
-        a1, a2 = uvp(f1, v1), uvp(f1, v2); b1, b2 = uvp(f2, v1), uvp(f2, v2)
+        a1, a2 = uv_pair(f1, v1, v2)
+        b1, b2 = uv_pair(f2, v1, v2)
         if None in (a1, a2, b1, b2):
             continue
         if (a1 - b1).length < EPS and (a2 - b2).length < EPS:
@@ -40,28 +51,33 @@ def count_uv_islands(obj):
     return n
 
 
-def _uv_tris(obj):
+def _uv_tris(obj, need_3d=True):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
     uv = bm.loops.layers.uv.active
+    if uv is None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        raise ValueError("No active UV layer")
     tris3d = []; trisuv = []
     for f in bm.faces:
         loops = f.loops[:]
-        p3 = [l.vert.co.copy() for l in loops]
+        p3 = [l.vert.co.copy() for l in loops] if need_3d else None
         p2 = [l[uv].uv.copy() for l in loops]
         for i in range(1, len(loops) - 1):
-            tris3d.append((p3[0], p3[i], p3[i + 1]))
+            if need_3d:
+                tris3d.append((p3[0], p3[i], p3[i + 1]))
             trisuv.append((p2[0], p2[i], p2[i + 1]))
     bpy.ops.object.mode_set(mode='OBJECT')
     return tris3d, trisuv
 
 
 def mc_overlap(obj, spf=4):
-    _, tris = _uv_tris(obj)
+    _, tris = _uv_tris(obj, need_3d=False)
     def area(a, b, c):
         return abs((b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]))*0.5
     valid = [t for t in tris if area(*t) > 1e-12]
+    valid = [(tuple(a), tuple(b), tuple(c)) for a, b, c in valid]
     N = 128
     from collections import defaultdict
     grid = defaultdict(list)
@@ -124,6 +140,9 @@ def draw_layout(obj, path, size=1400):
     bpy.ops.object.mode_set(mode='EDIT')
     bm = bmesh.from_edit_mesh(obj.data)
     uv = bm.loops.layers.uv.active
+    if uv is None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        raise ValueError("No active UV layer")
     segs = []
     for f in bm.faces:
         loops = f.loops[:]; n = len(loops)
@@ -132,14 +151,13 @@ def draw_layout(obj, path, size=1400):
             segs.append((a.x, a.y, b.x, b.y))
     bpy.ops.object.mode_set(mode='OBJECT')
     buf = bytearray([255]) * (size*size*4)
-    def setpx(x, y):
-        if 0 <= x < size and 0 <= y < size:
-            o = (y*size+x)*4; buf[o]=0; buf[o+1]=0; buf[o+2]=0; buf[o+3]=255
     def line(x0, y0, x1, y1):
         x0=int(x0*(size-1)); y0=int(y0*(size-1)); x1=int(x1*(size-1)); y1=int(y1*(size-1))
+        b = buf; s = size
         dx=abs(x1-x0); dy=-abs(y1-y0); sx=1 if x0<x1 else -1; sy=1 if y0<y1 else -1; err=dx+dy
         while True:
-            setpx(x0, y0)
+            if 0 <= x0 < s and 0 <= y0 < s:
+                o = (y0*s+x0)*4; b[o]=0; b[o+1]=0; b[o+2]=0
             if x0==x1 and y0==y1:
                 break
             e2=2*err
@@ -150,7 +168,8 @@ def draw_layout(obj, path, size=1400):
     for (ax, ay, bx, by) in segs:
         line(ax, ay, bx, by)
     img = bpy.data.images.new("Lay", size, size, alpha=True)
-    img.pixels = [c/255.0 for c in buf]
+    lut = [v/255.0 for v in range(256)]
+    img.pixels = [lut[c] for c in buf]
     img.filepath_raw = path; img.file_format = 'PNG'; img.save()
     bpy.data.images.remove(img)
 

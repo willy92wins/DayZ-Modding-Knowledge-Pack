@@ -9,6 +9,7 @@ It contains no code from the GPL add-on. ``bpy`` is imported inside the
 functions so importing this module from pytest never needs Blender.
 """
 
+import copy
 import os
 import shutil
 import tempfile
@@ -210,16 +211,20 @@ def run_open(job, result):
         uv_mode = str(job.get("uv", "auto"))
         if uv_mode == "auto":
             uv_mode = "keep" if source_has_uv else "new"
-        uv_module.apply_uv(original, product, uv_mode, result)
+        after_uv = uv_module.apply_uv(original, product, uv_mode, result)
 
-        if int(job.get("bake_size") or 0) > 0:
+        has_bake = int(job.get("bake_size") or 0) > 0
+        if has_bake:
             bake_module.bake(
                 original, product, int(job["bake_size"]), out_dir, result,
                 diagonal,
             )
 
         result["topo"] = metrics.topo_stats(product)
-        result["uv"] = metrics.uv_stats(product)
+        if has_bake:
+            result["uv"] = metrics.uv_stats(product)
+        else:
+            result["uv"] = copy.deepcopy(after_uv)
         result["geo"] = metrics.geo_error(
             product, hp_vertices, hp_triangles, hp_bvh
         )

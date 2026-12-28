@@ -151,6 +151,65 @@ def test_mixed_quad_order_is_relation_mismatch_not_geometry_repair(tmp_path):
     assert findings[0]["observed"] == "MIXED"
 
 
+def test_quad_fast_path_accepts_unique_cyclic_mapping(tmp_path):
+    points = [(0, 0, 0), (2, 0, 0), (2, 1, 0), (0, 1, 0)]
+    source, target = _pair(
+        tmp_path,
+        points,
+        source_faces=((0, 1, 2, 3),),
+        target_faces=((1, 2, 3, 0),),
+    )
+    assert check_winding(source, target, _winding()) == []
+
+
+def test_quad_duplicate_single_choice_is_geometry_mismatch(tmp_path):
+    source_points = [
+        (0, 0, 0), (0.00005, 0, 0), (2, 0, 0), (0, 1, 0)
+    ]
+    target_points = [(0, 0, 0), (2, 0, 0), (2, 1, 0), (0, 1, 0)]
+    source, target = _pair(
+        tmp_path,
+        source_points,
+        target_points,
+        source_faces=((0, 1, 2, 3),),
+    )
+    with pytest.raises(PreflightError) as raised:
+        check_winding(source, target, _winding(tolerance=1e-4))
+    assert raised.value.code == "PREFLIGHT_WINDING_GEOMETRY_MISMATCH"
+
+
+def test_quad_ambiguous_tolerance_falls_back_to_unique_permutation(tmp_path):
+    source_points = [
+        (0, 0, 0), (0.25, 0, 0), (5, 5, 0), (0, 5, 0)
+    ]
+    target_points = [
+        (-0.25, 0, 0), (0.05, 0, 0), (5, 5, 0), (0, 5, 0)
+    ]
+    source, target = _pair(
+        tmp_path,
+        source_points,
+        target_points,
+        source_faces=((0, 1, 2, 3),),
+    )
+    assert check_winding(
+        source, target, _winding(tolerance=0.3)
+    ) == []
+
+
+def test_quad_ambiguous_duplicate_positions_is_geometry_mismatch(tmp_path):
+    points = [
+        (0, 0, 0), (0, 0, 0), (2, 0, 0), (0, 1, 0)
+    ]
+    source, target = _pair(
+        tmp_path,
+        points,
+        source_faces=((0, 1, 2, 3),),
+    )
+    with pytest.raises(PreflightError) as raised:
+        check_winding(source, target, _winding())
+    assert raised.value.code == "PREFLIGHT_WINDING_GEOMETRY_MISMATCH"
+
+
 def test_geometry_mismatch_is_invalid_evidence(tmp_path):
     source, target = _pair(
         tmp_path,

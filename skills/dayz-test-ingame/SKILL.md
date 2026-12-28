@@ -572,6 +572,7 @@ fine. Check the regex against a raw sample line before concluding the build is b
 | Symptom | Cause | Fix |
 |---|---|---|
 | Client kicked `0x00020005` | filePatching mismatch | `allowFilePatching = 1;` in serverDZ.cfg [DAYZ_INFRA.md §serverDZ.cfg — allowFilePatching = 1; obligatorio + §BattlEye — most common kick codes] |
+| Client refused `0x00020017` | `DayZDiag_x64.exe` client joining a `DayZServer_x64.exe` server (`EConnectErrorServer.CLIENT_DIAG`, `3_game/global/errormodulehandler/connecterrorservermodule.c:29`) | both ends `DayZDiag_x64.exe` (`-server` for the server), or the normal game for a normal server [EXACT][CLAIM-TEST-DIAG-CLIENT-REFUSED-130] |
 | VPP asks for a password despite a `SuperAdmins.txt` superadmin | `serverDZ.cfg` predates the `vppDisablePassword = 1;` default (generated before 2026-06-09); the existing-cfg path only re-checked `allowFilePatching` | launch now self-heals (appends `vppDisablePassword = 1;` if absent) + restart; or add it manually [session 2026-06-15] |
 | Kicked `0x00010002` | mismatched signatures | rebuild PBO; or `verifySignatures=0` (dev cfg already does) [DAYZ_INFRA.md §BattlEye — most common kick codes] |
 | "PlayerConnect will stay disabled" | mission empty / `-mission` not absolute | pass an absolute mission path [DAYZ_INFRA.md §Canonical invocation commands — Server diag]. On the native Linux `DayZServer` it is the reverse: use a relative `mpmissions/<name>` ("On Linux") |

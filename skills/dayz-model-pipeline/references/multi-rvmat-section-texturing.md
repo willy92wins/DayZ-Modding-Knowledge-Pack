@@ -18,6 +18,11 @@ material gets its own SMDI response (polished metal ≠ painted metal ≠ rubber
 of one global gray-plastic specular. A correct per-section roughness/gloss response
 beats decorative emissive effects.
 
+**Limits measured in game (2026-12-27)**: `Multi` never reflects the environment, so polished metal, chrome and glass
+need a `Super` section of their own; the blue family ignores the glossiness of its map, so keep matt materials out of
+blue; and the gloss maps are `_dtsmdi`, whose R multiplies the colour (0.5 is neutral). Numbers, and what vanilla
+writes in each stage, in `../../dayz-texture-pipeline/references/multi-rvmat-section-texturing.md`.
+
 ## How it works
 
 A low-res **RGB+Black mask** (painted on the model's UV layout) selects which of 4

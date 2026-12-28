@@ -16,7 +16,19 @@ for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 bpy.ops.wm.obj_import(filepath=IN_OBJ)
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-ob = max(meshes, key=lambda o: len(o.data.polygons))
+if len(meshes) != 1:
+    raise RuntimeError(
+        f"Expected exactly one imported mesh object with at least one polygon, "
+        f"but found {len(meshes)} mesh object(s). "
+        "Supply an OBJ containing one mesh object."
+    )
+ob = meshes[0]
+if len(ob.data.polygons) == 0:
+    raise RuntimeError(
+        f"Expected exactly one imported mesh object with at least one polygon, "
+        f"but mesh '{ob.name}' has 0 polygons (mesh objects=1). "
+        "Supply an OBJ containing one mesh object with at least one polygon."
+    )
 bpy.context.view_layer.objects.active = ob
 ob.select_set(True)
 print(f"IMPORTED: {ob.name} polys={len(ob.data.polygons)} uv_layers={[l.name for l in ob.data.uv_layers]}")
@@ -25,7 +37,8 @@ uv_metrics.score_and_render(ob, OUT_DIR, TAG + "_raw")
 
 n_isl, n_pan, n_str, n_spk = uv_shelf_pack.shelf_pack(ob.data)
 print(f"SHELF_PACK: islands={n_isl} panels={n_pan} strips={n_str} specks={n_spk}")
-os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
+out_blend_dir = os.path.dirname(OUT_BLEND) or "."
+os.makedirs(out_blend_dir, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 uv_metrics.score_and_render(ob, OUT_DIR, TAG + "_shelf")
 print("DONE_AUDIT_PARTUV")

@@ -37,9 +37,15 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+# The key file of a clone of dayz-mcp if there is one; otherwise where an install without a clone leaves it.
+# Only `packctl promote` writes the real folder in the placeholder. If this copy still has the placeholder and
+# you use a clone, set DAYZ_MCP_KEYFILE.
+_CLONE_KEYFILE = r"<dayz-projects>\DayZ_MCP_dev\tools\.dayz_mcp.key"
 DEF_KEYFILE = os.environ.get(
     "DAYZ_MCP_KEYFILE",
-    r"<dayz-projects>\DayZ_MCP_dev\tools\.dayz_mcp.key",
+    _CLONE_KEYFILE
+    if os.path.isfile(_CLONE_KEYFILE)
+    else os.path.join(os.environ.get("LOCALAPPDATA", ""), "DayZ_MCP", "dayz_mcp.key"),
 )
 
 # first_block (MCPBridge.c:589-708) -> SUB_BRZ taxonomy fix anchor (skill dayz-vehicles, references/).

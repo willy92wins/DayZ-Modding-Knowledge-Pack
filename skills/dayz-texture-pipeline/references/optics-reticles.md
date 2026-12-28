@@ -39,7 +39,7 @@ This was read in the `P:\scripts` copy behind the pack's DayZ 1.30.164423 line n
 | --- | --- | --- |
 | `nodiffuse.rvmat` | Super, no diffuse, procedural CA, `NoReceiveShadow` | `P:\DZ\weapons\attachments\optics\data\nodiffuse.rvmat:2-12`, `:15` |
 | `opticview_default.rvmat` | Super, procedural CA/NOHQ/DT/MC/AS/SMDI plus fresnel and CO stages | `P:\DZ\weapons\attachments\optics\data\opticview_default.rvmat:7-99` |
-| `collimdot.rvmat` | Super + `AddBlend`, `emmisive[]={8,8,8,1}`, red dot in Stage8 | `P:\DZ\weapons\attachments\optics\data\collimdot.rvmat:4`, `:9-12`, `:97-99` |
+| `collimdot.rvmat` | Super + `AddBlend`, `emmisive[]={8,8,8,1}`. It names a red dot in Stage8, but its stages carry `uvSource`, and then the game ignores Stage8: on a sphere the whole surface shone (photographed 2026-12-27, `engine-visual-levers.md`). The shape of the reticle has to come from the texture of the face | `P:\DZ\weapons\attachments\optics\data\collimdot.rvmat:4`, `:9-12`, `:97-99` |
 | `nodiffuse_glowing.rvmat` | Super, `emmisive[]={3,3,3,1}`, `NoReceiveShadow` | `P:\DZ\weapons\attachments\optics\data\nodiffuse_glowing.rvmat:4`, `:8-11` |
 | `tritium_medium.rvmat` | Super + `AddBlend`, `emmisive[]={1.25,1.25,1.25,1}` | `P:\DZ\weapons\attachments\optics\data\tritium_medium.rvmat:5`, `:10-13` |
 | `lensglass_clearer.rvmat` | lens glass; `renderFlags[]={"NoZWrite"}` (keyword lower-case, value capitalised) | `P:\DZ\weapons\attachments\optics\data\lensglass_clearer.rvmat:9-12` |
@@ -58,9 +58,9 @@ to it — same hash — which is where those constants come from (Moon: lensfix/
 none of the nine rvmats in that folder, itself included, references an `env_` map at all. What the mod
 contributes is the wiring: that rvmat written last in `hiddenSelectionsMaterials[]`, the slot of the glass
 selection `zbytek` (Moon: lensfix/config.cpp:45), on ten vanilla optics re-declared whole rather than inherited,
-because one entry of an inherited array cannot be swapped in place. [INFERRED] That `specular` 0 plus a black Stage7 is what removes the
-glint is the arrangement the vanilla file makes, not measured here: put the optic beside a vanilla one at several
-hundred metres before shipping. Keep the rest of the glass constants from the family you copied — `specularPower`
+because one entry of an inherited array cannot be swapped in place. (claim: CLAIM-TEX-LENS-RUNTIME) Photographed on spheres, 2026-12-28: `lensglass_noreflect` shows
+neither the highlight of the sun nor the sky; `lensglass_clearer`, a small highlight and a weak reflection; and `lensglass_sepia`, a larger highlight and
+a strong blue sky towards the edge, like the coating of a real lens: it comes from `fresnel(0.7,0.01)` with `specular[]={3,4,8,1}`. The glint of a real optic at several hundred metres was not photographed. Keep the rest of the glass constants from the family you copied — `specularPower`
 is 1,000 here, 2,500 on `niva_glass`.
 
 ## Zoom and FOV (added 2026-11-30)

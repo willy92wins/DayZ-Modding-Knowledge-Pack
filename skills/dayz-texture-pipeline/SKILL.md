@@ -1,6 +1,6 @@
 ---
 name: dayz-texture-pipeline
-description: Use when working with DayZ textures, .paa files, .rvmat materials, _co/_nohq/_smdi/_as/_mc/_dt maps, hiddenSelectionsTextures, hiddenSelectionsMaterials, material swaps, damage/destruct materials, emissive lights, glass, penetration materials, Multi shader masks, uvTransform, TexView/ImageToPAA, Blender/Substance texture export, or native PBR materials (MatPBR shader, .emat files, metallic/roughness/albedo maps) for DayZ.
+description: Use when working with DayZ textures, .paa files, .rvmat materials, _co/_nohq/_smdi/_as/_mc/_dt maps, hiddenSelectionsTextures, hiddenSelectionsMaterials, material swaps, damage/destruct materials, emissive lights and emissive maps, lights that come on by themselves at night, glass, water surfaces, depth on flat walls (parallax), decals, plants and skin, cloth that waves with the wind (plantWind), projected snow, images for menus and HUD, penetration materials, Multi shader masks, uvTransform, TexView/ImageToPAA, Blender/Substance texture export, or native PBR materials (MatPBR shader, .emat files, metallic/roughness/albedo maps) for DayZ.
 ---
 
 # DayZ Texture Pipeline
@@ -18,29 +18,29 @@ Use this skill to design, edit, validate, and package DayZ texture/material work
    - health visual states: damage/destruct `.rvmat` through `healthLevels[]`;
    - bullet/surface response: collision LOD penetration `.rvmat` with `.bisurf`;
    - many tiled materials on one static mesh: Multi shader only after section count and UV requirements justify it;
-   - source is an authored metallic/roughness PBR set and damage-overlay/terrain support is not needed: MatPBR `.emat` route — community-verified, not Bohemia-documented; prefer Super/`.rvmat` when either is required.
+   - source is an authored metallic/roughness PBR set: convert it to Super with `scripts/pbr_to_dayz.py --profile physical` (`references/pbr-to-super.md`). The MatPBR `.emat` route takes the maps as they are, without damage overlay or terrain, and photographed in game it was further from the source (`references/matpbr-emat-pipeline.md`).
 3. Treat `_nohq` as DirectX/Y- for DayZ. If the source normal is OpenGL/Y+, invert the green channel before final DayZ export.
    **Measure a candidate for the source's convention, then confirm it; do not guess it from where the asset came from** (added 2026-10-03). `python scripts/normal_convention.py --normal <normal.png> --albedo <albedo.png>` takes two independent readings and proposes a convention only when they agree. The albedo reading looks at the albedo's dark grooves: across a hollow, d(nx)/dx and d(ny)/dy have the same sign in DirectX and opposite signs in OpenGL, and the red channel calibrates the sign of the groove signal. The curl reading needs no albedo: the slopes of a height field have no curl, under one convention only; it names a convention only when its two median residuals differ by more than one 8-bit step of the normal (2/255), a heuristic floor: on nearly flat normals rounding to 8 bits alone moves them about that much, and more where the normal tilts. The candidate must also hold across a 6×6 grid of blocks, each block read with the same thresholds: at most 1 block in 10 of those that vote may name the other convention for the curl reading, and 1 in 3 for the albedo reading (added 2026-10-04 after a flat brick decal and a cloth bag read OpenGL on vanilla maps with readings that agreed on the whole map but not block by block). Exit 0 prints a candidate, `DirectX` or `OpenGL` (both readings agree, stable across the blocks); exit 2 is `INCONCLUSIVE` (they disagree, one has no signal, or the blocks disagree); exit 1 is bad input. Convert a `.paa` to PNG with ImageToPAA first. **A candidate is not proof**: the cross-family review (2026-10-03) built known-DirectX maps that both readings call OpenGL, a valid tangent-space bake on a sphere patch and undersampled tileable detail; the block check cannot see an error that is the same in every block, such as that tileable detail. Confirm a candidate another way before inverting the green: the baker's export setting, or a render under a raking light in which a known groove reads as a groove. **The raking light confirms only if it crosses V** (known limit, review round 3): the green changes the shading only through the light's V component, so a light parallel to U renders the map and its inverted-green copy identically, and so does a groove that runs along V under any light. Use a light from the top or the bottom of the texture on a groove that runs along U, and check that the inverted-green copy reads that groove as a ridge; two renders that look the same are inconclusive, not a confirmation (`references/map-conventions.md`). Measured on LFPowerGrid's heater, a Sketchfab asset: the albedo reading gave red −0.130, green −0.085 over 491,775 pixels (2026-09-21) and the curl reading a median residual of 0.013 under DirectX against 0.024 under OpenGL (2026-10-03), candidate **DirectX**, not confirmed another way and not checked in game. On 284 vanilla pairs not used to design the block check, it gave 157 `DirectX`, 119 `INCONCLUSIVE` and 8 `OpenGL`, all 8 consistent with OpenGL by their own features (2026-10-04). **Known limit, accepted by the Pack owner on 2026-10-04:** a map that mixes the two conventions inside every block passes the block check. Vanilla `kancel_008_nohq` (glass panes DirectX by their own edges; hinge bolts and window frames OpenGL) reads OpenGL with stable blocks. Over the three vanilla samples (848 pairs) that is 1 wrong candidate in 502, 0 in the 165 not used for the design, with no N1 error and about 41 % `INCONCLUSIVE`. Check features of known relief of more than one kind before inverting a channel. The albedo reading alone is also wrong, with strong correlations, on a flat surface that curves one way along x and the other along y; the curl reading alone has no signal on a surface that is a sum of one function of x and one of y. Inverting the green channel only flips both readings, so it is no control: the controls are the fixtures of known convention in `tests/test_normal_convention.py`. An `OpenGL` candidate only says that the green disagrees with the red: a map whose red is inverted against the real relief reads the same, and inverting its green then turns the relief upside down (two vanilla maps, 2026-10-04). Check red on a recessed joint of known relief before choosing the channel (`references/map-conventions.md`).
-   **Packing `[MECHANISM VERIFIED]` (vanilla `hatchback_02`/`sedan_02` `_nohq` mip 128 raw, 2026-08-30; same layout on two LFQuad2 maps the same night):** shipped `_nohq` is DXT5nm, not RGB-in-DXT5. Stored `(R,G,B,A)=(0,Y,Z,X)` with `TAGG SWIZ 05 04 02 03`; **X lives in alpha**. `ImageToPAA` with a `_nohq` filename deswizzles to RGB `(X,Y,Z)`. Measure amplitude/relief on that PNG, never on the raw DXT block. Do not infer packing from the suffix: read the current file **and** a vanilla `_nohq`.
+   **Packing `[MECHANISM VERIFIED]` (vanilla `hatchback_02`/`sedan_02` `_nohq` mip 128 raw, 2026-08-30; same layout on two LFQuad2 maps the same night):** shipped `_nohq` is DXT5nm, not RGB-in-DXT5. Stored `(R,G,B,A)=(0,Y,Z,255−X)` with `TAGG SWIZ 05 04 02 03`; **alpha holds X inverted**. `ImageToPAA` with a `_nohq` filename deswizzles to RGB `(X,Y,Z)`. Measure amplitude/relief on that PNG, never on the raw DXT block. Do not infer packing from the suffix: read the current file **and** a vanilla `_nohq`.
    **Sign if height comes from albedo luminance:** dark pixels are valleys. A dark seam that comes out as a ridge is an inverted mold. Confirm with a 1D sweep across a known dark line (entering a horizontal groove: R>128; leaving: R<128; use G for a vertical sweep). Recalibrate Sobel gain per atlas — copying a strength that worked at another resolution or contrast overshoots. An exaggerated normal looks worse than a weak one. Detail: `references/map-conventions.md`.
 4. Copy the closest vanilla `.rvmat` category first. Do not invent absolute stage constants when vanilla examples diverge by asset class.
    The same holds for map levels (added 2026-11-02): before choosing `_smdi`, `_as` and `_co` levels, measure the closest
    vanilla asset of the same family whose rvmat constants match yours. The generic SMDI table is far brighter than the
    vanilla motorbike body measured (`references/map-conventions.md` §Calibrating against a vanilla asset of the same family).
 5. Mark templates as `[DESIGN]` until adapted to the real addon paths, selections, UV sets, and verified vanilla reference.
-6. **UI textures (loading screens, menu backgrounds, map images): NEVER change the tone curve on the strength of an offline model — the engine's transfer function must be MEASURED from a screenshot first** (added 2026-08-21, rewritten same day after the first version shipped a regression).
-   - **What is measured**: a mod running in production carried a full `sRGB→linear` decode on its source. An offline model built from a vault note ("1.29 washes UI by +35% luma, contrast 76→58", Bohemia T198202) said this was a ~4x overshoot, so it was replaced with a gentle photographic curve. **In-game the result was much brighter than before** — the user's report, the only real datum in the whole exercise. Working backwards, `linear→sRGB` on the old texture predicts a render of 132.31 against a source median of 132.51: an exact cancellation. So the engine plausibly treats the UI `.paa` as LINEAR data and encodes it for display, making `sRGB→linear` on the source the correct inverse and the note's "+35%" model wrong or measured on something else.
+6. **UI textures (loading screens, menu backgrounds, map images): export them like any picture for a screen, with no curve of your own.** An `ImageWidget` draws the numbers of the file, at any hour and exposure, and blends transparency as light (photographed 2026-12-28 in 1.30.164.484; `references/engine-visual-levers.md`, "Images of the interface").
+   - **An earlier version of this rule said the opposite.** It deduced from one production mod that the interface takes linear data and encodes it. The photographs do not bear it out: a source passed through `sRGB→linear` is simply drawn darker, and in an 8-bit DXT1 its shadows break into bands as well.
    - **Start from source colours on the 1.30 loading screen.** A 1.30.164289 login background rendered close to source luminance without compensation. Check an opaque, unmasked patch first. Compare source, decoded package and on-screen capture before changing the curve. A legacy pre-darkened image can now render too dark. Isolate masks and blending separately. <!-- claim: CLAIM-QUEUE-531-DAYZ-TEXTURE-PIPELINE -->
-   - **Second-order trap worth knowing**: storing linear data in an 8-bit DXT1 texture starves the shadows, and the engine's gamma expansion then amplifies exactly that quantization. Measured on the production mod: raw DXT1 error averaged 2.64/255, but in DISPLAY space it hit mean 7.46 / max 77 in the darkest 18% of the image — blotchy, banded shadows that read as "the picture looks a bit off" while the overall tone is perfect. If the linear-storage route is correct, the fix for that is precision (uncompressed/higher-bit PAA, or dithering before encode), NOT a tone change.
-   - **Gate**: decode the shipped `.paa` back and compare its luma median against the source — a build script that "ran fine" proves nothing about the curve it applied. And an offline round-trip never predicts the render: look at it in-game before believing any of this.
+   - **Gate**: decode the shipped `.paa` back and compare its luma median against the source — a build script that "ran fine" proves nothing about the curve it applied. Then look at it in game.
    - **Power-of-two is an `ImageToPAA.exe` limit, not an engine limit.** The tool rejects 2048×1152 and 1920×1080 with `Error (Img is not of power of 2 size)`, yet non-POT `.paa` load fine at runtime (the loading-screen mask that ships in these mods is 1920×1080). Consequence: forcing a 16:9 source into 2048×1024 costs ~12.5% vertical stretch — budget a crop or another encoder before promising 16:9.
 
 7. **For a UI texture (loading screens, menu backgrounds, map images): use a `.paa` from `ImageToPAA.exe`; do not ship a hand-written `.edds`.**
-   - **What failed**: a Python-written `.edds` did not render — not self-contained LZ4, not a structural clone of a production file with the same tags, not `COPY`. `LoadImageFile` returned `true` in every case, so the log does not catch it. A Python round-trip `max_diff=0` does not predict the render; look at it in-game.
+   - **What failed**: several Python-written `.edds` did not render, and `LoadImageFile` returned `true` in every case, so the log does not catch it. One with the `ENF1` mark described below, uncompressed (`COPY`) and without alpha, was drawn correctly (photographed 2026-12-28); one without the mark came out scrambled.
    - **What worked**: a `.paa` from DayZ Tools `ImageToPAA.exe`, referenced from script. First try. ~1 MB vs ~14 MB. 2048×1024 accepted; 1536×1024 rejected as not power-of-two.
    - **Decoder is for INSPECTING a foreign `.edds`, not for writing one.** Six production files decoded with `max_diff=0` on mip 0 vs their source PNG. Runtime layout: 128-byte DDS header (loading-screen backgrounds were BGRA8 uncompressed: `pf.flags 0x41`, R=`0x00FF0000`, A=`0xFF000000`; mips = floor(log2(max(w,h)))+1); from offset 128, 8 bytes per mip = `tag`(4) + uint32 size, tag `'COPY'` (raw) or `'LZ4 '`, smallest mip first, then payloads in the same order. DayZ Tools has no CLI writer; production files come from Workbench PNG import (the `.meta` records it).
    - **LZ4 slices are linked blocks.** A `'LZ4 '` payload is `uint32` uncompressed mip size, then 65536-byte slices each prefixed by compressed size with `OR 0x80000000` on the last. Slice 0 decompresses alone; later slices fail with "corrupt input or insufficient space" unless the previous slice is passed as dictionary (`lz4.block.decompress(data, uncompressed_size=n, dict=prev)`). That error reads as a size bug and is not.
    - **A Workbench-exported `.edds` carries an `ENF1` tag, and its 32 bpp does not describe the payload.** [EXACT] All eight `.edds` of the mod are `DDS ` + the standard 124-byte header, and `reserved1[1]` at offset `0x24` holds `ENF1`, where a plain DDS writer leaves zeros; the pixel format says `dwRGBBitCount 32`, `pf.flags 0x41` on two files and `0x40` on the six particle maps, no FourCC — yet from offset 128 the mips are `COPY`/`LZ4 ` blocks, and the files run 0.35-1.95 MB where uncompressed RGBA32 would be 22 MB for a 2048² 12-mip map (`moon_vein_3.edds` is 1.95 MB) (Moon: data/utes_deepmap_co.edds:1). Two consequences: do not size-check a `.edds` as `w*h*4` — a good file will look corrupt — and `ENF1` is a reliable "exported by Enfusion tooling" marker when auditing a downloaded mod. The rule above still holds: ship `.paa` for UI. What the mods show is the split — `.paa` nearly everywhere, `.edds` only for the water depth map, six particle textures and one UI atlas read from an imageset (Moon: moongear/gui/moon_slots.imageset:7).
+   - **On an object neither `.edds` nor `.dds` loads** (photographed 2026-12-27, files written by hand): in a stage of an `.rvmat` or as the texture of a face the object is drawn flat grey and the log says nothing. Use `.paa` (`references/engine-visual-levers.md`, "Image formats").
 
 ### Material and atlas preflight (added 2026-08-31)
 
@@ -59,8 +59,9 @@ and overlay the affected faces first.
    - damage/destruct: use `references/config-and-damage.md`;
    - glass, emissive, or penetration: use `references/rvmat-cookbook.md`;
    - Multi material masks: use `references/multi-rvmat-section-texturing.md`;
+   - PBR source (metallic/roughness) that has to end in a Super material: read `references/pbr-to-super.md` and run `scripts/pbr_to_dayz.py --profile physical`;
    - weapon, attachment, magazine or optic: read `references/weapon-texturing.md` (what vanilla and two large weapon mods ship, and a checklist) before choosing sizes, constants and damage materials;
-   - native PBR source (Substance/Quixel/AI-generated metallic-roughness sets), no damage overlay or terrain needed: use `references/matpbr-emat-pipeline.md`.
+   - native PBR shader wanted (metallic/roughness maps as they are, no damage overlay or terrain): use `references/matpbr-emat-pipeline.md`.
 4. Export textures using the map conventions in `references/map-conventions.md`.
 5. Validate with `references/validation-checklist.md` and, where useful, run:
 
@@ -79,12 +80,14 @@ Then replace every placeholder with verified real paths.
 ## Reference loading guide
 
 - `references/map-conventions.md`: texture suffixes, normal map orientation, SMDI packing, metallic→specular (G) conversion, calibration against vanilla, terrain tiles and export notes. For a colour or gloss mismatch, use the [paired Super material tests](references/map-conventions.md#comparing-a-super-material-with-its-preview-in-game). For [triangular patches after simplifying a visual LOD](references/map-conventions.md#triangular-patches-after-simplifying-an-atlas-mesh), compare UV coverage and include edges.
-- `references/rvmat-cookbook.md`: Super, flat, emissive, glass, penetration, and common stage patterns.
-- `references/config-and-damage.md`: `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `healthLevels[]`, vehicle light material swaps.
+- `references/rvmat-cookbook.md`: Super, flat, emissive (with the light that comes on by itself at night), glass, plants and skin with what each constant does, a material with its own `Stage0`, penetration, and common stage patterns.
+- `references/config-and-damage.md`: `hiddenSelectionsTextures[]`, `hiddenSelectionsMaterials[]`, `healthLevels[]` and what its first level has to name so that damage shows, vehicle light material swaps.
 - `references/multi-rvmat-section-texturing.md`: enriched Multi shader reference with RGB+black mask mapping and UV requirements.
 - `references/validation-checklist.md`: review gates before packaging or handing off.
 - `references/vehicle-materials-and-color-variants.md`: shader choice (Super when faces have a _co vs NormalMapSpecularMap for constant-color/no-_co parts), tiled detail for overlapping/un-baked UVs, _nohq DirectX Y- orientation, and the color-variant subclass pattern (`color` hidden selection).
-- `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented — read the Evidence section before treating any claim as settled.
+- `references/matpbr-emat-pipeline.md`: native PBR route via the MatPBR shader — `.emat`/`.rvmat` pairing, required albedo/normal/roughness/metallic/AO maps, env cubemap prep, Workbench import steps, glass presets, and hard limitations (no damage overlay, no terrain). Community-verified, not officially documented; its section "Measured in game" has what was photographed in DayZ (metal without an `EnvReflMap` comes out nearly white).
+- `references/pbr-to-super.md`: from a metallic/roughness set to `_co`, `_smdi`, `_as` and rvmat constants, for metal, wood, plastic, cloth and any other opaque material. Read it before converting a PBR source or choosing `_smdi` levels or `specularPower`. It has the response of the Super shader measured in game, the `--profile physical|weapon|tool` option, the levels that vanilla ships per material, constants for an even material that needs no maps, what to do when there is no metallic or roughness map, and why PBR metal comes out like plaster and matt things like wet plastic.
+- `references/engine-visual-levers.md`: what the engine offers beyond the seven stages, photographed in game: emissive map (`Stage8`, with a `TexGen` class), cloth moved by the wind (`plantWind[]`), a layer of snow or dust from above, material values from script (`.emat` yes, `.rvmat` no), depth on a flat face (`parallaxScale`), water on a model of your own, number by number, the light of each map, indoors, underground, through night vision and in the inspection window of the inventory, formats that do not load on objects (`.edds`, `.dds`), how the interface draws an image, procedural noise, decals, flags and keys that do nothing, what each kind of material costs to draw, and how to look inside a material with DayZDiag: one light at a time, the colour alone, or the direction of each point.
 - `references/weapon-texturing.md`: census of vanilla `DZ\weapons`, SNAFU Weapons and an A6 pack (2026-12-07) — map formats, `_co` size by category, header (AVGC) calibration ranges, Stage4 to Stage7 practice (no vanilla firearm uses a procedural Stage5), damage macros, selection and colour-variant patterns, lenses and script-driven reticles, and a checklist for a new weapon pack.
 
 ## Stop and ask
@@ -104,7 +107,7 @@ Empirical pattern verified on LFInfectedBig S5 (5 iterations × 4 distinct gotch
 
 ### Pre-bake (geometry)
 
-- [ ] **Triangulate `low` BEFORE bake**. Otherwise, bake tangents (computed on quads) ≠ tangents engine uses when rendering (which are on triangles) → misaligned normals at runtime.
+- [ ] **Triangulate `low` BEFORE bake**. Otherwise, bake tangents (computed on quads) ≠ tangents engine uses when rendering (which are on triangles) → misaligned normals at runtime. The frame that the game stores, and what a MikkTSpace bake loses under it: `references/map-conventions.md`, "The frame that the relief is read in". Keep U and V at right angles.
 - [ ] **`bbox_dims(low_source) == bbox_dims(high_source)`** (±1 mm). If they differ (typical after re-pose / conform of low), bake in a **pose where they match** (BakeProxy = topo+UV of final low with positions of low pre-conform or pre-rig). Tangent-space normal map is pose-invariant with same topo+UV. Detail: LL-159 in `lessons-learned.md`.
 - [ ] **`high` visible, EVERYTHING else HIDDEN** in scene (other passes, internal ChestBones, proxies). Otherwise, AO and normal collect occlusion/surfaces they shouldn't.
 - [ ] **`low`**: `customdata_custom_splitnormals_clear` + `normals_make_consistent(inside=False)` + `shade_smooth`. Without this, normals inherited from retopo/voxel-remesh remain inconsistent → arbitrary dark AO.
@@ -177,8 +180,9 @@ Borrowing a vanilla `.rvmat` also borrows mesh-specific baked data. Its Stage4 `
 patches from the donor mesh onto a custom model and look like broken lighting or normals; Stage5
 `_smdi` carries the same reuse risk. Check the coordinate source too: the measured Stage4 uses
 `uvSource="tex1"`, a second UV set that many custom MLODs do not have. Measuring the map over the
-model's UV0 window does not prove what the shader samples. Engine behavior when UV1 is absent remains
-unverified.
+model's UV0 window does not prove what the shader samples. On a model with a single UV set `tex1` reads
+that one, the same as `tex` (photographed 2026-12-27 in Stage3 of a `Super`), so a borrowed Stage4 lands
+on your UV0 with the shadows of the donor.
 
 To remove donor AO, use the vanilla-proven neutral stage:
 
@@ -443,7 +447,7 @@ engine holds material (not a normalized vanilla path, which was expected), and o
 
 ## A selection the log calls painted can be hidden by config (SP-445, added 2026-09-28)
 
-[EXACT] `hiddenSelectionsTextures[] = {""}` in config HIDES the selection — the script-side material/texture apply then succeeds and still nothing renders. Vanilla precedent: `XmasLights.HideOnItem` clears selection textures and materials with `""` (`xmaslights.c:94-103`), and `Blowtorch` hides its flame with `SetObjectTexture(0, "")` (`blowtorch.c:48-51`) (DayZ 1.30.164014 Exp). A selection whose material is swapped from script must declare its REAL texture in config, like `BatteryCharger` (`gear_camping/DZ/gear/camping/config.cpp:6993-6995`). [DESIGN] If the emissive must stay visible over a dark `_co` region, also switch that selection to a bright procedural colour texture (`#(argb,8,8,3)color(r,g,b,1,CO)`); not yet verified in game on its own.
+[EXACT] `hiddenSelectionsTextures[] = {""}` in config HIDES the selection — the script-side material/texture apply then succeeds and still nothing renders. The exception is a material with a `Stage0` of its own, whose picture then shows (photographed 2026-12-28, `references/rvmat-cookbook.md`, "A material with its own `Stage0`"). Vanilla precedent: `XmasLights.HideOnItem` clears selection textures and materials with `""` (`xmaslights.c:94-103`), and `Blowtorch` hides its flame with `SetObjectTexture(0, "")` (`blowtorch.c:48-51`) (DayZ 1.30.164014 Exp). A selection whose material is swapped from script must declare its REAL texture in config, like `BatteryCharger` (`gear_camping/DZ/gear/camping/config.cpp:6993-6995`). If the emissive must stay visible over a dark `_co` region, also switch that selection to a bright procedural colour texture (`#(argb,8,8,3)color(r,g,b,1,CO)`): the light that comes out is `_co` × the RGB of `emmisive[]`, so a black texel hardly glows (photographed 2026-12-27, `references/pbr-to-super.md`).
 
 ## From baked PNG to `.paa` and atlas rvmat (added 2026-09-02)
 
@@ -460,6 +464,13 @@ converts to a 7.39 MB `.paa`. An `_smdi` written by PIL from start never failed.
 
 Skill already includes generic remedy ("re-save as a 32-bit PNG and re-import") for Workbench
 import; here cause is identified and applies equally to CLI.
+
+**A greyscale PNG is worse: it converts, and the texture is broken.** [EXACT][CLAIM-TEX-IMAGETOPAA-GREY-PNG] (2026-12-27, 256² and
+1024² fixtures) An 8-bit PNG with one channel and no alpha (`mode "L"` in PIL, the usual export of a metallic, roughness or AO map) ends with
+exit code 0 and a readable `.paa`, but every row is squeezed into its first three quarters and the last quarter is black. A
+1-bit PNG comes out all black. Grey with alpha, RGB, RGBA, JPG and RGB TGA convert well; palette PNG and grey TGA, TIFF or BMP fail with an
+error. Save masks as 8-bit RGB (`Image.open(src).convert("RGB")`). `scripts/paa_convert.py` refuses a greyscale PNG before it
+reaches the tool. The fault was found in textures that ship in mods, some of them bound to a material.
 
 [EXACT][CLAIM-TEX-IMAGETOPAA-RLE-16BIT] Same error, two more causes (offline-tested 2026-10-07, DayZ Tools ImageToPAA CLI, 256² fixtures):
 
@@ -529,12 +540,11 @@ was nowhere to be found. Use absolute path, and **check `os.path.isfile()` befor
 
 ### SP-376 — Vehicle alpha decal: `Super` + `renderFlags[]={"nozwrite"}`
 
-`PixelShaderID="Super"` alone IGNORES the alpha channel of section's `_ca`. Refuted in-game: SUB_BRZ
-labels with real alpha rendered opaque. The fix is not changing shader, it is
-completing the render state.
+(Corrected 2026-12-27.) `Super` does blend by the alpha of a `_ca` without any flag: photographed at eight
+alphas, and vanilla car glass such as `truck_02_windows` carries none (`references/alpha-and-mips.md`). The SUB_BRZ
+labels came out opaque for a cause that was not isolated: check first that the file is a DXT5 `_ca`.
 
-Vanilla pattern for an alpha decal on a vehicle is `Super`/`Super` +
-`renderFlags[]={"nozwrite"}`, verified in Offroad stickers
+Vanilla still writes `renderFlags[]={"nozwrite"}` on an alpha decal of a vehicle, verified in Offroad stickers
 (`DZ\vehicles\wheeled\offroad_02\data\offroad_02_decals.rvmat:7-12`).
 
 What the flag does NOT cover, and must be declared in in-game gate: alpha sorting against other
@@ -588,7 +598,10 @@ Scripts (each has `--help`; offline tests in `tests/test_<name>.py`):
 - `scripts/pbr_to_dayz.py` (claim: CLAIM-TEX-SCRIPT-PBR-TO-DAYZ) — colour + normal + ORM/MR to `_co`/`_ca`, `_nohq`, `_smdi`, `_as` and the base, `_damage` and
   `_destruct` `.rvmat`. The normal map convention must be stated (`--normal-convention dx|gl`); glass is refused
   (use `rvmat_template.py glass`). Its metal-to-specular constants are `[DESIGN]` defaults: calibrate against a
-  vanilla asset of the same family.
+  vanilla asset of the same family. `--profile physical` makes the game show the PBR source, for any opaque
+  material; `--profile weapon|tool` applies the vanilla metal levels (`references/pbr-to-super.md`).
+- `scripts/super_preview.py` (claim: CLAIM-TEX-SCRIPT-SUPER-PREVIEW) — picture of how a `Super` `.rvmat` will look in DayZ under three
+  lights, without opening the game, next to its PBR source and with the mean difference. It uses the shader response measured in game.
 - `scripts/healthlevels.py` (claim: CLAIM-TEX-SCRIPT-HEALTHLEVELS) — `healthLevels[]` and `DamageSystem` text from a list of rvmats.
 - `scripts/texture_relink.py` (claim: CLAIM-TEX-SCRIPT-TEXTURE-RELINK) — basename/stem index of a texture tree and a relink plan for broken paths; ambiguous matches
   stay unresolved.
@@ -624,7 +637,9 @@ pixel numbers come from game captures; "visible" and "washed out" are the Pack o
 - **`emmisive[]` lights the whole `_co`, not only its hot cracks.** With a `Super` rvmat and `emmisive[]` of
   `{1,0.62,0.12,30}`, or a fourth component between 10 and 20, the weapon washed out to yellow or white in
   daylight. With the vanilla `m4_body.rvmat` (`emmisive[]={0,0,0,1}`, `P:\DZ\weapons\firearms\m4\data\m4_body.rvmat:4`)
-  the cracks read only by their colour, and at night the weapon is dark. The owner chose no emissive. Making
-  only the cracks glow would need a separate selection or mask; not tested.
+  the cracks read only by their colour, and at night the weapon is dark. The owner chose no emissive. To light
+  only the cracks, paint them in an emissive map in `Stage8` of a material that has a `TexGen` class, as 82 vanilla materials do
+  (`references/engine-visual-levers.md`; photographed on spheres, not on this weapon). Without that map the light is `_co` × `emmisive[]` (measured 2026-12-27), so a `_co` that is nearly black outside the cracks stays
+  dark at a moderate level (`references/rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do").
 - The clock that makes every client show the same frame is in `dayz-enforce-script-reference`,
   `references/networking.md` §Shared clock for a frame index.
