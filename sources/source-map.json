@@ -24538,10 +24538,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/texture-intake-and-export.md",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Link to the new synthetic offline benchmark reference; no other documentation changed.",
+          "license": "MIT",
+          "source_hash": "6678f4e84369b31da69d1d98def0eeb71f01bfc51b60a9b87ed1c15cbcf40e5f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/texture-intake-and-export.md",
+          "source_revision": "56619848a9ca542d9caa7bf1d879589295299141",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a2e9d8120f555a688747d75489ee3e9446e5970f13ed4b079a1afc6617738a3c",
+      "output_hash": "6678f4e84369b31da69d1d98def0eeb71f01bfc51b60a9b87ed1c15cbcf40e5f",
       "output_path": "skills/dayz-texture-pipeline/references/texture-intake-and-export.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -64288,6 +64298,28 @@
       "license": "MIT",
       "output_hash": "565fca6b14972c45ba56a020c6ad7e5a662943ba6ec237106954a4a0744322e3",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_input_maps.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local DeepSeek text-only benchmark documentation from Dot synthetic offline measurement; Dot added original fixture recipe and command formatting, exact source versions and limitations. No actual or third-party assets.",
+          "license": "MIT",
+          "source_hash": "076cbab3adfb1d8e6ae9e383587e50b7ce173d2860a92be64808933d9cde3ceb",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
+          "source_revision": "56619848a9ca542d9caa7bf1d879589295299141",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "076cbab3adfb1d8e6ae9e383587e50b7ce173d2860a92be64808933d9cde3ceb",
+      "output_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     }
