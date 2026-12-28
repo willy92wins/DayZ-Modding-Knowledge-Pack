@@ -258,5 +258,49 @@ class ProvenanceAuditTests(unittest.TestCase):
             self.assertEqual(findings, [])
 
 
+
+
+class IdentityIndexTests(unittest.TestCase):
+    def test_exact_name_last_match_and_findings(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write(root / "a" / "same.txt", "first")
+            write(root / "b" / "same.txt", "last")
+            wrong = write(root / "Caf\u00e9.txt", "abc")
+            write(root / "ignored.txt", "other")
+            last = [path for path in root.rglob("*") if path.is_file() and path.name == "same.txt"][-1]
+            entry = {"corpus_id": "synthetic", "identity_root_id": "test", "identity_files": [
+                {"name": last.name, "bytes": last.stat().st_size, "sha256": corpus.sha256_of(last)},
+                {"name": "cafe\u0301.txt", "bytes": 3, "sha256": corpus.sha256_of(wrong)},
+                {"name": wrong.name, "bytes": 4, "sha256": corpus.sha256_of(wrong)},
+                {"name": wrong.name, "bytes": 3, "sha256": "0" * 64},
+            ]}
+            findings = corpus.check_identity(entry, {"test": root})
+            self.assertEqual(findings, [
+                corpus.finding("CORPUS-IDENTITY-FILE-MISSING", "synthetic", "cafe\u0301.txt not found under the identity root.", str(root)),
+                corpus.finding("CORPUS-IDENTITY-MISMATCH", "synthetic", f"{wrong.name} size differs from the pinned manifest.", "expected=4 actual=3"),
+                corpus.finding("CORPUS-IDENTITY-MISMATCH", "synthetic", f"{wrong.name} sha256 differs from the pinned manifest.", f"expected={'0' * 64} actual={corpus.sha256_of(wrong)}"),
+            ])
+
+    def test_custom_root_mutation_retains_single_full_traversal(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            first = write(root / "first.txt", "a")
+            second = write(root / "second.txt", "b")
+            records = [{"name": first.name, "bytes": 1, "sha256": corpus.sha256_of(first)}]
+            calls = []
+            class Root:
+                def is_dir(self):
+                    return True
+                def rglob(self, pattern):
+                    calls.append(pattern)
+                    yield first
+                    records.append({"name": second.name, "bytes": 1, "sha256": corpus.sha256_of(second)})
+                    yield second
+            entry = {"corpus_id": "synthetic", "identity_root_id": "test", "identity_files": records}
+            self.assertEqual(corpus.check_identity(entry, {"test": Root()}), [])
+            self.assertEqual(calls, ["*"])
+
+
 if __name__ == "__main__":
     unittest.main()

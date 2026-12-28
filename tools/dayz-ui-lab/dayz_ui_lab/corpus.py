@@ -131,7 +131,34 @@ def check_identity(
         ]
 
     findings: list[dict[str, str]] = []
-    present = {path.name: path for path in root.rglob("*") if path.is_file()}
+    # Only ordinary manifests and concrete filesystem paths use the smaller
+    # index. Retain the original traversal for custom roots or row types.
+    wanted_names: set[str] | None = None
+    if type(root) is type(Path()) and type(expected_files) is list:
+        names: set[str] = set()
+        for expected in expected_files:
+            if type(expected) is not dict or any(type(key) is not str for key in expected):
+                break
+            name = expected.get("name")
+            if (
+                type(name) is not str
+                or type(expected.get("bytes")) not in (int, str)
+                or type(expected.get("sha256")) is not str
+            ):
+                break
+            names.add(name)
+        else:
+            wanted_names = names
+
+    if wanted_names is None:
+        present = {path.name: path for path in root.rglob("*") if path.is_file()}
+    else:
+        present = {}
+        for path in root.rglob("*"):
+            if path.is_file():
+                name = path.name
+                if name in wanted_names:
+                    present[name] = path
     for expected in expected_files:
         name = str(expected["name"])
         actual = present.get(name)
