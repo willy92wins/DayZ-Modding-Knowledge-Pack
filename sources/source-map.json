@@ -58579,10 +58579,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
           "source_revision": "gap-66306aa-step3@2026-11-10",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek proposed allocation-on-collision grouping and removal of redundant sorting; Dot retained direct row references and first-occurrence order for iterable compatibility. Generic offline synthetic parity and benchmark.",
+          "license": "MIT",
+          "source_hash": "f127c90eeb81d011c623161a7127b0e8f094e38a569c3f699a5f1665221831a9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
+          "source_revision": "699f6658f5492b44f71e3a44cb2008354236a69b",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "dff37dbb819f81b94a9e9417d914a5e79cbcdbfe9921d4e958726de6410bec77",
+      "output_hash": "f127c90eeb81d011c623161a7127b0e8f094e38a569c3f699a5f1665221831a9",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -58601,10 +58611,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
           "source_revision": "gap-66306aa-step3@2026-11-10",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek reference parity cases consolidated into unittest-compatible tests by Dot; added non-indexable iteration and preserved prior tests.",
+          "license": "MIT",
+          "source_hash": "49c038cfcc08e283c263589944e5d1649e27fea971cc58b3b26c06d553254895",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
+          "source_revision": "699f6658f5492b44f71e3a44cb2008354236a69b",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "654e6ee9e833171fbc44ecc93a681eab2ed0e71cfc08f462c57db200b2ee62a5",
+      "output_hash": "49c038cfcc08e283c263589944e5d1649e27fea971cc58b3b26c06d553254895",
       "output_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

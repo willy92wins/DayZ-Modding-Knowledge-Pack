@@ -275,5 +275,122 @@ class ErrorTests(unittest.TestCase):
         self.assertNotEqual(err, "")
 
 
+
+class CollisionGroupingParityTests(unittest.TestCase):
+    @staticmethod
+    def reference(rows):
+        groups = {}
+        for order, row in enumerate(rows):
+            effective_id = row["effective_id"]
+            if effective_id is not None:
+                groups.setdefault(effective_id, []).append((order, row))
+        collisions = []
+        for effective_id, members in groups.items():
+            if len(members) < 2:
+                continue
+            members.sort(key=lambda member: member[0])
+            collisions.append({
+                "id": effective_id,
+                "widgets": [{"line": row["line"], "name": row["name"]}
+                            for _, row in members],
+                "order": members[0][0],
+            })
+        collisions.sort(key=lambda item: item["order"])
+        return collisions
+
+    def assert_parity(self, rows):
+        import copy
+        original = copy.deepcopy(rows)
+        identities = [id(row) for row in rows]
+        expected = self.reference(rows)
+        actual = widget_ids._collisions(rows)
+        self.assertEqual(json.dumps(actual, ensure_ascii=False),
+                         json.dumps(expected, ensure_ascii=False))
+        self.assertEqual(rows, original)
+        self.assertEqual([id(row) for row in rows], identities)
+        return actual
+
+    def test_interleaved_empty_and_shared_rows(self):
+        shared = {"effective_id": "A", "line": 100, "name": "Δ"}
+        rows = [
+            {"effective_id": None},
+            {"effective_id": "", "line": 1, "name": "empty-first"},
+            {"effective_id": "B", "line": 2, "name": "β-first"},
+            {"effective_id": "A", "line": 3, "name": "α-first"},
+            {"effective_id": "", "line": 4, "name": "空-second"},
+            shared, {"effective_id": "C"},
+            {"effective_id": "B", "line": 7, "name": "β-second"},
+            shared, dict(shared),
+        ]
+        actual = self.assert_parity(rows)
+        self.assertEqual([group["order"] for group in actual], [1, 2, 3])
+        self.assertEqual([widget["line"] for widget in actual[2]["widgets"]],
+                         [3, 100, 100, 100])
+
+    def test_preserve_first_id_and_field_objects(self):
+        def fresh(text):
+            return "".join([text, "_", "non-interned-string-value"])
+        rows = [{"effective_id": fresh("same"), "line": fresh("line"),
+                 "name": fresh("name")} for _ in range(2)]
+        self.assertIsNot(rows[0]["effective_id"], rows[1]["effective_id"])
+        actual = self.assert_parity(rows)[0]
+        self.assertIs(actual["id"], rows[0]["effective_id"])
+        for row, widget in zip(rows, actual["widgets"]):
+            self.assertIs(widget["line"], row["line"])
+            self.assertIs(widget["name"], row["name"])
+
+    def test_seeded_groups(self):
+        import random
+        for seed, length, unique_weight, pool_size in (
+            (101, 150, .95, 12), (102, 150, .95, 12),
+            (201, 150, .50, 16), (202, 150, .50, 16),
+            (301, 150, .05, 5), (302, 150, .05, 5), (401, 12, .5, 4),
+        ):
+            with self.subTest(seed=seed):
+                rng = random.Random(seed)
+                pool = [""] + [f"pool-{i}-Ω" for i in range(pool_size - 1)]
+                rows = []
+                for i in range(length):
+                    if rng.random() < .08:
+                        row = {"effective_id": None}
+                    else:
+                        key = (f"unique-{i}-{rng.randrange(1 << 30)}-λ"
+                               if rng.random() < unique_weight else rng.choice(pool))
+                        row = {"effective_id": key, "line": i, "name": f"name-{i}-λ"}
+                    rows.append(row)
+                    if rng.random() < .05:
+                        shared = rng.choice(rows)
+                        rows.append(shared if rng.random() < .5 else dict(shared))
+                self.assert_parity(rows)
+
+    def test_malformed_records(self):
+        for rows, exc in (
+            ([{}], KeyError), ([None], TypeError),
+            ([{"effective_id": []}], TypeError),
+            ([{"effective_id": "A"}, {"line": 1}], KeyError),
+            ([{"effective_id": "A"}, {"effective_id": "A"}], KeyError),
+            ([{"effective_id": "A", "line": 1},
+              {"effective_id": "A", "line": 2}], KeyError),
+        ):
+            with self.subTest(rows=rows):
+                with self.assertRaises(exc) as old:
+                    self.reference(rows)
+                with self.assertRaises(exc) as new:
+                    widget_ids._collisions(rows)
+                self.assertEqual(old.exception.args, new.exception.args)
+
+    def test_iteration_without_reindexing(self):
+        class IterationOnlyList(list):
+            def __getitem__(self, _):
+                raise AssertionError("must not re-index rows")
+        rows = [{"effective_id": "A", "line": 1, "name": "first"},
+                {"effective_id": None}, {"effective_id": "B"},
+                {"effective_id": "A", "line": 3, "name": "second"}]
+        expected = self.reference(rows)
+        self.assertEqual(widget_ids._collisions(iter(rows)), expected)
+        self.assertEqual(widget_ids._collisions(IterationOnlyList(rows)), expected)
+        self.assert_parity([])
+        self.assert_parity([{"effective_id": "", "name": "unique"}])
+
 if __name__ == "__main__":
     unittest.main()
