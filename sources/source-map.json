@@ -64315,10 +64315,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
           "source_revision": "56619848a9ca542d9caa7bf1d879589295299141",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot Windows smoke successfully generated four synthetic inputs; byte hashes differ across this environment. Documents exact environment and fixture identity for matched comparison.",
+          "license": "MIT",
+          "source_hash": "87b1f900ce9ae3bce2e45fd79c94dd171cd894b3bc49f586631186d2ab722be6",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
+          "source_revision": "37c0e0407b6adb6ab345931007da0eb1e53f6e0f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "076cbab3adfb1d8e6ae9e383587e50b7ce173d2860a92be64808933d9cde3ceb",
+      "output_hash": "87b1f900ce9ae3bce2e45fd79c94dd171cd894b3bc49f586631186d2ab722be6",
       "output_path": "skills/dayz-texture-pipeline/references/offline-preview-benchmark.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
