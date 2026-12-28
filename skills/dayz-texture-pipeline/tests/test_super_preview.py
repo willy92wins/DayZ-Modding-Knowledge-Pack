@@ -361,3 +361,50 @@ def test_help_needs_no_numpy():
          f"sys.path.insert(0, {str(SCRIPTS)!r}); import super_preview; "
          "super_preview.main(['--help'])"], capture_output=True, text=True)
     assert run.returncode == 0 and "--base-color" in run.stdout, run.stderr
+
+
+def _ball_meshgrid_reference(size):
+    grid = (np.arange(size) + 0.5) / size * 2.04 - 1.02
+    x, down = np.meshgrid(grid, grid)
+    mask = x * x + down * down < 0.998
+    x, y = x[mask], -down[mask]
+    normal = np.stack([x, y, -np.sqrt(np.clip(1 - x * x - y * y, 0, 1))], -1)
+    ring = np.maximum(np.sqrt(1 - y * y), 1e-6)
+    longitude = np.arcsin(np.clip(x / ring, -1, 1))
+    along = np.stack([np.cos(longitude), 0 * y, np.sin(longitude)], -1)
+    downwards = np.cross(normal, along)
+    return {"mask": mask, "normal": normal, "along": along, "down": downwards,
+            "u": 0.5 + longitude / np.pi, "v": 0.5 - np.arcsin(y) / np.pi}
+
+
+def _assert_ball_exact(actual, expected):
+    assert list(actual) == list(expected)
+    for key in expected:
+        got = actual[key]
+        want = expected[key]
+        assert got.shape == want.shape, key
+        assert got.dtype == want.dtype, key
+        assert got.tobytes() == want.tobytes(), key
+
+
+BALL_SIZES = [
+    0, -1, -7, 1, 2, 3, 5, 16, 17, 18, 31, 64,
+    np.int8(9), np.int32(17), np.uint8(7),
+    3.5, 17.5, -2.5, np.float32(17), np.float64(17),
+]
+
+
+@pytest.mark.parametrize("size", BALL_SIZES)
+def test_ball_matches_meshgrid_reference_bit_for_bit(size):
+    _assert_ball_exact(sp.ball(size), _ball_meshgrid_reference(size))
+
+
+def test_ball_fallback_on_overflow_prone_float_grid():
+    size = 1e-200
+    with np.errstate(over="ignore", invalid="ignore"):
+        got = sp.ball(size)
+        expected = _ball_meshgrid_reference(size)
+    _assert_ball_exact(got, expected)
+    assert got["mask"].shape == (1, 1)
+    assert not got["mask"].any()
+    assert got["normal"].shape == (0, 3)

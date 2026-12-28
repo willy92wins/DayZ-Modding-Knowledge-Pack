@@ -493,9 +493,18 @@ def to_screen(light: dict, radiance):
 def ball(size: int) -> dict:
     """Pixels of a ball with the whole texture on its visible half."""
     grid = (np.arange(size) + 0.5) / size * 2.04 - 1.02
-    x, down = np.meshgrid(grid, grid)
-    mask = x * x + down * down < 0.998
-    x, y = x[mask], -down[mask]
+    if (type(grid) is np.ndarray and grid.dtype == np.float64 and grid.size
+            and -1e150 <= grid.min() and grid.max() <= 1e150):
+        # Zero-stride broadcast views keep row-major mask selection identical.
+        sq = grid * grid
+        mask = sq[None, :] + sq[:, None] < 0.998
+        x = np.broadcast_to(grid[None, :], mask.shape)[mask]
+        y = -np.broadcast_to(grid[:, None], mask.shape)[mask]
+    else:
+        # Original dense path preserves exotic, empty, and overflow-prone inputs.
+        px, down = np.meshgrid(grid, grid)
+        mask = px * px + down * down < 0.998
+        x, y = px[mask], -down[mask]
     normal = np.stack([x, y, -np.sqrt(np.clip(1 - x * x - y * y, 0, 1))], -1)
     ring = np.maximum(np.sqrt(1 - y * y), 1e-6)
     longitude = np.arcsin(np.clip(x / ring, -1, 1))
