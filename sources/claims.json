@@ -9555,6 +9555,19 @@
       "source_id": "pack-r21-authored",
       "source_revision": "assembled-item-checks@2026-12-28c",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/references/weapon-texturing.md",
+      "claim_id": "CLAIM-TEX-WPN-DXT1-GREEN-ORDER",
+      "evidence_locator": "Synthetic RGB565 endpoints with equal reds and equal blues. At a green scale of 7/20, (14, 13) and (13, 14) both round to (5, 5). Only the first pair loses the original strict comparison. Its lower green is 4 because 7 * 27 < 40 * 5. The corrected pairs are (5, 4) and (5, 5). The factor illustrates the arithmetic and does not specify a material target.",
+      "license": "MIT",
+      "line_end": 115,
+      "line_start": 111,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-texture-pipeline",
+      "source_id": "pack-r21-authored",
+      "source_revision": "texture-dxt1-green-order@2026-12-28",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1

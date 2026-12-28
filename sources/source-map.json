@@ -4569,10 +4569,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "assembled-item-checks@2026-12-28c",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Record the correction to the DXT1 green scaling example under Changed.",
+          "license": "MIT",
+          "source_hash": "6707cb53a4c115c7192e5513510767752278bf94555ab267050c1b7c47c2153b",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "texture-dxt1-green-order@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "72b906b4ac7aba03a510d16c2e0af5692506dcb0325269c1a70f290278803336",
+      "output_hash": "6707cb53a4c115c7192e5513510767752278bf94555ab267050c1b7c47c2153b",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -24716,10 +24726,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Replace the skipped-block advice with a worked example that preserves DXT1 palette order while scaling green.",
+          "license": "MIT",
+          "source_hash": "a5677a414af8b09e8eef09aa60e79323b0012a9d4c2a017eeb27448e511deae4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "texture-dxt1-green-order@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "18846691eab44f8e16ac8a6b34c2bd3ca0c7498b83c84a3e368fd6c6d13dfca6",
+      "output_hash": "a5677a414af8b09e8eef09aa60e79323b0012a9d4c2a017eeb27448e511deae4",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -35587,10 +35607,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "assembled-item-checks@2026-12-28c",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document the synthetic endpoint pairs and the comparison before and after rounding.",
+          "license": "MIT",
+          "source_hash": "e65f85c836e52733441ed0d049d98b8111eb04b90a6b857f8673755a23bbf74e",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-dxt1-green-order@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9c50c1c9e935feccea4406d7dfc5d05db87555e6f7e988d604721d675dff2643",
+      "output_hash": "e65f85c836e52733441ed0d049d98b8111eb04b90a6b857f8673755a23bbf74e",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

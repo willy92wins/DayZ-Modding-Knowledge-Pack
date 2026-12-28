@@ -196,6 +196,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The weapon texturing guide explains how to dim the green channel of every DXT1 block without leaving bright squares or changing the palette mode.
 - `dayz-texture-pipeline`, corrected by photographs: the interface draws an image with the numbers of the file, so UI textures need no curve (the guide supposed that it took linear data), and an
   `.edds` written by hand is drawn if it carries the `ENF1` mark; `healthLevels[]` looks for the material written in the `.p3d`, not for the one that `hiddenSelectionsMaterials[]` puts over it; and the
   layer projected from above follows the world, not the object.
