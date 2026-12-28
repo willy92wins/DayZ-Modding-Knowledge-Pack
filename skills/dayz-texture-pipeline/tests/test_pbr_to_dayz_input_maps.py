@@ -2,9 +2,10 @@ from pathlib import Path
 import importlib.util
 import warnings
 
-import numpy as np
 import pytest
-from PIL import Image
+
+np = pytest.importorskip("numpy")
+Image = pytest.importorskip("PIL.Image")
 from numpy.testing import assert_array_equal
 
 _MOD_PATH = Path(__file__).resolve().parents[1] / "scripts" / "pbr_to_dayz.py"
