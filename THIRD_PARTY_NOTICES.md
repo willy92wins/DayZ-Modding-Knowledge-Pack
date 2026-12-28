@@ -65,9 +65,10 @@ Per-file provenance is in
 
 `skills/dayz-mixamo-retarget/scripts/retargeting.py` and `bone_matching.py` are
 adapted from [Dev-GOM/claude-code-marketplace](https://github.com/Dev-GOM/claude-code-marketplace)
-`plugins/blender-toolkit` (Apache-2.0). Relative imports were flattened and
-the logger replaced with stdlib logging. The original WebSocket CLI and UI
-panel are not included.
+`plugins/blender-toolkit` (Apache-2.0), pinned to `0b282e7dc981ce8f5b15251926b284e3a194337e`. Relative imports were flattened and
+the logger replaced with stdlib logging in the retargeting script. The original WebSocket CLI and UI
+panel are not included. The original [LICENSE](skills/dayz-mixamo-retarget/LICENSE) and
+[NOTICE](skills/dayz-mixamo-retarget/NOTICE) are bundled with the skill.
 
 ### SE2Dev io_anim_seanim
 
