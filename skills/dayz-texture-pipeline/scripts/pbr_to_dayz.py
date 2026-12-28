@@ -332,8 +332,10 @@ def _grey(image, size: tuple[int, int]):
         if work.size != size:
             work = work.resize(size, _bilinear())
         return np.asarray(work, dtype=np.float64) / 65535.0
-    rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.float64)
-    return rgb.mean(axis=2) / 255.0
+    rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.uint8)
+    total = np.add(rgb[:, :, 0], rgb[:, :, 1], dtype=np.uint16)
+    total += rgb[:, :, 2]
+    return (total / 3.0) / 255.0
 
 
 def _normal_rgb(image, size: tuple[int, int]):
