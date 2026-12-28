@@ -24824,10 +24824,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
           "source_revision": "5d1a2f0e534e009b38816299ab6fafbcdef23e57",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek generic uint8 RGB normal-map blue reconstruction: bounded pair lookup on large arrays, exact fallback and exhaustive 65,536 pair parity, no runtime claim.",
+          "license": "MIT",
+          "source_hash": "611abe80e3f9dccb955c65d70c0976abf1eb21b1b3311019129a7b23d0e85546",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
+          "source_revision": "5ebb2145077d8e5a0d017a83edef6f6a8c6a13e0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "259613c65c909ea97c80a717694707d35fbc4f30b55c554570104c7cbc9844a1",
+      "output_hash": "611abe80e3f9dccb955c65d70c0976abf1eb21b1b3311019129a7b23d0e85546",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -64040,6 +64050,28 @@
       "license": "MIT",
       "output_hash": "647f110a3232ff9d95578d4e8dd2f796a6fdbefd23d850be25b23c9037f43ae8",
       "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview_blurred_env_parity.py",
+      "routing_artifact_id": "skill/dayz-texture-pipeline",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_blue.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "DeepSeek focused array parity tests with optional dependency imports corrected by Dot; boundaries, identity, warnings, layout and original fallback.",
+          "license": "MIT",
+          "source_hash": "b762414bc4dd66de633b6784c312ea127b1157d9852f93fa3461aeacde671c8a",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_blue.py",
+          "source_revision": "5ebb2145077d8e5a0d017a83edef6f6a8c6a13e0",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "b762414bc4dd66de633b6784c312ea127b1157d9852f93fa3461aeacde671c8a",
+      "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_blue.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
     },
