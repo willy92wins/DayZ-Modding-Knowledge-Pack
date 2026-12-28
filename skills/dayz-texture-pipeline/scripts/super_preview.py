@@ -493,7 +493,8 @@ def to_screen(light: dict, radiance):
 def ball(size: int) -> dict:
     """Pixels of a ball with the whole texture on its visible half."""
     grid = (np.arange(size) + 0.5) / size * 2.04 - 1.02
-    if (type(grid) is np.ndarray and grid.dtype == np.float64 and grid.size
+    if (type(grid) is np.ndarray and grid.ndim == 1
+            and grid.dtype == np.float64 and grid.size
             and -1e150 <= grid.min() and grid.max() <= 1e150):
         # Zero-stride broadcast views keep row-major mask selection identical.
         sq = grid * grid

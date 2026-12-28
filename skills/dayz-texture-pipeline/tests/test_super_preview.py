@@ -6,6 +6,7 @@ Run: python -m pytest skills/dayz-texture-pipeline/tests/test_super_preview.py -
 import struct
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
@@ -399,12 +400,75 @@ def test_ball_matches_meshgrid_reference_bit_for_bit(size):
     _assert_ball_exact(sp.ball(size), _ball_meshgrid_reference(size))
 
 
+def _captured_warning_records(caught):
+    return [(w.category, str(w.message)) for w in caught]
+
+
+def _call_capturing_warnings(func, *args):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            value = func(*args)
+        except Exception as exc:
+            return ("error", exc), _captured_warning_records(caught)
+        return ("ok", value), _captured_warning_records(caught)
+
+
+def test_ball_matches_reference_for_nonzero_dimensional_size_array():
+    size = np.array([[3.0]])
+    (got_kind, got), got_warnings = _call_capturing_warnings(sp.ball, size)
+    (expected_kind, expected), expected_warnings = _call_capturing_warnings(
+        _ball_meshgrid_reference, size)
+
+    assert got_warnings == expected_warnings
+    assert got_kind == expected_kind
+    if got_kind == "ok":
+        _assert_ball_exact(got, expected)
+    else:
+        assert type(got) is type(expected)
+        assert str(got) == str(expected)
+
+
+@pytest.mark.parametrize("rows", [1, 2])
+def test_ball_falls_back_for_simulated_multidimensional_grid(monkeypatch, rows):
+    width = 3
+    simulated = np.arange(rows * width, dtype=np.float64).reshape(rows, width)
+
+    def fake_arange(size):
+        assert size == width
+        return simulated
+
+    monkeypatch.setattr(np, "arange", fake_arange)
+    got = sp.ball(width)
+    expected = _ball_meshgrid_reference(width)
+    _assert_ball_exact(got, expected)
+    assert got["mask"].shape == (rows * width, rows * width)
+
+
 def test_ball_fallback_on_overflow_prone_float_grid():
     size = 1e-200
-    with np.errstate(over="ignore", invalid="ignore"):
-        got = sp.ball(size)
-        expected = _ball_meshgrid_reference(size)
+    with np.errstate(over="warn", invalid="warn"):
+        (got_kind, got), got_warnings = _call_capturing_warnings(
+            sp.ball, size)
+        (expected_kind, expected), expected_warnings = (
+            _call_capturing_warnings(_ball_meshgrid_reference, size))
+
+    assert got_kind == expected_kind == "ok"
     _assert_ball_exact(got, expected)
     assert got["mask"].shape == (1, 1)
     assert not got["mask"].any()
     assert got["normal"].shape == (0, 3)
+    assert got_warnings == expected_warnings
+    assert got_warnings
+
+
+def test_ball_overflow_raises_like_reference():
+    size = 1e-200
+    with np.errstate(over="raise", invalid="ignore"):
+        with pytest.raises(FloatingPointError) as got_error:
+            sp.ball(size)
+        with pytest.raises(FloatingPointError) as expected_error:
+            _ball_meshgrid_reference(size)
+
+    assert type(got_error.value) is type(expected_error.value)
+    assert str(got_error.value) == str(expected_error.value)
