@@ -249,15 +249,18 @@ def _run(fn, arr):
 def _assert_same_behavior(builder):
     arr = builder()
     before = arr.copy()
-
+    metadata = lambda a: (a.dtype, a.shape, a.strides, a.flags.writeable,
+                          a.flags.c_contiguous, a.flags.f_contiguous,
+                          a.flags.owndata)
+    original_metadata = metadata(arr)
     actual_out, actual_exc, actual_warn = _run(_with_blue, arr)
+    assert np.array_equal(arr, before)
+    assert metadata(arr) == original_metadata
     reference_out, reference_exc, reference_warn = _run(
         _reference_with_blue, arr
     )
-
     assert np.array_equal(arr, before)
-    assert arr.dtype == before.dtype
-    assert arr.shape == before.shape
+    assert metadata(arr) == original_metadata
     assert actual_warn == reference_warn
 
     if reference_exc is not None:
@@ -282,6 +285,8 @@ def _assert_same_behavior(builder):
     assert actual_out.flags.c_contiguous == reference_out.flags.c_contiguous
     assert actual_out.flags.f_contiguous == reference_out.flags.f_contiguous
     assert actual_out.flags.owndata == reference_out.flags.owndata
+    assert actual_out.flags.writeable == reference_out.flags.writeable
+    assert actual_out.strides == reference_out.strides
     assert np.shares_memory(actual_out, arr) == np.shares_memory(
         reference_out, arr
     )
@@ -365,3 +370,58 @@ def test_warning_category_text_and_stacklevel(builder):
         __file__
     ).resolve()
     assert warning.lineno == expected_line
+
+
+@pytest.mark.parametrize("builder", [
+    lambda: np.asfortranarray(_large_pairs(255)),
+    lambda: _large_pairs(255).transpose(1, 0, 2),
+    lambda: np.concatenate([_large_pairs(255),
+                            _large_pairs(255)[..., :1]], axis=2),
+    lambda: _large_pairs(255).astype(np.float64),
+    lambda: _large_pairs(255).astype(np.uint16),
+])
+def test_large_fallback_and_nonstandard_layout_parity(builder):
+    _assert_same_behavior(builder)
+
+
+class _ObservedArray(np.ndarray):
+    ptp_calls = 0
+
+    def __array_function__(self, func, types, args, kwargs):
+        if func is np.ptp:
+            type(self).ptp_calls += 1
+        return super().__array_function__(func, types, args, kwargs)
+
+
+@pytest.mark.parametrize("kind,uses_lookup", [
+    ("below", False), ("at", True), ("above", True),
+    ("four_channels", False), ("float64", False),
+    ("uint16", False), ("subclass", False),
+])
+def test_lookup_gate_and_fallback(monkeypatch, kind, uses_lookup):
+    n = {"below": 262143, "at": 262144}.get(kind, 262145)
+    a = _pattern_array(0, 256, 127, 1, (1, n))
+    a[..., 2] = 0
+    if kind == "four_channels":
+        a = np.concatenate([a, a[..., :1]], axis=2)
+    elif kind == "float64":
+        a = a.astype(np.float64)
+    elif kind == "uint16":
+        a = a.astype(np.uint16)
+    elif kind == "subclass":
+        a = a.view(_ObservedArray)
+        _ObservedArray.ptp_calls = 0
+    calls = []
+    original_arange = np.arange
+
+    def tracked_arange(*args, **kwargs):
+        calls.append((args, kwargs))
+        return original_arange(*args, **kwargs)
+
+    monkeypatch.setattr(np, "arange", tracked_arange)
+    _assert_same_behavior(lambda: a)
+    assert bool(calls) is uses_lookup
+    if uses_lookup:
+        assert calls == [((256,), {"dtype": np.uint8})]
+    if kind == "subclass":
+        assert _ObservedArray.ptp_calls > 0
