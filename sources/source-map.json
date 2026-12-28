@@ -45446,10 +45446,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "3c4527b2f685592ca7f9b25e22d265fc451e0066",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline decorative UI layout analysis: R1 DeepSeek identified disjoint pairs, rejected due vertical regression; narrower alternative statically assessed R2 and independently verified on Windows/Linux with stock Python builtins and exact report results. Arbitrary rebinding of min/max is outside normal validated render usage; no game runtime or FPS claim.",
+          "license": "MIT",
+          "source_hash": "3926462b6913ed5a3b3ecbcb008508e11653f2a3761285a7560b447a0b01c7b9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "01f4743bd2f6f97a99adb4f4ce55f744cdf77641",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2ffebd2b42ec584cd8edfb41144e54b81b9426159acb99f80a2c7648f5a6e4ae",
+      "output_hash": "3926462b6913ed5a3b3ecbcb008508e11653f2a3761285a7560b447a0b01c7b9",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46252,10 +46262,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "3c4527b2f685592ca7f9b25e22d265fc451e0066",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary offline decorative UI layout analysis: R1 DeepSeek identified disjoint pairs, rejected due vertical regression; narrower alternative statically assessed R2 and independently verified on Windows/Linux with stock Python builtins and exact report results. Arbitrary rebinding of min/max is outside normal validated render usage; no game runtime or FPS claim.",
+          "license": "MIT",
+          "source_hash": "b749e1f30dbfc84ae5d81ea2a30fa62e7705bd14855e25b78f8482457b691a57",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "01f4743bd2f6f97a99adb4f4ce55f744cdf77641",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ef66b0c323fe627c1dd528e9f3bf5466046ea79536ba22a5afb4edd189d28438",
+      "output_hash": "b749e1f30dbfc84ae5d81ea2a30fa62e7705bd14855e25b78f8482457b691a57",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
