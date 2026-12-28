@@ -4539,10 +4539,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "anchored-item-choices@2026-12-28b",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "List new checks for assembled-item-checks under Unreleased.",
+          "license": "MIT",
+          "source_hash": "c0cccfae91f0561e44df6dd90437b888ca8e1c097a60be104d9ca058d614466a",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "assembled-item-checks@2026-12-28b",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "af1a17951a2eb4432756753fd24d7f08eeed577de6809d7779944063020fbf2d",
+      "output_hash": "c0cccfae91f0561e44df6dd90437b888ca8e1c097a60be104d9ca058d614466a",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -35437,10 +35447,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "anchored-item-choices@2026-12-28b",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Register individual observations and verification methods for assembled-item-checks without changing prior evidence ranges.",
+          "license": "MIT",
+          "source_hash": "75d1f2ffd8cc51027470ca79559ea44802e154aeddccee414b16ca242a96a7ad",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "assembled-item-checks@2026-12-28b",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "a47576817eb189a87b2431516b6547e80d8d00c35303dc25346e0b117dcdd85f",
+      "output_hash": "75d1f2ffd8cc51027470ca79559ea44802e154aeddccee414b16ca242a96a7ad",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -64417,10 +64437,20 @@
           "source_path": "skills/dayz-weapons/references/assembled-item-checks.md",
           "source_revision": "assembled-item-checks@2026-12-28a",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Extend the field guide with observed behaviour, separate suggested checks and explicit limits. Distinguish observations in a game client from image measurements and hypotheses.",
+          "license": "MIT",
+          "source_hash": "61d8698659675e884750bb4754d54bb146a4a1d61762f0bf1e2e8bb051830a1c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/references/assembled-item-checks.md",
+          "source_revision": "assembled-item-checks@2026-12-28b",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7a3858955d8870c57c099aa7e7159ef1f2887801c1e2615e56c25c0551ecdc21",
+      "output_hash": "61d8698659675e884750bb4754d54bb146a4a1d61762f0bf1e2e8bb051830a1c",
       "output_path": "skills/dayz-weapons/references/assembled-item-checks.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"

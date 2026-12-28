@@ -213,3 +213,37 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [DESIGN] Compare the model path, proxy selection, configuration and compiled entry together. Test one name change at a time with an unchanged item as a control. Photograph both sides if another part may hide the detail. Include an intentionally fixed detail in the control set. Changing its path can turn a permanent part into an empty slot on existing items. Check a save from before the change with occupied and empty slots.
 
 [DESIGN] If an exporter reorders faces, pair them by oriented geometry, UV coordinates, material and selection. Check tangents, section order and transparent surfaces independently. Mark results for geometry and appearance separately. Matching bounds support a framing comparison. Verify the lens material, sight picture and alignment in the client before accepting an optic.
+
+## Test the held item separately
+
+[runtime_verified] In the first run, the receiver was invisible both in the preview and in the character's hands. A magazine visible in the character's hands disappeared in the preview. In the second run, with revised render sections, the receiver appeared in all four pictures of the held item. We saw one magazine after each insertion and none after removal. These two views alone do not identify the cause. <!-- claim: CLAIM-WEAPONS-HELD-SECTIONS-133 -->
+
+[runtime_verified] In each run, the same empty magazine moved from a bag to the item, back to the bag and onto the item again. The client reported a busy action and animation wait each time. The sampled animation channel for the magazine stayed at zero in both runs. The pictures and inventory log agree at the end of each transfer. We could not verify the motion between pictures. <!-- claim: CLAIM-WEAPONS-HELD-TRANSFER-133 -->
+
+[DESIGN] Link the picture to a server and client observation of the same item and child. Record the parent, inventory slot, magazine well and cargo contents before and after each action. Let the player settle before reading the silhouette. Check for an arm, a strap and the background at the expected location of a removed object. A high count of edges there can come from an empty slot. Keep an unmodified comparison from the same camera angle.
+
+## Compare sockets in the appropriate coordinate frame
+
+[offline_tested] We compared a measured muzzle point with the prediction from the compiled model. Applying the child orientation and parent transform in order brought the prediction within one millimetre of the measured point. A reflected axis also passed the check at the tip but missed another point by 28 millimetres. <!-- claim: CLAIM-WEAPONS-HELD-FRAMES-133 -->
+
+[DESIGN] Write down the local origin, axes and units for the parent and child. Derive the transform from their actual attachment in the client. Check the same point on the compiled mesh and on several independent views. Repeat at a lower level of detail. Keep the measurement specific to this part and pose.
+
+## Check the names of test helpers
+
+[source_verified] The game declares a generic class named `Link` and a class named `Slot`. The latter has a constructor with a floating point argument. <!-- claim: CLAIM-WEAPONS-TEST-HELPER-NAMES-133 -->
+
+[runtime_verified] Two mission scripts used unqualified calls to helpers with those names. Each passed its offline checks and then failed during game compilation. In one case the compiler complained about converting a string to a number. After giving the helpers distinct names and updating their call sites, both missions advanced past compilation. <!-- claim: CLAIM-WEAPONS-TEST-HELPER-CALLS-133 -->
+
+[DESIGN] When the compiler reports the wrong argument type, compare the error with the intended declaration and the declarations that the game loads. Search for constructors as well as methods. Use a project specific verb for the helper and leave unrelated, qualified calls alone. Compile the isolated test before changing a product class or rewriting its parameters.
+
+## Include saved attachments in the upgrade test
+
+[runtime_verified] An old save loaded after six attachment slots were added across four item types. The updated build could save and reload the new combinations. A separate copy of the newer save failed to load with the previous build. The first inventory error named an item that held the new attachments. The failure occurred before the custom wear data could be read. In a control using the same previous build with just those six slots restored, all 34 original object identities were present again. The server still reported separate diagnostics during shutdown. <!-- claim: CLAIM-WEAPONS-SAVED-SLOTS-133 -->
+
+[DESIGN] Back up the entire world, mission configuration and matching package set together before an upgrade. Test with disposable copies. Record the first object the engine rejects and how far the inherited loader gets before looking at custom data. For each item compare its persistent identity, parent, attachment slot, condition and contents. Count cartridges in the chamber separately. Test the old save on the new version and restart after creating the new combinations. Keep the original backup intact. To roll back a live server, restore the matching older save and software together. Progress made since that backup will be absent.
+
+## Check the battery connection on both machines
+
+[runtime_verified] The server and client agreed on all seven items and their parents in a weapon assembly. The server showed the battery as the power source. The client saw a charged battery in the correct slot, but no power source. In a separate run, both sides identified the loose items before the server assembled them on the ground and moved the weapon to the player's hands. The two sides then reported the same power source through an off, on and off cycle. Charge fell while the light was on. These observations do not identify which step corrected the discrepancy. <!-- claim: CLAIM-WEAPONS-POWER-SOURCE-133 -->
+
+[DESIGN] Record the battery's network identity, the source reported by the energy manager, the connection state, charge and work status on the client and server. Compare them before and after each move. Read the emitter state on the client. A daytime picture of grass can look the same with a working light. For a visual check, raise the item and compare a dark surface at the same distance and angle with the light off and on. Repeat with a previously saved assembly.
