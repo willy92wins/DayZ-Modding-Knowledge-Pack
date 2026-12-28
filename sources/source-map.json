@@ -64077,10 +64077,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_blue.py",
           "source_revision": "695a97facf6110f9f46b0966ed1c229f53c3ed7c",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Sol R2 nonblocking test improvement: check subclass hook before the reference call can affect its counter.",
+          "license": "MIT",
+          "source_hash": "9a996018042a5e54c0a25e7c13514b5a5836081beb752fd63544246dad9fa124",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_blue.py",
+          "source_revision": "447a933674b5a067687e1cc6d61181f3d5e4a5f2",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e98f903680f976565805c47d89dd9ae43ed5b2c7546214243c08d6953079f461",
+      "output_hash": "9a996018042a5e54c0a25e7c13514b5a5836081beb752fd63544246dad9fa124",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_blue.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
