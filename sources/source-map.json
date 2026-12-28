@@ -5007,10 +5007,20 @@
           "source_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
           "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek R2 tests masquerading threshold metaclass and in-place initializer replacement, plus Dot direct iterable metaclass and added class attribute regressions.",
+          "license": "MIT",
+          "source_hash": "f951507b5a634aaeb916797144bebff8008c118a364481b49689a39c34dd37cd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
+          "source_revision": "6afb8296c3a70009a3001111409aad4e4aa601ca",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8c4cf22743f0913ca35a2f9b06bea1dad61fc093bf9898601cf5afb0887e75d1",
+      "output_hash": "f951507b5a634aaeb916797144bebff8008c118a364481b49689a39c34dd37cd",
       "output_path": "skills/dayz-mixamo-retarget/tests/test_bone_matching.py",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "offline_tested"
@@ -31506,10 +31516,20 @@
           "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
           "source_revision": "60911fb917f86c2f56f29ab2f5b271813132e62f",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "DeepSeek R2 corrects identity-only type guards and guards existing matcher methods; Dot checks full original class namespace including additions, avoiding user-defined equality.",
+          "license": "Apache-2.0",
+          "source_hash": "c4bff2072a49ddf7f5f604a73b5d1f4dd104581e24f2cf363aeab1dbcc960e26",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
+          "source_revision": "6afb8296c3a70009a3001111409aad4e4aa601ca",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "Apache-2.0",
-      "output_hash": "cdb7ac8b89402579c7aa3a8d3818d32eb9388787b4173e6b5b9a465785408fb5",
+      "output_hash": "c4bff2072a49ddf7f5f604a73b5d1f4dd104581e24f2cf363aeab1dbcc960e26",
       "output_path": "skills/dayz-mixamo-retarget/scripts/bone_matching.py",
       "routing_artifact_id": "skill/dayz-mixamo-retarget",
       "verification_level": "cross_checked"
