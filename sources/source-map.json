@@ -24992,10 +24992,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
           "source_revision": "8759c163e088421183141bac3a5658979ad4229b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek R2 adds exact one-dimensional guard following Sol review, preserving the original dense meshgrid behavior in unusual grids and numerical warnings. Independent Linux 52 cases and four preview renders exact; offline only.",
+          "license": "MIT",
+          "source_hash": "c1ef1aa4cb2eb11be756e43bb9bfa26e2a50f2089a31a8b6aba7326f70d855c4",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "15b690cae4f91da8c96b3af704a4df593808051f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "52b50778db40e807135ac704b132d74be8af0ed3266c79cfa297e6b96ccad4e8",
+      "output_hash": "c1ef1aa4cb2eb11be756e43bb9bfa26e2a50f2089a31a8b6aba7326f70d855c4",
       "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25386,10 +25396,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
           "source_revision": "8759c163e088421183141bac3a5658979ad4229b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek R2 adds older NumPy multidimensional scalar argument parity, simulated multidimensional fallback and overflow diagnostic parity; Dot compares reference warnings without hardcoding version wording.",
+          "license": "MIT",
+          "source_hash": "9920ed5b6d4226559cf9095ed579a52cd320da292c688ba8b212d2c0e33b12c3",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+          "source_revision": "15b690cae4f91da8c96b3af704a4df593808051f",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "98e26f7d854c0ad060da3030aaa99f2cd7386c44068a37dc9bccea770a7a8e40",
+      "output_hash": "9920ed5b6d4226559cf9095ed579a52cd320da292c688ba8b212d2c0e33b12c3",
       "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
