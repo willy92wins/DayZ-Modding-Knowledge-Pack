@@ -151,3 +151,23 @@ Use this when an inventory or workbench menu is supposed to open choices beside 
 [DESIGN] Record requests as well as visible state. Start with an occupied slot. Compare another item, press the action twice, then change the filter and try again. Expect zero removal requests. Select the empty choice, cancel, and check that the original item remains. Next, confirm removal once and press the button again before the reply. Expect a single request. Repeat with the secondary mouse button and with editing disabled.
 
 [DESIGN] Check both mouse-down and click on the real widget tree. If both fire for one gesture, verify that they agree on the button and that only one handler commits the change. Use a separate in-game check for focus, propagation through child widgets and the reply from the server.
+
+## Measure an opaque preview on two backgrounds
+
+[runtime_verified] We captured an object on dark and light panels with the same pose, screen rectangle and contents in each pair. Empty frames confirmed that the panels were clear. We repeated two of the four views at the end. In a separate comparison, a translucent cover revealed the same internal detail when the item was empty and full. <!-- claim: CLAIM-UI-OPAQUE-PANELS-132 -->
+
+[offline_tested] We classified a pixel as opaque when the largest absolute difference between corresponding RGB channels on the two backgrounds was below 18 on an 8-bit scale. Comparing the original and revised covers across four angles and two fill states gave a silhouette intersection over union above 0.9999 in all eight pairs. The repeated views showed no changes of 18 or more in the opaque region. This threshold describes one experiment. <!-- claim: CLAIM-UI-OPAQUE-PIXELS-132 -->
+
+[DESIGN] Lock the pose and camera, verify a clear margin around each cell and compare corresponding screen pixels. Check that empty panels differ strongly across the entire measured area. Hide overlays and verify the lower strip. Repeat with stricter and looser thresholds. A nearly transparent surface can follow the background and disappear from this mask. Keep a separate view of its edges and material.
+
+[DESIGN] To compare shading, alternate original, proposed and original in one cell. Include an unchanged copy and reverse the order. Treat position, orientation and automatic exposure as potential sources of variation.
+
+## Predict a new frame before drawing the guides
+
+[DESIGN] Compute each span of the projected bounds relative to its matching widget dimension. The larger ratio identifies the limiting axis in this estimate. For a tall attachment cropped at the top, check whether a taller rectangle leaves room for it while retaining the same horizontal scale. Recheck the axis, centre and visible outline after changing the rectangle. Preserve the measured behaviour of each assembly when deciding which children influence the fit.
+
+[DESIGN] Test this estimate at 1920 × 1080 with the model in metres. Call the widget width and height in screen pixels w and h. Project the active bounding box onto the camera right and up axes before applying perspective. Divide the resulting spans by w and h respectively. Estimate the initial distance as the larger ratio times the focal length in pixels divided by 0.92. For a positive model offset z, add z × 1920 / w if width limits the fit or z × 1080 / h if height limits it. Project the mesh with perspective at the estimated distance. Keep the centre and axes fixed while varying z. Check which children the fit includes by testing the same preview with those children attached and removed.
+
+[offline_tested] In twelve client views with positive offsets, this estimate gave an intersection over union of at least 0.92. The 90th percentile of edge distance in both directions combined was at most three pixels. A second estimate that rounded the multiplier down to tenths also passed the outline check in eleven views. These measurements leave the exact conversion unresolved. Other assemblies, poses and resolutions need separate checks. <!-- claim: CLAIM-UI-OFFSET-OUTLINE-132 -->
+
+[DESIGN] Compare the predicted silhouette with a held-out frame before reusing guide positions. Measure overlap, edge error and clearance to each card separately. Count clear pixels between the object and the nearest card. Include empty slots and both directions of the expanded list. Only enable a guide after confirming the item, parent, socket, camera basis, screen resolution and the visible surface at its endpoint. Retain the framing measurement if a hidden endpoint fails its own check.

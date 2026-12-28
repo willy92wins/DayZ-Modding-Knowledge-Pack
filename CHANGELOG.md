@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) show how to measure dark objects against two backgrounds and test a predicted change in zoom.
+
 - [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) explain how to trace attachment depth and verify access to a nested consumable after reloading.
 
 - [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) show how to verify that comparing parts cannot remove an installed item.

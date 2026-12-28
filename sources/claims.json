@@ -9256,6 +9256,45 @@
       "source_id": "pack-r21-authored",
       "source_revision": "assembled-item-checks@2026-12-27d",
       "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-OPAQUE-PANELS-132",
+      "evidence_locator": "Recorded four angles with two fill states against light and dark backgrounds, two clear panels and two repeat views. Compared internal detail in separate views of a translucent cover.",
+      "license": "MIT",
+      "line_end": 157,
+      "line_start": 157,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28a",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-OPAQUE-PIXELS-132",
+      "evidence_locator": "Compared corresponding pixels with thresholds of 8, 18 and 40 levels. Checked both outlines and the repeated surface pixels at 18 levels, including the distance of each outline from the image boundary.",
+      "license": "MIT",
+      "line_end": 159,
+      "line_start": 159,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28a",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-ui-development/references/anchored-item-choices.md",
+      "claim_id": "CLAIM-UI-OFFSET-OUTLINE-132",
+      "evidence_locator": "Kept the camera basis and active bounds fixed within each comparison. Measured mask overlap and distances between the exterior edges in both directions. Tested an alternative multiplier rounded down to tenths and a control shifted by 20 pixels.",
+      "license": "MIT",
+      "line_end": 171,
+      "line_start": 171,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-ui-development",
+      "source_id": "pack-r21-authored",
+      "source_revision": "anchored-item-choices@2026-12-28a",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1
