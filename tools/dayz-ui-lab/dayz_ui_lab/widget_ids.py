@@ -293,13 +293,17 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             continue
 
         rows = _build_rows(doc.roots)
-        stored = sum(1 for row in rows if row["stored_id"] is not None)
-        derived_match = sum(1 for row in rows if row["match"] is True)
-        upper32_nonzero = sum(
-            1
-            for row in rows
-            if row["stored_id"] is not None and row["stored_id"][:8] != "00000000"
-        )
+        stored = 0
+        derived_match = 0
+        upper32_nonzero = 0
+        for row in rows:
+            sid = row["stored_id"]
+            if sid is not None:
+                stored += 1
+                if sid[:8] != "00000000":
+                    upper32_nonzero += 1
+            if row["match"] is True:
+                derived_match += 1
         files.append(
             {
                 "path": relative,

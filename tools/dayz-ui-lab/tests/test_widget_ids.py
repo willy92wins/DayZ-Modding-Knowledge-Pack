@@ -240,6 +240,26 @@ class ScanTests(unittest.TestCase):
             ],
         )
 
+    def test_json_totals_with_mixed_files_and_parse_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp, broken=True)
+            code, out, err = run("scan", str(root), "--json")
+            self.assertEqual(code, 1, err)
+            self.assertEqual(err, "")
+            doc = json.loads(out)
+            self.assertEqual(doc["files"], [
+                {"path": "b.layout", "stored": 0, "derived_match": 0,
+                 "upper32_nonzero": 0},
+                {"path": "sub/a.layout", "stored": 6, "derived_match": 5,
+                 "upper32_nonzero": 1},
+            ])
+            self.assertEqual(doc["total"], {
+                "files": 2, "stored": 6, "derived_match": 5,
+                "upper32_nonzero": 1, "parse_errors": 1,
+            })
+            self.assertEqual(len(doc["parse_errors"]), 1)
+            self.assertEqual(doc["parse_errors"][0]["path"], "c.layout")
+
     def test_parse_error_exits_1(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             code, out, err = run("scan", str(self.make_root(tmp, broken=True)))
