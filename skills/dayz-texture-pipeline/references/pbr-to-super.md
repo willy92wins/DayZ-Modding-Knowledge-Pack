@@ -417,15 +417,21 @@ of the coat. By hand, with the colour as it is, a power of 300 and G at 0.17 (`s
 (photographed). The order is the same in silver paint (9.3 against 26.0), blue metallic paint (15.5 against 21.6), waxed green paint (6.8
 against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean of the three lights.
 
-[DESIGN] The next two are computed, not photographed:
+(claim: CLAIM-TEX-NAP-RUNTIME) **Cloth with a nap** (wool, felt) shines at the edges, and the rule does not draw that. Write its material by hand:
+`fresnel(1.5,0.01)`, G 0.5, `specularPower` 2, `specular[]` in the tone of the nap with its largest channel at 1, and `_co` × 1.6 for wool or
+× 1.4 for felt (linear). Photographed against a reference with a layer of sheen, error of the rule and then of the recipe:
 
-- **Cloth with a nap** (wool, felt) shines at the edges, and the rule does not draw that. Against a reference with a layer of sheen,
-  `fresnel(1.5,0.01)`, G 0.5, `specularPower` 2, `specular[]` in the tone of the nap with its largest channel at 1, and `_co` × 1.6 for the
-  wool and × 1.4 for the felt (linear) take the error from 10.3 to 5.1 and from 13.2 to 7.3. A lighter `_co` alone leaves 7.8 and
-  8.8. Velvet has no good match (15.2 to 11.3) and cotton does not need one (4.5).
-- **Brushed metal**: Super cannot stretch a highlight. If the source has one roughness along the brushing and another across it, use the
-  smaller one, or at most their geometric mean, and never the larger one: 10.6 to 20.0 against 18.2 to 32.3, with an anisotropic GGX
-  as the reference.
+| | Midday | Overcast | Low sun |
+| --- | ---: | ---: | ---: |
+| Wool | 9.7, 7.6 | 3.7, 2.3 | 6.6, 3.6 |
+| Felt | 17.6, 10.1 | 7.1, 2.7 | 12.1, 4.6 |
+| Velvet | 13.2, 14.3 | 4.7, 4.1 | 8.0, 4.8 |
+
+Velvet only gains with a low sun. Cotton does not need it: the rule stays at 5.5, 1.7 and 3.8.
+
+[DESIGN] **Brushed metal** is computed, not photographed: Super cannot stretch a highlight. If the source has one roughness along the brushing and
+another across it, use the smaller one, or at most their geometric mean, and never the larger one: 10.6 to 20.0 against 18.2 to 32.3, with an
+anisotropic GGX as the reference.
 
 ## Night, rain, detail, damage and glass
 
@@ -453,9 +459,9 @@ against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean o
   them, nor the vanilla weapon damage macros, touches the reflection (1.00 to 1.02): worn paint keeps shining like new
   unless its `_smdi` changes too.
 - **Normal maps are exact and DirectX.** A map that leans 5, 10 or 20° leans the surface by 5.0, 10.0 and 19.5°.
-- **Emissive light is multiplied by `_co`**: a black texel hardly glows. By day the fourth number multiplies it too. Levels, and what
-  changes at night, in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do". A map in `Stage8` lights only some parts, if the material is
-  written with `TexGen` classes (`engine-visual-levers.md`, "Emissive map").
+- **Emissive light is multiplied by `_co`**: a black texel hardly glows. From 1 up the fourth number multiplies it too; under 1 the light shows only
+  in the dark. Levels in `rvmat-cookbook.md`, "What the four numbers of `emmisive[]` do". A map in `Stage8` lights only some parts, if the material
+  has a `TexGen` class (`engine-visual-levers.md`, "Emissive map").
 - **Indoors the reflection of the sky stays**, so polished metal stands out in a dark room (`engine-visual-levers.md`, "Indoors and underground").
 - **Glass**: the alpha of `_co` is the opacity, exact from 0.05 to 1, and the reflection keeps 86 to 106 % of its strength whatever the
   alpha, so a clear pane still reflects. At alpha 0 nothing is drawn, not even the reflection. Recipe in `rvmat-cookbook.md`, "A clean pane".

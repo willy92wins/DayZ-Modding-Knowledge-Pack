@@ -190,13 +190,15 @@ for a roughness of √(L / 4). Photographed, next to the Super conversion of the
 | --- | ---: | ---: |
 | steel, roughness 0.2 to 1, `SpecularMul 1` | 27 / 12 / 25 | 10 / 5 / 9 |
 | the same with `SpecularMul 0.5` | 17 / 19 / 19 | |
-| five textures that are metal all over (half of each sphere, see below), `SpecularMul 0.5` | 16 / 18 / 20 | 14 / 7 / 12 |
+| **the same with `SpecularMul 0.7`** (added 2026-12-28) | 12 / 16 / 12 | |
+| five textures that are metal all over, `SpecularMul 0.7` | 15 / 18 / 14 | 14 / 7 / 12 |
+| the same with `SpecularMul 0.5` | 19 / 21 / 20 | |
 | five textured non-metals, `SpecularMul 0.5` | 12 / 8 / 14 | 7 / 3 / 7 |
+| the same with `SpecularMul 0.7` | 14 / 8 / 12 | |
 
-With `SpecularMul 1` steel is 25 levels too bright in the sun and 9 too dark under clouds; with 0.5 it is 13 to 18 too dark in all three
-lights. [DESIGN] About 0.7 should split the difference; not photographed. The metallic maps of the textured metals came from greyscale PNG files,
-which ImageToPAA breaks without an error (see SKILL.md), so only the half of each sphere that they left sound counts, and an earlier
-row of this section about textured metals was removed.
+**Write `SpecularMul 0.7` for metal.** With 1, steel is 25 levels too bright in the sun and 9 too dark under clouds; with 0.5 it is 13 to 18 too dark in all three lights; with 0.7 it is 4 to 5
+too bright in the sun and 15 too dark under clouds, which no single number cures. In non-metals it makes little difference. A metallic map that comes from a greyscale PNG breaks in ImageToPAA without an
+error (see SKILL.md): where the whole part is metal, use a plain white one saved as RGB.
 
 **A cube without Workbench.** Uncompressed 32-bit BGRA, six square faces in the order +X −X +Y −Y +Z −Z, with all levels down to 1×1:
 
@@ -220,6 +222,7 @@ At night a sphere with a cube does not glow, and it answers to a spotlight.
 
 - **`EnvReflMap "$nearestCube"` and `"$currentCube"` gave no reflection** out in the open. Ship a cube.
 - `Emissive 0.3 0.05 0.05 1` added the same light to the three channels, not red.
+- `SpecularPower` is not a word of `MatPBR`: the log answers "Unknown keyword/data". `MatMulti` warns that it takes no texture with alpha test.
 - **Other classes, with the same stub**: `MatSuper`, `MatSuperExt`, `MatSkin`, `MatTreeCrown` and `MatBasic` draw. `MatSimplePBR` is dark or black without a
   cube. `MatGeneric` comes out broken.
 - **`MatSuper` is the `Super` shader with names instead of stages**: `AlbedoMap`, `DetailMap`, `MacroMap`, `ASMap`, `SMDIMap`, `EnvReflMap "dz/data/data/env_land_co.paa"`,

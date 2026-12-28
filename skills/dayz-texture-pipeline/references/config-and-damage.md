@@ -159,10 +159,22 @@ healthLevels[]=
 };
 ```
 
-A single-material array may leave the other faces on the base material at every health state. Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
+A face whose material is not in the first level keeps it at every health (next section).
 Vanilla also shows two variants worth copying instead of inventing: a level can be an empty
 array (`{}` at `P:\DZ\vehicles\wheeled\config.cpp:940`), and the 0-health entry can be the
 literal string `"hidden"` to make the part vanish (`:960` to `:962`).
+
+#### What the first level has to name (added 2026-12-28)
+
+(claim: CLAIM-TEX-HEALTHLEVELS-MATCH) **The material written in the `.p3d`**, not the one that `hiddenSelectionsMaterials[]` puts over it. Photographed:
+
+- Three test items took the materials of their twenty selections from `hiddenSelectionsMaterials[]` and named exactly those in the first level. Nothing changed at 60, 40, 20 and 0 % of health.
+- An item whose first level named the `.rvmat` of its model changed at every level.
+- Vanilla variants that put on a material of their own, in no level, do show the damage of their parent: the model carries the parent's material, and the parent's levels name it.
+
+So look the material up in Object Builder and write that one in the first level, also when a variant always covers it. When a level changes, the new material replaces whatever the configuration or a script had put
+on that face. The entries of the other levels go in the same order as the first; vanilla always keeps it, and another order was not tried. To photograph a level, wait some seconds after `SetHealth01`: 2 s later an
+item on the ground still showed the one before.
 
 **A re-skin can ship without authoring damage materials.** [EXACT] Each level picks its own path, so your material
 can sit in the healthy levels and the vanilla parent's `_damage` / `_destruct` in the low ones: the mod's AK-101

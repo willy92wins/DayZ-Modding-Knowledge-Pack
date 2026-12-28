@@ -105,6 +105,11 @@ H = norm(s + t),  Q = (n × H)·sign((s × t)·n),  S = (H − Q)/√2,  T = (H 
 - **The game lights with the stored frame** (photographed 2026-12-27). A vanilla beanie got a `_nohq` that turns every texel towards one direction, so that
   under the right frame its folds disappear. The light left on it varied by 7 % on steel and 6 % on matt grey with the map made for the stored frame, by
   26 % and 11 % with the map made for MikkTSpace, and by 85 % and 65 % without relief.
+- (claim: CLAIM-TEX-TANGENT-TURNED) **Mirror or turn the UV of the model, never the `uvTransform` of the material** (photographed 2026-12-28 with the sun high and low). A dome in relief on a flat plate was
+  lit like the plain one with its UV mirrored in U or in V, turned 90, 180 or 270°, or both. With the same turns made by the `uvTransform` of every stage it was lit from the wrong side: the opposite
+  one when mirrored or turned 180°, a quarter turn away with 90°. The transform moves the texels and leaves the frame where it was. So a material that turns a tiled texture needs a `_nohq` drawn already
+  turned.
+- A half cylinder with its UV mirrored down the middle came out the same with the points of the seam shared by both halves and with a set for each.
 
 ### Fixed green flip and "calming" a normal (added 2026-11-30)
 
@@ -522,7 +527,8 @@ file with the right suffix comes out like these.
 
 - The blue of `_ads` is a shadow coefficient in `Multi`, by the description of the engine; in `Super` it does nothing (`engine-visual-levers.md`).
 - **All 28,026 are powers of two, and they need not be square.** 17 % of the `_co` are not: 906 are 2:1, 80 are 4:1, and two reach 64:1.
-- **4096 is rare**: 12 of the 5,998 `_co`, six of them characters.
+- **4096 is rare**: 12 of the 5,998 `_co`, six of them characters. The game does draw that size (claim: CLAIM-TEX-4096-DRAWN): with a different colour in each copy of the texture, the 4096 one showed in `_co`,
+  `_mc`, `_nohq` and `_smdi` where the face had room for it on the screen, and from there on the copy that matched the pixels. So it is only seen when the whole UV square would fill more than 2048 pixels.
 - **The companion maps have the size of the colour**: 93 % of the `_nohq` and 91 % of the `_smdi`. `_as` is smaller in 30 %.
 - The smaller copies stop at 4 pixels on the short side.
 - Memory is arithmetic: DXT1 takes half a byte per pixel and DXT5 a whole one, plus a third for the smaller copies. A set of `_co`, `_nohq`, `_smdi` and

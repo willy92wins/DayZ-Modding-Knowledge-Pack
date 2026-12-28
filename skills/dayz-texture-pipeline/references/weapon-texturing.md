@@ -178,15 +178,18 @@ Constants follow the author more than the surface:
 - A6 is a template: ambient `{1,1,1,1}` in 559 of 577, specularPower 120 in 466, specular between 0.2 and 0.5.
 - SNAFU spreads specularPower over 40 to 100 (50 in 116 materials, 40 in 105, 100 in 84). 105 materials set
   ambient, diffuse and forcedDiffuse to 0.1882353 (`SNAFU:GCGN_Guns/Data/Attachements/FAL_magazine/data/magazine_fal_drum.rvmat:1-3`),
-  and 81 set ambient alpha to 0.01 (`SNAFU:Guns_01/Data/Spas12/Textures/NEW/MattMetal.rvmat:1`). What either
-  does on screen was not tested; `forcedDiffuse[]` by itself lights the shaded side as if the sun reached it (`pbr-to-super.md`).
+  and 81 set ambient alpha to 0.01 (`SNAFU:Guns_01/Data/Spas12/Textures/NEW/MattMetal.rvmat:1`).
+  (claim: CLAIM-TEX-WPN-CONSTANTS-RUNTIME) Photographed on spheres, 2026-12-28: the three at 0.188 leave 60 to 67 % of the light on the lit side and more than double the shade, so the weapon
+  looks darker and flatter; keep `{1,1,1,1}`, `{1,1,1,1}` and `{0,0,0,0}`. An ambient alpha of 0.01 looks like 1. **An ambient alpha of 0 turns the object black** in the three lights that were tried.
+  `forcedDiffuse[]` by itself lights the shaded side as if the sun reached it (`pbr-to-super.md`), and there its fourth number does nothing.
 - In vanilla, the most common values are specular `{1,1,1,1}` (95 materials) and specularPower 100 (97) or
   120 (49).
 
 Two outliers are worth knowing. Four A6 glowing reticles put a zero `color(0,0,0,0,NOHQ)` in Stage1 instead of
 a neutral normal (`A6:A6_Optics/Optics/OpticReticleTextures/ScopeViews/AcogGlowing.rvmat:31`) and draw the
-emissive reticle in Stage8 with `texGen="0"` (`:106-109`). That is the only way in which the game reads the
-map of Stage8 (`engine-visual-levers.md`); those reticles themselves were not tested. A thermal
+emissive reticle in Stage8 with `texGen="0"` (`:106-109`). That is the way in which the game reads the
+map of Stage8 (`engine-visual-levers.md`); those reticles themselves were not tested. The zero normal is harmless only because they emit: on a sphere
+lit by the world it gives wrong light, from 0.6 to 5 times that of a flat normal and with its shaded side 7 to 40 times too bright (photographed 2026-12-28). A thermal
 `StageTI` appears in 3 vanilla weapon materials (`cmag100_ti_ca.paa`, `suppressor556_ti_ca.paa`,
 `herstal45tactical_ti_ca.paa`) and in neither mod.
 
@@ -254,9 +257,9 @@ The `healthLevels[]` side is in `config-and-damage.md`.
     and 9 inherit levels that list only the parent's materials. `B95_Black` is one of them: it sets
     `b95_painted.rvmat` (`VANILLA:firearms/b95/config.cpp:321-332`).
 
-  `config-and-damage.md` warns that inherited levels switch a re-skin back to the donor's materials. What the
-  engine draws on those 9 vanilla variants once their health drops was not tested. [DESIGN] Redeclaring
-  `healthLevels[]` with the variant's own damage materials, as A6 does, is the explicit choice.
+  Variants of this last kind do show damage (photographed 2026-12-28): `Mosin9130_Black`, `SKS_Black` and `M4A1_Green` at 40 % of health wear the `_damage` of their parent under their own colour texture. The engine looks for
+  the material of the model, not for the one that the variant put on top (`config-and-damage.md`, "What the first level has to name"). So a variant that only changes the colour needs nothing more. One whose
+  material matters, by its gloss or its relief, loses it at the first level that changes: redeclare `healthLevels[]` with damage materials of its own, as A6 does.
 
 ## Optics, lenses, reticles and lasers
 

@@ -85,8 +85,8 @@ Each family can have separate color, gloss (`_dtsmdi`), and NOHQ data. This is t
 - **It never reflects the environment.** There is no fresnel and no environment stage, only the highlight of the sun. Bare metal, chrome and
   glass need a `Super` section of their own.
 - **R of the gloss map is a detail map**: it multiplies the colour by about twice its value, so 0.5 is neutral. Going from 0.35 to 0.7 made the
-  colour 1.7 to 1.9 times brighter. That is why these stages take a `_dtsmdi`. [DESIGN] A `_smdi`, with R at 1, should come out twice as bright: lower
-  its `_co` or `diffuse[]`.
+  colour 1.7 to 1.9 times brighter, and with R at 0, 0.5 and 1 a grey sphere gave 0.00, 0.34 and 0.66. That is why these stages take a
+  `_dtsmdi`: a `_smdi`, with R at 1, doubles the colour. If you must use one, halve its `_co` (linear) or `diffuse[]`.
 - **G takes colour away**, even with `specular[]` at 0: with G at 0.5, 55 to 70 % of the colour was left.
 - **B × `specularPower` is the exponent of the highlight** in the red family (37 where 40 was expected). **The blue family ignores its B**: the
   exponent is about 0.15 × `specularPower` whatever its map says (11 to 12.5 at a power of 80, 46 at 320). Its highlight is always wide, so give

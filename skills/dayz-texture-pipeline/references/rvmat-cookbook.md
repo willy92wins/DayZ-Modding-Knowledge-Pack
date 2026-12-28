@@ -231,8 +231,8 @@ Use an on/off material pair when a config or script swaps material state. Vanill
 - off: `P:\DZ\vehicles\wheeled\sedan_02\data\sedan_02_lights.rvmat:4` has `emmisive[]={1,1,1,0}`.
 
 **To light only part of a surface** (cracks, dials, windows), give `Super` an emissive map in `Stage8`, as those headlights and 81 more vanilla
-materials do. It needs a material written with `TexGen` classes; the template of this file, with `uvSource` in every stage, ignores the map and the whole
-`_co` shines (photographed). How to write it: `engine-visual-levers.md`, "Emissive map".
+materials do. The template of this file, with `uvSource` in every stage, ignores the map until the material has a `TexGen` class, and the whole `_co` shines: add one
+`class TexGen0` and write `Stage8` with `texGen="0"`; the other stages stay as they are (photographed). How to write it: `engine-visual-levers.md`, "Emissive map".
 
 ### What the four numbers of `emmisive[]` do (measured in game, added 2026-12-27)
 
@@ -240,14 +240,16 @@ materials do. It needs a material written with `TexGen` classes; the template of
 
 - **The light is `_co` × RGB.** It is white on a white `_co`, red on a red one and next to nothing on a nearly black one. To keep part of an
   object dark, darken its `_co` or use an emissive map; a level strong enough to light a dark `_co` burns the pale parts to white.
-- **By day the fourth number multiplies RGB.** `{0.03,0.03,0.03,10}` and `{0.3,0.3,0.3,1}` gave the same picture, and 0 is off.
-- **At night a fourth number under 1 counts as 1.** 0, 0.1 and 1 gave the same glow, and 10 still multiplied by ten. So `{r,g,b,0}` is off by
-  day and lit at night. Vanilla writes it on lit windows (`P:\DZ\structures\residential\houseblocks\data\a1_windows_lights.rvmat`) and on
-  the phosphor of the compass (`P:\DZ\data\data\kompas_fosfor.rvmat`). It is also in the switched-off lamps above; whether a vanilla car
-  shows it at night was not photographed. **To switch a light off for good, write 0 in RGB.** The moment between day and night at which this
-  changes was not measured.
+- **From 1 up, the fourth number multiplies RGB, at any hour.** `{0.03,0.03,0.03,10}` and `{0.3,0.3,0.3,1}` gave the same picture, and with the exposure fixed the light added was the same from 3:00 to 7:00.
+- **Under 1 the number stops counting, and the light comes on by itself at night.** 0, 0.1, 0.25, 0.5, 0.75, 0.9 and 0.99 gave the same picture, while 1 and 1.01 gave the other: nothing at midday, clear or
+  overcast; in the dark, between 1 and 2.3 times the light of a 1. On a 22 September in Chernarus it was 2.2 times that light at 5:15, a tenth of it at 5:30, a twentieth at 5:45 and none at 6:00, with the sunrise.
+  So it makes a lit window, a dial or a mark that needs no script. Vanilla writes `{r,g,b,0}` on lit windows
+  (`P:\DZ\structures\residential\houseblocks\data\a1_windows_lights.rvmat`) and on the phosphor of the compass (`P:\DZ\data\data\kompas_fosfor.rvmat`). It is also in the switched-off lamps
+  above; whether a vanilla car shows it at night was not photographed. **To switch a light off for good, write 0 in RGB.**
 - **Strength.** `{0.3,0.3,0.3,1}` on a `_co` of 0.8 adds 16 % of the light that a white surface gets from the midday sun, 36 % with a low sun, and 1.4
   to 2 times the light of a white surface when overcast. It grows in proportion.
+
+The fourth number of the other constants of `Super` does nothing between those tried: 0.5 and 2 in `diffuse[]` and in `ambient[]`, 0, 0.3, 1 and 3 in `specular[]`. Keep them at 1.
 
 ### Emissive strength is family-specific (added 2026-11-30)
 
@@ -410,8 +412,8 @@ rvmat inherited it.
 
 ## Plants, skin and hair (vanilla census, added 2026-12-27)
 
-(claim: CLAIM-TEX-PLANT-SKIN-CENSUS) What vanilla writes; most of it was not tried in game. The constants of each shader work as a set, so copy the
-nearest vanilla material whole and change only the maps. Constants are medians.
+(claim: CLAIM-TEX-PLANT-SKIN-CENSUS) What vanilla writes. The constants of each shader work as a set, so copy the nearest vanilla material whole and change only the
+maps; what each number does is after the table. Constants are medians.
 
 | Shader (materials) | Maps | `ambient[]` / `diffuse[]` | `forcedDiffuse[]` / `emmisive[]` | `specular[]`, power |
 | --- | --- | --- | --- | --- |
@@ -425,6 +427,50 @@ nearest vanilla material whole and change only the maps. Constants are medians.
 - Animals are plain `Super`; infected use `SuperHair` and `Super`. `Skin` appears only under `dz\characters\heads`.
 - Photographed on a sphere, `SuperHair` answers like `Super`. `Skin` puts 3 to 5 times more light on its shaded side than a matt surface: that is
   what its `ambient[]`, `forcedDiffuse[]` and `emmisive[]` are for.
+
+### What each number does in a plant (measured in game, added 2026-12-28)
+
+(claim: CLAIM-TEX-PLANT-RUNTIME) Spheres with the constants of the table and one of them changed, photographed at midday, overcast and with a low sun. The light of the lit part against the
+unchanged sphere, in that order:
+
+| In `TreeAdv` (crowns) | Lit part | Note |
+| --- | --- | --- |
+| `diffuse[]` × 0.5 | 0.50, 0.57, 0.67 | the brightness of the leaf |
+| `diffuse[]`, fourth number 0 | 0.15, 0.12, 0.25 | keep it at 1 |
+| `forcedDiffuse[]` 0 | 0.30, 0.47, 0.32 | most of the light of a leaf comes from here |
+| `forcedDiffuse[]` 1.5 instead of 0.55 | 1.07, 1.01, 1.16 | it is already near its ceiling |
+| `forcedDiffuse[]`, fourth number 0 | 0.06, 0.29, 0.12 | keep it over 0; 1 looks like 0.55 |
+| `emmisive[]` 0 | 0.91, 0.64, 1.12 | the light that goes through the leaf: its shaded side falls to a quarter when overcast |
+| `emmisive[]` 3 instead of 1 | 1.16, 1.61, 1.59 | the shaded side gets 2.2 to 2.5 times more |
+| `ambient[]`, `specular[]` | 1 at midday and overcast | not worth touching |
+| a dark `Stage2` (0.3) | 0.08, 0.07, 0.08 | it multiplies the colour, and more than its number says |
+
+- **A crown glows in the shade on purpose.** Its shaded side is 5.6 to 8 times brighter than that of a white matt ball. On anything that is not a leaf it looks lit from inside.
+- **`TreeAdvTrunk` answers to three things.** The first two numbers of `ambient[]` (0.3 in the first, or 1 in the second, give 1.35, 1.15 and 1.43), `diffuse[]` in proportion (half gives half) and
+  `Stage2`. The other two numbers of `ambient[]`, `forcedDiffuse[]`, `emmisive[]` and `specular[]` change nothing that can be seen. It takes the layer projected from above
+  (`engine-visual-levers.md`).
+- **The cut of the leaf.** On a flat face with a soft alpha, `TreeAdv` and `Tree` cut with a hard edge where the alpha is about 0.24, so paint the leaf a little fuller than it has to look.
+  `TreeAdvTrunk` ignores the alpha. `Super` blends it, and with `renderFlags[]={"AlphaTest128"}` cuts at about 0.5. `Grass` did not draw the face at all.
+- **Every one of them draws one side only.** A leaf made of one plane needs its second face, turned round.
+
+### What each number does in `Skin` (measured in game, added 2026-12-28)
+
+(claim: CLAIM-TEX-SKIN-RUNTIME) The same test on the constants of a vanilla head. Lit part and shaded part at midday, against the unchanged sphere:
+
+| Change | Lit, shaded | Note |
+| --- | --- | --- |
+| `ambient[]` 1 instead of 2 | 0.68, 0.78 | with a fourth number of 0, a third of the light |
+| `diffuse[]` × 2 | 1.85, 1.41 | the tone of the skin |
+| `forcedDiffuse[]` 0 | 0.97, 0.93 | almost nothing; its fourth number at 0.6 lights the shade 1.7 times |
+| `emmisive[]` 0 | 0.79, 1.64 | the redness: without it the head is greyer. Overcast and with a low sun, 0.88 and 0.80 |
+| `specular[]` 0 | 0.94, 1.06 | a thin shine, on the edge |
+| `Stage5` G 0.5 instead of 0.05 | 1.56, 3.64 | a wet, waxy face: keep the vanilla `_smdi` |
+| `Stage3` white | 2.55, 5.51 | it paints the face over with its colour: it is a second `_co`, not a mask |
+| `Stage2` dark, opaque | 0.10, 0.28 | dirt and beard, as in any `_mc` |
+| the four constants of `Super` | 1.34, 1.26 | harder, like plastic |
+
+A second series, on a head with a reddish `Stage3`, gives the light of the whole face and of its lower part: `Stage3` black 0.73 and 0.65, and with its alpha at 0, 0.40 and 0.33, so its alpha counts;
+`Stage5` with B at 0 instead of 0.3, 1.25 and 1.68; at 1, 0.93 and 0.98; with R at 0 instead of 1, 0.96 and 0.97. So a blue of 0 lights the shaded side, and from 0.3 up it hardly matters.
 
 ## Penetration materials
 
@@ -491,6 +537,15 @@ Consequence: a material cannot pan, crop or window a texture that a script assig
 that plans to show a moving window over one large texture by swapping rvmats that carry
 different transforms is dead in this form.
 
-Untested, and it is the experiment that decides whether a bank of cheap rvmats over ONE texture
-is viable: whether the transform bites when the material declares its own `Stage0` carrying the
-texture, with no `SetObjectTexture` at all.
+### A material with its own `Stage0` (photographed 2026-12-28)
+
+(claim: CLAIM-TEX-STAGE0-RUNTIME) **On a face without a texture, the game takes the colour from `Stage0`, and there its `uvTransform` does count.** Photographed on flat faces with an image of four bands: repeated
+three times and moved an eighth of the image, in `Super`, in `Super` written with `TexGen` classes and in `NormalMapSpecularMap`. So a set of light `.rvmat` files can show different windows of one
+large image, and script changes the window with `SetObjectMaterial`.
+
+- **The texture of the face wins.** If the face or its selection has one, `Stage0` is ignored. Leave the texture of the face empty in the model.
+- A face with neither texture nor `Stage0` is drawn in a pale grey.
+- **An empty texture uncovers it.** On a selection whose material has a `Stage0`, `""` in `hiddenSelectionsTextures[]`, no entry at all, or `SetObjectTexture(i, "")` showed the picture of `Stage0`, and a
+  texture put from script covered it again.
+- **A selection listed in `hiddenSelections[]` that gets neither texture nor material is not drawn**, even if the material of the model has a `Stage0`. It appeared as soon as script gave it a material with
+  one (`SetObjectMaterial`). The same face with its selection out of the list was drawn from the start.

@@ -2,20 +2,23 @@
 
 Levers that DayZ keeps from Arma 2, or that its engine describes itself, and that the other files of this skill do not cover: an emissive
 map, cloth that moves with the wind, a layer projected from above, water, material values changed from script, the light of each map, the light
-indoors and underground, night vision, other image formats, what a material costs to draw, and the tools of the diagnostic build to look inside one.
+indoors and underground, night vision, depth drawn on a flat face, other image formats, what a material costs to draw, and the tools of the diagnostic build to look inside one.
 
 **Evidence.** Read on 2026-12-27 in the vanilla files under `P:\DZ` and `P:\scripts` and in the text strings of `DayZDiag_x64.exe` 1.30.164.484, and then
-photographed that same day in that build, on spheres next to a white, a grey and a black reference, as in `pbr-to-super.md`. "Photographed" marks what was
+photographed that day and the next in that build, on spheres next to a white, a grey and a black reference, as in `pbr-to-super.md`. "Photographed" marks what was
 seen in game. Its brightness is linear, on a scale where the grey reference is 0.5. What is only read, computed or deduced says so.
 
 | Lever | In game | Keep in mind |
 |---|---|---|
-| [Emissive map](#emissive-map-stage8-of-super), `Stage8` of `Super` | works | only in a material written with `TexGen` classes |
+| [Emissive map](#emissive-map-stage8-of-super), `Stage8` of `Super` | works | the material needs a `TexGen` class |
 | [Wind on cloth](#cloth-moved-by-the-wind), `TreeNoFade` + `plantWind[]` | works | needs its mask, and vertices |
-| [Layer from above](#a-layer-from-above-snow-dust-moss) | works, on a small object too | the alpha of the layer does nothing |
+| [Layer from above](#a-layer-from-above-snow-dust-moss) | works, on a small object too | it follows the world, not the object; its alpha does nothing |
 | [Values from script](#material-values-from-script) | `.emat` yes, `.rvmat` no | it changes every object that shares the file |
 | [Moving UVs](#textures-that-move-by-themselves) | no | swap `_co` frames from script instead |
+| [Depth on a flat face](#depth-drawn-on-a-flat-face-parallax), `parallaxScale` | works, 1 to 2 % of the size of the texture | not in `Super`; between −1 and +1, height over 0.1 |
+| [Water](#water-and-a-hole-in-the-water) on a model of your own | works | an `.emat`, with a bottom under it |
 | [`.edds` and `.dds`](#image-formats) | not in an `.rvmat`, not on a model | use `.paa` |
+| [Images of the interface](#images-of-the-interface) | drawn with the numbers of the file | no curve, no exposure |
 | [`perlinNoise`](#procedural-textures) | works in `_dt`, `_mc` and `_smdi` | `dither` draws nothing |
 
 ## Emissive map: `Stage8` of `Super`
@@ -23,7 +26,7 @@ seen in game. Its brightness is linear, on a scale where the grey reference is 0
 (claim: CLAIM-TEX-EMISSIVE-MAP-RUNTIME) `Super` takes an eighth stage with the parts that shine. It is how to light the cracks, the numbers of a
 dial or the windows of a lamp, and leave the rest of the object dark.
 
-**It only works in a material written with `TexGen` classes.** In one whose stages carry `uvSource` and `uvTransform`, as most templates do, the game
+**It only works if the material has a `TexGen` class.** In one whose stages all carry `uvSource` and `uvTransform`, as most templates do, the game
 ignores `Stage8` without a word in the log, and the whole `_co` shines. Photographed at midday and at night with a map of four bands, red, green, blue
 and black. At night, red, green and blue of two of them:
 
@@ -31,6 +34,10 @@ and black. At night, red, green and blue of two of them:
 |---|---|---|
 | `TexGen` classes | 1.24, 0.51, 0.52 | 0.49, 0.50, 0.51, as dark as without emission |
 | `uvSource` in each stage | 1.48, 1.23, 0.98 | 1.53, 1.33, 1.01, the same as with a black map or with no map |
+
+**To add a map to a template with `uvSource`**, leave its stages alone and write one class `TexGen0` and a `Stage8` with `texGen="0"`: photographed, it lights the map and nothing
+else. The other way round works too, `Stage1` to `Stage7` with `texGen` and `Stage8` with `uvSource`. An index of 8 (`class TexGen8`, `texGen="8"`) does not: the whole face shines. A vanilla
+material writes it all with `TexGen`:
 
 ```cpp
 emmisive[]={1,0.75,0.625,8};
@@ -46,7 +53,7 @@ class Stage8 { texture="myaddon\data\lamp_e_co.paa"; texGen="0"; };
 ```
 
 - **The light is `_co` × map × `emmisive[]`.** A white map over a `_co` of 0.05 hardly shines, so keep the `_co` pale where the light is. The alpha of the
-  map does nothing. The fourth number of `emmisive[]` multiplies.
+  map does nothing. The fourth number of `emmisive[]` multiplies from 1 up; under 1 it means something else (`rvmat-cookbook.md`, "What the four numbers").
 - **Paint it like a `_co`**: the colour of the light where there is light, black everywhere else. 80 % of the torch map is black, and 83 % of the
   one of the burning broom.
 - **How strong.** The strongest channel times the fourth number goes from 0.2 to 1,000 in vanilla, so take the light that is most like yours:
@@ -64,12 +71,12 @@ class Stage8 { texture="myaddon\data\lamp_e_co.paa"; texGen="0"; };
   (`animals\rangifer_tarandus\data\rangifer_tarandus_xlights_red.rvmat` and its `_green` and `_blue`).
 - **Switched off**: a second rvmat with 0 in the RGB of `emmisive[]`, or with `#(argb,8,8,3)color(0,0,0,1,co)` in `Stage8`, as in `gear\tools\data\broom.rvmat`.
 - `Stage0` and `Stage9` do nothing in `Super`. `SuperExt` reads `Stage8` in the same way and nothing from `Stage9` and `Stage10`; no vanilla material uses
-  that shader. A damage macro in `Stage8` with `emmisive[]` at 0, as in the barrel of a vanilla rifle, does not show either.
+  that shader, and a `.p3d` that carried it stopped the server with an access violation while the model loaded, so do not use it. A damage macro in `Stage8` with `emmisive[]` at 0, as in the barrel of a vanilla rifle, does not show either.
 
 (claim: CLAIM-TEX-EMISSIVE-MAP-CENSUS) Of the 5,614 vanilla `Super` materials 131 have `Stage8`. The 82 that shine through a map are all written with `TexGen` from
 the first stage to the last. Start from one of them, such as `P:\DZ\gear\crafting\data\torch_on.rvmat`, which lights its map and nothing else (photographed).
 Eleven more with `TexGen` are switched off. Of the 38 written with `uvSource`, 36 do not emit, and the other two are `collimdot.rvmat` and `collimdot2.rvmat`,
-where the whole face shines. No file mixes the two ways, and whether `texGen` in `Stage8` alone is enough was not tried.
+where the whole face shines. No vanilla file mixes the two ways.
 
 ## Cloth moved by the wind
 
@@ -166,7 +173,8 @@ class Stage12 { texture="#(argb,8,8,3)color(1,0.5,0.25,1,SMDI)"; texGen="1"; };
 - `projectionVector[]={0,-1,0};` puts it underneath and `{1,0,0}` on one side. In vanilla only `TreeAdvTrunk` has that key; `Super` reads it too.
 - It works both with `uvSource` in each stage and with `TexGen`, unlike the emissive map.
 - `Multi` with the keys above works too.
-- Whether the layer stays on top when the object turns was not photographed.
+- **It follows the world, not the object.** With the object upside down, on its side or turned half round, the layer is on the faces that look up at that moment. That suits snow and dust on
+  things that stay put. Dirt that belongs to one side of an object that moves has to be painted in `_mc` or `_co`.
 
 ## Material values from script
 
@@ -181,7 +189,8 @@ class Stage12 { texture="#(argb,8,8,3)color(1,0.5,0.25,1,SMDI)"; texGen="1"; };
 - `Emissive` shows only if the material has an `EmissiveMap`: {3,0,0,1} lit that sphere and did nothing to three others without the map, although `SetParam`
   returned true.
 - `ResetParam` goes back to the default of the class, not to what the file says.
-- Not every property of the file is a parameter. `SpecularPower` has index −1 and `SetParam` returns false.
+- Not every property of the file is a parameter. `SpecularPower` has index −1 and `SetParam` returns false. `AlbedoMapTexMat`, the matrix that moves the image, has an index, but `SetParam`
+  with its six numbers returned false and nothing moved.
 - `SetGUIWidget(entity, index, RTTextureWidget)` (`1_core\proto\enwidgets.c:634-637`), an interface drawn into a texture, "to which it is possible to reference in
   shader as $rendertarget": nothing appeared on the two objects tried. `SetRenderView`, the camera version, is compiled out (`1_core\proto\enentity.c:774-782`).
 
@@ -210,28 +219,73 @@ MatSuper {
 ```
 
   `TCModShift` takes `ShiftU` and `ShiftV`, and `TCModRotate` takes `Rotate` in degrees, `CenterU` and `CenterV`; every property goes on a line of its own. With one more pair
-  of braces around the function it does nothing. `AlbedoMapTexMat 3 0 0 0 3 0 0` scales the same. Changing these numbers from script was not tried.
-- **Numbered images** (`name.01.paa`, `name.02.paa`), the animated texture of Arma: the program still has its class, and one photograph showed the first frame.
-  Not settled.
+  of braces around the function it does nothing. `AlbedoMapTexMat 3 0 0 0 3 0 0` scales the same. From script it does not change (previous section).
+- **Numbered images** (`name.01.paa`, `name.02.paa`), the animated texture of Arma, stay on the first one. Eight images of different colours, on the face, on a face with a selection and in
+  `_mc`: the first colour in four photographs between 0.3 and 2.3 seconds. The program still has the class.
 
 The tracks of a tank do not scroll by themselves as in Arma: the config words that did it there (`selectionLeftOffset`, `selectionRightOffset`) are not in the program.
+
+## Depth drawn on a flat face: parallax
+
+(claim: CLAIM-TEX-PARALLAX-RUNTIME) `parallaxScale` slides the picture over a flat face as the view gets oblique, by the height of each point, so that bricks, planks or panels look deeper than the
+face is. Photographed on slabs of 20 cm, a grid of lines over raised discs, from the front and at 45°, 60°, 65° and 75°:
+
+- **Who draws it.** `NormalMapSpecularMap` and `NormalMapDiffuse`. `NormalMapSpecularDIMap` too, but nearly black. `Super` ignores the key.
+- **The height is the alpha of the colour texture**; the normal map of the test carried none.
+- **The sign.** Negative sinks the low parts and positive raises the high ones, by the same amount.
+- **How much.** The depth is about 0.02 × scale × range of the alpha × size of the texture on the surface: 2 mm on the slab with −0.55 and 3 mm with −0.8. A texture that covers two metres of wall
+  would get 2 to 3 cm (computed).
+- **The range.** −0.55 and −0.8 work. **From −1 down the effect switches itself off**: −1, −1.25, −1.6 and −2 gave the flat picture. Upwards +0.55 works, +1 tears at a slant and +2 breaks up.
+- **The alpha stops being an opacity.** With the key active a face is solid from 0.1 up: alphas of 0.02, 0.04, 0.06, 0.08 and 0.1 came out at 14, 31, 51, 73 and 100 %. With the key at 0 the same ramp
+  blended as usual. In a `.paa` without the alpha flag the face stays solid, and below 0.1 the colour darkens instead. **So paint the height between 0.1 and 1**, and a `_ca` comes out solid.
+- The outline of the face stays flat, so keep real geometry where the edge is seen against the sky.
+
+These shaders have no `_as`, `_mc` or reflection: they are for masonry, wood and ground. The constants are the ones of the vanilla road decals:
+
+```cpp
+ambient[]={1,1,1,1};
+diffuse[]={1,1,1,1};
+forcedDiffuse[]={0,0,0,0};
+emmisive[]={0,0,0,1};
+specular[]={0.01,0.01,0.01,0.01};
+specularPower=240;
+parallaxScale=-0.55;
+PixelShaderID="NormalMapSpecularMap";
+VertexShaderID="NormalMap";
+// Stage1: the _nohq.   Stage2: "#(argb,8,8,3)color(1,1,1,1,SMDI)" or a _smdi.   The face: a _ca with the height in its alpha, 0.1 to 1
+```
 
 ## Water, and a hole in the water
 
 (claim: CLAIM-TEX-WATER-MATERIAL) Ponds, rivers and frozen lakes are flat models with an `.emat` of class `MatWaterPool` and a stub `.rvmat` of the same name whose two shaders are `CalmWater`. To
 make one, copy the nearest and change the numbers. Seven are under `P:\DZ\water_bliss` and `P:\DZ\water_sakhal`, with their stub; eleven more, without it, in `Graphics\Materials\Water` of
-`graphics.pbo`: `pond_veryclear`, `pond_clear`, `pond_dirty`, `pond_verydirty`, `pond_moss_1`, `water_lake`, `water_river`, `water_stream` and others. The numbers below were read, not photographed.
+`graphics.pbo`: `pond_veryclear`, `pond_clear`, `pond_dirty`, `pond_verydirty`, `pond_moss_1`, `water_lake`, `water_river`, `water_stream` and others.
+
+(claim: CLAIM-TEX-WATER-RUNTIME) **It works on a model of your own.** Photographed: 32 trays of 1.6 m in two models of a test mod, each with a flat face over a chequered bottom that goes from 0.05 to 0.9 m
+deep, and one number of `enoch_50x50_clear.emat` changed in each. Without the `.emat`, with only the `CalmWater` `.rvmat`, the face is an opaque murky green. The vanilla pond model also shows when a script
+creates it. Swimming, drinking and filling bottles were not tried: vanilla ponds carry `class=pond` in the properties of their Geometry LOD.
 
 | Parameter | What the engine says of it | Vanilla |
 |---|---|---|
-| `WaterExtinction` | extinction of the water, in metres: the depth that hides the bottom (deduced) | very clear pond 9; pond and river of Livonia 3; dirty ponds 1 to 2; under moss 0.2; frozen lakes 100 |
-| `ReflectionColor` | colour of the reflection; alpha 0 leaves only the environment image | alpha 0 to 0.74 |
-| `NormalPower`, `WindInfl` | strength of the waves, and how much the wind moves them | 0.07 to 1.55; 0 on ice, 0.1 to 0.71 |
-| `GeometryBlend` | metres over which the edge melts into the ground | 0.01 to 1 |
-| `Caustic` | light that plays on the bottom | 0 to 0.5 |
+| `WaterExtinction` | extinction of the water, in metres. Photographed: 0.5 is opaque; with 5 a bottom under 1.3 m of water keeps about 60 % of its contrast; 50 is clean glass | very clear pond 9; pond and river of Livonia 3; dirty ponds 1 to 2; under moss 0.2; frozen lakes 100 |
+| `GeometryBlend` | metres of water, along the line of sight, in which the surface fades in from the shore. Photographed with 0.678: even with opaque water, the bottom shows until 0.7 m | 0.01 to 1 |
+| `Color` | tint of what is under the water. Photographed: red water with a red. The fourth number changes little: 0 tints somewhat more than 1 | 0.04, 0.05, 0.07, 0.37 in the pond of Livonia |
+| `ReflectionColor` | colour of the reflection. Photographed: with alpha 1 it covers the environment image and paints the whole surface; alpha 0 leaves only the image | alpha 0 to 0.74 |
+| `EnvironmentMap` | the image it reflects. Photographed: the sky images of the game work, and a `.paa` of those for objects too | `.edds` |
+| `NormalPower`, `WindInfl` | strength of the waves, and how much the wind moves them. Photographed: at 1.5 the bottom is torn to pieces | 0.07 to 1.55; 0 on ice, 0.1 to 0.71 |
+| `RefractScale` | how far the waves bend what is under them. Photographed: 0.5 frays the edges of the tiles | 0 to 0.57 |
+| `Caustic` | light that plays on the bottom. Photographed: 2 draws the pattern and doubles the light of the bottom | 0 to 0.5 |
+| `WetFloor` | light of the bottom. Photographed: 1.5 makes it 3 to 4 times brighter than 0.18 | 0.11 to 0.96 |
+| `DepthScattering` | blue of the deep parts. Photographed: with 0 they are greyer | 0.3 to 1 |
+| `SunInfluence` | strength of the glitter of the sun. Photographed: 5 gives white sparks where 0.158 shows none | 0.158 to 5 |
+| `Fresnel` | veil of reflection seen from above. Photographed: 0.5 whitens the whole surface | 0.09 and 0.25, on the ice of Sakhal; not written in the ponds |
 
-`P:\DZ\data\data\antiwater.emat` is the same class with `AntiWater 1`: a surface that keeps the water out of what is behind it. The vanilla boat carries one so that the sea does not show inside
+`P:\DZ\data\data\antiwater.emat` is the same class with `AntiWater 1`: a surface that keeps the water out of what is behind it. In a tray, `AntiWater 1` in a water material left an opaque navy blue. The vanilla boat carries one so that the sea does not show inside
 the hull (`P:\DZ\vehicles\water\boat_01\proxy\antiwater.p3d`).
+
+- **An oil slick or a pool of tar** came out well with a nearly black `Color`, `WaterExtinction` 0.05, `NormalPower` 0.01 and `WindInfl` 0: a dark, still mirror.
+- No difference was seen with a foam map, a picture in `AlbedoMap` over the clear water, `"Enable effect"` 0 (the reflections of the screen), `FresnelRange` 0.2, `RefractOffset` 0.3 or
+  `ChromAberation` 1. The first two may need numbers that were not found: the moss of the vanilla pond is an `AlbedoMap` and it does show.
 
 ## The light is not the same on every map
 
@@ -262,6 +316,12 @@ Chernarus with `g_Game.GetWorld().LoadNewLightingCfg(path)`, the call of `worldl
   Overcast, the error grows with the brightness of the picture, which is about twice as bright on the other two.
 - That call is the way to look at an asset under the light of another map without changing map, and back: the second visit to Chernarus was within 3 levels of the first.
 
+### The panel of the inventory
+
+(claim: CLAIM-TEX-INVENTORY-LIGHT) The window that shows an item up close has a light of its own. Twenty spheres of different materials, mounted on one item, came out in it the same, pixel by pixel but
+for their edges, at midday, overcast and at night, and with two exposures of the world. The `Stage7` reflection shows as well. So it is a studio that never changes: compare two versions of a material there,
+and judge in the world how the item will look.
+
 ### Indoors and underground
 
 (claim: CLAIM-TEX-INDOOR-LIGHT) Photographed inside a vanilla aircraft hangar at midday, and with the light of the vanilla tunnels: `LoadUserLightingCfg(path, "Underground")` and
@@ -284,12 +344,25 @@ strength of the light sources, by 2 with goggles and by 3 with scopes; add grain
 
 (claim: CLAIM-TEX-EDDS-NOT-LOADED) **`.edds` and `.dds` do not load in an `.rvmat`, nor as the texture of a model.** The object is drawn in flat grey, and the log says nothing. Photographed
 with files written by hand: `_mc` as `.edds`, `.dds` and BC7 `.edds`; `_nohq` as BC7 `.edds`; the colour of the face as uncompressed `.edds`, BC7 `.edds` and BC7 `.dds`; and `.edds` through
-`hiddenSelectionsTextures[]`. The `.paa` of the same image showed in every case. One exported by Workbench was not tried. The same writer makes cubes that an `.emat` does load
+`hiddenSelectionsTextures[]`. The `.paa` of the same image showed in every case. Three `.edds` of the game itself, made with its own tool, do not load either: `pond_moss_ca`, `enoch_pond_env_co` and
+`enoch_pond_nohq`, tried on the face and in `Stage1`, `Stage3` and `Stage7`. The same writer makes cubes that an `.emat` does load
 (`matpbr-emat-pipeline.md`).
 
 (claim: CLAIM-TEX-ENGINE-IMAGE-FORMATS) Object textures in vanilla are `.paa` in DXT1 or DXT5 (`map-conventions.md`). Of the 485 `.edds` images of the engine 50 are BC7
 (26 of them sRGB), 9 BC5, 2 BC4 and 325 have no compression. BC7 would keep more colour than DXT1, with a mean error of 0.2 to 0.45 of 255 against 0.5 to 1.6 (offline, five images), but
 there is no way to use it on an object.
+
+### Images of the interface
+
+(claim: CLAIM-TEX-UI-IMAGE-RUNTIME) Pictures loaded in an `ImageWidget` with `LoadImageFile`, photographed over black and over white, at midday and at night:
+
+- **They come out with the numbers of the file.** Sixteen greys in steps of 17 came out within 2 of 255, and eight flat colours exact. There is no curve and no exposure, and the hour does not matter.
+  Export them like any picture for a screen.
+- **Transparency is blended as light, not as numbers.** White over black with an alpha of 1/7, 2/7 … 6/7 gives 105, 146, 175, 199, 220 and 238, where a program that blends the numbers shows 36, 73, 109,
+  146, 182 and 219. So glows and light text look stronger than in such a program, and dark fades over a light background weaker.
+- **Drawn at half its size, a pattern of one-pixel black and white becomes 188**, its average as light: the first smaller copy of the `.paa`.
+- **An `.edds` written by hand is drawn if it carries the mark of the game**, `ENF1` at byte 0x24, like the vanilla ones: with the numbers of the `.paa`, and opaque, because its header declared no alpha.
+  Another one without the mark, and with alpha, was drawn scrambled, its small copies first. `LoadImageFile` returned true for both. Mark and alpha together were not tried. A `.paa` is still the simple way.
 
 ## Procedural textures
 
@@ -319,7 +392,7 @@ object uses them. `R2T`, the live image of Arma, is only a name in that list, wi
 
 | Key | Files | Where |
 |---|---:|---|
-| `parallaxScale` | 64 | ground (`NormalMapDiffuse` with a `_nopx`, 0.3 to 0.75) and road decals (`NormalMapSpecularMap`, −0.55 to 0.1). No `Super` material has it |
+| `parallaxScale` | 64 | ground (`NormalMapDiffuse` with a `_nopx`, 0.3 to 0.75) and road decals (`NormalMapSpecularMap`, −0.55 to 0.1). No `Super` material has it, and `Super` ignores it |
 | `sortBias` | 14 | value 1: tritium and reticles, the glass of one car, a camping gradient |
 | `nextPass` | 1 | `structures\industrial\cementworks\data\ind_expedice1_04.rvmat` |
 | `shadowBias` | 117 | `Grass` |
@@ -352,7 +425,8 @@ The blue channel of an `_ads` map is described for `Multi` only: "shadow coeffic
 - **The lighting of the face from Object Builder** (no lighting, ambient, full, no shadow, both sides, sky lighting, reverse, flat): the same level to 1 of 255.
 - **The special flags of the points of Oxygen** (shining, in shadow, half and full lit, no fog, decal, user): a model that carried them was not drawn at all, not even the parts without flags.
   Leave them at 0.
-- **A decal in the plane of its wall** came out clean seen from the front, with and without `NoZWrite`, `sortBias`, the z-bias of the face and `SurfaceDecal`. Seen at a slant it was not photographed.
+- **A decal in the plane of its wall** came out clean from the front. At 75° from the normal and 3 m away it broke into stripes or vanished, whatever the z-bias of the face, `sortBias` or `SurfaceDecal`.
+  **A gap of 0.1 mm cures it**: opaque or with alpha, the decal was whole at 3, 10, 30, 60 and 100 m. Larger gaps, up to 5 mm, add nothing but a shadow.
 - `SuperAToC` with an alpha of 0.5 came out up to 1.3 times too bright at midday and 3 to 4 times overcast, next to `Super` with the same colour. For cut-out edges use `Super` with `AlphaTest` (`alpha-and-mips.md`).
 
 ## What a material costs to draw
@@ -400,16 +474,30 @@ check them again in another version. Names: <https://community.bistudio.com/wiki
 - **RV Materials Settings → Grass/Tree wind**: wind angle and speed, stiffness, smoothness, branch speed and branch length, moved with sliders. The inspector below
   prints them already packed as `plantWind[]`.
 - **RV Materials Settings → Env map debug**: saturation, brightness and power of the reflection.
-- **Render debug mode** (right Ctrl + right Alt + W): wireframe, overdraw.
 - **An inspector of the object under the cross-hair**: level, section, `.rvmat`, engine class, pixel and vertex shader, every property with its value, and the texture
   of each stage with size, format and video memory. The entry is probably "Shape diagnostic".
 
 Sliders take the `Range` pair of those functions; giving one a 1 or a 0 only writes an error in the log.
 
+(claim: CLAIM-TEX-DIAG-RENDER-MODES) **Render debug mode** (right Ctrl + right Alt + W, or `DiagMenu.SetEngineValue(105, n)` on the client) draws the world in another way. Photographed one by one:
+
+| n | What it shows |
+|---:|---|
+| 0 | the normal picture |
+| 1, 2 | wireframe over the picture, and alone |
+| 3, 4 | how many times each pixel is drawn, without and with depth |
+| 5 to 10 | counts of calls, batches and instances: plain white in this test |
+| **11** | **the colour alone**: the `_co` with no light, reflection or gloss |
+| **12** | **the direction each point faces**, normal map included, as a colour |
+| 13 | the vertex colour |
+
+- **11 tells whether a wrong colour is in the texture or in the light.**
+- **12 tells whether a normal map fits its model**, in one look: a round body has to be one smooth gradient. A grenade whose `_nohq` did not fit showed flat patches of unrelated colours; with the map mended,
+  a gradient without a seam. In the normal picture the same fault looked like a wrong reflection.
+
 ## Not settled
 
-- Whether `texGen` in `Stage8` alone lights the emissive map, in a material whose other stages keep `uvSource`.
-- Whether the projected layer stays on top when the object turns.
-- Water and plants, photographed on their own; parallax on an object; numbered images.
-- An `.edds` exported by Workbench.
+- An interface `.edds` with the `ENF1` mark and alpha.
+- Parallax with the height in a `_nopx`, as the ground does.
+- What sets how bright an `emmisive[]` with a fourth number under 1 gets at each moment of the night (`rvmat-cookbook.md`).
 - `SetGUIWidget` with an interface that is already on screen, and `TCModFuncs` changed from script.
