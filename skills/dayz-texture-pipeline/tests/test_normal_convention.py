@@ -10,6 +10,8 @@ Run: python -m pytest skills/dayz-texture-pipeline/tests -q
 import json
 import math
 import sys
+import struct
+import warnings
 from fractions import Fraction
 from pathlib import Path
 
@@ -706,3 +708,321 @@ def test_curl_median_guard_and_order(monkeypatch):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
+
+
+def _bits(a):
+    return np.ascontiguousarray(a).view(np.uint64)
+
+
+def _ref_decode(arr):
+    nrm = arr.astype(np.float64)
+    return ((2.0 * nrm[:, :, 0] - 255.0) / 255.0,
+            (2.0 * nrm[:, :, 1] - 255.0) / 255.0,
+            (2.0 * nrm[:, :, 2] - 255.0) / 255.0)
+
+
+def _all_bytes_rgb(n=512):
+    flat = np.arange(n * n, dtype=np.uint32)
+    return np.stack([
+        (flat % 256).astype(np.uint8),
+        ((flat // 256) % 256).astype(np.uint8),
+        (flat // 1024).astype(np.uint8),
+    ], axis=-1).reshape(n, n, 3)
+
+
+class _ConvertArray:
+    def __init__(self, payload):
+        self.payload = payload
+        self.convert_calls = 0
+
+    def convert(self, mode):
+        self.convert_calls += 1
+        assert mode == "RGB"
+        return self.payload
+
+
+class _CountArray:
+    def __init__(self, arr):
+        self.arr = arr
+        self.array_calls = 0
+
+    def __array__(self, *args, **kwargs):
+        self.array_calls += 1
+        return self.arr
+
+
+class _SpyNormal:
+    def __init__(self, img):
+        self.img = img
+        self.size = img.size
+        self.convert_calls = 0
+
+    def convert(self, mode):
+        self.convert_calls += 1
+        return self.img.convert(mode)
+
+
+def _encode_normal(n):
+    return np.rint(127.5 * n + 127.5).clip(0, 255).astype(np.uint8)
+
+
+def _structured_pair(size=512):
+    y, x = np.mgrid[0:size, 0:size].astype(np.float64)
+    tx = 2.0 * np.pi * x / 32.0
+    ty = 2.0 * np.pi * y / 32.0
+    nx = -0.5 * np.cos(tx) * np.sin(ty)
+    ny = 0.5 * np.sin(tx) * np.cos(ty)
+    nz = np.sqrt(1.0 - nx * nx - ny * ny)
+    normal = np.stack([_encode_normal(nx), _encode_normal(ny),
+                       _encode_normal(nz)], axis=-1)
+    luma = 0.5 + 0.35 * np.sin(tx) * np.sin(ty)
+    ab = np.rint(luma * 255.0).clip(0, 255).astype(np.uint8)
+    albedo = np.repeat(ab[:, :, None], 3, axis=2)
+    return (Image.fromarray(normal, "RGB"),
+            Image.fromarray(albedo, "RGB"))
+
+
+def _raw_report(report):
+    return {
+        k: (struct.pack(">d", float(v))
+            if isinstance(v, (float, np.floating)) else v)
+        for k, v in report.items()
+    }
+
+
+def test_normal_lut_exact_immutable_and_all_256_values():
+    formula = (2.0 * np.arange(256, dtype=np.float64) - 255.0) / 255.0
+    assert isinstance(nc._NORMAL_DECODE_LUT, tuple)
+    lut = np.asarray(nc._NORMAL_DECODE_LUT, dtype=np.float64)
+    assert lut.dtype == np.float64 and lut.shape == (256,)
+    assert np.array_equal(_bits(lut), _bits(formula))
+    assert np.array_equal(_bits(lut[::-1]), _bits(-lut))
+
+    rgb = _all_bytes_rgb()
+    assert [np.unique(rgb[:, :, i]).size for i in range(3)] == [256] * 3
+    got = nc._decode_normal_rgb(Image.fromarray(rgb, "RGB"))
+    exp = _ref_decode(rgb)
+    for g, e in zip(got, exp):
+        assert g.dtype == np.float64 and g.shape == (512, 512)
+        assert np.array_equal(_bits(g), _bits(e))
+
+
+def test_decode_green_inversion_is_bit_exact_negation():
+    rgb = _all_bytes_rgb()
+    nx, ny, nz = nc._decode_normal_rgb(Image.fromarray(rgb, "RGB"))
+    inv = rgb.copy()
+    inv[:, :, 1] = (255 - inv[:, :, 1].astype(np.uint16)).astype(np.uint8)
+    ix, iy, iz = nc._decode_normal_rgb(Image.fromarray(inv, "RGB"))
+    assert np.array_equal(_bits(ix), _bits(nx))
+    assert np.array_equal(_bits(iy), _bits(-ny))
+    assert np.array_equal(_bits(iz), _bits(nz))
+
+
+@pytest.mark.parametrize(
+    "h,w,expect_lut",
+    [
+        (511, 512, False),
+        (512, 512, True),
+        (513, 512, True),
+        (1, 262143, False),
+        (1, 262144, True),
+        (262144, 1, True),
+        (2, 131071, False),
+        (2, 131072, True),
+    ],
+)
+def test_lut_threshold_below_at_above_and_skinny(monkeypatch, h, w,
+                                                   expect_lut):
+    assert nc._NORMAL_LUT_MIN_PIXELS == 262144
+    sentinel = -123.0
+    monkeypatch.setattr(nc, "_NORMAL_DECODE_LUT",
+                        tuple([sentinel] * 256))
+    arr = np.zeros((h, w, 3), dtype=np.uint8)
+    got = nc._decode_normal_rgb(Image.fromarray(arr, "RGB"))
+    value = sentinel if expect_lut else -1.0
+    for a in got:
+        assert a.dtype == np.float64 and a.shape == (h, w)
+        assert np.all(a == value)
+
+
+@pytest.mark.parametrize("mode", ["L", "RGBA", "P"])
+def test_non_rgb_modes_convert_once_and_match_reference(mode):
+    rgb = _all_bytes_rgb()
+    if mode == "L":
+        img = Image.fromarray(rgb[:, :, 0], "L")
+    elif mode == "RGBA":
+        rgba = np.dstack([
+            rgb, np.full(rgb.shape[:2], 77, dtype=np.uint8)
+        ])
+        img = Image.fromarray(rgba, "RGBA")
+    else:
+        img = Image.fromarray(rgb[:, :, 0], "L").convert("P")
+    spy = _SpyNormal(img)
+    got = nc._decode_normal_rgb(spy)
+    exp = _ref_decode(np.asarray(img.convert("RGB")))
+    assert spy.convert_calls == 1
+    for g, e in zip(got, exp):
+        assert np.array_equal(_bits(g), _bits(e))
+
+
+def test_small_and_unusual_inputs_keep_reference_decode_and_no_mutation():
+    fortran = np.asfortranarray(
+        np.arange(512 * 512 * 3, dtype=np.uint32)
+        .astype(np.uint8).reshape(512, 512, 3)
+    )
+    arrays = [
+        np.arange(7 * 5 * 3, dtype=np.uint8).reshape(7, 5, 3),
+        np.linspace(-255.0, 255.0, 512 * 512 * 3,
+                    dtype=np.float32).reshape(512, 512, 3),
+        np.arange(512 * 512 * 4, dtype=np.uint8).reshape(512, 512, 4),
+        np.arange(17 * 19 * 3, dtype=np.float64)
+        .reshape(17, 19, 3).astype(object),
+        fortran,
+        np.arange(262144 * 3, dtype=np.uint32)
+        .reshape(1, 262144, 3).astype(np.uint8),
+    ]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        for arr in arrays:
+            before = arr.copy()
+            fake = _ConvertArray(arr)
+            got = nc._decode_normal_rgb(fake)
+            exp = _ref_decode(arr)
+            assert fake.convert_calls == 1
+            for g, e in zip(got, exp):
+                assert g.dtype == np.float64
+                assert np.array_equal(_bits(g), _bits(e))
+            assert np.array_equal(arr, before)
+    assert not caught
+
+
+def test_convert_then_asarray_single_call_and_error_order():
+    class ConvertBoom:
+        def __init__(self):
+            self.calls = 0
+
+        def convert(self, mode):
+            self.calls += 1
+            raise RuntimeError("convert boom")
+
+    cb = ConvertBoom()
+    with pytest.raises(RuntimeError, match="convert boom"):
+        nc._decode_normal_rgb(cb)
+    assert cb.calls == 1
+
+    class ArrayBoom:
+        def __array__(self, *args, **kwargs):
+            raise ValueError("array boom")
+
+    ab = _ConvertArray(ArrayBoom())
+    with pytest.raises(ValueError, match="array boom"):
+        nc._decode_normal_rgb(ab)
+    assert ab.convert_calls == 1
+
+    payload = _CountArray(np.zeros((3, 4, 3), dtype=np.uint8))
+    ca = _ConvertArray(payload)
+    nc._decode_normal_rgb(ca)
+    assert ca.convert_calls == 1
+    assert payload.array_calls == 1
+
+
+def test_exotic_object_dtype_error_matches_reference():
+    arr = np.empty((4, 4, 3), dtype=object)
+    arr.fill("x")
+    fake = _ConvertArray(arr)
+    with pytest.raises(Exception) as ref_err:
+        _ref_decode(arr)
+    with pytest.raises(Exception) as got_err:
+        nc._decode_normal_rgb(fake)
+    assert type(got_err.value) is type(ref_err.value)
+    assert str(got_err.value) == str(ref_err.value)
+    assert fake.convert_calls == 1
+
+
+def test_detect_mismatch_error_and_no_warning_or_mutation():
+    n = Image.new("RGB", (3, 4), (1, 2, 3))
+    a = Image.new("RGB", (5, 4), (1, 2, 3))
+    spy = _SpyNormal(n)
+    with pytest.raises(ValueError) as ei:
+        nc.detect(spy, a)
+    assert str(ei.value) == (
+        "normal map (3, 4) and albedo (5, 4) differ in size"
+    )
+    assert spy.convert_calls == 0
+
+    normal, albedo = _structured_pair()
+    nb = np.asarray(normal).copy()
+    ab = np.asarray(albedo).copy()
+    spy = _SpyNormal(normal)
+    lut_before = nc._NORMAL_DECODE_LUT
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        nc.detect(spy, albedo)
+    assert not caught
+    assert spy.convert_calls == 1
+    assert np.array_equal(np.asarray(normal), nb)
+    assert np.array_equal(np.asarray(albedo), ab)
+    assert nc._NORMAL_DECODE_LUT is lut_before
+
+
+def test_structured_both_block_checks_and_green_sign_flip():
+    normal, albedo = _structured_pair()
+    base = nc.detect(normal, albedo)
+    assert base["verdict"] in (nc.OPENGL, nc.DIRECTX)
+    assert base["albedo_verdict"] == base["verdict"]
+    assert base["curl_verdict"] == base["verdict"]
+    assert base["curl_blocks_agree"] is not None
+    assert base["curl_blocks_opposed"] is not None
+    assert base["albedo_blocks_agree"] is not None
+    assert base["albedo_blocks_opposed"] is not None
+    assert (base["curl_blocks_agree"]
+            + base["curl_blocks_opposed"]) > 0
+    assert (base["albedo_blocks_agree"]
+            + base["albedo_blocks_opposed"]) > 0
+    assert base["blocks_stable"] is True
+
+    arr = np.asarray(normal)
+    inv = arr.copy()
+    inv[:, :, 1] = (255 - inv[:, :, 1].astype(np.uint16)).astype(
+        np.uint8
+    )
+    flip = nc.detect(Image.fromarray(inv, "RGB"), albedo)
+    other = (nc.DIRECTX if base["verdict"] == nc.OPENGL
+             else nc.OPENGL)
+    assert flip["verdict"] == other
+    assert flip["albedo_verdict"] == other
+    assert flip["curl_verdict"] == other
+    for key in ("curl_blocks_agree", "curl_blocks_opposed",
+                "albedo_blocks_agree", "albedo_blocks_opposed"):
+        assert flip[key] == base[key]
+    assert flip["blocks_stable"] == base["blocks_stable"]
+
+
+def test_lut_and_fallback_reports_are_bit_and_json_identical(monkeypatch):
+    normal, albedo = _structured_pair()
+    lut_report = nc.detect(normal, albedo)
+    monkeypatch.setattr(nc, "_NORMAL_LUT_MIN_PIXELS", 10 ** 30)
+    fallback_report = nc.detect(normal, albedo)
+    assert _raw_report(lut_report) == _raw_report(fallback_report)
+    assert (json.dumps(nc._json_safe(lut_report), sort_keys=True)
+            == json.dumps(nc._json_safe(fallback_report),
+                          sort_keys=True))
+
+
+def test_flat_is_inconclusive_and_report_matches_fallback(monkeypatch):
+    normal = Image.new("RGB", (512, 512), (128, 128, 255))
+    albedo = Image.new("RGB", (512, 512), (128, 128, 128))
+    out = nc.detect(normal, albedo)
+    assert out["verdict"] == nc.INCONCLUSIVE
+    assert out["albedo_verdict"] == nc.INCONCLUSIVE
+    assert out["curl_verdict"] == nc.INCONCLUSIVE
+    for key in ("curl_blocks_agree", "curl_blocks_opposed",
+                "albedo_blocks_agree", "albedo_blocks_opposed"):
+        assert out[key] is None
+    assert out["blocks_stable"] is None
+
+    monkeypatch.setattr(nc, "_NORMAL_LUT_MIN_PIXELS", 10 ** 30)
+    fallback = nc.detect(normal, albedo)
+    assert _raw_report(out) == _raw_report(fallback)
+    assert (json.dumps(nc._json_safe(out), sort_keys=True)
+            == json.dumps(nc._json_safe(fallback), sort_keys=True))
