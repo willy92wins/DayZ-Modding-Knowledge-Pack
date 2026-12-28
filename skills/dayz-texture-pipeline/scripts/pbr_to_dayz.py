@@ -361,12 +361,14 @@ def _grey(image, size: tuple[int, int]):
 
 def _normal_rgb(image, size: tuple[int, int]):
     """X, Y, Z of a normal map, also when another game keeps X in alpha."""
-    work = np.asarray(_resized(image, size, "RGBA"), dtype=np.uint8).copy()
-    if np.ptp(work[:, :, 0]) <= 2 and np.ptp(work[:, :, 3]) > 8:
+    rgba = np.asarray(_resized(image, size, "RGBA"), dtype=np.uint8)
+    if np.ptp(rgba[:, :, 0]) <= 2 and np.ptp(rgba[:, :, 3]) > 8:
         warnings.warn("the normal map keeps X in its alpha channel and nothing "
                       "in red; X taken from alpha", stacklevel=2)
-        work[:, :, 0] = work[:, :, 3]
-    return work[:, :, :3].copy()
+        rgb = rgba[:, :, :3].copy()
+        rgb[:, :, 0] = rgba[:, :, 3]
+        return rgb
+    return rgba[:, :, :3].copy()
 
 
 def _with_blue(normal_rgb):
@@ -394,7 +396,8 @@ def _packed(image, size: tuple[int, int]):
     if _is_wide(image):
         grey = _grey(image, size)
         return np.repeat(grey[:, :, None], 3, axis=2)
-    return np.asarray(_resized(image, size, "RGB"), dtype=np.float64) / 255.0
+    rgb = np.asarray(_resized(image, size, "RGB"), dtype=np.uint8)
+    return np.divide(rgb, 255.0, dtype=np.float64)
 
 
 def _scale_specular(text: str, factor: float, tint=(1.0, 1.0, 1.0)) -> str:
