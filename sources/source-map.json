@@ -64101,10 +64101,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_input_maps.py",
           "source_revision": "5d1a2f0e534e009b38816299ab6fafbcdef23e57",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot aligned the received tests with existing optional NumPy/Pillow module-skip convention after hosted collection failed without NumPy; actual dependency-enabled local tests remain required.",
+          "license": "MIT",
+          "source_hash": "565fca6b14972c45ba56a020c6ad7e5a662943ba6ec237106954a4a0744322e3",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_input_maps.py",
+          "source_revision": "68cfc71311e3139683b6f0e00477cd1e7254a72d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "64fce84f64ac04d1638a8133aa448b1535b62c2773109c8a0b75f381d1eed8bd",
+      "output_hash": "565fca6b14972c45ba56a020c6ad7e5a662943ba6ec237106954a4a0744322e3",
       "output_path": "skills/dayz-texture-pipeline/tests/test_pbr_to_dayz_input_maps.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
