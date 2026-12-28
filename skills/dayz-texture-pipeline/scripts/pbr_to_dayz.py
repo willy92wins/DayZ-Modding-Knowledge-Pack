@@ -260,9 +260,30 @@ def measured_super_maps(colour, metallic, roughness, ao, *, specular: float,
 
 def _to_byte(values) -> np.ndarray:
     """Convert a float channel in ``[0, 1]`` to bytes, round-half-to-even."""
-    return np.rint(
-        np.clip(np.asarray(values, dtype=np.float64), 0.0, 1.0) * 255.0
-    ).astype(np.uint8)
+    source = np.asarray(values, dtype=np.float64)
+
+    # Preserve the exact original expression for scalar/0-D and empty
+    # inputs, where return-type/layout quirks and allocation savings do
+    # not justify taking the in-place path.
+    if source.ndim == 0 or source.size == 0:
+        return np.rint(
+            np.clip(source, 0.0, 1.0) * 255.0
+        ).astype(np.uint8)
+
+    clipped = np.clip(source, 0.0, 1.0)
+
+    # np.clip normally returns a fresh private buffer when out is omitted.
+    # If an unusual path returns the input, a view, or a read-only result,
+    # fall back to the original out-of-place chain instead of mutating it.
+    if clipped is source or clipped.base is not None or not clipped.flags.writeable:
+        return np.rint(clipped * 255.0).astype(np.uint8)
+
+    # Reuse the private clip result for the remaining full-size float64
+    # operations.  Operation order and rounding mode are unchanged:
+    # clip -> multiply 255 -> rint -> uint8 cast.
+    np.multiply(clipped, 255.0, out=clipped)
+    np.rint(clipped, out=clipped)
+    return clipped.astype(np.uint8)
 
 
 def _require_file(value, label: str) -> Path:
