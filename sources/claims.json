@@ -9503,6 +9503,58 @@
       "source_id": "pack-r21-authored",
       "source_revision": "anchored-item-choices@2026-12-28c",
       "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-OPTIC-PREVIEW-CONTROL-133",
+      "evidence_locator": "Compared two runs of twelve client views with server and client records of the equipped item, the hide animation and the effective optics setting.",
+      "license": "MIT",
+      "line_end": 253,
+      "line_start": 253,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28c",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-SECTION-SURFACES-133",
+      "evidence_locator": "Inspected the named selections, section indices, surface textures and empty configuration arrays in the installed model and compiled item configuration.",
+      "license": "MIT",
+      "line_end": 255,
+      "line_start": 255,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28c",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-OPTIC-PREVIEW-MATERIAL-133",
+      "evidence_locator": "Compared four views of each of two optics before and after a single change to one configuration array. Cross-checked the two item definitions on the client and server and replayed the masks with the original reader.",
+      "license": "MIT",
+      "line_end": 257,
+      "line_start": 257,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28c",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-weapons/references/assembled-item-checks.md",
+      "claim_id": "CLAIM-WEAPONS-GLASS-PROJECTION-133",
+      "evidence_locator": "Mapped the alpha channel through the glass triangles using the scene camera and compared it with dark regions present in two sight pictures. Repeated the calculation with a horizontal reflection.",
+      "license": "MIT",
+      "line_end": 263,
+      "line_start": 263,
+      "observed_at": "2026-12-28",
+      "promotion_artifact_id": "skill/dayz-weapons",
+      "source_id": "pack-r21-authored",
+      "source_revision": "assembled-item-checks@2026-12-28c",
+      "verification_level": "offline_tested"
     }
   ],
   "schema_version": 1

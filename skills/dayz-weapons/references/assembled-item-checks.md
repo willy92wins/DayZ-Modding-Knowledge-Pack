@@ -247,3 +247,19 @@ Start here when the content looks correct on disk but parts float, magazines tak
 [runtime_verified] The server and client agreed on all seven items and their parents in a weapon assembly. The server showed the battery as the power source. The client saw a charged battery in the correct slot, but no power source. In a separate run, both sides identified the loose items before the server assembled them on the ground and moved the weapon to the player's hands. The two sides then reported the same power source through an off, on and off cycle. Charge fell while the light was on. These observations do not identify which step corrected the discrepancy. <!-- claim: CLAIM-WEAPONS-POWER-SOURCE-133 -->
 
 [DESIGN] Record the battery's network identity, the source reported by the energy manager, the connection state, charge and work status on the client and server. Compare them before and after each move. Read the emitter state on the client. A daytime picture of grass can look the same with a working light. For a visual check, raise the item and compare a dark surface at the same distance and angle with the light off and on. Repeat with a previously saved assembly.
+
+## Diagnose an invisible optic without changing its aim
+
+[runtime_verified] A magnified optic was missing from an item preview in both a side view and an oblique view. The same item also disappeared when a second widget showed the same attached item in isolation. The inventory still reported it on the weapon. The hide animation was at phase zero. Switching only `useModelOptics` off did not restore it. <!-- claim: CLAIM-WEAPONS-OPTIC-PREVIEW-CONTROL-133 -->
+
+[offline_tested] In the compiled model the `camo` selection covered both the glass and the housing. The two surfaces had different textures. The item configuration named `camo` in `hiddenSelections` and provided no replacement texture. <!-- claim: CLAIM-WEAPONS-SECTION-SURFACES-133 -->
+
+[runtime_verified] Clearing only the `hiddenSelections` array on one optic restored its silhouette in both angles, both on the weapon and in the individual preview. A second optic with the original settings remained invisible. The original zoom and the hide animation were unchanged. <!-- claim: CLAIM-WEAPONS-OPTIC-PREVIEW-MATERIAL-133 -->
+
+[DESIGN] Check which surfaces each selection addresses in the compiled visual levels. Compare textures and materials against the effective item configuration. Try one reversible change on one class and retain a matched control. Avoid painting all selected surfaces with the body texture. If the preview returns, check first person, the sight picture and the transition out of aiming separately.
+
+## Check the full lens and the sight picture
+
+[offline_tested] A reticle close to the centre of a sight coexisted with a dark crescent across the viewing area. The projected opaque part of the glass texture matched the dark pixels in two captures. Reversing the projection horizontally removed the match. <!-- claim: CLAIM-WEAPONS-GLASS-PROJECTION-133 -->
+
+[DESIGN] Locate the eye point and facing direction on the compiled item. Project the texture coordinates of each camera-facing glass surface into the captured view. Check the full opening, especially its edges. Compare with an alternative projection that should miss the defect. Repeat after changing magnification and after leaving and re-entering the sight. Retain the original UVs of the metal housing.
