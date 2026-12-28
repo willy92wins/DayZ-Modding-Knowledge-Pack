@@ -43,6 +43,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   DayZDiag menu that switch off one light at a time. Water materials were only read.
 - `dayz-texture-pipeline`, measured in game on 2026-12-27: the game lights normal maps with the tangent frame stored in the `.p3d`; polished metal goes black under the
   torches of the game (4 % of a white surface at roughness 0.1, 26 % at midday); each term of the `Super` formula on its own.
+- `dayz-texture-pipeline`, second round in game (2026-12-27 and 2026-12-28, DayZDiag 1.30.164.484), which settles most of what the first left open:
+  - water on a model of your own, with what each number of its `.emat` does, and depth drawn on a flat face with `parallaxScale` (not in `Super`, only between −1 and +1, with the height in the alpha);
+  - a light that comes on by itself at night: `emmisive[]` with a fourth number under 1; and an emissive map in a material with `uvSource`, by adding one `class TexGen0`;
+  - what each constant does in plants and in skin, a recipe for wool and felt, `SpecularMul 0.7` for `MatPBR` metal, the three vanilla lens materials, and a material with a colour of its own in `Stage0`;
+  - relief: mirroring or turning the UV of the model is safe, turning the texture in the material lights it from the wrong side;
+  - tools: two render modes of DayZDiag that show the bare colour and the direction of each point, and the inspection window of the inventory as a studio whose light never changes;
+  - decals need a gap of 0.1 mm; the 4096 copy of a texture is really drawn; a syntax error in an `.rvmat` stops a dedicated server, and `CfgConvert.exe` finds it.
 - `dayz-texture-pipeline`: `rvmat_lint.py` gives a warning, not an error, for a `Multi` mask that does not read `tex1`: 99 % of the vanilla vehicles read it with `tex`.
 - `dayz-texture-pipeline`: `pbr_to_dayz.py` rebuilds the blue of a normal map that lacks it and reads X from the alpha when the red is empty, with a warning.
   `super_preview.py` draws Stage6 with the exact Fresnel equations and knows `fresnelGlass`.
@@ -157,6 +164,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-texture-pipeline`, corrected by photographs: the interface draws an image with the numbers of the file, so UI textures need no curve (the guide supposed that it took linear data), and an
+  `.edds` written by hand is drawn if it carries the `ENF1` mark; `healthLevels[]` looks for the material written in the `.p3d`, not for the one that `hiddenSelectionsMaterials[]` puts over it; and the
+  layer projected from above follows the world, not the object.
 - `dayz-texture-pipeline`, corrections (2026-12-27): the alpha of a `_nohq` holds 255 − X, not X. The skeleton of a `Multi` material uses `_dtsmdi` in stages
   5 to 8, as vanilla does, instead of `_smdi`. The checklist no longer asks every `Multi` mask to read `tex1` (vanilla vehicles read `tex`), nor
   every map of an `.emat` to be a Resource ID. The `Multi` guide of `dayz-model-pipeline` says now what the shader cannot do.

@@ -4379,10 +4379,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "input-override-reach@2026-12-27",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry of the second round of texture tests in game. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "9fe951d27b5f683c273139d741558b9c9225dd2a90973981c2aa5e78d9958d2f",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8b1399bcc22f7b4ddf4a81c9dec86ed5487a74a7a272219efbbe5d50c510fe5c",
+      "output_hash": "9fe951d27b5f683c273139d741558b9c9225dd2a90973981c2aa5e78d9958d2f",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23466,10 +23476,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Rules 6 and 7 rewritten: the interface draws the numbers of the file, and an .edds needs the mark of the game. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "af17dae97a847d6563e1fb28514b6199354bfd852b1dd51d97ec0970281a02d5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b6c5bb7c8d7448a177c7dfa7dd5f71e7ec5125ac093142863fc7776ab6a8a4db",
+      "output_hash": "af17dae97a847d6563e1fb28514b6199354bfd852b1dd51d97ec0970281a02d5",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23550,10 +23570,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What the first level of healthLevels[] has to name, photographed. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "dfd73b1a2f32a453424c8ab40b5678e15c7cd594385be4a9280234036435fe0f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5dd4d0cba980482fd94e2da5d339e4be9add4cb00fd89030043ec8d5bb634c2a",
+      "output_hash": "dfd73b1a2f32a453424c8ab40b5678e15c7cd594385be4a9280234036435fe0f",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23732,10 +23762,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Mirrored and turned UV against uvTransform, and the 4096 copy of a texture, photographed. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "a721afbfbd83b5c56881d8b59627119c16fadf1a6e8516ab32439797e3c7e13c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0cea3a92f18f9f7ad6151dc082f9ddb131316b0ecb9cf53351c92619afa9e654",
+      "output_hash": "a721afbfbd83b5c56881d8b59627119c16fadf1a6e8516ab32439797e3c7e13c",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23804,10 +23844,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "pbr-to-super@2026-12-27",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "SpecularMul 0.7 photographed on the converted set. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "5241a474d208e4adb338246bfafa97a6a2cbf8a8a97b33f169c8f88c0faeefad",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bbfd16bebc6bcdd5599f94a0a58074e2724558ab86ee794a244de7fbe4a073b1",
+      "output_hash": "5241a474d208e4adb338246bfafa97a6a2cbf8a8a97b33f169c8f88c0faeefad",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23856,10 +23906,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "R of the _dtsmdi measured. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "9606054385447bdace37a6f934b808f1dea5075b685d87831016fda9aff886e7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5e750871a184ae84829ebe4dd792391dea1a94f8f1038b5ffdfa6ce1b797fdf7",
+      "output_hash": "9606054385447bdace37a6f934b808f1dea5075b685d87831016fda9aff886e7",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23938,10 +23998,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Second round in game: the two meanings of the fourth number of emmisive[], plants, skin, and a material with its own Stage0. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "5b8b4bcad07a8063da0935471e6b01d5091535a5913467aa487c1d9b7f58339f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b9ece41854a3d81979bf19f6fa62e1696bbfb11cec8a02c2f7acecb172f77942",
+      "output_hash": "5b8b4bcad07a8063da0935471e6b01d5091535a5913467aa487c1d9b7f58339f",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24000,10 +24070,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A syntax error in an .rvmat stops the server; render modes in the in-game review. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "38421600685b61f90bf68175aa7359958ee3df693ac8551617b6cfd826255e36",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bd55d1d8b4fb6b657acbe4ac1134c904bb7a2bb1ab83cd4dc0f561b71530366a",
+      "output_hash": "38421600685b61f90bf68175aa7359958ee3df693ac8551617b6cfd826255e36",
       "output_path": "skills/dayz-texture-pipeline/references/validation-checklist.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24324,10 +24404,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The three lens materials photographed. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "0466cd14604680d5e765f3cfd9e00a77fc220391ffae700ce6ee186fe3eb0369",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "79ef0da65f5c51df8e433757cfd603cb3b6b406ab81631e43352ef32f3eabdf7",
+      "output_hash": "0466cd14604680d5e765f3cfd9e00a77fc220391ffae700ce6ee186fe3eb0369",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24376,10 +24466,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Constants of other packs and damage of the vanilla variants, photographed. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "18846691eab44f8e16ac8a6b34c2bd3ca0c7498b83c84a3e368fd6c6d13dfca6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d580b1869fb44f9b867f0a8ff6b6395320bcbe28eeaa4bd2bf6b56de14a7380d",
+      "output_hash": "18846691eab44f8e16ac8a6b34c2bd3ca0c7498b83c84a3e368fd6c6d13dfca6",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24420,10 +24520,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Recipe for cloth with a nap photographed; the note on brushed metal corrected. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "5a8b846bc761eaf06c3de70451f4983e0ee097ae476b55b56d18a3b98d39e71d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "53a134ff9266e778e212d7a654c6f92c7384d71ec2d8468315f17a964f459a21",
+      "output_hash": "5a8b846bc761eaf06c3de70451f4983e0ee097ae476b55b56d18a3b98d39e71d",
       "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24442,10 +24552,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Second round in game: water, parallax, the inventory panel, interface images, render modes, the projected layer on turned objects, decals and what was left open. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "7051db93b6002af5f26d61549ca90449f6e9a75ab9b16f3c415c4a1c43e50180",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bfc0f3a95e02e6dbf6e55d1fc954f6ed2c7f9ad58376427dfc74214f61582110",
+      "output_hash": "7051db93b6002af5f26d61549ca90449f6e9a75ab9b16f3c415c4a1c43e50180",
       "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "source_verified"
@@ -34947,10 +35067,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "input-override-reach@2026-12-27",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Claims of the photographs of 2026-12-28 and line ranges moved with the diff. (2026-12-28)",
+          "license": "MIT",
+          "source_hash": "11f83193df96ac167502ae3911656582619cc64f2715aad91fe65baa578b366f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-open-questions@2026-12-28",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "28e0a11d38c8d44a983b8f80529c8a9f17911eec7010447d8a546b49070decf6",
+      "output_hash": "11f83193df96ac167502ae3911656582619cc64f2715aad91fe65baa578b366f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

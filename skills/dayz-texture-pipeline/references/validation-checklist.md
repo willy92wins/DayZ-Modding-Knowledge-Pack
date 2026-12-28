@@ -72,6 +72,16 @@ python .\scripts\rvmat_lint.py path\to\material.rvmat --json
 
 The linter intentionally reports category-dependent vanilla differences as warnings, not hard failures.
 
+**A syntax error in an `.rvmat` stops the game, server included (added 2026-12-28).** (claim: CLAIM-TEX-RVMAT-SYNTAX) One `};` too many in the material of a
+model that the mission places, and a dedicated server of 1.30.164.484 stopped on an error box while it loaded that model; clients waited for it without a message.
+`rvmat_lint.py` finds nothing wrong in that file. Bohemia's converter refuses it, so pass generated materials through it too:
+
+```powershell
+& "<DayZ Tools>\Bin\CfgConvert\CfgConvert.exe" -bin -dst "$env:TEMP\check.bin" path\to\material.rvmat
+```
+
+Code 1 and `some input after EndOfFile` for the broken one, 0 for the same file mended.
+
 ### ImageToPAA wrapper (added 2026-11-30)
 
 Do not copy the addon's `ImageToPAA` call: it discards stdout/stderr, never checks the exit
@@ -98,6 +108,9 @@ excludes source `.png`, `.blend`, `.blend1` and `__pycache__`, stages no source 
 Source: DayZ Model Tools 1.37.2 (see references/dayz-model-tools-harvest.md); not verified against vanilla.
 
 ## In-game review
+
+First, in `DayZDiag`, render modes 11 (colour alone) and 12 (direction of each point): they show a wrong `_co` or a normal map that does not fit before the light confuses it
+(`engine-visual-levers.md`, "Looking inside a material with DayZDiag").
 
 - Inspect the asset in daylight and shadow.
 - Check normal direction with a strong side light.
