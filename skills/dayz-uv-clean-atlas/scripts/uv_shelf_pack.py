@@ -26,19 +26,28 @@ def _islands(bm, uv):
         return x
 
     EPS = 1e-6
+
+    def uvp2(f, v1, v2):
+        lo1 = lo2 = None
+        for lo in f.loops:
+            if lo1 is None and lo.vert == v1:
+                lo1 = lo
+            if lo2 is None and lo.vert == v2:
+                lo2 = lo
+            if lo1 is not None and lo2 is not None:
+                break
+        a1 = lo1[uv].uv if lo1 is not None else None
+        a2 = lo2[uv].uv if lo2 is not None else None
+        return a1, a2
+
     for e in bm.edges:
         if len(e.link_faces) != 2:
             continue
         f1, f2 = e.link_faces
         v1, v2 = e.verts
 
-        def uvp(f, v):
-            for lo in f.loops:
-                if lo.vert == v:
-                    return lo[uv].uv
-            return None
-
-        a1, a2, b1, b2 = uvp(f1, v1), uvp(f1, v2), uvp(f2, v1), uvp(f2, v2)
+        a1, a2 = uvp2(f1, v1, v2)
+        b1, b2 = uvp2(f2, v1, v2)
         if None in (a1, a2, b1, b2):
             continue
         if (a1 - b1).length < EPS and (a2 - b2).length < EPS:
