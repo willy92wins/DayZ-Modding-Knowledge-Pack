@@ -464,10 +464,44 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _report_overlap_label(
+    report_path: Path, inputs: tuple[tuple[str, Path], ...]
+) -> str | None:
+    def identity(path: Path) -> os.stat_result | None:
+        try:
+            return path.stat()
+        except FileNotFoundError:
+            return None
+
+    report = identity(report_path)
+    if report is None:
+        return None
+    for label, path in inputs:
+        source = identity(path)
+        if source is not None and os.path.samestat(report, source):
+            return label
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     pack_root = Path(args.root).resolve()
     manifest_path = Path(args.manifest) if args.manifest else DEFAULT_MANIFEST
+    report_path = Path(args.report) if args.report else None
+    if report_path is not None:
+        try:
+            overlap = _report_overlap_label(report_path, (
+                ("manifest", manifest_path),
+                ("local-roots", pack_root / "sources" / "local-roots.json"),
+            ))
+        except OSError:
+            print("  CORPUS-REPORT-CHECK-FAILED | - | cannot compare report and corpus inputs")
+            print("verdict=FAIL")
+            return 1
+        if overlap is not None:
+            print(f"  CORPUS-REPORT-CONFLICT | - | report must not overwrite the {overlap} input")
+            print("verdict=FAIL")
+            return 1
 
     report = run(pack_root, manifest_path)
 
@@ -498,8 +532,8 @@ def main(argv: list[str] | None = None) -> int:
     for item in report["findings"]:
         print(f"  {item['code']} | {item['corpus_id'] or '-'} | {item['message']} | {item['evidence']}")
 
-    if args.report:
-        Path(args.report).write_bytes(
+    if report_path is not None:
+        report_path.write_bytes(
             (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         )
 

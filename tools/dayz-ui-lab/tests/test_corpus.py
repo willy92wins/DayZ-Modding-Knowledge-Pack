@@ -39,6 +39,105 @@ def codes(findings: list[dict[str, str]]) -> set[str]:
     return {item["code"] for item in findings}
 
 
+class ReportDestinationTests(unittest.TestCase):
+    @staticmethod
+    def inputs(root):
+        manifest = root / "manifest.json"
+        roots = root / "sources" / "local-roots.json"
+        roots.parent.mkdir()
+        manifest.write_bytes(b'{"corpora":[]}')
+        roots.write_bytes(b'{"roots":{}}')
+        return manifest, roots
+
+    def test_report_aliases_preserve_inputs(self):
+        import contextlib
+        import errno
+        import io
+        import os
+        from unittest.mock import patch
+        for mode in ("manifest", "roots", "relative-manifest", "relative-roots", "hardlink-manifest", "hardlink-roots", "default"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                manifest, roots = self.inputs(root)
+                source = roots if mode.endswith("roots") else manifest
+                report = source
+                if mode.startswith("relative"):
+                    (source.parent / "sub").mkdir()
+                    report = source.parent / "sub" / ".." / source.name
+                elif mode.startswith("hardlink"):
+                    report = root / "report.json"
+                    try:
+                        os.link(source, report)
+                    except OSError as error:
+                        if error.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP) or getattr(error, "winerror", None) in (1, 50):
+                            self.skipTest(f"hardlinks unsupported: {error}")
+                        raise
+                args = ["--root", str(root), "--report", str(report)]
+                if mode != "default":
+                    args += ["--manifest", str(manifest)]
+                with patch.object(corpus, "DEFAULT_MANIFEST", manifest), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    result = corpus.main(args)
+                self.assertEqual(manifest.read_bytes(), b'{"corpora":[]}')
+                self.assertEqual(roots.read_bytes(), b'{"roots":{}}')
+                self.assertEqual(report.read_bytes(), source.read_bytes())
+                self.assertEqual(result, 1)
+                self.assertIn("CORPUS-REPORT-CONFLICT", stdout.getvalue())
+                self.assertIn("verdict=FAIL", stdout.getvalue())
+                self.assertNotIn(str(root), stdout.getvalue())
+
+    def test_unexpected_report_stat_failure_preserves_inputs(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            manifest, roots = self.inputs(root)
+            report = root / "report.json"
+            original_stat = Path.stat
+            for target in (report, roots, manifest):
+                with self.subTest(target=target.name):
+                    report.write_bytes(b"old report")
+                    def stat(path, *args, **kwargs):
+                        if path == target:
+                            raise PermissionError("private path detail")
+                        return original_stat(path, *args, **kwargs)
+                    with patch.object(Path, "stat", stat), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                        result = corpus.main(["--root", str(root), "--manifest", str(manifest), "--report", str(report)])
+                    self.assertEqual(result, 1)
+                    self.assertEqual(report.read_bytes(), b"old report")
+                    self.assertEqual(manifest.read_bytes(), b'{"corpora":[]}')
+                    self.assertEqual(roots.read_bytes(), b'{"roots":{}}')
+                    self.assertIn("CORPUS-REPORT-CHECK-FAILED", stdout.getvalue())
+                    self.assertNotIn("private path detail", stdout.getvalue())
+
+    def test_distinct_and_no_report_behavior(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest, roots = self.inputs(root)
+            report = root / "report.json"
+            report.write_bytes(b"old report")
+            args = ["--root", str(root), "--manifest", str(manifest)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(corpus.main(args + ["--report", str(report)]), 0)
+            self.assertEqual(json.loads(report.read_bytes())["verdict"], "PASS")
+            before = report.read_bytes()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(corpus.main(args), 0)
+            self.assertEqual(report.read_bytes(), before)
+            roots.unlink()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(corpus.main(args + ["--report", str(report)]), 1)
+            self.assertEqual(json.loads(report.read_bytes())["verdict"], "FAIL")
+            self.assertFalse(roots.exists())
+            manifest.write_bytes(b"{")
+            before = report.read_bytes()
+            with self.assertRaises(json.JSONDecodeError), contextlib.redirect_stdout(io.StringIO()):
+                corpus.main(args + ["--report", str(report)])
+            self.assertEqual(report.read_bytes(), before)
+
+
 class ManifestTests(unittest.TestCase):
     def setUp(self) -> None:
         self.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
