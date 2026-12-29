@@ -486,6 +486,70 @@ class RenderCliTests(unittest.TestCase):
                 self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
                 self.assertIn("verdict=FAIL", stdout.getvalue())
 
+    @unittest.skipUnless(sys.platform == "win32", "Win32 path semantics")
+    def test_win32_missing_normal_and_extended_aliases(self):
+        module = require_render(self)
+        for mode in ("dot", "space", "extended-same", "extended-dot-alias", "extended-space-alias"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                out = root / "artifact.json"
+                if mode.startswith("extended-"):
+                    report = Path("\\\\?\\" + str(out))
+                    if mode == "extended-dot-alias":
+                        out = root / (out.name + ".")
+                    elif mode == "extended-space-alias":
+                        out = root / (out.name + " ")
+                else:
+                    report = root / (out.name + ("." if mode == "dot" else " "))
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+                self.assertEqual(list(root.iterdir()), [])
+                self.assertEqual(result, 1)
+                self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
+                self.assertIn("verdict=FAIL", stdout.getvalue())
+
+    @unittest.skipUnless(sys.platform == "win32", "Win32 path semantics")
+    def test_win32_extended_literal_dot_is_distinct(self):
+        module = require_render(self)
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                ordinary = root / "artifact.json"
+                literal = Path("\\\\?\\" + str(ordinary) + ".")
+                out, report = (literal, ordinary) if reverse else (ordinary, literal)
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+                    self.assertEqual(result, 0)
+                    self.assertFalse(out.samefile(report))
+                    data = json.loads(report.read_bytes())
+                    self.assertEqual(data["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
+                finally:
+                    # Remove only the two disposable leaf paths, with literal Windows spelling.
+                    literal.unlink(missing_ok=True)
+                    ordinary.unlink(missing_ok=True)
+
+    @unittest.skipUnless(sys.platform == "win32", "Win32 path semantics")
+    def test_win32_standard_extended_prefix_mapping_is_literal(self):
+        module = require_render(self)
+        mapping = module._win32_destination_alias
+        self.assertEqual(mapping(Path("\\\\?\\C:\\folder\\file.")), Path("C:\\folder\\file."))
+        self.assertEqual(mapping(Path("\\\\?\\UNC\\server\\share\\file.")), Path("\\\\server\\share\\file."))
+        volume = Path("\\\\?\\Volume{0123}\\file.")
+        self.assertEqual(mapping(volume), volume)
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX trailing dot is a filename character")
+    def test_posix_trailing_dot_is_distinct(self):
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "artifact.json"
+            report = Path(directory) / "artifact.json."
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            self.assertEqual(result, 0)
+            self.assertFalse(out.samefile(report))
+            self.assertEqual(json.loads(report.read_bytes())["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
+
     def test_destination_identity_error_writes_neither_file(self):
         from unittest.mock import patch
         module = require_render(self)

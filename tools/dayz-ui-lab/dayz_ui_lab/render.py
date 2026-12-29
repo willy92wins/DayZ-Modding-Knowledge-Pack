@@ -339,6 +339,34 @@ def render_bytes(
     )
 
 
+def _win32_destination_alias(path: Path) -> Path:
+    # Compare standard extended drive/UNC names without their namespace prefix,
+    # while preserving all literal name characters (including a trailing dot).
+    text = os.fspath(path)
+    if not text.startswith("\\\\?\\"):
+        return path
+    rest = text[4:]
+    if (len(rest) >= 3 and rest[0].isascii() and rest[0].isalpha()
+            and rest[1] == ":" and rest[2] == "\\"):
+        return Path(rest)
+    if rest[:4].upper() == "UNC\\":
+        return Path("\\\\" + rest[4:])
+    return path
+
+
+def _destination_key(path: Path) -> Path:
+    if os.name != "nt":
+        return path.resolve()
+    text = os.fspath(path)
+    if text.startswith("\\\\?\\"):
+        # Do not normalize a literal extended name with Win32 abspath().
+        resolved = path.resolve()
+    else:
+        # Ordinary Win32 strips trailing dots/spaces before file creation.
+        resolved = Path(os.path.abspath(text)).resolve()
+    return _win32_destination_alias(resolved)
+
+
 def _same_destination(first: Path, second: Path) -> bool:
     def identity(path: Path) -> os.stat_result | None:
         try:
@@ -351,7 +379,7 @@ def _same_destination(first: Path, second: Path) -> bool:
         return os.path.samestat(first_stat, second_stat)
     # The destinations need not exist yet. Resolve their existing parents and
     # use the native path comparison (including Windows case normalization).
-    return first.resolve() == second.resolve()
+    return _destination_key(first) == _destination_key(second)
 
 
 def _write_bytes(path: Path, payload: bytes, code: str, label: str) -> None:
