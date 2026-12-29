@@ -860,21 +860,26 @@ def _report_aliases_scenario(scenario_path: Path, report_path: Path) -> bool:
     return source is not None and report is not None and os.path.samestat(source, report)
 
 
+def _report_target_rejected(scenario_path: Path, report_path: Path) -> bool:
+    try:
+        aliases = _report_aliases_scenario(scenario_path, report_path)
+    except (OSError, RuntimeError) as error:
+        print(f"  SCENARIO-REPORT-CHECK-FAILED | - | cannot compare report and scenario: {error}")
+        print("verdict=FAIL")
+        return True
+    if aliases:
+        print("  SCENARIO-REPORT-CONFLICT | - | report must not overwrite the scenario file")
+        print("verdict=FAIL")
+        return True
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     scenario_path = Path(args.scenario)
     report_path = Path(args.report) if args.report else None
-    if report_path is not None:
-        try:
-            aliases = _report_aliases_scenario(scenario_path, report_path)
-        except (OSError, RuntimeError) as error:
-            print(f"  SCENARIO-REPORT-CHECK-FAILED | - | cannot compare report and scenario: {error}")
-            print("verdict=FAIL")
-            return 1
-        if aliases:
-            print("  SCENARIO-REPORT-CONFLICT | - | report must not overwrite the scenario file")
-            print("verdict=FAIL")
-            return 1
+    if report_path is not None and _report_target_rejected(scenario_path, report_path):
+        return 1
     scenario_source = _display_path(scenario_path)
     composition: dict[str, Any] | None = None
     findings: list[dict[str, str]] = []
@@ -905,6 +910,12 @@ def main(argv: list[str] | None = None) -> int:
         ),
     }
 
+    if report_path is not None:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        # Creating a previously missing parent can make an alias reachable.
+        if _report_target_rejected(scenario_path, report_path):
+            return 1
+
     if composition is not None:
         stats = composition["stats"]
         size = composition["viewport"]
@@ -918,7 +929,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {item['code']} | {item['source'] or '-'} | {item['message']}")
 
     if report_path is not None:
-        report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_bytes(
             (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         )

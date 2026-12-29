@@ -531,6 +531,46 @@ class ScenarioErrorAndCliTests(unittest.TestCase):
                 self.assertIn("SCENARIO-REPORT-CONFLICT", stdout.getvalue())
                 self.assertIn("verdict=FAIL", stdout.getvalue())
 
+    def test_cli_report_alias_after_creating_parent_preserves_scenario(self):
+        import shutil
+        with tempfile.TemporaryDirectory(dir=TOOL_DIR.parents[1]) as directory:
+            root = Path(directory)
+            shutil.copytree(THREE_CARDS.parent, root / "fixture")
+            source = root / "fixture" / "scenario.json"
+            before = source.read_bytes()
+            new_parent = source.parent / "new"
+            self.assertFalse(new_parent.exists())
+            report = new_parent / ".." / source.name
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = scenario.main(["--scenario", str(source), "--viewport", "1920x1080", "--report", str(report)])
+            self.assertEqual(source.read_bytes(), before)
+            self.assertEqual(result, 1)
+            self.assertIn("SCENARIO-REPORT-CONFLICT", stdout.getvalue())
+            self.assertEqual(stdout.getvalue().splitlines().count("verdict=FAIL"), 1)
+
+    def test_post_mkdir_identity_error_refuses_report(self):
+        import shutil
+        with tempfile.TemporaryDirectory(dir=TOOL_DIR.parents[1]) as directory:
+            root = Path(directory)
+            shutil.copytree(THREE_CARDS.parent, root / "fixture")
+            source = root / "fixture" / "scenario.json"
+            before = source.read_bytes()
+            report = root / "new" / "report.json"
+            original_stat = Path.stat
+            def stat(path, *args, **kwargs):
+                if path == report and report.parent.exists():
+                    raise PermissionError("identity unavailable after mkdir")
+                return original_stat(path, *args, **kwargs)
+            with mock.patch.object(Path, "stat", stat), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = scenario.main(["--scenario", str(source), "--viewport", "1920x1080", "--report", str(report)])
+            self.assertEqual(source.read_bytes(), before)
+            self.assertTrue(report.parent.is_dir())
+            self.assertFalse(report.exists())
+            self.assertEqual(result, 1)
+            self.assertIn("SCENARIO-REPORT-CHECK-FAILED", stdout.getvalue())
+            self.assertNotIn("widgets=", stdout.getvalue())
+            self.assertEqual(stdout.getvalue().splitlines().count("verdict=FAIL"), 1)
+
     def test_cli_distinct_report_from_missing_scenario(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "missing.json"
