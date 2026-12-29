@@ -46610,10 +46610,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
           "source_revision": "dff91258d60873be141dd79bedeb96b6656bc01a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 review follow-up: synthetic invalid optional root identifier appears only in config, never in the failed CLI report or stdout. Full UI and corpus suites passed.",
+          "license": "MIT",
+          "source_hash": "01fbf79e2e956982118df9e60b89598da1367092aea132a537814549a56c48b3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "814244aacb12ec0a3212a16447666bb4b3f78a5d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "248b515eba0c5ddb4582753f1f7214856dc092fb014cbbf54de3fb303f7bd55c",
+      "output_hash": "01fbf79e2e956982118df9e60b89598da1367092aea132a537814549a56c48b3",
       "output_path": "tools/dayz-ui-lab/tests/test_corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
