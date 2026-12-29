@@ -78,7 +78,26 @@ def resolve_roots(
             )
         ]
 
-    document = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError:
+        return {}, [
+            finding(
+                "CORPUS-LOCAL-ROOTS-INVALID",
+                "",
+                "sources/local-roots.json is not valid UTF-8; no roots were read.",
+                str(path),
+            )
+        ]
+    except json.JSONDecodeError:
+        return {}, [
+            finding(
+                "CORPUS-LOCAL-ROOTS-INVALID",
+                "",
+                "sources/local-roots.json is not valid JSON; no roots were read.",
+                str(path),
+            )
+        ]
     roots: dict[str, Path] = {}
     findings: list[dict[str, str]] = []
     for root_id, config in document.get("roots", {}).items():
