@@ -33648,10 +33648,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
           "source_revision": "3fe0877d9e350c2ea74b18824cd1f5f8d0a3ab60",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview upload proposed by local DeepSeek; Dot verified exact synthetic real-Blender PNG and pixel parity, fallback behavior, allocation gate and paired offline timing. No UV geometry, game or FPS change.",
+          "license": "MIT",
+          "source_hash": "a2e546a5a79e44e0bc65860672addc0e41fbc891be75ebb0855a5f813ae6a1fd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "4715b185ac098e1f375b914e2aff92c36b1ecdec",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8d1cfdba3d4c9cd3e4271cf896f183143a2e3b24649339a698e5f4cb28ef8369",
+      "output_hash": "a2e546a5a79e44e0bc65860672addc0e41fbc891be75ebb0855a5f813ae6a1fd",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -64609,10 +64619,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
           "source_revision": "cdd554311ef97c627c68aa775a82dc873c922bfa",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview upload proposed by local DeepSeek; Dot verified exact synthetic real-Blender PNG and pixel parity, fallback behavior, allocation gate and paired offline timing. No UV geometry, game or FPS change.",
+          "license": "MIT",
+          "source_hash": "d15d482f1c9ce2d3aa8aa59bb1790bb1147836c62e5dca7d6f8bbc3f996aa241",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "4715b185ac098e1f375b914e2aff92c36b1ecdec",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8fbe165ab297bb94b4d6d00285b07cf5b6a152624d0f906cea6f9f582131e9a9",
+      "output_hash": "d15d482f1c9ce2d3aa8aa59bb1790bb1147836c62e5dca7d6f8bbc3f996aa241",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
