@@ -147,13 +147,18 @@ class ManifestShapeTests(unittest.TestCase):
 
         valid_entry = {"corpus_id": "fixture", "local_root_id": "fixture",
                        "expected_layout_count": 0, "expected_parse_ok": 0}
+        constants = ("NaN", "Infinity", "-Infinity")
         cases = ["{", "[]", "null", "true", "42", '"SENTINEL_NOT_TO_ECHO"', "{}",
+                 *constants,
+                 *['{"corpora": [], "SENTINEL_NOT_TO_ECHO": %s}' % c for c in constants],
+                 *['{"corpora": [], "metadata": {"SENTINEL_NOT_TO_ECHO": %s}}' % c for c in constants],
                  *[json.dumps({"corpora": value}) for value in ({}, None, False, 42, "SENTINEL_NOT_TO_ECHO", [None], [1], ["SENTINEL_NOT_TO_ECHO"], [{}])],
                  *[json.dumps({"corpora": [{k: v for k, v in valid_entry.items() if k != missing}]}) for missing in valid_entry],
                  json.dumps({"corpora": [valid_entry, None]})]
         for raw in cases:
             with self.subTest(raw=raw), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory).resolve()
+                write(root / "sources" / "local-roots.json", '{"roots":{}}')
                 manifest = write(root / "manifest.json", raw)
                 report = write(root / "report.json", "stale report")
                 argv = ["--root", str(root), "--manifest", str(manifest)]
@@ -166,7 +171,7 @@ class ManifestShapeTests(unittest.TestCase):
                 self.assertEqual(result["verdict"], "FAIL")
                 self.assertEqual(result["corpora"], [])
                 self.assertEqual(result["totals"], dict.fromkeys(("corpora_declared", "corpora_measured", "layouts_found", "parse_ok", "parse_failed", "diagnostics"), 0))
-                self.assertEqual(result["provenance_audit"], {"tracked_layouts": 0, "leaked": [], "third_party_layouts_compared": 0})
+                self.assertEqual(result["provenance_audit"], {"tracked_layouts": 0, "leaked": [], "outside_first_party": [], "third_party_layouts_compared": 0})
                 self.assertEqual(len(result["findings"]), 1)
                 self.assertEqual(result["findings"][0]["code"], "CORPUS-MANIFEST-INVALID")
                 self.assertEqual(result["findings"][0]["corpus_id"], "")
@@ -177,6 +182,22 @@ class ManifestShapeTests(unittest.TestCase):
                 self.assertEqual(report.read_bytes(), before)
                 self.assertIn("CORPUS-MANIFEST-INVALID", stdout.getvalue())
                 self.assertEqual(manifest.read_text(encoding="utf-8"), raw)
+
+    def test_valid_empty_corpora_with_constant_like_strings_remains_valid(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root / "sources" / "local-roots.json", '{"roots":{}}')
+            for raw in ('{"corpora": []}', '{"corpora": [], "metadata": ["NaN", "Infinity", "-Infinity"]}'):
+                with self.subTest(raw=raw):
+                    manifest = write(root / "manifest.json", raw)
+                    report = root / "report.json"
+                    self.assertEqual(corpus._manifest_entries(manifest), [])
+                    with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                        self.assertEqual(corpus.main(["--root", str(root), "--manifest", str(manifest), "--report", str(report)]), 0)
+                    self.assertIn("verdict=PASS", stdout.getvalue())
+                    self.assertEqual(json.loads(report.read_bytes())["verdict"], "PASS")
 
     def test_invalid_manifest_report_alias_still_preserves_input(self):
         import contextlib

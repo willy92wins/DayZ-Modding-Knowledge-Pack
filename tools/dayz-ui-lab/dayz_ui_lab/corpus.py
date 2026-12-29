@@ -431,6 +431,7 @@ def _invalid_manifest_report(manifest_path: Path, message: str) -> dict[str, Any
         "provenance_audit": {
             "tracked_layouts": 0,
             "leaked": [],
+            "outside_first_party": [],
             "third_party_layouts_compared": 0,
         },
         "findings": [finding("CORPUS-MANIFEST-INVALID", "", message)],
@@ -438,10 +439,14 @@ def _invalid_manifest_report(manifest_path: Path, message: str) -> dict[str, Any
     }
 
 
+def _reject_manifest_constant(_constant: str) -> None:
+    raise _ManifestError("manifest must contain valid JSON")
+
+
 def _manifest_entries(manifest_path: Path) -> list[dict[str, Any]]:
     text = manifest_path.read_text(encoding="utf-8")
     try:
-        manifest = json.loads(text)
+        manifest = json.loads(text, parse_constant=_reject_manifest_constant)
     except json.JSONDecodeError:
         raise _ManifestError("manifest must contain valid JSON") from None
     if not isinstance(manifest, dict):
