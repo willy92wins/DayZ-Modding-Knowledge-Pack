@@ -148,13 +148,13 @@ def test_template_p2_20_overlay_slashes_are_normalised_by_api():
 def test_template_r3_03_default_overlay_depends_on_level_and_override_wins(
         tmp_path):
     # Row 03 (round 3): without --overlay the Stage3 default follows the
-    # level (damage -> weapons_damage_generic_mc, destruct ->
+    # level (damage -> generic_worn_mc, destruct ->
     # weapons_destruct_generic_mc); an explicit --overlay always wins.
     dmg = tmp_path / "panel_damage.rvmat"
     assert rt.main(["damage", "--level", "damage", "--prefix",
                     "kit/data/panel", "--output", str(dmg)]) == 0
     assert _stage_texture(dmg.read_text(encoding="utf-8"), "Stage3") == (
-        r"dz\weapons\data\weapons_damage_generic_mc.paa")
+        r"dz\characters\data\generic_worn_mc.paa")
     dst = tmp_path / "panel_destruct.rvmat"
     assert rt.main(["damage", "--level", "destruct", "--prefix",
                     "kit/data/panel", "--output", str(dst)]) == 0

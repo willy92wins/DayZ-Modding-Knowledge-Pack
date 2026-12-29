@@ -4397,10 +4397,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry of the wear that does not show in first person. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "4379466ada8b169a40a5b3128bc5145814bb63793c45b05ecb3f9ada2d00194f",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "9fe951d27b5f683c273139d741558b9c9225dd2a90973981c2aa5e78d9958d2f",
+      "output_hash": "4379466ada8b169a40a5b3128bc5145814bb63793c45b05ecb3f9ada2d00194f",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23610,10 +23620,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The index says that weapon-texturing.md explains why a worn weapon can look new in first person. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "8f44e48289175df6abf0dd6134401ea446477728ae551d15238fc3f83d0521a8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "af17dae97a847d6563e1fb28514b6199354bfd852b1dd51d97ec0970281a02d5",
+      "output_hash": "8f44e48289175df6abf0dd6134401ea446477728ae551d15238fc3f83d0521a8",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -23704,10 +23724,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The advice to copy the damage macro of the nearest weapon corrected, with a pointer to the photographs. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "4ff37ee9b32f2d5c56d70678da1ed808f3e2a6c75abbc2ddbf4d34f6f71138ce",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "dfd73b1a2f32a453424c8ab40b5678e15c7cd594385be4a9280234036435fe0f",
+      "output_hash": "4ff37ee9b32f2d5c56d70678da1ed808f3e2a6c75abbc2ddbf4d34f6f71138ce",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24132,10 +24162,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Exception for the damage macro of a weapon of your own, with a pointer to the photographs. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "9c461ab2ea784821bdc51273d68158e0b0c4fb1191feedc304ca080ce151f5ed",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5b8b4bcad07a8063da0935471e6b01d5091535a5913467aa487c1d9b7f58339f",
+      "output_hash": "9c461ab2ea784821bdc51273d68158e0b0c4fb1191feedc304ca080ce151f5ed",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24370,10 +24410,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_template.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The default damage macro is generic_worn_mc: weapons_damage_generic_mc was drawn in first person in 2 of 8 tries. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "f33d69dbb104fc5cbd1aa62e4013e376f2cdcb690db5f87b5233da586f2b6ce0",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/rvmat_template.py",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "84f4e41e62beefa3cbc4c0265c689bfe2f8cc2efae52c218864380101faf7e91",
+      "output_hash": "f33d69dbb104fc5cbd1aa62e4013e376f2cdcb690db5f87b5233da586f2b6ce0",
       "output_path": "skills/dayz-texture-pipeline/scripts/rvmat_template.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24496,10 +24546,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
           "source_revision": "dayz-model-tools-harvest@2026-11-29",
           "verification_level": "unverified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The conflict about the folder of the damage macro corrected by the photographs; a stale line number removed. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "04e65ef8a4aa51e58abc3cda20964824609200fa81329b11f67f170fa1e80793",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "21729d676599630c2fea59a6a550a03671650d3320177a7de5435b1bde06fffa",
+      "output_hash": "04e65ef8a4aa51e58abc3cda20964824609200fa81329b11f67f170fa1e80793",
       "output_path": "skills/dayz-texture-pipeline/references/dayz-model-tools-harvest.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "unverified"
@@ -24640,10 +24700,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: wear that does not show in first person, which scratch maps are drawn and how to check it, photographed on 2026-12-28. Item 4 of the checklist corrected. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "39fb45c0266fe3c742a3019c22d0d2c6042190eb28046e4d2039efb51b33df7e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "18846691eab44f8e16ac8a6b34c2bd3ca0c7498b83c84a3e368fd6c6d13dfca6",
+      "output_hash": "39fb45c0266fe3c742a3019c22d0d2c6042190eb28046e4d2039efb51b33df7e",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25008,10 +25078,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
           "source_revision": "a87c31335959c383bc5e257373ec9bebad4f4a9e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The default damage and destruct macros are read from rvmat_template.py. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "25cda82b00aae1c8299d272185c4d075374d39debad560937cace076568c0232",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fad7af2616dc3606d1253955ec62e4825bcc412c153d2caeb2ade6842a10b939",
+      "output_hash": "25cda82b00aae1c8299d272185c4d075374d39debad560937cace076568c0232",
       "output_path": "skills/dayz-texture-pipeline/scripts/pbr_to_dayz.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25494,10 +25574,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_template_additions.py",
           "source_revision": "texture-pipeline-dmt-improvements@2026-11-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The expected default damage macro follows rvmat_template.py. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "7ccacdd21f87cb170e3e8eac8a79ef10f98b21733f891452bc02f6bd64abbbc1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_rvmat_template_additions.py",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "58964cf16bb51a2dc8a2d13f877979038c5f169035d60c8ca891533da715bd0c",
+      "output_hash": "7ccacdd21f87cb170e3e8eac8a79ef10f98b21733f891452bc02f6bd64abbbc1",
       "output_path": "skills/dayz-texture-pipeline/tests/test_rvmat_template_additions.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -33527,7 +33617,7 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Pack-authored guarded two/three-centroid assignment for generic decorative UV charts; DeepSeek R2 and Dot real Blender 4.3.2 Linux parity and synthetic timing, original seeding and centroid updates retained.",
+          "decision_evidence": "Pack-authored guarded two/three-centroid assignment for generic decorative UV charts proposed by DeepSeek R2; Dot independently executed real Blender 4.3.2 Linux parity and synthetic timing. Original seeding and centroid updates retained; subsequent fragmented-shell refinement is tracked separately.",
           "license": "MIT",
           "source_hash": "921069ace50fb7233d613462f88774505c4cde1067e278deee97b64575e28ef0",
           "source_id": "pack-r22-authored",
@@ -35561,10 +35651,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Claim of the wear in first person and the line ranges that moved with it. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "46d02e54e7ac20803e1b3e2a9f39a4330591802bb503b99f16fd3daca4c52d16",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "first-person-wear@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "11f83193df96ac167502ae3911656582619cc64f2715aad91fe65baa578b366f",
+      "output_hash": "46d02e54e7ac20803e1b3e2a9f39a4330591802bb503b99f16fd3daca4c52d16",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

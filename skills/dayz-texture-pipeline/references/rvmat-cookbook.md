@@ -201,7 +201,7 @@ On a damage/destruct material with the `Super` layout of the Saiga and M4 donors
 `up[]={0,4,0}`) in the two pairs cited below, 1x in others such as
 `P:\DZ\weapons\firearms\mosin9130\data\mosin_sawn_damage.rvmat:39` to `:40`, so do not treat 4x as a rule. In the
 two pairs cited below the Stage1 normal and Stage5 `_smdi` also stay as in the base material. Which macro folder is used is per-asset, not per
-category: two shipped weapons already disagree, so copy the nearest material instead of choosing a folder by kind.
+category: two shipped weapons already disagree, so copy the nearest material instead of choosing a folder by kind. The exception is the `_damage` of a weapon of your own: use `dz\characters\data\generic_worn_mc.paa` at 4x, because the wear of the weapons macro is rarely drawn in first person (`weapon-texturing.md`, "Wear that does not show in first person").
 
 - Weapon using the weapons family: `P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:35`
   (`dz\weapons\data\weapons_damage_generic_mc.paa`) and `saiga_destruct.rvmat:35`

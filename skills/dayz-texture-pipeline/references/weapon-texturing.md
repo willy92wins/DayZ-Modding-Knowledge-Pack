@@ -223,6 +223,44 @@ Vanilla and SNAFU also darken Stage2 DT:
 
 The `healthLevels[]` side is in `config-and-damage.md`.
 
+### Wear that does not show in first person (added 2026-12-29)
+
+(claim: CLAIM-TEX-WPN-FIRST-PERSON-WEAR) A weapon at 40 % or 20 % of health can be drawn as new in the hands of its own player although its
+health level is right. Ruined, it does change, and seen from outside every state shows. It happens to vanilla weapons too.
+
+**On a weapon of your own, put `dz\characters\data\generic_worn_mc.paa` at 4 × 4 in Stage3 of the `_damage` materials.** Photographed on
+2026-12-28 in first person, at 40 % of health, with a new weapon for every try:
+
+| Stage3 of `_damage` | Repeats | Weapon | Wear drawn |
+| --- | --- | --- | ---: |
+| `dz\characters\data\generic_worn_mc.paa` | 4 × 4 | custom SMG | 8 of 8 |
+| `dz\characters\data\generic_worn_mc.paa` | 2 × 2 | custom SMG | 0 of 3 |
+| `dz\characters\data\generic_damage_mc.paa` | 4 × 4 | custom SMG | 3 of 3 |
+| `dz\weapons\data\weapons_damage_generic_mc.paa` | 4 × 4 | custom SMG | 2 of 8 |
+| `dz\weapons\data\weapons_damage_generic_mc.paa` | 2 × 2 | custom SMG | 0 of 3 |
+| a copy of `weapons_damage_generic_mc.paa` under a path of the mod | 4 × 4 | custom SMG | 3 of 3 |
+| a scratch map painted for the weapon, in the mod | 4 × 4 | custom SMG | 5 of 5 |
+| `dz\weapons\data\weapons_damage_generic_mc.paa` | 4 × 4 | vanilla UMP45 | 1 of 3 |
+| `dz\weapons\data\weapons_damage_generic_mc.paa` | 4 × 4 | vanilla MP5K | 0 of 3 |
+
+The rows of 8 mix three ways of wearing the weapon: damaged in the hands (3), from 55 to 45 % in the hands (2) and picked up already worn (3).
+The weapons map showed only in two of the last kind. The vanilla weapons were all picked up worn; in the other rows the weapon lost its health
+in the hands.
+
+- `generic_worn_mc` draws fine grey scuffs that look natural on steel and polymer. `generic_damage_mc` marks the weapon much more, almost like
+  a camouflage; the vanilla M4A1 (4 × 4) and AK101 (1 × 1) carry it, and both showed their wear. `_destruct` can keep
+  `weapons_destruct_generic_mc.paa`: the custom SMG and the UMP45 carry it and both looked ruined.
+- **What it comes down to:** the change to `_damage` does not reach the screen while its scratch map is not loaded in enough detail, and the
+  game does not come back to it by itself. With a worn weapon that looked new in the hands, another one of the same class and just as
+  worn was put close to the eyes: the wear came up on the one in the hands too, and stayed after the other was taken away (3 of 3
+  weapons). This is what the tests point to, not something read in the engine.
+- The wear also came up after going to third person and back (2 of 3) and after writing the material with `SetObjectMaterial` on the client
+  (1 of 1). Waiting 10 s, `Update()`, and hiding and showing the weapon with `SetInvisible` did nothing.
+- **Not explained:** why some maps fail nearly always and others do not. It is not the picture, since the same file works from another path.
+  The recommended map was tried on one weapon model and on one machine.
+- **How to check yours:** several photographs in first person, each with a newly created weapon. A look from outside does not find the fault,
+  and neither does `GetObjectMaterial`: on the client it returned the healthy material whether the wear was on the screen or not.
+
 ## Hidden selections, variants and `healthLevels[]`
 
 - Selection names differ by author:
@@ -321,8 +359,10 @@ it.
 3. Copy the rvmat of the closest vanilla weapon, including its fresnel and env, then check the AVGC medians
    against the vanilla column, not a mod's. From a PBR set, convert with `pbr-to-super.md`, and look for faces with
    an AO of 0 that show when a magazine or an attachment comes off: they are black in game.
-4. Each base material gets `_damage` and `_destruct` that change Stage3 to the generic weapon macro. Both
-   may also darken Stage2 DT, as vanilla does (0.4 at damage, 0.3 at destruct).
+4. Each base material gets `_damage` and `_destruct` that change Stage3: `generic_worn_mc` at 4 × 4 for damage,
+   because the weapon macro rarely shows in first person ("Wear that does not show in first person"), and the
+   generic weapon macro for destruct. Both may also darken Stage2 DT, as vanilla does (0.4 at damage, 0.3 at
+   destruct).
 5. Write one `camo` hidden selection per swappable zone. A `reddot` slot starts as `""`. `healthLevels[]` lists
    every model material in each level, lens glass included.
 6. Prefer texture-only colour variants. A variant that swaps a material redeclares `healthLevels[]` with its
