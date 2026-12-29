@@ -169,6 +169,87 @@ class LayoutViewerTests(unittest.TestCase):
         for node in shown_nodes:
             self.assertIs(node["geometry"]["visible"], True)
 
+    def test_helper_and_cli_refuse_existing_input_alias(self) -> None:
+        import errno
+        import os
+        import shutil
+
+        for mode in ("direct", "relative", "hardlink"):
+            for call in ("helper", "cli"):
+                with self.subTest(mode=mode, call=call), tempfile.TemporaryDirectory() as temp_dir:
+                    root = Path(temp_dir).resolve()
+                    path = root / "source.layout"
+                    shutil.copyfile(FIXTURE, path)
+                    before = path.read_bytes()
+                    if mode == "direct":
+                        alias = path
+                    elif mode == "relative":
+                        (root / "nested").mkdir()
+                        alias = root / "nested" / ".." / path.name
+                    else:
+                        alias = root / "alias.html"
+                        try:
+                            os.link(path, alias)
+                        except (AttributeError, NotImplementedError) as exc:
+                            self.skipTest(f"hard links unavailable: {exc}")
+                        except OSError as exc:
+                            unsupported = (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP)
+                            if (exc.errno not in unsupported
+                                    and getattr(exc, "winerror", None) not in (1, 50)):
+                                raise
+                            self.skipTest(f"hard links unsupported: {exc}")
+                    if call == "helper":
+                        with self.assertRaisesRegex(ValueError, "refusing to overwrite input layout"):
+                            viewer.write_preview(path, alias)
+                    else:
+                        stdout, stderr = io.StringIO(), io.StringIO()
+                        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                            result = viewer.main([str(path), "-o", str(alias)])
+                        self.assertEqual(result, 1)
+                        self.assertIn("refusing to overwrite input layout", stderr.getvalue())
+                        self.assertEqual(stdout.getvalue(), "")
+                    self.assertEqual(path.read_bytes(), before)
+                    self.assertEqual(alias.read_bytes(), before)
+
+    def test_distinct_preview_creation_and_replacement_are_unchanged(self) -> None:
+        import shutil
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            path = root / "source.layout"
+            shutil.copyfile(FIXTURE, path)
+            before = path.read_bytes()
+            expected = viewer.build_preview_html(path)
+            out = root / "new" / "nested" / "preview.html"
+            self.assertEqual(viewer.write_preview(path, out), out)
+            expected_bytes = out.read_bytes()
+            self.assertEqual(out.read_text(encoding="utf-8"), expected)
+            out.write_text("old preview", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(viewer.main([str(path), "-o", str(out)]), 0)
+            self.assertEqual(out.read_bytes(), expected_bytes)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_missing_and_invalid_source_diagnostics_remain_unchanged(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            missing = root / "missing.layout"
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(viewer.main([str(missing)]), 2)
+            self.assertIn("layout not found", stderr.getvalue())
+            self.assertEqual(stdout.getvalue(), "")
+            invalid = root / "invalid.layout"
+            invalid.write_text("FrameWidgetClass Root {", encoding="utf-8")
+            before = invalid.read_bytes()
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(viewer.main([str(invalid), "-o", str(invalid)]), 1)
+            self.assertTrue(stderr.getvalue())
+            self.assertNotIn("refusing to overwrite input layout", stderr.getvalue())
+            self.assertEqual(stdout.getvalue(), "")
+            self.assertEqual(invalid.read_bytes(), before)
+
     def test_cli_writes_preview_html(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             out_path = Path(temp_dir) / "out.preview.html"
