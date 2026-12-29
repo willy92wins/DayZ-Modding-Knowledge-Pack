@@ -447,6 +447,75 @@ class RenderDeterminismTests(unittest.TestCase):
 
 
 class RenderCliTests(unittest.TestCase):
+    def test_conflicting_destinations_are_not_written(self):
+        import errno
+        import os
+        module = require_render(self)
+        for mode in ("missing", "missing-alias", "existing", "hardlink", "invalid-viewport"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                if mode in ("missing", "missing-alias"):
+                    out = root / "new" / "artifact.json"
+                else:
+                    out = root / "artifact.json"
+                    out.write_bytes(b"keep-existing")
+                report = out
+                if mode == "missing-alias":
+                    (root / "sub").mkdir()
+                    report = root / "sub" / ".." / "new" / "artifact.json"
+                elif mode == "hardlink":
+                    report = root / "report.json"
+                    try:
+                        os.link(out, report)
+                    except OSError as error:
+                        if error.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP) or getattr(error, "winerror", None) in (1, 50):
+                            self.skipTest(f"hardlinks unsupported: {error}")
+                        raise
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    result = module.main([
+                        "--scenario", str(THREE_CARDS), "--state", "populated",
+                        "--viewport", "invalid" if mode == "invalid-viewport" else "1920x1080",
+                        "--out", str(out), "--report", str(report),
+                    ])
+                if mode in ("missing", "missing-alias"):
+                    self.assertFalse(out.parent.exists())
+                else:
+                    self.assertEqual(out.read_bytes(), b"keep-existing")
+                    self.assertEqual(report.read_bytes(), b"keep-existing")
+                self.assertEqual(result, 1)
+                self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
+                self.assertIn("verdict=FAIL", stdout.getvalue())
+
+    def test_destination_identity_error_writes_neither_file(self):
+        from unittest.mock import patch
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.json"
+            report = Path(directory) / "report.json"
+            out.write_bytes(b"old output")
+            report.write_bytes(b"old report")
+            original_stat = Path.stat
+            def stat(path, *args, **kwargs):
+                if path == report:
+                    raise PermissionError("cannot determine identity")
+                return original_stat(path, *args, **kwargs)
+            with patch.object(Path, "stat", stat), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertIn("RENDER-DESTINATION-CHECK-FAILED", stdout.getvalue())
+            self.assertEqual(out.read_bytes(), b"old output")
+            self.assertEqual(report.read_bytes(), b"old report")
+
+    def test_cli_without_report_does_not_compare_destinations(self):
+        from unittest.mock import patch
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.json"
+            with patch.object(module, "_same_destination", side_effect=AssertionError("unexpected comparison")), contextlib.redirect_stdout(io.StringIO()):
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out)])
+            self.assertEqual(result, 0)
+            self.assertEqual(json.loads(out.read_bytes())["schema_version"], "dayz-ui-render-v1")
+
     def test_valid_cli_writes_output_report_and_returns_zero(self) -> None:
         module = require_render(self)
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -474,6 +543,7 @@ class RenderCliTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(report["verdict"], "PASS")
         self.assertEqual(report["findings"], [])
+        self.assertEqual(report["artifact"]["bytes"], len(payload))
         self.assertEqual(
             report["artifact"]["sha256"],
             hashlib.sha256(payload).hexdigest(),
