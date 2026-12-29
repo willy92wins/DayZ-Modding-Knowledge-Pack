@@ -510,6 +510,32 @@ def _compose_subview(
         )
 
 
+def _item_index_stock(node: ComposedNode, node_type: type) -> bool:
+    return (
+        type(node) is ComposedNode
+        and type(node.children) is list
+        and type(node.runtime_state) is dict
+        and type(node.node) is node_type
+        and type(node.node.name) is str
+        and type(node.node.attrs) is dict
+        and (
+            "bindings" not in node.runtime_state
+            or type(node.runtime_state["bindings"]) is dict
+        )
+    )
+
+
+def _build_item_index(
+    root: ComposedNode,
+    node_type: type,
+) -> dict[str, list[ComposedNode]] | None:
+    index: dict[str, list[ComposedNode]] = {}
+    for node in _walk([root]):
+        if not _item_index_stock(node, node_type):
+            return None
+        index.setdefault(node.node.name, []).append(node)
+    return index
+
 def _set_binding(target: ComposedNode, binding: dict[str, Any]) -> None:
     property_name = binding["property"]
     value = binding["value"]
@@ -546,11 +572,67 @@ def _compose_collections(
             item_root.runtime_state["position"] = dict(position)
             item_root.collection_id = collection["id"]
             item_root.item_key = item_key
-            for binding in item["bindings"]:
-                target = _find_binding_target(
-                    [item_root], binding["widget"], scenario_source
-                )
-                _set_binding(target, binding)
+            bindings = item["bindings"]
+            if not (
+                type(bindings) is list
+                and len(bindings) >= 24
+                and type(item_root.children) is list
+                and len(item_root.children) >= 16
+            ):
+                for binding in bindings:
+                    target = _find_binding_target(
+                        [item_root], binding["widget"], scenario_source
+                    )
+                    _set_binding(target, binding)
+            else:
+                index: dict[str, list[ComposedNode]] | None = None
+                index_ok = True
+                lookups = 0
+                for binding in bindings:
+                    if index_ok:
+                        if type(binding) is dict:
+                            name = binding["widget"]
+                            if type(name) is not str or (
+                                "property" in binding
+                                and type(binding["property"]) is not str
+                            ):
+                                index_ok = False
+                                index = None
+                        else:
+                            index_ok = False
+                            index = None
+                            name = binding["widget"]
+                    else:
+                        name = binding["widget"]
+
+                    if index is not None:
+                        matches = index.get(name, [])
+                        if len(matches) != 1:
+                            raise ScenarioError(
+                                "SCENARIO-BINDING-MISSING",
+                                f"widget {name!r} must resolve to exactly one binding target; found {len(matches)}",
+                                scenario_source,
+                            )
+                        target = matches[0]
+                        _set_binding(target, binding)
+                        continue
+
+                    if index_ok:
+                        lookups += 1
+                    target = _find_binding_target([item_root], name, scenario_source)
+                    if index_ok and not _item_index_stock(
+                        target, type(item_root.node)
+                    ):
+                        index_ok = False
+                    _set_binding(target, binding)
+                    if index_ok and lookups == 3:
+                        built = _build_item_index(
+                            item_root, type(item_root.node)
+                        )
+                        if built is None:
+                            index_ok = False
+                        else:
+                            index = built
             mount.children.append(item_root)
 
 

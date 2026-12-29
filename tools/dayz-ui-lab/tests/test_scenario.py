@@ -52,6 +52,116 @@ def run_cli(fixture: str) -> tuple[int, dict[str, object]]:
 
 
 
+
+class CollectionBindingLookupTests(unittest.TestCase):
+    def compose(self, names, width=16, mutate=None, mount=None):
+        def node(name):
+            return scenario.ComposedNode(
+                scenario.parse.WidgetNode("TextWidgetClass", name), "fixture"
+            )
+        root = node("item")
+        root.children = [node(f"Field{i}") for i in range(width)]
+        mount = mount if mount is not None else node("mount")
+        if mutate is not None:
+            mutate(root, node)
+        bindings = [
+            {"widget": name, "property": "text", "value": index}
+            for index, name in enumerate(names)
+        ]
+        items = [{
+            "key": "item", "layout": "item.layout",
+            "position": {"x": 0, "y": 0, "width": 1, "height": 1},
+            "bindings": bindings,
+        }]
+        state = {"collections": [{"collection": "rows", "items": ["item"]}]}
+        collections = {"rows": {"id": "rows", "mount": "mount", "items": items}}
+        with mock.patch.object(scenario, "_parse_layout",
+                               return_value=(Path("item.layout"), [root])):
+            scenario._compose_collections(
+                [mount], state, collections, Path("."), "fixture", (1920, 1080)
+            )
+        self.assertEqual([root], mount.children)
+        return root
+
+    def test_wide_repeated_bindings_use_three_recursive_searches(self):
+        names = [f"Field{i % 16}" for i in range(32)]
+        with mock.patch.object(scenario, "_find_binding_target",
+                               wraps=scenario._find_binding_target) as find:
+            root = self.compose(names)
+        self.assertEqual(3, find.call_count)
+        for i, child in enumerate(root.children):
+            self.assertEqual([i + 16], child.node.attrs["text"])
+            self.assertEqual(i + 16, child.runtime_state["bindings"]["text"])
+
+    def test_small_collections_keep_the_original_lookup(self):
+        for width, count in ((2, 24), (15, 24), (16, 23), (16, 2)):
+            with self.subTest(width=width, count=count):
+                names = [f"Field{i % width}" for i in range(count)]
+                with mock.patch.object(scenario, "_find_binding_target",
+                                       wraps=scenario._find_binding_target) as find:
+                    self.compose(names, width=width)
+                self.assertEqual(count, find.call_count)
+
+    def test_indexed_lookup_preserves_missing_and_duplicate_errors(self):
+        for name, count in (("Missing", 0), ("Field3", 2)):
+            with self.subTest(name=name):
+                def mutate(root, node):
+                    if count:
+                        root.children.append(node(name))
+                names = ["Field0", "Field1", "Field2", name] + ["Field0"] * 20
+                with self.assertRaises(scenario.ScenarioError) as raised:
+                    self.compose(names, mutate=mutate)
+                self.assertEqual("SCENARIO-BINDING-MISSING", raised.exception.code)
+                self.assertEqual(
+                    f"widget {name!r} must resolve to exactly one binding target; found {count}",
+                    raised.exception.message,
+                )
+
+    def test_custom_state_mutation_renames_later_target(self):
+        events = []
+        def mutate(root, node):
+            first, _, third, fourth = root.children[:4]
+            class RenameState(dict):
+                def setdefault(self, key, value):
+                    events.append("rename")
+                    fourth.node.name = "Renamed"
+                    return super().setdefault(key, value)
+            third.runtime_state = RenameState()
+        root = self.compose(
+            ["Field0", "Field1", "Field2", "Renamed"] + ["Field0"] * 20,
+            mutate=mutate,
+        )
+        self.assertEqual(["rename"], events)
+        self.assertEqual("Renamed", root.children[3].node.name)
+        self.assertEqual([3], root.children[3].node.attrs["text"])
+
+    def test_custom_state_mutation_keeps_recursive_error(self):
+        events = []
+        mount = scenario.ComposedNode(
+            scenario.parse.WidgetNode("TextWidgetClass", "mount"), "fixture"
+        )
+        def mutate(root, node):
+            second, third = root.children[1:3]
+            class DeepState(dict):
+                def setdefault(self, key, value):
+                    events.append("deep")
+                    second.runtime_state = {}
+                    cursor = third
+                    for i in range(sys.getrecursionlimit() + 5):
+                        child = node(str(i))
+                        cursor.children.append(child)
+                        cursor = child
+                    return super().setdefault(key, value)
+            second.runtime_state = DeepState()
+        with self.assertRaises(RecursionError):
+            self.compose(
+                ["Field0", "Field1", "Field2"] + ["Field0"] * 21,
+                mutate=mutate, mount=mount,
+            )
+        self.assertEqual(["deep"], events)
+        self.assertEqual([], mount.children)
+
+
 class CollectionTokenCacheTests(unittest.TestCase):
     def test_collection_compose_reuses_tokens_fresh_trees(self):
         with mock.patch.object(scenario.parse, "tokenize", wraps=scenario.parse.tokenize) as tokenize:
