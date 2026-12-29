@@ -33648,10 +33648,30 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
           "source_revision": "3fe0877d9e350c2ea74b18824cd1f5f8d0a3ab60",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview upload proposed by local DeepSeek; Dot verified exact synthetic real-Blender PNG and pixel parity, fallback behavior, allocation gate and paired offline timing. No UV geometry, game or FPS change.",
+          "license": "MIT",
+          "source_hash": "a2e546a5a79e44e0bc65860672addc0e41fbc891be75ebb0855a5f813ae6a1fd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "4715b185ac098e1f375b914e2aff92c36b1ecdec",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored R2 on Sol P3 feedback, local DeepSeek proposed native array width fallback and explicit allocation reporting. Dot added unsupported-width regression and verified offline actual Blender parity; pre-existing failure cleanup unchanged.",
+          "license": "MIT",
+          "source_hash": "dae1c2109ba687fde6b8227990a8681447f0a5dbd1053d3beb7e139248ac5af9",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "999135d158bea2d7b35551dcd0669d9ede444e7c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8d1cfdba3d4c9cd3e4271cf896f183143a2e3b24649339a698e5f4cb28ef8369",
+      "output_hash": "dae1c2109ba687fde6b8227990a8681447f0a5dbd1053d3beb7e139248ac5af9",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -64609,10 +64629,40 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
           "source_revision": "cdd554311ef97c627c68aa775a82dc873c922bfa",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview upload proposed by local DeepSeek; Dot verified exact synthetic real-Blender PNG and pixel parity, fallback behavior, allocation gate and paired offline timing. No UV geometry, game or FPS change.",
+          "license": "MIT",
+          "source_hash": "d15d482f1c9ce2d3aa8aa59bb1790bb1147836c62e5dca7d6f8bbc3f996aa241",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "4715b185ac098e1f375b914e2aff92c36b1ecdec",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored R2 on Sol P3 feedback, local DeepSeek proposed native array width fallback and explicit allocation reporting. Dot added unsupported-width regression and verified offline actual Blender parity; pre-existing failure cleanup unchanged.",
+          "license": "MIT",
+          "source_hash": "3bf3c5daa45a39a4e1467f9f406ea513be09d87ef1bddebd46a269b7d057fec7",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "999135d158bea2d7b35551dcd0669d9ede444e7c",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored test-only R3 applies Sol nonblocking P3: allocation cap valid only for the four-byte packed route; fresh and already-active trace tests executed. Production source unchanged.",
+          "license": "MIT",
+          "source_hash": "9f735ee1d325fc849fe8a419207ea9cf4b2994b4d3026305a991d2fce9f6fc52",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "7276dfe33daa4a26dedeb70284a7e50b6028db13",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8fbe165ab297bb94b4d6d00285b07cf5b6a152624d0f906cea6f9f582131e9a9",
+      "output_hash": "9f735ee1d325fc849fe8a419207ea9cf4b2994b4d3026305a991d2fce9f6fc52",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"

@@ -2,6 +2,8 @@
 import random
 import sys
 import tempfile
+import tracemalloc
+import struct
 from pathlib import Path
 try:
     import bpy
@@ -16,7 +18,11 @@ try:
 finally:
     random.setstate(_import_state)
 
-def check(size, pattern="square"):
+_memory_assertion_ran = False
+
+
+def check(size, pattern="square", *, bound_memory=False):
+    global _memory_assertion_ran
     mesh = bpy.data.meshes.new("decorative_preview_fixture")
     obj = None
     image = None
@@ -35,7 +41,24 @@ def check(size, pattern="square"):
         bpy.context.collection.objects.link(obj)
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "layout.png"
-            draw_layout(obj, str(path), size=size)
+            if bound_memory:
+                # Warm the Blender image path before tracing Python allocations.
+                draw_layout(obj, str(path), size=size)
+                from array import array
+                if (struct.calcsize("P") == 8 and array('f').itemsize == 4
+                        and not tracemalloc.is_tracing()):
+                    tracemalloc.start()
+                    try:
+                        draw_layout(obj, str(path), size=size)
+                        peak = tracemalloc.get_traced_memory()[1]
+                    finally:
+                        tracemalloc.stop()
+                    # At 512² the old list transfer exceeds 50 Python bytes per
+                    # pixel; the packed float buffer keeps the full helper below 44.
+                    assert peak < 44 * size * size, peak
+                    _memory_assertion_ran = True
+            else:
+                draw_layout(obj, str(path), size=size)
             assert path.is_file()
             image = bpy.data.images.load(str(path), check_existing=False)
             assert tuple(image.size) == (size,size)
@@ -72,6 +95,85 @@ def test_exact_layout_pixels():
         for pattern in ("diamond", "offtile"):
             check(size, pattern)
 
+def test_large_preview_preserves_pixels_and_bounds_python_memory():
+    global _memory_assertion_ran
+    _memory_assertion_ran = False
+    # The existing Lay image must survive alongside the private preview image.
+    existing = bpy.data.images.new("Lay", 8, 8, alpha=True)
+    existing_name = existing.name
+    before = tuple(sorted(i.name for i in bpy.data.images))
+    try:
+        check(512, bound_memory=True)
+        assert bpy.data.images.get(existing_name) == existing
+        assert tuple(sorted(i.name for i in bpy.data.images)) == before
+    finally:
+        bpy.data.images.remove(existing)
+
+
+def test_unsupported_native_float_width_uses_original_setter():
+    import types
+    import uv_metrics
+    mesh = bpy.data.meshes.new("decorative_preview_width_fixture")
+    obj = None
+    calls = []
+    class FakeImage:
+        @property
+        def pixels(self):
+            return self
+        @pixels.setter
+        def pixels(self, values):
+            calls.append("setter")
+            assert type(values) is list and len(values) == 16 * 16 * 4
+            assert all(value == 1.0 for value in values[3::4])
+        def foreach_set(self, values):
+            raise AssertionError("unexpected packed path")
+        def save(self):
+            calls.append("save")
+    def fake_array(*args):
+        assert args == ('f',), args
+        calls.append("width")
+        return types.SimpleNamespace(itemsize=8)
+    def new(*args, **kwargs):
+        calls.append("new")
+        return FakeImage()
+    def remove(image):
+        assert type(image) is FakeImage
+        calls.append("remove")
+    proxy = types.SimpleNamespace(context=bpy.context, ops=bpy.ops,
+                                  types=types.SimpleNamespace(Image=FakeImage),
+                                  data=types.SimpleNamespace(images=types.SimpleNamespace(new=new, remove=remove)))
+    saved_bpy = uv_metrics.bpy
+    missing = object()
+    saved_array = sys.modules.get("array", missing)
+    try:
+        mesh.from_pydata([(0,0,0),(1,0,0),(1,1,0),(0,1,0)], [], [(0,1,2,3)])
+        mesh.update()
+        layer = mesh.uv_layers.new(name="UVMap")
+        for i, p in enumerate([(0.25,0.25),(0.75,0.25),(0.75,0.75),(0.25,0.75)]):
+            layer.data[i].uv = p
+        obj = bpy.data.objects.new("decorative_preview_width_fixture", mesh)
+        bpy.context.collection.objects.link(obj)
+        uv_metrics.bpy = proxy
+        sys.modules["array"] = types.SimpleNamespace(array=fake_array)
+        draw_layout(obj, "not-written.png", size=16)
+        assert calls == ["new", "width", "setter", "save", "remove"]
+    finally:
+        uv_metrics.bpy = saved_bpy
+        if saved_array is missing:
+            sys.modules.pop("array", None)
+        else:
+            sys.modules["array"] = saved_array
+        if obj is not None:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+
+
 if __name__ == "__main__":
     test_exact_layout_pixels()
-    print("PASS: six exact UV preview pixel fixtures, including diagonal and off-tile lines")
+    test_large_preview_preserves_pixels_and_bounds_python_memory()
+    test_unsupported_native_float_width_uses_original_setter()
+    if _memory_assertion_ran:
+        memory_note = "512-pixel Python allocation assertion ran"
+    else:
+        memory_note = "512-pixel Python allocation assertion SKIPPED (requires 64-bit Python, four-byte native float and no active tracemalloc)"
+    print("PASS: seven exact UV preview pixel fixtures, image retention and unsupported native float width fallback; " + memory_note)
