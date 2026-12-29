@@ -38644,10 +38644,20 @@
           "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
           "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual first-party layout fixture copied to a disposable entity-looking basename; HTML title preserves the literal name, exact four-viewport payload and ordinary preview bytes unchanged. Windows viewer tests passed.",
+          "license": "MIT",
+          "source_hash": "b4b65b773e3e1b00e5e74a126648bf037a70c3fecb4c8c466d4dd1c740953356",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
+          "source_revision": "141b8f2fc05330252bf5a2ed125b29a1e96b839d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fc8227aed67c473a79c8b26d28f49dc3fdb055fa935c28b11e805261afb4d676",
+      "output_hash": "b4b65b773e3e1b00e5e74a126648bf037a70c3fecb4c8c466d4dd1c740953356",
       "output_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38742,10 +38752,20 @@
           "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
           "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual first-party layout fixture copied to a disposable entity-looking basename; HTML title preserves the literal name, exact four-viewport payload and ordinary preview bytes unchanged. Windows viewer tests passed.",
+          "license": "MIT",
+          "source_hash": "23825855f4640029cc44533e0c8695bda0085b8c9bec759d2c9b02f7344ef5b9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "141b8f2fc05330252bf5a2ed125b29a1e96b839d",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6a8237bf67dea637d0f8d409ecf5874491fa5df9182295cc01cb574dd67b871d",
+      "output_hash": "23825855f4640029cc44533e0c8695bda0085b8c9bec759d2c9b02f7344ef5b9",
       "output_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
