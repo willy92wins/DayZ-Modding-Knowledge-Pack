@@ -132,10 +132,63 @@ class ReportDestinationTests(unittest.TestCase):
             self.assertEqual(json.loads(report.read_bytes())["verdict"], "FAIL")
             self.assertFalse(roots.exists())
             manifest.write_bytes(b"{")
-            before = report.read_bytes()
-            with self.assertRaises(json.JSONDecodeError), contextlib.redirect_stdout(io.StringIO()):
-                corpus.main(args + ["--report", str(report)])
-            self.assertEqual(report.read_bytes(), before)
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(corpus.main(args + ["--report", str(report)]), 1)
+            self.assertIn("CORPUS-MANIFEST-INVALID", stdout.getvalue())
+            self.assertEqual(json.loads(report.read_bytes())["verdict"], "FAIL")
+
+
+class ManifestShapeTests(unittest.TestCase):
+    def test_invalid_manifest_shape_is_a_reported_failure_without_scan(self):
+        import contextlib
+        import io
+        import subprocess
+        from unittest.mock import patch
+
+        valid_entry = {"corpus_id": "fixture", "local_root_id": "fixture",
+                       "expected_layout_count": 0, "expected_parse_ok": 0}
+        cases = ["{", "[]", "null", "true", "42", '"SENTINEL_NOT_TO_ECHO"', "{}",
+                 *[json.dumps({"corpora": value}) for value in ({}, None, False, 42, "SENTINEL_NOT_TO_ECHO", [None], [1], ["SENTINEL_NOT_TO_ECHO"], [{}])],
+                 *[json.dumps({"corpora": [{k: v for k, v in valid_entry.items() if k != missing}]}) for missing in valid_entry],
+                 json.dumps({"corpora": [valid_entry, None]})]
+        for raw in cases:
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                manifest = write(root / "manifest.json", raw)
+                report = write(root / "report.json", "stale report")
+                argv = ["--root", str(root), "--manifest", str(manifest)]
+                proc = subprocess.run([sys.executable, str(MODULE_PATH.resolve()), *argv, "--report", str(report)],
+                                      capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, 1, proc.stderr)
+                self.assertEqual(proc.stderr, "")
+                self.assertIn("verdict=FAIL", proc.stdout)
+                result = json.loads(report.read_bytes())
+                self.assertEqual(result["verdict"], "FAIL")
+                self.assertEqual(result["corpora"], [])
+                self.assertEqual(result["totals"], dict.fromkeys(("corpora_declared", "corpora_measured", "layouts_found", "parse_ok", "parse_failed", "diagnostics"), 0))
+                self.assertEqual(result["provenance_audit"], {"tracked_layouts": 0, "leaked": [], "third_party_layouts_compared": 0})
+                self.assertEqual(len(result["findings"]), 1)
+                self.assertEqual(result["findings"][0]["code"], "CORPUS-MANIFEST-INVALID")
+                self.assertEqual(result["findings"][0]["corpus_id"], "")
+                self.assertNotIn("SENTINEL_NOT_TO_ECHO", proc.stdout + json.dumps(result))
+                before = report.read_bytes()
+                with patch.object(corpus, "_load_parser", side_effect=AssertionError("parser loaded")), patch.object(corpus, "resolve_roots", side_effect=AssertionError("roots read")), patch.object(corpus, "audit_redistribution", side_effect=AssertionError("audit run")), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    self.assertEqual(corpus.main(argv), 1)
+                self.assertEqual(report.read_bytes(), before)
+                self.assertIn("CORPUS-MANIFEST-INVALID", stdout.getvalue())
+                self.assertEqual(manifest.read_text(encoding="utf-8"), raw)
+
+    def test_invalid_manifest_report_alias_still_preserves_input(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = write(root / "manifest.json", '{"corpora": {}}')
+            before = manifest.read_bytes()
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(corpus.main(["--root", str(root), "--manifest", str(manifest), "--report", str(manifest)]), 1)
+            self.assertIn("CORPUS-REPORT-CONFLICT", stdout.getvalue())
+            self.assertEqual(manifest.read_bytes(), before)
 
 
 class ManifestTests(unittest.TestCase):
