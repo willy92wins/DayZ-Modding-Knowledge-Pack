@@ -45906,10 +45906,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "01f4743bd2f6f97a99adb4f4ce55f744cdf77641",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse accidental diff report overwrite of input documents; isolated Windows red/green aliases and full UI suite.",
+          "license": "MIT",
+          "source_hash": "a80399f8ab0a7d74ede20f6fbb42a09d95ab0bfe860f821d5ac7832b22e10731",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "e2316e254a4d0141c365913f31118a6937594af1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3926462b6913ed5a3b3ecbcb008508e11653f2a3761285a7560b447a0b01c7b9",
+      "output_hash": "a80399f8ab0a7d74ede20f6fbb42a09d95ab0bfe860f821d5ac7832b22e10731",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46772,10 +46782,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "01f4743bd2f6f97a99adb4f4ce55f744cdf77641",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse accidental diff report overwrite of input documents; isolated Windows red/green aliases and full UI suite.",
+          "license": "MIT",
+          "source_hash": "73cc93603fd0cf4f95795690f4513df89d49e1aeaee549fc7b990ca5f5dd01f5",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "e2316e254a4d0141c365913f31118a6937594af1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b749e1f30dbfc84ae5d81ea2a30fa62e7705bd14855e25b78f8482457b691a57",
+      "output_hash": "73cc93603fd0cf4f95795690f4513df89d49e1aeaee549fc7b990ca5f5dd01f5",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
