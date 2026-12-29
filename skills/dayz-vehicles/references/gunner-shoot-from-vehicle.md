@@ -8,8 +8,8 @@
 > `C:\Users\<you>\GunnerSIBExtraction\recovered\Scripts`. Obfuscated identifiers are named by role.
 >
 > This is the **handheld attached-gunner** family. For a **fixed vehicle turret** (its own `CfgMagazines`/
-> `CfgAmmo`, `ProcessDirectDamage`), that is a different recipe — see the BRDM vehicle-weapon pattern in
-> the vault (`10_Projects/DayZ_Vehicle_Skill/patterns/vehicle-weapon-system.md`). They compose: one
+> `CfgAmmo`, `ProcessDirectDamage`), that is a different recipe — see `fixed-turret.md`, next to this
+> file (the gun as an object of its own, first round, damage source, flash and sound). They compose: one
 > technical can carry both.
 
 ## The one trick that makes it work
@@ -321,7 +321,7 @@ arc, for each gun, in the hull frame.
 
 ## Cross-references
 
-- `vehicle-weapon-system.md` (vault `DayZ_Vehicle_Skill/patterns`) — the fixed-turret sibling pattern.
+- `fixed-turret.md` — the fixed-turret sibling pattern, played on a car in DayZ 1.30.
 - RPC dispatch bus used here (single fixed id + string function name) → `dayz-enforce-script-reference`
   ("Single-ID string-dispatch RPC bus (RPCManager)").
 - Pose command work → `dayz-animation-pipeline` (`HumanCommandScript`, rider IK).

@@ -359,7 +359,7 @@ override void EOnPostSimulate(IEntity other, float timeSlice)
     Input inp = GetGame().GetInput();
     if (!inp) return;
     
-    if (inp.LocalHold("UAMyAction") && m_canAct) {
+    if (inp.LocalHold("UAMyAction") && m_canAct) {  // LocalHold starts late (hold time); LocalValue(...) > 0 does not
         // 1) RPC server to perform action
         GetGame().RPCSingleParam(this, MyMod_RPCserver.RPC_DO_ACTION,
                                  new Param1<bool>(true), true);

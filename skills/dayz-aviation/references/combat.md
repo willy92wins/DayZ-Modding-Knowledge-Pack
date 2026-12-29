@@ -39,7 +39,7 @@ class LM_Spitfire extends LlamaPlaneScript
     override void OnInput(float dt)
     {
         // ... base flight inputs
-        if (inp.LocalHold("UALlamaPlaneShoot") && m_canShoot)
+        if (inp.LocalHold("UALlamaPlaneShoot") && m_canShoot)  // LocalHold starts late (hold time); LocalValue(...) > 0 does not
         {
             m_canShoot = false;
             DoFire();
@@ -135,7 +135,7 @@ override void EOnPostSimulate(IEntity other, float timeSlice)
     Input inp = GetGame().GetInput();
     if (!inp) return;
     
-    if (inp.LocalHold("UALlamaPlaneShoot") && m_canShoot) {
+    if (inp.LocalHold("UALlamaPlaneShoot") && m_canShoot) {  // LocalHold starts late (hold time); LocalValue(...) > 0 does not
         // RPC to server: please fire
         GetGame().RPCSingleParam(this, SPIT_RPCserver.RPC_SHOT_FIRED, new Param1<bool>(true), true);
         m_canShoot = false;
