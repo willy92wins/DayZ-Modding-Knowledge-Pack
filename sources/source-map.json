@@ -37956,10 +37956,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/__main__.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposed identity guard; offline first-party generic animation copy CLI tests and failure checks.",
+          "license": "MIT",
+          "source_hash": "9991cf500905b0b121f36c2744d6b6c01af996bfd07e75e5abfce1f21f9729e4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/__main__.py",
+          "source_revision": "be88597b3572d279bbf2b97beb54da651ecd27f6",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "962268f0a282d552cc6a2265ae316bc3dee80e4772efe8122c028fd3c1857c8c",
+      "output_hash": "9991cf500905b0b121f36c2744d6b6c01af996bfd07e75e5abfce1f21f9729e4",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/__main__.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38364,10 +38374,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_animation_cli.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposed identity guard; offline first-party generic animation copy CLI tests and failure checks.",
+          "license": "MIT",
+          "source_hash": "5945218a084fbb576395f3cc113f06a52dfac3add54bdd07d1d6cb03dae4bd71",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_animation_cli.py",
+          "source_revision": "be88597b3572d279bbf2b97beb54da651ecd27f6",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9634d14abe2e487154e5b5ae67ba9c0204efee04dc436f55b12213c4c7024c15",
+      "output_hash": "5945218a084fbb576395f3cc113f06a52dfac3add54bdd07d1d6cb03dae4bd71",
       "output_path": "tools/dayz-animation-formats/tests/test_animation_cli.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
