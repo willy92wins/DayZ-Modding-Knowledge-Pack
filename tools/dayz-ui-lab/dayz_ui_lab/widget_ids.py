@@ -239,6 +239,20 @@ def _scan_paths(root: Path) -> list[Path]:
     return sorted(paths, key=lambda path: path.relative_to(root).as_posix())
 
 
+def _emit_json(document: Any, stream: Any = None) -> None:
+    if stream is None:
+        stream = sys.stdout
+    text = json.dumps(document, ensure_ascii=False)
+    encoding = getattr(stream, "encoding", None)
+    if encoding is not None:
+        try:
+            # Do not let a permissive stdout error handler alter JSON values.
+            text.encode(encoding, errors="strict")
+        except UnicodeEncodeError:
+            text = json.dumps(document, ensure_ascii=True)
+    stream.write(text + "\n")
+
+
 def _cmd_derive(args: argparse.Namespace) -> int:
     source = args.layout
     try:
@@ -258,7 +272,7 @@ def _cmd_derive(args: argparse.Namespace) -> int:
             "source": source,
             "widgets": [_json_widget(row) for row in rows],
         }
-        print(json.dumps(document, ensure_ascii=False))
+        _emit_json(document)
     else:
         print(_derive_tsv(rows))
     return 0
@@ -343,7 +357,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             "parse_errors": parse_errors,
             "total": total,
         }
-        print(json.dumps(document, ensure_ascii=False))
+        _emit_json(document)
     else:
         print("\n".join(lines))
     return 1 if parse_errors else 0
@@ -372,7 +386,7 @@ def _cmd_collide(args: argparse.Namespace) -> int:
                 for item in collisions
             ],
         }
-        print(json.dumps(document, ensure_ascii=False))
+        _emit_json(document)
     else:
         for item in collisions:
             members = "; ".join(
