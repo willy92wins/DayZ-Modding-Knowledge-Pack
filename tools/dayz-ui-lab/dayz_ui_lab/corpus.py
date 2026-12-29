@@ -98,9 +98,21 @@ def resolve_roots(
                 str(path),
             )
         ]
+    roots_config = document.get("roots", {}) if isinstance(document, dict) else None
+    if not isinstance(roots_config, dict):
+        return {}, [
+            finding(
+                "CORPUS-LOCAL-ROOTS-INVALID-SHAPE",
+                "",
+                "sources/local-roots.json must be a JSON object whose 'roots' "
+                "member, if present, is an object.",
+                str(path),
+            )
+        ]
+
     roots: dict[str, Path] = {}
     findings: list[dict[str, str]] = []
-    for root_id, config in document.get("roots", {}).items():
+    for root_id, config in roots_config.items():
         if "path" in config:
             roots[root_id] = Path(str(config["path"]))
             continue
