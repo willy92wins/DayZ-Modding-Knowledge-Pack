@@ -7,6 +7,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The player animation guide covers missing parent keys, hand changes, action sampling and magazine setup for reload tests.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover missing optics in a preview, surface selection and dark areas in the sight picture.
+- [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover short HUD labels, neighbouring controls and screenshot identifiers that survive log filtering.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover held items, transfers, coordinate frames, test scripts, saved attachments and power connections.
+- [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover thumbnail visibility, camera changes and how to link screenshots to the action that produced them.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) explain how to isolate missing geometry in a preview and check that proxies follow their slots.
+- [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) show how to measure dark objects against two backgrounds and test a predicted change in zoom.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) explain how to trace attachment depth and verify access to a nested consumable after reloading.
+- [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) show how to verify that comparing parts cannot remove an installed item.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover the weight of ammunition in each location, slot ordering and a diagnostic compiler case.
+- [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover changing inputs, freshness of captured frames and a control for grey models.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) include mixed loads, nested factory parts, dry and loaded mass and controlled loot comparisons.
+- [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) include measured offsets, held-out scale checks and safe handling of items without a separate mesh.
+- [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) now cover ammunition, repeated slot queries, economy attachments, detail levels and saved-world tests.
+- [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) now cover camera framing, draw order, actual parent labels and independent image evidence.
+- [Modular weapon checks](skills/dayz-weapons/references/assembled-item-checks.md) separates fitted geometry, inventory routing, real firing events and delayed particle errors.
+- [Anchored item choices](skills/dayz-ui-development/references/anchored-item-choices.md) covers open-state measurements, inventory identity, preview stability and the final Back handler.
 - `dayz-mcp-verify`: `references/dayz-1-30-mcp-verify.md` gains what an input override of DayZDiag reaches
   (DayZDiag 1.30.164484, 2026-12-27): the game's own view actions obey `UAInterface.SyncedOverride` on the
   client, on foot and seated, but a mod's own script reads 0, `UAMoveForward` and `UAGetOver` do not move the
@@ -164,6 +181,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The weapon texturing guide explains how to dim the green channel of every DXT1 block without leaving bright squares or changing the palette mode.
 - `dayz-weapons`, W-SUPP1, what the first measurement left open (2026-12-29, DayZDiag 1.30.164484): what another player sees and hears of a suppressor and of a
   compensator from 1.3 to 600 m and indoors, what `soundIndex=2` plays, which infected a shot wakes with each part, and how to see a survivor of the server shoot without a
   second player.

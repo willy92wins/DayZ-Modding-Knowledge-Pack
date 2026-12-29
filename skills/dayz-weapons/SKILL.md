@@ -37,6 +37,8 @@ Distilled from two closed, in-game-verified projects: **A6_MK47** (AI-mesh 7.62�
 (user-mesh 9×19 SMG, `A6_SR2M\` + `A6_SR2M_dev\`, `[VERIFIED in-game]` 2026-06-30) — bone-remap,
 mis-authored-selection detection + repaint, casing side, root-scope `Mode_*`.
 
+Test a complete kit, a magazine that takes the wrong action or an effect offset after fitting a part with [the assembled-item checks](references/assembled-item-checks.md).
+
 ## PREFLIGHT — invariants to check BEFORE the first in-game cycle (not after the fail)
 
 Each was won the hard way on one of the two projects. Front-load them offline; full detail behind each
