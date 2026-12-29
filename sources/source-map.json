@@ -33588,10 +33588,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
           "source_revision": "9b987045ba3328c31176af52748d0c4e80b9e843",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV sampled coordinate DeepSeek proposal independently validated using synthetic Blender fixtures and exact RNG outcomes.",
+          "license": "MIT",
+          "source_hash": "8d1cfdba3d4c9cd3e4271cf896f183143a2e3b24649339a698e5f4cb28ef8369",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "3fe0877d9e350c2ea74b18824cd1f5f8d0a3ab60",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "775d6135335937dc0a0c336fc0661572b07ec98de5531044bf35d2944a1c590e",
+      "output_hash": "8d1cfdba3d4c9cd3e4271cf896f183143a2e3b24649339a698e5f4cb28ef8369",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -64435,10 +64445,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
           "source_revision": "14301d62d166a91c43673733499eef2ddd1ab2d3",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV sampled coordinate DeepSeek proposal independently validated using synthetic Blender fixtures and exact RNG outcomes.",
+          "license": "MIT",
+          "source_hash": "2c0fa96bd87cac3fa63fb0446fa8345ce35b362f8f03f1af44271e27cf706765",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
+          "source_revision": "3fe0877d9e350c2ea74b18824cd1f5f8d0a3ab60",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "475ae3934c9a2be4a44c452e88d721013519671b3a1c2b493ad4ed517fa240d4",
+      "output_hash": "2c0fa96bd87cac3fa63fb0446fa8345ce35b362f8f03f1af44271e27cf706765",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
