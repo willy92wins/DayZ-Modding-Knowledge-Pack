@@ -45744,10 +45744,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
           "source_revision": "4f9d2bc4d5dd6d40beb99c7b9e3240121bdca2fb",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic invalid object shape returns an explicit failed report, with absent roots, valid objects, required roots, decode diagnostics and unrelated exceptions preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "279349b0ab929e85a9877701c8dc695ea6424fb1cfc42def4b2c8cc56565b557",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "c34130f2244628b558cdbd74d33f57716a93c09e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e0af42ced0bcb4721f7703531720d2ef1f738a90599a79be08f09bba4342402a",
+      "output_hash": "279349b0ab929e85a9877701c8dc695ea6424fb1cfc42def4b2c8cc56565b557",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46570,10 +46580,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
           "source_revision": "4f9d2bc4d5dd6d40beb99c7b9e3240121bdca2fb",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic invalid object shape returns an explicit failed report, with absent roots, valid objects, required roots, decode diagnostics and unrelated exceptions preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "8e119c06f9967ca146ceed2c2aed99cfd0252ddb41c1f6e555900736cab89e64",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "c34130f2244628b558cdbd74d33f57716a93c09e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "47d9b6ebb16b8cd105484045a05813ecfc14ccb8f436d431f7130cc6a0838b8c",
+      "output_hash": "8e119c06f9967ca146ceed2c2aed99cfd0252ddb41c1f6e555900736cab89e64",
       "output_path": "tools/dayz-ui-lab/tests/test_corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
