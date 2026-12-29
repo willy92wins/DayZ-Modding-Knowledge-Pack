@@ -107,9 +107,9 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
     `class M4A1_Base: Rifle_Base{};` (Moon: core/audio/overrides/mini14/config.cpp:88-105). Whether the
     forward declaration is needed, or the parser would resolve `M4A1_Base` anyway, was not tested; the
     mod writes it. A mode class declared **without** a parent MODIFIES the inherited mode; one with
-    `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` means only the shooter's own shot
-    changes: it is the row the other clients play when a suppressor is fitted (see
-    `cfgweapons-contract.md` § fire modes for the row layout).
+    `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` leaves the mode with no silenced shots:
+    a fitted suppressor picks one of its rows, and the shooter's own game plays it (rows and measurement
+    in W-SUPP1). What a suppressor sounds like over an empty array was not tested.
 11. **W-SUPP1 — a barrel, brake or adapter that inherits a suppressor is a suppressor for the game.**
     `[source_verified]` 1.30.164484. On each shot `Weapon_Base.EEFired` asks `GetAttachedSuppressor()`
     (`P:\scripts\4_world\entities\firearms\weapon_base.c:347`), and while it returns one that is not ruined the
@@ -121,8 +121,24 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
     `Inventory_Base` and also changed other sound config, and neither fault was reported again. For a part that does
     not silence use `Inventory_Base`, or do as vanilla with its compensators: `ItemSuppressor` with `soundIndex=0`
     and a `MuzzleFlash` of its own under `Particles > OnFire` (`DZ\weapons\attachments\muzzle\config.cpp:623-709`,
-    `:715-760`). Suppressors have `soundIndex=1` and `ImprovisedSuppressor` has 2; that this number picks the row is
-    a reading of the config, not a measurement. claim: CLAIM-WPN-FALSE-SUPPRESSOR-130
+    `:715-760`). `ItemSuppressor` sets `soundIndex=1` (`:31`), which a part keeps unless it writes its own, and
+    `ImprovisedSuppressor` sets 2 (`:845`). claim: CLAIM-WPN-FALSE-SUPPRESSOR-130
+    - **`soundIndex` decides whether the gun plays its silenced shot.** `[VERIFIED in-game]` DayZDiag 1.30.164484,
+      2026-12-29: an SR2M with a compensator that inherits `ItemSuppressor`, three single shots and a burst of six per
+      case, recording the sound of the shooter's own game. With the inherited 1 and no flash of its own, the shot was
+      3.3 dB quieter than with no part and the same as with `PistolSuppressor` (0.0 dB apart, and 1.7 dB between their
+      spectra, as much as one shot differs from the next), and 0 of 41 frames of the burst showed a flash. With
+      `soundIndex=0` and its own `MuzzleFlash`, the same part was 0.0 dB from the bare gun and 19 of 41 frames showed a
+      flash, as many as with no part. An `MP5K` with `MP5_Compensator`: -0.2 dB. Not measured: the value 2, what
+      another player hears, and the shot from far away or indoors. claim: CLAIM-WPN-SOUNDINDEX-130
+    - **The model of the part does not need the point `usti hlavne`**, which neither vanilla compensator has. The flash
+      is placed at that point of the part plus `positionOffset[]`
+      (`P:\scripts\4_world\entities\weaponparticles.c:194-195`). With no such point the offset counts from the origin
+      of the part's model, in the model's own axes, and has to reach its front face: `{0,0.075,0}` in that compensator.
+      claim: CLAIM-WPN-MUZZLE-FLASH-OFFSET-130
+    - **The noise for infected is a separate property, `noiseShootModifier`**: 0 in that compensator and in
+      `MP5_Compensator`, which do not write it, and -0.93 in `PistolSuppressor` (`muzzle\config.cpp:1182`). Read from
+      the config in the running game, not tried with infected. claim: CLAIM-WPN-NOISE-SHOOT-MODIFIER-130
 12. **W-OPT1 — an optic that inherits a finished scope keeps that scope's `OpticsInfo`.** `[source_verified]`
     1.30.164484. In LFV_Arsenal 102 optics inherited `PSO11Optic` with no `OpticsInfo` of their own, so its red dots
     carried that scope's zoom (`opticsZoomMin="0.3926/4*5/4"`,
