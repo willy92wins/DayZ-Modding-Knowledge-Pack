@@ -164,6 +164,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-weapons`, W-SUPP1, what the first measurement left open (2026-12-29, DayZDiag 1.30.164484): what another player sees and hears of a suppressor and of a
+  compensator from 1.3 to 600 m and indoors, what `soundIndex=2` plays, which infected a shot wakes with each part, and how to see a survivor of the server shoot without a
+  second player.
+- `dayz-texture-pipeline`, open questions photographed (2026-12-29, DayZDiag 1.30.164484). `matpbr-emat-pipeline.md`: a `MatSuper` with no `Specular` comes out white in the sun, and what a missing
+  `.emat` looks like. `rvmat-cookbook.md`: the automatic exposure sets how bright an `emmisive[]` with a fourth number under 1 looks. `config-and-damage.md`: hidden selections of a binarized model need
+  `sections[]`. `engine-visual-levers.md`: a height in a `_nopx` and `VSTerrain` give no depth on an object, an `.edds` with the `ENF1` mark and alpha is drawn like a `_ca`, an `.emat` given to
+  `SetObjectMaterial` stops the game, and no way was found to show an interface on an object. Corrected: `TCModRotate` with 45 turns an image by half a degree, not by 45.
 - dayz-mcp 2.1 in the README and `.mcp.example.json`: the two README links to the dayz-mcp install guide and the
   development install from a clone now point to `main`, whose guide always installs the program of the current
   version; a tag of an older one installs a program that no longer matches the mod Steam updates. The README
