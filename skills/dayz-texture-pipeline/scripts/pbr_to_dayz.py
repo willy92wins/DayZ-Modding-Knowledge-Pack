@@ -498,8 +498,8 @@ def convert(
     tint_specular=False,
     specular_power=None,
     normal_convention=None,
-    damage_overlay=r"dz\weapons\data\weapons_damage_generic_mc.paa",
-    destruct_overlay=r"dz\weapons\data\weapons_destruct_generic_mc.paa",
+    damage_overlay=rvmat_template.DEFAULT_DAMAGE_OVERLAYS["damage"],
+    destruct_overlay=rvmat_template.DEFAULT_DAMAGE_OVERLAYS["destruct"],
 ) -> dict[str, Path]:
     """Convert a PBR texture set into DayZ PNGs and three ``.rvmat`` files.
 

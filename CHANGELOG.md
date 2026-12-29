@@ -164,6 +164,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-texture-pipeline`, corrected by photographs (2026-12-28, DayZDiag 1.30.164484): with the damage macro that the guide advised for weapons,
+  `weapons_damage_generic_mc`, a weapon at 40 % of health can look new in first person (its wear was drawn in 2 of 8 tries), and vanilla weapons that
+  use it do the same. `references/weapon-texturing.md` says which maps do show (`generic_worn_mc` at 4 × 4, 8 of 8), what brings the wear up, how to
+  check it and what is still not explained. `rvmat_template.py` and `pbr_to_dayz.py` now write `generic_worn_mc` in `_damage` by default; `--overlay` in
+  the first and `damage_overlay` in the second still choose another one.
 - `dayz-texture-pipeline`, corrected by photographs: the interface draws an image with the numbers of the file, so UI textures need no curve (the guide supposed that it took linear data), and an
   `.edds` written by hand is drawn if it carries the `ENF1` mark; `healthLevels[]` looks for the material written in the `.p3d`, not for the one that `hiddenSelectionsMaterials[]` puts over it; and the
   layer projected from above follows the world, not the object.
