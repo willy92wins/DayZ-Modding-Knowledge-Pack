@@ -66,11 +66,43 @@ def _strip_comments_preserve_lines(text: str) -> str:
             index += 1
             continue
         if char == "/" and next_char == "*":
+            if exact_str:
+                after_open = index + 2
+                if text.startswith("*/", after_open):
+                    output.extend((" ", " ", " ", " "))
+                    index = after_open + 2
+                    continue
+                close = text.find("*/", after_open)
+                output.extend((" ", " "))
+                end = len(text) if close == -1 else close
+                start = after_open
+                while start < end:
+                    newline = text.find("\n", start, end)
+                    if newline == -1:
+                        output.append(" " * (end - start))
+                        break
+                    if newline > start:
+                        output.append(" " * (newline - start))
+                    output.append("\n")
+                    start = newline + 1
+                if close == -1:
+                    index = len(text)
+                else:
+                    output.extend((" ", " "))
+                    index = close + 2
+                continue
             output.extend((" ", " "))
             block = True
             index += 2
             continue
         if char == "/" and next_char == "/":
+            if exact_str:
+                stop = text.find("\n", index)
+                if stop == -1:
+                    stop = len(text)
+                output.append(" " * (stop - index))
+                index = stop
+                continue
             while index < len(text) and text[index] != "\n":
                 output.append(" ")
                 index += 1

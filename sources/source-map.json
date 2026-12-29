@@ -7528,10 +7528,20 @@
           "source_path": "packctl/api_index.py",
           "source_revision": "60c3dbadceafa7f9daa067b4ff2db913bb1bdf0e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary documentation comment span batching and regression tests; local DeepSeek proposal independently validated offline by Dot; no runtime or policy change.",
+          "license": "MIT",
+          "source_hash": "788a97daa6781ce8614540bfb3755225fca19f65a135a5b9c867dc9e48ccaab8",
+          "source_id": "pack-r22-authored",
+          "source_path": "packctl/api_index.py",
+          "source_revision": "31328a9a2fabc10ce48a2bfd599fcc755b9002c9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "55db14ca24214dd8cda276811de66dc3432501dba503fb4eb3fb792b9842f39f",
+      "output_hash": "788a97daa6781ce8614540bfb3755225fca19f65a135a5b9c867dc9e48ccaab8",
       "output_path": "packctl/api_index.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -36136,10 +36146,30 @@
           "source_path": "tests/packctl/test_api_index.py",
           "source_revision": "60c3dbadceafa7f9daa067b4ff2db913bb1bdf0e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary documentation comment span batching and regression tests; local DeepSeek proposal independently validated offline by Dot; no runtime or policy change.",
+          "license": "MIT",
+          "source_hash": "a0937048d232af094941ae640be5776ac20dce23270e6e99d25932e75e39df64",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "31328a9a2fabc10ce48a2bfd599fcc755b9002c9",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored regression coverage for exact fallback callback trace and first controlled error, requested by independent reviewer.",
+          "license": "MIT",
+          "source_hash": "cecacf297cc9f61836d8807bebac9290500ef8babda5c220c1f9c4e7c87d7c39",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "5c7314152961eea705731fd32fd0cd3eebe3ddf0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "eb2d0887c1a6e87c31db1c11ceab1f3273b74270b0059b08eb670683aeeae77c",
+      "output_hash": "cecacf297cc9f61836d8807bebac9290500ef8babda5c220c1f9c4e7c87d7c39",
       "output_path": "tests/packctl/test_api_index.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"

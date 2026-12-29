@@ -526,3 +526,73 @@ def test_scan_file_ordinary_fixture_record_hash_line_parity(
         relative_path="scripts/ordinary_fixture.c",
         source_revision="rev-fixture",
     ) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "/**/" * 100,
+    "/*x*/" * 100,
+    "/*\n*/" * 100,
+    "//x\n" * 100,
+    "/*" + "decorative lamp" * 200 + "\r\n" + "plant" * 200 + "*/",
+    "/*" + "abc\n" * 1000,
+    "//" + "abc" * 1000,
+    "\"/*quoted*/\" /* note */ '//' // tail\nnext",
+    "/*/*/ /***/ /*/ ",
+])
+def test_comment_spans_match_legacy(text: str) -> None:
+    assert _strip_comments_preserve_lines(text) == _legacy_strip_comments_preserve_lines(text)
+
+
+def test_large_comment_spans_are_batched_work() -> None:
+    text = "/*" + "decorative lamp" * 1000 + "\n*/\n" + "//" + "planter" * 1000
+    masked, line_events = _strip_with_line_count(text)
+    assert masked == _legacy_strip_comments_preserve_lines(text)
+    assert line_events < 200
+
+
+def test_comment_spans_keep_subclass_callbacks() -> None:
+    class ObservedStr(str):
+        def find(self, *args, **kwargs):
+            raise AssertionError("subclass find must not be called")
+
+        def startswith(self, *args, **kwargs):
+            raise AssertionError("subclass startswith must not be called")
+
+    text = ObservedStr("/*a\r\nb*/ /**/ //note\nnext")
+    assert _strip_comments_preserve_lines(text) == _legacy_strip_comments_preserve_lines(text)
+
+
+def test_comment_subclass_callback_trace_and_first_error_match_legacy() -> None:
+    class Observed(str):
+        def __new__(cls, text, fail_at):
+            obj = super().__new__(cls, text)
+            obj.calls = []
+            obj.fail_at = fail_at
+            return obj
+
+        def __len__(self):
+            self.calls.append(("len",))
+            if len(self.calls) == self.fail_at:
+                raise ValueError("controlled len")
+            return super().__len__()
+
+        def __getitem__(self, key):
+            self.calls.append(("getitem", key))
+            if len(self.calls) == self.fail_at:
+                raise ValueError("controlled getitem")
+            return super().__getitem__(key)
+
+    def outcome(fn, text, fail_at):
+        source = Observed(text, fail_at)
+        try:
+            result = ("ok", fn(source))
+        except ValueError as exc:
+            result = (type(exc).__name__, exc.args)
+        return result, source.calls
+
+    sample = "/*a\r\nb*/ /**/ //note\n\"/*quoted*/\""
+    _, calls = outcome(_legacy_strip_comments_preserve_lines, sample, None)
+    for fail_at in (None, *range(1, len(calls) + 1)):
+        assert outcome(_strip_comments_preserve_lines, sample, fail_at) == outcome(
+            _legacy_strip_comments_preserve_lines, sample, fail_at
+        )
