@@ -46040,10 +46040,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse render/report aliases upfront and before report write, compare exact unresolved spellings; isolated Windows case-sensitive/insensitive and late alias red/green, combined UI tests.",
+          "license": "MIT",
+          "source_hash": "1d73c5167703882fe47d251c2c663b94ee7e93ae37ba9dad09ee7268f6a6ad1e",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
+          "source_revision": "3ac38e2dab4611835c738107a909b5a726a34139",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a0e55fad9d764014aa7d3a0358a319ed408debe56b5d60eb7258361a25e1c1a7",
+      "output_hash": "1d73c5167703882fe47d251c2c663b94ee7e93ae37ba9dad09ee7268f6a6ad1e",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46958,10 +46968,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_render.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse render/report aliases upfront and before report write, compare exact unresolved spellings; isolated Windows case-sensitive/insensitive and late alias red/green, combined UI tests.",
+          "license": "MIT",
+          "source_hash": "3b617d02af586d0b47383dd7cb76d99775c5e1cd740b4fab661d4169a7b1c80a",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_render.py",
+          "source_revision": "3ac38e2dab4611835c738107a909b5a726a34139",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b0bf3f43bccdf9bf12a0dcb509c1f76ed2b2706cd683a360ae7fe76cce87b8b8",
+      "output_hash": "3b617d02af586d0b47383dd7cb76d99775c5e1cd740b4fab661d4169a7b1c80a",
       "output_path": "tools/dayz-ui-lab/tests/test_render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

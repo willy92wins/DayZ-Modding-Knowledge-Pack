@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -338,9 +339,78 @@ def render_bytes(
     )
 
 
-def _write_bytes(path: Path, payload: bytes, code: str, label: str) -> None:
+def _win32_destination_alias(path: Path) -> Path:
+    # Compare standard extended drive/UNC names without their namespace prefix,
+    # while preserving all literal name characters (including a trailing dot).
+    text = os.fspath(path)
+    if not text.startswith("\\\\?\\"):
+        return path
+    rest = text[4:]
+    if (len(rest) >= 3 and rest[0].isascii() and rest[0].isalpha()
+            and rest[1] == ":" and rest[2] == "\\"):
+        return Path(rest)
+    if rest[:4].upper() == "UNC\\":
+        return Path("\\\\" + rest[4:])
+    return path
+
+
+def _destination_key(path: Path) -> Path:
+    if os.name != "nt":
+        return path.resolve()
+    text = os.fspath(path)
+    if text.startswith("\\\\?\\"):
+        # Do not normalize a literal extended name with Win32 abspath().
+        resolved = path.resolve()
+    else:
+        # Ordinary Win32 strips trailing dots/spaces before file creation.
+        resolved = Path(os.path.abspath(text)).resolve()
+    return _win32_destination_alias(resolved)
+
+
+def _same_destination(first: Path, second: Path) -> bool:
+    def identity(path: Path) -> os.stat_result | None:
+        try:
+            return path.stat()
+        except FileNotFoundError:
+            return None
+
+    first_stat, second_stat = identity(first), identity(second)
+    if first_stat is not None and second_stat is not None:
+        return os.path.samestat(first_stat, second_stat)
+    # Compare exact normalized spellings when identity is unavailable. Windows
+    # Path equality folds case even in case-sensitive directories. A case-only
+    # alias that materializes is caught by the late actual identity check.
+    return os.fspath(_destination_key(first)) == os.fspath(_destination_key(second))
+
+
+def _check_destinations(out_path: Path, report_path: Path) -> None:
+    try:
+        collision = _same_destination(out_path, report_path)
+    except (OSError, RuntimeError) as error:
+        raise RenderError(
+            "RENDER-DESTINATION-CHECK-FAILED",
+            f"cannot compare render output and report: {error}",
+        ) from error
+    if collision:
+        raise RenderError(
+            "RENDER-DESTINATION-CONFLICT",
+            "render output and report must be different destinations",
+        )
+
+
+def _prepare_parent(path: Path, code: str, label: str) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise RenderError(code, f"cannot write {label}", _display_path(path)) from error
+
+
+def _write_bytes(
+    path: Path, payload: bytes, code: str, label: str, *, parent_ready: bool = False
+) -> None:
+    try:
+        if not parent_ready:
+            _prepare_parent(path, code, label)
         path.write_bytes(payload)
     except OSError as error:
         raise RenderError(
@@ -364,6 +434,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    out_path = Path(args.out)
+    report_path = Path(args.report) if args.report else None
+    destinations_checked = report_path is None
     scenario_path = Path(args.scenario)
     scenario_source = _display_path(scenario_path)
     document: dict[str, Any] | None = None
@@ -372,6 +445,9 @@ def main(argv: list[str] | None = None) -> int:
     viewport: tuple[int, int] | None = None
 
     try:
+        if report_path is not None:
+            _check_destinations(out_path, report_path)
+            destinations_checked = True
         viewport = scenario._parse_viewport(args.viewport, scenario_source)
         document = render_document(
             scenario_path,
@@ -380,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         payload = canonical_bytes(document)
         _write_bytes(
-            Path(args.out),
+            out_path,
             payload,
             "RENDER-OUTPUT-WRITE-FAILED",
             "render document",
@@ -413,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
     }
 
-    if args.report:
+    if report_path is not None and destinations_checked:
         try:
             report_payload = (
                 json.dumps(
@@ -425,11 +501,16 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 + "\n"
             ).encode("utf-8")
+            _prepare_parent(report_path, "RENDER-REPORT-WRITE-FAILED", "render report")
+            # Missing destinations may become aliases after the first write or
+            # mkdir. Compare their actual identities before writing the report.
+            _check_destinations(out_path, report_path)
             _write_bytes(
-                Path(args.report),
+                report_path,
                 report_payload,
                 "RENDER-REPORT-WRITE-FAILED",
                 "render report",
+                parent_ready=True,
             )
         except RenderError as error:
             findings.append(finding(error))
