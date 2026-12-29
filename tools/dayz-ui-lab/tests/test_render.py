@@ -602,8 +602,7 @@ class RenderCliTests(unittest.TestCase):
             self.assertIn("RENDER-DESTINATION-CHECK-FAILED", stdout.getvalue())
             self.assertEqual(stdout.getvalue().splitlines().count("verdict=FAIL"), 1)
 
-    @unittest.skipIf(sys.platform == "win32", "POSIX filesystem case semantics")
-    def test_posix_case_variants_use_real_destination_identity(self):
+    def test_case_variants_use_real_destination_identity(self):
         module = require_render(self)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -618,14 +617,75 @@ class RenderCliTests(unittest.TestCase):
             if insensitive:
                 self.assertEqual(result, 1)
                 self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
-                if out.exists():
-                    # A collision first discoverable after writing can leave
-                    # the render file, but must never replace it with a report.
-                    self.assertIn("widgets", json.loads(out.read_bytes()))
+                # Case-only identity is unknown before creation. Keep the
+                # generated artifact when the subsequent identity check fails.
+                self.assertIn("widgets", json.loads(out.read_bytes()))
             else:
                 self.assertEqual(result, 0)
                 self.assertFalse(out.samefile(report))
                 self.assertEqual(json.loads(report.read_bytes())["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
+
+    @unittest.skipUnless(sys.platform == "win32", "requires Windows directory case semantics")
+    def test_windows_case_sensitive_directory_keeps_distinct_names(self):
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Enable only this fresh disposable directory, not any shared path.
+            result = subprocess.run(["fsutil", "file", "setCaseSensitiveInfo", str(root), "enable"], capture_output=True)
+            if result.returncode != 0:
+                self.skipTest("case-sensitive directory attribute unavailable")
+            out = root / "Artifact.json"
+            report = root / "artifact.json"
+            try:
+                out.write_bytes(b"probe A")
+                report.write_bytes(b"probe B")
+                self.assertFalse(out.samefile(report))
+                out.unlink()
+                report.unlink()
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    status = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+                self.assertEqual(status, 0)
+                self.assertFalse(out.samefile(report))
+                self.assertEqual(json.loads(report.read_bytes())["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
+                self.assertIn("verdict=PASS", stdout.getvalue())
+                report.unlink()
+                with contextlib.redirect_stdout(io.StringIO()):
+                    status = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+                self.assertEqual(status, 0)
+                self.assertFalse(out.samefile(report))
+                self.assertEqual(json.loads(report.read_bytes())["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
+            finally:
+                out.unlink(missing_ok=True)
+                report.unlink(missing_ok=True)
+                restored = subprocess.run(["fsutil", "file", "setCaseSensitiveInfo", str(root), "disable"], capture_output=True)
+                self.assertEqual(restored.returncode, 0)
+
+    def test_missing_case_variant_early_failure_has_no_render(self):
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "Artifact.json"
+            report = Path(directory) / "artifact.json"
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = module.main(["--scenario", str(Path(directory) / "missing.json"), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            self.assertEqual(result, 1)
+            payload = json.loads(report.read_bytes())
+            self.assertEqual(payload["verdict"], "FAIL")
+            self.assertIsNone(payload["artifact"])
+            self.assertNotIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
+
+    def test_existing_case_alias_preserves_sentinel(self):
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "Artifact.json"
+            report = Path(directory) / "artifact.json"
+            out.write_bytes(b"sentinel")
+            if not report.exists() or not out.samefile(report):
+                self.skipTest("directory distinguishes case variants")
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertEqual(out.read_bytes(), b"sentinel")
+            self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
 
     def test_destination_identity_error_writes_neither_file(self):
         from unittest.mock import patch

@@ -377,9 +377,10 @@ def _same_destination(first: Path, second: Path) -> bool:
     first_stat, second_stat = identity(first), identity(second)
     if first_stat is not None and second_stat is not None:
         return os.path.samestat(first_stat, second_stat)
-    # The destinations need not exist yet. Resolve their existing parents and
-    # use the native path comparison (including Windows case normalization).
-    return _destination_key(first) == _destination_key(second)
+    # Compare exact normalized spellings when identity is unavailable. Windows
+    # Path equality folds case even in case-sensitive directories. A case-only
+    # alias that materializes is caught by the late actual identity check.
+    return os.fspath(_destination_key(first)) == os.fspath(_destination_key(second))
 
 
 def _check_destinations(out_path: Path, report_path: Path) -> None:
