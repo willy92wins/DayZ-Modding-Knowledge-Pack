@@ -25104,10 +25104,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
           "source_revision": "bbdd6e9cb3c5c9e8249ec19839482d9efcfac430",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored exact-string separator split for ordinary decorative texture relinking; local DeepSeek R2 proposal, Dot validated 63 Windows tests, 622 independent outcomes, ordered full synthetic report and paired Windows/Linux diagnostics. No runtime or asset changes.",
+          "license": "MIT",
+          "source_hash": "87a453a9207d0c36963e8418dfd15764b066d0faea89b19cb0fd7f4cf7ab9905",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
+          "source_revision": "95e03ce49305e3a11f952761e5b4f368d2a89ea4",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b4ef1404c7a349f45ca59f04a4c313f40bbdb8fd13e10bdfb74018d9c3aadbe5",
+      "output_hash": "87a453a9207d0c36963e8418dfd15764b066d0faea89b19cb0fd7f4cf7ab9905",
       "output_path": "skills/dayz-texture-pipeline/scripts/texture_relink.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25558,10 +25568,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
           "source_revision": "bbdd6e9cb3c5c9e8249ec19839482d9efcfac430",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored exact-string separator split for ordinary decorative texture relinking; local DeepSeek R2 proposal, Dot validated 63 Windows tests, 622 independent outcomes, ordered full synthetic report and paired Windows/Linux diagnostics. No runtime or asset changes.",
+          "license": "MIT",
+          "source_hash": "fa10e81c1ec8094a16751156e7f903e13a4fe107df05671183be8d2ae9abec53",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
+          "source_revision": "95e03ce49305e3a11f952761e5b4f368d2a89ea4",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "eb8124f296af835cb388b87a6e8429ca225b375289b2e0f0623e1806ac772ef0",
+      "output_hash": "fa10e81c1ec8094a16751156e7f903e13a4fe107df05671183be8d2ae9abec53",
       "output_path": "skills/dayz-texture-pipeline/tests/test_texture_relink.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
