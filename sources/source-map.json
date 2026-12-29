@@ -5271,10 +5271,20 @@
           "source_path": "TOOLS.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document the existing UI corpus report exit contract and root metadata failure codes from merged #436-#438, and identify historical corpus evidence date. Verified against code and synthetic corpus tests; no new corpus or engine measurements.",
+          "license": "MIT",
+          "source_hash": "25201466b3b94ca4fc40b91f8d968d43fb8fdc7cc4fa55be5b022be5ad008300",
+          "source_id": "pack-r22-authored",
+          "source_path": "TOOLS.md",
+          "source_revision": "aef853ecf645fc52f62de39b5fe351a817e759b0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f369efed61a7867c15df410d4949b117d336b0f65d8abaccc559c852a10b5b1a",
+      "output_hash": "25201466b3b94ca4fc40b91f8d968d43fb8fdc7cc4fa55be5b022be5ad008300",
       "output_path": "TOOLS.md",
       "routing_artifact_id": "root/tools-index",
       "verification_level": "cross_checked"
