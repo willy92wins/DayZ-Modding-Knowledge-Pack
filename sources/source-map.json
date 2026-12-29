@@ -64699,10 +64699,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
           "source_revision": "c1bc3e4aed8f83ca0d699b88ad48a2230072080a",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored test-only refinement on Sol P3 feedback, restrict expected exception to actual Blender cannot-write-image diagnostic; production unchanged.",
+          "license": "MIT",
+          "source_hash": "b0d9cafede101b9487e555d2c02545d1f8a49a15136621ffece5f5c6299d714f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "f3c651d3226e7531b82fbf1af881476978ed88ad",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "73f5acc710c171b48505971b1401cd0d2ab77f349904662f96ca1daea54af46f",
+      "output_hash": "b0d9cafede101b9487e555d2c02545d1f8a49a15136621ffece5f5c6299d714f",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
