@@ -3,6 +3,9 @@ from __future__ import annotations
 import importlib.util
 import inspect
 import json
+import os
+import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -680,6 +683,96 @@ class ParserOutputSafetyTests(unittest.TestCase):
             self.assertEqual(bad.read_bytes(), b"FrameWidgetClass Root {")
             self.assertEqual(a.read_bytes(), self.SOURCE)
             self.assertEqual(b.read_bytes(), self.SOURCE)
+
+
+
+class CliEncodingTests(unittest.TestCase):
+    def _invoke(self, root, encoding, *args):
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = encoding
+        return subprocess.run(
+            [sys.executable, str(MODULE_PATH.resolve()), *map(str, args)],
+            cwd=root, env=env, capture_output=True, check=False,
+        )
+
+    def _stdout(self, result, codec):
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b"")
+        return result.stdout.decode(codec).replace("\r\n", "\n")
+
+    def test_stdout_json_preserves_international_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            name = "\u4e2d\u6587\U0001f331.layout"
+            (root / name).write_text(
+                'FrameWidgetClass Root { Name "\u041a\u043d\u043e\u043f\u043a\u0430" }',
+                encoding="utf-8",
+            )
+            expected = self._stdout(self._invoke(root, "utf-8:strict", name), "utf-8")
+            document = json.loads(expected)
+            self.assertIn(name, expected)
+            self.assertIn("\u041a\u043d\u043e\u043f\u043a\u0430", expected)
+            for mode in ("strict", "replace", "backslashreplace"):
+                with self.subTest(mode=mode):
+                    text = self._stdout(self._invoke(root, "cp1252:" + mode, name), "cp1252")
+                    self.assertEqual(json.loads(text), document)
+
+    def test_legacy_status_does_not_abort_or_corrupt_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = "\u4e2d\u6587\U0001f331.layout"
+            second = "second.layout"
+            for name in (first, second):
+                (root / name).write_text(
+                    'FrameWidgetClass Root { Name "Caf\u00e9" }', encoding="utf-8",
+                )
+            first_json = first + ".json"
+            second_json = second + ".json"
+            utf8_status = self._stdout(
+                self._invoke(root, "utf-8:strict", first, second, "--layout-root", ".", "--out-dir", "utf8"),
+                "utf-8",
+            )
+            utf8_check = self._stdout(
+                self._invoke(root, "utf-8:strict", first, second, "--check"), "utf-8",
+            )
+            self.assertEqual(len(utf8_status.splitlines()), 2)
+            self.assertEqual(len(utf8_check.splitlines()), 2)
+            for mode in ("strict", "replace", "backslashreplace"):
+                with self.subTest(mode=mode):
+                    result = self._invoke(
+                        root, "cp1252:" + mode, first, second,
+                        "--layout-root", ".", "--out-dir", mode,
+                    )
+                    status = self._stdout(result, "cp1252")
+                    expected_status = utf8_status.replace("utf8", mode)
+                    self.assertEqual(status, expected_status.encode("cp1252", "backslashreplace").decode("cp1252"))
+                    for name in (first_json, second_json):
+                        self.assertEqual((root / mode / name).read_bytes(), (root / "utf8" / name).read_bytes())
+                    check = self._stdout(
+                        self._invoke(root, "cp1252:" + mode, first, second, "--check"), "cp1252",
+                    )
+                    self.assertEqual(check, utf8_check.encode("cp1252", "backslashreplace").decode("cp1252"))
+
+    def test_single_file_and_representable_output_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            name = "cafe.layout"
+            (root / name).write_text(
+                'FrameWidgetClass Root { Name "Caf\u00e9" }', encoding="utf-8",
+            )
+            a = self._stdout(self._invoke(root, "utf-8:strict", name), "utf-8")
+            b = self._stdout(self._invoke(root, "cp1252:strict", name), "cp1252")
+            self.assertEqual(a, b)
+            self.assertIn("Caf\u00e9", b)
+            original = None
+            for encoding in ("utf-8", "cp1252"):
+                result = self._invoke(root, encoding + ":strict", name, "--out", encoding + ".json")
+                self.assertEqual(self._stdout(result, encoding), "")
+                data = (root / (encoding + ".json")).read_bytes()
+                if original is None:
+                    original = data
+                else:
+                    self.assertEqual(data, original)
 
 
 if __name__ == "__main__":
