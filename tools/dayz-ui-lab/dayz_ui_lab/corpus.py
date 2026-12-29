@@ -113,6 +113,16 @@ def resolve_roots(
     roots: dict[str, Path] = {}
     findings: list[dict[str, str]] = []
     for root_id, config in roots_config.items():
+        if not isinstance(config, dict):
+            return {}, [
+                finding(
+                    "CORPUS-LOCAL-ROOTS-INVALID-ENTRY",
+                    "",
+                    "sources/local-roots.json must map each 'roots' entry to a "
+                    "JSON object; no roots were read.",
+                    str(path),
+                )
+            ]
         if "path" in config:
             roots[root_id] = Path(str(config["path"]))
             continue
