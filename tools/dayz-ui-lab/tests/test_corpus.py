@@ -197,15 +197,90 @@ class MissingRootTests(unittest.TestCase):
                     "optional",
                 )])
 
+    def test_non_object_root_entries_fail_without_partial_roots(self) -> None:
+        import subprocess
+
+        cases = (None, 42, [], ["path"], "SENTINEL_NOT_TO_ECHO", "path", False)
+        for value in cases:
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir).resolve()
+                path = write(root / "sources" / "local-roots.json", json.dumps({"roots": {
+                    "good": {"path": str(root)}, "bad": value,
+                }}))
+                expected = corpus.finding(
+                    "CORPUS-LOCAL-ROOTS-INVALID-ENTRY", "",
+                    "sources/local-roots.json must map each 'roots' entry to a "
+                    "JSON object; no roots were read.", str(path),
+                )
+                for required in (None, {"good"}, {"good", "bad"}):
+                    self.assertEqual(corpus.resolve_roots(root, required), ({}, [expected]))
+                manifest = write(root / "manifest.json", json.dumps({"corpora": [
+                    {"corpus_id": name, "local_root_id": name,
+                     "expected_layout_count": 1, "expected_parse_ok": 1}
+                    for name in ("good", "bad")
+                ]}))
+                output = root / "report.json"
+                result = subprocess.run(
+                    [sys.executable, str(MODULE_PATH.resolve()), "--root", str(root),
+                     "--manifest", str(manifest), "--report", str(output)],
+                    capture_output=True, text=True, encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stderr, "")
+                self.assertIn("verdict=FAIL", result.stdout)
+                report_text = output.read_text(encoding="utf-8")
+                self.assertNotIn("SENTINEL_NOT_TO_ECHO", report_text + result.stdout)
+                report = json.loads(report_text)
+                self.assertEqual(report["verdict"], "FAIL")
+                self.assertEqual(report["totals"]["corpora_declared"], 2)
+                self.assertEqual(report["totals"]["corpora_measured"], 0)
+                self.assertTrue(all(not item["measured"] and item["root"] is None
+                                    for item in report["corpora"]))
+                self.assertEqual(report["findings"], [expected] + [corpus.finding(
+                    "CORPUS-ROOT-MISSING", name,
+                    f"root {name!r} is not configured or not a directory; corpus not measured.",
+                    name,
+                ) for name in ("good", "bad")])
+
+    def test_invalid_entry_does_not_reorder_earlier_resolution_error(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write(root / "sources" / "local-roots.json", json.dumps({"roots": {
+                "first": {"path": str(root)}, "bad": None,
+            }}))
+            with patch.object(corpus, "Path", side_effect=OSError("earlier resolution")):
+                with self.assertRaisesRegex(OSError, "earlier resolution"):
+                    corpus.resolve_roots(root)
+
+    def test_object_entry_preserves_path_precedence_and_coercion(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir).resolve()
+            write(root / "sources" / "local-roots.json", json.dumps({"roots": {
+                "direct": {"path": 42, "path_env": "DOT_ENTRY_SET"},
+                "env": {"path_env": "DOT_ENTRY_SET"},
+                "optional": {"path_env": "DOT_ENTRY_UNSET"},
+            }}))
+            with patch.dict("os.environ", {"DOT_ENTRY_SET": str(root)}, clear=True):
+                self.assertEqual(corpus.resolve_roots(root, {"direct", "env"}),
+                                 ({"direct": Path("42"), "env": root}, []))
+                roots, findings = corpus.resolve_roots(root)
+                self.assertEqual(roots, {"direct": Path("42"), "env": root})
+                self.assertEqual(findings, [corpus.finding(
+                    "CORPUS-ROOT-ENV-UNSET", "",
+                    "root 'optional' resolves through 'DOT_ENTRY_UNSET' and that variable is unset.",
+                    "optional",
+                )])
+
     def test_root_decode_fix_does_not_change_other_failures(self) -> None:
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            path = write(root / "sources" / "local-roots.json", '{"roots":{"x":42}}')
-            with self.assertRaises(TypeError):
-                corpus.resolve_roots(root)
-            path.write_text("{}", encoding="utf-8")
+            path = write(root / "sources" / "local-roots.json", "{}")
             with patch.object(Path, "read_text", side_effect=PermissionError("denied")):
                 with self.assertRaisesRegex(PermissionError, "denied"):
                     corpus.resolve_roots(root)
