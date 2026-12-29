@@ -251,7 +251,7 @@ changed, and `@DayZ_MCP` as additional dependency:
    ⚠ **Before blaming the bridge for `version_blocked`/`last_poll_age_s=null`**: check that
    `key` of `dayz_mcp.json` in project profiles is the SAME as the server's keyfile:
    `DayZ_MCP_dev\tools\.dayz_mcp.key` in a clone install, `%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key`
-   in a 2.0 setup install (its `keyfile` field; with `--instance <token>`, under
+   in a setup install of 2.0 or later (its `keyfile` field; with `--instance <token>`, under
    `%LOCALAPPDATA%\DayZ_MCP_<token>`). A stale key gives 401 and bridge never polls, with
    symptom identical to "mod is not loaded". Key rotations leave behind projects
    not exercised since then (2026-08-02: MERCEDES_AMGLF and LFPowerGrid with old key,
@@ -575,11 +575,11 @@ Key takeaways:
 
 ## WHAT IT DOES NOT COVER (ALWAYS declare in report)
 
-- **Player input**: nothing sends OS input, so through dayz-mcp 2.0, and in any version for a mod that does
-  not read its keys through `MCPHeldInput`, what a mod reads through `UAInput` stays a manual test and
-  `input_trigger` only reaches script key handlers. Since 2.1, `input_trigger(kind="input")` drives the
+- **Player input**: nothing sends OS input. Since dayz-mcp 2.1, `input_trigger(kind="input")` drives the
   game's own view actions and holds values for a mod that reads its keys through `MCPHeldInput.Get` under
-  `#ifdef DAYZ_MCP_HELD_INPUT` (the dayz-mcp addon loaded), with `authority="server"` for the server: [Turn the view and a mod's own key](references/dayz-1-30-mcp-verify.md#what-an-input-override-reaches-and-the-door-for-a-mods-own-key-measured-2026-12-27).
+  `#ifdef DAYZ_MCP_HELD_INPUT` (the dayz-mcp addon loaded), with `authority="server"` for the server. For a mod
+  without that door, what it reads through `UAInput` stays a manual test. Through 2.0 it always does, and
+  `input_trigger` only reaches script key handlers: [Turn the view and a mod's own key](references/dayz-1-30-mcp-verify.md#what-an-input-override-reaches-and-the-door-for-a-mods-own-key-measured-2026-12-27).
   The rest of what this list called manual has verbs now
   (updated 2026-12-26) [EXACT][CLAIM-MCPV-VERBS-BY-RELEASE]. Look for them in your own tool list before you
   declare anything manual:
@@ -713,7 +713,7 @@ Visual smoke of a CarScript vehicle driven by MCP, verified end-to-end on Merced
    and `..\_client\profiles`. The bridge reads it from `$profile:` (server `MCPBridge.c:125`, client
    `MCPClientBridge.c:211`). Key = the server's keyfile: `DayZ_MCP_dev\tools\.dayz_mcp.key` in a
    clone install, where `install-mcp.ps1` or a hand seed writes the file; `%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key`
-   in a 2.0 setup install, whose `dayz-mcp setup --json --server-profiles ... --client-profiles ...`
+   in a setup install of 2.0 or later, whose `dayz-mcp setup --json --server-profiles ... --client-profiles ...`
    already wrote both `dayz_mcp.json`. Seed BEFORE launch (the bridge reads config in its init,
    only once). In a clone install do not use `install-mcp.ps1 -Register` (re-registers broker mode
    `--client`).

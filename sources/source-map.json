@@ -1658,7 +1658,7 @@
           "decision": "merge",
           "decision_evidence": "The dayz-mcp lines of _readme and the dayz-mcp entry follow dayz-mcp 2.0 and later: setup registers Claude Code and Codex by itself from 2.0 on, the venv folder is venv-<version> in the two places, and the reader is told to put the version that was installed beside their own user folder.",
           "license": "MIT",
-          "source_hash": "52e2bb6ea2b2e02aeef2dfd42d0f7a0037e87b599d098b096ea7d6e35a07eac4",
+          "source_hash": "923c0eda399fa8f04ecb1d740f7314e9d4036b1b6b1ea55edd68bb928b0a86c5",
           "source_id": "pack-r21-authored",
           "source_path": ".mcp.example.json",
           "source_revision": "dayz-mcp-2-1@2026-12-29",
@@ -1666,7 +1666,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "52e2bb6ea2b2e02aeef2dfd42d0f7a0037e87b599d098b096ea7d6e35a07eac4",
+      "output_hash": "923c0eda399fa8f04ecb1d740f7314e9d4036b1b6b1ea55edd68bb928b0a86c5",
       "output_path": ".mcp.example.json",
       "routing_artifact_id": "root/mcp-example",
       "verification_level": "cross_checked"
@@ -16093,7 +16093,7 @@
           "decision": "merge",
           "decision_evidence": "WHAT IT DOES NOT COVER, Player input: says what holds through 2.0 and in any version for a mod that does not read its keys through MCPHeldInput, and that since 2.1 input_trigger(kind='input') drives the view actions and holds values for a mod that reads them through MCPHeldInput.Get; the heading 'DayZ-MCP 2.0, installed without a clone' becomes 'DayZ-MCP 2.0 or later, installed without a clone'. Text only; the link is kept.",
           "license": "MIT",
-          "source_hash": "890bb3574028076f43e4bc945ecc87f96e26f9ab48915d4e9d64eaad0b67f4b4",
+          "source_hash": "b9da832eb9eca413b9db48be993f51077abe9c98d92d49ff827afcc7ee4d205b",
           "source_id": "pack-r21-authored",
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "dayz-mcp-2-1@2026-12-29",
@@ -16101,7 +16101,7 @@
         }
       ],
       "license": "MIT",
-      "output_hash": "890bb3574028076f43e4bc945ecc87f96e26f9ab48915d4e9d64eaad0b67f4b4",
+      "output_hash": "b9da832eb9eca413b9db48be993f51077abe9c98d92d49ff827afcc7ee4d205b",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
