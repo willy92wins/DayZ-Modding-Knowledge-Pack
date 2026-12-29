@@ -115,9 +115,34 @@ def _corr(a: np.ndarray, b: np.ndarray, mask: np.ndarray) -> float:
 
 def _albedo_fields(nx, ny, albedo_img, blur_radius, detail_min, luma_min) -> tuple:
     alb_rgb = albedo_img.convert("RGB")
-    alb = np.asarray(alb_rgb).astype(np.float64)
-    alb /= 255.0
-    luma = 0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]
+    if type(alb_rgb) is Image.Image:
+        rgb = np.asarray(alb_rgb)
+        if (type(rgb) is np.ndarray and rgb.dtype == np.uint8 and rgb.ndim == 3
+                and rgb.shape[2] == 3 and rgb.flags.c_contiguous):
+            luma = rgb[:, :, 0].astype(np.float64)
+            luma /= 255.0
+            np.multiply(0.2126, luma, out=luma)
+            g = rgb[:, :, 1].astype(np.float64)
+            g /= 255.0
+            np.multiply(0.7152, g, out=g)
+            np.add(luma, g, out=luma)
+            del g
+            b = rgb[:, :, 2].astype(np.float64)
+            b /= 255.0
+            np.multiply(0.0722, b, out=b)
+            np.add(luma, b, out=luma)
+            del b, rgb
+        else:
+            try:
+                alb = rgb.astype(np.float64)
+            finally:
+                del rgb
+            alb /= 255.0
+            luma = 0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]
+    else:
+        alb = np.asarray(alb_rgb).astype(np.float64)
+        alb /= 255.0
+        luma = 0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]
     smooth = np.asarray(alb_rgb.convert("L").filter(ImageFilter.GaussianBlur(blur_radius))).astype(np.float64)
     smooth /= 255.0
     smooth -= luma
