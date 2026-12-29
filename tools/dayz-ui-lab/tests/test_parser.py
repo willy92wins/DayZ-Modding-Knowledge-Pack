@@ -627,6 +627,21 @@ class ParserOutputSafetyTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     parse.main([str(inputs[0]), "--out", str(root / "not-created.json")])
             self.assertFalse((root / "not-created.json").exists())
+            forbidden = root / "unwritable-output.json"
+            original_identity = parse._file_identity
+            seen = []
+
+            def fail_output_identity(path):
+                seen.append(path)
+                if path == forbidden:
+                    raise PermissionError("output stat denied")
+                return original_identity(path)
+
+            with patch.object(parse, "_file_identity", side_effect=fail_output_identity):
+                with self.assertRaisesRegex(PermissionError, "output stat denied"):
+                    parse.main([str(inputs[0]), "--out", str(forbidden)])
+            self.assertEqual(seen, [inputs[0].resolve(), forbidden])
+            self.assertFalse(forbidden.exists())
             self.assertTrue(all(path.read_bytes() == self.SOURCE for path in inputs))
 
     def test_valid_outputs_check_and_parser_errors_remain_unchanged(self) -> None:
