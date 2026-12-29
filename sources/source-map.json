@@ -8701,10 +8701,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "texture-weapon-open-questions-receipt@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of c893603 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "7c93b64ddfc01dcbb94747c848dd406d9200c4f9885081d7d5b8bfa5934f2e1c",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "local-main-install-receipt@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "835632a5fda642924b7acdf76730dcff39dd1ac067c80234e6f0c9dd89b84d47",
+      "output_hash": "7c93b64ddfc01dcbb94747c848dd406d9200c4f9885081d7d5b8bfa5934f2e1c",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -64564,6 +64574,29 @@
       ],
       "output_hash": "007d8cc4456afeb40c99d2bdba42fdac7e195869b8666a9b81f674419fd8c4f6",
       "output_path": "promotions/receipts/bc3f198acaff5c0729f02317.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/68c8f418ea8eec6533220a2e.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of c893603 (dayz-aviation, dayz-enforce-script-reference, dayz-mcp-verify, dayz-mixamo-retarget, dayz-test-ingame, dayz-texture-pipeline, dayz-ui-development, dayz-uv-clean-atlas). Receipt 68c8f418ea8eec6533220a2e completed at 2026-12-29T20:41:54.711650+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "f162feb6184a8237e2fc252c0f7aa3fc1fa110ec1a923f49df2d73ae46fccc51",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/68c8f418ea8eec6533220a2e.json",
+          "source_revision": "local-main-install-receipt@2026-12-29",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "f162feb6184a8237e2fc252c0f7aa3fc1fa110ec1a923f49df2d73ae46fccc51",
+      "output_path": "promotions/receipts/68c8f418ea8eec6533220a2e.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
