@@ -242,6 +242,45 @@ class MissingRootTests(unittest.TestCase):
                     name,
                 ) for name in ("good", "bad")])
 
+    def test_invalid_optional_entry_identifier_is_not_disclosed(self) -> None:
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir).resolve()
+            path = write(root / "sources" / "local-roots.json", json.dumps({"roots": {
+                "good": {"path": str(root)}, "CONFIG_ONLY_IDENTIFIER_SENTINEL": None,
+            }}))
+            roots, findings = corpus.resolve_roots(root, {"good"})
+            self.assertEqual(roots, {})
+            expected = corpus.finding(
+                "CORPUS-LOCAL-ROOTS-INVALID-ENTRY", "",
+                "sources/local-roots.json must map each 'roots' entry to a "
+                "JSON object; no roots were read.", str(path),
+            )
+            self.assertEqual(findings, [expected])
+            manifest = write(root / "manifest.json", json.dumps({"corpora": [{
+                "corpus_id": "good", "local_root_id": "good",
+                "expected_layout_count": 1, "expected_parse_ok": 1,
+            }]}))
+            output = root / "report.json"
+            result = subprocess.run(
+                [sys.executable, str(MODULE_PATH.resolve()), "--root", str(root),
+                 "--manifest", str(manifest), "--report", str(output)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(result.stderr, "")
+            report_text = output.read_text(encoding="utf-8")
+            self.assertNotIn("CONFIG_ONLY_IDENTIFIER_SENTINEL", report_text + result.stdout)
+            report = json.loads(report_text)
+            self.assertEqual(report["verdict"], "FAIL")
+            self.assertEqual(report["totals"]["corpora_measured"], 0)
+            self.assertEqual(report["findings"], [expected, corpus.finding(
+                "CORPUS-ROOT-MISSING", "good",
+                "root 'good' is not configured or not a directory; corpus not measured.",
+                "good",
+            )])
+
     def test_invalid_entry_does_not_reorder_earlier_resolution_error(self) -> None:
         from unittest.mock import patch
 
