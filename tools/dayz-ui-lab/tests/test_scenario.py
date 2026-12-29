@@ -497,6 +497,77 @@ class ScenarioCompositionTests(unittest.TestCase):
 
 
 class ScenarioErrorAndCliTests(unittest.TestCase):
+    def test_cli_report_alias_preserves_scenario(self):
+        import errno
+        import os
+        import shutil
+        for mode in ("valid", "malformed", "relative", "hardlink"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=TOOL_DIR.parents[1]) as directory:
+                root = Path(directory)
+                if mode == "malformed":
+                    source = root / "invalid.json"
+                    source.write_bytes(b"{")
+                else:
+                    shutil.copytree(THREE_CARDS.parent, root / "fixture")
+                    source = root / "fixture" / "scenario.json"
+                report = source
+                if mode == "relative":
+                    (source.parent / "sub").mkdir()
+                    report = source.parent / "sub" / ".." / source.name
+                elif mode == "hardlink":
+                    report = root / "hardlink.json"
+                    try:
+                        os.link(source, report)
+                    except OSError as error:
+                        if error.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP) or getattr(error, "winerror", None) in (1, 50):
+                            self.skipTest(f"hardlinks unsupported: {error}")
+                        raise
+                before = source.read_bytes()
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    result = scenario.main(["--scenario", str(source), "--viewport", "1920x1080", "--report", str(report)])
+                self.assertEqual(source.read_bytes(), before)
+                self.assertEqual(report.read_bytes(), before)
+                self.assertEqual(result, 1)
+                self.assertIn("SCENARIO-REPORT-CONFLICT", stdout.getvalue())
+                self.assertIn("verdict=FAIL", stdout.getvalue())
+
+    def test_cli_distinct_report_from_missing_scenario(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "missing.json"
+            report = Path(directory) / "report.json"
+            report.write_bytes(b"old report")
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = scenario.main(["--scenario", str(source), "--viewport", "1920x1080", "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertFalse(source.exists())
+            self.assertEqual(json.loads(report.read_bytes())["verdict"], "FAIL")
+            self.assertIn("verdict=FAIL", stdout.getvalue())
+
+    def test_cli_without_report_does_not_compare_destinations(self):
+        with mock.patch.object(scenario, "_report_aliases_scenario", side_effect=AssertionError("unexpected comparison")), contextlib.redirect_stdout(io.StringIO()) as stdout:
+            result = scenario.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080"])
+        self.assertEqual(result, 0)
+        self.assertIn("verdict=PASS", stdout.getvalue())
+
+    def test_cli_report_identity_stat_failure_preserves_both_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "scenario.json"
+            report = Path(directory) / "report.json"
+            source.write_bytes(b"{")
+            report.write_bytes(b"old report")
+            original_stat = Path.stat
+            def stat(path, *args, **kwargs):
+                if path == report:
+                    raise PermissionError("identity unavailable")
+                return original_stat(path, *args, **kwargs)
+            with mock.patch.object(Path, "stat", stat), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = scenario.main(["--scenario", str(source), "--viewport", "1920x1080", "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertEqual(source.read_bytes(), b"{")
+            self.assertEqual(report.read_bytes(), b"old report")
+            self.assertIn("SCENARIO-REPORT-CHECK-FAILED", stdout.getvalue())
+            self.assertIn("verdict=FAIL", stdout.getvalue())
+
     def test_each_fixture_returns_the_required_error_code_and_nonzero_exit(self) -> None:
         cases = {
             "schema-invalid": "SCENARIO-SCHEMA-INVALID",

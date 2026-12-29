@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -845,9 +846,35 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _report_aliases_scenario(scenario_path: Path, report_path: Path) -> bool:
+    def identity(path: Path) -> os.stat_result | None:
+        try:
+            return path.stat()
+        except FileNotFoundError:
+            return None
+
+    # The scenario reader resolves its input; the report writer uses the
+    # supplied destination. Compare those existing file identities directly.
+    source = identity(scenario_path.resolve())
+    report = identity(report_path)
+    return source is not None and report is not None and os.path.samestat(source, report)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     scenario_path = Path(args.scenario)
+    report_path = Path(args.report) if args.report else None
+    if report_path is not None:
+        try:
+            aliases = _report_aliases_scenario(scenario_path, report_path)
+        except (OSError, RuntimeError) as error:
+            print(f"  SCENARIO-REPORT-CHECK-FAILED | - | cannot compare report and scenario: {error}")
+            print("verdict=FAIL")
+            return 1
+        if aliases:
+            print("  SCENARIO-REPORT-CONFLICT | - | report must not overwrite the scenario file")
+            print("verdict=FAIL")
+            return 1
     scenario_source = _display_path(scenario_path)
     composition: dict[str, Any] | None = None
     findings: list[dict[str, str]] = []
@@ -890,8 +917,7 @@ def main(argv: list[str] | None = None) -> int:
         for item in findings:
             print(f"  {item['code']} | {item['source'] or '-'} | {item['message']}")
 
-    if args.report:
-        report_path = Path(args.report)
+    if report_path is not None:
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_bytes(
             (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
