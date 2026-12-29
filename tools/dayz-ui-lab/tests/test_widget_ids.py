@@ -4,6 +4,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -411,6 +413,106 @@ class CollisionGroupingParityTests(unittest.TestCase):
         self.assertEqual(widget_ids._collisions(IterationOnlyList(rows)), expected)
         self.assert_parity([])
         self.assert_parity([{"effective_id": "", "name": "unique"}])
+
+
+class JsonEncodingTests(unittest.TestCase):
+    def _invoke(self, encoding, *args):
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = encoding
+        return subprocess.run(
+            [sys.executable, str(MODULE_PATH), *map(str, args), "--json"],
+            cwd=TOOL_DIR, env=env, capture_output=True, check=False,
+        )
+
+    def _text(self, result, encoding):
+        self.assertEqual(result.stderr, b"")
+        return result.stdout.decode(encoding).replace("\r\n", "\n")
+
+    def test_international_json_on_legacy_streams(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout = root / "\u4e2d\u6587\U0001f331.layout"
+            layout.write_text(
+                'FrameWidgetClass Root {\n'
+                '    {\n'
+                '        ButtonWidgetClass A {\n'
+                '            Name "\u041a\u043d\u043e\u043f\u043a\u0430"\n'
+                '        }\n'
+                '        ButtonWidgetClass B {\n'
+                '            Name "\u041a\u043d\u043e\u043f\u043a\u0430"\n'
+                '        }\n'
+                '    }\n'
+                '}\n', encoding="utf-8"
+            )
+            for command, path, expected_rc in (
+                ("derive", layout, 0), ("scan", root, 0), ("collide", layout, 1)
+            ):
+                utf8 = self._invoke("utf-8:strict", command, path)
+                self.assertEqual(utf8.returncode, expected_rc, utf8.stderr)
+                text = self._text(utf8, "utf-8")
+                document = json.loads(text)
+                self.assertEqual(text, json.dumps(document, ensure_ascii=False) + "\n")
+                if command == "derive":
+                    self.assertEqual(document["source"], str(layout))
+                    self.assertEqual(
+                        [w["name"] for w in document["widgets"]][-2:],
+                        ["\u041a\u043d\u043e\u043f\u043a\u0430"] * 2,
+                    )
+                elif command == "scan":
+                    self.assertEqual(document["root"], str(root))
+                    self.assertEqual([f["path"] for f in document["files"]], [layout.name])
+                else:
+                    self.assertEqual(len(document["collisions"]), 1)
+                    self.assertEqual(
+                        [w["name"] for w in document["collisions"][0]["widgets"]],
+                        ["\u041a\u043d\u043e\u043f\u043a\u0430"] * 2,
+                    )
+                for mode in ("strict", "replace", "backslashreplace"):
+                    with self.subTest(command=command, mode=mode):
+                        result = self._invoke("cp1252:" + mode, command, path)
+                        self.assertEqual(result.returncode, expected_rc, result.stderr)
+                        legacy = self._text(result, "cp1252")
+                        self.assertTrue(legacy.isascii())
+                        self.assertEqual(json.loads(legacy), document)
+
+    def test_representable_payload_stays_literal(self):
+        # Relative ASCII filename isolates output from temporary parent spelling.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout = root / "cafe.layout"
+            layout.write_text(
+                'FrameWidgetClass Root { Name "Caf\u00e9" }',
+                encoding="utf-8"
+            )
+            env = os.environ.copy()
+            texts = []
+            for encoding in ("utf-8", "cp1252"):
+                env["PYTHONIOENCODING"] = encoding + ":strict"
+                result = subprocess.run(
+                    [sys.executable, str(MODULE_PATH), "derive", "cafe.layout", "--json"],
+                    cwd=root, env=env, capture_output=True, check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                texts.append(self._text(result, encoding))
+            self.assertEqual(texts[0], texts[1])
+            self.assertIn("Caf\u00e9", texts[1])
+            self.assertEqual(json.loads(texts[1])["widgets"][0]["name"], "Caf\u00e9")
+
+    def test_scan_parse_errors_preserve_values_and_failure_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "\u4e2d\u6587\U0001f331.layout"
+            path.write_text("FrameWidgetClass Root {", encoding="utf-8")
+            utf8 = self._invoke("utf-8", "scan", root)
+            self.assertEqual(utf8.returncode, 1)
+            original = json.loads(self._text(utf8, "utf-8"))
+            self.assertEqual(original["parse_errors"][0]["path"], path.name)
+            for mode in ("strict", "replace", "backslashreplace"):
+                with self.subTest(mode=mode):
+                    result = self._invoke("cp1252:" + mode, "scan", root)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(json.loads(self._text(result, "cp1252")), original)
+
 
 if __name__ == "__main__":
     unittest.main()

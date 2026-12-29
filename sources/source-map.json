@@ -8671,10 +8671,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "first-person-wear-receipt@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of f164dbe advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "3bf5454ae52a749e3f8976122b3f95b596b6e01b9dd263bf724b96188ea83767",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "soundindex-receipt@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2447d4db5d67545a7ff88e47ee089c946b4bd09f8a8a70f2b6a5650ebc31241b",
+      "output_hash": "3bf5454ae52a749e3f8976122b3f95b596b6e01b9dd263bf724b96188ea83767",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -38006,10 +38016,20 @@
           "source_path": "tools/dayz-animation-formats/dayz_animation_formats/__main__.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposed identity guard; offline first-party generic animation copy CLI tests and failure checks.",
+          "license": "MIT",
+          "source_hash": "9991cf500905b0b121f36c2744d6b6c01af996bfd07e75e5abfce1f21f9729e4",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/dayz_animation_formats/__main__.py",
+          "source_revision": "be88597b3572d279bbf2b97beb54da651ecd27f6",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "962268f0a282d552cc6a2265ae316bc3dee80e4772efe8122c028fd3c1857c8c",
+      "output_hash": "9991cf500905b0b121f36c2744d6b6c01af996bfd07e75e5abfce1f21f9729e4",
       "output_path": "tools/dayz-animation-formats/dayz_animation_formats/__main__.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38414,10 +38434,20 @@
           "source_path": "tools/dayz-animation-formats/tests/test_animation_cli.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposed identity guard; offline first-party generic animation copy CLI tests and failure checks.",
+          "license": "MIT",
+          "source_hash": "5945218a084fbb576395f3cc113f06a52dfac3add54bdd07d1d6cb03dae4bd71",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-animation-formats/tests/test_animation_cli.py",
+          "source_revision": "be88597b3572d279bbf2b97beb54da651ecd27f6",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9634d14abe2e487154e5b5ae67ba9c0204efee04dc436f55b12213c4c7024c15",
+      "output_hash": "5945218a084fbb576395f3cc113f06a52dfac3add54bdd07d1d6cb03dae4bd71",
       "output_path": "tools/dayz-animation-formats/tests/test_animation_cli.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46078,10 +46108,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "4e4a0652a36ba24f5f6936c4fe7ada93ab85a46b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek CLI proposal adapted; raw stdout/stderr subprocess tests in UTF-8/CP1252 strict and permissive modes, verified JSON values and two-input status/artifact behavior, Windows red and Linux full UI green.",
+          "license": "MIT",
+          "source_hash": "5713a9f2edef81759b3ef1f76b2b289165f46f42e287cd6d1192eac7abbbc1f6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "3e77fb06c36a92edfa934b2c2a849b562417db61",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e74427bc6b5b9e158d727ea72fd5263cb40c97c2a38ee3d04ed96913e3c1ca44",
+      "output_hash": "5713a9f2edef81759b3ef1f76b2b289165f46f42e287cd6d1192eac7abbbc1f6",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46994,10 +47034,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "4d3e9235964e86082a1e069e79590df6fc70c286",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek CLI proposal adapted; raw stdout/stderr subprocess tests in UTF-8/CP1252 strict and permissive modes, verified JSON values and two-input status/artifact behavior, Windows red and Linux full UI green.",
+          "license": "MIT",
+          "source_hash": "eec7f33f443b93b1e5223c1b8172942d18d510af1be442f1dca3c686df891d09",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "3e77fb06c36a92edfa934b2c2a849b562417db61",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4ad022589b740ad6e1b1e7ce68a578c49fe6378460c38b6848f324ccd399a4aa",
+      "output_hash": "eec7f33f443b93b1e5223c1b8172942d18d510af1be442f1dca3c686df891d09",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -59783,10 +59833,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
           "source_revision": "f259f141075c0520a862002eb84fd717f7422292",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposal adapted and checked with raw subprocess stdout/stderr, UTF-8/CP1252 strict and permissive modes, BMP/non-BMP paths, collision and parse-error status; Linux widget and full UI suites.",
+          "license": "MIT",
+          "source_hash": "1ee618d2c2c96e61c57f842bacfe9804684a1218579d9033ee8e5f2779d65014",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
+          "source_revision": "979c1096aa9af0e4051a502d32df49b80e6be9f3",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5badee33451847790979ec0088e48efd7fa314ab6a69dad49fb7cc485c9c1976",
+      "output_hash": "1ee618d2c2c96e61c57f842bacfe9804684a1218579d9033ee8e5f2779d65014",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -59825,10 +59885,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
           "source_revision": "f259f141075c0520a862002eb84fd717f7422292",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposal adapted and checked with raw subprocess stdout/stderr, UTF-8/CP1252 strict and permissive modes, BMP/non-BMP paths, collision and parse-error status; Linux widget and full UI suites.",
+          "license": "MIT",
+          "source_hash": "7df050f99e5d65f84993efe0032304e526f8df093b39eeb73550ff9163b7398a",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
+          "source_revision": "979c1096aa9af0e4051a502d32df49b80e6be9f3",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "61040be5745aeef6181f9d46466a2745492bcebf2ae54c341ffdd7bae0305eb3",
+      "output_hash": "7df050f99e5d65f84993efe0032304e526f8df093b39eeb73550ff9163b7398a",
       "output_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -64368,6 +64438,29 @@
       ],
       "output_hash": "dbdee021d4891c6cbb5e2b3508e51343c28bd653fe657041c08d089859099a4d",
       "output_path": "promotions/receipts/0a44ee25c3210562322d81c3.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/1a7b5aba8026f880a38af488.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of f164dbe (dayz-animation-pipeline, dayz-weapons). Receipt 1a7b5aba8026f880a38af488 completed at 2026-12-29T01:47:44.721014+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "44ccc5e18b9015710402ed3b63ca1c44c83dea11295b2def31a62891a0f3aaf8",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/1a7b5aba8026f880a38af488.json",
+          "source_revision": "soundindex-receipt@2026-12-29",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "44ccc5e18b9015710402ed3b63ca1c44c83dea11295b2def31a62891a0f3aaf8",
+      "output_path": "promotions/receipts/1a7b5aba8026f880a38af488.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
