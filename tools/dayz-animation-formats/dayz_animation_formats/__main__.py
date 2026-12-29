@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -29,6 +30,15 @@ def _error_value(error):
     }
 
 
+def _output_aliases_input(input_path, output_path):
+    try:
+        output_stat = output_path.stat()
+    except FileNotFoundError:
+        # No existing output to alias under a stable filesystem.
+        return False
+    return os.path.samestat(input_path.stat(), output_stat)
+
+
 def _parser():
     parser = argparse.ArgumentParser(prog="dayz-animation-formats")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -54,8 +64,15 @@ def main(argv=None):
         return 2
 
     if args.output:
+        output_path = Path(args.output)
         try:
-            Path(args.output).write_text(text, encoding="utf-8", newline="")
+            if _output_aliases_input(Path(args.file), output_path):
+                error = AnimationFormatError(
+                    "ANIM_IO_ERROR", "output path aliases input file"
+                )
+                sys.stdout.write(_json_line(_error_value(error)))
+                return 2
+            output_path.write_text(text, encoding="utf-8", newline="")
         except OSError:
             error = AnimationFormatError(
                 "ANIM_IO_ERROR", "could not write output file"
