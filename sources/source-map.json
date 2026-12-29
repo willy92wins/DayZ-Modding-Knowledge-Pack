@@ -4447,10 +4447,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-open-questions@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry of the fixed turret guide. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "82dc1221645eb38b30f2909328062c678bc7ddb84813966996a065b67a2ea104",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "e5e6f955b553f3fc66baa8ed536359bb311135aa2b567863871e5a05beed5ea3",
+      "output_hash": "82dc1221645eb38b30f2909328062c678bc7ddb84813966996a065b67a2ea104",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -13026,10 +13036,20 @@
           "source_path": "skills/dayz-aviation/references/combat.md",
           "source_revision": "pack-fixforward@2026-11-15",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The LocalHold sample says that it starts late. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "4e6a386bd1dfc31f2c7bfeb1aa9f52c53f594b63915e63fb6940125208e49fe4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-aviation/references/combat.md",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7ce0be2d6109d5ad4d1467c1434fdbb4a4d48c33e67666ee4baccaeba65f21ea",
+      "output_hash": "4e6a386bd1dfc31f2c7bfeb1aa9f52c53f594b63915e63fb6940125208e49fe4",
       "output_path": "skills/dayz-aviation/references/combat.md",
       "routing_artifact_id": "skill/dayz-aviation",
       "verification_level": "cross_checked"
@@ -27946,10 +27966,20 @@
           "source_path": "skills/dayz-vehicles/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Row of fixed-turret.md in the reference index. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "6348ad2c541a660bc09487fa64841e83e7fcb31139053df1be4a7f742be156b8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/SKILL.md",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "cf5e965a88122a41385e31a2c1dd07e6e5787da2d39e2ed773f8c7f28d47bfbc",
+      "output_hash": "6348ad2c541a660bc09487fa64841e83e7fcb31139053df1be4a7f742be156b8",
       "output_path": "skills/dayz-vehicles/SKILL.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -28651,6 +28681,28 @@
       "verification_level": "cross_checked"
     },
     {
+      "artifact_id": "file/skills/dayz-vehicles/references/fixed-turret.md",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Authored 2026-12-29 from a fixed turret played in DayZDiag 1.30 over eleven rounds.",
+          "license": "MIT",
+          "source_hash": "bbc97ea67b39d35cb6875a2858f510b4f5240f079f87d9240f21275c02fb5662",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/fixed-turret.md",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "runtime_verified"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "bbc97ea67b39d35cb6875a2858f510b4f5240f079f87d9240f21275c02fb5662",
+      "output_path": "skills/dayz-vehicles/references/fixed-turret.md",
+      "routing_artifact_id": "skill/dayz-vehicles",
+      "verification_level": "cross_checked"
+    },
+    {
       "artifact_id": "file/skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -28714,10 +28766,20 @@
           "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Points to fixed-turret.md instead of a private note. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "86dfd1280bfd8d68e3b971e3750c33f037c65c51810123566d27c6ea225352ff",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4e8e0e4ccfbba2d5899cac2b4872f9a1b3f47b703335a7a09ff57cb4df7d89af",
+      "output_hash": "86dfd1280bfd8d68e3b971e3750c33f037c65c51810123566d27c6ea225352ff",
       "output_path": "skills/dayz-vehicles/references/gunner-shoot-from-vehicle.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -30862,10 +30924,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
           "source_revision": "new-user-readability@2026-12-11",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The LocalHold sample says that it starts late. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "37b91f5ec3c673ef61451a08b599635c6c123ab8775bdd524458c088b2045ace",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "05657e2525aa0528e29144f1980414e02f1fecc75a108e1a3439a1710dd385c0",
+      "output_hash": "37b91f5ec3c673ef61451a08b599635c6c123ab8775bdd524458c088b2045ace",
       "output_path": "skills/dayz-enforce-script-reference/references/llama-extraction-patterns.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -36031,10 +36103,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "texture-open-questions@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "CLAIM-VEH-FIXED-TURRET-130. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "98d15f9c88d2d5a5b7c1a33653b0d195add5728b86aa4032fa7a57ceebf4f186",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "fixed-turret@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "02aba32cbc3d4deff7aaee614cec082c578aa644bb4973976e1d02ef38745433",
+      "output_hash": "98d15f9c88d2d5a5b7c1a33653b0d195add5728b86aa4032fa7a57ceebf4f186",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

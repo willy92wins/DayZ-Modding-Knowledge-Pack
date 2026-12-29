@@ -1503,7 +1503,7 @@ references.
   trick (`IsInVehicle()`→false unlocks the weapon) plus `LinkToLocalSpaceOf` attach, frozen physics,
   `HumanGunnerCommand` pose, edge-detection raycast walk controller, leash/tether, per-vehicle JSON of up
   to 10 slots, and the client-authoritative weakness to fix. The **handheld free-gunner** family;
-  composes with the fixed-turret weapon recipe (vault `vehicle-weapon-system.md`). For a gunner in a
+  for a **fixed turret** of the vehicle read `references/fixed-turret.md` (added 2026-12-29). For a gunner in a
   **real crew seat** who fires a gun of the vehicle (the view, the body, the gun's angles, a seat out
   of reach), see the section "A real crew seat with a gun of the vehicle" in the same file (added
   2026-12-25).

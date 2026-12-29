@@ -7269,6 +7269,19 @@
       "verification_level": "runtime_verified"
     },
     {
+      "artifact_id": "file/skills/dayz-vehicles/references/fixed-turret.md",
+      "claim_id": "CLAIM-VEH-FIXED-TURRET-130",
+      "evidence_locator": "Played on DayZDiag 1.30 between 2026-12-24 and 2026-12-29, server and client on one PC, one player at the gun, on a two-seat CarScript with a roof gun: eleven rounds of changes, the first ten judged in the game by the owner of the mod and the last one (OnDebugSpawn) read back from the running car. First round on the click after replacing LocalHold by LocalValue and calling the first tick by hand (owner's verdict, 2026-12-26; not timed in the logs). Damage: an infected that was alive went to health 0 while two others stayed at full health, and the six ammunition stacks of the box were used up (2026-12-27). OnDebugSpawn: 0 to 16 attachments and fuel 1.0 read back from the running car, 6 stacks of 20 rounds counted in the saved world (2026-12-29). Lowest pitch by yaw: computed offline every 1.5 degrees, then accepted in the game by the owner, without a sample at the limit in the logs. Read in the 1.30 scripts: 3_game/tools/input.c:75-82, 3_game/tools/tools.c:277-279, 4_world/plugins/pluginbase/pluginadminlog.c:173-194. Not tried: a second client, damage to another player. Why the vanilla SoundSets sounded different near a wall was not measured.",
+      "license": "MIT",
+      "line_end": 44,
+      "line_start": 7,
+      "observed_at": "2026-12-29",
+      "promotion_artifact_id": "skill/dayz-vehicles",
+      "source_id": "pack-r21-authored",
+      "source_revision": "fixed-turret@2026-12-29",
+      "verification_level": "runtime_verified"
+    },
+    {
       "artifact_id": "file/skills/dayz-vehicles/references/get-in-actions-and-proxy-pose.md",
       "claim_id": "CLAIM-VEH-SEAT-REACH-WRAP-130",
       "evidence_locator": "Seen in the game on 2026-12-25 (DayZ 1.30.164484, server and client on one PC): the middle seat of the rear row, never offered on 2026-12-24 because the cursor hit was beyond the 2.0 m the game allows, was entered from both doors after wrapping m_ConditionTarget in ActionGetInTransport.CreateConditionComponents with a condition that asks the usual one first and then, only for those seats of that vehicle, accepts up to 2.7 m from the head to target.GetCursorHitPos(). The wrap selects those seats by the crew index of the hit component, not by its ViewGeometry component index: it refuses when CrewPositionIndex(target.GetComponentIndex()) < 10, the rear row (crew seats 10 to 12). The 2.0 m default is read in the 1.30.164423 scripts: actiongetintransport.c:13, actionconstants.c:114, cctcursornoruincheck.c:11-15,40-43.",
