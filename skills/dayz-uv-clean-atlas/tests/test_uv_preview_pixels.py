@@ -190,7 +190,7 @@ def test_failed_preview_save_releases_only_created_image():
             try:
                 draw_layout(obj, str(target), size=16)
             except RuntimeError as err:
-                assert "could not" in str(err).lower() or "error" in str(err).lower()
+                assert "could not write image" in str(err).lower()
             else:
                 raise AssertionError("expected a save exception")
             assert tuple(target.iterdir()) == ()
