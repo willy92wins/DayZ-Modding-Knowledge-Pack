@@ -176,26 +176,34 @@ def draw_layout(obj, path, size=1400):
     for (ax, ay, bx, by) in segs:
         line(ax, ay, bx, by)
     img = bpy.data.images.new("Lay", size, size, alpha=True)
-    lut = [v/255.0 for v in range(256)]
-    set_pixels = None
-    image_type = getattr(getattr(bpy, "types", None), "Image", None)
-    if isinstance(image_type, type) and type(img) is image_type:
-        set_pixels = getattr(img.pixels, "foreach_set", None)
-    use_packed = callable(set_pixels)
-    if use_packed:
-        from array import array
-        use_packed = array('f').itemsize == 4
-    if use_packed:
-        fb = array('f', lut).tobytes()
-        raw = bytearray(len(buf) * 4)
-        for j in range(4):
-            raw[j::4] = buf.translate(fb[j::4])
-        vals = array('f')
-        vals.frombytes(raw)
-        set_pixels(vals)
-    else:
-        img.pixels = [lut[c] for c in buf]
-    img.filepath_raw = path; img.file_format = 'PNG'; img.save()
+    try:
+        lut = [v/255.0 for v in range(256)]
+        set_pixels = None
+        image_type = getattr(getattr(bpy, "types", None), "Image", None)
+        if isinstance(image_type, type) and type(img) is image_type:
+            set_pixels = getattr(img.pixels, "foreach_set", None)
+        use_packed = callable(set_pixels)
+        if use_packed:
+            from array import array
+            use_packed = array('f').itemsize == 4
+        if use_packed:
+            fb = array('f', lut).tobytes()
+            raw = bytearray(len(buf) * 4)
+            for j in range(4):
+                raw[j::4] = buf.translate(fb[j::4])
+            vals = array('f')
+            vals.frombytes(raw)
+            set_pixels(vals)
+        else:
+            img.pixels = [lut[c] for c in buf]
+        img.filepath_raw = path; img.file_format = 'PNG'; img.save()
+    except BaseException:
+        # Rollback is best effort; a second failure must not mask the original.
+        try:
+            bpy.data.images.remove(img)
+        except BaseException:
+            pass
+        raise
     bpy.data.images.remove(img)
 
 
