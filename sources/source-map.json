@@ -46072,10 +46072,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "dot-composition-tree-counts@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse scenario report aliases before and after creating the report parent; isolated Windows red/green alias and stat-failure cases, full UI tests.",
+          "license": "MIT",
+          "source_hash": "e2c51b4376b45b5b92f759f36f2ef85e0fdddc83367a37b3f97658563203cf84",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "c1008ccb62dad22cf8ec90ab85c5add6c349b79a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
+      "output_hash": "e2c51b4376b45b5b92f759f36f2ef85e0fdddc83367a37b3f97658563203cf84",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46970,10 +46980,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "dot-composition-tree-counts@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse scenario report aliases before and after creating the report parent; isolated Windows red/green alias and stat-failure cases, full UI tests.",
+          "license": "MIT",
+          "source_hash": "37e6b910a9554cfb35ed50f6ee593958cf65923568ad4a970c70ac6b229f8be0",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "c1008ccb62dad22cf8ec90ab85c5add6c349b79a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
+      "output_hash": "37e6b910a9554cfb35ed50f6ee593958cf65923568ad4a970c70ac6b229f8be0",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
