@@ -46854,10 +46854,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "4e4a0652a36ba24f5f6936c4fe7ada93ab85a46b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 review follow-up: destination-only identity permission error propagates after successful input identity, with no output creation; full Windows parser and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "4ad022589b740ad6e1b1e7ce68a578c49fe6378460c38b6848f324ccd399a4aa",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "4d3e9235964e86082a1e069e79590df6fc70c286",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f22568416636b39a89c21ada2ae6e47a0592e93c7da0b375b21a759bcb90fe54",
+      "output_hash": "4ad022589b740ad6e1b1e7ce68a578c49fe6378460c38b6848f324ccd399a4aa",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
