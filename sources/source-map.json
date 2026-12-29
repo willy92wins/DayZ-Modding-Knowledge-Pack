@@ -8591,10 +8591,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "texture-open-questions-receipt@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The file as packctl promote --apply of 17a29e9 left it: that apply advanced observed_digest of dayz-texture-pipeline, and earlier local promotions, whose receipts are not in main, had advanced those of dayz-animation-pipeline, dayz-ui-development and dayz-weapons; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "2447d4db5d67545a7ff88e47ee089c946b4bd09f8a8a70f2b6a5650ebc31241b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "first-person-wear-receipt@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "cae8941d8ce724d563c65565db1fb0461807580aff7eb9816624d71943f5ae73",
+      "output_hash": "2447d4db5d67545a7ff88e47ee089c946b4bd09f8a8a70f2b6a5650ebc31241b",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -63785,6 +63795,29 @@
       ],
       "output_hash": "6e0a99daefbd21ea937b7ca7e2152364200156d3f489ed525220a6ed8c1be470",
       "output_path": "promotions/receipts/ca1dd3a263fa537108850368.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/0a44ee25c3210562322d81c3.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 17a29e9 (dayz-texture-pipeline). Receipt 0a44ee25c3210562322d81c3 completed at 2026-12-29T01:11:44.448054+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "dbdee021d4891c6cbb5e2b3508e51343c28bd653fe657041c08d089859099a4d",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/0a44ee25c3210562322d81c3.json",
+          "source_revision": "first-person-wear-receipt@2026-12-29",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "dbdee021d4891c6cbb5e2b3508e51343c28bd653fe657041c08d089859099a4d",
+      "output_path": "promotions/receipts/0a44ee25c3210562322d81c3.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
