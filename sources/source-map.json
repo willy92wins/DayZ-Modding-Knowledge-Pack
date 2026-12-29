@@ -1653,10 +1653,20 @@
           "source_path": ".mcp.example.json",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The dayz-mcp lines of _readme and the dayz-mcp entry follow dayz-mcp 2.0 and later: setup registers Claude Code and Codex by itself from 2.0 on, the venv folder is venv-<version> in the two places, and the reader is told to put the version that was installed beside their own user folder.",
+          "license": "MIT",
+          "source_hash": "52e2bb6ea2b2e02aeef2dfd42d0f7a0037e87b599d098b096ea7d6e35a07eac4",
+          "source_id": "pack-r21-authored",
+          "source_path": ".mcp.example.json",
+          "source_revision": "dayz-mcp-2-1@2026-12-29",
+          "verification_level": "source_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "6e4e0d76650e93df9178d87ffbb7437753c85f9eeb14f388b51cf77c3bf2e515",
+      "output_hash": "52e2bb6ea2b2e02aeef2dfd42d0f7a0037e87b599d098b096ea7d6e35a07eac4",
       "output_path": ".mcp.example.json",
       "routing_artifact_id": "root/mcp-example",
       "verification_level": "cross_checked"
@@ -4417,10 +4427,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "suppressor-soundindex-grip@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Unreleased: the entry on the input override of DayZDiag now names dayz-mcp 2.1 where it said 'the dayz-mcp version after 2.0', and one Changed entry records the README links to main, the new 'Related: DayZ Sandbox' section and the version-free .mcp.example.json.",
+          "license": "MIT",
+          "source_hash": "882b363bfdbebc190f3570617f24f00a8c84a35b9a3f4b2853adc5878f4a2242",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "dayz-mcp-2-1@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "21472fbac85547044d7989d39a0b6f9257cdc85f3ac3df5ac985fb224fcbd45c",
+      "output_hash": "882b363bfdbebc190f3570617f24f00a8c84a35b9a3f4b2853adc5878f4a2242",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -4961,10 +4981,20 @@
           "source_path": "README.md",
           "source_revision": "dayz-mcp-2-install@2026-12-26",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "dayz-mcp 2.1 in the README: the two links to the dayz-mcp install guide (llms-install.md) and to the development install from a clone now point to main instead of the tag v2.0, so the guide always installs the program of the current version; and a new section 'Related: DayZ Sandbox' after 'The in-game half: DayZ-MCP' presents DayZ Sandbox, a separate program of the same author that the pack does not need.",
+          "license": "MIT",
+          "source_hash": "433c6f55b6a8ba88b63c417ceaf5e08db3c938f061c64329fbf2045b2e5ff8a7",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "dayz-mcp-2-1@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "afd6afcb5bbc6841e49d1d67a9a6ab12840a36e4069588ffa9ed4ff1ffbf74b7",
+      "output_hash": "433c6f55b6a8ba88b63c417ceaf5e08db3c938f061c64329fbf2045b2e5ff8a7",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -16058,10 +16088,20 @@
           "source_path": "skills/dayz-mcp-verify/SKILL.md",
           "source_revision": "input-override-reach@2026-12-27",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "WHAT IT DOES NOT COVER, Player input: says what holds through 2.0 and in any version for a mod that does not read its keys through MCPHeldInput, and that since 2.1 input_trigger(kind='input') drives the view actions and holds values for a mod that reads them through MCPHeldInput.Get; the heading 'DayZ-MCP 2.0, installed without a clone' becomes 'DayZ-MCP 2.0 or later, installed without a clone'. Text only; the link is kept.",
+          "license": "MIT",
+          "source_hash": "890bb3574028076f43e4bc945ecc87f96e26f9ab48915d4e9d64eaad0b67f4b4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/SKILL.md",
+          "source_revision": "dayz-mcp-2-1@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "f426f18515d51bce404c4b77513be97643ffeb97bec7b6aca4b8e78cadd4e824",
+      "output_hash": "890bb3574028076f43e4bc945ecc87f96e26f9ab48915d4e9d64eaad0b67f4b4",
       "output_path": "skills/dayz-mcp-verify/SKILL.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "cross_checked"
@@ -35881,10 +35921,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "suppressor-soundindex-grip@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The claims CLAIM-MCPV-INPUT-OVERRIDE-REACH-130 and CLAIM-MCPV-VERBS-BY-RELEASE record in their evidence that the version after 2.0 is dayz-mcp 2.1 (2026-12-29), and their line ranges follow the edited texts. No claim added.",
+          "license": "MIT",
+          "source_hash": "7b0ac7f8ab46937c110a6fecff8d52c759ef25cfc46f42161b72a47f4cfdf862",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "dayz-mcp-2-1@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "fcda481871b247bc8d929ae704c4428b2470925f7549d72336fae3736538fb33",
+      "output_hash": "7b0ac7f8ab46937c110a6fecff8d52c759ef25cfc46f42161b72a47f4cfdf862",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -53413,10 +53463,20 @@
           "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
           "source_revision": "input-override-reach@2026-12-27",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The three places of the input override section that spoke of the version after 2.0 now name dayz-mcp 2.1 (the calls, the view actions, and the second door for a mod's own key), and the note 'not published on 2026-12-27' is gone; what is said of 2.0 stays.",
+          "license": "MIT",
+          "source_hash": "b9b4c1972ce3fe3203cc018f4dfbe5ecbebc4eea7949d71787b654b92215bbd6",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
+          "source_revision": "dayz-mcp-2-1@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "92f33f2c21cdb79b1b034d6c6a3c51e816212dd8de516e2a28700fa992ae9d16",
+      "output_hash": "b9b4c1972ce3fe3203cc018f4dfbe5ecbebc4eea7949d71787b654b92215bbd6",
       "output_path": "skills/dayz-mcp-verify/references/dayz-1-30-mcp-verify.md",
       "routing_artifact_id": "skill/dayz-mcp-verify",
       "verification_level": "historical"

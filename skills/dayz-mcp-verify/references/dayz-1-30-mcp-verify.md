@@ -147,10 +147,10 @@ authority.
 [EXACT][CLAIM-MCPV-INPUT-OVERRIDE-REACH-130] To drive the game's view, hold its view actions on the client
 with `input_trigger(kind="input")` ("Turn the view"). To drive a mod's own key, the mod has to read it
 through one function that asks the test tool first ("Press a mod's own key"). What does not work is listed
-after both, so that nobody loses a day on it. The calls are those of the dayz-mcp version after 2.0 (not
-published on 2026-12-27); in 2.0 `input_trigger(kind="input")` does not drive an action and answers
-`input_not_drivable`. All the measurements are DayZDiag 1.30.164484, client and `-server` server on one PC,
-first person, the game window in front, from two games of 2026-12-27.
+after both, so that nobody loses a day on it. The calls are those of dayz-mcp 2.1; in 2.0
+`input_trigger(kind="input")` does not drive an action and answers `input_not_drivable`. All the
+measurements are DayZDiag 1.30.164484, client and `-server` server on one PC, first person, the game
+window in front, from two games of 2026-12-27.
 
 ### Turn the view
 
@@ -165,7 +165,7 @@ turned back, 0.1 and 0.5 turned as on foot, 1.0 met the limit (an average of 6.7
 passenger and 8.6 for the driver) and 2.0 turned nothing more. From there `UAAimLeft` at 0.5 still gave -91.
 `SyncedRemoveOverride` returned true on the client and nothing stayed after it.
 
-In the version after 2.0, `input_trigger(kind="input", phase="hold", inputs={"UAAimRight": 0.5}, hold_s=1)`
+In 2.1, `input_trigger(kind="input", phase="hold", inputs={"UAAimRight": 0.5}, hold_s=1)`
 makes that call on the client (the default `authority="client"`) and turns the view about 91 degrees in that
 second; `UAAimLeft` turns the other way, `UAAimUp` and `UAAimDown` tilt up and down. It needs a game
 that compiles `INPUT_OVERRIDE`, as DayZDiag 1.30 does (without it the answer is `input_override_unavailable`), and
@@ -177,8 +177,8 @@ is held, and false on the server.
 
 ### Press a mod's own key
 
-The engine does not show the override to the mod's script: a mod's own action stays at 0 for it. The version
-after 2.0 has a second door, and the mod has to have it: one function that every read goes through, which
+The engine does not show the override to the mod's script: a mod's own action stays at 0 for it. DayZ-MCP 2.1
+has a second door, and the mod has to have it: one function that every read goes through, which
 asks the test tool first and the key after.
 
 ```c
