@@ -44,7 +44,9 @@ def check(size, pattern="square", *, bound_memory=False):
             if bound_memory:
                 # Warm the Blender image path before tracing Python allocations.
                 draw_layout(obj, str(path), size=size)
-                if struct.calcsize("P") == 8 and not tracemalloc.is_tracing():
+                from array import array
+                if (struct.calcsize("P") == 8 and array('f').itemsize == 4
+                        and not tracemalloc.is_tracing()):
                     tracemalloc.start()
                     try:
                         draw_layout(obj, str(path), size=size)
@@ -173,5 +175,5 @@ if __name__ == "__main__":
     if _memory_assertion_ran:
         memory_note = "512-pixel Python allocation assertion ran"
     else:
-        memory_note = "512-pixel Python allocation assertion SKIPPED (requires 64-bit Python and no active tracemalloc)"
+        memory_note = "512-pixel Python allocation assertion SKIPPED (requires 64-bit Python, four-byte native float and no active tracemalloc)"
     print("PASS: seven exact UV preview pixel fixtures, image retention and unsupported native float width fallback; " + memory_note)
