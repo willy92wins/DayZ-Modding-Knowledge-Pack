@@ -490,3 +490,101 @@ def test_build_index_preserves_order_for_mixed_names(tmp_path, monkeypatch, exte
     for got, expected in [(result["by_name"], expected_name), (result["by_stem"], expected_stem)]:
         assert list(got) == list(expected)
         assert got == {key: sorted(values) for key, values in expected.items()}
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("", []),
+        ("/", []),
+        ("\\", []),
+        ("/\\/", []),
+        ("Decor/Lamp", ["decor", "lamp"]),
+        ("Decor\\Lamp", ["decor", "lamp"]),
+        ("Decor//Lamp\\\\Shade.png", ["decor", "lamp", "shade.png"]),
+        ("\\Decor\\Lamp\\", ["decor", "lamp"]),
+        ("./Decor/Lamp.png", [".", "decor", "lamp.png"]),
+        ("..\\Decor\\Lamp.png", ["..", "decor", "lamp.png"]),
+        ("\\\\server\\share\\Decor\\Lamp.png", ["server", "share", "decor", "lamp.png"]),
+        ("//server/share/Decor/Lamp.png", ["server", "share", "decor", "lamp.png"]),
+        ("D:Decor\\Lamp.PNG", ["d:decor", "lamp.png"]),
+        ("M\u00d6BEL/\u00c9TAG\u00c8RE/Stra\u00dfe", ["m\u00f6bel", "\u00e9tag\u00e8re", "stra\u00dfe"]),
+        ("\u0130/\u03a3/\u1e9e", ["i\u0307", "\u03c3", "\u00df"]),
+        ("Lamp\uff0fShade\uff3cCord", ["lamp\uff0fshade\uff3ccord"]),
+        (" Decor / Lamp ", [" decor ", " lamp "]),
+    ],
+)
+def test_path_components_stock(raw, expected):
+    assert tr._path_components(raw) == expected
+
+
+class _RelinkHostileLowerResult(str):
+    def lower(self):
+        raise AssertionError("lower called twice")
+
+    def replace(self, *args, **kwargs):
+        raise AssertionError("replace called on a str subclass")
+
+    def split(self, *args, **kwargs):
+        raise AssertionError("split called on a str subclass")
+
+
+def _relink_path_with_lower_result(result, calls):
+    class LoweringStr(str):
+        def lower(self):
+            calls.append("lower")
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+    class PathValue:
+        def __str__(self):
+            calls.append("str")
+            return LoweringStr("ignored")
+
+    return PathValue()
+
+
+@pytest.mark.parametrize(
+    "lowered, expected",
+    [
+        ("A/B\\C", ["A", "B", "C"]),
+        (_RelinkHostileLowerResult("Planter\\Lamp/Shade"), ["Planter", "Lamp", "Shade"]),
+    ],
+)
+def test_path_components_custom_str_and_lower_once(lowered, expected):
+    calls = []
+    assert tr._path_components(_relink_path_with_lower_result(lowered, calls)) == expected
+    assert calls == ["str", "lower"]
+
+
+@pytest.mark.parametrize("lowered", [b"A/B", ["A", "B"]], ids=["bytes", "list"])
+def test_path_components_custom_lower_retains_regex_error(lowered):
+    import re
+
+    calls = []
+    with pytest.raises(TypeError) as got:
+        tr._path_components(_relink_path_with_lower_result(lowered, calls))
+    assert calls == ["str", "lower"]
+    with pytest.raises(TypeError) as want:
+        re.split(r"[\\/]", lowered)
+    assert got.value.args == want.value.args
+
+
+def test_path_components_custom_lower_exception():
+    calls = []
+    with pytest.raises(RuntimeError, match="lower boom"):
+        tr._path_components(_relink_path_with_lower_result(RuntimeError("lower boom"), calls))
+    assert calls == ["str", "lower"]
+
+
+def test_path_components_custom_str_exception():
+    calls = []
+
+    class PathValue:
+        def __str__(self):
+            calls.append("str")
+            raise ValueError("str boom")
+
+    with pytest.raises(ValueError, match="str boom"):
+        tr._path_components(PathValue())
+    assert calls == ["str"]

@@ -100,7 +100,10 @@ def _search_roots(root_path: Path) -> list[Path]:
 
 def _path_components(path) -> list[str]:
     """Split a reference on either separator, lower-cased, dropping empties."""
-    return [part for part in re.split(r"[\\/]", str(path).lower()) if part]
+    text = str(path).lower()
+    if type(text) is not str:
+        return [part for part in re.split(r"[\\/]", text) if part]
+    return [part for part in text.replace("\\", "/").split("/") if part]
 
 
 def _trailing_suffix_len(candidate: str, broken_components: list[str]) -> int:
