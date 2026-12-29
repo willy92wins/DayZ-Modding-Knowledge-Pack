@@ -190,9 +190,13 @@ class Stage12 { texture="#(argb,8,8,3)color(1,0.5,0.25,1,SMDI)"; texGen="1"; };
   returned true.
 - `ResetParam` goes back to the default of the class, not to what the file says.
 - Not every property of the file is a parameter. `SpecularPower` has index −1 and `SetParam` returns false. `AlbedoMapTexMat`, the matrix that moves the image, has an index, but `SetParam`
-  with its six numbers returned false and nothing moved.
+  with its six numbers returned false and nothing moved. The numbers inside `TCModFuncs` have none: fourteen ways of naming them (`ShiftU`, `TCModShift.ShiftU`, `TCModFuncs.TCModShift[0].ShiftU` and
+  the like) gave index −1.
+- **Never give an `.emat` to `SetObjectMaterial`.** The game reads it as an `.rvmat` and stops on an error box: `File …\x.emat, line 1: '.MatSuper': '{' encountered instead of '='`. Give it the `.rvmat` stub of the pair.
 - `SetGUIWidget(entity, index, RTTextureWidget)` (`1_core\proto\enwidgets.c:634-637`), an interface drawn into a texture, "to which it is possible to reference in
-  shader as $rendertarget": nothing appeared on the two objects tried. `SetRenderView`, the camera version, is compiled out (`1_core\proto\enentity.c:774-782`).
+  shader as $rendertarget": **no way was found to show one on an object.** The widget made from script or from a `.layout`, on screen or not, and with `RENDER_ALWAYS`, given to an object with `$rendertarget` as the hidden texture
+  of a `Super`, as `AlbedoMap` and as `EmissiveMap` of a `MatSuper`: the face stays grey, black and with its own picture. An `ImageWidget` fed from the same widget with `SetImageTexture` stays white, so the texture is not being
+  drawn at all. A panel moved into it with `AddChild` leaves the screen; making a second one inside it closed the game with 0xC0000005. `SetRenderView`, the camera version, is compiled out (`1_core\proto\enentity.c:774-782`).
 
 The final image (bloom, grain, colour grading, depth of field) is changed with `PPEManager`: see `dayz-environment-hazards`,
 `references/ppe-requester-lifecycle.md`.
@@ -218,7 +222,8 @@ MatSuper {
 }
 ```
 
-  `TCModShift` takes `ShiftU` and `ShiftV`, and `TCModRotate` takes `Rotate` in degrees, `CenterU` and `CenterV`; every property goes on a line of its own. With one more pair
+  `TCModShift` takes `ShiftU` and `ShiftV`, in widths of the image (0.0625 moved it 0.063); every property goes on a line of its own. **Do not use `TCModRotate` to turn an image**: `Rotate 45` with its centre in the
+  middle turned a flat picture by half a degree and moved it sideways (2026-12-29), and the engine does not say the unit. To turn one, turn the UV of the model. With one more pair
   of braces around the function it does nothing. `AlbedoMapTexMat 3 0 0 0 3 0 0` scales the same. From script it does not change (previous section).
 - **Numbered images** (`name.01.paa`, `name.02.paa`), the animated texture of Arma, stay on the first one. Eight images of different colours, on the face, on a face with a selection and in
   `_mc`: the first colour in four photographs between 0.3 and 2.3 seconds. The program still has the class.
@@ -231,7 +236,9 @@ The tracks of a tank do not scroll by themselves as in Arma: the config words th
 face is. Photographed on slabs of 20 cm, a grid of lines over raised discs, from the front and at 45°, 60°, 65° and 75°:
 
 - **Who draws it.** `NormalMapSpecularMap` and `NormalMapDiffuse`. `NormalMapSpecularDIMap` too, but nearly black. `Super` ignores the key.
-- **The height is the alpha of the colour texture**; the normal map of the test carried none.
+- **The height is the alpha of the colour texture**, not a `_nopx`, where the ground keeps its own. A `_nopx` in `Stage1` gave no depth on fourteen slabs with scales from −0.55 to 0.9: at 60° the lines over the discs and
+  the lines between them stayed within 0.1 mm, and the face came out darker. `VertexShaderID="VSTerrain"`, the shader of the ground, gives none either: set through the config it is drawn, flat, and on a face of the
+  model it ends Binarize with 0xC0000005.
 - **The sign.** Negative sinks the low parts and positive raises the high ones, by the same amount.
 - **How much.** The depth is about 0.02 × scale × range of the alpha × size of the texture on the surface: 2 mm on the slab with −0.55 and 3 mm with −0.8. A texture that covers two metres of wall
   would get 2 to 3 cm (computed).
@@ -364,7 +371,9 @@ there is no way to use it on an object.
   146, 182 and 219. So glows and light text look stronger than in such a program, and dark fades over a light background weaker.
 - **Drawn at half its size, a pattern of one-pixel black and white becomes 188**, its average as light: the first smaller copy of the `.paa`.
 - **An `.edds` written by hand is drawn if it carries the mark of the game**, `ENF1` at byte 0x24, like the vanilla ones: with the numbers of the `.paa`, and opaque, because its header declared no alpha.
-  Another one without the mark, and with alpha, was drawn scrambled, its small copies first. `LoadImageFile` returned true for both. Mark and alpha together were not tried. A `.paa` is still the simple way.
+  Another one without the mark, and with alpha, was drawn scrambled, its small copies first. `LoadImageFile` returned true for both.
+  **With the mark and an alpha in the header** (flags 0x41, alpha mask 0xFF000000) it is the same picture as the `_ca`: no difference in 131,072 pixels over black and white. Either needs `WidgetFlags.SOURCEALPHA`
+  and `BLEND` on the widget, or it is drawn opaque. A `.paa` is still the simple way.
 
 ## Procedural textures
 
@@ -499,7 +508,4 @@ Sliders take the `Range` pair of those functions; giving one a 1 or a 0 only wri
 
 ## Not settled
 
-- An interface `.edds` with the `ENF1` mark and alpha.
-- Parallax with the height in a `_nopx`, as the ground does.
-- What sets how bright an `emmisive[]` with a fourth number under 1 gets at each moment of the night (`rvmat-cookbook.md`).
-- `SetGUIWidget` with an interface that is already on screen, and `TCModFuncs` changed from script.
+- How to show an interface on an object. What was tried with `SetGUIWidget` is in "Material values from script".

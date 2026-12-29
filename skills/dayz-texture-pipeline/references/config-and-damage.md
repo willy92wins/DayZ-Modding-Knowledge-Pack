@@ -21,6 +21,9 @@ hiddenSelectionsTextures[]=
 };
 ```
 
+**List the selection in `sections[]` of `model.cfg` too, before binarizing.** Without it Binarize joins its faces to the rest, and the textures and materials of the config change nothing, without a warning (photographed on
+three static test models, 2026-12-29). (claim: CLAIM-TEX-HIDDEN-SECTIONS)
+
 Verify the selection name in the model and config before using it. Some selections can hide geometry until a texture is assigned; local knowledge calls out `camoGround` as one such trap.
 
 ## Material swap through config

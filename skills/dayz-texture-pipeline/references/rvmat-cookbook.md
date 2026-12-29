@@ -246,6 +246,12 @@ materials do. The template of this file, with `uvSource` in every stage, ignores
   So it makes a lit window, a dial or a mark that needs no script. Vanilla writes `{r,g,b,0}` on lit windows
   (`P:\DZ\structures\residential\houseblocks\data\a1_windows_lights.rvmat`) and on the phosphor of the compass (`P:\DZ\data\data\kompas_fosfor.rvmat`). It is also in the switched-off lamps
   above; whether a vanilla car shows it at night was not photographed. **To switch a light off for good, write 0 in RGB.**
+- **Under 1, the automatic exposure sets how bright it looks; from 1 up it does not** (photographed on 2026-12-29). At 4:00, a slab of `{0.3,0.3,0.3,0}` went from level 93 to 162 of 255 in a few seconds when the camera turned to
+  a darker half of the same board, and to 187 with the board small in the picture; the slab of `{0.3,0.3,0.3,1}` beside it stayed between 141 and 144. Distance alone does nothing: with the same framing, the same level from 1
+  to 50 m. `World.SetEyeAccom` with 0.5, 1 and 2 halves and doubles the first and leaves the second alone. So write 1 or more when you want to choose the level (a screen, a LED, a mark) and less than 1 for a light that
+  belongs to the scene (a window, a phosphor).
+- **When it comes on.** Filling the picture, in light of a 1 with the same RGB, by the height of the sun: nothing from 4° up, 0.08 at 0.8°, about 1 from the horizon to −0.6°, 0.35 at −3°, 0.2 at −8°, 0.35 at −10°, 0.57 at −16°
+  and 0.3 at midnight. The same in June, September and December and at both ends of the day, so the season only moves the hour.
 - **Strength.** `{0.3,0.3,0.3,1}` on a `_co` of 0.8 adds 16 % of the light that a white surface gets from the midday sun, 36 % with a low sun, and 1.4
   to 2 times the light of a white surface when overcast. It grows in proportion.
 

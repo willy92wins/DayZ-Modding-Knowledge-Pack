@@ -4437,10 +4437,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "dayz-mcp-2-1@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry of the open questions of 2026-12-29. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "e5e6f955b553f3fc66baa8ed536359bb311135aa2b567863871e5a05beed5ea3",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "882b363bfdbebc190f3570617f24f00a8c84a35b9a3f4b2853adc5878f4a2242",
+      "output_hash": "e5e6f955b553f3fc66baa8ed536359bb311135aa2b567863871e5a05beed5ea3",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -23854,10 +23864,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "first-person-wear@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Hidden selections of a binarized model need sections[], photographed. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "2a92bfb3732e2f771038ddf0599dc388fcd342ec5c97eed17e66ccfdc5292ec8",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4ff37ee9b32f2d5c56d70678da1ed808f3e2a6c75abbc2ddbf4d34f6f71138ce",
+      "output_hash": "2a92bfb3732e2f771038ddf0599dc388fcd342ec5c97eed17e66ccfdc5292ec8",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24128,10 +24148,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Where the pair is found, what a missing .emat looks like and the glare of MatSuper, photographed. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "da6df399b7e97a8211fd4a8bda77efdf34203bb967d1e6101d13c2ca4710d09b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5241a474d208e4adb338246bfafa97a6a2cbf8a8a97b33f169c8f88c0faeefad",
+      "output_hash": "da6df399b7e97a8211fd4a8bda77efdf34203bb967d1e6101d13c2ca4710d09b",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24292,10 +24322,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "first-person-wear@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What sets the brightness of an emissive with a fourth number under 1, photographed. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "e1ddb55f4d216865169923678b7a7804f8f657c95382e960286f9a360f4f6c23",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9c461ab2ea784821bdc51273d68158e0b0c4fb1191feedc304ca080ce151f5ed",
+      "output_hash": "e1ddb55f4d216865169923678b7a7804f8f657c95382e960286f9a360f4f6c23",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24946,10 +24986,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Open questions photographed: height in a _nopx, the shader of the ground on an object, an interface .edds with alpha, numbers of TCModFuncs from script and an .emat given to SetObjectMaterial. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "b3d8073f7caf164b2e7668eb022cb37b17e458b44f3b37b14a56d44b65ec7f10",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7051db93b6002af5f26d61549ca90449f6e9a75ab9b16f3c415c4a1c43e50180",
+      "output_hash": "b3d8073f7caf164b2e7668eb022cb37b17e458b44f3b37b14a56d44b65ec7f10",
       "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "source_verified"
@@ -29926,10 +29976,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "suppressor-soundindex-grip@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What another player sees and hears of a suppressor and a compensator, by distance, and what infected hear, measured in game. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "ec8cf6543834c892c3ff0da58739cf20cc1071abe9158098057521bd7942001b",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ae6eecdfbc5b92e7ce8a780bed1d4e70cae849d698a5791b3a37a9a52fece262",
+      "output_hash": "ec8cf6543834c892c3ff0da58739cf20cc1071abe9158098057521bd7942001b",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -35941,10 +36001,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "dayz-mcp-2-1@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Claims of the photographs and recordings of 2026-12-29 and line ranges moved with the diff. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "02aba32cbc3d4deff7aaee614cec082c578aa644bb4973976e1d02ef38745433",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-open-questions@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7b0ac7f8ab46937c110a6fecff8d52c759ef25cfc46f42161b72a47f4cfdf862",
+      "output_hash": "02aba32cbc3d4deff7aaee614cec082c578aa644bb4973976e1d02ef38745433",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

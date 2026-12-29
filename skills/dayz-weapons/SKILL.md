@@ -129,16 +129,35 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
       3.3 dB quieter than with no part and the same as with `PistolSuppressor` (0.0 dB apart, and 1.7 dB between their
       spectra, as much as one shot differs from the next), and 0 of 41 frames of the burst showed a flash. With
       `soundIndex=0` and its own `MuzzleFlash`, the same part was 0.0 dB from the bare gun and 19 of 41 frames showed a
-      flash, as many as with no part. An `MP5K` with `MP5_Compensator`: -0.2 dB. Not measured: the value 2, what
-      another player hears, and the shot from far away or indoors. claim: CLAIM-WPN-SOUNDINDEX-130
+      flash, as many as with no part. An `MP5K` with `MP5_Compensator`: -0.2 dB. The value 2 plays the second row: the
+      same part with only that number changed was 2.3 dB quieter than the bare gun and sounded like
+      `ImprovisedSuppressor` (-2.4 dB, 1.1 dB between their spectra). claim: CLAIM-WPN-SOUNDINDEX-130
+    - **Other players see and hear what the shooter does, and distance widens the gap.** `[VERIFIED in-game]` Same
+      build and day, a second survivor firing, recorded in the game of the one who listens, three shots per case. At
+      1.3 m: with `soundIndex=0` and its own flash, the flash of the bare gun and +0.2 dB; with the inherited 1, no
+      flash and -3.1 dB. `PistolSuppressor`: -2.7 dB at 1.3 m, -7.6 at 30 m and lost in the ambience from 100 m;
+      `ImprovisedSuppressor`: -2.4, -5.4, -2.4 at 100 m and lost at 300 m; the compensator that does not silence, within
+      1 dB of the bare gun up to 100 m, and heard as far as it at 300 and 600 m. Indoors the differences are those of
+      outdoors; fired indoors and heard outside at 33 m, -10.8, about -7 and -0.2 dB. The shooter was moved by the
+      server, with the RPC of the next point; two real clients were not tried. claim: CLAIM-WPN-SUPPRESSOR-REMOTE-130
+    - **To see another survivor shoot without a second player, send the event yourself.** The server forwards the
+      events of a gun only for a real player (`INSTANCETYPE_SERVER`, `weapon_base.c:1262-1277`): nine shots of a
+      survivor made with `CreateObjectEx` reached the client as none. The same event sent by RPC to
+      `DayZPlayerInventory.OnEventForRemoteWeapon` (`dayzplayerinventory.c:4386`), which receives those of real
+      players, was seen and heard. claim: CLAIM-WPN-REMOTE-SHOT-RPC-130
     - **The model of the part does not need the point `usti hlavne`**, which neither vanilla compensator has. The flash
       is placed at that point of the part plus `positionOffset[]`
       (`P:\scripts\4_world\entities\weaponparticles.c:194-195`). With no such point the offset counts from the origin
       of the part's model, in the model's own axes, and has to reach its front face: `{0,0.075,0}` in that compensator.
       claim: CLAIM-WPN-MUZZLE-FLASH-OFFSET-130
     - **The noise for infected is a separate property, `noiseShootModifier`**: 0 in that compensator and in
-      `MP5_Compensator`, which do not write it, and -0.93 in `PistolSuppressor` (`muzzle\config.cpp:1182`). Read from
-      the config in the running game, not tried with infected. claim: CLAIM-WPN-NOISE-SHOOT-MODIFIER-130
+      `MP5_Compensator`, which do not write it, and -0.93 in `PistolSuppressor` (`muzzle\config.cpp:1182`).
+      `[VERIFIED in-game]` Eight infected with their backs turned, 15 to 115 m from a gun with `NoiseShoot` `strength=66`,
+      twice, 2026-12-29: with no part, or with a compensator, silenced to the ear or not, one shot roused all of them
+      up to 88 m (the one at 15 m came running, those at 45 to 75 m were alerted, the one at 88 m disturbed or alerted) and
+      neither of those at 100 and 115 m. With `ImprovisedSuppressor` (-0.85, `:841`) one shot roused none, and five brought
+      the one at 15 m running and disturbed the one at 30 m. With `PistolSuppressor`, none with one shot or with five.
+      claim: CLAIM-WPN-NOISE-SHOOT-MODIFIER-130
 12. **W-OPT1 — an optic that inherits a finished scope keeps that scope's `OpticsInfo`.** `[source_verified]`
     1.30.164484. In LFV_Arsenal 102 optics inherited `PSO11Optic` with no `OpticsInfo` of their own, so its red dots
     carried that scope's zoom (`opticsZoomMin="0.3926/4*5/4"`,

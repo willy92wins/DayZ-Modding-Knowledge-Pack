@@ -153,7 +153,9 @@ MatPBR {
 GGX reference lit by the same sun and the same environment image. Errors are screen levels, 0 to 255.
 
 **The pair works without Workbench.** Put `x.emat` next to `x.rvmat` (the `CalmWater` stub) in the same PBO and assign the `.rvmat` to
-the selection. No import and no Resource ID: a plain path to a `.paa` is enough, with `/` or with `\`.
+the selection. No import and no Resource ID: a plain path to a `.paa` is enough, with `/` or with `\`. At the root of the mod or in a folder of it, set by `hiddenSelectionsMaterials[]`, by `SetObjectMaterial` with the
+path of the `.rvmat` or on the face of the model: every way showed the picture (2026-12-29). Without the `.emat` the face is water: with something close behind it, it looks as if it were not there. A loose `x.emat` in
+`Graphics\Materials\water\` of the client's profile folder is found too when the mod has none, which saves a repack while trying numbers.
 
 ```
 MatPBR {
@@ -228,6 +230,9 @@ At night a sphere with a cube does not glow, and it answers to a spotlight.
 - **`MatSuper` is the `Super` shader with names instead of stages**: `AlbedoMap`, `DetailMap`, `MacroMap`, `ASMap`, `SMDIMap`, `EnvReflMap "dz/data/data/env_land_co.paa"`,
   `EmissiveMap`, `Color`, `Specular`, `SpecularPower` and `Emissive`. The reason to write one instead of an `.rvmat` is that a script can change its values while the
   game runs (`engine-visual-levers.md`, "Material values from script").
+- **Write `Specular` in every `MatSuper`: its default is a wide white glare of the sun.** With only an `AlbedoMap`, or with `Color` or nothing, a flat face in the midday sun comes out pure white with a halo, whatever the
+  picture: 21 slabs of 21, and the centre of the sphere with the same file is at 243 of 255. `Specular 0 0 0 1` brings the picture back. `SpecularPower 100` alone does not, and with `Specular 0.1 0.1 0.1 1` it is still washed
+  out (197 against 57 to 90 of the same picture in a `Super` `.rvmat`). With an `SMDIMap` of 1, 0.04, 0.3 the colours are pale, and right with `Specular 0.1 0.1 0.1 1` as well.
 - **Any `.emat` is dearer to draw than an `.rvmat`.** 30 copies of a model with 20 materials took 24 to 30 ms a frame against 8 to 13 (same file, "What a
   material costs to draw").
 
