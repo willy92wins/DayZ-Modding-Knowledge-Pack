@@ -53,6 +53,84 @@ class DiffTests(unittest.TestCase):
     def positive_document(self) -> dict:
         return self.render.render_document(THREE_CARDS, "populated")
 
+    def test_cli_report_alias_preserves_inputs(self):
+        import contextlib
+        import errno
+        import io
+        import os
+        for mode in ("observed", "malformed", "expected", "scenario", "scenario-relative", "implicit", "relative", "hardlink"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=REPO_ROOT) as directory:
+                root = Path(directory)
+                observed = root / "observed.json"
+                expected = root / "expected.json"
+                scenario = root / "scenario.json"
+                document = self.positive_document()
+                if mode == "implicit":
+                    document["scenario"] = scenario.relative_to(REPO_ROOT).as_posix()
+                observed.write_bytes(self.render.canonical_bytes(document) if mode != "malformed" else b"{")
+                expected.write_bytes(self.render.canonical_bytes(document))
+                scenario.write_bytes(b"{}")
+                args = ["--observed", str(observed)]
+                report = observed
+                if mode == "expected":
+                    args += ["--expected", str(expected)]
+                    report = expected
+                elif mode in ("scenario", "scenario-relative"):
+                    value = str(scenario) if mode == "scenario" else scenario.relative_to(REPO_ROOT).as_posix()
+                    args += ["--scenario", value]
+                    report = scenario
+                elif mode == "implicit":
+                    report = scenario
+                elif mode == "relative":
+                    (root / "sub").mkdir()
+                    report = root / "sub" / ".." / observed.name
+                elif mode == "hardlink":
+                    report = root / "alias.json"
+                    try:
+                        os.link(observed, report)
+                    except OSError as error:
+                        if error.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP) or getattr(error, "winerror", None) in (1, 50):
+                            self.skipTest(f"hardlinks unsupported: {error}")
+                        raise
+                snapshots = {path: path.read_bytes() for path in root.iterdir() if path.is_file()}
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    result = self.diff.main(args + ["--report", str(report)])
+                self.assertEqual({path: path.read_bytes() for path in snapshots}, snapshots)
+                self.assertEqual(result, 1)
+                self.assertIn("report must not overwrite", stdout.getvalue())
+                self.assertIn("findings=0 verdict=FAIL", stdout.getvalue())
+
+    def test_cli_report_stat_failure_does_not_write(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            observed = Path(directory) / "observed.json"
+            report = Path(directory) / "report.json"
+            observed.write_bytes(self.render.canonical_bytes(self.positive_document()))
+            report.write_bytes(b"old")
+            before = observed.read_bytes()
+            with patch.object(Path, "samefile", side_effect=PermissionError("denied")), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = self.diff.main(["--observed", str(observed), "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertIn("cannot compare report and observed file", stdout.getvalue())
+            self.assertEqual(observed.read_bytes(), before)
+            self.assertEqual(report.read_bytes(), b"old")
+
+    def test_cli_distinct_error_report_still_written(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as directory:
+            observed = Path(directory) / "observed.json"
+            report = Path(directory) / "report.json"
+            observed.write_bytes(b"{")
+            report.write_bytes(b"stale")
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = self.diff.main(["--observed", str(observed), "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertEqual(observed.read_bytes(), b"{")
+            self.assertEqual(json.loads(report.read_bytes())["verdict"], "FAIL")
+
     def defect_document(self) -> dict:
         with open(DEFECT_RENDER, "r", encoding="utf-8") as stream:
             return json.load(stream)
