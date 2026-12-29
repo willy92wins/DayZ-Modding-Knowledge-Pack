@@ -1002,6 +1002,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _file_identity(path: Path) -> tuple[int, int]:
+    info = path.stat()
+    return info.st_dev, info.st_ino
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     layout_roots = [Path(value) for value in args.layout_root]
@@ -1027,6 +1032,7 @@ def main(argv: list[str] | None = None) -> int:
             seen_outputs[out_path] = path
             output_paths[path] = out_path
 
+    input_identities: set[tuple[int, int]] | None = None
     for path in paths:
         doc = parse_file(
             path,
@@ -1039,12 +1045,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"OK {path} roots={stats['rootCount']} widgets={stats['widgetCount']} nodes={stats['nodeCount']}")
             continue
 
-        if args.out:
-            write_doc(doc, Path(args.out))
-        elif args.out_dir:
-            out_path = output_paths[path]
+        if args.out or args.out_dir:
+            out_path = Path(args.out) if args.out else output_paths[path]
+            # Initialize once, after parsing the current input and before writing.
+            # Include later inputs so an earlier output cannot overwrite one.
+            if input_identities is None:
+                input_identities = {_file_identity(source) for source in paths}
+            try:
+                out_identity = _file_identity(out_path)
+            except FileNotFoundError:
+                out_identity = None
+            if out_identity is not None and out_identity in input_identities:
+                raise SystemExit(f"refusing to overwrite input layout: {out_path}")
             write_doc(doc, out_path)
-            print(f"WROTE {out_path}")
+            if not args.out:
+                print(f"WROTE {out_path}")
         else:
             print(doc.to_json())
 
