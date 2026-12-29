@@ -485,7 +485,17 @@ def source_light(light: dict, normal, texels: dict, gathered):
 
 def to_screen(light: dict, radiance):
     """Screen level, 0 to 255, of a linear light."""
-    return np.interp(np.log(np.maximum(radiance, 1e-7)), light["curve"], _SCREEN)
+    clipped = np.maximum(radiance, 1e-7)
+    if (
+        type(radiance) is np.ndarray
+        and radiance.dtype == np.float64
+        and radiance.flags.c_contiguous
+        and radiance.ndim > 0
+    ):
+        clipped = np.log(clipped, out=clipped)
+    else:
+        clipped = np.log(clipped)
+    return np.interp(clipped, light["curve"], _SCREEN)
 
 
 # --- picture -----------------------------------------------------------------
