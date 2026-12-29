@@ -968,6 +968,33 @@ def write_doc(doc: LayoutDoc, out_path: Path) -> None:
     out_path.write_text(doc.to_json() + "\n", encoding="utf-8")
 
 
+def _strictly_encodable(text: str, encoding: str | None) -> bool:
+    if encoding is None:
+        return True
+    try:
+        text.encode(encoding, errors="strict")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _write_status(text: str) -> None:
+    encoding = getattr(sys.stdout, "encoding", None)
+    if encoding is not None and not _strictly_encodable(text, encoding):
+        # Display nonrepresentable status characters explicitly, not as '?'.
+        text = text.encode(encoding, errors="backslashreplace").decode(encoding)
+    sys.stdout.write(text + "\n")
+
+
+def _write_json_stdout(doc: LayoutDoc) -> None:
+    text = doc.to_json()
+    encoding = getattr(sys.stdout, "encoding", None)
+    if not _strictly_encodable(text, encoding):
+        # Backslashreplace can emit escapes that are not valid JSON.
+        text = json.dumps(doc.to_dict(), ensure_ascii=True, indent=2, sort_keys=True)
+    sys.stdout.write(text + "\n")
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Parse DayZ .layout files into renderer v2 LayoutDoc JSON.",
@@ -1042,7 +1069,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         if args.check:
             stats = collect_stats(doc.roots)
-            print(f"OK {path} roots={stats['rootCount']} widgets={stats['widgetCount']} nodes={stats['nodeCount']}")
+            _write_status(
+                f"OK {path} roots={stats['rootCount']} widgets={stats['widgetCount']} "
+                f"nodes={stats['nodeCount']}"
+            )
             continue
 
         if args.out or args.out_dir:
@@ -1059,9 +1089,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit(f"refusing to overwrite input layout: {out_path}")
             write_doc(doc, out_path)
             if not args.out:
-                print(f"WROTE {out_path}")
+                _write_status(f"WROTE {out_path}")
         else:
-            print(doc.to_json())
+            _write_json_stdout(doc)
 
     return 0
 

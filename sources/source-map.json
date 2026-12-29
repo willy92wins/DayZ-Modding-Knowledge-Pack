@@ -46058,10 +46058,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "4e4a0652a36ba24f5f6936c4fe7ada93ab85a46b",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek CLI proposal adapted; raw stdout/stderr subprocess tests in UTF-8/CP1252 strict and permissive modes, verified JSON values and two-input status/artifact behavior, Windows red and Linux full UI green.",
+          "license": "MIT",
+          "source_hash": "5713a9f2edef81759b3ef1f76b2b289165f46f42e287cd6d1192eac7abbbc1f6",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "3e77fb06c36a92edfa934b2c2a849b562417db61",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e74427bc6b5b9e158d727ea72fd5263cb40c97c2a38ee3d04ed96913e3c1ca44",
+      "output_hash": "5713a9f2edef81759b3ef1f76b2b289165f46f42e287cd6d1192eac7abbbc1f6",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46974,10 +46984,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "4d3e9235964e86082a1e069e79590df6fc70c286",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek CLI proposal adapted; raw stdout/stderr subprocess tests in UTF-8/CP1252 strict and permissive modes, verified JSON values and two-input status/artifact behavior, Windows red and Linux full UI green.",
+          "license": "MIT",
+          "source_hash": "eec7f33f443b93b1e5223c1b8172942d18d510af1be442f1dca3c686df891d09",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "3e77fb06c36a92edfa934b2c2a849b562417db61",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4ad022589b740ad6e1b1e7ce68a578c49fe6378460c38b6848f324ccd399a4aa",
+      "output_hash": "eec7f33f443b93b1e5223c1b8172942d18d510af1be442f1dca3c686df891d09",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
