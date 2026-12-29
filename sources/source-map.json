@@ -27298,10 +27298,20 @@
           "source_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
           "source_revision": "95b9d7a36198ee364febffbbc0f40c0d70d47203",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek R2 guarded stock panel formatting, exact synthetic output and callback parity, paired offline timings.",
+          "license": "MIT",
+          "source_hash": "97c28e3fa6866ca4a69a0de174aca391a91cf1e1641c8ef4e2aca73d27884401",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
+          "source_revision": "a655683b02f979eceb298be6ae5c340ced7b0b89",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "acb1a606a9dfd8dc9fc4420ef5009efc67f49d0650ac6f21c00594663e9147da",
+      "output_hash": "97c28e3fa6866ca4a69a0de174aca391a91cf1e1641c8ef4e2aca73d27884401",
       "output_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -27320,10 +27330,20 @@
           "source_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
           "source_revision": "95b9d7a36198ee364febffbbc0f40c0d70d47203",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored frozen byte digests, callback ordering and dynamic default regression checks, actual red R1 and green R2.",
+          "license": "MIT",
+          "source_hash": "fa2636e102e7b84c8d2bbb06d6a5481440a21dfac2b2168e47217264151f0a6e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
+          "source_revision": "a655683b02f979eceb298be6ae5c340ced7b0b89",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "26a4418b9e421b9eff696230805f4a2b6813058aa8af23028589adfb54b69474",
+      "output_hash": "fa2636e102e7b84c8d2bbb06d6a5481440a21dfac2b2168e47217264151f0a6e",
       "output_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "offline_tested"

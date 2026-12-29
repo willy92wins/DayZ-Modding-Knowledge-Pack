@@ -10,6 +10,7 @@ runtime with ui_set_text / FindAnyWidget. No #STR_ keys.
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from pathlib import Path
@@ -147,13 +148,21 @@ def text_proportion_for(row_h, panel_height):
     return scaled
 
 
-def emit_text_widget(name, x, y, w, h, color, proportion):
+def _emit_text_widget_impl(name, x, y, w, h, color, proportion, preformatted):
     return [
         f"            TextWidgetClass {name} {{",
         f'                name "{name}"',
         "                ignorepointer 1",
-        f"                position {fmt_num(x)} {fmt_num(y)}",
-        f"                size {fmt_num(w)} {fmt_num(h)}",
+        (
+            f"                position {x} {y}"
+            if preformatted
+            else f"                position {fmt_num(x)} {fmt_num(y)}"
+        ),
+        (
+            f"                size {w} {h}"
+            if preformatted
+            else f"                size {fmt_num(w)} {fmt_num(h)}"
+        ),
         "                hexactpos 0",
         "                vexactpos 0",
         "                hexactsize 0",
@@ -163,9 +172,62 @@ def emit_text_widget(name, x, y, w, h, color, proportion):
         f'                "text color" {color}',
         '                "text halign" left',
         '                "text valign" center',
-        f"                text_proportion {fmt_tp(proportion)}",
+        (
+            f"                text_proportion {proportion}"
+            if preformatted
+            else f"                text_proportion {fmt_tp(proportion)}"
+        ),
         "            }",
     ]
+
+
+def emit_text_widget(name, x, y, w, h, color, proportion):
+    return _emit_text_widget_impl(name, x, y, w, h, color, proportion, False)
+
+
+def _is_plain_float(value):
+    return type(value) is float and math.isfinite(value)
+
+
+def _fast_rows_eligible(row_rects, is_info, height):
+    if not _is_plain_float(height):
+        return False
+    if not _is_plain_float(LADDER_ROW_H):
+        return False
+    if type(FONT) is not str or type(COLOR_BODY) is not str:
+        return False
+    if is_info:
+        if type(COLOR_LABEL) is not str:
+            return False
+        if not (
+            _is_plain_float(LABEL_W)
+            and _is_plain_float(VALUE_X)
+            and _is_plain_float(VALUE_W)
+        ):
+            return False
+
+    it = iter(row_rects)
+    first = next(it)
+    if type(first) is not tuple or len(first) != 4:
+        return False
+    rx0, ry0, rw0, rh0 = first
+    if not (
+        _is_plain_float(rx0)
+        and _is_plain_float(ry0)
+        and _is_plain_float(rw0)
+        and _is_plain_float(rh0)
+    ):
+        return False
+    isfinite = math.isfinite
+    for row in it:
+        if type(row) is not tuple or len(row) != 4:
+            return False
+        rx, ry, rw, rh = row
+        if rx is not rx0 or rw is not rw0 or rh is not rh0:
+            return False
+        if type(ry) is not float or not isfinite(ry):
+            return False
+    return True
 
 
 def generate_layout(kind, rows, title=None, width=None, height=None, x=None, y=None):
@@ -235,25 +297,65 @@ def generate_layout(kind, rows, title=None, width=None, height=None, x=None, y=N
         tp = text_proportion_for(th, height)
         lines.extend(emit_text_widget("TitleText", tx, ty, tw, th, COLOR_TITLE, tp))
 
-    for i, (rx, ry, rw, rh) in enumerate(row_rects):
-        tp = text_proportion_for(rh, height)
-        if kind == KIND_INFO:
-            lines.extend(
-                emit_text_widget(
-                    f"Label{i}", rx, ry, LABEL_W, rh, COLOR_LABEL, tp
+    used_fast_rows = False
+    if type(kind) is str and type(row_rects) is list and row_rects:
+        is_info = kind == KIND_INFO
+        if _fast_rows_eligible(row_rects, is_info, height):
+            used_fast_rows = True
+            rx0, _, rw0, rh0 = row_rects[0]
+            row_h_text = fmt_num(rh0)
+            row_tp_text = fmt_tp(text_proportion_for(rh0, height))
+            if is_info:
+                label_x_text = fmt_num(rx0)
+                label_w_text = fmt_num(LABEL_W)
+                value_x_text = fmt_num(VALUE_X)
+                value_w_text = fmt_num(VALUE_W)
+            else:
+                feed_x_text = fmt_num(rx0)
+                feed_w_text = fmt_num(rw0)
+            for i, (_rx, ry, _rw, _rh) in enumerate(row_rects):
+                y_text = fmt_num(ry)
+                if is_info:
+                    lines.extend(
+                        _emit_text_widget_impl(
+                            f"Label{i}", label_x_text, y_text, label_w_text,
+                            row_h_text, COLOR_LABEL, row_tp_text, True
+                        )
+                    )
+                    lines.extend(
+                        _emit_text_widget_impl(
+                            f"Value{i}", value_x_text, y_text, value_w_text,
+                            row_h_text, COLOR_BODY, row_tp_text, True
+                        )
+                    )
+                else:
+                    lines.extend(
+                        _emit_text_widget_impl(
+                            f"FeedLine{i}", feed_x_text, y_text, feed_w_text,
+                            row_h_text, COLOR_BODY, row_tp_text, True
+                        )
+                    )
+
+    if not used_fast_rows:
+        for i, (rx, ry, rw, rh) in enumerate(row_rects):
+            tp = text_proportion_for(rh, height)
+            if kind == KIND_INFO:
+                lines.extend(
+                    emit_text_widget(
+                        f"Label{i}", rx, ry, LABEL_W, rh, COLOR_LABEL, tp
+                    )
                 )
-            )
-            lines.extend(
-                emit_text_widget(
-                    f"Value{i}", VALUE_X, ry, VALUE_W, rh, COLOR_BODY, tp
+                lines.extend(
+                    emit_text_widget(
+                        f"Value{i}", VALUE_X, ry, VALUE_W, rh, COLOR_BODY, tp
+                    )
                 )
-            )
-        else:
-            lines.extend(
-                emit_text_widget(
-                    f"FeedLine{i}", rx, ry, rw, rh, COLOR_BODY, tp
+            else:
+                lines.extend(
+                    emit_text_widget(
+                        f"FeedLine{i}", rx, ry, rw, rh, COLOR_BODY, tp
+                    )
                 )
-            )
 
     lines.extend(
         [
