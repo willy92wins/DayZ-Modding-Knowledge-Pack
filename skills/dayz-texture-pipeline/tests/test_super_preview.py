@@ -518,3 +518,92 @@ def test_ball_grid_provider_warning_sequence_matches_dense(
     assert got_kind == want_kind == "ok"
     _assert_ball_exact(got, want)
     assert got_warnings == want_warnings
+
+
+
+def _reference_to_screen(light, radiance):
+    return np.interp(np.log(np.maximum(radiance, 1e-7)), light["curve"], sp._SCREEN)
+
+
+@pytest.mark.parametrize("mode", ["warn", "raise"])
+def test_to_screen_exact_stock_and_fallback_bits(mode):
+    special = np.array([0x7ff8000000000034, 0xfff8000000000042,
+                        0x7ff0000000000001, 0xfff0000000000123], dtype=np.uint64).view(np.float64)
+    arr = np.concatenate([np.array([0., -0., -1., 1e-7,
+                          np.nextafter(1e-7, 0.), np.nextafter(1e-7, 1.),
+                          np.nextafter(0., 1.), np.finfo(float).max, np.inf, -np.inf]), special])
+    rng = np.random.default_rng(42)
+    stock = rng.choice(arr, (32, 3))
+    readonly = stock.copy()
+    readonly.setflags(write=False)
+    cases = [arr, arr[::2], arr[::-1], arr[:0], stock, stock.T, stock[:, ::-1],
+             np.asfortranarray(stock), np.broadcast_to(stock[:1], stock.shape),
+             readonly, np.array(1.), np.float64(3), 1.0, [], [1, 2], (1, 2),
+             np.array([1., 2.], dtype=np.float32), np.array([1., 2.], dtype=">f8"),
+             np.array([0, 2]), np.array([True, False]), np.array([1+1j]),
+             np.array([1., 2.], dtype=object)]
+    def outcome(fn, v):
+        with warnings.catch_warnings(record=True) as caught, np.errstate(all=mode):
+            warnings.simplefilter("always")
+            try:
+                x = np.asarray(fn(NOON, v))
+                result = (x.shape, x.dtype.str, x.strides, x.tobytes())
+            except Exception as exc:
+                result = (type(exc), exc.args)
+            return result, [(w.category, str(w.message)) for w in caught]
+    for value in cases:
+        before = value.tobytes() if isinstance(value, np.ndarray) else None
+        assert outcome(sp.to_screen, value) == outcome(_reference_to_screen, value)
+        if before is not None:
+            assert value.tobytes() == before
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_to_screen_subclass_retained_array_and_light_lookup(fail):
+    def run(fn):
+        trace = []
+        class Custom(np.ndarray):
+            def __array_ufunc__(self, ufunc, method, *inputs, **kw):
+                assert ufunc is np.maximum and method == "__call__"
+                trace.append("maximum")
+                return self.retained
+        class Light:
+            def __getitem__(self, key):
+                trace.append(key)
+                if fail:
+                    raise RuntimeError("curve")
+                return NOON[key]
+        v = np.ones(3).view(Custom)
+        v.retained = np.array([1., 2., 3.])
+        before = v.retained.tobytes()
+        try:
+            out = fn(Light(), v).tobytes()
+        except RuntimeError as exc:
+            out = exc.args
+        assert v.retained.tobytes() == before
+        return out, trace
+    assert run(sp.to_screen) == run(_reference_to_screen)
+
+
+@pytest.mark.parametrize("size, with_source", [(64, False), (128, False), (64, True)])
+def test_to_screen_preview_png_matches_original(monkeypatch, size, with_source):
+    import io
+    rng = np.random.default_rng(42)
+    n = 16
+    material = _material(env=[rng.uniform(.1, .8, (4, 4, 3))])
+    material.update({"co": rng.uniform(.08, .6, (n, n, 3)),
+                     "g": rng.uniform(.05, .35, (n, n, 1)),
+                     "b": rng.uniform(.3, .9, (n, n, 1)),
+                     "as": rng.uniform(.6, 1, (n, n, 1)),
+                     "nohq": np.broadcast_to(np.array([.5, .5, 1.]), (n, n, 3)).copy()})
+    source = ({"base": material["co"], "metal": np.full((n, n, 1), .2),
+               "rough": np.full((n, n, 1), .6), "ao": material["as"]}
+              if with_source else None)
+    def png():
+        im, errors = sp.preview(material, source=source, size=size)
+        stream = io.BytesIO()
+        im.save(stream, format="PNG")
+        return im.tobytes(), stream.getvalue(), errors
+    got = png()
+    monkeypatch.setattr(sp, "to_screen", _reference_to_screen)
+    assert png() == got
