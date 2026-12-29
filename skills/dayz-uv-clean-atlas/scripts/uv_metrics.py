@@ -181,8 +181,11 @@ def draw_layout(obj, path, size=1400):
     image_type = getattr(getattr(bpy, "types", None), "Image", None)
     if isinstance(image_type, type) and type(img) is image_type:
         set_pixels = getattr(img.pixels, "foreach_set", None)
-    if callable(set_pixels):
+    use_packed = callable(set_pixels)
+    if use_packed:
         from array import array
+        use_packed = array('f').itemsize == 4
+    if use_packed:
         fb = array('f', lut).tobytes()
         raw = bytearray(len(buf) * 4)
         for j in range(4):
