@@ -410,10 +410,66 @@ def audit_redistribution(
     )
 
 
+class _ManifestError(ValueError):
+    """Manifest syntax or basic shape failed before any corpus was scanned."""
+
+
+def _invalid_manifest_report(manifest_path: Path, message: str) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "command": "dayz-ui-lab corpus",
+        "manifest": str(manifest_path.as_posix()),
+        "corpora": [],
+        "totals": {
+            "corpora_declared": 0,
+            "corpora_measured": 0,
+            "layouts_found": 0,
+            "parse_ok": 0,
+            "parse_failed": 0,
+            "diagnostics": 0,
+        },
+        "provenance_audit": {
+            "tracked_layouts": 0,
+            "leaked": [],
+            "outside_first_party": [],
+            "third_party_layouts_compared": 0,
+        },
+        "findings": [finding("CORPUS-MANIFEST-INVALID", "", message)],
+        "verdict": "FAIL",
+    }
+
+
+def _reject_manifest_constant(_constant: str) -> None:
+    raise _ManifestError("manifest must contain valid JSON")
+
+
+def _manifest_entries(manifest_path: Path) -> list[dict[str, Any]]:
+    text = manifest_path.read_text(encoding="utf-8")
+    try:
+        manifest = json.loads(text, parse_constant=_reject_manifest_constant)
+    except json.JSONDecodeError:
+        raise _ManifestError("manifest must contain valid JSON") from None
+    if not isinstance(manifest, dict):
+        raise _ManifestError("manifest JSON root must be an object")
+    if "corpora" not in manifest or not isinstance(manifest["corpora"], list):
+        raise _ManifestError("manifest must declare an explicit corpora array")
+    entries = manifest["corpora"]
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise _ManifestError(f"corpora[{index}] must be a JSON object")
+        # These fields are read unconditionally by run or _measure_corpus.
+        for field in ("local_root_id", "corpus_id", "expected_layout_count", "expected_parse_ok"):
+            if field not in entry:
+                raise _ManifestError(f"corpora[{index}] is missing {field}")
+    return entries
+
+
 def run(pack_root: Path, manifest_path: Path) -> dict[str, Any]:
+    try:
+        entries = _manifest_entries(manifest_path)
+    except _ManifestError as exc:
+        return _invalid_manifest_report(manifest_path, str(exc))
     parse = _load_parser()
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    entries = list(manifest["corpora"])
 
     required: set[str] = set()
     for entry in entries:
