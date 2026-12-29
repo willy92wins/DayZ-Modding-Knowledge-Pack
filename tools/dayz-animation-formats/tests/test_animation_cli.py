@@ -1,5 +1,7 @@
 import hashlib
 import json
+import errno
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -136,3 +138,96 @@ def test_frozen_fixture_hashes_are_the_bytes_inspected():
         assert json.loads(result.stdout)["sha256"] == hashlib.sha256(
             path.read_bytes()
         ).hexdigest()
+
+
+def _fixture_copy(tmp_path):
+    destination = tmp_path / "copy.seanim"
+    destination.write_bytes((FIXTURES / "seanim-v1-full.seanim").read_bytes())
+    return destination
+
+
+def _assert_io_error(result, *forbidden):
+    assert result.returncode == 2
+    assert result.stderr == ""
+    value = json.loads(result.stdout)
+    assert set(value) == {"error"}
+    assert set(value["error"]) == {"code", "message", "offset"}
+    assert value["error"]["code"] == "ANIM_IO_ERROR"
+    assert result.stdout.endswith("\n")
+    for path in forbidden:
+        assert str(path) not in result.stdout
+
+
+@pytest.mark.parametrize("mode", ["same", "relative-output", "relative-input", "hardlink", "symlink"])
+def test_output_alias_preserves_animation_input(tmp_path, mode):
+    source = _fixture_copy(tmp_path)
+    original = source.read_bytes()
+    alias = source
+    if mode.startswith("relative"):
+        (tmp_path / "sub").mkdir()
+        alias = tmp_path / "sub" / ".." / source.name
+    elif mode in ("hardlink", "symlink"):
+        alias = tmp_path / "alias.seanim"
+        create = os.link if mode == "hardlink" else os.symlink
+        try:
+            create(source, alias)
+        except NotImplementedError:
+            pytest.skip(f"{mode} unsupported")
+        except OSError as error:
+            if error.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP) or getattr(error, "winerror", None) in (1, 50, 1314):
+                pytest.skip(f"{mode} unavailable: {error}")
+            raise
+    args = (alias, source) if mode == "relative-input" else (source, alias)
+    result = _run_cli("inspect", args[0], "--output", args[1])
+    _assert_io_error(result, source, alias)
+    assert source.read_bytes() == original
+    assert alias.read_bytes() == original
+
+
+def test_distinct_existing_output_still_succeeds(tmp_path):
+    source = _fixture_copy(tmp_path)
+    original = source.read_bytes()
+    destination = tmp_path / "output.json"
+    destination.write_bytes(b"old report")
+    stdout = _run_cli("inspect", source)
+    result = _run_cli("inspect", source, "--output", destination)
+    assert result.returncode == 0
+    assert result.stdout == result.stderr == ""
+    assert destination.read_bytes() == stdout.stdout.encode("utf-8")
+    assert source.read_bytes() == original
+
+
+def test_invalid_or_missing_input_precedes_output_guard(tmp_path):
+    source = tmp_path / "invalid.seanim"
+    original = b"not-a-format"
+    source.write_bytes(original)
+    result = _run_cli("inspect", source, "--output", source)
+    assert result.returncode == 2 and result.stderr == ""
+    assert json.loads(result.stdout)["error"]["code"] == "ANIM_FORMAT_UNSUPPORTED"
+    assert source.read_bytes() == original
+    missing = tmp_path / "missing.seanim"
+    result = _run_cli("inspect", missing, "--output", missing)
+    _assert_io_error(result, missing)
+    assert json.loads(result.stdout)["error"]["message"] == "could not read input file"
+    assert not missing.exists()
+
+
+def test_output_identity_stat_failure_preserves_existing_destination(tmp_path, monkeypatch, capsys):
+    import dayz_animation_formats.__main__ as cli
+    source = _fixture_copy(tmp_path)
+    before = source.read_bytes()
+    destination = tmp_path / "report.json"
+    destination.write_bytes(b"old report")
+    original_stat = Path.stat
+    def stat(path, *args, **kwargs):
+        if path == destination:
+            raise PermissionError("private path detail")
+        return original_stat(path, *args, **kwargs)
+    monkeypatch.setattr(Path, "stat", stat)
+    assert cli.main(["inspect", str(source), "--output", str(destination)]) == 2
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert json.loads(captured.out)["error"]["code"] == "ANIM_IO_ERROR"
+    assert "private path detail" not in captured.out
+    assert source.read_bytes() == before
+    assert destination.read_bytes() == b"old report"
