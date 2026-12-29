@@ -548,5 +548,139 @@ class CollectStatsTests(unittest.TestCase):
         self.assertEqual(sys.getrecursionlimit(), limit)
 
 
+class ParserOutputSafetyTests(unittest.TestCase):
+    SOURCE = b"FrameWidgetClass Root {\n    position 0 0\n    size 1 1\n}\n"
+
+    def _hardlink(self, source, alias):
+        import errno
+        import os
+        try:
+            os.link(source, alias)
+        except (AttributeError, NotImplementedError) as exc:
+            self.skipTest(f"hard links unavailable: {exc}")
+        except OSError as exc:
+            if (exc.errno not in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP)
+                    and getattr(exc, "winerror", None) not in (1, 50)):
+                raise
+            self.skipTest(f"hard links unsupported: {exc}")
+
+    def test_explicit_output_alias_is_refused(self) -> None:
+        import tempfile
+
+        for mode in ("direct", "relative", "hardlink"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir).resolve()
+                path = root / "a.layout"
+                path.write_bytes(self.SOURCE)
+                if mode == "direct":
+                    out = path
+                elif mode == "relative":
+                    (root / "nested").mkdir()
+                    out = root / "nested" / ".." / path.name
+                else:
+                    out = root / "alias.json"
+                    self._hardlink(path, out)
+                with self.assertRaisesRegex(SystemExit, "refusing to overwrite input layout"):
+                    parse.main([str(path), "--out", str(out)])
+                self.assertEqual(path.read_bytes(), self.SOURCE)
+                self.assertEqual(out.read_bytes(), self.SOURCE)
+
+    def test_batch_refuses_output_aliasing_later_input(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir).resolve()
+            a, b = root / "a.layout", root / "b.layout"
+            for path in (a, b):
+                path.write_bytes(self.SOURCE)
+            out_dir = root / "output"
+            out_dir.mkdir()
+            alias = out_dir / "a.layout.json"
+            self._hardlink(b, alias)
+            with self.assertRaisesRegex(SystemExit, "refusing to overwrite input layout"):
+                parse.main([str(a), str(b), "--layout-root", str(root), "--out-dir", str(out_dir)])
+            self.assertEqual(a.read_bytes(), self.SOURCE)
+            self.assertEqual(b.read_bytes(), self.SOURCE)
+            self.assertEqual(alias.read_bytes(), self.SOURCE)
+            self.assertFalse((out_dir / "b.layout.json").exists())
+
+    def test_identity_errors_propagate_and_batch_checks_are_linear(self) -> None:
+        import contextlib
+        import io
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir).resolve()
+            inputs = [root / f"layout-{index}.layout" for index in range(8)]
+            for path in inputs:
+                path.write_bytes(self.SOURCE)
+            out = root / "batch"
+            with patch.object(parse, "_file_identity", wraps=parse._file_identity) as checked:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(parse.main([*(str(p) for p in inputs),
+                                                "--layout-root", str(root), "--out-dir", str(out)]), 0)
+                self.assertEqual(checked.call_count, 2 * len(inputs))
+            with patch.object(parse, "_file_identity", side_effect=PermissionError("denied")):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(parse.main([str(inputs[0]), "--out", str(inputs[0]), "--check"]), 0)
+                with self.assertRaises(PermissionError):
+                    parse.main([str(inputs[0]), "--out", str(root / "not-created.json")])
+            self.assertFalse((root / "not-created.json").exists())
+            forbidden = root / "unwritable-output.json"
+            original_identity = parse._file_identity
+            seen = []
+
+            def fail_output_identity(path):
+                seen.append(path)
+                if path == forbidden:
+                    raise PermissionError("output stat denied")
+                return original_identity(path)
+
+            with patch.object(parse, "_file_identity", side_effect=fail_output_identity):
+                with self.assertRaisesRegex(PermissionError, "output stat denied"):
+                    parse.main([str(inputs[0]), "--out", str(forbidden)])
+            self.assertEqual(seen, [inputs[0].resolve(), forbidden])
+            self.assertFalse(forbidden.exists())
+            self.assertTrue(all(path.read_bytes() == self.SOURCE for path in inputs))
+
+    def test_valid_outputs_check_and_parser_errors_remain_unchanged(self) -> None:
+        import contextlib
+        import io
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir).resolve()
+            a, b = root / "a.layout", root / "b.layout"
+            for path in (a, b):
+                path.write_bytes(self.SOURCE)
+            expected = parse.parse_file(a).to_json() + "\n"
+            out = root / "preview.json"
+            out.write_text("old", encoding="utf-8")
+            self.assertEqual(parse.main([str(a), "--out", str(out)]), 0)
+            self.assertEqual(out.read_text(encoding="utf-8"), expected)
+            with contextlib.redirect_stdout(io.StringIO()) as capture:
+                self.assertEqual(parse.main([str(a), "--out", str(a), "--check"]), 0)
+            self.assertIn("OK ", capture.getvalue())
+            self.assertEqual(a.read_bytes(), self.SOURCE)
+            with contextlib.redirect_stdout(io.StringIO()) as capture:
+                self.assertEqual(parse.main([str(a)]), 0)
+            self.assertEqual(capture.getvalue(), expected)
+            out_dir = root / "batch"
+            with contextlib.redirect_stdout(io.StringIO()) as capture:
+                self.assertEqual(parse.main([str(a), str(b), "--layout-root", str(root), "--out-dir", str(out_dir)]), 0)
+            self.assertEqual(capture.getvalue().count("WROTE "), 2)
+            self.assertEqual((out_dir / "a.layout.json").read_text(encoding="utf-8"), expected)
+            self.assertEqual((out_dir / "b.layout.json").read_text(encoding="utf-8"), parse.parse_file(b).to_json() + "\n")
+            bad = root / "bad.layout"
+            bad.write_bytes(b"FrameWidgetClass Root {")
+            for dest in (bad, root / "bad.json"):
+                with self.assertRaises(parse.LayoutSyntaxError):
+                    parse.main([str(bad), "--out", str(dest)])
+            self.assertEqual(bad.read_bytes(), b"FrameWidgetClass Root {")
+            self.assertEqual(a.read_bytes(), self.SOURCE)
+            self.assertEqual(b.read_bytes(), self.SOURCE)
+
+
 if __name__ == "__main__":
     unittest.main()

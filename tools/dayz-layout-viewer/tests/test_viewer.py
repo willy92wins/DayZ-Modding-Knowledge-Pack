@@ -70,6 +70,45 @@ class LayoutViewerTests(unittest.TestCase):
         icon = widget_named(docs, "Icon")
         self.assertTrue(icon[0]["attrs"]["image0"][0].startswith("#(argb"))
 
+    def test_preview_title_preserves_literal_basename_and_json(self) -> None:
+        from html.parser import HTMLParser
+        import shutil
+
+        class TitleParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.in_title = False
+                self.parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "title":
+                    self.in_title = True
+
+            def handle_endtag(self, tag):
+                if tag == "title":
+                    self.in_title = False
+
+            def handle_data(self, data):
+                if self.in_title:
+                    self.parts.append(data)
+
+        for name, encoded in (("Panel &copy;.layout", "Panel &amp;copy;.layout"),
+                              ("Panel.layout", "Panel.layout")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp_dir:
+                path = Path(temp_dir) / name
+                shutil.copyfile(FIXTURE, path)
+                expected_docs = viewer.build_docs(path)
+                html = viewer.build_preview_html(path)
+                parsed = TitleParser()
+                parsed.feed(html)
+                parsed.close()
+                self.assertEqual("".join(parsed.parts), name + " -- DayZ layout preview (v2)")
+                self.assertEqual(viewports_from_html(html), expected_docs)
+                self.assertTrue(all(entry["doc"]["source"]["path"] == name
+                                    for entry in expected_docs))
+                self.assertEqual(html, viewer.TEMPLATE.replace("__TITLE__", encoded).replace(
+                    "/*__VIEWPORTS_JSON__*/", json.dumps(expected_docs, ensure_ascii=False)))
+
     def test_single_parse_preserves_complete_preview(self) -> None:
         parse = viewer.load_layout_parser()
         expected = [
@@ -129,6 +168,87 @@ class LayoutViewerTests(unittest.TestCase):
             self.assertEqual(node["attrs"]["visible"], [0])
         for node in shown_nodes:
             self.assertIs(node["geometry"]["visible"], True)
+
+    def test_helper_and_cli_refuse_existing_input_alias(self) -> None:
+        import errno
+        import os
+        import shutil
+
+        for mode in ("direct", "relative", "hardlink"):
+            for call in ("helper", "cli"):
+                with self.subTest(mode=mode, call=call), tempfile.TemporaryDirectory() as temp_dir:
+                    root = Path(temp_dir).resolve()
+                    path = root / "source.layout"
+                    shutil.copyfile(FIXTURE, path)
+                    before = path.read_bytes()
+                    if mode == "direct":
+                        alias = path
+                    elif mode == "relative":
+                        (root / "nested").mkdir()
+                        alias = root / "nested" / ".." / path.name
+                    else:
+                        alias = root / "alias.html"
+                        try:
+                            os.link(path, alias)
+                        except (AttributeError, NotImplementedError) as exc:
+                            self.skipTest(f"hard links unavailable: {exc}")
+                        except OSError as exc:
+                            unsupported = (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP)
+                            if (exc.errno not in unsupported
+                                    and getattr(exc, "winerror", None) not in (1, 50)):
+                                raise
+                            self.skipTest(f"hard links unsupported: {exc}")
+                    if call == "helper":
+                        with self.assertRaisesRegex(ValueError, "refusing to overwrite input layout"):
+                            viewer.write_preview(path, alias)
+                    else:
+                        stdout, stderr = io.StringIO(), io.StringIO()
+                        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                            result = viewer.main([str(path), "-o", str(alias)])
+                        self.assertEqual(result, 1)
+                        self.assertIn("refusing to overwrite input layout", stderr.getvalue())
+                        self.assertEqual(stdout.getvalue(), "")
+                    self.assertEqual(path.read_bytes(), before)
+                    self.assertEqual(alias.read_bytes(), before)
+
+    def test_distinct_preview_creation_and_replacement_are_unchanged(self) -> None:
+        import shutil
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            path = root / "source.layout"
+            shutil.copyfile(FIXTURE, path)
+            before = path.read_bytes()
+            expected = viewer.build_preview_html(path)
+            out = root / "new" / "nested" / "preview.html"
+            self.assertEqual(viewer.write_preview(path, out), out)
+            expected_bytes = out.read_bytes()
+            self.assertEqual(out.read_text(encoding="utf-8"), expected)
+            out.write_text("old preview", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(viewer.main([str(path), "-o", str(out)]), 0)
+            self.assertEqual(out.read_bytes(), expected_bytes)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_missing_and_invalid_source_diagnostics_remain_unchanged(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            missing = root / "missing.layout"
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(viewer.main([str(missing)]), 2)
+            self.assertIn("layout not found", stderr.getvalue())
+            self.assertEqual(stdout.getvalue(), "")
+            invalid = root / "invalid.layout"
+            invalid.write_text("FrameWidgetClass Root {", encoding="utf-8")
+            before = invalid.read_bytes()
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(viewer.main([str(invalid), "-o", str(invalid)]), 1)
+            self.assertTrue(stderr.getvalue())
+            self.assertNotIn("refusing to overwrite input layout", stderr.getvalue())
+            self.assertEqual(stdout.getvalue(), "")
+            self.assertEqual(invalid.read_bytes(), before)
 
     def test_cli_writes_preview_html(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

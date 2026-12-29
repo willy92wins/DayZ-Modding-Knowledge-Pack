@@ -956,12 +956,38 @@ def _print_report(report: dict[str, Any]) -> None:
     )
 
 
+def _check_report_destination(report: Path, source: Path, label: str) -> None:
+    try:
+        aliases = report.samefile(source)
+    except FileNotFoundError:
+        return
+    except OSError as error:
+        raise DiffError(f"cannot compare report and {label} file: {error}") from error
+    if aliases:
+        raise DiffError(f"report must not overwrite the {label} file")
+
+
 def main(argv: list[str] | None = None) -> int:
     report_path: Path | None = None
     try:
         arguments = _parser().parse_args(argv)
+        # Do not arm the error-report writer until explicit inputs are checked.
+        _check_report_destination(arguments.report, arguments.observed, "observed")
+        if arguments.expected is not None:
+            _check_report_destination(arguments.report, arguments.expected, "expected")
+        if arguments.scenario is not None:
+            _check_report_destination(
+                arguments.report, _scenario_path({}, arguments.scenario), "scenario"
+            )
         report_path = arguments.report
         observed = _read_render(arguments.observed, "observed")
+        if arguments.scenario is None:
+            # A successfully read render may name an implicit scenario.
+            report_path = None
+            _check_report_destination(
+                arguments.report, _scenario_path(observed, None), "scenario"
+            )
+            report_path = arguments.report
         expected = (
             _read_render(arguments.expected, "expected")
             if arguments.expected is not None

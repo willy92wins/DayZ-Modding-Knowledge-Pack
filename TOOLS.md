@@ -305,8 +305,29 @@ python tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py collide <layout> [--json]
 `diff.py` reports broken references, clipping, overlap and missing states per
 widget and scenario. `corpus.py` is the regression gate: it parses the pinned
 public corpora (VPP, Expansion, TraderPlus, TraderX) plus a first-party negative
-set — **376/376 layouts, zero diagnostics** — and audits that no third-party
-layout is redistributed with the pack.
+set — **376/376 layouts, zero diagnostics** (product-spec evidence,
+2026-07-28) — and audits that no third-party layout is redistributed with the
+pack.
+
+For this command, `--report <path>` writes a run receipt at that path (the
+parent directory must exist); completed reports exit 0 on PASS or 1 on FAIL.
+Local source roots are configured in `sources/local-roots.json`, which stays
+untracked: copy `sources/local-roots.example.json` and fill in the local paths.
+
+- `CORPUS-LOCAL-ROOTS-MISSING`: the local roots path is absent or not a file.
+- `CORPUS-LOCAL-ROOTS-INVALID`: invalid UTF-8 or JSON syntax.
+- `CORPUS-LOCAL-ROOTS-INVALID-SHAPE`: the document, or a present `roots`
+  member, is not a JSON object; an absent `roots` member is an empty mapping.
+- `CORPUS-LOCAL-ROOTS-INVALID-ENTRY`: a root entry is not an object, even if
+  optional; no partial root map is accepted.
+- `CORPUS-ROOT-ENV-UNSET`: a required root has no direct path and its
+  `path_env` does not supply a value. Check the environment variable.
+- `CORPUS-ROOT-MISSING`: a required corpus root is not configured or is not a
+  directory. An unmeasured corpus is not a PASS.
+
+Valid entries retain the existing `path`/`path_env` behavior. These diagnostics
+cover the local roots metadata; unrelated I/O errors and malformed fields
+within an entry retain their prior behavior.
 
 `widget_ids.py` gives the IDs by which a DayZ 1.30 layout variant addresses
 vanilla widgets (`Class "{id}" { Prefab "{id}" }`; how they are derived:

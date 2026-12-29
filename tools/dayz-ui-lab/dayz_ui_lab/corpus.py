@@ -78,10 +78,51 @@ def resolve_roots(
             )
         ]
 
-    document = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError:
+        return {}, [
+            finding(
+                "CORPUS-LOCAL-ROOTS-INVALID",
+                "",
+                "sources/local-roots.json is not valid UTF-8; no roots were read.",
+                str(path),
+            )
+        ]
+    except json.JSONDecodeError:
+        return {}, [
+            finding(
+                "CORPUS-LOCAL-ROOTS-INVALID",
+                "",
+                "sources/local-roots.json is not valid JSON; no roots were read.",
+                str(path),
+            )
+        ]
+    roots_config = document.get("roots", {}) if isinstance(document, dict) else None
+    if not isinstance(roots_config, dict):
+        return {}, [
+            finding(
+                "CORPUS-LOCAL-ROOTS-INVALID-SHAPE",
+                "",
+                "sources/local-roots.json must be a JSON object whose 'roots' "
+                "member, if present, is an object.",
+                str(path),
+            )
+        ]
+
     roots: dict[str, Path] = {}
     findings: list[dict[str, str]] = []
-    for root_id, config in document.get("roots", {}).items():
+    for root_id, config in roots_config.items():
+        if not isinstance(config, dict):
+            return {}, [
+                finding(
+                    "CORPUS-LOCAL-ROOTS-INVALID-ENTRY",
+                    "",
+                    "sources/local-roots.json must map each 'roots' entry to a "
+                    "JSON object; no roots were read.",
+                    str(path),
+                )
+            ]
         if "path" in config:
             roots[root_id] = Path(str(config["path"]))
             continue
@@ -369,10 +410,66 @@ def audit_redistribution(
     )
 
 
+class _ManifestError(ValueError):
+    """Manifest syntax or basic shape failed before any corpus was scanned."""
+
+
+def _invalid_manifest_report(manifest_path: Path, message: str) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "command": "dayz-ui-lab corpus",
+        "manifest": str(manifest_path.as_posix()),
+        "corpora": [],
+        "totals": {
+            "corpora_declared": 0,
+            "corpora_measured": 0,
+            "layouts_found": 0,
+            "parse_ok": 0,
+            "parse_failed": 0,
+            "diagnostics": 0,
+        },
+        "provenance_audit": {
+            "tracked_layouts": 0,
+            "leaked": [],
+            "outside_first_party": [],
+            "third_party_layouts_compared": 0,
+        },
+        "findings": [finding("CORPUS-MANIFEST-INVALID", "", message)],
+        "verdict": "FAIL",
+    }
+
+
+def _reject_manifest_constant(_constant: str) -> None:
+    raise _ManifestError("manifest must contain valid JSON")
+
+
+def _manifest_entries(manifest_path: Path) -> list[dict[str, Any]]:
+    text = manifest_path.read_text(encoding="utf-8")
+    try:
+        manifest = json.loads(text, parse_constant=_reject_manifest_constant)
+    except json.JSONDecodeError:
+        raise _ManifestError("manifest must contain valid JSON") from None
+    if not isinstance(manifest, dict):
+        raise _ManifestError("manifest JSON root must be an object")
+    if "corpora" not in manifest or not isinstance(manifest["corpora"], list):
+        raise _ManifestError("manifest must declare an explicit corpora array")
+    entries = manifest["corpora"]
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise _ManifestError(f"corpora[{index}] must be a JSON object")
+        # These fields are read unconditionally by run or _measure_corpus.
+        for field in ("local_root_id", "corpus_id", "expected_layout_count", "expected_parse_ok"):
+            if field not in entry:
+                raise _ManifestError(f"corpora[{index}] is missing {field}")
+    return entries
+
+
 def run(pack_root: Path, manifest_path: Path) -> dict[str, Any]:
+    try:
+        entries = _manifest_entries(manifest_path)
+    except _ManifestError as exc:
+        return _invalid_manifest_report(manifest_path, str(exc))
     parse = _load_parser()
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    entries = list(manifest["corpora"])
 
     required: set[str] = set()
     for entry in entries:
@@ -423,10 +520,44 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _report_overlap_label(
+    report_path: Path, inputs: tuple[tuple[str, Path], ...]
+) -> str | None:
+    def identity(path: Path) -> os.stat_result | None:
+        try:
+            return path.stat()
+        except FileNotFoundError:
+            return None
+
+    report = identity(report_path)
+    if report is None:
+        return None
+    for label, path in inputs:
+        source = identity(path)
+        if source is not None and os.path.samestat(report, source):
+            return label
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
     pack_root = Path(args.root).resolve()
     manifest_path = Path(args.manifest) if args.manifest else DEFAULT_MANIFEST
+    report_path = Path(args.report) if args.report else None
+    if report_path is not None:
+        try:
+            overlap = _report_overlap_label(report_path, (
+                ("manifest", manifest_path),
+                ("local-roots", pack_root / "sources" / "local-roots.json"),
+            ))
+        except OSError:
+            print("  CORPUS-REPORT-CHECK-FAILED | - | cannot compare report and corpus inputs")
+            print("verdict=FAIL")
+            return 1
+        if overlap is not None:
+            print(f"  CORPUS-REPORT-CONFLICT | - | report must not overwrite the {overlap} input")
+            print("verdict=FAIL")
+            return 1
 
     report = run(pack_root, manifest_path)
 
@@ -457,8 +588,8 @@ def main(argv: list[str] | None = None) -> int:
     for item in report["findings"]:
         print(f"  {item['code']} | {item['corpus_id'] or '-'} | {item['message']} | {item['evidence']}")
 
-    if args.report:
-        Path(args.report).write_bytes(
+    if report_path is not None:
+        report_path.write_bytes(
             (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         )
 

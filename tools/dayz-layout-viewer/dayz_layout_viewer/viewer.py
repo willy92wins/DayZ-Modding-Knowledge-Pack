@@ -10,6 +10,7 @@ This is a structural approximation, not the engine's widget rasterizer.
 from __future__ import annotations
 
 import argparse
+import html
 import importlib.util
 import json
 import sys
@@ -103,14 +104,26 @@ def build_docs(layout_path: Path) -> list[dict[str, Any]]:
 
 def build_preview_html(layout_path: Path) -> str:
     docs = build_docs(layout_path)
-    return TEMPLATE.replace("__TITLE__", layout_path.name).replace(
+    title = html.escape(layout_path.name, quote=False)
+    return TEMPLATE.replace("__TITLE__", title).replace(
         "/*__VIEWPORTS_JSON__*/",
         json.dumps(docs, ensure_ascii=False),
     )
 
 
+def _same_existing_file(layout_path: Path, out_path: Path) -> bool:
+    try:
+        return out_path.samefile(layout_path)
+    except FileNotFoundError:
+        return False
+
+
 def write_preview(layout_path: Path, out_path: Path) -> Path:
     html = build_preview_html(layout_path)
+    if _same_existing_file(layout_path, out_path):
+        raise ValueError(
+            f"refusing to overwrite input layout {layout_path} with {out_path}"
+        )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
     return out_path
@@ -149,6 +162,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     out_path = Path(args.out) if args.out else layout_path.with_suffix(".preview.html")
+    if _same_existing_file(layout_path, out_path):
+        print(
+            f"refusing to overwrite input layout {layout_path} with {out_path}",
+            file=sys.stderr,
+        )
+        return 1
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
     print(

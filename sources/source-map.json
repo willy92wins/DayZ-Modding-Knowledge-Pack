@@ -5271,10 +5271,30 @@
           "source_path": "TOOLS.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Document the existing UI corpus report exit contract and root metadata failure codes from merged #436-#438, and identify historical corpus evidence date. Verified against code and synthetic corpus tests; no new corpus or engine measurements.",
+          "license": "MIT",
+          "source_hash": "25201466b3b94ca4fc40b91f8d968d43fb8fdc7cc4fa55be5b022be5ad008300",
+          "source_id": "pack-r22-authored",
+          "source_path": "TOOLS.md",
+          "source_revision": "aef853ecf645fc52f62de39b5fe351a817e759b0",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 doc review follow-up: synthetic directory at local-roots path and unset required environment variable confirmed existing diagnostics; no code or native changes.",
+          "license": "MIT",
+          "source_hash": "4acea8d16a64ae429fa2ed52003f25d505f0d63fa6f0c9d36c15d6c2299a0dcc",
+          "source_id": "pack-r22-authored",
+          "source_path": "TOOLS.md",
+          "source_revision": "0afc335ec40a0aba3ec823a7972ea304a7c1c144",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f369efed61a7867c15df410d4949b117d336b0f65d8abaccc559c852a10b5b1a",
+      "output_hash": "4acea8d16a64ae429fa2ed52003f25d505f0d63fa6f0c9d36c15d6c2299a0dcc",
       "output_path": "TOOLS.md",
       "routing_artifact_id": "root/tools-index",
       "verification_level": "cross_checked"
@@ -7528,10 +7548,20 @@
           "source_path": "packctl/api_index.py",
           "source_revision": "60c3dbadceafa7f9daa067b4ff2db913bb1bdf0e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary documentation comment span batching and regression tests; local DeepSeek proposal independently validated offline by Dot; no runtime or policy change.",
+          "license": "MIT",
+          "source_hash": "788a97daa6781ce8614540bfb3755225fca19f65a135a5b9c867dc9e48ccaab8",
+          "source_id": "pack-r22-authored",
+          "source_path": "packctl/api_index.py",
+          "source_revision": "31328a9a2fabc10ce48a2bfd599fcc755b9002c9",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "55db14ca24214dd8cda276811de66dc3432501dba503fb4eb3fb792b9842f39f",
+      "output_hash": "788a97daa6781ce8614540bfb3755225fca19f65a135a5b9c867dc9e48ccaab8",
       "output_path": "packctl/api_index.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -24522,10 +24552,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
           "source_revision": "5c16d0adbfd6da31daa0f4200852dac53d85e4db",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative texture luma memory optimization; local DeepSeek R2 corrected fallback call count/lifetime; Dot verified exact stock outputs, fallback tests, traced allocations and paired offline image-analysis measurements. No game or FPS claim.",
+          "license": "MIT",
+          "source_hash": "85777cf231fade94642cb8fc773dd776e0e95a603c01319d2493ea713d2df86d",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
+          "source_revision": "e523f6521da4b8d793f02660c8d49a688c120c65",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "90a4fcab735110bc855284f334e290fdef6e52e67bb3b3e5d2df63c85993094e",
+      "output_hash": "85777cf231fade94642cb8fc773dd776e0e95a603c01319d2493ea713d2df86d",
       "output_path": "skills/dayz-texture-pipeline/scripts/normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24574,10 +24614,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
           "source_revision": "5c16d0adbfd6da31daa0f4200852dac53d85e4db",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative texture luma memory optimization; local DeepSeek R2 corrected fallback call count/lifetime; Dot verified exact stock outputs, fallback tests, traced allocations and paired offline image-analysis measurements. No game or FPS claim.",
+          "license": "MIT",
+          "source_hash": "ef7eb2a8995bc268bd18f71ebe96f9d447c3031d09dd0cb83894a0ab695bf4a9",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
+          "source_revision": "e523f6521da4b8d793f02660c8d49a688c120c65",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "afb5e97868f3191e0ce00c39202963608d10fdc6a96ffc60f53f871a2b2ad9d2",
+      "output_hash": "ef7eb2a8995bc268bd18f71ebe96f9d447c3031d09dd0cb83894a0ab695bf4a9",
       "output_path": "skills/dayz-texture-pipeline/tests/test_normal_convention.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25316,10 +25366,20 @@
           "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
           "source_revision": "d8337f058c91a25bca99df564b49ea70bb65d389",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative preview tone mapping, local DeepSeek proposed narrow exact ndarray temporary reuse. Dot verified exact stock parity, warnings/exceptions and input preservation, custom callback cases, full PNG and paired offline helper timings. No end-to-end speed or game/FPS claim.",
+          "license": "MIT",
+          "source_hash": "4f967662b4d4925f44412730bdff7b866232fa27e701206f6f1e64b15c07f629",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
+          "source_revision": "c255c505049c806a775509fbb97d1086cc801001",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f979d787ec4c43dcc5105f40e2114ce267db863e8ea0f0d455f8d9d12a8dfeeb",
+      "output_hash": "4f967662b4d4925f44412730bdff7b866232fa27e701206f6f1e64b15c07f629",
       "output_path": "skills/dayz-texture-pipeline/scripts/super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25780,10 +25840,20 @@
           "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
           "source_revision": "d8337f058c91a25bca99df564b49ea70bb65d389",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative preview tone mapping, local DeepSeek proposed narrow exact ndarray temporary reuse. Dot verified exact stock parity, warnings/exceptions and input preservation, custom callback cases, full PNG and paired offline helper timings. No end-to-end speed or game/FPS claim.",
+          "license": "MIT",
+          "source_hash": "509963369a257f2f76af3d3dccbc7047a773bab6639d31d5611f00ef5594162f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
+          "source_revision": "c255c505049c806a775509fbb97d1086cc801001",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1ff8bbaaec9a2ed74848d7c0a60d59282dad59e966f6ac8be72e0ea24f367de8",
+      "output_hash": "509963369a257f2f76af3d3dccbc7047a773bab6639d31d5611f00ef5594162f",
       "output_path": "skills/dayz-texture-pipeline/tests/test_super_preview.py",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -27308,10 +27378,20 @@
           "source_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
           "source_revision": "95b9d7a36198ee364febffbbc0f40c0d70d47203",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek R2 guarded stock panel formatting, exact synthetic output and callback parity, paired offline timings.",
+          "license": "MIT",
+          "source_hash": "97c28e3fa6866ca4a69a0de174aca391a91cf1e1641c8ef4e2aca73d27884401",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
+          "source_revision": "a655683b02f979eceb298be6ae5c340ced7b0b89",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "acb1a606a9dfd8dc9fc4420ef5009efc67f49d0650ac6f21c00594663e9147da",
+      "output_hash": "97c28e3fa6866ca4a69a0de174aca391a91cf1e1641c8ef4e2aca73d27884401",
       "output_path": "skills/dayz-ui-development/scripts/gen_panel_layout.py",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "cross_checked"
@@ -27330,10 +27410,20 @@
           "source_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
           "source_revision": "95b9d7a36198ee364febffbbc0f40c0d70d47203",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Dot-authored frozen byte digests, callback ordering and dynamic default regression checks, actual red R1 and green R2.",
+          "license": "MIT",
+          "source_hash": "fa2636e102e7b84c8d2bbb06d6a5481440a21dfac2b2168e47217264151f0a6e",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
+          "source_revision": "a655683b02f979eceb298be6ae5c340ced7b0b89",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "26a4418b9e421b9eff696230805f4a2b6813058aa8af23028589adfb54b69474",
+      "output_hash": "fa2636e102e7b84c8d2bbb06d6a5481440a21dfac2b2168e47217264151f0a6e",
       "output_path": "skills/dayz-ui-development/tests/test_gen_panel_layout.py",
       "routing_artifact_id": "skill/dayz-ui-development",
       "verification_level": "offline_tested"
@@ -33598,10 +33688,50 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
           "source_revision": "9b987045ba3328c31176af52748d0c4e80b9e843",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV sampled coordinate DeepSeek proposal independently validated using synthetic Blender fixtures and exact RNG outcomes.",
+          "license": "MIT",
+          "source_hash": "8d1cfdba3d4c9cd3e4271cf896f183143a2e3b24649339a698e5f4cb28ef8369",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "3fe0877d9e350c2ea74b18824cd1f5f8d0a3ab60",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview upload proposed by local DeepSeek; Dot verified exact synthetic real-Blender PNG and pixel parity, fallback behavior, allocation gate and paired offline timing. No UV geometry, game or FPS change.",
+          "license": "MIT",
+          "source_hash": "a2e546a5a79e44e0bc65860672addc0e41fbc891be75ebb0855a5f813ae6a1fd",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "4715b185ac098e1f375b914e2aff92c36b1ecdec",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored R2 on Sol P3 feedback, local DeepSeek proposed native array width fallback and explicit allocation reporting. Dot added unsupported-width regression and verified offline actual Blender parity; pre-existing failure cleanup unchanged.",
+          "license": "MIT",
+          "source_hash": "dae1c2109ba687fde6b8227990a8681447f0a5dbd1053d3beb7e139248ac5af9",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "999135d158bea2d7b35551dcd0669d9ede444e7c",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview issue #433 cleanup, local DeepSeek proposed best-effort rollback preserving original exception and success-path removal; Dot verified actual Blender save-failure regression and controlled transfer/cleanup cases. No game or asset changes.",
+          "license": "MIT",
+          "source_hash": "95b389af9a8f093ed4c6d1de3f197ac6eee1b97ff036561ccd232a3b2a1e83dc",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
+          "source_revision": "c1bc3e4aed8f83ca0d699b88ad48a2230072080a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "775d6135335937dc0a0c336fc0661572b07ec98de5531044bf35d2944a1c590e",
+      "output_hash": "95b389af9a8f093ed4c6d1de3f197ac6eee1b97ff036561ccd232a3b2a1e83dc",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_metrics.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -33630,10 +33760,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_shelf_pack.py",
           "source_revision": "e5722040f15e6ea6942e92543a8b78c29ffc197d",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV shelf island endpoint lookup DeepSeek proposal independently validated using synthetic Blender fixtures and exact group/UV output.",
+          "license": "MIT",
+          "source_hash": "21e4e9c3cb5771f4270601803466854640aff96865d849d18a2e9172644dee21",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_shelf_pack.py",
+          "source_revision": "b7acbaaa1607a7613519166eeae684089d114d25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "cc52607654413a076405d527d971bd17c421dce4a1ca01b55b80f16376a4f186",
+      "output_hash": "21e4e9c3cb5771f4270601803466854640aff96865d849d18a2e9172644dee21",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_shelf_pack.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -33652,10 +33792,20 @@
           "source_path": "uv-clean-atlas/scripts/uv_straighten.py",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV diffusion grouping DeepSeek proposal independently validated using synthetic Blender fixtures and bit-exact UV output.",
+          "license": "MIT",
+          "source_hash": "5818fb687b4a17a6e20b52541231d55a703a8c89dfbdd6d84f26b9bc7cc639da",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/scripts/uv_straighten.py",
+          "source_revision": "2d8bac5e056dad33381e8d8baf6a979dbfd8108e",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f66062abd1c80677de0b387c2647ef22c54b435619fbf6a58448bdeb0a53a310",
+      "output_hash": "5818fb687b4a17a6e20b52541231d55a703a8c89dfbdd6d84f26b9bc7cc639da",
       "output_path": "skills/dayz-uv-clean-atlas/scripts/uv_straighten.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "cross_checked"
@@ -36096,10 +36246,30 @@
           "source_path": "tests/packctl/test_api_index.py",
           "source_revision": "60c3dbadceafa7f9daa067b4ff2db913bb1bdf0e",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary documentation comment span batching and regression tests; local DeepSeek proposal independently validated offline by Dot; no runtime or policy change.",
+          "license": "MIT",
+          "source_hash": "a0937048d232af094941ae640be5776ac20dce23270e6e99d25932e75e39df64",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "31328a9a2fabc10ce48a2bfd599fcc755b9002c9",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored regression coverage for exact fallback callback trace and first controlled error, requested by independent reviewer.",
+          "license": "MIT",
+          "source_hash": "cecacf297cc9f61836d8807bebac9290500ef8babda5c220c1f9c4e7c87d7c39",
+          "source_id": "pack-r22-authored",
+          "source_path": "tests/packctl/test_api_index.py",
+          "source_revision": "5c7314152961eea705731fd32fd0cd3eebe3ddf0",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "eb2d0887c1a6e87c31db1c11ceab1f3273b74270b0059b08eb670683aeeae77c",
+      "output_hash": "cecacf297cc9f61836d8807bebac9290500ef8babda5c220c1f9c4e7c87d7c39",
       "output_path": "tests/packctl/test_api_index.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
@@ -38484,10 +38654,30 @@
           "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
           "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual first-party layout fixture copied to a disposable entity-looking basename; HTML title preserves the literal name, exact four-viewport payload and ordinary preview bytes unchanged. Windows viewer tests passed.",
+          "license": "MIT",
+          "source_hash": "b4b65b773e3e1b00e5e74a126648bf037a70c3fecb4c8c466d4dd1c740953356",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
+          "source_revision": "141b8f2fc05330252bf5a2ed125b29a1e96b839d",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual disposable first-party layout input preserved by same-file refusal for helper and CLI, direct/relative aliases/hardlinks. Distinct preview creation and replacement and existing parser errors remain unchanged. No filesystem race guarantee. Windows viewer tests passed.",
+          "license": "MIT",
+          "source_hash": "4b983c779753ffaf8427bd2194437421021878764613570e96433503d1c69eae",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
+          "source_revision": "79dd90d9882ab8c3c17f9c9e34cceb630fe645a7",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "fc8227aed67c473a79c8b26d28f49dc3fdb055fa935c28b11e805261afb4d676",
+      "output_hash": "4b983c779753ffaf8427bd2194437421021878764613570e96433503d1c69eae",
       "output_path": "tools/dayz-layout-viewer/dayz_layout_viewer/viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -38582,10 +38772,40 @@
           "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
           "source_revision": "dot/dayz-layout-viewer-parse-once@2026-12-17",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual first-party layout fixture copied to a disposable entity-looking basename; HTML title preserves the literal name, exact four-viewport payload and ordinary preview bytes unchanged. Windows viewer tests passed.",
+          "license": "MIT",
+          "source_hash": "23825855f4640029cc44533e0c8695bda0085b8c9bec759d2c9b02f7344ef5b9",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "141b8f2fc05330252bf5a2ed125b29a1e96b839d",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual disposable first-party layout input preserved by same-file refusal for helper and CLI, direct/relative aliases/hardlinks. Distinct preview creation and replacement and existing parser errors remain unchanged. No filesystem race guarantee. Windows viewer tests passed.",
+          "license": "MIT",
+          "source_hash": "bcc557f470b1d03e0459846c8dc142a221ba3c0c635b793c262674d3c69a437c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "79dd90d9882ab8c3c17f9c9e34cceb630fe645a7",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 review follow-up: hardlink tests skip only recognized unsupported operations, not arbitrary setup errors. Both hardlink cases passed on Windows.",
+          "license": "MIT",
+          "source_hash": "635d547172265adbe8ecc92f9d3aa3f3fc9207c084c4d571a504ae21300ed7f1",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "aaa0f50f753b93055f4c2c16217d7253ee4cd858",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6a8237bf67dea637d0f8d409ecf5874491fa5df9182295cc01cb574dd67b871d",
+      "output_hash": "635d547172265adbe8ecc92f9d3aa3f3fc9207c084c4d571a504ae21300ed7f1",
       "output_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45594,10 +45814,60 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
           "source_revision": "1acb3f0881802d33dda066a7dc9f71f809da4ee1",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic malformed root metadata returns a stable failed receipt, with valid, missing and unrelated failure behavior preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "e0af42ced0bcb4721f7703531720d2ef1f738a90599a79be08f09bba4342402a",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "4f9d2bc4d5dd6d40beb99c7b9e3240121bdca2fb",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic invalid object shape returns an explicit failed report, with absent roots, valid objects, required roots, decode diagnostics and unrelated exceptions preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "279349b0ab929e85a9877701c8dc695ea6424fb1cfc42def4b2c8cc56565b557",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "c34130f2244628b558cdbd74d33f57716a93c09e",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic invalid entry shape yields a failed report with no partial roots; optional malformed entries still fail and earlier resolution errors, valid coercions, precedence and required-root semantics are preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "019dd3bdec14bf554551730f8ced9f779b54df39df464ad9c2558c90346910cc",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "dff91258d60873be141dd79bedeb96b6656bc01a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse accidental corpus report overwrite of manifest and local-root metadata; isolated Windows red/green aliases and stat errors, full UI tests.",
+          "license": "MIT",
+          "source_hash": "6c90c4b3514e2e604a6bc9ffd6db39e4eb6df2de1dc903d4384be6e71c229351",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "26742471fe0ea9f10f675d99b9932696636d0a37",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposal iterated after Sol; strict JSON constants and full report shape tested with synthetic CLI cases.",
+          "license": "MIT",
+          "source_hash": "05c89a89f4184ab185f02bf33b0be7ac62ed9aa1ccad0c3308616e2bd7e06dab",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
+          "source_revision": "0f4cd6a201e9aa6a500b314d76aa6110b9bd883c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b866a5867eecab5575e7c5074dc12a89b2da23ac73a7732adb6f01a3c5b7a1c1",
+      "output_hash": "05c89a89f4184ab185f02bf33b0be7ac62ed9aa1ccad0c3308616e2bd7e06dab",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45666,10 +45936,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
           "source_revision": "01f4743bd2f6f97a99adb4f4ce55f744cdf77641",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse accidental diff report overwrite of input documents; isolated Windows red/green aliases and full UI suite.",
+          "license": "MIT",
+          "source_hash": "a80399f8ab0a7d74ede20f6fbb42a09d95ab0bfe860f821d5ac7832b22e10731",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
+          "source_revision": "e2316e254a4d0141c365913f31118a6937594af1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3926462b6913ed5a3b3ecbcb008508e11653f2a3761285a7560b447a0b01c7b9",
+      "output_hash": "a80399f8ab0a7d74ede20f6fbb42a09d95ab0bfe860f821d5ac7832b22e10731",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45748,10 +46028,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
           "source_revision": "fe5d420aacd8b969eab6f3f19d19db70d1aaa39c",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual disposable layout parser rejects single and batch outputs that identify an input file. Existing nonalias output, check-only and parser errors preserved; unexpected stat errors propagate. Linear identity checks verified. No race-proof guarantee. Windows parser/UI suites passed.",
+          "license": "MIT",
+          "source_hash": "e74427bc6b5b9e158d727ea72fd5263cb40c97c2a38ee3d04ed96913e3c1ca44",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
+          "source_revision": "4e4a0652a36ba24f5f6936c4fe7ada93ab85a46b",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "35fc950db8467ec0aeafe5f7e8aafbf620bd463a794ea1686c34f8d2a6d03c4f",
+      "output_hash": "e74427bc6b5b9e158d727ea72fd5263cb40c97c2a38ee3d04ed96913e3c1ca44",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/parse.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45770,10 +46060,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse render/report aliases upfront and before report write, compare exact unresolved spellings; isolated Windows case-sensitive/insensitive and late alias red/green, combined UI tests.",
+          "license": "MIT",
+          "source_hash": "1d73c5167703882fe47d251c2c663b94ee7e93ae37ba9dad09ee7268f6a6ad1e",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
+          "source_revision": "3ac38e2dab4611835c738107a909b5a726a34139",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a0e55fad9d764014aa7d3a0358a319ed408debe56b5d60eb7258361a25e1c1a7",
+      "output_hash": "1d73c5167703882fe47d251c2c663b94ee7e93ae37ba9dad09ee7268f6a6ad1e",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -45812,10 +46112,20 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
           "source_revision": "dot-composition-tree-counts@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse scenario report aliases before and after creating the report parent; isolated Windows red/green alias and stat-failure cases, full UI tests.",
+          "license": "MIT",
+          "source_hash": "e2c51b4376b45b5b92f759f36f2ef85e0fdddc83367a37b3f97658563203cf84",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
+          "source_revision": "c1008ccb62dad22cf8ec90ab85c5add6c349b79a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "07386976907cb9934bdde3f17049c5aa6726550c34e18bcca4443bed984f2abc",
+      "output_hash": "e2c51b4376b45b5b92f759f36f2ef85e0fdddc83367a37b3f97658563203cf84",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46410,10 +46720,70 @@
           "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
           "source_revision": "1acb3f0881802d33dda066a7dc9f71f809da4ee1",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic malformed root metadata returns a stable failed receipt, with valid, missing and unrelated failure behavior preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "47d9b6ebb16b8cd105484045a05813ecfc14ccb8f436d431f7130cc6a0838b8c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "4f9d2bc4d5dd6d40beb99c7b9e3240121bdca2fb",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic invalid object shape returns an explicit failed report, with absent roots, valid objects, required roots, decode diagnostics and unrelated exceptions preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "8e119c06f9967ca146ceed2c2aed99cfd0252ddb41c1f6e555900736cab89e64",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "c34130f2244628b558cdbd74d33f57716a93c09e",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Synthetic invalid entry shape yields a failed report with no partial roots; optional malformed entries still fail and earlier resolution errors, valid coercions, precedence and required-root semantics are preserved. Windows corpus and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "248b515eba0c5ddb4582753f1f7214856dc092fb014cbbf54de3fb303f7bd55c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "dff91258d60873be141dd79bedeb96b6656bc01a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 review follow-up: synthetic invalid optional root identifier appears only in config, never in the failed CLI report or stdout. Full UI and corpus suites passed.",
+          "license": "MIT",
+          "source_hash": "01fbf79e2e956982118df9e60b89598da1367092aea132a537814549a56c48b3",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "814244aacb12ec0a3212a16447666bb4b3f78a5d",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse accidental corpus report overwrite of manifest and local-root metadata; isolated Windows red/green aliases and stat errors, full UI tests.",
+          "license": "MIT",
+          "source_hash": "fff97622a66da8906ac01e3ac92028c2839ce787342eae459c9d0d7ab0c1e117",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "26742471fe0ea9f10f675d99b9932696636d0a37",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposal iterated after Sol; strict JSON constants and full report shape tested with synthetic CLI cases.",
+          "license": "MIT",
+          "source_hash": "1b171c7af40f916547cda253afca8269f9840af2d16d807d7716441639e7b1f5",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
+          "source_revision": "0f4cd6a201e9aa6a500b314d76aa6110b9bd883c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "eea4597691b967b1a174541b9214f2536a27e7bb293a18ef0617483fc713d907",
+      "output_hash": "1b171c7af40f916547cda253afca8269f9840af2d16d807d7716441639e7b1f5",
       "output_path": "tools/dayz-ui-lab/tests/test_corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46482,10 +46852,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
           "source_revision": "01f4743bd2f6f97a99adb4f4ce55f744cdf77641",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse accidental diff report overwrite of input documents; isolated Windows red/green aliases and full UI suite.",
+          "license": "MIT",
+          "source_hash": "73cc93603fd0cf4f95795690f4513df89d49e1aeaee549fc7b990ca5f5dd01f5",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_diff.py",
+          "source_revision": "e2316e254a4d0141c365913f31118a6937594af1",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b749e1f30dbfc84ae5d81ea2a30fa62e7705bd14855e25b78f8482457b691a57",
+      "output_hash": "73cc93603fd0cf4f95795690f4513df89d49e1aeaee549fc7b990ca5f5dd01f5",
       "output_path": "tools/dayz-ui-lab/tests/test_diff.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46554,10 +46934,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
           "source_revision": "fe5d420aacd8b969eab6f3f19d19db70d1aaa39c",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Actual disposable layout parser rejects single and batch outputs that identify an input file. Existing nonalias output, check-only and parser errors preserved; unexpected stat errors propagate. Linear identity checks verified. No race-proof guarantee. Windows parser/UI suites passed.",
+          "license": "MIT",
+          "source_hash": "f22568416636b39a89c21ada2ae6e47a0592e93c7da0b375b21a759bcb90fe54",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "4e4a0652a36ba24f5f6936c4fe7ada93ab85a46b",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 review follow-up: destination-only identity permission error propagates after successful input identity, with no output creation; full Windows parser and UI suites passed.",
+          "license": "MIT",
+          "source_hash": "4ad022589b740ad6e1b1e7ce68a578c49fe6378460c38b6848f324ccd399a4aa",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_parser.py",
+          "source_revision": "4d3e9235964e86082a1e069e79590df6fc70c286",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6e301a52138fc4cfa6bbd6f6fc5229bf22436cf96d9433841808083b7e697017",
+      "output_hash": "4ad022589b740ad6e1b1e7ce68a578c49fe6378460c38b6848f324ccd399a4aa",
       "output_path": "tools/dayz-ui-lab/tests/test_parser.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46598,10 +46998,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_render.py",
           "source_revision": "r21-phase02@2026-07-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse render/report aliases upfront and before report write, compare exact unresolved spellings; isolated Windows case-sensitive/insensitive and late alias red/green, combined UI tests.",
+          "license": "MIT",
+          "source_hash": "3b617d02af586d0b47383dd7cb76d99775c5e1cd740b4fab661d4169a7b1c80a",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_render.py",
+          "source_revision": "3ac38e2dab4611835c738107a909b5a726a34139",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b0bf3f43bccdf9bf12a0dcb509c1f76ed2b2706cd683a360ae7fe76cce87b8b8",
+      "output_hash": "3b617d02af586d0b47383dd7cb76d99775c5e1cd740b4fab661d4169a7b1c80a",
       "output_path": "tools/dayz-ui-lab/tests/test_render.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46640,10 +47050,20 @@
           "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
           "source_revision": "dot-composition-tree-counts@2026-12-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Refuse scenario report aliases before and after creating the report parent; isolated Windows red/green alias and stat-failure cases, full UI tests.",
+          "license": "MIT",
+          "source_hash": "37e6b910a9554cfb35ed50f6ee593958cf65923568ad4a970c70ac6b229f8be0",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_scenario.py",
+          "source_revision": "c1008ccb62dad22cf8ec90ab85c5add6c349b79a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f87f9fce3d411816f5a6c2e2cf108e9e6f444c2faf5ff5fd722f4a5b38cc4aa5",
+      "output_hash": "37e6b910a9554cfb35ed50f6ee593958cf65923568ad4a970c70ac6b229f8be0",
       "output_path": "tools/dayz-ui-lab/tests/test_scenario.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -64382,10 +64802,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
           "source_revision": "e5722040f15e6ea6942e92543a8b78c29ffc197d",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV shelf island endpoint lookup DeepSeek proposal independently validated using synthetic Blender fixtures and exact group/UV output.",
+          "license": "MIT",
+          "source_hash": "afbcfef7c02704ea8ed1628dec4db8c741cc7fcced4c2f71334a676765b73ed5",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
+          "source_revision": "b7acbaaa1607a7613519166eeae684089d114d25",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7971efc5c6d16b0bb580f50bd60d6ad37a6b9a328ee82ace16c15d394eef1879",
+      "output_hash": "afbcfef7c02704ea8ed1628dec4db8c741cc7fcced4c2f71334a676765b73ed5",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_shelf_pack_bounds.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
@@ -64435,6 +64865,28 @@
       "verification_level": "offline_tested"
     },
     {
+      "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_uv_diffusion_groups.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Dot-authored Blender regression fixture for selected-root traversal count, zero/single/multiple roots and unchanged background UVs.",
+          "license": "MIT",
+          "source_hash": "9a2c3eb2044b9d3b4f88b8999e10c53f5d9e3bd33bef61d50a6afce22e37b28c",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_diffusion_groups.py",
+          "source_revision": "2d8bac5e056dad33381e8d8baf6a979dbfd8108e",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "9a2c3eb2044b9d3b4f88b8999e10c53f5d9e3bd33bef61d50a6afce22e37b28c",
+      "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_diffusion_groups.py",
+      "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
       "artifact_id": "file/skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
       "distribution_role": "payload",
       "hash_policy": "sha256",
@@ -64468,10 +64920,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
           "source_revision": "14301d62d166a91c43673733499eef2ddd1ab2d3",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV sampled coordinate DeepSeek proposal independently validated using synthetic Blender fixtures and exact RNG outcomes.",
+          "license": "MIT",
+          "source_hash": "2c0fa96bd87cac3fa63fb0446fa8345ce35b362f8f03f1af44271e27cf706765",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
+          "source_revision": "3fe0877d9e350c2ea74b18824cd1f5f8d0a3ab60",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "475ae3934c9a2be4a44c452e88d721013519671b3a1c2b493ad4ed517fa240d4",
+      "output_hash": "2c0fa96bd87cac3fa63fb0446fa8345ce35b362f8f03f1af44271e27cf706765",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_overlap.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
@@ -64500,10 +64962,60 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
           "source_revision": "cdd554311ef97c627c68aa775a82dc873c922bfa",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview upload proposed by local DeepSeek; Dot verified exact synthetic real-Blender PNG and pixel parity, fallback behavior, allocation gate and paired offline timing. No UV geometry, game or FPS change.",
+          "license": "MIT",
+          "source_hash": "d15d482f1c9ce2d3aa8aa59bb1790bb1147836c62e5dca7d6f8bbc3f996aa241",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "4715b185ac098e1f375b914e2aff92c36b1ecdec",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored R2 on Sol P3 feedback, local DeepSeek proposed native array width fallback and explicit allocation reporting. Dot added unsupported-width regression and verified offline actual Blender parity; pre-existing failure cleanup unchanged.",
+          "license": "MIT",
+          "source_hash": "3bf3c5daa45a39a4e1467f9f406ea513be09d87ef1bddebd46a269b7d057fec7",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "999135d158bea2d7b35551dcd0669d9ede444e7c",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored test-only R3 applies Sol nonblocking P3: allocation cap valid only for the four-byte packed route; fresh and already-active trace tests executed. Production source unchanged.",
+          "license": "MIT",
+          "source_hash": "9f735ee1d325fc849fe8a419207ea9cf4b2994b4d3026305a991d2fce9f6fc52",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "7276dfe33daa4a26dedeb70284a7e50b6028db13",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored ordinary decorative UV preview issue #433 cleanup, local DeepSeek proposed best-effort rollback preserving original exception and success-path removal; Dot verified actual Blender save-failure regression and controlled transfer/cleanup cases. No game or asset changes.",
+          "license": "MIT",
+          "source_hash": "73f5acc710c171b48505971b1401cd0d2ab77f349904662f96ca1daea54af46f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "c1bc3e4aed8f83ca0d699b88ad48a2230072080a",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored test-only refinement on Sol P3 feedback, restrict expected exception to actual Blender cannot-write-image diagnostic; production unchanged.",
+          "license": "MIT",
+          "source_hash": "b0d9cafede101b9487e555d2c02545d1f8a49a15136621ffece5f5c6299d714f",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "f3c651d3226e7531b82fbf1af881476978ed88ad",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8fbe165ab297bb94b4d6d00285b07cf5b6a152624d0f906cea6f9f582131e9a9",
+      "output_hash": "b0d9cafede101b9487e555d2c02545d1f8a49a15136621ffece5f5c6299d714f",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"

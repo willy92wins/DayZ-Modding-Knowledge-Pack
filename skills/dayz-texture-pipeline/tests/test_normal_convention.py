@@ -1104,3 +1104,114 @@ def test_albedo_reading_verdict_error_precedes_sum(monkeypatch):
         nc._albedo_reading((data, data, data, mask),
                            (slice(None), slice(None)), 0.02)
     assert calls == ["verdict"]
+
+
+@pytest.mark.parametrize("mode", ["RGB", "L", "RGBA", "P"])
+@pytest.mark.parametrize("shape", [(2, 2), (17, 15), (16, 16), (256, 256)])
+def test_albedo_luma_channel_arithmetic_exact(mode, shape):
+    rows, cols = shape
+    values = (np.arange(rows * cols * 3, dtype=np.uint64) % 256).astype(np.uint8)
+    rgb = values.reshape(rows, cols, 3)
+    im = Image.fromarray(rgb).convert(mode)
+    nx = np.linspace(-0.2, 0.2, rows * cols).reshape(rows, cols)
+    ny = nx[:, ::-1]
+    before = (nx.tobytes(), ny.tobytes(), im.tobytes())
+    for blur, detail, luma in [(0, 0.0, 0.0), (6, 0.04, 0.02), (6, 0.04, 1.0)]:
+        expected = _ref_albedo_fields(nx, ny, im, blur, detail, luma)
+        with np.errstate(all="raise"):
+            actual = nc._albedo_fields(nx, ny, im, blur, detail, luma)
+        for got, exp in zip(actual, expected):
+            _assert_bits_equal(got, exp)
+            assert got.strides == exp.strides
+    assert (nx.tobytes(), ny.tobytes(), im.tobytes()) == before
+
+
+def test_albedo_luma_does_not_retry_asarray(monkeypatch):
+    original_asarray = np.asarray
+    calls = []
+    def asarray_once(image):
+        calls.append("asarray")
+        return None if len(calls) == 1 else original_asarray(image)
+    monkeypatch.setattr(np, "asarray", asarray_once)
+    xy = np.zeros((3, 3))
+    with pytest.raises(AttributeError, match="NoneType.*astype"):
+        nc._albedo_fields(xy, xy, Image.new("RGB", (3, 3)), 6, 0.04, 0.02)
+    assert calls == ["asarray"]
+
+
+def test_albedo_luma_fallback_releases_temporary_before_divide(monkeypatch):
+    original_asarray = np.asarray
+    calls = []
+    class Result(np.ndarray):
+        def __itruediv__(self, value):
+            calls.append("divide")
+            return super().__itruediv__(value)
+    class Source:
+        def astype(self, dtype):
+            calls.append("astype")
+            return np.full((3, 3, 3), 127, dtype=dtype).view(Result)
+        def __del__(self):
+            calls.append("release")
+        @property
+        def dtype(self):
+            raise AssertionError("custom source dtype inspected")
+    def asarray_first(image):
+        calls.append("asarray")
+        return Source() if len(calls) == 1 else original_asarray(image)
+    monkeypatch.setattr(np, "asarray", asarray_first)
+    xy = np.zeros((3, 3))
+    nc._albedo_fields(xy, xy, Image.new("RGB", (3, 3)), 6, 0.04, 0.02)
+    assert calls == ["asarray", "astype", "release", "divide", "asarray"]
+
+
+@pytest.mark.parametrize("subclass", [False, True])
+def test_albedo_luma_noncontiguous_fallback(monkeypatch, subclass):
+    original_asarray = np.asarray
+    calls = []
+    class CustomRGB(np.ndarray):
+        def astype(self, *args, **kwargs):
+            calls.append("astype")
+            return super().astype(*args, **kwargs).view(np.ndarray)
+        @property
+        def flags(self):
+            raise AssertionError("custom source flags inspected")
+    rgb = np.arange(6 * 3 * 3, dtype=np.uint8).reshape(6, 3, 3)[::2]
+    im = Image.fromarray(rgb)
+    xy = np.linspace(-0.3, 0.3, 9).reshape(3, 3)
+    expected = nc._albedo_fields(xy, xy, im, 6, 0.04, 0.02)
+    def asarray_first(image):
+        calls.append("asarray")
+        if len(calls) == 1:
+            return rgb.view(CustomRGB) if subclass else rgb
+        return original_asarray(image)
+    monkeypatch.setattr(np, "asarray", asarray_first)
+    actual = nc._albedo_fields(xy, xy, im, 6, 0.04, 0.02)
+    for got, exp in zip(actual, expected):
+        _assert_bits_equal(got, exp)
+    assert calls == (["asarray", "astype", "asarray"] if subclass else ["asarray", "asarray"])
+
+
+def test_albedo_luma_stock_peak_excludes_full_float_rgb_copy():
+    import tracemalloc
+    n = 256
+    rng = np.random.default_rng(42)
+    im = Image.fromarray(rng.integers(10, 246, (n, n, 3), dtype=np.uint8))
+    nx, ny = rng.uniform(-0.3, 0.3, (n, n)), rng.uniform(-0.3, 0.3, (n, n))
+    nc._albedo_fields(nx, ny, im, 6, 0.04, 0.02)  # warm Pillow and NumPy
+    if tracemalloc.is_tracing():
+        pytest.skip("requires isolated allocation tracing")
+    tracemalloc.start()
+    try:
+        probe = np.empty((n, n), dtype=np.float64)
+        tracked = tracemalloc.get_traced_memory()[0]
+        del probe
+        if tracked < n * n * 8:
+            pytest.skip("NumPy array allocations are not traced")
+        tracemalloc.reset_peak()
+        nc._albedo_fields(nx, ny, im, 6, 0.04, 0.02)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    # The original HxWx3 float64 copy raised this fixture to ~80 bytes/pixel.
+    # Allow generous overhead over the two-channel-at-a-time path (~56 B/pixel).
+    assert peak < 72 * n * n

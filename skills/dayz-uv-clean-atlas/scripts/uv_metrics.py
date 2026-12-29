@@ -87,25 +87,33 @@ def mc_overlap(obj, spf=4):
         for gx in range(max(0, gx0), min(N, gx1+1)):
             for gy in range(max(0, gy0), min(N, gy1+1)):
                 grid[(gx, gy)].append(idx)
-    def in_tri(p, a, b, c):
+    def in_tri(p0, p1, a, b, c):
         d = (b[1]-a[1])*(c[0]-a[0]) - (b[0]-a[0])*(c[1]-a[1])
         if d == 0:
             return False
-        w0 = (b[1]-a[1])*(p[0]-a[0]) - (b[0]-a[0])*(p[1]-a[1])
-        w1 = (c[1]-b[1])*(p[0]-b[0]) - (c[0]-b[0])*(p[1]-b[1])
-        w2 = (a[1]-c[1])*(p[0]-c[0]) - (a[0]-c[0])*(p[1]-c[1])
+        w0 = (b[1]-a[1])*(p0-a[0]) - (b[0]-a[0])*(p1-a[1])
+        w1 = (c[1]-b[1])*(p0-b[0]) - (c[0]-b[0])*(p1-b[1])
+        w2 = (a[1]-c[1])*(p0-c[0]) - (a[0]-c[0])*(p1-c[1])
         return (w0 >= 0 and w1 >= 0 and w2 >= 0) if d > 0 else (w0 <= 0 and w1 <= 0 and w2 <= 0)
     total = over = 0
+    last = N - 1
+    grid_get = grid.get
     for idx, (a, b, c) in enumerate(valid):
+        a0 = a[0]; a1 = a[1]
+        abx = b[0] - a0
+        aby = b[1] - a1
+        acx = c[0] - a0
+        acy = c[1] - a1
         for _ in range(spf):
             r1, r2 = random.random(), random.random()
             if r1 + r2 > 1:
                 r1, r2 = 1-r1, 1-r2
-            p = (a[0]+r1*(b[0]-a[0])+r2*(c[0]-a[0]), a[1]+r1*(b[1]-a[1])+r2*(c[1]-a[1]))
+            p0 = a0 + r1*abx + r2*acx
+            p1 = a1 + r1*aby + r2*acy
             total += 1
-            gx = min(N-1, max(0, int(p[0]*(N-1)))); gy = min(N-1, max(0, int(p[1]*(N-1))))
-            for j in grid.get((gx, gy), ()):
-                if j != idx and in_tri(p, *valid[j]):
+            gx = min(last, max(0, int(p0*last))); gy = min(last, max(0, int(p1*last)))
+            for j in grid_get((gx, gy), ()):
+                if j != idx and in_tri(p0, p1, *valid[j]):
                     over += 1
                     break
     return (100.0*over/total) if total else 0.0
@@ -168,9 +176,34 @@ def draw_layout(obj, path, size=1400):
     for (ax, ay, bx, by) in segs:
         line(ax, ay, bx, by)
     img = bpy.data.images.new("Lay", size, size, alpha=True)
-    lut = [v/255.0 for v in range(256)]
-    img.pixels = [lut[c] for c in buf]
-    img.filepath_raw = path; img.file_format = 'PNG'; img.save()
+    try:
+        lut = [v/255.0 for v in range(256)]
+        set_pixels = None
+        image_type = getattr(getattr(bpy, "types", None), "Image", None)
+        if isinstance(image_type, type) and type(img) is image_type:
+            set_pixels = getattr(img.pixels, "foreach_set", None)
+        use_packed = callable(set_pixels)
+        if use_packed:
+            from array import array
+            use_packed = array('f').itemsize == 4
+        if use_packed:
+            fb = array('f', lut).tobytes()
+            raw = bytearray(len(buf) * 4)
+            for j in range(4):
+                raw[j::4] = buf.translate(fb[j::4])
+            vals = array('f')
+            vals.frombytes(raw)
+            set_pixels(vals)
+        else:
+            img.pixels = [lut[c] for c in buf]
+        img.filepath_raw = path; img.file_format = 'PNG'; img.save()
+    except BaseException:
+        # Rollback is best effort; a second failure must not mask the original.
+        try:
+            bpy.data.images.remove(img)
+        except BaseException:
+            pass
+        raise
     bpy.data.images.remove(img)
 
 

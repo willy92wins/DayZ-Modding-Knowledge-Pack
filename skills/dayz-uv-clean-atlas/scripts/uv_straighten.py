@@ -182,8 +182,24 @@ def straighten_boundaries(me, iters=12, lam=0.5, min_loop=8, rings=5):
     isl_disp = defaultdict(dict)
     for (r, vi), (old, delta) in disp.items():
         isl_disp[r][vi] = delta
+
+    # Several selected roots share one scan.  Zero selected roots still do no
+    # scan; one selected root keeps the original single scan and list order.
+    if len(isl_disp) > 1:
+        faces_by_root = {r: [] for r in isl_disp}
+        get_bucket = faces_by_root.get
+        for f in bm.faces:
+            bucket = get_bucket(find(f.index))
+            if bucket is not None:
+                bucket.append(f)
+    elif isl_disp:
+        only_r = next(iter(isl_disp))
+        faces_by_root = {only_r: [f for f in bm.faces if find(f.index) == only_r]}
+    else:
+        faces_by_root = {}
+
     for r, bdisp in isl_disp.items():
-        faces_r = [f for f in bm.faces if find(f.index) == r]
+        faces_r = faces_by_root.pop(r)
         verts_r = set()
         vadj = defaultdict(set)
         for f in faces_r:
