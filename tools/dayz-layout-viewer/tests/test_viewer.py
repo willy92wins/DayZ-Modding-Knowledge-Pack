@@ -170,6 +170,7 @@ class LayoutViewerTests(unittest.TestCase):
             self.assertIs(node["geometry"]["visible"], True)
 
     def test_helper_and_cli_refuse_existing_input_alias(self) -> None:
+        import errno
         import os
         import shutil
 
@@ -189,8 +190,14 @@ class LayoutViewerTests(unittest.TestCase):
                         alias = root / "alias.html"
                         try:
                             os.link(path, alias)
-                        except (AttributeError, NotImplementedError, OSError) as exc:
+                        except (AttributeError, NotImplementedError) as exc:
                             self.skipTest(f"hard links unavailable: {exc}")
+                        except OSError as exc:
+                            unsupported = (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP)
+                            if (exc.errno not in unsupported
+                                    and getattr(exc, "winerror", None) not in (1, 50)):
+                                raise
+                            self.skipTest(f"hard links unsupported: {exc}")
                     if call == "helper":
                         with self.assertRaisesRegex(ValueError, "refusing to overwrite input layout"):
                             viewer.write_preview(path, alias)
