@@ -44,7 +44,58 @@ def test_connected_tiles_and_rotated_strip():
 def test_seamed_tiles_and_rotated_strip():
     check(True)
 
+def test_endpoint_order_and_first_match():
+    from types import SimpleNamespace
+    from mathutils import Vector
+    from uv_shelf_pack import _islands
+
+    events = []
+    layer = object()
+    v1, v2 = object(), object()
+
+    class Loop:
+        def __init__(self, vert, label, coords):
+            self.vert, self.label, self.coords = vert, label, coords
+
+        def __getitem__(self, key):
+            assert key is layer
+            events.append(self.label)
+            if isinstance(self.coords, Exception):
+                raise self.coords
+            return SimpleNamespace(uv=None if self.coords is None else Vector(self.coords))
+
+    def run(a, b, verts=(v1, v2)):
+        f1, f2 = SimpleNamespace(index=0, loops=a), SimpleNamespace(index=1, loops=b)
+        bm = SimpleNamespace(faces=[f1, f2], edges=[SimpleNamespace(link_faces=[f1, f2], verts=verts)])
+        return tuple(tuple(f.index for f in g) for g in _islands(bm, layer))
+
+    # Loop order reversed and repeated endpoint: first occurrence must win,
+    # while UV reads remain in v1 then v2 order for each linked face.
+    a = [Loop(v2, "a2", (1, 0)), Loop(v1, "a1", (0, 0)), Loop(v1, "ignored", (9, 9))]
+    b = [Loop(v1, "b1", (0, 0)), Loop(v2, "b2", (1, 0))]
+    assert run(a, b) == ((0, 1),)
+    assert events == ["a1", "a2", "b1", "b2"]
+    events.clear()
+    assert run(a[:1], b) == ((0,), (1,))
+    assert events == ["a2", "b1", "b2"]
+    events.clear()
+    assert run([Loop(v1, "missing", None), *a], b) == ((0,), (1,))
+    assert events == ["missing", "a2", "b1", "b2"]
+    events.clear()
+    assert run(a, b, (v1, v1)) == ((0, 1),)
+    assert events == ["a1", "a1", "b1", "b1"]
+    events.clear()
+    try:
+        run([Loop(v1, "bad", LookupError("invalid UV")), *a], b)
+    except LookupError as exc:
+        assert str(exc) == "invalid UV"
+    else:
+        raise AssertionError("expected original endpoint error")
+    assert events == ["bad"]
+
+
 if __name__ == "__main__":
     test_connected_tiles_and_rotated_strip()
     test_seamed_tiles_and_rotated_strip()
+    test_endpoint_order_and_first_match()
     print("PASS: two UV shelf bounds regression fixtures")
