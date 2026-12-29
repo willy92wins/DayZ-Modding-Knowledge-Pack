@@ -20,9 +20,13 @@ def _kmeans_normals(faces, normals, areas, k, iters=15):
     assign = {}
     fast = (type(faces) is list and type(normals) is list
             and type(areas) is list and type(k) is int and type(iters) is int
-            and k in (2, 3) and all(type(fi) is int for fi in faces)
-            and all(type(v) is Vector for v in normals)
-            and all(type(a) is float for a in areas))
+            and k in (2, 3) and iters > 0
+            and all(type(fi) is int
+                    and -len(normals) <= fi < len(normals)
+                    and -len(areas) <= fi < len(areas)
+                    and type(normals[fi]) is Vector
+                    and type(areas[fi]) is float
+                    for fi in faces))
     for _ in range(iters):
         changed = False
         for fi in faces:

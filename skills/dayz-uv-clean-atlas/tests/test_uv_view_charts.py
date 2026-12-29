@@ -146,7 +146,65 @@ def test_fallback_and_errors():
         assert logged(_reference) == logged(_kmeans_normals)
 
 
+def test_sparse_face_subset_and_mutations():
+    normals = [Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0))]
+    areas = [1.0, 2.0, 3.0]
+    # The helper receives the entire mesh arrays for each shell. Unused
+    # entries are irrelevant and the guard must not rely on a global cache.
+    normals.extend([object()] * 1000)
+    areas.extend([object()] * 1000)
+    faces = [0, 1, 2, 1]
+    compare(faces, normals, areas, 2, 3)
+    normals[-1] = None
+    areas[-1] = "unused"
+    compare(faces, normals, areas, 3, 3)
+    normals[1] = Vector((0, -1, 0))
+    areas[1] = 4.0
+    compare(faces, normals, areas, 2, 3)
+    compare([0, 1], normals, areas[:2], 3, 3)
+    compare([-len(normals), -len(normals) + 1], normals, areas, 2, 3)
+    compare([0, 1], normals, areas, 2, 0)
+    compare([-len(normals)-1], normals, areas, 2, 3)
+    compare([0, 1, len(areas)], normals, areas, 3, 3)
+
+    class IndexOnly:
+        def __index__(self):
+            return 1
+    compare([IndexOnly(), 0, 2], normals, areas, 2, 3)
+
+
+def test_fragmented_chart_outputs():
+    import uv_view_charts as charts
+    # Synthetic connected shells of decorative radial normals. Each helper
+    # sees only one shell's indices but receives the global arrays.
+    for count, size in ((1, 128), (10, 32), (25, 32), (100, 16), (100, 32)):
+        n = count * size
+        normals, areas, shell = [], [], []
+        adj = [[] for _ in range(n)]
+        edge = 0
+        for i in range(n):
+            angle = 2 * math.pi * (i % size) / size
+            normals.append(Vector((math.cos(angle), math.sin(angle), 0.01)).normalized())
+            areas.append(1.0 + (i % 5) * 0.02)
+            shell.append(i // size)
+            if i % size:
+                adj[i].append((i - 1, edge))
+                adj[i - 1].append((i, edge))
+                edge += 1
+        args = (n, normals, areas, adj, shell, count)
+        actual = charts.view_charts(*args)
+        saved = charts._kmeans_normals
+        try:
+            charts._kmeans_normals = _reference
+            expected = charts.view_charts(*args)
+        finally:
+            charts._kmeans_normals = saved
+        assert actual == expected
+
+
 if __name__ == "__main__":
     test_stock_clusters()
     test_fallback_and_errors()
-    print("PASS: 1152 stock assignments, 23 fallback/error cases, two access-order checks")
+    test_sparse_face_subset_and_mutations()
+    test_fragmented_chart_outputs()
+    print("PASS: 1152 stock assignments, 23 fallback/error cases, two access-order checks, nine sparse cases and five fragmented chart cases")
