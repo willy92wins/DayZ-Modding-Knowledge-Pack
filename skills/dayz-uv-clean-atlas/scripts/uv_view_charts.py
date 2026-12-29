@@ -18,10 +18,25 @@ def _kmeans_normals(faces, normals, areas, k, iters=15):
         seeds.append(far)
     cents = [normals[s].copy() for s in seeds]
     assign = {}
+    fast = (type(faces) is list and type(normals) is list
+            and type(areas) is list and type(k) is int and type(iters) is int
+            and k in (2, 3) and all(type(fi) is int for fi in faces)
+            and all(type(v) is Vector for v in normals)
+            and all(type(a) is float for a in areas))
     for _ in range(iters):
         changed = False
         for fi in faces:
-            best = min(range(k), key=lambda c: (normals[fi] - cents[c]).length)
+            if fast:
+                normal = normals[fi]
+                d0 = (normal - cents[0]).length
+                d1 = (normal - cents[1]).length
+                best = 1 if d1 < d0 else 0
+                if k == 3:
+                    d2 = (normal - cents[2]).length
+                    if d2 < (d1 if best == 1 else d0):
+                        best = 2
+            else:
+                best = min(range(k), key=lambda c: (normals[fi] - cents[c]).length)
             if assign.get(fi) != best:
                 assign[fi] = best
                 changed = True
