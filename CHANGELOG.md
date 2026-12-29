@@ -10,8 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dayz-mcp-verify`: `references/dayz-1-30-mcp-verify.md` gains what an input override of DayZDiag reaches
   (DayZDiag 1.30.164484, 2026-12-27): the game's own view actions obey `UAInterface.SyncedOverride` on the
   client, on foot and seated, but a mod's own script reads 0, `UAMoveForward` and `UAGetOver` do not move the
-  player, the server returns false, and `UAInput.ForceEnable` only feeds `Local*`. In the dayz-mcp version after
-  2.0 `input_trigger(kind="input")` drives actions, and `MCPHeldInput` is what a mod asks for its own key: with it
+  player, the server returns false, and `UAInput.ForceEnable` only feeds `Local*`. In dayz-mcp 2.1
+  `input_trigger(kind="input")` drives actions, and `MCPHeldInput` is what a mod asks for its own key: with it
   a mod helicopter took off, hovered, turned and landed. `SKILL.md` says when `UAInput` keys stay manual, and
   without a clone of dayz-mcp `references/drive_ladder.py` uses the key file of a 2.0 install
   (`%LOCALAPPDATA%\DayZ_MCP\dayz_mcp.key`). `dayz-aviation` links the door for a test flight,
@@ -164,6 +164,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- dayz-mcp 2.1 in the README and `.mcp.example.json`: the two README links to the dayz-mcp install guide and the
+  development install from a clone now point to `main`, whose guide always installs the program of the current
+  version; a tag of an older one installs a program that no longer matches the mod Steam updates. The README
+  gains "Related: DayZ Sandbox" after "The in-game half: DayZ-MCP": a free cinema studio for DayZ of the same
+  author, a separate program that the pack does not need. `.mcp.example.json` no longer names 2.0: the venv is
+  `venv-<version>`, and the reader is told to put the version that was installed beside their user folder.
+  Text only; nothing was run in the game.
 - `dayz-weapons`, W-SUPP1 measured in game (2026-12-29, DayZDiag 1.30.164484): `soundIndex` decides whether a gun plays its silenced shot, which the guide gave as a
   reading of the config. A compensator left with the 1 of `ItemSuppressor` sounded like `PistolSuppressor`; with `soundIndex=0` and its own `MuzzleFlash`, like the bare
   gun. The same point now says that the model of the part needs no `usti hlavne` and that the noise for infected is another property. W-CFG2, corrected: the shooter

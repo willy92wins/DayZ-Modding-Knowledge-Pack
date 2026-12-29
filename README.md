@@ -372,7 +372,7 @@ written down in [`knowledge/dayz-mcp-bridge-protocol.md`](knowledge/dayz-mcp-bri
 each cited to vanilla `path:line`.
 
 The easiest way is to give the agent the install guide, which it follows for you:
-[llms-install.md](https://github.com/willy92wins/dayz-mcp/blob/v2.0/llms-install.md). Two things
+[llms-install.md](https://github.com/willy92wins/dayz-mcp/blob/main/llms-install.md). Two things
 an agent cannot do: subscribe to the
 [DayZ-MCP Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3846741037) in
 Steam, and have DayZ, DayZ Tools and DayZ Server installed from Steam. `dayz-mcp setup`
@@ -380,7 +380,7 @@ registers Claude Code and Codex, whichever it finds; one of them has to be insta
 without either `setup` stops with `installer_cli_missing` whether or not `--json` is passed.
 So the entry that `setup --json` prints for another MCP client (`stdio_entry`) is for a
 machine that already has one. A clone is only for those who change DayZ-MCP itself:
-[Development install from a clone](https://github.com/willy92wins/dayz-mcp/blob/v2.0/README.md#development-install-from-a-clone).
+[Development install from a clone](https://github.com/willy92wins/dayz-mcp/blob/main/README.md#development-install-from-a-clone).
 
 The `dayz-mcp` entry of `.mcp.example.json` in this repository is the client wiring for an MCP
 client other than Claude Code and Codex: paste the `mcpServers` fragment of `stdio_entry`, which
@@ -393,6 +393,14 @@ what counts as a pass stays with the caller. Headless execution is bounded by th
 operations need a real client attached, which is DayZ's limitation and not a design choice. A
 live daemon serves the modules it loaded at start, so a newly added verb does not exist until it
 restarts. And multi-client behaviour is under-tested, because one Steam account is one client.
+
+### Related: DayZ Sandbox
+
+[DayZ Sandbox](https://github.com/willy92wins/dayz-sandbox) is another project of the same author as
+this pack and DayZ-MCP: a free cinema studio for DayZ on your own PC, for Chernarus. You build a
+scene in the browser, put it in the game, shoot it and repeat it, and an AI agent can edit the same
+scene. It is a separate program: the pack does not need it, and DayZ Sandbox and DayZ-MCP can be
+installed on the same PC, because they use different ports.
 
 ---
 
