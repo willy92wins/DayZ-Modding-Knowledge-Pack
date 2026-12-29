@@ -168,12 +168,132 @@ def test_unsupported_native_float_width_uses_original_setter():
         bpy.data.meshes.remove(mesh)
 
 
+def test_failed_preview_save_releases_only_created_image():
+    mesh = bpy.data.meshes.new("decorative_cleanup_fixture")
+    obj = None
+    retained = bpy.data.images.new("Lay", 8, 8, alpha=True)
+    name = retained.name
+    original_pixels = tuple(retained.pixels[:])
+    before = tuple(sorted(i.name for i in bpy.data.images))
+    try:
+        mesh.from_pydata([(0,0,0),(1,0,0),(1,1,0),(0,1,0)], [], [(0,1,2,3)])
+        mesh.update()
+        layer = mesh.uv_layers.new(name="UVMap")
+        pts = [(0.25,0.25),(0.75,0.25),(0.75,0.75),(0.25,0.75)]
+        for i, uv in enumerate(pts):
+            layer.data[i].uv = uv
+        obj = bpy.data.objects.new("decorative_cleanup_fixture", mesh)
+        bpy.context.collection.objects.link(obj)
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "directory.png"
+            target.mkdir()
+            try:
+                draw_layout(obj, str(target), size=16)
+            except RuntimeError as err:
+                assert "could not write image" in str(err).lower()
+            else:
+                raise AssertionError("expected a save exception")
+            assert tuple(target.iterdir()) == ()
+        assert bpy.data.images.get(name) == retained
+        assert tuple(retained.pixels[:]) == original_pixels
+        assert tuple(sorted(i.name for i in bpy.data.images)) == before
+        assert obj.mode == "OBJECT"
+        assert tuple(tuple(d.uv) for d in mesh.uv_layers.active.data) == tuple(pts)
+    finally:
+        # Clean the isolated test's newly created image if the baseline leaks.
+        for im in list(bpy.data.images):
+            if im.name not in before:
+                bpy.data.images.remove(im)
+        bpy.data.images.remove(retained)
+        if obj is not None:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+
+
+def test_preview_cleanup_preserves_original_failure_and_removes_once():
+    import types
+    import uv_metrics
+    class Abort(BaseException):
+        pass
+    mesh = bpy.data.meshes.new("decorative_failure_fixture")
+    obj = None
+    saved_bpy = uv_metrics.bpy
+    try:
+        mesh.from_pydata([(0,0,0),(1,0,0),(1,1,0),(0,1,0)], [], [(0,1,2,3)])
+        mesh.update()
+        layer = mesh.uv_layers.new(name="UVMap")
+        for i, uv in enumerate([(0.25,0.25),(0.75,0.25),(0.75,0.75),(0.25,0.75)]):
+            layer.data[i].uv = uv
+        obj = bpy.data.objects.new("decorative_failure_fixture", mesh)
+        bpy.context.collection.objects.link(obj)
+        for packed, original, secondary, fail_at in [
+            (True, RuntimeError("upload"), None, "upload"),
+            (False, Abort("upload abort"), None, "upload"),
+            (True, RuntimeError("upload"), RuntimeError("remove"), "upload"),
+            (False, RuntimeError("save"), Abort("remove abort"), "save"),
+            (True, None, RuntimeError("remove"), "remove"),
+            (False, None, None, "none"),
+        ]:
+            calls = []
+            old = object()
+            membership = [old]
+            class FakeImage:
+                @property
+                def pixels(self):
+                    return self
+                @pixels.setter
+                def pixels(self, values):
+                    calls.append("setter")
+                    if fail_at == "upload":
+                        raise original
+                def foreach_set(self, values):
+                    calls.append("packed")
+                    if fail_at == "upload":
+                        raise original
+                def save(self):
+                    calls.append("save")
+                    if fail_at == "save":
+                        raise original
+            new = FakeImage()
+            def create(*args, **kwargs):
+                calls.append("new")
+                membership.append(new)
+                return new
+            def remove(img):
+                assert img is new
+                calls.append("remove")
+                if secondary is not None:
+                    raise secondary
+                membership.remove(img)
+            proxy = types.SimpleNamespace(context=bpy.context, ops=bpy.ops,
+                                          types=types.SimpleNamespace(Image=FakeImage if packed else object),
+                                          data=types.SimpleNamespace(images=types.SimpleNamespace(new=create, remove=remove)))
+            uv_metrics.bpy = proxy
+            expected = original if original is not None else secondary
+            try:
+                draw_layout(obj, "not-written.png", size=16)
+            except BaseException as err:
+                assert err is expected
+            else:
+                assert expected is None
+            assert calls == (["new", "packed" if packed else "setter"] +
+                             ([] if fail_at == "upload" else ["save"]) + ["remove"]), calls
+            assert membership == ([old, new] if secondary is not None else [old])
+    finally:
+        uv_metrics.bpy = saved_bpy
+        if obj is not None:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+
+
 if __name__ == "__main__":
     test_exact_layout_pixels()
     test_large_preview_preserves_pixels_and_bounds_python_memory()
     test_unsupported_native_float_width_uses_original_setter()
+    test_failed_preview_save_releases_only_created_image()
+    test_preview_cleanup_preserves_original_failure_and_removes_once()
     if _memory_assertion_ran:
         memory_note = "512-pixel Python allocation assertion ran"
     else:
         memory_note = "512-pixel Python allocation assertion SKIPPED (requires 64-bit Python, four-byte native float and no active tracemalloc)"
-    print("PASS: seven exact UV preview pixel fixtures, image retention and unsupported native float width fallback; " + memory_note)
+    print("PASS: seven exact UV preview pixel fixtures, image retention and unsupported native float width fallback, failure cleanup; " + memory_note)
