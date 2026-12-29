@@ -655,8 +655,9 @@ Algorithms worth lifting into a headless script. "Deps" names only what the core
   `dz\characters\data\` (`CH`, `dayz_model_tools/modules/rvmat_builder.py:20`,
   `dayz_model_tools/modules/rvmat_builder.py:368`), including for weapon metal. The Pack's damage guide uses a
   different family path for a weapon (`dz\weapons\data\weapons_damage_generic_mc.paa` for the Saiga,
-  `skills/dayz-texture-pipeline/references/config-and-damage.md:93`). Keep each path with its own asset family;
-  do not generalise the add-on's `characters` path to weapons.
+  `skills/dayz-texture-pipeline/references/config-and-damage.md`). Keep each path with its own asset family, except on
+  the `_damage` of a weapon: in first person two maps of `characters` showed their wear and the weapons one rarely
+  did (`weapon-texturing.md`, "Wear that does not show in first person").
 - **Vehicle light emissive by family**. The add-on caps its computed emissive at `6.0` per channel
   (`dayz_model_tools/modules/rvmat_builder.py:341-351`) and writes `emmisive[]={6,6,5.5,1}` for a vehicle's
   `_on.rvmat` (`dayz_model_tools/modules/vehicle_fit.py:1626-1628`). The Pack's cookbook measures

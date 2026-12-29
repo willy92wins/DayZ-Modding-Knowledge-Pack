@@ -159,7 +159,7 @@ healthLevels[]=
 };
 ```
 
-A face whose material is not in the first level keeps it at every health (next section).
+A face whose material is not in the first level keeps it at every health (next section). A weapon that looks new only in first person has another cause (`weapon-texturing.md`, "Wear that does not show in first person").
 Vanilla also shows two variants worth copying instead of inventing: a level can be an empty
 array (`{}` at `P:\DZ\vehicles\wheeled\config.cpp:940`), and the 0-health entry can be the
 literal string `"hidden"` to make the part vanish (`:960` to `:962`).
@@ -232,7 +232,9 @@ one global folder:
 
 - Weapon family: the Saiga uses `dz\weapons\data\weapons_damage_generic_mc.paa` /
   `weapons_destruct_generic_mc.paa` on Stage3 (`P:\DZ\weapons\shotguns\saiga\data\saiga_damage.rvmat:35`,
-  `saiga_destruct.rvmat:35`).
+  `saiga_destruct.rvmat:35`). Do not copy that damage macro to a weapon of your own: in first person its wear is
+  rarely drawn, on vanilla weapons too. Use `dz\characters\data\generic_worn_mc.paa` at 4x in `_damage`
+  (`weapon-texturing.md`, "Wear that does not show in first person").
 - A different weapon layout: the Mosin puts `dz\weapons\data\weapons_damage_generic_dt.paa` /
   `weapons_destruct_generic_dt.paa` on Stage2 and keeps its own `mosin_9130_mc.paa` on Stage3
   (`P:\DZ\weapons\firearms\mosin9130\data\mosin_9130_damage.rvmat:23`, `:35`;

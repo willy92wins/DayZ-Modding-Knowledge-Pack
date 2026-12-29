@@ -85,8 +85,10 @@ class Stage7
 
 
 DAMAGE_SPECULAR_FACTORS = {"damage": 0.7, "destruct": 0.35}
+# Not weapons_damage_generic_mc for damage: in first person its wear is rarely drawn
+# (references/weapon-texturing.md, "Wear that does not show in first person").
 DEFAULT_DAMAGE_OVERLAYS = {
-    "damage": r"dz\weapons\data\weapons_damage_generic_mc.paa",
+    "damage": r"dz\characters\data\generic_worn_mc.paa",
     "destruct": r"dz\weapons\data\weapons_destruct_generic_mc.paa",
 }
 
@@ -284,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate starter DayZ .rvmat templates.")
     parser.add_argument("kind", nargs="?", choices=["super", "damage", "emissive", "penetration", "multi", "glass", "glass_damage"], help="Template kind.")
     parser.add_argument("--prefix", help="Packed path prefix without suffix, e.g. myaddon\\data\\asset.")
-    parser.add_argument("--overlay", default=None, help="Damage/destruct Stage3 overlay path. Defaults to the level's generic macro (weapons_damage_generic_mc for damage, weapons_destruct_generic_mc for destruct).")
+    parser.add_argument("--overlay", default=None, help="Damage/destruct Stage3 overlay path. Defaults to the level's generic macro (generic_worn_mc for damage, weapons_destruct_generic_mc for destruct).")
     parser.add_argument("--surface", default=r"dz\data\data\penetration\wood.bisurf", help="Penetration .bisurf path.")
     parser.add_argument("--strength", default="25", help="Emissive alpha/strength value.")
     parser.add_argument("--level", default="damage", choices=["damage", "destruct"], help="Damage/destruct or glass_damage level.")
