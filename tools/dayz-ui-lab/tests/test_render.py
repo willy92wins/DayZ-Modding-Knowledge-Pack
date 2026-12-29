@@ -550,6 +550,83 @@ class RenderCliTests(unittest.TestCase):
             self.assertFalse(out.samefile(report))
             self.assertEqual(json.loads(report.read_bytes())["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
 
+    def test_report_alias_discovered_after_render_preserves_artifact(self):
+        import errno
+        import os
+        from unittest.mock import patch
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.json"
+            report = Path(directory) / "report.json"
+            original_write = module._write_bytes
+            payloads = []
+            def write(path, payload, code, label):
+                original_write(path, payload, code, label)
+                if path == out:
+                    payloads.append(payload)
+                    # Model a destination whose alias identity becomes visible
+                    # only after the first actual file write.
+                    try:
+                        os.link(out, report)
+                    except OSError as error:
+                        if error.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP) or getattr(error, "winerror", None) in (1, 50):
+                            self.skipTest(f"hardlinks unsupported: {error}")
+                        raise
+            with patch.object(module, "_write_bytes", write), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            self.assertEqual(len(payloads), 1)
+            self.assertEqual(out.read_bytes(), payloads[0])
+            self.assertEqual(report.read_bytes(), payloads[0])
+            self.assertEqual(result, 1)
+            self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
+            self.assertEqual(stdout.getvalue().splitlines().count("verdict=FAIL"), 1)
+
+    def test_late_stat_error_keeps_render_and_skips_report(self):
+        from unittest.mock import patch
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out = root / "out.json"
+            report = root / "new" / "report.json"
+            original_stat = Path.stat
+            def stat(path, *args, **kwargs):
+                if path == report and report.parent.exists():
+                    raise PermissionError("identity unavailable after mkdir")
+                return original_stat(path, *args, **kwargs)
+            with patch.object(Path, "stat", stat), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            self.assertEqual(result, 1)
+            self.assertTrue(report.parent.is_dir())
+            self.assertFalse(report.exists())
+            self.assertIn("widgets", json.loads(out.read_bytes()))
+            self.assertIn("RENDER-DESTINATION-CHECK-FAILED", stdout.getvalue())
+            self.assertEqual(stdout.getvalue().splitlines().count("verdict=FAIL"), 1)
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX filesystem case semantics")
+    def test_posix_case_variants_use_real_destination_identity(self):
+        module = require_render(self)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            probe = root / "CaseProbe"
+            probe.write_bytes(b"probe")
+            insensitive = (root / "caseprobe").exists()
+            probe.unlink()
+            out = root / "Artifact.json"
+            report = root / "artifact.json"
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = module.main(["--scenario", str(THREE_CARDS), "--viewport", "1920x1080", "--out", str(out), "--report", str(report)])
+            if insensitive:
+                self.assertEqual(result, 1)
+                self.assertIn("RENDER-DESTINATION-CONFLICT", stdout.getvalue())
+                if out.exists():
+                    # A collision first discoverable after writing can leave
+                    # the render file, but must never replace it with a report.
+                    self.assertIn("widgets", json.loads(out.read_bytes()))
+            else:
+                self.assertEqual(result, 0)
+                self.assertFalse(out.samefile(report))
+                self.assertEqual(json.loads(report.read_bytes())["artifact"]["sha256"], hashlib.sha256(out.read_bytes()).hexdigest())
+
     def test_destination_identity_error_writes_neither_file(self):
         from unittest.mock import patch
         module = require_render(self)

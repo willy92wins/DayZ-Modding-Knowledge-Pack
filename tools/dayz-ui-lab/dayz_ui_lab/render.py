@@ -382,9 +382,34 @@ def _same_destination(first: Path, second: Path) -> bool:
     return _destination_key(first) == _destination_key(second)
 
 
-def _write_bytes(path: Path, payload: bytes, code: str, label: str) -> None:
+def _check_destinations(out_path: Path, report_path: Path) -> None:
+    try:
+        collision = _same_destination(out_path, report_path)
+    except (OSError, RuntimeError) as error:
+        raise RenderError(
+            "RENDER-DESTINATION-CHECK-FAILED",
+            f"cannot compare render output and report: {error}",
+        ) from error
+    if collision:
+        raise RenderError(
+            "RENDER-DESTINATION-CONFLICT",
+            "render output and report must be different destinations",
+        )
+
+
+def _prepare_parent(path: Path, code: str, label: str) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise RenderError(code, f"cannot write {label}", _display_path(path)) from error
+
+
+def _write_bytes(
+    path: Path, payload: bytes, code: str, label: str, *, parent_ready: bool = False
+) -> None:
+    try:
+        if not parent_ready:
+            _prepare_parent(path, code, label)
         path.write_bytes(payload)
     except OSError as error:
         raise RenderError(
@@ -420,18 +445,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if report_path is not None:
-            try:
-                collision = _same_destination(out_path, report_path)
-            except (OSError, RuntimeError) as error:
-                raise RenderError(
-                    "RENDER-DESTINATION-CHECK-FAILED",
-                    f"cannot compare render output and report: {error}",
-                ) from error
-            if collision:
-                raise RenderError(
-                    "RENDER-DESTINATION-CONFLICT",
-                    "render output and report must be different destinations",
-                )
+            _check_destinations(out_path, report_path)
             destinations_checked = True
         viewport = scenario._parse_viewport(args.viewport, scenario_source)
         document = render_document(
@@ -486,11 +500,16 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 + "\n"
             ).encode("utf-8")
+            _prepare_parent(report_path, "RENDER-REPORT-WRITE-FAILED", "render report")
+            # Missing destinations may become aliases after the first write or
+            # mkdir. Compare their actual identities before writing the report.
+            _check_destinations(out_path, report_path)
             _write_bytes(
                 report_path,
                 report_payload,
                 "RENDER-REPORT-WRITE-FAILED",
                 "render report",
+                parent_ready=True,
             )
         except RenderError as error:
             findings.append(finding(error))
