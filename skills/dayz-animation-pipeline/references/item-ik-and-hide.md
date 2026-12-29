@@ -45,6 +45,32 @@ pType.AddItemInHandsProfileIK("CLab_CocaTray", "dz/anims/workspaces/player/playe
 
 That is the truck battery's ikpose (vanilla `TruckBattery`, `dayzplayercfgbase.c:867` in the unpacked `P:\scripts`, `:866` in 1.30.164014 Exp; wrists at +29.4 and −28.0 cm from the origin on X) with the pot's animation set, a pairing vanilla also makes for `GiftBox_Small` (`:1042`, `:1040` in 1.30 Exp: the pot's `.asi` with the cauldron's ikpose). The hands took the tray by its short ends in the battery's natural pose, and the pot's pour stayed. Before that, the pot's own ikpose put the hands through the tray, and an own ikpose with `RightHand_Dummy` turned about the wrong SEAnim axis broke the pose (frames and axes: `player-skeleton.md` §The frame an ikpose keys its helpers in). The grip was chosen in game among six vanilla ikposes, one test subclass of the item per grip, the method `weapon-in-hands.md` §Testing ikpose / grip variants uses for weapons. To shortlist candidates by size, the wrist's distance from the item's origin (`|t|` of the `RightHand_Dummy` key, measured offline 2026-10-03): pot 16.9 cm, cauldron 16.3, car battery 18.4, truck battery 31.0, car radiator 36.9.
 
+### A pose of your own for a small item held in one hand (SR2M compensator, added 2026-12-29)
+
+[EXACT][CLAIM-ANIM-SMALL-ITEM-GRIP-130] An item with no hand profile in its class or in any ancestor below `Inventory_Base` is held with that base's, the apple's ikpose (`dayzplayercfgbase.c:373`), and a small one can float. It happened to a compensator that inherits `ItemSuppressor`: vanilla registers its muzzle parts one by one (`:638-643`) and not that base, so the part hung 7 cm from the thumb. A weapon part cannot be turned to fit the hand, because the weapon places it by the same origin and axes. Make its ikpose from a vanilla one instead:
+
+1. Copy the `.anm` of a vanilla one-handed item of about the same size, the donor. For a compensator of 51 × 26 × 20 mm it was the 9 V battery's, 46 × 27 × 16 mm (`dz/anims/anm/player/ik/gear/9v_battery.anm`, `:955`).
+2. Leave the fingers as they are and change only `RightHand_Dummy`, whose key `(R, t)` takes the object to the hand (`player-skeleton.md` §The frame an ikpose keys its helpers in). To put your item where the donor was: `R' = R·Q` and `t' = t + R·(F(c) − Q·F(c'))`. Here `c` and `c'` are the centres of the donor's bounding box and of yours, each in the axes of its model; `F(x, y, z) = (x, −z, y)` takes model axes to file axes (explained below); and `Q` is the turn, in file axes, that lays your item the way the donor lies.
+3. Write that position and that rotation in every key of the bone. The battery's file has one position key and two rotation keys, and the two rotations have to be the same so that the item stays still.
+4. Register the file, calling `super` first:
+
+```c
+modded class ModItemRegisterCallbacks
+{
+    override void RegisterOneHanded(DayZPlayerType pType, DayzPlayerItemBehaviorCfg pBehavior)
+    {
+        super.RegisterOneHanded(pType, pBehavior);
+        pType.AddItemInHandsProfileIK("MyMod_Compensator", "dz/anims/workspaces/player/player_main/player_main_1h.asi", pBehavior, "MyMod/animations/compensator.anm");
+    }
+};
+```
+
+The battery's file is `ANIMSET5` and was edited in place, in Python: the bias and multiplier of the bone's position and rotation in the table, then its keys. The v5 layout of `dayz-model-tools-harvest.md` §`.anm` binary format read it to the last byte. DayZATool's SEAnim (`skeletal-anm-enfusion.md`) has the same axes, in centimetres, but that route was not used here.
+
+Before opening the game, measure the distance from the finger bones to the item's bounding box. For thumb, index and middle finger the new pose gives 13, 2 and 6 mm, and the same model in the apple's pose 12, 38 and 49. Vanilla has 14, 4 and 8 for the battery and 9, 1 and 3 for `MP5_Compensator`, each in its own ikpose. Seen in game on 2026-12-28 (DayZDiag 1.30.164484, a local server and one client) in third person, from behind and from the front: the part sits inside the fist, as the battery does. Another player has not seen it over the network. Two-handed items were not tried: their left hand is keyed in the object's frame too.
+
+[EXACT][CLAIM-ANIM-ITEM-ANM-AXES-130] **The item's axes in an ikpose are not its model's: file (x, y, z) = model (x, −z, y)**, in metres. It is a quarter turn about X, not a mirror. Two checks fix the signs. On a photograph of a part held with the apple's ikpose, the finger joints were carried through the 48 ways of swapping and flipping axes: this one left them 15 mm from the fingers in the picture, the same one with the vertical flipped 20 mm, and the rest 52 mm or more. Over 209 vanilla pairs of one-handed ikpose and model, read offline, this one came first again, and flipping its vertical left the fingers further from the item in 55 pairs and closer in 6.
+
 ## Pattern B — hide-on-attach (animation source of type `hide`)
 
 An item that lives in the `.p3d` (geometry + texture already there) appears/disappears based on whether it is attached to its slot. Visibility is a `hide` animation driven by a `user` source, toggled in the attach/detach lifecycle events.

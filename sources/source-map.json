@@ -4407,10 +4407,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "first-person-wear@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entries of the muzzle part that does not silence and of the ikpose for a small item. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "21472fbac85547044d7989d39a0b6f9257cdc85f3ac3df5ac985fb224fcbd45c",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "suppressor-soundindex-grip@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4379466ada8b169a40a5b3128bc5145814bb63793c45b05ecb3f9ada2d00194f",
+      "output_hash": "21472fbac85547044d7989d39a0b6f9257cdc85f3ac3df5ac985fb224fcbd45c",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -11738,10 +11748,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New section: an ikpose of your own for a small item held in one hand, and the item's axes in that file. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "50ef0811524b4631fd4cc50a2e5e96d77eb731b0a067a3ec6ed936dfe90816fb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
+          "source_revision": "suppressor-soundindex-grip@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c37f03f561fcbdeac70e3ddf23af7449aba92eb29c5b7f86b40daa1f74ba1c22",
+      "output_hash": "50ef0811524b4631fd4cc50a2e5e96d77eb731b0a067a3ec6ed936dfe90816fb",
       "output_path": "skills/dayz-animation-pipeline/references/item-ik-and-hide.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -11790,10 +11810,20 @@
           "source_path": "skills/dayz-animation-pipeline/references/player-skeleton.md",
           "source_revision": "bind-pose-check@2026-11-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "The signs of the item's axes in an ikpose, which the page said were not fixed, with a link to how they were measured. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "6b81e911e590f80802675a1fb530ea6b2af14a9bcb2387515ee7360501b12537",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/player-skeleton.md",
+          "source_revision": "suppressor-soundindex-grip@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0b9f942971626d4a88cf45d702d8d774f0e486977f7b93ba187a4969f8456d8b",
+      "output_hash": "6b81e911e590f80802675a1fb530ea6b2af14a9bcb2387515ee7360501b12537",
       "output_path": "skills/dayz-animation-pipeline/references/player-skeleton.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -29746,10 +29776,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "W-SUPP1 says what soundIndex does, measured in game, and what else a muzzle part needs; W-CFG2 no longer says that the shooter does not hear the silenced row. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "ae6eecdfbc5b92e7ce8a780bed1d4e70cae849d698a5791b3a37a9a52fece262",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "suppressor-soundindex-grip@2026-12-29",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9b835642bea42f8ef047a77d53a251877cd2927aa436926a82c50850552975a9",
+      "output_hash": "ae6eecdfbc5b92e7ce8a780bed1d4e70cae849d698a5791b3a37a9a52fece262",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -35681,10 +35721,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "first-person-wear@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Five claims of the muzzle part and of the ikpose, one whose evidence points to them, and the line ranges that moved. (2026-12-29)",
+          "license": "MIT",
+          "source_hash": "fcda481871b247bc8d929ae704c4428b2470925f7549d72336fae3736538fb33",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "suppressor-soundindex-grip@2026-12-29",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "46d02e54e7ac20803e1b3e2a9f39a4330591802bb503b99f16fd3daca4c52d16",
+      "output_hash": "fcda481871b247bc8d929ae704c4428b2470925f7549d72336fae3736538fb33",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

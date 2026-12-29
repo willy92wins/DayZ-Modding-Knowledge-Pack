@@ -164,6 +164,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-weapons`, W-SUPP1 measured in game (2026-12-29, DayZDiag 1.30.164484): `soundIndex` decides whether a gun plays its silenced shot, which the guide gave as a
+  reading of the config. A compensator left with the 1 of `ItemSuppressor` sounded like `PistolSuppressor`; with `soundIndex=0` and its own `MuzzleFlash`, like the bare
+  gun. The same point now says that the model of the part needs no `usti hlavne` and that the noise for infected is another property. W-CFG2, corrected: the shooter
+  hears the silenced row too.
+- `dayz-animation-pipeline`: `references/item-ik-and-hide.md` gains how to make an ikpose for a small item that floats in the hand: copy a vanilla one and change only
+  `RightHand_Dummy` (seen in game on 2026-12-28, DayZDiag 1.30.164484). The item's axes in those files are measured, file (x, y, z) = model (x, −z, y);
+  `references/player-skeleton.md` said that their signs were not fixed.
 - `dayz-texture-pipeline`, corrected by photographs (2026-12-28, DayZDiag 1.30.164484): with the damage macro that the guide advised for weapons,
   `weapons_damage_generic_mc`, a weapon at 40 % of health can look new in first person (its wear was drawn in 2 of 8 tries), and vanilla weapons that
   use it do the same. `references/weapon-texturing.md` says which maps do show (`generic_worn_mc` at 4 × 4, 8 of 8), what brings the wear up, how to
