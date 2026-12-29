@@ -2,6 +2,8 @@
 import random
 import sys
 import tempfile
+import tracemalloc
+import struct
 from pathlib import Path
 try:
     import bpy
@@ -16,7 +18,7 @@ try:
 finally:
     random.setstate(_import_state)
 
-def check(size, pattern="square"):
+def check(size, pattern="square", *, bound_memory=False):
     mesh = bpy.data.meshes.new("decorative_preview_fixture")
     obj = None
     image = None
@@ -35,7 +37,21 @@ def check(size, pattern="square"):
         bpy.context.collection.objects.link(obj)
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "layout.png"
-            draw_layout(obj, str(path), size=size)
+            if bound_memory:
+                # Warm the Blender image path before tracing Python allocations.
+                draw_layout(obj, str(path), size=size)
+                if struct.calcsize("P") == 8 and not tracemalloc.is_tracing():
+                    tracemalloc.start()
+                    try:
+                        draw_layout(obj, str(path), size=size)
+                        peak = tracemalloc.get_traced_memory()[1]
+                    finally:
+                        tracemalloc.stop()
+                    # At 512² the old list transfer exceeds 50 Python bytes per
+                    # pixel; the packed float buffer keeps the full helper below 44.
+                    assert peak < 44 * size * size, peak
+            else:
+                draw_layout(obj, str(path), size=size)
             assert path.is_file()
             image = bpy.data.images.load(str(path), check_existing=False)
             assert tuple(image.size) == (size,size)
@@ -72,6 +88,20 @@ def test_exact_layout_pixels():
         for pattern in ("diamond", "offtile"):
             check(size, pattern)
 
+def test_large_preview_preserves_pixels_and_bounds_python_memory():
+    # The existing Lay image must survive alongside the private preview image.
+    existing = bpy.data.images.new("Lay", 8, 8, alpha=True)
+    existing_name = existing.name
+    before = tuple(sorted(i.name for i in bpy.data.images))
+    try:
+        check(512, bound_memory=True)
+        assert bpy.data.images.get(existing_name) == existing
+        assert tuple(sorted(i.name for i in bpy.data.images)) == before
+    finally:
+        bpy.data.images.remove(existing)
+
+
 if __name__ == "__main__":
     test_exact_layout_pixels()
-    print("PASS: six exact UV preview pixel fixtures, including diagonal and off-tile lines")
+    test_large_preview_preserves_pixels_and_bounds_python_memory()
+    print("PASS: seven exact UV preview pixel fixtures, including 512-pixel allocation and image retention")
