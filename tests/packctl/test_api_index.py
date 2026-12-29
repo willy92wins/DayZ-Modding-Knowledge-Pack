@@ -560,3 +560,39 @@ def test_comment_spans_keep_subclass_callbacks() -> None:
 
     text = ObservedStr("/*a\r\nb*/ /**/ //note\nnext")
     assert _strip_comments_preserve_lines(text) == _legacy_strip_comments_preserve_lines(text)
+
+
+def test_comment_subclass_callback_trace_and_first_error_match_legacy() -> None:
+    class Observed(str):
+        def __new__(cls, text, fail_at):
+            obj = super().__new__(cls, text)
+            obj.calls = []
+            obj.fail_at = fail_at
+            return obj
+
+        def __len__(self):
+            self.calls.append(("len",))
+            if len(self.calls) == self.fail_at:
+                raise ValueError("controlled len")
+            return super().__len__()
+
+        def __getitem__(self, key):
+            self.calls.append(("getitem", key))
+            if len(self.calls) == self.fail_at:
+                raise ValueError("controlled getitem")
+            return super().__getitem__(key)
+
+    def outcome(fn, text, fail_at):
+        source = Observed(text, fail_at)
+        try:
+            result = ("ok", fn(source))
+        except ValueError as exc:
+            result = (type(exc).__name__, exc.args)
+        return result, source.calls
+
+    sample = "/*a\r\nb*/ /**/ //note\n\"/*quoted*/\""
+    _, calls = outcome(_legacy_strip_comments_preserve_lines, sample, None)
+    for fail_at in (None, *range(1, len(calls) + 1)):
+        assert outcome(_strip_comments_preserve_lines, sample, fail_at) == outcome(
+            _legacy_strip_comments_preserve_lines, sample, fail_at
+        )
