@@ -86,6 +86,66 @@ class MissingRootTests(unittest.TestCase):
             self.assertEqual(roots, {})
             self.assertIn("CORPUS-LOCAL-ROOTS-MISSING", codes(findings))
 
+    def test_unreadable_root_encoding_or_syntax_fails_with_report(self) -> None:
+        import subprocess
+
+        cases = (
+            (b'{"roots":{"x":{"path":"SENTINEL_DO_NOT_LEAK"}', "JSON"),
+            (b'{"roots":{"x":{"path":"SENTINEL_DO_NOT_LEAK-\xff"}}}', "UTF-8"),
+        )
+        for raw, kind in cases:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir).resolve()
+                path = root / "sources" / "local-roots.json"
+                path.parent.mkdir()
+                path.write_bytes(raw)
+                manifest = write(root / "manifest.json", json.dumps({"corpora": [{
+                    "corpus_id": "synthetic", "local_root_id": "x",
+                    "expected_layout_count": 1, "expected_parse_ok": 1,
+                }]}))
+                expected = corpus.finding(
+                    "CORPUS-LOCAL-ROOTS-INVALID", "",
+                    f"sources/local-roots.json is not valid {kind}; no roots were read.",
+                    str(path),
+                )
+                self.assertEqual(corpus.resolve_roots(root, {"x"}), ({}, [expected]))
+                output = root / "report.json"
+                result = subprocess.run(
+                    [sys.executable, str(MODULE_PATH.resolve()), "--root", str(root),
+                     "--manifest", str(manifest), "--report", str(output)],
+                    capture_output=True, text=True, encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stderr, "")
+                self.assertIn("verdict=FAIL", result.stdout)
+                report_text = output.read_text(encoding="utf-8")
+                self.assertNotIn("SENTINEL_DO_NOT_LEAK", report_text + result.stdout)
+                report = json.loads(report_text)
+                self.assertEqual(report["verdict"], "FAIL")
+                self.assertEqual(report["totals"]["corpora_declared"], 1)
+                self.assertEqual(report["totals"]["corpora_measured"], 0)
+                self.assertFalse(report["corpora"][0]["measured"])
+                self.assertEqual(report["findings"], [expected, corpus.finding(
+                    "CORPUS-ROOT-MISSING", "synthetic",
+                    "root 'x' is not configured or not a directory; corpus not measured.",
+                    "x",
+                )])
+
+    def test_root_decode_fix_does_not_change_other_failures(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            path = write(root / "sources" / "local-roots.json", "[]")
+            with self.assertRaises(AttributeError):
+                corpus.resolve_roots(root)
+            path.write_text("{}", encoding="utf-8")
+            with patch.object(Path, "read_text", side_effect=PermissionError("denied")):
+                with self.assertRaisesRegex(PermissionError, "denied"):
+                    corpus.resolve_roots(root)
+            path.write_text(json.dumps({"roots": {"x": {"path": str(root)}}}), encoding="utf-8")
+            self.assertEqual(corpus.resolve_roots(root, {"x"}), ({"x": root}, []))
+
     def test_an_unconfigured_corpus_is_reported_not_silently_skipped(self) -> None:
         # "not measured" and "passed" must not look alike.
         entry = {
