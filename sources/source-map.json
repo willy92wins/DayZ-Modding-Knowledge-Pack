@@ -45847,17 +45847,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Local DeepSeek proposal, adapted and tested offline with synthetic manifest shape and report cases.",
+          "decision_evidence": "Local DeepSeek proposal iterated after Sol; strict JSON constants and full report shape tested with synthetic CLI cases.",
           "license": "MIT",
-          "source_hash": "44f762c7591b32062e1147edbe24b9df2fb6da0ab884325a1385f04ec9eb60e7",
+          "source_hash": "05c89a89f4184ab185f02bf33b0be7ac62ed9aa1ccad0c3308616e2bd7e06dab",
           "source_id": "pack-r22-authored",
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
-          "source_revision": "2e5bc986811954aa2c8997f8c0df75188df40249",
+          "source_revision": "0f4cd6a201e9aa6a500b314d76aa6110b9bd883c",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "44f762c7591b32062e1147edbe24b9df2fb6da0ab884325a1385f04ec9eb60e7",
+      "output_hash": "05c89a89f4184ab185f02bf33b0be7ac62ed9aa1ccad0c3308616e2bd7e06dab",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -46763,17 +46763,17 @@
         },
         {
           "decision": "merge",
-          "decision_evidence": "Local DeepSeek proposal, adapted and tested offline with synthetic manifest shape and report cases.",
+          "decision_evidence": "Local DeepSeek proposal iterated after Sol; strict JSON constants and full report shape tested with synthetic CLI cases.",
           "license": "MIT",
-          "source_hash": "ea78c3f866015aff11ae6687c23bafaf2d8a9fdfd05bc28a2b8844188dbe865a",
+          "source_hash": "1b171c7af40f916547cda253afca8269f9840af2d16d807d7716441639e7b1f5",
           "source_id": "pack-r22-authored",
           "source_path": "tools/dayz-ui-lab/tests/test_corpus.py",
-          "source_revision": "2e5bc986811954aa2c8997f8c0df75188df40249",
+          "source_revision": "0f4cd6a201e9aa6a500b314d76aa6110b9bd883c",
           "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ea78c3f866015aff11ae6687c23bafaf2d8a9fdfd05bc28a2b8844188dbe865a",
+      "output_hash": "1b171c7af40f916547cda253afca8269f9840af2d16d807d7716441639e7b1f5",
       "output_path": "tools/dayz-ui-lab/tests/test_corpus.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
