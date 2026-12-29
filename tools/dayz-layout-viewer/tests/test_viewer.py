@@ -70,6 +70,45 @@ class LayoutViewerTests(unittest.TestCase):
         icon = widget_named(docs, "Icon")
         self.assertTrue(icon[0]["attrs"]["image0"][0].startswith("#(argb"))
 
+    def test_preview_title_preserves_literal_basename_and_json(self) -> None:
+        from html.parser import HTMLParser
+        import shutil
+
+        class TitleParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.in_title = False
+                self.parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "title":
+                    self.in_title = True
+
+            def handle_endtag(self, tag):
+                if tag == "title":
+                    self.in_title = False
+
+            def handle_data(self, data):
+                if self.in_title:
+                    self.parts.append(data)
+
+        for name, encoded in (("Panel &copy;.layout", "Panel &amp;copy;.layout"),
+                              ("Panel.layout", "Panel.layout")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp_dir:
+                path = Path(temp_dir) / name
+                shutil.copyfile(FIXTURE, path)
+                expected_docs = viewer.build_docs(path)
+                html = viewer.build_preview_html(path)
+                parsed = TitleParser()
+                parsed.feed(html)
+                parsed.close()
+                self.assertEqual("".join(parsed.parts), name + " -- DayZ layout preview (v2)")
+                self.assertEqual(viewports_from_html(html), expected_docs)
+                self.assertTrue(all(entry["doc"]["source"]["path"] == name
+                                    for entry in expected_docs))
+                self.assertEqual(html, viewer.TEMPLATE.replace("__TITLE__", encoded).replace(
+                    "/*__VIEWPORTS_JSON__*/", json.dumps(expected_docs, ensure_ascii=False)))
+
     def test_single_parse_preserves_complete_preview(self) -> None:
         parse = viewer.load_layout_parser()
         expected = [

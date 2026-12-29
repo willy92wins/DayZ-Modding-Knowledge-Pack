@@ -10,6 +10,7 @@ This is a structural approximation, not the engine's widget rasterizer.
 from __future__ import annotations
 
 import argparse
+import html
 import importlib.util
 import json
 import sys
@@ -103,7 +104,8 @@ def build_docs(layout_path: Path) -> list[dict[str, Any]]:
 
 def build_preview_html(layout_path: Path) -> str:
     docs = build_docs(layout_path)
-    return TEMPLATE.replace("__TITLE__", layout_path.name).replace(
+    title = html.escape(layout_path.name, quote=False)
+    return TEMPLATE.replace("__TITLE__", title).replace(
         "/*__VIEWPORTS_JSON__*/",
         json.dumps(docs, ensure_ascii=False),
     )
