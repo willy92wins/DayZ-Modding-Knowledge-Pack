@@ -38782,10 +38782,20 @@
           "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
           "source_revision": "79dd90d9882ab8c3c17f9c9e34cceb630fe645a7",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "P3 review follow-up: hardlink tests skip only recognized unsupported operations, not arbitrary setup errors. Both hardlink cases passed on Windows.",
+          "license": "MIT",
+          "source_hash": "635d547172265adbe8ecc92f9d3aa3f3fc9207c084c4d571a504ae21300ed7f1",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
+          "source_revision": "aaa0f50f753b93055f4c2c16217d7253ee4cd858",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bcc557f470b1d03e0459846c8dc142a221ba3c0c635b793c262674d3c69a437c",
+      "output_hash": "635d547172265adbe8ecc92f9d3aa3f3fc9207c084c4d571a504ae21300ed7f1",
       "output_path": "tools/dayz-layout-viewer/tests/test_viewer.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
