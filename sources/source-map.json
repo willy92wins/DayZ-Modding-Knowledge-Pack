@@ -64649,10 +64649,20 @@
           "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
           "source_revision": "999135d158bea2d7b35551dcd0669d9ede444e7c",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Pack-authored test-only R3 applies Sol nonblocking P3: allocation cap valid only for the four-byte packed route; fresh and already-active trace tests executed. Production source unchanged.",
+          "license": "MIT",
+          "source_hash": "9f735ee1d325fc849fe8a419207ea9cf4b2994b4d3026305a991d2fce9f6fc52",
+          "source_id": "pack-r22-authored",
+          "source_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
+          "source_revision": "7276dfe33daa4a26dedeb70284a7e50b6028db13",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "3bf3c5daa45a39a4e1467f9f406ea513be09d87ef1bddebd46a269b7d057fec7",
+      "output_hash": "9f735ee1d325fc849fe8a419207ea9cf4b2994b4d3026305a991d2fce9f6fc52",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_preview_pixels.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
       "verification_level": "offline_tested"
