@@ -8971,10 +8971,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "fixed-turret-receipt@2026-12-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of fb2fa8e advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "899d96ce85887ceaefed8c9a6077c6244b4cc3bf3c248aae93d23b29a4bd273e",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "main-install-receipt@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "273378553d12e35679f1968731eb278e14a39731e90c65e460d8a364e889b2ba",
+      "output_hash": "899d96ce85887ceaefed8c9a6077c6244b4cc3bf3c248aae93d23b29a4bd273e",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -65222,6 +65232,29 @@
       ],
       "output_hash": "03dafc5f8173710665279f7aece8b1c3e73e1e3ad4a77d48fae638c97679387d",
       "output_path": "promotions/receipts/8120151bc526629814a2b616.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/cadb187a33f8e3b75898195e.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of fb2fa8e (dayz-texture-pipeline, dayz-ui-development, dayz-weapons). Receipt cadb187a33f8e3b75898195e completed at 2026-12-30T00:27:26.411850+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "44c5c2aa36e629ceec6f36f0122d379b35727de7fcabdaa36ef612459d30042d",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/cadb187a33f8e3b75898195e.json",
+          "source_revision": "main-install-receipt@2026-12-30",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "44c5c2aa36e629ceec6f36f0122d379b35727de7fcabdaa36ef612459d30042d",
+      "output_path": "promotions/receipts/cadb187a33f8e3b75898195e.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
