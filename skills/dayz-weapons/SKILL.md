@@ -101,17 +101,26 @@ pointer. Firearm test cycles are as expensive as any DayZ rebuild — a prefligh
    `ActionLoadMagazineQuick` (magazine in hands, compatible rounds in the inventory, which also tests
    `ammoItems[]`), or use `FirearmActionAttachMagazine`, which targets the magazine and needs no rounds
    (`firearmactionattachmagazine.c:26-35`). claim: CLAIM-WPN-MAG-PREPARED-NEEDS-AMMO
-10. **W-CFG2 — overriding one fire mode's sound on a weapon you do not own: mode class with NO parent, base
-    forward-declared, and the `Ext` array for the suppressor.** `[source_verified]` Moon. Re-declare the
+10. **W-CFG2 — overriding one fire mode's sound on a weapon you do not own: repeat the parent of the mode, declare the
+    base above, and write the `Ext` array for the suppressor.** `[source_verified]` Moon. Re-declare the
     weapon base and put the arrays straight inside its mode classes — `class mini14_Base: M4A1_Base`
     holding `class SemiAuto { soundSetShot[] = {shot, tail, interior tail}; soundSetShotExt[] = {}; }` and
     the same for `FullAuto` — above a forward declaration of the base it inherits,
-    `class M4A1_Base: Rifle_Base{};` (Moon: core/audio/overrides/mini14/config.cpp:88-105). Whether the
-    forward declaration is needed, or the parser would resolve `M4A1_Base` anyway, was not tested; the
-    mod writes it. A mode class declared **without** a parent MODIFIES the inherited mode; one with
-    `: Mode_SemiAuto` shadows it. Left empty, `soundSetShotExt[]` leaves the mode with no silenced shots:
-    a fitted suppressor picks one of its rows, and the shooter's own game plays it (rows and measurement
-    in W-SUPP1). What a suppressor sounds like over an empty array was not tested.
+    `class M4A1_Base: Rifle_Base{};` (Moon: core/audio/overrides/mini14/config.cpp:88-105). The declaration is needed: without it
+    CfgConvert stops with `Undefined base class 'M4A1_Base'`. **Do not leave out the parent of the mode**, as that mod does. Read
+    from a running client, and fired, on an MP5K (DayZDiag 1.30.164484, 2026-12-30; claim: CLAIM-WPN-MODE-REOPEN-130):
+    - **In a weapon that inherits the mode**, `class SemiAuto { … }` with no parent is a new, empty mode: no name, rate of fire 0,
+      no sounds. The gun was mute, and the log filled with `Division by zero` (`recoilbase.c:156`). With `: Mode_SemiAuto` it
+      starts from the defaults: 0.1 s, dispersion 0.0002, no sounds. **`class SemiAuto: SemiAuto { … }` keeps everything and
+      changes only what you write**; the parent weapon has to declare it, `class MP5K: MP5K_Base { class SemiAuto; };`.
+    - **In the weapon that owns the mode**, repeat its parent: `class Burst: Mode_Burst { burst=2; };` changed that number and
+      kept the rate, the recoil and the six sounds. Without the parent, `class FullAuto { soundSetShotExt[]={}; }` kept what was
+      written in that same class and lost what came from `Mode_FullAuto`: no name, burst 0 and no automatic fire, where an M4A1 nobody
+      touched gives true and 1. With neither of the two the game asks for a new pull of the trigger
+      at every shot (`P:\scripts\4_world\entities\dayzplayerimplement.c:1164-1172`).
+    An empty `soundSetShotExt[]` leaves the mode with no silenced shots, and a gun with a suppressor then **sounds as if it had
+    none**: the spectrum of the shot was 1.5 to 1.7 dB from the one without a suppressor and 4.2 to 4.3 from the one with it, where
+    two recordings of the same gun differ by 0.6 to 0.7. The flash and the infected still see a suppressor (W-SUPP1).
 11. **W-SUPP1 — a barrel, brake or adapter that inherits a suppressor is a suppressor for the game.**
     `[source_verified]` 1.30.164484. On each shot `Weapon_Base.EEFired` asks `GetAttachedSuppressor()`
     (`P:\scripts\4_world\entities\firearms\weapon_base.c:347`), and while it returns one that is not ruined the

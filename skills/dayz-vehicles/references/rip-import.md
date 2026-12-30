@@ -59,7 +59,7 @@ piece). `carbin_importer.py` assembles the whole car via the skeleton but needs 
 Parse `Manifest.xml`: each `<Model path="game:\...\X.modelbin" LODs="N">` lives under an ancestor element
 with a `PartEnum` attribute. Resolve `game:\` → your `game_path` root for `[ -f ]` existence checks.
 
-- **`__slod` suffix = shadow-only** (LODs=1). Feeds the Shadow Volume LOD, NOT the visual INCLUDE — bucket separately.
+- **`__slod` suffix = shadow-only** (LODs=1). Leave it out: it is not for the visual INCLUDE, and DayZ 1.30 does not use shadow levels.
 - **The `bumperfcustom` trap**: the config/carbin can reference a custom part (`bumperfcustom_a`) that ships
   **only** as `bumperfcustom_a__slod` (shadow), with no visible `.modelbin`. The visible part is then the
   standard one (`bumperf_a`). ALWAYS `[ -f ]` the visible modelbin before assuming a custom part is usable.
@@ -301,7 +301,7 @@ index, origin, rotation)`, `LOD.set_total_mass(kg)`, an `add_box` that forces OU
 - **Hitpoints (5e15)**: 1-pt selection per dmgZone; **assert `set(Hitpoints) == set(FireGeo dmgzones) ==
   config.componentNames`** (the config side is the consumer — author the dmgZone set and document it for the
   config author).
-- **Shadow (1e4)**: shell geometry **shrunk ~2%** about its centroid (Rule "shadow slightly smaller than
+- **Shadow (1e4)**: not needed, DayZ 1.30 draws the shadow from the visible level. If the pipeline still makes one: shell geometry **shrunk ~2%** about its centroid (Rule "shadow slightly smaller than
   visual", else the body renders fully shaded), materials/UV stripped. (Or build from the rip `__slod` parts.)
 - **ViewPilot (1100)**: first-person cockpit = interior parts (dash/gauges/wheel) only, NOT seats. Counts
   toward the <65535 resolved-vertex ceiling.

@@ -371,7 +371,7 @@ config in DayZ CarScript.
 | Hitpoints | 5.0e15 | one `dmgZone_*` selection for each config damage zone | "define, via unconnected named vertexes, where certain destroyable parts of a model are (e.g. wheels, lights, etc.)" |
 | ViewGeometry | 6.0e15 | CREW PROXIES (`crewdriver`/`crewcodriver`/`crewcargoN`) + occlusion components + seats | "If there is no component in view or fire geometry, players cursor will be not able to activate action menu" |
 | FireGeometry | 7.0e15 | damage-zone components + **wheel-proxies** (identical to Visual) + crew proxies | "Inside the fire geometry LOD there must be a proxy object placed with the correct name of the wheel slot so the simulation can attach a wheel and suspension to that position" (DayZ wiki) |
-| Shadow Volume | 1.0e4 / 1.1e4 | closed+triangulated shadow, slightly shrunk vs visual (optional) | "Shadow LOD must be slightly shrinked compared to resolution LOD … otherwise the Model may look partly or completely shaded" |
+| Shadow Volume | 1.0e4 / 1.1e4 | not used by DayZ 1.30, and no vanilla model has one (`dayz-model-pipeline`, `references/lods-and-geometry.md`) | "Shadow LOD must be slightly shrinked compared to resolution LOD … otherwise the Model may look partly or completely shaded" |
 
 Reglas de geometría reforzadas (verbatim): "Geometry objects should have a thickness of at least 0.5 meters
 in order to work properly" (LOD wiki) · "Thinner parts than 15cm cannot collide in faster speeds" (Oxygen2) ·

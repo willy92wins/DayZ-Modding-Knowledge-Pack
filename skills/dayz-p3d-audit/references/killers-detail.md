@@ -390,8 +390,10 @@ pass through gaps.
 Every face in the collision LODs (Geometry / GeoPhys / FireGeometry / ViewGeometry /
 HitPoints) MUST have a `material` assigned, pointing to a penetration `.rvmat` that in
 turn references a `.bisurf` file. Without this assignment, the engine raycasts hit the
-geometry but cannot resolve a surface to consult — bullets pass through, footstep sound
-is missing, and action cursor may not register.
+geometry but cannot resolve a surface to consult: **every bullet stops there, however thin the
+part** (0 % of the damage behind a wall of 2 cm, measured 2026-12-30: `dayz-model-pipeline`
+`references/lods-and-geometry.md`, "Fire Geometry LOD"; this entry used to say that bullets pass
+through), footstep sound is missing, and action cursor may not register.
 
 Vanilla items always ship this — verifiable via `strings <p3d> | grep penetration`:
 

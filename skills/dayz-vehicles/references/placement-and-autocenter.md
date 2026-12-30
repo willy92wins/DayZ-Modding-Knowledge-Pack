@@ -55,7 +55,7 @@ For reference when reading/writing LOD properties:
 | Type | Resolution |
 |---|---|
 | Visual 0, 1, 2… | 0, 1, 2, … |
-| Shadow volume | 10 000 |
+| Shadow volume (not used by DayZ 1.30) | 10 000 |
 | Geometry (collision) | 1 × 10¹³ |
 | Memory | 1 × 10¹⁵ |
 | LandContact | 2 × 10¹⁵ |

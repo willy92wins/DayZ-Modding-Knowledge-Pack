@@ -31,7 +31,9 @@ So a 3D dot sight needs three things:
 - `opticSightTexture` and `opticSightMaterial` inside `OpticsInfo`;
 - an energy manager, because without one `IsSwitchedOn()` is false and this path never shows the dot.
 
-This was read in the `P:\scripts` copy behind the pack's DayZ 1.30.164423 line numbers and not run in game here. A script that writes the dot itself, as some mods do for several reticles, should look up the index with `GetHiddenSelectionIndex("reddot")` rather than hard-code it (`references/weapon-texturing.md`, Optics).
+**A reticle of your own on a vanilla sight takes a texture and two lines of config**, no model and no script (photographed 2026-12-30, 1.30.164484, on an M4A1, at midday and at night): a child of `M68Optic` with
+`class OpticsInfo: OpticsInfo { opticSightTexture="..._ca.paa"; };` drew its own ring in place of the red dot, and so did two others that also changed `opticSightMaterial`. It needs a battery in the sight, like the original. A test that raises the sight by script has to call
+`SetADS(true)` besides `SwitchOptics`, as the game does (`P:\scripts\4_world\entities\dayzplayerimplement.c:1983-2002`): without it not even the vanilla dot appears. A script that writes the dot itself, as some mods do for several reticles, should look up the index with `GetHiddenSelectionIndex("reddot")` rather than hard-code it (`references/weapon-texturing.md`, Optics).
 
 ## Reticle and lens materials (added 2026-11-30)
 
@@ -60,7 +62,11 @@ contributes is the wiring: that rvmat written last in `hiddenSelectionsMaterials
 selection `zbytek` (Moon: lensfix/config.cpp:45), on ten vanilla optics re-declared whole rather than inherited,
 because one entry of an inherited array cannot be swapped in place. (claim: CLAIM-TEX-LENS-RUNTIME) Photographed on spheres, 2026-12-28: `lensglass_noreflect` shows
 neither the highlight of the sun nor the sky; `lensglass_clearer`, a small highlight and a weak reflection; and `lensglass_sepia`, a larger highlight and
-a strong blue sky towards the edge, like the coating of a real lens: it comes from `fresnel(0.7,0.01)` with `specular[]={3,4,8,1}`. The glint of a real optic at several hundred metres was not photographed. Keep the rest of the glass constants from the family you copied — `specularPower`
+a strong blue sky towards the edge, like the coating of a real lens: it comes from `fresnel(0.7,0.01)` with `specular[]={3,4,8,1}`. **The glint of a lens is only its reflection of the sun** (photographed 2026-12-30, sun at 16°, panes and optics turned to mirror it into the camera). At 2.6 m, brightest level of 255 on a
+domed pane and on a flat one: `lensglass_sepia`, 236 and 209, lilac; `lensglass_clearer`, 198, a small point, and 60; `lensglass_standard`, 153 and 171, beige; `noreflect`, nothing; polished steel, 243. Turned a little away, the sights show nothing.
+Of five vanilla sights only the whole lens of `HuntingOptic` lit up. At 100 m it is one or two pixels through a ×4 sight and nothing to the naked eye; at 300 m, next to nothing in either. The game adds no flash of its own, so a glint made to be seen from
+afar has to be an effect of yours.
+Keep the rest of the glass constants from the family you copied — `specularPower`
 is 1,000 here, 2,500 on `niva_glass`.
 
 ## Zoom and FOV (added 2026-11-30)

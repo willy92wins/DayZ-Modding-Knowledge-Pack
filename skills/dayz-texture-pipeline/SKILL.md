@@ -477,7 +477,7 @@ reaches the tool. The fault was found in textures that ship in mods, some of the
 - **RLE-compressed TGA** (header image type 10; per Strykar, Photopea offers no uncompressed TGA): fails;
   the same pixels as uncompressed TGA (type 2) convert. Fix: re-save uncompressed (PIL `save()` without
   `compression`, tested; [DESIGN] `magick in.tga -compress none out.tga`, not run here).
-- **16-bit-per-channel PNG** (greyscale tested; 16-bit RGB not tested): fails. Export 8-bit
+- **16-bit-per-channel PNG** (greyscale, grey with alpha, RGB and RGBA, the last three tested 2026-12-30): fails. Export 8-bit
   ([DESIGN] ImageMagick: the Q8 build, as the community advises, or `-depth 8`; not run here).
 
 The reverse direction works from the CLI: `ImageToPAA in.paa out.png` and `ImageToPAA in.paa out.tga`
@@ -625,7 +625,14 @@ pixel numbers come from game captures; "visible" and "washed out" are the Pack o
   vanilla `dz\weapons\firearms\m4\data\m4_body.rvmat` in `hiddenSelectionsMaterials[]`. Measured: three close-up
   captures about 1.4 s apart changed by 41 and 43 on average per pixel of the weapon (0-255 RGB), against 0.3-0.5
   on the ground around it; the weapon also showed the lava texture in the player's hands in third person.
-  First person, aiming, was not checked.
+  In first person, aiming, it changes too (filmed 2026-12-30).
+- **The change flashes, and frames hidden inside the model stop it** (claim: CLAIM-TEX-ANIMATED-FRAMES-READY). Filmed on 2026-12-30 at 55 fps on six flat boards, eight pictures of 1024, 200 and 50 ms each:
+  - With nothing done, the first time that a file is used the face is plain grey for 1 to 7 frames of the game, 18 to 127 ms. After that, every change shows 1 to 6 frames of the next smaller copy.
+  - **With the eight pictures also on faces of 1 mm hidden inside the same model, not one bad frame**, from the first change on and at 50 ms too. An ordinary UV on those faces is enough.
+  - Showing every picture once beforehand from the script did not help. Files without smaller copies are worse: grey at every change. Files of 256 behave like the large ones.
+  - The faces can be on another object, but **only while that object is being drawn on screen**: beside the board, not one bad frame; behind the camera, 60 m away or 3 m under the ground, 1 to 6 frames of the smaller copy at
+    every change, as with nothing. Inside the model that changes there is no such doubt.
+  - **On a gun in first person it is worse**: with pictures that nothing else had drawn, one grey frame, 18 ms, at every change, lap after lap. With pictures that a board in the world had already drawn, none, also after the board was gone.
 - **Cost.** 24 frames of 2048x2048 `_co` at 100 ms each (a 2.4 s loop): about 2.2 MB per frame after
   ImageToPAA, 53.7 MB for the whole PBO with the script. VRAM was not measured.
 - **Amplitude decides whether it reads as motion.** The same lava moved along a circle of radius 28 px of the

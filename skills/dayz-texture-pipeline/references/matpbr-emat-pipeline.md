@@ -224,6 +224,10 @@ At night a sphere with a cube does not glow, and it answers to a spotlight.
 
 - **`EnvReflMap "$nearestCube"` and `"$currentCube"` gave no reflection** out in the open. Ship a cube.
 - `Emissive 0.3 0.05 0.05 1` added the same light to the three channels, not red.
+- **A number does not replace a map** (2026-12-30): `RoughnessValue` and `MetalnessValue` are not words of `MatPBR` ("Unknown keyword/data" in the log), and a ball that had them in place of its two maps came out as a flat
+  disc of one colour.
+- **Binarize has to find the stub too** (2026-12-30): a ball whose `.rvmat` it did not find showed the plain texture, matt, with the `.emat` in the PBO. Faces compiled with a plain `Super` take a MatPBR from the config, relief
+  included (`dayz-pbo-build/SKILL.md`, "What an empty material does in game").
 - `SpecularPower` is not a word of `MatPBR`: the log answers "Unknown keyword/data". `MatMulti` warns that it takes no texture with alpha test.
 - **Other classes, with the same stub**: `MatSuper`, `MatSuperExt`, `MatSkin`, `MatTreeCrown` and `MatBasic` draw. `MatSimplePBR` is dark or black without a
   cube. `MatGeneric` comes out broken.
@@ -243,12 +247,10 @@ Workshop installed on one machine found none (2026-12-26).
 
 - **No `_mc`/DamageSystem overlay support.** The Super-shader damage/destruct pattern in
   `config-and-damage.md` (Stage3 macro overlay inside one material) does not apply to
-  MatPBR — there is no Stage system at all. Whether `healthLevels[]` can still swap between
-  whole separate MatPBR materials per health state (same config-level mechanism, different
-  materials rather than one material's internal overlay) is a reasonable extrapolation from
-  how `healthLevels[]` works with Super, but is **not confirmed** by the source tutorial or
-  independently verified here — check in Workbench before relying on it for a damage-visual
-  feature.
+  MatPBR — there is no Stage system at all. **`healthLevels[]` does swap whole materials**: an item that went
+  from one MatPBR to another, to a Super and back, and another from Super to MatPBR, changed at every level
+  and recovered with its health (photographed 2026-12-30). So a damaged look is a second `.emat` with its own
+  maps. Name the `.rvmat` stub of the pair in the levels, never the `.emat`.
 - Metallic response is limited/inconsistent — verify visually per asset, don't assume it
   matches the source PBR tool's preview. Measured above: the metal is far too bright, and nearly white without a cube.
 - Total texture size is typically larger than the equivalent Super/SMDI material.

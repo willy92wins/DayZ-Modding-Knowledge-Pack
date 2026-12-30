@@ -44,6 +44,17 @@ paths. Vanilla PBO headers do not carry it. A shadow PBO does not hide the
 vanilla files it does not hold: with two holding only layouts, the rest of
 vanilla `gui` still loaded on 1.30.164289 (`layout-variants-130.md` §2).)
 
+[EXACT][CLAIM-PBO-GAME-PREFIX-RUNTIME-130] **For layouts it works (below). For the textures of models it does not, and a vanilla prefix
+without the property breaks the folder** (DayZDiag 1.30.164484, photographed 2026-12-30). A PBO holding one texture of a vanilla folder:
+
+- prefix `DZ\gear\tools\data`, no property: the new texture is used, and **every other file of that folder stops being found**: the
+  other tools came out grey. With `DZ\surfaces\data\terrain`, black ground.
+- the same with `fsShadowing=1`: nothing breaks and nothing changes. The vanilla texture stays, and a file that vanilla lacks is not found
+  in that PBO either. The same with a deeper prefix, with the exact prefix of the vanilla PBO and with a `config.cpp` that depends on it.
+  No line in the log.
+
+So a vanilla texture is changed through `hiddenSelectionsTextures[]` or a class of your own, not through a PBO that takes over its path.
+
 [EXACT][CLAIM-PBO-FSSHADOWING-GUI-PREFIX-130] Measured on DayZDiag 1.30.164200
 (2026-11-05) for a Workbench-generated layout variant: a PBO whose
 `$PBOPREFIX$.txt` is the bare line `gui`, built with RaG PBO Builder

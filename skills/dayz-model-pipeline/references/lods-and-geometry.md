@@ -3,7 +3,7 @@
 ## LOD Types and Their Purposes
 
 ### Resolution LODs (Visual)
-These are what the player sees. Multiple LODs at increasing distances reduce rendering cost. This file does not give the distance at which the game switches visual LODs: before tuning a far-LOD material, identify in game which LOD is drawn at that distance (`dayz-vehicles` `references/process-gates.md`, SP-483).
+These are what the player sees. Multiple LODs at increasing distances reduce rendering cost. The distances are below, in "At what distance the game changes level". Before tuning a far-LOD material, still look in game at which LOD is drawn at that distance (`dayz-vehicles` `references/process-gates.md`, SP-483).
 
 | LOD | Resolution Value | Purpose |
 |-----|-----------------|---------|
@@ -17,6 +17,37 @@ These are what the player sees. Multiple LODs at increasing distances reduce ren
 - Each lower LOD should meaningfully reduce polygon count
 - All resolution LODs need textures assigned (.paa paths)
 - UV mapping must be consistent across LODs for the same texture
+
+#### At what distance the game changes level (measured in game, added 2026-12-30)
+
+(claim: CLAIM-MODEL-LOD-SWITCH-LAW-130) From films of test models with one colour per level, on DayZDiag 1.30.164484. The game leaves a level for the next one at about
+
+`distance in metres = K × (a + b + c) / √(mean of the triangles of both levels) × (0.75 / fov) × (screen height / 1080)`
+
+with *a, b, c* the sides in metres of the bounding box of the **whole** model, and *K* set by the player's option of quality of objects: **240** extreme, **215** high, **165** medium, **115** low, **77** poor.
+
+| Model (triangles per level 4096 / 1024 / 256 / 64 / 16) | Change | Extreme | High | Medium | Low | Poor |
+|---|---|---|---|---|---|---|
+| box of 0.6 × 0.6 × 0.2 m | 1 → 2 | 6.9 m | 5.8 | 4.9 | 3.5 | |
+| | 2 → 3 | 12.8 | 12.8 | 8.6 | 5.8 | 4.9 |
+| | 3 → 4 | 29 | 24 | 19 | 13 | 8.5 |
+| | 4 → 5 | 54 | 44 | 36 | 24 | 16 |
+| box of 3 × 3 × 0.2 m | 1 → 2 | 31 | 27 | 23 | 17 | 12 |
+| | 4 → 5 | 279 | 224 | 161 | 106 | 72 |
+
+- **What counts is the size on screen**: twice the zoom, twice the distance. The changes fall on steps of about 22 % of distance, so the formula is right to 15 % in 179 of 201 measured changes and to 25 % in 193. Coming closer, the
+  change arrives some 6 to 12 % nearer than going away.
+- **Memory points and collision count in the box.** A memory point far from the object keeps the detailed levels on screen for longer.
+- **The resolution number of a level does not matter**: 1, 2, 3, 4, 5 and 1, 10, 50, 200, 900 change at the same places. Neither do the class (item or building) nor where the triangles are.
+- **A level with more triangles than the one before** comes in at the distance of the extreme option whatever the player chose, so a far level that is heavier by mistake is drawn to everybody. **The log of the client tells you**, a
+  line per frame while the object is drawn: `RENDER (W): Object '…' LOD complexity is invalid! LOD=1 (2) - Faces=2048 | LOD=0 (1) - Faces=512` (DayZDiag). Search your RPT for it.
+- Two levels with the same triangles change where the formula says and save nothing.
+- An item of 0.6 m stops being drawn between 74 and 99 m; a building of the same size is still there at 279 m.
+- Checked against photographs that were not used to fit it: of 101 at the extreme option 92 showed the level of the formula, 5 were within 15 % of a change and 4 failed, all of a model whose levels gain triangles; of 60 at the
+  poorest, 46, 9 and 5.
+
+To plan the levels, turn it round: for a change at *D* metres on a 1080p screen, mean triangles ≈ (K × (a + b + c) / D)². A rifle in a box of 0.9 × 0.25 × 0.07 m that should change at 10 m at the extreme option needs a mean of
+about 860 triangles between both levels; with levels of 20,000 and 10,000 it changes at 2.4 m.
 
 ### LOD reduction method: planar dissolve is NOT a reducer on curved surfaces (added 2026-05-23)
 
@@ -52,13 +83,28 @@ Defines where bullets hit and what happens when they do.
 **Critical Requirements:**
 - Same component naming rules as Geometry LOD (ComponentXX)
 - Components must be found (Find Components)
-- **Materials define penetration** — assign penetration .rvmat files from `CA\Data\Penetration\`
-  - `penetration\metal_plate.rvmat` — for metal objects
-  - `penetration\wood.rvmat` — for wooden objects  
-  - `penetration\glass.rvmat` — for glass
-  - `penetration\concrete.rvmat` — for concrete
+- **Materials define penetration** — give every face one of `dz\data\data\penetration\`: `metalplate.rvmat`, `wood.rvmat`, `wood_desk.rvmat`, `glass.rvmat`, `concrete.rvmat`, `plastic.rvmat`, `cloth.rvmat`…
+  The most used in 4,929 vanilla models are `metalplate` (780), `wood` (742), `ironplate` (636), `iron` (464) and `concrete` (404). *(Corrected 2026-12-30: this list gave `CA\Data\Penetration\` and `metal_plate.rvmat`.)*
+- **What gets through a wall** (claim: CLAIM-MODEL-FIRE-MATERIAL-130), in % of the damage of an M4A1 without a wall, on a board behind it; two shots per wall from 1.5 to 5 m (DayZDiag 1.30.164484, 2026-12-30):
+
+| Material of the faces of the Fire Geometry | Wall of 2 cm, hit at 1 to 24° | Wall of 10 cm, hit at 28 to 40° |
+|---|---:|---:|
+| `foliage` | 100 | |
+| `glass` | 94 | 92 |
+| `cloth` | 93 | 92 |
+| `cushion` | 93 | |
+| `pottery` | 91 | |
+| `concrete` | 86 | 14 |
+| `plastic`, `wood_desk` | 82 | |
+| `wood` | 80 | 0 |
+| `metalplate` | 74 | |
+| **none, or one of the mod that binarize did not find** | **0** | **0** |
+
+- **A face with no material does not let bullets through: it stops them all**, however thin, in a grey puff. Several guides of this pack said the opposite until 2026-12-30.
+- A vanilla material that binarize did not find works like the found one: the same numbers, to 2 points, with `metalplate`, `wood`, `cloth`, `concrete`, `pottery` and `cushion`, also with walls of that kind as the first objects
+  of the mod to load (`plastic` and `wood_desk` were measured only that way). On the faces that are seen it is another matter (`dayz-pbo-build/SKILL.md`, "What an empty material does in game").
 - **Thickness matters** — component thickness determines how bullet-resistant it is
-  - Too-thick glass becomes bulletproof (unintended)
+  - Too-thick glass becomes bulletproof (unintended); 10 cm of `glass.rvmat` do not stop an M4A1 yet
   - Model realistic thicknesses
 - If two armor plates overlap, model them as ONE piece — overlapping fire geometry may cause bullet simulation errors
 
@@ -71,7 +117,11 @@ Used by the rendering engine to determine what is visible and what is hidden beh
 - Poor view geometry causes performance issues AND gameplay issues (players visible when they shouldn't be)
 
 ### Shadow Volume LOD(s)
-Casts shadows on ground, objects, and the object itself.
+**Do not build them for DayZ 1.30.** The game draws the shadow from the resolution level on screen, with its holes, and ignored every shadow level tried, also in a model packed without binarizing; the binarizer of AddonBuilder
+deletes them, and none of 4,929 vanilla models has one (counted and photographed 2026-12-30: `dayz-texture-pipeline`, `references/engine-visual-levers.md`). For an object with no shadow, write `sbsource` = `none` in the properties of
+the Geometry LOD, and do not write `explicit` in a model without a shadow level: it leaves the object without a shadow too.
+
+What follows is the rule of Arma and of older tools, for reading models that still carry them.
 
 **Requirements:**
 - Should be simplified compared to resolution LOD
