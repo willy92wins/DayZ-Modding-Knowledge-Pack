@@ -123,7 +123,8 @@ class Stage4 { texture="dz\gear\camping\data\flag_windmask_co.paa"; uvSource="te
 - **It is not `Super`.** These shaders have no `_smdi` and no reflection (see `rvmat-cookbook.md`, the plant shaders), and their `ambient[]` and `emmisive[]`
   mean something else: the flag has `emmisive[]={2.1,2.1,2.1,1.5}` and does not glow. So change one number at a time from the vanilla file, and keep it
   for cloth, leaves, paper or rope.
-- [DESIGN] Only the picture should move: collision and bullets use other levels of the model, which have no such material.
+- **Only the picture moves** (photographed 2026-12-30). A cloth of 1 × 0.6 m waving in the wind was crossed by rays: 1,261 of 1,261 inside the outline of its flat plate hit it, and none of 1,288 outside, where
+  the cloth was waving. Collision and bullets use other levels of the model, which have no such material.
 
 (claim: CLAIM-TEX-WIND-CLOTH-RUNTIME) **Photographed** on cloths of 24 × 15 cm with 21 × 11 vertices a side and a mask that grows from the fixed edge to the
 loose one, three frames with a wind of 12 m/s and three with 2 m/s:
@@ -270,7 +271,12 @@ make one, copy the nearest and change the numbers. Seven are under `P:\DZ\water_
 
 (claim: CLAIM-TEX-WATER-RUNTIME) **It works on a model of your own.** Photographed: 32 trays of 1.6 m in two models of a test mod, each with a flat face over a chequered bottom that goes from 0.05 to 0.9 m
 deep, and one number of `enoch_50x50_clear.emat` changed in each. Without the `.emat`, with only the `CalmWater` `.rvmat`, the face is a murky green that hides all but the shallowest bottom. The vanilla pond model also shows when a script
-creates it. Swimming, drinking and filling bottles were not tried: vanilla ponds carry `class=pond` in the properties of their Geometry LOD.
+creates it.
+
+**To swim in it and drink from it, give the model a Roadway level** (3e15): a flat face at the height of the surface, with no material and one of the vanilla water surfaces as its texture,
+`dz\surfaces\data\roadway\water_ext.paa`, `clean_water_ext.paa` or `still_water_ext.paa`; the name decides what one drinks (`P:\DZ\surfaces\config.cpp:1689-1755`). Photographed on 2026-12-30 in a tank of
+4 × 4 m created by a script: the survivor swims and, crouched, drinks. Without that level the same surface is only a picture. `class=pond` in the Geometry level, which vanilla ponds carry, changed nothing.
+How much a drink fills, and filling a bottle, were not measured.
 
 | Parameter | What the engine says of it | Vanilla |
 |---|---|---|
@@ -290,9 +296,9 @@ creates it. Swimming, drinking and filling bottles were not tried: vanilla ponds
 `P:\DZ\data\data\antiwater.emat` is the same class with `AntiWater 1`: a surface that keeps the water out of what is behind it. In a tray, `AntiWater 1` in a water material painted all that was under it navy blue, bottom included. The vanilla boat carries one so that the sea does not show inside
 the hull (`P:\DZ\vehicles\water\boat_01\proxy\antiwater.p3d`).
 
-- **Oil or tar.** A nearly black `Color` with `WaterExtinction` 0.05, `NormalPower` 0.01 and `WindInfl` 0 gave a black, opaque surface where the liquid was deep, with a dull reflection at a low angle and
-  fine ripples against the sun. **Where it was shallow the bottom showed untouched**, up to 0.7 m of liquid along the line of sight, because `GeometryBlend` was still 0.678. A puddle or a slick needs that number
-  low as well: 0.01, in another tray, drew the surface up to its edge. The two together were not photographed.
+- **Oil, tar, mud, blood.** A nearly black `Color` with `WaterExtinction` 0.05, `NormalPower` 0.01 and `WindInfl` 0 gives an opaque surface with a dull reflection at a low angle and fine ripples against the
+  sun. **Lower `GeometryBlend` to 0.01 too**: with the 0.678 of the pond the bottom shows untouched up to 0.7 m of liquid along the line of sight, and with 0.01 the liquid covers up to its edge (both on trays
+  5 to 90 cm deep, 2026-12-30). It still mirrors the sky, dark blue by day; `ReflectionColor` `0.02 0.02 0.02 1` makes it black. A `Color` of `0.09 0.05 0.02 1` came out as dark mud, and `0.12 0.002 0.002 1` as blood.
 - No difference was seen with a foam map, a picture in `AlbedoMap` over the clear water, `"Enable effect"` 0 (the reflections of the screen), `FresnelRange` 0.2, `RefractOffset` 0.3 or
   `ChromAberation` 1. The first two may need numbers that were not found: the moss of the vanilla pond is an `AlbedoMap` and it does show.
 
@@ -361,6 +367,20 @@ with files written by hand: `_mc` as `.edds`, `.dds` and BC7 `.edds`; `_nohq` as
 (26 of them sRGB), 9 BC5, 2 BC4 and 325 have no compression. BC7 would keep more colour than DXT1, with a mean error of 0.2 to 0.45 of 255 against 0.5 to 1.6 (offline, five images), but
 there is no way to use it on an object.
 
+### Images from the profile folder
+
+(claim: CLAIM-TEX-PROFILE-IMAGES) A client can show a picture that is in no PBO, by its path under `$profile:`, the folder of `-profiles`. Photographed on 2026-12-30 with the same picture in each format:
+
+| File | In an `ImageWidget` | On an object, with `SetObjectTexture` |
+|---|---|---|
+| `.paa`, with `/` or `\` in the path | drawn | **drawn** |
+| `.tga`, `.dds`, `.edds` | drawn | a plain light grey face |
+| `.png`, `.jpg`, `.bmp` | blank | a plain light grey face |
+| a `.paa` that is not there | blank | the face is not drawn |
+
+A `.paa` copied into the folder while the game runs works at once. The game keeps open the file that it is showing and nothing can write over it, so give each new picture a new name. An `.rvmat` of that folder works too, with
+`SetObjectMaterial`. Only the client that has the file sees it. None of this gives a warning in the log.
+
 ### Images of the interface
 
 (claim: CLAIM-TEX-UI-IMAGE-RUNTIME) Pictures loaded in an `ImageWidget` with `LoadImageFile`, photographed over black and over white, at midday and at night:
@@ -419,14 +439,23 @@ The blue channel of an `_ads` map is described for `Multi` only: "shadow coeffic
 
 | Property | Models | Values |
 |---|---:|---|
-| `lodnoshadow` | 939 | 1 on visual levels that must not cast a shadow |
+| `lodnoshadow` | 939 | 1 on some or on all the visual levels; it did not take the shadow away (below) |
 | `drawimportance` | 290 | 0.01 to 12; furniture and trees |
-| `sbsource` | 172 | `shadowvolume` 68, `explicit` 58, `visualex` 33, `none` 11: which level draws the shadow |
+| `sbsource` | 172 | `shadowvolume` 68, `explicit` 58, `visualex` 33, `none` 11: `none` leaves the object without a shadow, and so does `explicit` if the source has no shadow level (below) |
 | `prefershadowvolume` | 169 | 0 in 119, 1 in 50 |
 | `canocclude` | 166 | 0, on trees |
 | `shadow` | 58 | `hybrid`, on trees and bushes |
 | `forcenotalpha` | 11 | 1, on gear and weapons |
 | `animated`, `notl`, `keyframe`, `minlod` | 0 | the engine still knows the words |
+
+(claim: CLAIM-TEX-SHADOW-VISIBLE-LEVEL) **The shadow is drawn from the level on screen, holes included**, so there is no shadow level to build (photographed 2026-12-30). A model whose three levels are a ring, a cross and a bar casts
+the shadow of the ring close by, of the cross farther away and of the bar beyond, at the best and at the poorest option of shadows. Holes cut by the alpha of a `_co`, by `AlphaTest128` and by a blended `_ca` all let the light
+through, in the five steps of the option.
+
+- Levels 1.0e4 and 1.1e4 changed nothing, not even in a model packed without binarizing. The binarizer of AddonBuilder deletes them, and none of 4,929 vanilla `.p3d` has one.
+- `lodnoshadow` on every level does not take the shadow away; `sbsource` with `visualex` or `shadowvolume`, and `prefershadowvolume` 1, changed nothing.
+- **To leave something without a shadow, write `sbsource` = `none`.** `explicit` does the same by accident when the source has no shadow level: the binarizer writes the same value for both (0x300 in the flags, against 0x200 with
+  a shadow level), and no vanilla model of 632 read has it. A glass with an alpha of 0.5 casts no shadow either.
 
 (claim: CLAIM-TEX-RARE-KEYS-RUNTIME) **Tried on `Super` spheres, no visible effect** next to the same sphere without them:
 

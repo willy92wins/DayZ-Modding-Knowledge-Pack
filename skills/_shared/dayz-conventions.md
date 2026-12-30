@@ -204,7 +204,7 @@ will cause audit / migration scripts to misclassify LODs.
 | LOD | DayZ resolution | Arma 3 (do NOT use) | Purpose |
 |---|---|---|---|
 | Visual | `0.0`, `1.0`, `2.0`, ... | same | LOD0 = base, then progressively simplified |
-| ShadowVolume | `10000`, `11000` | same | Shadow casters |
+| ShadowVolume | `10000`, `11000` | same | Not used by DayZ 1.30, which draws the shadow from the visible level |
 | Geometry | `1.0e+13` | same | Physics collision |
 | Memory | `1.0e+15` | same | Named memory points |
 | LandContact | `2.0e+15` | same | Foot/wheel contact |

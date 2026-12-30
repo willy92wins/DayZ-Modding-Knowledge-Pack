@@ -186,6 +186,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-model-pipeline`, `lods-and-geometry.md` (2026-12-30, DayZDiag 1.30.164484): a formula, with a table, for the distance at which the game changes level, by size, triangles and option of the player; and what gets
+  through 2 and 10 cm of each penetration material. **Corrected in five guides: a face with no penetration material stops every bullet**; they said that bullets pass through. Shadow levels are not used by DayZ 1.30, so the
+  guides of models and vehicles no longer ask for them.
+- `dayz-pbo-build`: what a material that binarize did not find does in game (2026-12-30). It keeps only the `_co`, it spoils other models that share the path, vanilla ones too, and the face disappears if the config or a script
+  gives it another `Super`. A PBO with a vanilla prefix takes over the whole folder, and with `fsShadowing=1` the game goes on using its own textures.
+- `dayz-weapons`, W-CFG2, and `weapon-firemodes.md`, corrected (2026-12-30): a fire mode reopened without its parent is a new, empty mode. What an empty `soundSetShotExt[]` sounds like.
+- `dayz-texture-pipeline`, open questions photographed (2026-12-30): how the lists of `healthLevels[]` are read, the shadow drawn from the visible level, pictures from the profile folder, water to swim in and drink from, dark
+  liquids, brushed metal, rifles at night, the order of glass panes, the texture option of the player, the flash of an animated texture and how to stop it, a reticle of one's own on a vanilla sight, the glint of a lens, vanilla
+  car lights that glow at night, and `healthLevels[]` between MatPBR materials.
 - The weapon texturing guide explains how to dim the green channel of every DXT1 block without leaving bright squares or changing the palette mode.
 - `dayz-weapons`, W-SUPP1, what the first measurement left open (2026-12-29, DayZDiag 1.30.164484): what another player sees and hears of a suppressor and of a
   compensator from 1.3 to 600 m and indoors, what `soundIndex=2` plays, which infected a shot wakes with each part, and how to see a survivor of the server shoot without a

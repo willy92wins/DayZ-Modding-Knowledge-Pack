@@ -4677,10 +4677,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "item-preview-and-assemblies@2026-12-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry of the open questions of 2026-12-30. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "4330dceeee0d7cc348f7f4ac4b917203cbe69f173db3fde45936cb43786db68e",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8523a45870fdfab339a7287734cf3afcdaaf01cdc6830c40cf64e89619f5b879",
+      "output_hash": "4330dceeee0d7cc348f7f4ac4b917203cbe69f173db3fde45936cb43786db68e",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -9486,10 +9496,20 @@
           "source_path": "skills/_shared/dayz-conventions.md",
           "source_revision": "scripts-1-30-164484@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "404e98465d5476bfd6623e434c51e6e55280a90423b41a66cb6d44a4b804d31d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/_shared/dayz-conventions.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b7448695db0b3da07041acd3b020a78cb5b0364f41108ef54c98edff5328b506",
+      "output_hash": "404e98465d5476bfd6623e434c51e6e55280a90423b41a66cb6d44a4b804d31d",
       "output_path": "skills/_shared/dayz-conventions.md",
       "routing_artifact_id": "skill/_shared",
       "verification_level": "cross_checked"
@@ -12352,10 +12372,20 @@
           "source_path": "dayz-animation-pipeline/references/tooling-and-walls.md",
           "source_revision": "filesystem@2026-08-17",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What a PBO with a vanilla prefix does to the rest of the folder, photographed with textures. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "40489fceb5a6324e6e230b1a215f0f1783a18ddef2e615b1b9ba1168dfb2d6cb",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-animation-pipeline/references/tooling-and-walls.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4c52c465fd0b2ee5e68c3b50cffde66ea3b4a00781062ef0133e50e746089a5a",
+      "output_hash": "40489fceb5a6324e6e230b1a215f0f1783a18ddef2e615b1b9ba1168dfb2d6cb",
       "output_path": "skills/dayz-animation-pipeline/references/tooling-and-walls.md",
       "routing_artifact_id": "skill/dayz-animation-pipeline",
       "verification_level": "cross_checked"
@@ -17614,10 +17644,20 @@
           "source_path": "skills/dayz-model-pipeline/SKILL.md",
           "source_revision": "slot-models-in-building-collision@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. A face without a penetration material stops every bullet, measured in game; it said that bullets pass through. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "13eb205f6cba2f79378976f4b2dd14cc0666215fe22f6d5d9fdf60be0eba944c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/SKILL.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "407c8cdced817c31da765a33edd5e2551d3a3d18863db1ff49ee5379208555c2",
+      "output_hash": "13eb205f6cba2f79378976f4b2dd14cc0666215fe22f6d5d9fdf60be0eba944c",
       "output_path": "skills/dayz-model-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -17988,10 +18028,20 @@
           "source_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
           "source_revision": "deployable-model-parity@2026-12-12",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "At what distance the game changes level, what gets through each penetration material and shadow levels, measured in game. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "ddde0943c0268960451203b6e8ccdda7f3d01201c8db508b929e46bfc40de846",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d094b284022bb96787d0f7a6a9eddadc5ea39cb1514270558cdc2299c7fa42bc",
+      "output_hash": "ddde0943c0268960451203b6e8ccdda7f3d01201c8db508b929e46bfc40de846",
       "output_path": "skills/dayz-model-pipeline/references/lods-and-geometry.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -18100,10 +18150,20 @@
           "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "5a0a7f9cbc2e7587610cd5a648b0d4a4a49d253a7569b9b5cdab1071c5c1f09d",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2b953ebf831764c30f07efaa0397eb7aba623ae51a3ab1f7b4ed1087c370b917",
+      "output_hash": "5a0a7f9cbc2e7587610cd5a648b0d4a4a49d253a7569b9b5cdab1071c5c1f09d",
       "output_path": "skills/dayz-model-pipeline/references/memory-and-selections.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -18366,10 +18426,20 @@
           "source_path": "skills/dayz-model-pipeline/references/py3d-direct-generation.md",
           "source_revision": "kp-update-h2r-2410@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. A face without a penetration material stops every bullet, measured in game; it said that bullets pass through. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "90610474b476aa7834ce4a7d781bd12e1a89b700564433ba76d5d010b36eace7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/py3d-direct-generation.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "be54b96b4df35e63ab7c23a6126225e48ef49a09f499a03f73e2d5065bbf2a71",
+      "output_hash": "90610474b476aa7834ce4a7d781bd12e1a89b700564433ba76d5d010b36eace7",
       "output_path": "skills/dayz-model-pipeline/references/py3d-direct-generation.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "cross_checked"
@@ -18872,10 +18942,20 @@
           "source_path": "skills/dayz-p3d-audit/SKILL.md",
           "source_revision": "slot-models-in-building-collision@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A face without a penetration material stops every bullet, measured in game; it said that bullets pass through. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "81ead0a83ee1fffc1cfb33cf28587ca12785eb72d56c69c7b5744de56d24d16f",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/SKILL.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4fad02c7ff3684046c3150e9e298327881c3d9e63e13a3063d3425a8e32c93b0",
+      "output_hash": "81ead0a83ee1fffc1cfb33cf28587ca12785eb72d56c69c7b5744de56d24d16f",
       "output_path": "skills/dayz-p3d-audit/SKILL.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -19014,10 +19094,20 @@
           "source_path": "skills/dayz-p3d-audit/references/killers-detail.md",
           "source_revision": "kp-update-ddce-a140@2026-10-24",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A face without a penetration material stops every bullet, measured in game; it said that bullets pass through. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "3c73611a1cd885da50640c8f824267fa86bbd142fc345e89bbfa0efebba27dce",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-p3d-audit/references/killers-detail.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7d202a0ad6fcabb0bcfbffe59f6749321f0249b26c6236b6cc20f3ce5fafc075",
+      "output_hash": "3c73611a1cd885da50640c8f824267fa86bbd142fc345e89bbfa0efebba27dce",
       "output_path": "skills/dayz-p3d-audit/references/killers-detail.md",
       "routing_artifact_id": "skill/dayz-p3d-audit",
       "verification_level": "cross_checked"
@@ -20512,10 +20602,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "What an empty material does in game, photographed and fired at. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "52ee13798b9e72219c180f7c647aef7b2aec6214d42aeffb6be53f6d321ce301",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "382a4f91a8df38766d80cb001fe18d395839f3918f08aedfdb339f8c133c0a36",
+      "output_hash": "52ee13798b9e72219c180f7c647aef7b2aec6214d42aeffb6be53f6d321ce301",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -24080,10 +24180,20 @@
           "source_path": "skills/dayz-texture-pipeline/SKILL.md",
           "source_revision": "first-person-wear@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Flash of an animated texture and how to stop it, filmed; 16-bit PNG of every kind tried. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "dd760bff57f29d8f761df81dbdcddf1d9745588742f6b689990914f96773a878",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/SKILL.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "8f44e48289175df6abf0dd6134401ea446477728ae551d15238fc3f83d0521a8",
+      "output_hash": "dd760bff57f29d8f761df81dbdcddf1d9745588742f6b689990914f96773a878",
       "output_path": "skills/dayz-texture-pipeline/SKILL.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24112,10 +24222,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
           "source_revision": "pbr-to-super@2026-12-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Order of glass panes and what the texture option of the player does, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "914b43e69bb9a85fe9b9b3151a138bae495f0f8fafbf34e8e669f50ae4aa9e73",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "334b11e51a257621a986f3a6f1ce5ee49c09e6789aac6239c0f9b547dfa306a6",
+      "output_hash": "914b43e69bb9a85fe9b9b3151a138bae495f0f8fafbf34e8e669f50ae4aa9e73",
       "output_path": "skills/dayz-texture-pipeline/references/alpha-and-mips.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -24194,10 +24314,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
           "source_revision": "texture-open-questions@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "How the lists of healthLevels[] are read and a named selection with nothing in its lists, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "d83b9de1cc9211b9a8eb67e544830565a2de76b48a0c1d67af192c2c422a6489",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2a92bfb3732e2f771038ddf0599dc388fcd342ec5c97eed17e66ccfdc5292ec8",
+      "output_hash": "d83b9de1cc9211b9a8eb67e544830565a2de76b48a0c1d67af192c2c422a6489",
       "output_path": "skills/dayz-texture-pipeline/references/config-and-damage.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24386,10 +24516,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Mirrored halves a unit of UV apart keep their vertices, counted; 16-bit PNG. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "c96190bf9e1315e1911a57ceb340a45e9ba9a1f6bf3b427a3ceca51587851c80",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a721afbfbd83b5c56881d8b59627119c16fadf1a6e8516ab32439797e3c7e13c",
+      "output_hash": "c96190bf9e1315e1911a57ceb340a45e9ba9a1f6bf3b427a3ceca51587851c80",
       "output_path": "skills/dayz-texture-pipeline/references/map-conventions.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24478,10 +24618,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
           "source_revision": "texture-open-questions@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "healthLevels[] between MatPBR materials, words that are not of MatPBR and a stub that binarize did not find, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "993a03a9725a05a090ba4d6dbbe03c76fd2f13b75e4d96a9cf75c3e587735839",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "da6df399b7e97a8211fd4a8bda77efdf34203bb967d1e6101d13c2ca4710d09b",
+      "output_hash": "993a03a9725a05a090ba4d6dbbe03c76fd2f13b75e4d96a9cf75c3e587735839",
       "output_path": "skills/dayz-texture-pipeline/references/matpbr-emat-pipeline.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24540,10 +24690,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Points to the measured cost of a material. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "aa682a1d40958e7e367a9ec23f2063e3872b007ba528ac1264560408e64fc902",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "9606054385447bdace37a6f934b808f1dea5075b685d87831016fda9aff886e7",
+      "output_hash": "aa682a1d40958e7e367a9ec23f2063e3872b007ba528ac1264560408e64fc902",
       "output_path": "skills/dayz-texture-pipeline/references/multi-rvmat-section-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -24652,10 +24812,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
           "source_revision": "texture-open-questions@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Vanilla car lights that glow at night, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "131eb141c686c078ccfd64cb0f145153cefdb97d8bdecd4ff96622fe0385ec3c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "e1ddb55f4d216865169923678b7a7804f8f657c95382e960286f9a360f4f6c23",
+      "output_hash": "131eb141c686c078ccfd64cb0f145153cefdb97d8bdecd4ff96622fe0385ec3c",
       "output_path": "skills/dayz-texture-pipeline/references/rvmat-cookbook.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -25138,10 +25308,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A reticle of one's own on a vanilla sight and the glint of a lens, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "b45c294f2e8862aeed5e7764a0090c3bd64543a37c60b5f2b09a9e5fcf51ba1c",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "0466cd14604680d5e765f3cfd9e00a77fc220391ffae700ce6ee186fe3eb0369",
+      "output_hash": "b45c294f2e8862aeed5e7764a0090c3bd64543a37c60b5f2b09a9e5fcf51ba1c",
       "output_path": "skills/dayz-texture-pipeline/references/optics-reticles.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "cross_checked"
@@ -25230,10 +25410,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
           "source_revision": "item-preview-and-assemblies@2026-12-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Reticles of Stage8, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "0d2df7283a65b712c7f3b8d6df8bd0ae73c3e7489cc351383b0b7953861917bd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "308d85ed157d755cc6eeb91f66a5e2a72071fbf7dfe9a7d86a4e187ae9c52c70",
+      "output_hash": "0d2df7283a65b712c7f3b8d6df8bd0ae73c3e7489cc351383b0b7953861917bd",
       "output_path": "skills/dayz-texture-pipeline/references/weapon-texturing.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25294,10 +25484,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
           "source_revision": "texture-open-questions@2026-12-28",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Brushed metal and rifles at night, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "df609ae26b2e9b22288d5059d378ea9f3a80c0fa44cb5db69b8ce144566c5199",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "5a8b846bc761eaf06c3de70451f4983e0ee097ae476b55b56d18a3b98d39e71d",
+      "output_hash": "df609ae26b2e9b22288d5059d378ea9f3a80c0fa44cb5db69b8ce144566c5199",
       "output_path": "skills/dayz-texture-pipeline/references/pbr-to-super.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "offline_tested"
@@ -25336,10 +25536,20 @@
           "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
           "source_revision": "texture-open-questions@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadows, images of the profile folder, water to swim in and dark liquids, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "11c5144ff668228902f3a535fe18020674185c05c57bc5cc8cb3cd22d6f01bd4",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b3d8073f7caf164b2e7668eb022cb37b17e458b44f3b37b14a56d44b65ec7f10",
+      "output_hash": "11c5144ff668228902f3a535fe18020674185c05c57bc5cc8cb3cd22d6f01bd4",
       "output_path": "skills/dayz-texture-pipeline/references/engine-visual-levers.md",
       "routing_artifact_id": "skill/dayz-texture-pipeline",
       "verification_level": "source_verified"
@@ -29264,10 +29474,20 @@
           "source_path": "skills/dayz-vehicles/references/placement-and-autocenter.md",
           "source_revision": "is-214-dayz-prefix@2026-11-26",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "04224f0e01ddcb0acffc03e6570a6cffd86fdb09854dddb977c938836fe64661",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/placement-and-autocenter.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6ba577bb31c7ef6ac5d12d7d8825e9664036059825524ed567c03de692d2f8a4",
+      "output_hash": "04224f0e01ddcb0acffc03e6570a6cffd86fdb09854dddb977c938836fe64661",
       "output_path": "skills/dayz-vehicles/references/placement-and-autocenter.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -29594,10 +29814,20 @@
           "source_path": "skills/dayz-vehicles/references/rip-import.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "97f21dd81165bf0f2263c1a059dd9ab9c73d87cf4973b64176080abba418a6f1",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/rip-import.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7067fa6c1266ec477acb7845f4f4b49c5defc8ac128daa1d70f50f5e7142f7ac",
+      "output_hash": "97f21dd81165bf0f2263c1a059dd9ab9c73d87cf4973b64176080abba418a6f1",
       "output_path": "skills/dayz-vehicles/references/rip-import.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -29868,10 +30098,20 @@
           "source_path": "skills/dayz-vehicles/references/vehicle-structural-parity.md",
           "source_revision": "reanchor-1.30.164423@2026-12-05",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Shadow levels are not used by DayZ 1.30: tried in game and counted in vanilla models. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "ec6464dc30005820f078fd431abdde59909cb1eca5b1e9c57ad23d46f3fcc3c3",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-vehicles/references/vehicle-structural-parity.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "bdbdb82ad8b8536f7843bc6fd62bcf746b99d5b349cce0ee9627dc32f26252ca",
+      "output_hash": "ec6464dc30005820f078fd431abdde59909cb1eca5b1e9c57ad23d46f3fcc3c3",
       "output_path": "skills/dayz-vehicles/references/vehicle-structural-parity.md",
       "routing_artifact_id": "skill/dayz-vehicles",
       "verification_level": "cross_checked"
@@ -30398,10 +30638,20 @@
           "source_path": "skills/dayz-weapons/SKILL.md",
           "source_revision": "item-preview-and-assemblies@2026-12-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Reopening a fire mode with and without its parent and an empty soundSetShotExt[], read, fired and recorded. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "b9901d676bc9fa42bd9ca11d7de534bf83cb939185c9a3878b05df0055cce9c7",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-weapons/SKILL.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1db0737b67fd93f81cd60e91450afca2a4f1604b14ad8f6767f3b2039877f353",
+      "output_hash": "b9901d676bc9fa42bd9ca11d7de534bf83cb939185c9a3878b05df0055cce9c7",
       "output_path": "skills/dayz-weapons/SKILL.md",
       "routing_artifact_id": "skill/dayz-weapons",
       "verification_level": "cross_checked"
@@ -32212,10 +32462,20 @@
           "source_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
           "source_revision": "moon-cut@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Corrected: a fire mode reopened without its parent is a new, empty mode, read from a running client. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "3b083468d56cfe98517943c19b708839afd15a8aa71456af44f2068659c5cf97",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "59c4eacd39d41e48bcb83cacd5430bc9f6290ce22c2e02a36c9122828f3570f7",
+      "output_hash": "3b083468d56cfe98517943c19b708839afd15a8aa71456af44f2068659c5cf97",
       "output_path": "skills/dayz-enforce-script-reference/references/weapon-firemodes.md",
       "routing_artifact_id": "skill/dayz-enforce-script-reference",
       "verification_level": "cross_checked"
@@ -36653,10 +36913,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "item-preview-and-assemblies@2026-12-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Claims of the photographs and recordings of 2026-12-30 and line ranges moved with the diff. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "ad40442d479f0c59b866d2ab13045b7958c84e1b8ad436fd91c292057f7810b5",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "7c0576f9fbf96f3d63e3025e85007343134d7cda93cebd95849e8c9f5580677b",
+      "output_hash": "ad40442d479f0c59b866d2ab13045b7958c84e1b8ad436fd91c292057f7810b5",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -55208,10 +55478,20 @@
           "source_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
           "source_revision": "moon-verify@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "A PBO with a vanilla prefix and textures, with and without fsShadowing, photographed. (2026-12-30)",
+          "license": "MIT",
+          "source_hash": "c4b9ce312b0c5099d678b2177d93da239f569a4a622d573c8893011c84d578f5",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
+          "source_revision": "texture-last-questions@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "98a333c6db31a93d23cc6052f9dab2449d241f483b89d6346882473db84565bb",
+      "output_hash": "c4b9ce312b0c5099d678b2177d93da239f569a4a622d573c8893011c84d578f5",
       "output_path": "skills/dayz-pbo-build/references/dayz-1-30-pbo-build.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "historical"

@@ -24,7 +24,9 @@ hiddenSelectionsTextures[]=
 **List the selection in `sections[]` of `model.cfg` too, before binarizing.** Without it Binarize joins its faces to the rest, and the textures and materials of the config change nothing, without a warning (photographed on
 three static test models, 2026-12-29). (claim: CLAIM-TEX-HIDDEN-SECTIONS)
 
-Verify the selection name in the model and config before using it. Some selections can hide geometry until a texture is assigned; local knowledge calls out `camoGround` as one such trap.
+**A selection named in `hiddenSelections[]` with nothing in the other two lists is not drawn** (photographed on four balls, 2026-12-30; claim: CLAIM-TEX-HIDDEN-SELECTION-BLANK). A texture or a material, either of the
+two, is enough to draw it. The game hides parts this way on purpose, like the flame of `Blowtorch` (`P:\DZ\gear\tools\config.cpp:6201-6204`) or the Christmas lights of a shelter (`P:\DZ\gear\camping\config.cpp:49-62`), and
+shows them from a script with `SetObjectTexture`. Check the name of the selection in the model and in the config before using it. *(Until 2026-12-30 this paragraph called `camoGround` a trap; it is this rule.)*
 
 ## Material swap through config
 
@@ -176,8 +178,19 @@ literal string `"hidden"` to make the part vanish (`:960` to `:962`).
 - Vanilla variants that put on a material of their own, in no level, do show the damage of their parent: the model carries the parent's material, and the parent's levels name it.
 
 So look the material up in Object Builder and write that one in the first level, also when a variant always covers it. When a level changes, the new material replaces whatever the configuration or a script had put
-on that face. The entries of the other levels go in the same order as the first; vanilla always keeps it, and another order was not tried. To photograph a level, wait some seconds after `SetHealth01`: 2 s later an
-item on the ground still showed the one before.
+on that face. To photograph a level, wait some seconds after `SetHealth01`: 2 s later an item on the ground still showed the one before.
+
+#### How the lists of the levels are read (added 2026-12-30)
+
+(claim: CLAIM-TEX-HEALTHLEVELS-LISTS) Photographed on items with two faces, one item per case, at 100, 60, 40, 15 and 0 % of health and back up:
+
+- **By position.** The faces that carry the first material of level 1 take the first of every other level, and so on. Crossed lists cross the faces.
+- **A shorter list changes only the faces it names.** Entries beyond the length of the first list are ignored. An empty list `{}` leaves the faces as the level before.
+- **Level 1 has to be there, and the levels go from 1 down to 0.** Written from 0 up to 1, or without a level 1, nothing ever changes. Three levels work, and eleven.
+- **The path in the first level** may be in capitals, but not with `/` or with a `\` in front: that face then never changes. In the other levels `/` works; a `\` in front leaves the face plain grey, and the log says nothing.
+- **To hide, write the word alone**: `{0,"hidden"}`. It hides the faces of the first material and gives the others back their healthy one; at the next level, or healed, all return.
+- **Do not put `"hidden"` or `""` inside a list of several.** The entry disappears from the list: the ones after it move up one face, and the face that is left with one material fewer gets the rest one level late.
+- Super and MatPBR materials can follow one another in either direction.
 
 **A re-skin can ship without authoring damage materials.** [EXACT] Each level picks its own path, so your material
 can sit in the healthy levels and the vanilla parent's `_damage` / `_destruct` in the low ones: the mod's AK-101

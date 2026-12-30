@@ -95,8 +95,8 @@ LOD_RESOLUTION = {
     "visual_1":       1.0,       # Visual, medium detail
     "visual_2":       4.0,       # Visual, low detail
     "visual_3":       8.0,       # Visual, very low detail
-    "shadow_close":   1.0e4,     # ShadowVolume (close)
-    "shadow_far":     1.1e4,     # ShadowVolume (far)
+    "shadow_close":   1.0e4,     # ShadowVolume (close), not used by DayZ 1.30
+    "shadow_far":     1.1e4,     # ShadowVolume (far), not used by DayZ 1.30
     "geometry":       1.0e13,    # Collision geometry
     "memory":         1.0e15,    # Memory points
     "land_contact":   2.0e15,    # LandContact
@@ -203,10 +203,8 @@ memory_lod.selections["actionPos"] = sel_action
 5. Build Geometry LOD (convex boxes, mass, properties) → append
 6. Build Fire Geometry LOD (convex boxes, penetration materials) → append
 7. Build View Geometry LOD (single simplified box) → append
-8. Build Shadow Volume LOD close (shrunk 97%) → append
-9. Build Shadow Volume LOD far (shrunk 97%) → append
-10. Build Memory LOD (points only, no faces) → append
-11. Write to file
+8. Build Memory LOD (points only, no faces) → append
+9. Write to file
 12. Read back and verify
 
 ## Validation Checklist
@@ -217,7 +215,7 @@ After generating, verify:
 - [ ] Resolution LOD 0 has the most vertices
 - [ ] Geometry LOD has `class=house` property (if building)
 - [ ] **`autocenter=0` named property on EVERY collision LOD** (Geometry, FireGeo, ViewGeo, Roadway, Hitpoints, LandContact) — Rule 16. Bug: missing on FireGeo causes ~22cm displacement of collision mesh from visual.
-- [ ] **Every face in collision LODs has a penetration `.rvmat` material assigned** — Rule 17. `face.material = "dz\\data\\data\\penetration\\<surface>.rvmat"`. Without it bullets pass through.
+- [ ] **Every face in collision LODs has a penetration `.rvmat` material assigned** — Rule 17. `face.material = "dz\\data\\data\\penetration\\<surface>.rvmat"`. Without it every bullet stops there, however thin the part.
 - [ ] Geometry/Fire LOD points have mass assigned
 - [ ] Memory LOD has 0 faces
 - [ ] Memory LOD has named-selection points: `boundingbox_min`, `boundingbox_max`, `ce_center`, `invview` (placement system uses these)

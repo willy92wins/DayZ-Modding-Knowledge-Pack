@@ -553,7 +553,25 @@ and 5 extended 2026-10-24, SP-468):**
      `dz\data\data\penetration\metalplate.rvmat`, present on `P:\dz`, and a DrugsPLUS leaf
      material empty. With the cited files staged there were none, and the gate's control
      without them failed (6 failures).
-   - Not measured: what an empty material does in game.
+   - **What an empty material does in game** [EXACT][CLAIM-BINARIZE-EMPTY-MATERIAL-RUNTIME-130] (photographed and
+     fired at on DayZDiag 1.30.164484, 2026-12-30). No log of the client or of the server says a word.
+     - **On a face that is seen, only the `_co` is drawn**: metal comes out black and paint matt, with no relief and no
+       `emmisive[]`. Having the `.rvmat` in the PBO does not help.
+     - **The first to load decides for that path until the client closes.** A model compiled with the material found
+       looks as bad if an empty one with the same path was shown before it, also after deleting that one. **Vanilla
+       objects too**: after a ball of a mod with `dz\gear\tools\data\pliers.rvmat` and `wrench.rvmat` empty, the pliers
+       and the wrench of the game lost shine, and three tools with other materials did not. With the good one first,
+       the empty model gets the shine, without the relief.
+     - **Another `Super` or a `MatPBR` makes those faces disappear**, given in `hiddenSelectionsMaterials[]` (18 balls of
+       18 whose material was not found, was blank or had the shaders `Normal` and `Basic`) or with `SetObjectMaterial`
+       (2 of 2; with `""` they came back). One with the shaders `Normal` and `Basic` is drawn, matt. The same path that
+       the model carries brings back the shine and the emission from the config, not the relief; from a script it
+       changes nothing.
+     - **Faces compiled with a plain `Super` that binarize finds take any material later, with its relief.** So a
+       selection whose material will come from the config or from a script needs one on its faces, and staged.
+     - **In the Fire Geometry**, a material of the mod that was not found stops every bullet, like a face with no
+       material; one of the game works as if it had been found. Numbers: `dayz-model-pipeline`,
+       `references/lods-and-geometry.md`, "Fire Geometry LOD".
    - **A direct `binarize.exe` call needs a dedicated `-addon` folder too** (SP-468, the H2R
      import, 2026-10, source outside `P:\`; a source under `P:\` stalls too: 2026-12-24,
      binarize.exe of 1.30.164484 on a 6.8 KB MLOD under `P:\temp`, nothing after 100 s without
@@ -580,7 +598,8 @@ and 5 extended 2026-10-24, SP-468):**
    For materials cited by p3d faces that is false: they are embedded empty (above). The
    ArmorHneck ODOL deployed on 2026-08-04 carries its Fire Geometry material
    `dz\data\data\penetration\armor_5mm_plate.rvmat` empty. "Work" meant the item loads and
-   renders; its penetration was not tested. "Creating empty class" was not measured on its own.
+   renders; its penetration was not tested (six other vanilla ones gave the same result empty and
+   found, 2026-12-30, above). "Creating empty class" was not measured on its own.
 
 2. **RVMATs referenced only from config.cpp do NOT enter the PBO.** The binarize whitelist
    (`*.p3d;*.paa`) + face-reference scan only pulls materials referenced by p3d FACES. An rvmat
@@ -647,8 +666,7 @@ and 5 extended 2026-10-24, SP-468):**
      call lacks against AddonBuilder 1.0.240639 (`-binpath`, `-textures`, `-exclude`,
      `-maxProcesses`, `-targetBonesInterval`, `-silent`, and the `-addon` folder as working
      directory, per its rpt of 2026-10-23). AddonBuilder builds staged outside `P:\` resolved
-     their files (rule 1). What these entries do in the kit that packs these ODOLs is rule 1's
-     open point.
+     their files (rule 1). What an empty entry does in game is in rule 1, measured on other models.
    - **On a direct `binarize.exe` call, the working directory decides where cited files are
      found** (LFQuad v1.0.2 body, 2026-11-03, BINARIZE 1.30.164289.70, source outside `P:\`;
      claim: CLAIM-BINARIZE-DIRECT-CWD). Two runs with the same staged source and the same

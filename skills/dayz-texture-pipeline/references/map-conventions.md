@@ -99,7 +99,8 @@ H = norm(s + t),  Q = (n × H)·sign((s × t)·n),  S = (H − Q)/√2,  T = (H 
   The compression of a `_nohq` costs 0.6°. So a MikkTSpace bake is good enough for a weapon, and on clothes it costs more than the compression.
 - Unwrap with a method that keeps the angles (conformal, angle based) and do not shear an island to pack it.
 - Two halves of a symmetric model on the same UV: where they touch, the binarizer keeps one vertex if position, normal and UV are equal, and that vertex holds
-  the frame of one half (2,289 of them in the 139 models). `[DESIGN]` Moving one half by a whole unit of UV keeps the texture and should keep the vertices apart.
+  the frame of one half (2,289 of them in the 139 models). Moving one half by a whole unit of UV keeps the texture and
+  **keeps the vertices apart**: a dome of two mirrored halves came out of the binarizer with 325 vertices when they shared the UV and with 338 when one half was a unit away (2026-12-30).
 - The file keeps the normals pointing into the surface (104 of 105 closed models), 0.9° off the true one: 0.5/127.5 against S and 2/127.5 against T, which is
   what DXT5 adds to a neutral texel. A model taken back from ODOL carries that lean.
 - **The game lights with the stored frame** (photographed 2026-12-27). A vanilla beanie got a `_nohq` that turns every texel towards one direction, so that
@@ -397,8 +398,7 @@ script shows:
   given material. For a neutral dielectric without a metallic map, Strykar suggests a flat G of #383838 (same sRGB
   caveat as above).
 - **Bit depth: write 8 bits per channel.** A 16-bit greyscale PNG fails ImageToPAA (tested, see `SKILL.md`,
-  ImageToPAA section); 16-bit RGB was not tested, so 8 bits is the safe target, not a requirement proven for every
-  format. Strykar advises the 64-bit Q8 ImageMagick build; what matters is the depth of the file actually written,
+  ImageToPAA section), and so do 16-bit grey with alpha, RGB and RGBA (tested 2026-12-30). Strykar advises the 64-bit Q8 ImageMagick build; what matters is the depth of the file actually written,
   so on a Q16 build force `-depth 8`. [DESIGN] Not run here (no ImageMagick on this machine). `Pack_SMDI.bat` passes
   no `-depth`, so a 16-bit source run through a Q16 build can give a 16-bit `_SMDI`, depending on the output format.
 - Same licence rule: cite, do not vendor.

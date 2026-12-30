@@ -429,9 +429,9 @@ against 8.7) and polished black plastic (8.0 against 12.2), computed as a mean o
 
 Velvet only gains with a low sun. Cotton does not need it: the rule stays at 5.5, 1.7 and 3.8.
 
-[DESIGN] **Brushed metal** is computed, not photographed: Super cannot stretch a highlight. If the source has one roughness along the brushing and
-another across it, use the smaller one, or at most their geometric mean, and never the larger one: 10.6 to 20.0 against 18.2 to 32.3, with an
-anisotropic GGX as the reference.
+(claim: CLAIM-TEX-BRUSHED-METAL-RUNTIME) **Brushed metal**: Super cannot stretch a highlight. If the source has one roughness along the brushing and another across it, **use their geometric mean**, `sqrt(a × b)`. Photographed on
+spheres on 2026-12-30 under three lights, mean difference in levels of 255 from an anisotropic GGX, for the pairs 0.6 and 0.25, 0.45 and 0.2, 0.35 and 0.15: 21.4, 16.1 and 12.7 with the mean; 25.3, 18.4 and 13.1 with the smaller one;
+27.8, 22.0 and 17.3 with the larger. Fine streaks along the brushing in the `_nohq` take off another 0.2 to 1.4.
 
 ## Night, rain, detail, damage and glass
 
@@ -449,8 +449,9 @@ anisotropic GGX as the reference.
   | Midday | 0.26 | 0.32 | 0.39 | 0.47 | 0.53 | 0.58 | 0.52 |
   | Flashlight | 0.04 | 0.07 | 0.12 | 0.23 | 0.33 | 0.43 | 0.50 |
 
-  Only the small highlight is left, because there is no sky to reflect. Wood, polymer, cloth and paint keep their level or gain a little. [DESIGN] What has to
-  be recognised at night needs zones of roughness 0.4 or more: wear, paint, a sticker.
+  Only the small highlight is left, because there is no sky to reflect. Wood, polymer, cloth and paint keep their level or gain a little. **What has to
+  be recognised at night needs zones of roughness 0.4 or more**: wear, paint, a sticker. Photographed on 2026-12-30 with rifles of plain steel in front of concrete, lit by a flashlight from 2, 5 and 10 m; light of the rifle over that of
+  the concrete: 0.01, 0.01 and 0.19 with a roughness of 0.2; 0.13, 0.14 and 0.30 with 0.3; 0.59, 1.30 and 2.94 with 0.4; 1.53, 2.76 and 5.37 with 0.5; 1.58, 1.86 and 5.33 with 0.6. The vanilla M4A1: 0.14, 0.37 and 0.64.
 - **The torches of the game are warm**: grey comes out with 1.14 times more red than blue under the Flashlight and the Universallight, and 1.48 under the Headtorch. The
   light follows the angle as `n·l`, and the automatic exposure hides the distance: from 2 to 10 m only the Headtorch faded, to 0.55.
 - **Rain does not change a material.** Objects at rest kept their brightness, 0.99 to 1.05 of the overcast photograph. A wet look has

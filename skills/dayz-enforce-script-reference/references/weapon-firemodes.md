@@ -10,7 +10,9 @@ Config-side fire-mode inheritance for DayZ weapons: when to inherit vs override 
 
 On a weapon inheriting from ANOTHER weapon that ALREADY defines its modes (`class SemiAuto`/`class FullAuto`), DO NOT redeclare the mode subclasses with an explicit parent (`class FullAuto: Mode_FullAuto`): that re-derives from the abstract base `Mode_*` and the engine may be left with 1 valid mode. In-game symptom: the weapon only fires semi, the mode key (default X) does not cycle, and the mode name does not appear in the HUD. Instead:
 - Inherit the modes without touching them (do not declare `modes[]` or the subclasses), or
-- Override WITHOUT parent: `class FullAuto { soundSetShot[]=...; reloadTime=...; }` → MODIFIES the inherited one (preserves its autofire), only changes what you specify.
+- Override with the inherited mode as the parent: `class FullAuto: FullAuto { soundSetShot[]=...; reloadTime=...; }`, with `class FullAuto;` declared in the parent weapon. It keeps the rest, automatic fire included, and changes only what you write.
+
+**Corrected 2026-12-30.** This list used to say that a mode with no parent, `class FullAuto { ... }`, modifies the inherited one. Read from a running client, it does not: in a derived weapon that class is new and empty, with no name, no rate of fire and no sounds. Values and cases: `dayz-weapons/SKILL.md`, W-CFG2.
 
 Redeclaring WITH `: Mode_*` is only correct when inheriting from `Rifle_Base` (which does not predefine the modes), as the AKs of the A6 pack do (a6_ak_config.cpp:354-390).
 

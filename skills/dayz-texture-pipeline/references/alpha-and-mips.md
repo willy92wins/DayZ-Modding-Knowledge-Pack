@@ -79,6 +79,25 @@ What vanilla uses each flag for (claim: CLAIM-TEX-RENDERFLAGS-CENSUS); 454 of 9,
 
 Only `NoZWrite` and the alpha tests have been tried in game here.
 
+## Which pane is drawn first (measured in game, added 2026-12-30)
+
+(claim: CLAIM-TEX-GLASS-ORDER) Blended panes of `Super` glass, one behind another, photographed from both sides:
+
+- **Inside one model they are drawn in the order of the file**, wherever the camera is, and each one also writes its depth. Written from front to back, the first hides the ones behind it; from back to front they look right,
+  but only from that side. With `renderFlags[]={"NoZWrite"};` none disappears, and the colours still mix in the order of the file. So write first the pane that is farther from where people look, and give `NoZWrite` to
+  every pane that something has to be seen through.
+- **Different objects are sorted by the position of the object.** With 26 cm or more between them they looked right from both sides, in whatever order they were created. With the objects 2 cm apart, and the panes 14 cm apart because they
+  were moved inside their models, one hid the other. So put the origin of a loose pane in the pane.
+
+## What the quality of textures of the player does (measured in game, added 2026-12-30)
+
+(claim: CLAIM-TEX-QUALITY-OPTION) A board of flat pictures from 256 to 4096 px, whose every smaller copy has its own colour, and an M4A1, on one laptop with 8 GB of video memory, with the five steps of the texture option:
+
+- At 1.2 m the five steps show the full copy of every size, 4096 included, and the gun keeps the same detail.
+- At 6 m, zoomed, only the picture of 256 changes: the three lower steps show its copy of 128.
+
+So on that computer the option took nothing away from a large texture. Whether it does with less video memory was not measured.
+
 ## A `_co` can carry holes (added 2026-12-27)
 
 (claim: CLAIM-TEX-CO-HOLES) ImageToPAA reads the alpha of the PNG whatever the suffix. One texel under 255 is enough for a `FLAG` tag. A `_co`

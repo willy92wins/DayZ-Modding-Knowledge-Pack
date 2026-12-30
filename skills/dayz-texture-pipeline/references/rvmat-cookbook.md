@@ -245,7 +245,10 @@ materials do. The template of this file, with `uvSource` in every stage, ignores
   overcast; in the dark, between 1 and 2.3 times the light of a 1. On a 22 September in Chernarus it was 2.2 times that light at 5:15, a tenth of it at 5:30, a twentieth at 5:45 and none at 6:00, with the sunrise.
   So it makes a lit window, a dial or a mark that needs no script. Vanilla writes `{r,g,b,0}` on lit windows
   (`P:\DZ\structures\residential\houseblocks\data\a1_windows_lights.rvmat`) and on the phosphor of the compass (`P:\DZ\data\data\kompas_fosfor.rvmat`). It is also in the switched-off lamps
-  above; whether a vanilla car shows it at night was not photographed. **To switch a light off for good, write 0 in RGB.**
+  above, and **on vanilla cars it shows** (photographed 2026-12-30 on cars just made by a script, with no battery): the tail lights of `CivilianSedan`, `OffroadHatchback` and `Sedan_02`, `{1,1,1,0}`, glow at night; those of
+  `Hatchback_02`, 0.05, hardly; `Offroad_02` and `Truck_01` do not. Both headlights of the sedan glow orange as well, because its `hiddenSelectionsMaterials[]` gives them `offroadhatchback_lights.rvmat`, `{1,1,1,0}`
+  (`P:\DZ\vehicles\wheeled\config.cpp:5165`). With `SetObjectMaterial` putting on `civiliansedan.rvmat`, the one of `frontReflectorMatOff`, `{0,0,0,1}`, the glow went. So on a vehicle write the material of the lamp switched off in
+  `hiddenSelectionsMaterials[]` too, and **to switch a light off for good, write 0 in RGB.**
 - **Under 1, the automatic exposure sets how bright it looks; from 1 up it does not** (photographed on 2026-12-29). At 4:00, a slab of `{0.3,0.3,0.3,0}` went from level 93 to 162 of 255 in a few seconds when the camera turned to
   a darker half of the same board, and to 187 with the board small in the picture; the slab of `{0.3,0.3,0.3,1}` beside it stayed between 141 and 144. Distance alone does nothing: with the same framing, the same level from 1
   to 50 m. `World.SetEyeAccom` with 0.5, 1 and 2 halves and doubles the first and leaves the second alone. So write 1 or more when you want to choose the level (a screen, a LED, a mark) and less than 1 for a light that
@@ -519,7 +522,8 @@ original case inside the file, e.g. `metalPlate.bisurf` and `glass_House.bisurf`
 
 Do not put a visual surface `.rvmat` into the fire slot on the assumption that any material works there. Fire
 Geometry needs `surfaceInfo` → `.bisurf` (the six files above carry it at `:1`); a material without it leaves
-bullets with the wrong impact response. Keep
+bullets with the wrong impact response. What gets through 2 and 10 cm of each one: `dayz-model-pipeline`,
+`references/lods-and-geometry.md`, "Fire Geometry LOD". Keep
 the visual and penetration materials separate even when they share a base name.
 
 

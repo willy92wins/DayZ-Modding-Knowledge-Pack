@@ -98,7 +98,7 @@ For an animated part (e.g., a lever):
 | Fire Geometry LOD | YES | So bullet interaction follows the animation |
 | View Geometry LOD | YES | So occlusion follows the animation |
 | Memory LOD | YES | For axis points and bone definitions |
-| Shadow Volume | Optional | Shadows follow animation (recommended) |
+| Shadow Volume | No | DayZ 1.30 draws the shadow from the visible level, which already follows the animation |
 
 **CRITICAL: The selection must have the SAME NAME in every LOD where it appears.**
 

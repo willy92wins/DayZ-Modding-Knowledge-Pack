@@ -189,8 +189,8 @@ each killer (root cause, detection snippet, fix, caveats) →
 9. **Non-Watertight Collision Mesh** — open Geometry mesh (boundary edges/holes) →
    raycasts pass through gaps.
 10. **Missing Surface/Material Assignment on Collision LODs** (CRITICAL) — every collision
-    face needs a penetration `.rvmat`→`.bisurf` material, else bullets pass / no footstep /
-    action cursor may miss. Persists through binarization.
+    face needs a penetration `.rvmat`→`.bisurf` material, else every bullet stops there, however
+    thin the part (measured 2026-12-30; it read "bullets pass") / no footstep / action cursor may miss. Persists through binarization.
 11. **Wheel Proxy `.p3d` Memory LOD has only `ce_center`** (CRITICAL for wheeled vehicles) —
     vanilla ships 5 mem-points (`ce_center`, `ce_radius`, `boundingbox_min/max`, `invview`);
     missing them → `contact=0` every frame, bounce, speedo diverges to ±inf.

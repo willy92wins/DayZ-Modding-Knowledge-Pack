@@ -189,7 +189,7 @@ Constants follow the author more than the surface:
 Two outliers are worth knowing. Four A6 glowing reticles put a zero `color(0,0,0,0,NOHQ)` in Stage1 instead of
 a neutral normal (`A6:A6_Optics/Optics/OpticReticleTextures/ScopeViews/AcogGlowing.rvmat:31`) and draw the
 emissive reticle in Stage8 with `texGen="0"` (`:106-109`). That is the way in which the game reads the
-map of Stage8 (`engine-visual-levers.md`); those reticles themselves were not tested. The zero normal is harmless only because they emit: on a sphere
+map of Stage8 (`engine-visual-levers.md`). On a flat pane it draws the reticle with a flat normal and with the zero one, dimly at an `emmisive[]` of 1, and with `AddBlend` it nearly vanishes (photographed 2026-12-30). The zero normal is harmless only because they emit: on a sphere
 lit by the world it gives wrong light, from 0.6 to 5 times that of a flat normal and with its shaded side 7 to 40 times too bright (photographed 2026-12-28). A thermal
 `StageTI` appears in 3 vanilla weapon materials (`cmag100_ti_ca.paa`, `suppressor556_ti_ca.paa`,
 `herstal45tactical_ti_ca.paa`) and in neither mod.
