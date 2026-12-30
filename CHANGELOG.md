@@ -24,6 +24,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - [Preview and attachment checks](skills/dayz-ui-development/references/anchored-item-choices.md) now cover camera framing, draw order, actual parent labels and independent image evidence.
 - [Modular weapon checks](skills/dayz-weapons/references/assembled-item-checks.md) separates fitted geometry, inventory routing, real firing events and delayed particle errors.
 - [Anchored item choices](skills/dayz-ui-development/references/anchored-item-choices.md) covers open-state measurements, inventory identity, preview stability and the final Back handler.
+- `dayz-vehicles`: `references/fixed-turret.md`, a gun of the vehicle on a car that already exists, played on DayZDiag 1.30 (2026-12-24 to
+  2026-12-29): the gun as a local object hung from the car, why the first round came late (`LocalHold` and the first period of `Timer`), whom the
+  kill log names, flash and sound per round, a lowest pitch that depends on the yaw, and an `OnDebugSpawn` that fills the gun. The gunner guide and
+  `SKILL.md` point to it instead of to a private note. The `LocalHold` trigger samples of `dayz-aviation` and
+  `dayz-enforce-script-reference` now say that it starts late.
 - `dayz-mcp-verify`: `references/dayz-1-30-mcp-verify.md` gains what an input override of DayZDiag reaches
   (DayZDiag 1.30.164484, 2026-12-27): the game's own view actions obey `UAInterface.SyncedOverride` on the
   client, on foot and seated, but a mod's own script reads 0, `UAMoveForward` and `UAGetOver` do not move the
