@@ -8721,10 +8721,20 @@
           "source_path": "promotions/adjudications.json",
           "source_revision": "local-main-install-receipt@2026-12-29",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "packctl promote --apply of 77b26a8 advanced observed_digest of the updated skills to the bytes it installed; no entry was added, removed or reworded.",
+          "license": "MIT",
+          "source_hash": "273378553d12e35679f1968731eb278e14a39731e90c65e460d8a364e889b2ba",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/adjudications.json",
+          "source_revision": "fixed-turret-receipt@2026-12-30",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7c93b64ddfc01dcbb94747c848dd406d9200c4f9885081d7d5b8bfa5934f2e1c",
+      "output_hash": "273378553d12e35679f1968731eb278e14a39731e90c65e460d8a364e889b2ba",
       "output_path": "promotions/adjudications.json",
       "routing_artifact_id": "repo/promotions",
       "verification_level": "cross_checked"
@@ -64679,6 +64689,29 @@
       ],
       "output_hash": "f162feb6184a8237e2fc252c0f7aa3fc1fa110ec1a923f49df2d73ae46fccc51",
       "output_path": "promotions/receipts/68c8f418ea8eec6533220a2e.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/8120151bc526629814a2b616.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 77b26a8 (dayz-aviation, dayz-enforce-script-reference, dayz-vehicles). Receipt 8120151bc526629814a2b616 completed at 2026-12-30T00:09:10.098844+00:00. PASS. Every destination digest was re-read after the apply and equals the planned after_digest.",
+          "license": "MIT",
+          "source_hash": "03dafc5f8173710665279f7aece8b1c3e73e1e3ad4a77d48fae638c97679387d",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/8120151bc526629814a2b616.json",
+          "source_revision": "fixed-turret-receipt@2026-12-30",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "03dafc5f8173710665279f7aece8b1c3e73e1e3ad4a77d48fae638c97679387d",
+      "output_path": "promotions/receipts/8120151bc526629814a2b616.json"
     },
     {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
