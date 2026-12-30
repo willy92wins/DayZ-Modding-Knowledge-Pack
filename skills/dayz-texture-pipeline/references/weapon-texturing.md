@@ -104,16 +104,17 @@ and the other maps read there, relative to the flat surface around them. Medians
 - Pistols and melee weapons are worn the most (G × 1.79 and × 1.76), long guns and attachments less (× 1.21 and × 1.22).
 - [DESIGN] Raise G together with the colour. Super lights a pale `_co` like plaster, so an edge that is only paler reads as chalk and not as bare metal.
 
-### Common port trap: `_smdi` `G = B = _SpecMap` (plastic firearms)
+### Common port trap when `_SpecMap` feeds both channels
 
-Measured on a 1,972-map EFT-to-DayZ weapon pack (`LFV_Arsenal`, 2026-12-26) before calibration:
+If metal looks like shiny plastic, check whether the importer copied the same values into `_smdi` G (specular strength) and B (gloss). Choose a G scale against a comparable material in the same light. If bright 4×4 squares remain, check for skipped DXT1 blocks. Restoring a whole block to protect its palette mode leaves it at the old brightness while its neighbours get darker.
 
-- `_co` luma (`p50 = 49.1`), `_nohq` (`127 / 128 / 248`) and all `SWIZ` tags matched vanilla.
-- Yet **`_smdi` G (specular) sat at `p50 = 136` (`p10 = 109`, `p90 = 166`; M4A1 `151`, AKM `150`)** — **3×–4.2× above vanilla** (`DZ\weapons` `46`, M4 `36`, AKM `58`, SNAFU `53`, A6 `44`) — because the importer copied the single-channel `_SpecMap` luminance into **both** `G` and `B` (`G == B`).
-- Even with `.rvmat` `specular[]` lowered from `{1,1,1,1}` to vanilla `{0.72,0.72,0.72,1}`, effective specular stayed **2.4×–3.8× too high** and every firearm read like shiny plastic.
-- Why G hurts so much: the sun highlight is `specular[] × G × F0 × specularPower` strong, up to a power of 137, and B cannot dim it (measured in game, `pbr-to-super.md`). A matt polymer needs a low `specularPower` of its own, so keep it in a different rvmat from the metal.
-- **Fix without losing gloss contrast or re-baking from source:** scale only the 6-bit DXT1 **G** endpoint (`c0`, `c1`) by `~0.35` (skipping any block where the edit flips `c0 > c1`, keeping `B` gloss untouched, and recomputing `AVGC` G), bringing `p50` to `~48–54` (size delta `< 0.5%` when re-compressed with `lzokay`).
+[EXACT][CLAIM-TEX-WPN-DXT1-GREEN-ORDER] For example, to scale the six-bit greens by `7/20` (round to nearest, ties to even), work on each mip.
+- Rebuild both RGB565 words with only G changed. Compare `c0 > c1` on the **full words** before and after. Keep the edit if the result agrees, even if the greens now match.
+- A flip requires both greens to round to the same level `q`. Using the original greens `g0` and `g1`, set `low = q - 1` when `7 * (g0 + g1) < 40 * q`, otherwise `low = q`. Give the larger original green `low + 1` and the smaller one `low`.
+- With equal reds and equal blues, `(14, 13)` rounds to `(5, 5)` and needs `(5, 4)` to retain the strict order. The reverse input `(13, 14)` can keep `(5, 5)` because the comparison stays false.
+- Verify that the mode, red, blue and selector bits are unchanged. Recompute `AVGC` G from the decoded top mip.
 - **Automated check:** run `python scripts/paa_avgc_audit.py <mod_data_dir>` to flag `_smdi` G medians above vanilla p90 (`84`), `G == B` copies, and unexpected `SWIZ` tags.
+- **Why G hurts so much:** the sun highlight is `specular[] × G × F0 × specularPower` strong, up to a power of 137, and B cannot dim it (measured in game, `pbr-to-super.md`). A matt polymer needs a low `specularPower` of its own, so keep it in a different rvmat from the metal.
 - **Neutral `Stage4`:** write `color(1,1,1,1,AS)`, vanilla's usual form. `color(0,1,1,1)` is neutral too (occlusion is G, here 1) and vanilla ships it, so it is not an error. No vanilla Super material leaves G below 1 untagged, as in `color(0.5,0.5,0.5,1)`; `scripts/rvmat_lint.py` warns about that (`SUPER_STAGE4_MISSING_AS_TAG`).
 
 ## Materials

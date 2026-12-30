@@ -1019,3 +1019,23 @@ This enables mods to swap character weapon profiles dynamically when grips or at
 
 ### Splitting a rotation requires the quaternion sign fixed (CocaLab; measured in game, DayZ 1.30.164014 Exp) [EXACT]
 `q` and `-q` are the same rotation, but `2*atan2(x, w)` places them 360 degrees apart, so splitting a half leaves the halves 180 degrees apart. Symptom in game: the forearm twisted like a candy with the hand correctly placed, because the total is right and the split is not (measured: `ForeArmRoll` at -121..-146 degrees from its parent, +49 at rest; hand at -150..-167). Fix: force `w >= 0` before splitting. An identity case does not catch the old version (it splits small rotations with `w > 0`); a `-q` case fails it by 180 degrees.
+
+## When the item crosses the torso during an action
+
+[offline_tested] A parent with no animation keys can still turn and translate its child. In a synthetic chain, the parent sat at (10, 1, 0) with a 90 degree turn about Z. Two descendants contributed local X offsets of 2 and 3. Their endpoint was (10, 6, 0). Skipping the unkeyed parent gave (5, 0, 0). <!-- claim: CLAIM-ANIM-REST-CHAIN-991 -->
+
+[DESIGN] Resolve each local channel before composing the chain. For a missing channel use the authored rest value. Preserve an explicit zero. Test a rotated parent, a translation-only key, a rotation-only key and a fully keyed identity. A clip can open with the item already tilted. Derive the basis from the neutral rig and verify it against at least two independent poses. Check the forward and up axes as well as the grip position.
+
+[offline_tested] In an eight-frame fixture with two hand changes, converting a common item pose to each palm's local space kept both reconstructed origins within 0.2 mm of the same target after writing and reading the clip. The event block was byte-identical. An inverted forward axis failed the basis check. <!-- claim: CLAIM-ANIM-HANDOFF-991 -->
+
+[DESIGN] With column vectors, express the item under each hand as `inverse(hand_world) × item_world`. Evaluate both products in the same frame at the switch and on either side. Track the free hand separately while the other carries the object. If a link is missing and a static IK profile supplies its pose, flag that interval as estimated. Compare position and orientation against a known good clip frame by frame. A constant rotation error can pass a check that only looks for sudden jumps.
+
+[runtime_verified] In a lateral client test, the origin crossed behind the character during a chamber action and a magazine swap. Both origins stayed forward in the corresponding corrected runs. An unrelated internal loading action still crossed the plane. <!-- claim: CLAIM-ANIM-SAMPLED-ACTION-991 -->
+
+[DESIGN] Record the model origin in player space only during the active part of the action. Keep the minimum forward distance and count negative samples. Compare the same action, start state and equipment. A positive origin can coexist with a tilted model, a missed hand contact or a first-person framing problem. Inspect those separately.
+
+### Check the initial magazine state
+
+[source_verified] The inspected `SpawnAttachedMagazine` path initializes the weapon state and synchronizes it after creating the magazine and handling the chamber. The stable-state repair code compares the recorded presence of a magazine with the item in the weapon. A mismatch can produce `MagazineRepair`. <!-- claim: CLAIM-ANIM-MAG-STATE-991 -->
+
+[DESIGN] For the first insertion, start with an empty weapon and a compatible loose magazine in cargo. Test a direct first removal in a separate case. For a preloaded control, use the weapon's magazine creation path. Record how the kit was created, the first request result, the period in which the action ran, the final chamber and magazine state, and any repair message on either peer. A repair on pickup warrants checking how the test kit was assembled before editing an animation.
