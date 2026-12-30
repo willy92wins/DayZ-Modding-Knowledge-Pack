@@ -1,10 +1,12 @@
 """Historical receipt preflight checks with disposable promotion fixtures."""
 import hashlib
+import shutil
 
 from conftest import run_git
 from test_promotion import (
     promotion_fixture, commit_test_receipt, _set_test_target_state,
-    _remove_sealed_checkout, codes,
+    _remove_sealed_checkout, codes, write_v2_config, INSTALLATION_A,
+    commit_published_receipt,
 )
 from packctl.promotion import check_promotion, apply_promotion
 
@@ -72,3 +74,40 @@ def test_restored_historical_receipt_still_permits_check_and_apply(repo_factory,
     assert contents(paths['targets']) == before_targets
     assert contents(moved / 'promotions') == before_receipts
     assert apply_promotion(plan_path)['verdict'] == 'PASS'
+
+
+def test_v2_check_requires_receipt_in_live_checkout(repo_factory, tmp_path):
+    root, map_path, config_path, plan_path, paths = promotion_fixture(repo_factory, tmp_path)
+    write_v2_config(config_path, INSTALLATION_A)
+    assert check_promotion(root, map_path, config_path, plan_path, bootstrap=True)['verdict'] in {'PASS', 'WARN'}
+    applied = apply_promotion(plan_path)
+    assert applied['verdict'] == 'PASS'
+    receipt = commit_published_receipt(root, applied, 'genesis v2 receipt')
+    relative = receipt.relative_to(root)
+    moved = tmp_path / 'copied-checkout'
+    shutil.copytree(root, moved)
+    run_git(moved, 'rm', '-q', relative.as_posix())
+    run_git(moved, 'commit', '-qm', 'receipt absent from live checkout')
+    moved_plan = tmp_path / 'moved-plan.json'
+    moved_plan.write_text('stale plan', encoding='utf-8')
+    before_targets = contents(paths['targets'])
+    before_receipts = contents(moved / 'promotions')
+    before_backups = contents(paths['backups'])
+
+    report = check_promotion(moved, map_path, config_path, moved_plan)
+
+    assert receipt.is_file()  # The historical checkout still has the receipt.
+    assert report['verdict'] == 'FAIL', codes(report)
+    assert any('receipt-missing' in str(item) and receipt.stem in str(item)
+               for item in report['findings'])
+    assert not moved_plan.exists()
+    assert contents(paths['targets']) == before_targets
+    assert contents(moved / 'promotions') == before_receipts
+    assert contents(paths['backups']) == before_backups
+
+    (moved / relative).parent.mkdir(parents=True, exist_ok=True)
+    (moved / relative).write_bytes(receipt.read_bytes())
+    run_git(moved, 'add', relative.as_posix())
+    run_git(moved, 'commit', '-qm', 'restore live receipt')
+    assert check_promotion(moved, map_path, config_path, moved_plan)['verdict'] in {'PASS', 'WARN'}
+    assert moved_plan.is_file()
