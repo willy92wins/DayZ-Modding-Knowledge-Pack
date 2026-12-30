@@ -2249,6 +2249,12 @@ def check_promotion(
         current_paths=current_paths,
     )
     findings.extend(receipt_findings)
+    findings.extend(
+        _missing_historical_receipt_findings(
+            backup_root,
+            live_root=root,
+        )
+    )
     if any(item["severity"] == "error" for item in findings):
         _unlink_plan(plan_path)
         return make_report("promote check", root, findings)
@@ -3790,6 +3796,71 @@ def _validate_terminal_transaction(
                 "PROMOTION-RECEIPT-CONFLICT",
                 f"{plan['transaction_id']}:receipt-after-abort",
             )
+
+
+def _missing_historical_receipt_findings(
+    backup_root: Path,
+    *,
+    live_root: Path,
+) -> list[dict[str, object]]:
+    findings: list[dict[str, object]] = []
+    if not backup_root.is_dir():
+        return findings
+    try:
+        transaction_roots = sorted(
+            (
+                child
+                for child in backup_root.iterdir()
+                if re.fullmatch(r"[0-9a-f]{24}", child.name)
+            ),
+            key=lambda path: path.name,
+        )
+    except OSError:
+        return findings
+    for transaction_root in transaction_roots:
+        try:
+            prior_plan, prior_events = _load_transaction(transaction_root)
+            terminal = _terminal_event(prior_events)
+            if terminal is None or terminal.get("event_type") != "COMMIT":
+                continue
+            historical_path = Path(str(prior_plan["receipt_path"]))
+            if prior_plan.get("schema_version") == 2:
+                receipt_path = (
+                    Path(live_root)
+                    / "promotions"
+                    / "receipts"
+                    / f"{transaction_root.name}.json"
+                )
+            else:
+                receipt_path = historical_path
+                relocated = _relocated_v1_receipt(
+                    Path(live_root),
+                    prior_plan,
+                    transaction_root.name,
+                )
+                if relocated is not None:
+                    receipt_path = relocated
+            if receipt_path.exists() or receipt_path.is_symlink():
+                continue
+            findings.append(
+                finding(
+                    "PROMOTION-RECOVERY-REQUIRED",
+                    severity="error",
+                    path=str(receipt_path),
+                    line=0,
+                    message=(
+                        f"Committed promotion transaction "
+                        f"{transaction_root.name} is missing its receipt."
+                    ),
+                    evidence=f"{transaction_root.name}:receipt-missing",
+                )
+            )
+        except (
+            _PromotionIntegrityError, OSError, KeyError, TypeError, ValueError,
+            RuntimeError,
+        ):
+            continue
+    return findings
 
 
 def _scan_transactions(
