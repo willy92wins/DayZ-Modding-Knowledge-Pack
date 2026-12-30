@@ -3855,7 +3855,10 @@ def _missing_historical_receipt_findings(
                     evidence=f"{transaction_root.name}:receipt-missing",
                 )
             )
-        except (_PromotionIntegrityError, OSError, KeyError, TypeError, ValueError):
+        except (
+            _PromotionIntegrityError, OSError, KeyError, TypeError, ValueError,
+            RuntimeError,
+        ):
             continue
     return findings
 

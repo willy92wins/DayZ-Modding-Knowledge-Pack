@@ -111,3 +111,75 @@ def test_v2_check_requires_receipt_in_live_checkout(repo_factory, tmp_path):
     run_git(moved, 'commit', '-qm', 'restore live receipt')
     assert check_promotion(moved, map_path, config_path, moved_plan)['verdict'] in {'PASS', 'WARN'}
     assert moved_plan.is_file()
+
+
+def test_historical_receipt_resolve_runtime_error_does_not_hide_later_missing(monkeypatch, repo_factory, tmp_path):
+    moved, map_path, config_path, plan_path, paths, name, _, _ = historical_receipt_fixture(repo_factory, tmp_path)
+    from pathlib import Path
+    from packctl import promotion
+    earlier = paths['backups'] / ('a0' * 12)
+    earlier.mkdir(parents=True, exist_ok=True)
+    visited = []
+    original = promotion._load_transaction
+
+    def load_transaction(path, *args, **kwargs):
+        candidate = Path(path)
+        visited.append(candidate.name)
+        if candidate == earlier:
+            # Python <= 3.12 Path.resolve may raise RuntimeError for symlink loops.
+            raise RuntimeError('simulated symlink loop')
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(promotion, '_load_transaction', load_transaction)
+    before_targets = contents(paths['targets'])
+    before_receipts = contents(moved / 'promotions')
+    plan_path.write_text('stale plan', encoding='utf-8')
+
+    report = promotion.check_promotion(moved, map_path, config_path, plan_path)
+
+    assert report['verdict'] == 'FAIL', codes(report)
+    assert 'PROMOTION-RECOVERY-REQUIRED' in codes(report)
+    assert any(name in str(item) and 'receipt-missing' in str(item)
+               for item in report['findings'])
+    assert earlier.name in visited
+    assert name in visited
+    assert visited.index(earlier.name) < visited.index(name)
+    assert not plan_path.exists()
+    assert contents(paths['targets']) == before_targets
+    assert contents(moved / 'promotions') == before_receipts
+
+
+def test_v1_sealed_checkout_receipt_passes_when_live_copy_lacks_it(repo_factory, tmp_path):
+    root, map_path, config_path, plan_path, paths = promotion_fixture(repo_factory, tmp_path)
+    retired = paths['claude'] / 'retired'
+    digest = _set_test_target_state(retired, 'historical retired installation\n')
+    receipt = commit_test_receipt(
+        root,
+        backup_root=paths['backups'],
+        target_path=retired,
+        name='e2' * 12,
+        target_id='claude_user_skills',
+        after_digest=digest,
+        completed_at='2026-09-11T12:00:00+00:00',
+    )
+    moved = tmp_path / 'copied-v1-checkout'
+    shutil.copytree(root, moved)
+    relative = receipt.relative_to(root)
+    run_git(moved, 'rm', '-q', relative.as_posix())
+    run_git(moved, 'commit', '-qm', 'live copy without receipt')
+    moved_plan = tmp_path / 'moved-v1-plan.json'
+
+    assert (root / relative).is_file()
+    assert receipt.is_file()
+    assert not (moved / relative).exists()
+    root_before = contents(root / 'promotions')
+    moved_before = contents(moved / 'promotions')
+    targets_before = contents(paths['targets'])
+
+    report = check_promotion(moved, map_path, config_path, moved_plan)
+
+    assert report['verdict'] in {'PASS', 'WARN'}, codes(report)
+    assert moved_plan.is_file()
+    assert contents(root / 'promotions') == root_before
+    assert contents(moved / 'promotions') == moved_before
+    assert contents(paths['targets']) == targets_before
