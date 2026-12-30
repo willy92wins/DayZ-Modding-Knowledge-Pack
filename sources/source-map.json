@@ -8162,10 +8162,20 @@
           "source_path": "packctl/promotion.py",
           "source_revision": "kp-update-cdc5@2026-10-18",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Issue #461 / PR #462: a read-only check diagnoses a missing historical COMMIT receipt using the existing v1/v2 receipt selection, removes stale plans using the existing error path, and continues after an unreadable historical path. Apply remains unchanged. DeepSeek proposal and Sol adversarial review; Windows packctl isolated suite 493 passed, 6 skipped at the referenced source commit.",
+          "license": "MIT",
+          "source_hash": "e84dfe12f88d70e6f6b54020c5fdc5e1dbbea9923b8d78c4846f79d9e28abcfa",
+          "source_id": "pack-r21-authored",
+          "source_path": "packctl/promotion.py",
+          "source_revision": "b9dcecbd8816e2623ccf0c144908b0bb5037590a",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "537d087063c3bcc5f1917bd14cdb20ef69fcd8142051d8a17f25f3292776644f",
+      "output_hash": "e84dfe12f88d70e6f6b54020c5fdc5e1dbbea9923b8d78c4846f79d9e28abcfa",
       "output_path": "packctl/promotion.py",
       "routing_artifact_id": "repo/packctl",
       "verification_level": "offline_tested"
@@ -37357,6 +37367,29 @@
       "license": "MIT",
       "output_hash": "c85a60feac71e4ccc0003a95f84fbf4988209949f657c5d725da52f3f9608f87",
       "output_path": "tests/packctl/test_promotion.py",
+      "routing_artifact_id": "repo/tests",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tests/packctl/test_promotion_preflight_receipts.py",
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Issue #461 / PR #462: disposable fixture regressions for missing and restored v1/v2 historical receipts, v1 sealed-only positive control, unreadable earlier transaction with later missing receipt and stale plan invalidation. Focused Windows tests 6 passed; isolated suite 493 passed, 6 skipped. No real promotion.",
+          "license": "MIT",
+          "source_hash": "24de7f5f6837c39687de76b06a91dbe245ad78ecd6f77885cf2b2ce73bf93221",
+          "source_id": "pack-r21-authored",
+          "source_path": "tests/packctl/test_promotion_preflight_receipts.py",
+          "source_revision": "b9dcecbd8816e2623ccf0c144908b0bb5037590a",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "24de7f5f6837c39687de76b06a91dbe245ad78ecd6f77885cf2b2ce73bf93221",
+      "output_path": "tests/packctl/test_promotion_preflight_receipts.py",
       "routing_artifact_id": "repo/tests",
       "verification_level": "offline_tested"
     },
