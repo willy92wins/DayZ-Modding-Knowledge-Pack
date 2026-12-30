@@ -65257,6 +65257,236 @@
       "output_path": "promotions/receipts/cadb187a33f8e3b75898195e.json"
     },
     {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/020d7d6328996d8aa11e4eb8.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 064d1f0 for dayz-ui-development and dayz-weapons. Matched all 148 receipt rows and destination digests to the reviewed plan, then compared the guides and their entry points at both active skill paths.",
+          "license": "MIT",
+          "source_hash": "c513968e9013bd69e889806d49f532468ca5cc94d8648079532854887298f74a",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/020d7d6328996d8aa11e4eb8.json",
+          "source_revision": "anchored-items-receipt@2026-12-26",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "c513968e9013bd69e889806d49f532468ca5cc94d8648079532854887298f74a",
+      "output_path": "promotions/receipts/020d7d6328996d8aa11e4eb8.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/27eda8f6da7b69874764c996.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Promote the DXT1 correction to the weapon texture guide. Confirmed all 148 receipt rows, the original backup and all 47 files at both active skill paths. Only this skill changed. Other active skills and previous receipts are intact.",
+          "license": "MIT",
+          "source_hash": "0e6dd158d20cf3832d2b1ee66b510ea3d020ffd412d0c9dc4d6bddd55726a923",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/27eda8f6da7b69874764c996.json",
+          "source_revision": "texture-dxt1-green-order@2026-12-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "0e6dd158d20cf3832d2b1ee66b510ea3d020ffd412d0c9dc4d6bddd55726a923",
+      "output_path": "promotions/receipts/27eda8f6da7b69874764c996.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/37d378f50bb685c39e7fc559.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of dayz-ui-development and dayz-weapons from cdbd8063 on the installed texture receipt. Verified all 148 destinations, both backups and all 47 files at the two aliases. Only the two guide references changed. All earlier receipts remain intact.",
+          "license": "MIT",
+          "source_hash": "cd43c993abcadbdf23c9ee484336cf2213d092a516afbebdcfe9c464ca94b6a7",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/37d378f50bb685c39e7fc559.json",
+          "source_revision": "ui-weapon-guides-cdbd8063@2026-12-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "cd43c993abcadbdf23c9ee484336cf2213d092a516afbebdcfe9c464ca94b6a7",
+      "output_path": "promotions/receipts/37d378f50bb685c39e7fc559.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/3cc3398be21257983e383858.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 1f38641 for dayz-ui-development and dayz-weapons. Matched all 148 receipt rows and destination digests to the reviewed plan, then compared the guides and their entry points at both active skill paths.",
+          "license": "MIT",
+          "source_hash": "72aea24786a60cb5b77226362e0bcb6fb3798ee17c0723bcfe27fe4a28f2dd1f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/3cc3398be21257983e383858.json",
+          "source_revision": "preview-freshness-and-nested-items@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "72aea24786a60cb5b77226362e0bcb6fb3798ee17c0723bcfe27fe4a28f2dd1f",
+      "output_path": "promotions/receipts/3cc3398be21257983e383858.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/49f91ef09d567d95d7ee01a3.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of d3ec3e6 for dayz-ui-development and dayz-weapons. Matched all 148 receipt rows and destination digests to the reviewed plan, then compared the guides and their entry points at both active skill paths.",
+          "license": "MIT",
+          "source_hash": "629b3ca3b12e366d0f64a41b31dc8d2159a85896e0d2e4fbb44db9b92c7a710b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/49f91ef09d567d95d7ee01a3.json",
+          "source_revision": "preview-and-assemblies-receipt@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "629b3ca3b12e366d0f64a41b31dc8d2159a85896e0d2e4fbb44db9b92c7a710b",
+      "output_path": "promotions/receipts/49f91ef09d567d95d7ee01a3.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/4ea3aa3a7354c0ebbe2d0cd3.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Update the player animation guide. Verified all 148 receipt rows, the original backup and 38 localized files at both active paths. Other active skills and earlier receipts are unchanged.",
+          "license": "MIT",
+          "source_hash": "abf26ee3ac9c8a282169ff145c788162b88bcab493c81e687dcef4821336316f",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/4ea3aa3a7354c0ebbe2d0cd3.json",
+          "source_revision": "weapon-hand-actions@2026-12-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "abf26ee3ac9c8a282169ff145c788162b88bcab493c81e687dcef4821336316f",
+      "output_path": "promotions/receipts/4ea3aa3a7354c0ebbe2d0cd3.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/56c18eff7d1476a73273c305.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of dayz-texture-pipeline from ea59fa92, against d0e98ddb. Confirmed all 148 receipt rows, the original backup and all 47 files at both active skill paths. Only this skill changed. Other active skills and previous receipts are intact.",
+          "license": "MIT",
+          "source_hash": "12a3650198f4a0086c3f6275465947561712ccf31259d7fda4db1a69815edbb9",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/56c18eff7d1476a73273c305.json",
+          "source_revision": "texture-pipeline-ea59fa92@2026-12-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "12a3650198f4a0086c3f6275465947561712ccf31259d7fda4db1a69815edbb9",
+      "output_path": "promotions/receipts/56c18eff7d1476a73273c305.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/98f7f1c44cfb0b4475f50cf8.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of e0402ba for dayz-ui-development and dayz-weapons. Matched all 148 receipt rows and destination digests to the reviewed plan, then compared the guides and their entry points at both active skill paths.",
+          "license": "MIT",
+          "source_hash": "542ad3696f768723003d3fd7ffd86575463b468d2d1ee8597152c4ad3b52eb34",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/98f7f1c44cfb0b4475f50cf8.json",
+          "source_revision": "preview-framing-and-static-proxies@2026-12-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "542ad3696f768723003d3fd7ffd86575463b468d2d1ee8597152c4ad3b52eb34",
+      "output_path": "promotions/receipts/98f7f1c44cfb0b4475f50cf8.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/c648144dfa5b406552030a08.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 5d91eb1 for dayz-ui-development and dayz-weapons. Matched all 148 receipt rows and destination digests to the reviewed plan, then compared the guides and their entry points at both active skill paths.",
+          "license": "MIT",
+          "source_hash": "24b5857d5dcd25b7145bc02e74efdc9f4881db027613daedde55a3d97308381b",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/c648144dfa5b406552030a08.json",
+          "source_revision": "preview-layers-and-stored-mounts@2026-12-28",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "24b5857d5dcd25b7145bc02e74efdc9f4881db027613daedde55a3d97308381b",
+      "output_path": "promotions/receipts/c648144dfa5b406552030a08.json"
+    },
+    {
+      "distribution_reason": "Repository governance, validation, evaluation or promotion support; excluded from the public release payload.",
+      "distribution_role": "repo_only",
+      "hash_policy": "sha256",
+      "license": "MIT",
+      "routing_artifact_id": "repo/promotions",
+      "verification_level": "offline_tested",
+      "artifact_id": "file/promotions/receipts/e2e4871bc3050d54f64278a1.json",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "Local promotion of 2ef223f for dayz-ui-development and dayz-weapons. Matched all 148 receipt rows and destination digests to the reviewed plan, then compared the guides and their entry points at both active skill paths.",
+          "license": "MIT",
+          "source_hash": "d6e32a5b57c58d1eba55a81c1307e27bcf9bba0b8e80139cc5658d3f51a6f3d6",
+          "source_id": "pack-r21-authored",
+          "source_path": "promotions/receipts/e2e4871bc3050d54f64278a1.json",
+          "source_revision": "menu-action-and-attachment-depth@2026-12-27",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "output_hash": "d6e32a5b57c58d1eba55a81c1307e27bcf9bba0b8e80139cc5658d3f51a6f3d6",
+      "output_path": "promotions/receipts/e2e4871bc3050d54f64278a1.json"
+    },
+    {
       "artifact_id": "file/skills/dayz-server-performance/skill.md",
       "distribution_role": "payload",
       "hash_policy": "sha256",
