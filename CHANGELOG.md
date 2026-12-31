@@ -186,6 +186,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-proxy-align`: with `LOD.add_proxy(space="engine")`, the rows of the rotation are written along the axes of the file's points, like the
+  origin, not along the game's axes; from the game's axes, multiply every row by `(-1, 1, -1)` (2026-12-30, DayZ 1.30.164484, six
+  attachment proxies of one model; turns of 90 deg about x, crew and wheel proxies not tested).
 - `dayz-model-pipeline`, `lods-and-geometry.md` (2026-12-30, DayZDiag 1.30.164484): a formula, with a table, for the distance at which the game changes level, by size, triangles and option of the player; and what gets
   through 2 and 10 cm of each penetration material. **Corrected in five guides: a face with no penetration material stops every bullet**; they said that bullets pass through. Shadow levels are not used by DayZ 1.30, so the
   guides of models and vehicles no longer ask for them.

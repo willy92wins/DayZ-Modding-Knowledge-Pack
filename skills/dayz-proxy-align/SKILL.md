@@ -87,6 +87,14 @@ The legacy default remains `space="raw"`. In 1.4.0 the explicit conversion is
 `engine_frame = P' × raw_frame`, with
 `P' = ((-1,0,0),(0,0,1),(0,1,0))`; the same involutive matrix converts back.
 Use `space="engine"` when the matrix describes the pose expected in DayZ.
+[EXACT][CLAIM-PROXY-ENGINE-ROWS-FILE-AXES] That pose is written along the axes of this file's points,
+like `origin`: each row is one axis of the attached item, and binarize writes the rows unchanged into
+the ODOL. The game's axes are this file's turned 180 deg about Y (T94 note below), so a row written
+along the game's axes becomes one of this file's when multiplied by `(-1, 1, -1)`. Measured in game
+(DayZ 1.30.164484, 2026-12-30) on six attachment proxies of one `Inventory_Base` model: rows written
+along the game's axes left all six turned half a turn, and the same rows times `(-1, 1, -1)` put them
+right; that model's ODOL v56, read back on 2026-12-31, holds the MLOD's `engine_frame` and `anchor`
+to 2e-7. Not tested: turns of 90 deg about x, crew or wheel proxies.
 
 All mutators are fail-closed: path, index, anchor, rotation, scale, canonical
 proxy anatomy and exclusive ownership are validated before mutation.
