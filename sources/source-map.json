@@ -4687,10 +4687,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "texture-last-questions@2026-12-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry of the axes of the rows of add_proxy(space=\"engine\") in dayz-proxy-align. (2026-12-31)",
+          "license": "MIT",
+          "source_hash": "869b7196ceaa68dcb3042682d78ca45ffa740d59df9ee44c907b32b083e95fa4",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "buzon-7cfa@2026-12-31",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "4330dceeee0d7cc348f7f4ac4b917203cbe69f173db3fde45936cb43786db68e",
+      "output_hash": "869b7196ceaa68dcb3042682d78ca45ffa740d59df9ee44c907b32b083e95fa4",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -22228,10 +22238,20 @@
           "source_path": "skills/dayz-proxy-align/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "New paragraph after the space=\"engine\" line: the rows of add_proxy(space=\"engine\") are along the axes of the file's points, like the origin, and (-1, 1, -1) converts a row from the game's axes; measured in game on six attachment proxies (LFHeli inbox ticket 7cfa) and read back in the ODOL. The line itself is unchanged, since tools/py3d/rollout copies it verbatim. Written by Claude (Anthropic).",
+          "license": "MIT",
+          "source_hash": "392d40d711a63bcff41e043b8d703c81a704d32dca2e3cab63a93d83a3ac942e",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-proxy-align/SKILL.md",
+          "source_revision": "buzon-7cfa@2026-12-31",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "1fa38ed06ce53d8c6cec245bb52b9ec486ddabbbaf39d3c4da178ba4d3e77e68",
+      "output_hash": "392d40d711a63bcff41e043b8d703c81a704d32dca2e3cab63a93d83a3ac942e",
       "output_path": "skills/dayz-proxy-align/SKILL.md",
       "routing_artifact_id": "skill/dayz-proxy-align",
       "verification_level": "cross_checked"
@@ -36933,10 +36953,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "texture-last-questions@2026-12-30",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "CLAIM-PROXY-ENGINE-ROWS-FILE-AXES added and CLAIM-PROXY-STEM-HYPHEN moved down 8 lines with the text. (2026-12-31)",
+          "license": "MIT",
+          "source_hash": "71776b4c608ec0207f0168404f47517f3fc71854cbd7a13a441a4dfe7033414f",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "buzon-7cfa@2026-12-31",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "ad40442d479f0c59b866d2ab13045b7958c84e1b8ad436fd91c292057f7810b5",
+      "output_hash": "71776b4c608ec0207f0168404f47517f3fc71854cbd7a13a441a4dfe7033414f",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"

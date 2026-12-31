@@ -7156,8 +7156,8 @@
       "claim_id": "CLAIM-PROXY-STEM-HYPHEN",
       "evidence_locator": "CfgConvert, 2026-12-24: a config with class Proxyoptic_x-1: ProxyAttachment exits 1 with '-' encountered instead of '{'; the same config with Proxyoptic_x_1 exits 0. The name rule (Proxy + model file name) is the one measured in game in skills/dayz-rip-vehicle-import/cookbooks/family-b/attach-invisible.md. An extracted vanilla tree has three .p3d with a hyphen in the name and no Proxy class for any of them. LFV_Arsenal, 2026-12-23: the handguard's proxy path and the config class written for it with an underscore, read in the project history before and after the change; the second optic was reported in game, and not again once the fixed build was played. That build also changed slots, and no test isolated the name.",
       "license": "MIT",
-      "line_end": 300,
-      "line_start": 291,
+      "line_end": 308,
+      "line_start": 299,
       "observed_at": "2026-12-24",
       "promotion_artifact_id": "skill/dayz-proxy-align",
       "source_id": "pack-r21-authored",
@@ -9918,6 +9918,19 @@
       "promotion_artifact_id": "skill/dayz-pbo-build",
       "source_id": "pack-r21-authored",
       "source_revision": "texture-last-questions@2026-12-30",
+      "verification_level": "runtime_verified"
+    },
+    {
+      "artifact_id": "file/skills/dayz-proxy-align/skill.md",
+      "claim_id": "CLAIM-PROXY-ENGINE-ROWS-FILE-AXES",
+      "evidence_locator": "DayZ 1.30.164484, 2026-12-30, two game sessions on one laptop with a server and one player: an Inventory_Base model with six attachment proxies (metal sheets, two pipes, two wire coils, an electronic repair kit) written by py3d LOD.add_proxy(space=\"engine\"), LFHeli inbox ticket 7cfa. With every row written along the game's axes (the file's turned 180 deg about Y) all six items showed turned half a turn; with each row's x and z negated all six showed in place, photographed in the second session. Read on 2026-12-31 with an ODOL reader: in the ODOL v56 of that model that went into the build of the second session, the six proxies of each of the six LODs that carry them (36 of 36) hold aside, up, dir and position equal to the engine_frame and anchor that get_proxies(strict=True) reads from the MLOD, to 1.8e-7. The turn between the file's and the game's axes is the CrewTransform measurement of the LFDucati T94 note of the same skill. The ticket reports turns of 90 deg about x, crew and wheel proxies as not tested.",
+      "license": "MIT",
+      "line_end": 97,
+      "line_start": 90,
+      "observed_at": "2026-12-30",
+      "promotion_artifact_id": "skill/dayz-proxy-align",
+      "source_id": "pack-r21-authored",
+      "source_revision": "buzon-7cfa@2026-12-31",
       "verification_level": "runtime_verified"
     }
   ],
