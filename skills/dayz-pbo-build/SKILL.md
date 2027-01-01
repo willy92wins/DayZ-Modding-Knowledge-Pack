@@ -694,8 +694,8 @@ and 5 extended 2026-10-24, SP-468):**
      external ODOL->MLOD converter, derived from BisDLL-Arma-3, and the source that backend derives
      from publishes no licence to redistribute (`tools/dayz-odol-strict/README.md`, "Why the backend
      is external"). The strict adapter of this
-     pack (`tools/dayz-odol-strict`) still reads v53 to v55 only, and the ODOL->MLOD converter still
-     reads v54 only. The public program that lists a v56 model is `dayzmake inspect`
+     pack (`tools/dayz-odol-strict`) and the ODOL->MLOD converter read v53 to v56 since 2027-01-01, and the
+     adapter's `lint` command runs this "after" control on a `.p3d`, a PBO or a folder. The public program that lists a v56 model is `dayzmake inspect`
      (`references/dayzmake-linux.md:60`); nobody has checked whether what it prints of a material is
      enough to tell an empty one from a resolved one. The names `strings` finds stay as the way for who
      has neither: a material binarize resolved still leaves its stage textures and its `.bisurf` in the
@@ -735,8 +735,8 @@ and 5 extended 2026-10-24, SP-468):**
      in 61 of 66 v54 tables and 23 of 23 v56; in 4 both agreed the same, and in 1 the other did, by
      0.02 %. In 8 tables stored with different bytes in the old and the present version of the same
      model, both versions gave the same data with the standard distance, and none without it. v53 and
-     older were not measured. For `tools/dayz-odol-strict`: the backend the manifest pins leaves the
-     16,384 out for v54 and v55. What `inspect` prints (boundaries, hashes, counts and names) does not
+     older were not measured. For `tools/dayz-odol-strict`: the backend pinned until 2027-01-01 left the
+     16,384 out for v54 and v55; the one pinned now does not. What `inspect` prints (boundaries, hashes, counts and names) does not
      depend on it (read in `worker.py`); weights, normals or positions taken from that backend directly
      do. The read-back above (29 models, 168 LODs, 164 material entries, none empty) stays true, but
      "read with no LOD error" is not a proof that the data is right: this check is the one that says it.

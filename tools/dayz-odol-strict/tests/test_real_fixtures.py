@@ -43,6 +43,12 @@ BACKEND_ROOT = os.environ.get("DAYZ_ODOL_BACKEND_ROOT")
             5,
             "9dd2b16a70001b5e6513bf26da0b24db6c2a92c09f6fa09ae9aab20f77ef19d3",
         ),
+        (
+            "odol-v56-lint-sound.p3d",
+            56,
+            3,
+            "3b8117eb9e16d2a0f8193dc6228f291eb16117c0bbb536c90ce69697050e315d",
+        ),
     ],
 )
 def test_authorized_real_fixture_is_complete_and_schema_valid(

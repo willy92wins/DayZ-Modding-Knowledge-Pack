@@ -178,8 +178,8 @@ both classes = the p3d. Both OK = your main class fields. Both broken = pipeline
 **ODOL parity check vs a debinarized vanilla worn** (external ODOL parser):
 skeleton name + 159 bones, per-vertex weight sums, sub_skeleton palette (unused
 palette entries with 0 weight are normal in vanilla), sections, ModelInfo flags.
-SP-034 caveat: vanilla CHARACTER BODY vertex positions decode corrupt, but
-clothing worn p3ds decoded fine (armband, chainmail, hoodie all plausible).
+Measure a body without its `proxy:` faces: they stretch its box, and that was once
+read as corrupt positions (SP-034, refuted 2027-01-01; `dayz-characters`).
 
 ## ALIGNMENT VIEWER (fit plates to the body interactively)
 

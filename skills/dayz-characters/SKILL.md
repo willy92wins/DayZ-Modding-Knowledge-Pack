@@ -160,8 +160,8 @@ in-game improvement.
   the engine accepts. **Copy its model.cfg skeleton verbatim** and conform/weight your mesh against ITS bind —
   do NOT hand-author a 114-bone hierarchy and assume it matches OFP2 (it didn't, here).
   (Scope: the debinarized vanilla is reliable for skeleton, named selections, model.cfg wiring and
-  weights — NOT for visual-LOD vertex POSITIONS, which ODOL→MLOD conversion corrupts for character bodies;
-  for positions use the `Male_body` of the rig FBX — see the addendum below / SP-034.)
+  weights, and for visual-LOD vertex positions too, once the faces of the `proxy:` selections are left out;
+  until 2027-01-01 this said that the conversion corrupts them — see the addendum below / SP-034.)
 - **Valid deform gates, in order**: (1) in-game spawn — the real one; (2) Buldozer (BI model viewer, real
   engine skinning). The Blender armature pose-test is good only for gross "does a limb move at all" sanity.
 - **What DID hold up offline** (so the offline work isn't all waste): the winding gate `check_dayz_winding.py`
@@ -497,9 +497,9 @@ Case LFInfectedBig (AI zombie ~1.2x): correct shape at rest, limbs over-extend w
    distinctive bits (torso hole, look/texture, baked scale). Use this when conform/re-weight stalls.
 
 3. **To get an EDITABLE vanilla body with positions AND weights: use the `Male_body` of the rig FBX
-   `animation_rig_character.fbx` (Blender), NOT the ODOL->MLOD converter.** The conversion (ODOL->MLOD)
-   CORRUPTS visual-LOD positions of character bodies (non-human bbox, span ~2.5x height); the ODOL
-   `vertex_bone_ref` carries the weights but the positions are garbage. The FBX gives correct human
+   `animation_rig_character.fbx` (Blender), or a converted ODOL without its proxy faces (corrected 2027-01-01).**
+   The non-human bbox (4.61x3.01x3.09 m) blamed on the conversion comes from 27 proxy points (rifle, pistol, binoculars):
+   without them `soldier_normal_m` measures 1.41x1.80x0.34 m; 58 of 60 v54 bodies alike. The FBX gives correct human
    positions + clean vertex groups (verified: Male_body 7499v, bbox 1.4x0.28x1.8, 0 unweighted,
    <=4 infl). Extract: import_scene.fbx -> mesh whose name contains 'body' -> matrix_world@v.co +
    v.groups; bone heads from the armature (`bone.head_local`). See _judge\extract_fbx_rig.py.

@@ -30,7 +30,7 @@ one.
 | [`py3d`](#tools-py3d) | Read and write MLOD `.p3d` models | **Yes** — with atomic write + verify |
 | [`dayz-animation-formats`](#tools-dayz-animation-formats) | Read/write/inspect RTM and SEAnim v1 | Yes |
 | [`dayz-model-preflight`](#tools-dayz-model-preflight) | Gate a `.p3d` against a contract before export | No — read-only |
-| [`dayz-odol-strict`](#tools-dayz-odol-strict) | Inspect and diff binarized ODOL models | No — read-only |
+| [`dayz-odol-strict`](#tools-dayz-odol-strict) | Inspect, diff and lint binarized ODOL models | No — read-only |
 | [`dayz-ui-lab`](#tools-dayz-ui-lab) | Parse, compose, render and diff `.layout` UIs offline; give the 1.30 widget IDs | Reports only |
 | [`dayz-layout-viewer`](#tools-dayz-layout-viewer) | Preview a `.layout` as HTML at four viewports | **Yes** — one `.preview.html` |
 | [`dayz-3d-viewer`](#tools-dayz-3d-viewer) | Convert MLOD `.p3d`, PAA and RVMAT to glTF + HTML | **Yes** — `.glb`, PNG, HTML |
@@ -265,16 +265,17 @@ motion remain an online gate. Behaviour is the online layer's job.
 
 ## `tools/dayz-odol-strict`
 
-Fail-closed, read-only anatomy inspection and deterministic diff for **ODOL
-v53–v55** — the binarized model format the engine actually ships.
+Fail-closed, read-only anatomy inspection, deterministic diff and post-Binarize lint for **ODOL
+v53–v56** — the binarized model format the engine actually ships.
 
 ```bash
 python -m dayz_odol_strict inspect input.p3d \
   --backend-root <external-backend> --json anatomy.json
 python -m dayz_odol_strict diff reference.json candidate.json
+python -m dayz_odol_strict lint mod.pbo --root P:\ --backend-root <external-backend>
 ```
 
-The adapter, the schemas and three user-authorized first-party fixtures are
+The adapter, the schemas and the first-party fixtures are
 redistributable and included. The compatible BisDLL-derived backend is **not**:
 it has no redistribution licence, so it stays external, hash-pinned, and is
 loaded only inside an isolated subprocess.

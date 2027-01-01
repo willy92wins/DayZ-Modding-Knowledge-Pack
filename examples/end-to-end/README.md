@@ -161,7 +161,7 @@ jsDelivr URL for three.js 0.160.0. It must not contain a host path.
 
 | Tool | Why it is not in this chain |
 |---|---|
-| `dayz-odol-strict` | Inspects **binarized ODOL** v53–v55. This file is MLOD. There is no ODOL writer in the pack, so the synthetic model cannot be the input. |
+| `dayz-odol-strict` | Inspects **binarized ODOL** v53–v56. This file is MLOD. There is no ODOL writer in the pack, so the synthetic model cannot be the input. |
 | `dayz-animation-formats` | Reads and writes **RTM / SEAnim**. The triangle has no skeleton track. |
 | `dayz-ui-lab` | Parses **`.layout`** widgets. This example has no UI. |
 

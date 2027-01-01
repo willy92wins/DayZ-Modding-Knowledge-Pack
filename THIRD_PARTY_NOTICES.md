@@ -112,7 +112,8 @@ The animation fixtures and the three ODOL v53/v54/v55 fixtures under
 `tools/` contain first-party semantic/asset data authorized by the user for
 public redistribution on 2026-07-25. Their byte sizes, SHA-256 hashes and
 origins are tracked beside the fixtures. They contain no DayZ game data or
-external backend source.
+external backend source. The five `odol-v56-lint-*.p3d` cubes were made for this
+pack on 2027-01-01.
 
 ## Validation-only dependency
 

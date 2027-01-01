@@ -4,7 +4,7 @@ import struct
 from .errors import OdolStrictError
 
 
-SUPPORTED_VERSIONS = (53, 54, 55)
+SUPPORTED_VERSIONS = (53, 54, 55, 56)
 MAX_LODS = 64
 
 
@@ -94,7 +94,7 @@ def _validate_direct_header(value):
     if version not in SUPPORTED_VERSIONS:
         raise OdolStrictError(
             "ODOL_VERSION_UNSUPPORTED",
-            "only ODOL versions 53, 54 and 55 are supported",
+            "only ODOL versions 53 to 56 are supported",
             4,
         )
     if len(value) < 12:

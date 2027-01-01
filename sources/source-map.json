@@ -4697,10 +4697,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "buzon-7cfa@2026-12-31",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "8d058c69c6631f8e6b72e6b116b7bf869fa92094656c831fd57fff555cbe52a6",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "869b7196ceaa68dcb3042682d78ca45ffa740d59df9ee44c907b32b083e95fa4",
+      "output_hash": "8d058c69c6631f8e6b72e6b116b7bf869fa92094656c831fd57fff555cbe52a6",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -5251,10 +5261,20 @@
           "source_path": "README.md",
           "source_revision": "dayz-mcp-2-1@2026-12-29",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "72b3ccdcfddde22a1f6c44001cebf9c62d657da52e4eb7e23b70c47d29ec9fe0",
+          "source_id": "pack-r21-authored",
+          "source_path": "README.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "433c6f55b6a8ba88b63c417ceaf5e08db3c938f061c64329fbf2045b2e5ff8a7",
+      "output_hash": "72b3ccdcfddde22a1f6c44001cebf9c62d657da52e4eb7e23b70c47d29ec9fe0",
       "output_path": "README.md",
       "routing_artifact_id": "root/readme",
       "verification_level": "cross_checked"
@@ -5449,10 +5469,20 @@
           "source_path": "THIRD_PARTY_NOTICES.md",
           "source_revision": "eba9bdcbcfa398530ba20b3cd2c4a7acfd9efb44",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "632e7d1a6d0792f8a2dcc2b8954773c7d93ca518461e632657c084ff341b1bb1",
+          "source_id": "pack-r21-authored",
+          "source_path": "THIRD_PARTY_NOTICES.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "32736b6dfae49befb85f2bd65a67f7817216138d81082845a4b4cde165f7de09",
+      "output_hash": "632e7d1a6d0792f8a2dcc2b8954773c7d93ca518461e632657c084ff341b1bb1",
       "output_path": "THIRD_PARTY_NOTICES.md",
       "routing_artifact_id": "root/third-party-notices",
       "verification_level": "cross_checked"
@@ -5581,10 +5611,20 @@
           "source_path": "TOOLS.md",
           "source_revision": "0afc335ec40a0aba3ec823a7972ea304a7c1c144",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "897d26cc210f8e864b79e29bfc614691fbc110013dbfadbd7f96093b8f0d8fd0",
+          "source_id": "pack-r21-authored",
+          "source_path": "TOOLS.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "4acea8d16a64ae429fa2ed52003f25d505f0d63fa6f0c9d36c15d6c2299a0dcc",
+      "output_hash": "897d26cc210f8e864b79e29bfc614691fbc110013dbfadbd7f96093b8f0d8fd0",
       "output_path": "TOOLS.md",
       "routing_artifact_id": "root/tools-index",
       "verification_level": "cross_checked"
@@ -6305,10 +6345,20 @@
           "source_path": "examples/end-to-end/README.md",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "ed810c241f0e3891ff561666375dadc0f7c47c9ca10d8104467c4d513a92ac85",
+          "source_id": "pack-r21-authored",
+          "source_path": "examples/end-to-end/README.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "6a5dbc779f188f4238a8d1b0635b4827b01cd150a5e8e5f775ca8474e27e0a55",
+      "output_hash": "ed810c241f0e3891ff561666375dadc0f7c47c9ca10d8104467c4d513a92ac85",
       "output_path": "examples/end-to-end/README.md",
       "routing_artifact_id": "examples",
       "verification_level": "offline_tested"
@@ -14426,10 +14476,20 @@
           "source_path": "skills/dayz-characters/SKILL.md",
           "source_revision": "dayzmake-3.3-models@2026-12-24",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "7f695e9cbbb14ca2f3a2ae6ae40e267e79964aa2b8f3ced216613cb0f57c0f49",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-characters/SKILL.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f8f906e9b60b24e9ca23454be7cced1dc83814d5b51d343ea4a72d6429646558",
+      "output_hash": "7f695e9cbbb14ca2f3a2ae6ae40e267e79964aa2b8f3ced216613cb0f57c0f49",
       "output_path": "skills/dayz-characters/SKILL.md",
       "routing_artifact_id": "skill/dayz-characters",
       "verification_level": "cross_checked"
@@ -14924,10 +14984,20 @@
           "source_path": "skills/dayz-clothing/SKILL.md",
           "source_revision": "skill/bridge-limits-sp585-20261226@2026-12-26",
           "verification_level": "runtime_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "39f06414624764abb0602ce6739ac03c6ccc2c43eff83ba9f4545493f5351e83",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-clothing/SKILL.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "f2be7f3c64f22f797bcfe7d4f0479d2f972116f6a0bd8afeee667ac255571c3a",
+      "output_hash": "39f06414624764abb0602ce6739ac03c6ccc2c43eff83ba9f4545493f5351e83",
       "output_path": "skills/dayz-clothing/SKILL.md",
       "routing_artifact_id": "skill/dayz-clothing",
       "verification_level": "runtime_verified"
@@ -20632,10 +20702,20 @@
           "source_path": "skills/dayz-pbo-build/SKILL.md",
           "source_revision": "texture-last-questions@2026-12-30",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "20f79332455aeab46395e3797f371dae0759deb89782f9257e96235fac9505dd",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-pbo-build/SKILL.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "52ee13798b9e72219c180f7c647aef7b2aec6214d42aeffb6be53f6d321ce301",
+      "output_hash": "20f79332455aeab46395e3797f371dae0759deb89782f9257e96235fac9505dd",
       "output_path": "skills/dayz-pbo-build/SKILL.md",
       "routing_artifact_id": "skill/dayz-pbo-build",
       "verification_level": "cross_checked"
@@ -36963,10 +37043,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "buzon-7cfa@2026-12-31",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "5429b1570dcdb9f31c3801884bec5f2724b4c4d7be8abd306abe00084082c2af",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "71776b4c608ec0207f0168404f47517f3fc71854cbd7a13a441a4dfe7033414f",
+      "output_hash": "5429b1570dcdb9f31c3801884bec5f2724b4c4d7be8abd306abe00084082c2af",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -40351,10 +40441,20 @@
           "source_path": "tools/dayz-odol-strict/README.md",
           "source_revision": "section-flags-and-seated-gunner@2026-12-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 102 passed with the external backend, 90 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "65867e959977eff78c59a9211348c18520b171a4115f724ac17e4a298fb7f9f1",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/README.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "2eac8e05fd430794285a80f2d220193bbfe26a66ca1c2b9b0297bcbda69e1003",
+      "output_hash": "65867e959977eff78c59a9211348c18520b171a4115f724ac17e4a298fb7f9f1",
       "output_path": "tools/dayz-odol-strict/README.md",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40383,10 +40483,20 @@
           "source_path": "archive/5600bad995c89154b4f6700ef087f86ef4c49315.zip",
           "source_revision": "5600bad995c89154b4f6700ef087f86ef4c49315",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "a127058e91b4353b1d73fc295b3afef4cfa7089ee24033529b6079a983b5cdcc",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/backend/manifest-v1.json",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "485852927678f79d9d7660ae194db0096bb5ba70faf90ca8aea00559903bd09a",
+      "output_hash": "a127058e91b4353b1d73fc295b3afef4cfa7089ee24033529b6079a983b5cdcc",
       "output_path": "tools/dayz-odol-strict/backend/manifest-v1.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40427,10 +40537,20 @@
           "source_path": "tools/dayz-odol-strict/dayz_odol_strict/__main__.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "90570b37cff15204578a3f4eb8f972b348eceaa7e45b5c2b901932e365e3ac0e",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/dayz_odol_strict/__main__.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ad5b00c8ced9768b7e5b9d0b00fa384e3257298188eed8de1df4d347a68d61cb",
+      "output_hash": "90570b37cff15204578a3f4eb8f972b348eceaa7e45b5c2b901932e365e3ac0e",
       "output_path": "tools/dayz-odol-strict/dayz_odol_strict/__main__.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40515,10 +40635,20 @@
           "source_path": "tools/dayz-odol-strict/dayz_odol_strict/manifest.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "a1848be5fc43864cbc1a392a7a338b8e6a3d0706a3b371eb556c94a7e14ee0f8",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/dayz_odol_strict/manifest.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "33b22ec3c372d21d03a7434de69b93b4e72c413cf3c05d09014e94d6fbf83c10",
+      "output_hash": "a1848be5fc43864cbc1a392a7a338b8e6a3d0706a3b371eb556c94a7e14ee0f8",
       "output_path": "tools/dayz-odol-strict/dayz_odol_strict/manifest.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40537,10 +40667,20 @@
           "source_path": "tools/dayz-odol-strict/dayz_odol_strict/preflight.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "d47be3748ee693169e099bd36ef20b41ae38ce79c9d2b41c9bbba4a62052b7d6",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/dayz_odol_strict/preflight.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "d37eccc0eafe65b448ae9d3b2da9eb47a2b72788b781a2fe921802c769f832b3",
+      "output_hash": "d47be3748ee693169e099bd36ef20b41ae38ce79c9d2b41c9bbba4a62052b7d6",
       "output_path": "tools/dayz-odol-strict/dayz_odol_strict/preflight.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40559,10 +40699,20 @@
           "source_path": "tools/dayz-odol-strict/dayz_odol_strict/worker.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "859fc45e5fad24f3f40985df6a474b5497c0e9c4b6decc3133db40ddac69c175",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/dayz_odol_strict/worker.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c85d8f1599d81bf15e03ebef1875ca30ad4efd47e23369a1ee1a8789b336f2ed",
+      "output_hash": "859fc45e5fad24f3f40985df6a474b5497c0e9c4b6decc3133db40ddac69c175",
       "output_path": "tools/dayz-odol-strict/dayz_odol_strict/worker.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40581,10 +40731,20 @@
           "source_path": "tools/dayz-odol-strict/pyproject.toml",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "e9ea349ef57bd39b5462e1013f56ff0a0541f1d3f9da8a7088b0a453889fc8be",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/pyproject.toml",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "25f793a83322e5dc63b8b02eade017607be4d81f452ea09d82874df545aec4fd",
+      "output_hash": "e9ea349ef57bd39b5462e1013f56ff0a0541f1d3f9da8a7088b0a453889fc8be",
       "output_path": "tools/dayz-odol-strict/pyproject.toml",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40603,10 +40763,20 @@
           "source_path": "tools/dayz-odol-strict/schemas/dayz-odol-strict-v1.schema.json",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "30398282c896bc82aac3db346ab426aae0bc21150e50d06e0bc1a076322d50d5",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/schemas/dayz-odol-strict-v1.schema.json",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "41b493e48d5e228a87e6349183dee4b6b262476731b15667bc45dca4486127a5",
+      "output_hash": "30398282c896bc82aac3db346ab426aae0bc21150e50d06e0bc1a076322d50d5",
       "output_path": "tools/dayz-odol-strict/schemas/dayz-odol-strict-v1.schema.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40669,10 +40839,20 @@
           "source_path": "tools/dayz-odol-strict/tests/fixtures/fixtures.json",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "c01f90cb8020d6a1bd92a35afa8024ee3d85e7cb48f87acb4f2707c6e9e32026",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/fixtures/fixtures.json",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "b53f03351b7c99affb51226b162bbabe3444b68e3edec5cd40dd77c873b7170f",
+      "output_hash": "c01f90cb8020d6a1bd92a35afa8024ee3d85e7cb48f87acb4f2707c6e9e32026",
       "output_path": "tools/dayz-odol-strict/tests/fixtures/fixtures.json",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40823,10 +41003,20 @@
           "source_path": "tools/dayz-odol-strict/tests/test_odol_fixture_provenance.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "61955a5cf1f447b14fb8f682458047a811c12195579ba272720f4d0003c5ad04",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/test_odol_fixture_provenance.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "854d34d985f21f23545759ab034c24bef4befc8e0c3e70dc2d4c505770938df1",
+      "output_hash": "61955a5cf1f447b14fb8f682458047a811c12195579ba272720f4d0003c5ad04",
       "output_path": "tools/dayz-odol-strict/tests/test_odol_fixture_provenance.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40845,10 +41035,20 @@
           "source_path": "tools/dayz-odol-strict/tests/test_preflight.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "e73155581a6033bba91b1219d2d03bb49cf7c19ae14343579113e7a09360a467",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/test_preflight.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "ef1b9df19474e5edf008cd4c2ef1d99c82cb516f09e998f933959c49421c4a51",
+      "output_hash": "e73155581a6033bba91b1219d2d03bb49cf7c19ae14343579113e7a09360a467",
       "output_path": "tools/dayz-odol-strict/tests/test_preflight.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -40867,10 +41067,20 @@
           "source_path": "tools/dayz-odol-strict/tests/test_real_fixtures.py",
           "source_revision": "r21-phase04@2026-07-25",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "d0c264591539f454115adff644d64918a280c69bb407add934136e858d558933",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/test_real_fixtures.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "c9a1704f7a95b9e214a3382a9bcd46b3c552f7796ca653f1229002c932d4aeb1",
+      "output_hash": "d0c264591539f454115adff644d64918a280c69bb407add934136e858d558933",
       "output_path": "tools/dayz-odol-strict/tests/test_real_fixtures.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -54702,10 +54912,20 @@
           "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
           "source_revision": "slot-models-in-building-collision@2026-12-25",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "35c305a019f5c60ed30c315149e7c59232ffcf4f445dc957d20085227b3bc9f2",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "a22d571f92648764416ff71701e6ebae72ce0b541159429e72c7c0b6aa64aff4",
+      "output_hash": "35c305a019f5c60ed30c315149e7c59232ffcf4f445dc957d20085227b3bc9f2",
       "output_path": "skills/dayz-model-pipeline/references/dayz-1-30-model-pipeline.md",
       "routing_artifact_id": "skill/dayz-model-pipeline",
       "verification_level": "historical"
@@ -67229,6 +67449,160 @@
       "output_hash": "efdba5a05ad7cf68861717bf4aaac5ddd73fcdac2e1ce07262c0ae527d2dd017",
       "output_path": "skills/dayz-uv-clean-atlas/tests/test_uv_view_charts.py",
       "routing_artifact_id": "skill/dayz-uv-clean-atlas",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/dayz_odol_strict/lint.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 102 passed with the external backend, 90 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "4ab0449f2ee545cfaae286a55089e11e8d3d7285a383d42b0fa28a9fab92a672",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/dayz_odol_strict/lint.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "4ab0449f2ee545cfaae286a55089e11e8d3d7285a383d42b0fa28a9fab92a672",
+      "output_path": "tools/dayz-odol-strict/dayz_odol_strict/lint.py",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-empty-material.p3d",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "86041e7c97dc212f570c17874463c32dcd06ce9723877fd6c688c344cc494b6c",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-empty-material.p3d",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "86041e7c97dc212f570c17874463c32dcd06ce9723877fd6c688c344cc494b6c",
+      "output_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-empty-material.p3d",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-filler-axis.p3d",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "e2ae9e67af834bb227131d880bfe15737538a512dc1ccba4bc07a2233b097e01",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-filler-axis.p3d",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "e2ae9e67af834bb227131d880bfe15737538a512dc1ccba4bc07a2233b097e01",
+      "output_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-filler-axis.p3d",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-moves-nothing.p3d",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "af4986d636f2966d5c00a12cabc324bae7d38bd5722cde120a772ef4ffe9fbd6",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-moves-nothing.p3d",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "af4986d636f2966d5c00a12cabc324bae7d38bd5722cde120a772ef4ffe9fbd6",
+      "output_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-moves-nothing.p3d",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-no-source.p3d",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "ed22cff161255c63403c5d29441c33ea53866a893db1756b079789c25eeaf68e",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-no-source.p3d",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "ed22cff161255c63403c5d29441c33ea53866a893db1756b079789c25eeaf68e",
+      "output_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-no-source.p3d",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-sound.p3d",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "adopt",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 101 passed with the external backend, 89 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "3b8117eb9e16d2a0f8193dc6228f291eb16117c0bbb536c90ce69697050e315d",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-sound.p3d",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "3b8117eb9e16d2a0f8193dc6228f291eb16117c0bbb536c90ce69697050e315d",
+      "output_path": "tools/dayz-odol-strict/tests/fixtures/odol-v56-lint-sound.p3d",
+      "routing_artifact_id": "tools",
+      "verification_level": "offline_tested"
+    },
+    {
+      "artifact_id": "file/tools/dayz-odol-strict/tests/test_lint.py",
+      "distribution_role": "payload",
+      "hash_policy": "sha256",
+      "inputs": [
+        {
+          "decision": "merge",
+          "decision_evidence": "ODOL v56 support and the lint command of tools/dayz-odol-strict, with the notes it makes out of date. Tests: 102 passed with the external backend, 90 passed and 12 skipped without it; 7,554 models of the installed game with no error.",
+          "license": "MIT",
+          "source_hash": "4c26b56a1c7a1da35549059b23d2bae32136e07bf3a07698cab33ba7c90edb30",
+          "source_id": "pack-r21-authored",
+          "source_path": "tools/dayz-odol-strict/tests/test_lint.py",
+          "source_revision": "odol-v56-lint@2027-01-01",
+          "verification_level": "offline_tested"
+        }
+      ],
+      "license": "MIT",
+      "output_hash": "4c26b56a1c7a1da35549059b23d2bae32136e07bf3a07698cab33ba7c90edb30",
+      "output_path": "tools/dayz-odol-strict/tests/test_lint.py",
+      "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
     }
   ]

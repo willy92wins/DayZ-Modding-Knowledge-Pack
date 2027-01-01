@@ -8,12 +8,13 @@ import tempfile
 from .diff import diff_anatomy
 from .errors import OdolStrictError
 from .inspect import inspect_odol
+from .lint import lint_path
 
 
 def main(argv=None):
     args = _parser().parse_args(argv)
     try:
-        if args.command == "inspect":
+        if args.command in ("inspect", "lint"):
             backend_root = args.backend_root or os.environ.get(
                 "DAYZ_ODOL_BACKEND_ROOT"
             )
@@ -22,12 +23,22 @@ def main(argv=None):
                     "ODOL_BACKEND_MISSING",
                     "an explicit backend root is required",
                 )
-            result = inspect_odol(
-                args.file,
-                backend_root,
-                backend_manifest=args.backend_manifest,
-            )
-            exit_code = 0
+            if args.command == "lint":
+                result = lint_path(
+                    args.path,
+                    backend_root,
+                    roots=args.root,
+                    backend_manifest=args.backend_manifest,
+                )
+                failed = result["errors"] or result["unreadable"]
+                exit_code = 1 if failed else 0
+            else:
+                result = inspect_odol(
+                    args.file,
+                    backend_root,
+                    backend_manifest=args.backend_manifest,
+                )
+                exit_code = 0
         else:
             reference = _read_summary(args.reference)
             candidate = _read_summary(args.candidate)
@@ -76,6 +87,15 @@ def _parser():
     diff.add_argument("reference")
     diff.add_argument("candidate")
     diff.add_argument("--json", dest="json_output")
+    lint = commands.add_parser("lint")
+    lint.add_argument("path", help="a .p3d, a .pbo or a folder")
+    lint.add_argument(
+        "--root", action="append", default=[],
+        help="folder that stands for P:\\; enables the missing-file check",
+    )
+    lint.add_argument("--backend-root")
+    lint.add_argument("--backend-manifest")
+    lint.add_argument("--json", dest="json_output")
     return parser
 
 

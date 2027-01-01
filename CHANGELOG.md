@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-odol-strict` reads ODOL v56 and has a new command, `lint`, that checks a binarized `.p3d`, a PBO or a folder: empty
+  materials, paths with a drive letter, animations with no source, with a filler axis or that move nothing, impossible skin
+  weights and, with `--root`, missing files. No error and no unreadable model in the 7,554 of DayZ 1.30. The pinned external
+  backend changed, so a local copy of the old one is refused. `dayz-characters` and `dayz-clothing` no longer say that the
+  ODOL conversion corrupts character bodies: the proxy faces stretched the box.
 - The player animation guide covers missing parent keys, hand changes, action sampling and magazine setup for reload tests.
 - [Assembly checks](skills/dayz-weapons/references/assembled-item-checks.md) cover missing optics in a preview, surface selection and dark areas in the sight picture.
 - [Workbench checks](skills/dayz-ui-development/references/anchored-item-choices.md) cover short HUD labels, neighbouring controls and screenshot identifiers that survive log filtering.

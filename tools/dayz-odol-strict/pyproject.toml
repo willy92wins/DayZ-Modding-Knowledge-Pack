@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dayz-odol-strict"
 version = "0.1.0"
-description = "Strict read-only ODOL v53-v55 adapter"
+description = "Strict read-only ODOL v53-v56 adapter"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
