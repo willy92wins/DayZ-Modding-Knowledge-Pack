@@ -284,7 +284,7 @@ def _scan_counts(roots: list[Any]) -> tuple[int, int, int]:
     upper32_nonzero = 0
     ancestor_names: list[str] = []
 
-    def visit(node: Any, depth: int) -> None:
+    def visit(node: Any, depth: int, has_unnamed_ancestor: bool) -> None:
         nonlocal stored, derived_match, upper32_nonzero
         if not parse.is_widget_node(node):
             return
@@ -297,7 +297,7 @@ def _scan_counts(roots: list[Any]) -> tuple[int, int, int]:
                 upper32_nonzero += 1
 
             derived_id: str | None = None
-            if name != "" and (depth == 0 or all(part != "" for part in ancestor_names)):
+            if name != "" and not has_unnamed_ancestor:
                 if depth == 0:
                     chain = [name]
                 else:
@@ -309,16 +309,17 @@ def _scan_counts(roots: list[Any]) -> tuple[int, int, int]:
 
         if depth == 0:
             for child in node.children:
-                visit(child, depth + 1)
+                visit(child, depth + 1, False)
             return
 
         ancestor_names.append(name)
+        child_has_unnamed_ancestor = has_unnamed_ancestor or name == ""
         for child in node.children:
-            visit(child, depth + 1)
+            visit(child, depth + 1, child_has_unnamed_ancestor)
         ancestor_names.pop()
 
     for root in roots:
-        visit(root, 0)
+        visit(root, 0, False)
     return stored, derived_match, upper32_nonzero
 
 

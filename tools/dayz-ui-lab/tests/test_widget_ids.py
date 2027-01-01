@@ -474,6 +474,62 @@ class ScanTests(unittest.TestCase):
         )
 
 
+    def test_scan_counts_skip_crc_below_deep_unnamed_stored_parent(self) -> None:
+        depth = 128
+        leaf_count = 1000
+        leaves = "\n".join(
+            f'TextWidgetClass "{{00000001{index:08X}}}" {{ Name "Leaf{index}" }}'
+            for index in range(leaf_count)
+        )
+        body = (
+            "FrameWidgetClass \"{123456789ABCDEF0}\" {\n"
+            "{\n"
+            f"{leaves}\n"
+            "}\n"
+            "}"
+        )
+        for level in range(depth - 1, -1, -1):
+            body = (
+                f"FrameWidgetClass Frame{level} {{\n"
+                "{\n"
+                f"{body}\n"
+                "}\n"
+                "}"
+            )
+        layout = (
+            "FrameWidgetClass DeepRoot {\n"
+            "{\n"
+            f"{body}\n"
+            "}\n"
+            "}"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "deep.layout"
+            path.write_text(layout, encoding="utf-8")
+            parsed = widget_ids._load_layout(path, str(path))
+
+        expected = self._reference_counts(parsed.roots)
+        self.assertEqual(expected, (leaf_count + 1, 0, leaf_count + 1))
+        self.assertEqual(self._expected_chain_calls(parsed.roots), [])
+
+        original = widget_ids.chain_id
+        calls = []
+
+        def counting(names):
+            calls.append(tuple(names))
+            return original(names)
+
+        widget_ids.chain_id = counting
+        try:
+            actual = widget_ids._scan_counts(parsed.roots)
+        finally:
+            widget_ids.chain_id = original
+
+        self.assertEqual(actual, expected)
+        self.assertEqual(calls, [])
+
+
 class ErrorTests(unittest.TestCase):
     def test_parse_error_exits_2(self) -> None:
         for command in ("derive", "collide"):
