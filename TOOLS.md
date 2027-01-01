@@ -1,6 +1,6 @@
 # Tools
 
-Thirteen Python tools ship in this pack. They are offline and deterministic,
+Fourteen Python tools ship in this pack. They are offline and deterministic,
 except the experimental
 [`dayz-terrain-builder-runner`](#toolsdayz-terrain-builder-runner), which
 drives a Terrain Builder it launched; none of them phone home, and none of
@@ -437,6 +437,24 @@ skipped. `differing` lists every entry whose bytes differ or that is on one
 side only; `--ignore-prefix` filters a view (`differing_not_ignored`), not the
 comparison. `--out` must not exist. Between two AddonBuilder runs a different
 `.p3d` entry proves nothing by itself (`dayz-pbo-build`, SP-194).
+
+## `tools/dayz-map-query`
+
+What a position of a map has: the loot usages and tier of its `areaflags.map`
+cell, and the surface its ground is painted with.
+
+```bash
+python tools/dayz-map-query/map_query.py --mission <mpmissions/dayzOffline.sakhal> --at 7500 7500
+python tools/dayz-map-query/map_query.py --mission <mission> --world-data <worlds_sakhal_data.pbo> --at 7500 7500 --at 1200 300 --out <report.json>
+python tools/dayz-map-query/map_query.py --mission <mission> --summary
+```
+
+Stdlib only and read-only: it reads the files of your own installation, and the
+pack ships none of them. `--world-data` is optional and adds the surface.
+Exit `0` read, `1` an input or `--out` refused, `2` usage. An encrypted `.ebo`
+is refused. Measured on files, not in game: roads, floors and rocks are objects,
+so they are not in the answer. Format and evidence:
+`knowledge/dlc-map-open-data.md`.
 
 ## `tools/dayz-navmesh-compare`
 

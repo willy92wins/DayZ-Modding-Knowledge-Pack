@@ -27,7 +27,8 @@ A mission folder (Chernarus) contains:
 | `cfgenvironment.xml` + `env/*_territories.xml` | animal and infected territories |
 | `cfgweather.xml` | weather override; shipped with `enable="0"`, so the file is off by default (line 5) |
 | `cfgplayerspawnpoints.xml` | fresh-spawn positions |
-| `areaflags.map`, `mapgroup*.xml`, `mapcluster*.xml` | loot positions of the map |
+| `areaflags.map` | usage and tier of every cell of the map, 3 to 4 m wide in the official ones (`knowledge/dlc-map-open-data.md`) |
+| `mapgroup*.xml`, `mapcluster*.xml` | loot positions of the map |
 
 Nasdara adds `cfgbunkerbroadcast.json` and `cfgexternallocks.json`; Sakhal adds `build.xml`, `config.cpp`
 and `pra/`.

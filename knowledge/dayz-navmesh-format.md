@@ -37,3 +37,18 @@ perfectly valid. Two habits fix it: accept 9 / 12 and log the version pair you a
 and derive the tile layout from the header's tile count instead of hard-coding it. The file is
 also large enough to matter by itself — 625 MB for one terrain — so read it with `mmap` or in
 streamed tiles, not into a single in-memory buffer.
+
+## The vanilla maps (added 2027-01-01)
+
+(claim: CLAIM-NAVMESH-VANILLA-TESM9-DNAV12-164484) The four meshes DayZ 1.30.164484 installs carry the same pair, `TESM` 9 and `VAND` 12, in 50 m tiles from
+origin 0, 0, 0:
+
+| PBO | Tiles X × Z | Tile count | `navmesh.nm` |
+|---|---|---|---|
+| `Addons\worlds_chernarusplus_nav.pbo` | 307 × 307 | 94,249 | 640 MB |
+| `Addons\worlds_enoch_nav.pbo` | 256 × 256 | 65,536 | 430 MB |
+| `sakhal\Addons\worlds_sakhal_nav.pbo` | 307 × 307 | 94,249 | 558 MB |
+| `nasdara\addons\worlds_nasdara_nav.pbo` | 327 × 327 | 106,929 | 870 MB |
+
+Read from each file header and from the first 400 tile records; the rest of the tiles were not walked. In all four, the first `VAND` is 16 bytes after the
+end of the offset table, as in the map mod above. Version 6 / 11 is what `tools/dayz-navmesh-compare` was verified on.

@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `dayz-map-query`, a new tool: the loot usages, the tier and the ground surface of a position, read from the mission and the map's data PBO.
+- [Sakhal and Nasdara map files](knowledge/dlc-map-open-data.md): what is open and what is encrypted, the two names of Nasdara, the layout of `areaflags.map` and how to get
+  the ground surface without the `.wrp`. The bits of `areaflags.map` follow the order of the names in `cfglimitsdefinition.xml`, so they differ between maps, and Livonia packs its tiers in 4 bits per cell.
+- `dayz-texture-pipeline`: Nasdara's `TerrainSNX` ground shader and its tile normal map. The navmesh note gains the versions of the four vanilla maps.
 - `dayz-odol-strict` reads ODOL v56 and has a new command, `lint`, that checks a binarized `.p3d`, a PBO or a folder: empty
   materials, paths with a drive letter, animations with no source, with a filler axis or that move nothing, impossible skin
   weights and, with `--root`, missing files. No error and no unreadable model in the 7,554 of DayZ 1.30. The pinned external

@@ -90,6 +90,10 @@ else (`MISSION/cfglimitsdefinition.xml:2-44`):
   `Historical`. The medical one is `Medic`, not `Medical`.
 - `<valueflags>`: `Tier1` to `Tier4` and `Unique`.
 
+The order of `<usageflags>` and `<valueflags>` matters: bit i of a cell of `areaflags.map` is the i-th name of the list, and the lists
+differ between maps: the usages from the 14th name on, and the fourth tier is `Unique` in Livonia. Add new names at the end. Evidence, and what was not tried in game:
+`knowledge/dlc-map-open-data.md`. To read the map at a position: `tools/dayz-map-query`.
+
 `cfglimitsdefinitionuser.xml` groups those names under new ones, e.g. `<user name="TownVillage">` with the usages
 `Town` and `Village` (`MISSION/cfglimitsdefinitionuser.xml:2-7`).
 
