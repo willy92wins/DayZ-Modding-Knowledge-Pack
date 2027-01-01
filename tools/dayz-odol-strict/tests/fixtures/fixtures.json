@@ -23,6 +23,46 @@
       "sha256": "9dd2b16a70001b5e6513bf26da0b24db6c2a92c09f6fa09ae9aab20f77ef19d3",
       "size": 1441109,
       "version": 55
+    },
+    {
+      "filename": "odol-v56-lint-empty-material.p3d",
+      "lod_count": 3,
+      "rights": "Authored for this pack on 2027-01-01: a cube generated with tools/py3d and binarized with DayZ Tools 1.30; holds no game data. Redistribution authorized under the pack's MIT licence.",
+      "sha256": "86041e7c97dc212f570c17874463c32dcd06ce9723877fd6c688c344cc494b6c",
+      "size": 2844,
+      "version": 56
+    },
+    {
+      "filename": "odol-v56-lint-filler-axis.p3d",
+      "lod_count": 3,
+      "rights": "Authored for this pack on 2027-01-01: a cube generated with tools/py3d and binarized with DayZ Tools 1.30; holds no game data. Redistribution authorized under the pack's MIT licence.",
+      "sha256": "e2ae9e67af834bb227131d880bfe15737538a512dc1ccba4bc07a2233b097e01",
+      "size": 3086,
+      "version": 56
+    },
+    {
+      "filename": "odol-v56-lint-moves-nothing.p3d",
+      "lod_count": 3,
+      "rights": "Authored for this pack on 2027-01-01: a cube generated with tools/py3d and binarized with DayZ Tools 1.30; holds no game data. Redistribution authorized under the pack's MIT licence.",
+      "sha256": "af4986d636f2966d5c00a12cabc324bae7d38bd5722cde120a772ef4ffe9fbd6",
+      "size": 3097,
+      "version": 56
+    },
+    {
+      "filename": "odol-v56-lint-no-source.p3d",
+      "lod_count": 3,
+      "rights": "Authored for this pack on 2027-01-01: a cube generated with tools/py3d and binarized with DayZ Tools 1.30; holds no game data. Redistribution authorized under the pack's MIT licence.",
+      "sha256": "ed22cff161255c63403c5d29441c33ea53866a893db1756b079789c25eeaf68e",
+      "size": 3107,
+      "version": 56
+    },
+    {
+      "filename": "odol-v56-lint-sound.p3d",
+      "lod_count": 3,
+      "rights": "Authored for this pack on 2027-01-01: a cube generated with tools/py3d and binarized with DayZ Tools 1.30; holds no game data. Redistribution authorized under the pack's MIT licence.",
+      "sha256": "3b8117eb9e16d2a0f8193dc6228f291eb16117c0bbb536c90ce69697050e315d",
+      "size": 3113,
+      "version": 56
     }
   ],
   "schema_version": "dayz-odol-fixtures-v1"

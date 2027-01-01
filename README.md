@@ -115,7 +115,7 @@ DayZ-Modding-Knowledge-Pack/
 │   ├── py3d/                     ← DayZ fork of py3d (MLOD .p3d codec), MIT
 │   ├── dayz-animation-formats/   ← strict RTM/SEAnim v1 reader/writer/inspect
 │   ├── dayz-model-preflight/     ← contract-driven MLOD export gate
-│   ├── dayz-odol-strict/         ← read-only ODOL v53-v55 anatomy/diff adapter
+│   ├── dayz-odol-strict/         ← read-only ODOL v53-v56 anatomy/diff/lint adapter
 │   ├── dayz-ui-lab/              ← offline .layout parse / compose / render / diff
 │   ├── dayz-layout-viewer/       ← one .layout at four viewports, in one HTML
 │   ├── dayz-script-validator/    ← pre-PBO linter: Enforce, config.cpp, .layout, .rvmat
@@ -465,15 +465,16 @@ lineage is `INVALID`; the tool never guesses a mapping or repairs a model.
 
 ### `tools/dayz-odol-strict`
 
-Fail-closed, read-only ODOL v53-v55 anatomy inspection and deterministic diff:
+Fail-closed, read-only ODOL v53-v56 anatomy inspection, deterministic diff and post-Binarize lint:
 
 ```text
 python -m dayz_odol_strict inspect input.p3d \
   --backend-root <external-backend> --json anatomy.json
 python -m dayz_odol_strict diff reference.json candidate.json
+python -m dayz_odol_strict lint mod.pbo --root P:\ --backend-root <external-backend>
 ```
 
-The adapter, schemas and three user-authorized first-party fixtures are
+The adapter, schemas and first-party fixtures are
 redistributable. The compatible BisDLL-derived backend has no redistribution
 license and is therefore external, hash-pinned and loaded only in an isolated
 subprocess. No ODOL writer or partial-success mode is included.

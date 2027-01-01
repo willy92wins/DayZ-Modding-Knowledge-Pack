@@ -8,8 +8,8 @@ from .errors import OdolStrictError
 
 
 PINNED_MANIFEST_SHA256 = (
-    "485852927678f79d9d7660ae194db009"
-    "6bb5ba70faf90ca8aea00559903bd09a"
+    "a127058e91b4353b1d73fc295b3afef4"
+    "cfa7089ee24033529b6079a983b5cdcc"
 )
 MANIFEST_SCHEMA = "odol-backend-manifest-v1"
 BACKEND_API = "odol_reader.ODOL.from_bytes-v1"

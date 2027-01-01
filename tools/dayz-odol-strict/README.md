@@ -1,8 +1,9 @@
 # dayz-odol-strict
 
-A strict, read-only adapter for inspecting ODOL v53, v54 and v55 anatomy.
+A strict, read-only adapter for inspecting ODOL v53 to v56 anatomy.
 It validates the container and complete parse around an external parser
-backend and emits deterministic JSON suitable for parity checks.
+backend and emits deterministic JSON suitable for parity checks. Its `lint`
+command looks for mistakes that only show after Binarize.
 
 This package does not write ODOL, convert ODOL to MLOD or accept partial
 recovery as success.
@@ -15,7 +16,8 @@ The MIT pack therefore contains no backend source. It contains only:
 
 - this independently authored strict adapter;
 - `backend/manifest-v1.json`, which pins the required external file closure;
-- three user-authorized first-party binary fixtures.
+- three user-authorized first-party binary fixtures and five cubes made for
+  this pack.
 
 The adapter verifies the manifest and every backend file by SHA-256 in the
 parent process, launches an isolated subprocess, and verifies the same
@@ -31,7 +33,7 @@ Python 3.9 or newer is required. Before inspection, supply a local backend root
 whose files exactly match `backend/manifest-v1.json`. The pinned manifest hash
 is:
 
-`485852927678f79d9d7660ae194db0096bb5ba70faf90ca8aea00559903bd09a`
+`a127058e91b4353b1d73fc295b3afef4cfa7089ee24033529b6079a983b5cdcc`
 
 ## Inspect
 
@@ -50,11 +52,51 @@ and sliced-payload hashes, container offset, version, declared resolutions,
 backend identity and per-LOD boundaries/hashes/anatomy counts. A strict error
 returns exit `2` with stable `code`, `message` and optional byte `offset`.
 
-One caveat of the pinned backend: for v54 and v55 it leaves out the 16,384 bytes that the
-standard LZO1X long match adds to its distance, so a decoded table of more than 16 KB can
-be wrong from its first long match on (skin weights, normals, positions); what `inspect`
-prints (boundaries, hashes, counts and names) does not depend on it, and the
-`dayz-pbo-build` skill gives the check for a weight table.
+The backend pinned until 2027-01-01 did not read v56 and, for v54 and v55, could decode
+tables of more than 16 KB wrongly (skin weights, normals, positions). The one pinned now
+uses the standard LZO1X distance in every version.
+
+## Lint
+
+```powershell
+python -m dayz_odol_strict lint model.p3d
+python -m dayz_odol_strict lint mod.pbo --root P:\
+python -m dayz_odol_strict lint folder --root D:\mod --root D:\dz --json report.json
+```
+
+[EXACT][CLAIM-ODOL-LINT-130] Checks a binarized model, every model of a PBO or a folder. It looks at the compiled file,
+so it sees what Binarize lost without failing: in the control below Binarize exited 0 for
+every broken model. It is not the script validator and does not replace a test in the game.
+
+| Code | Severity | Meaning | Models of DayZ 1.30 with it, of 7,554 |
+|---|---|---|---:|
+| `LINT_LOD_UNREADABLE` | error | A LOD cannot be read. | 0 |
+| `LINT_NON_FINITE_VERTEX` | error | A vertex position is NaN or infinite. | 0 |
+| `LINT_BAD_SKIN_WEIGHTS` | error | A weight record is impossible. | 0 |
+| `LINT_ANIMATION_NO_SOURCE` | error | The animation has no `source`. | 0 |
+| `LINT_MISSING_FILE` | error | Only with `--root`: a texture, material, surface or proxy is in none of the folders, nor in the PBO being checked. | not measured |
+| `LINT_EMPTY_MATERIAL` | warning | The material came out with the default values, as when Binarize does not find the `.rvmat`. | 135 |
+| `LINT_DRIVE_PATH` | warning | A path carries a drive letter. | 11 |
+| `LINT_ANIMATION_FILLER_AXIS` | warning | The axis has no length or is the filler one (origin, pointing to X). | 5 |
+| `LINT_SOURCE_TEXTURE` | warning | A texture is still `.tga`, `.png` or similar. | 0 |
+| `LINT_NOT_BINARIZED` | warning | The model is MLOD. | 0 |
+| `LINT_ANIMATION_MOVES_NOTHING` | note | No vertex or proxy follows the animated bone; often a misspelled selection. | 88 |
+
+Measured on 2027-01-01 over the installed game, 118 PBOs. A warning is a lead, not a
+verdict: compare an empty material with the text of its `.rvmat`.
+
+Control of the same day with `binarize.exe` of DayZ Tools 1.30: one sound cube gives no
+finding, and its copies with a missing `.rvmat`, a `P:\` path, a misspelled bone selection,
+a missing axis and no source each give their own. Two mistakes leave no trace to find:
+an animation whose `selection` is not a bone disappears from the file, and an axis with a
+single point turns into that point with the X direction. Binarize renames `.tga` to `.paa`
+by itself, so `LINT_SOURCE_TEXTURE` was seen only in a mod, not in the control.
+
+| Exit | Meaning |
+|---:|---|
+| `0` | No errors (there may be warnings and notes). |
+| `1` | At least one error, or a model that cannot be read. |
+| `2` | The input or the backend is invalid, or there is no `.p3d`. |
 
 ## Diff
 
@@ -74,12 +116,8 @@ Findings use deterministic JSON-pointer-like paths.
 
 ## Strict boundary
 
-- Accepted direct or embedded payload versions: v53, v54 and v55 only.
-  The 1.30 vanilla models and the models binarized by DayZ Tools
-  1.30.164.078 (2026-10-15) are v56, so the adapter refuses them with
-  `ODOL_VERSION_UNSUPPORTED`. In one harness run on 2026-11-12, DayZ Tools
-  1.30 (`BINARIZE 1.30.164289.70`) wrote v56 into three test `.p3d` files; no
-  other DayZ Tools build was measured in that run.
+- Accepted direct or embedded payload versions: v53 to v56. v56 is what the
+  1.30 game and DayZ Tools since 1.30.164.078 (2026-10-15) use.
 - LOD count must be `1..64` before the external backend runs.
 - A local census of 13,108 direct-signature v53-v55 files observed at most 15
   LODs; 64 is a conservative hostile-count guard, not a claim about the format
@@ -103,7 +141,7 @@ converted model must not be represented as a strict inspection pass.
 |---|---|
 | `ODOL_SIGNATURE_MISSING` | No readable/plausible supported ODOL payload. |
 | `ODOL_SIGNATURE_AMBIGUOUS` | Multiple plausible embedded payloads. |
-| `ODOL_VERSION_UNSUPPORTED` | A direct ODOL header is not v53-v55. |
+| `ODOL_VERSION_UNSUPPORTED` | A direct ODOL header is not v53-v56. |
 | `ODOL_HEADER_TRUNCATED` | Header or resolution table is incomplete. |
 | `ODOL_LOD_COUNT_INVALID` | Signed LOD count is outside `1..64`. |
 | `ODOL_BACKEND_MISSING` | Explicit root, manifest or pinned file is unavailable. |
@@ -124,7 +162,10 @@ converted model must not be represented as a strict inspection pass.
 | `odol-v54-rugermarkiv-optic.p3d` | v54 / 1 | 562 | `ccdb62e78661f2a0d98e5d5ca8844a8a7f0ae5242c2e1f403530d01d0ef037f9` |
 | `odol-v55-lfquad-body.p3d` | v55 / 5 | 1,441,109 | `9dd2b16a70001b5e6513bf26da0b24db6c2a92c09f6fa09ae9aab20f77ef19d3` |
 
-The user confirmed that all three are first-party assets authorized for public
+The five `odol-v56-lint-*.p3d` (v56, 3 LODs, about 3 KB each) are a cube generated with
+`tools/py3d` and binarized for this pack; `fixtures.json` has their hashes.
+
+The user confirmed that the three above are first-party assets authorized for public
 redistribution. They contain no backend source.
 
 ## Test

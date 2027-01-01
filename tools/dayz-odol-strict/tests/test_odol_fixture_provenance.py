@@ -12,11 +12,11 @@ def test_authorized_fixture_manifest_matches_every_tracked_byte():
         (FIXTURES / "fixtures.json").read_text(encoding="utf-8")
     )
     assert manifest["schema_version"] == "dayz-odol-fixtures-v1"
-    assert len(manifest["fixtures"]) == 3
+    assert len(manifest["fixtures"]) == 8
     assert {
         item["version"]: item["lod_count"]
         for item in manifest["fixtures"]
-    } == {53: 1, 54: 1, 55: 5}
+    } == {53: 1, 54: 1, 55: 5, 56: 3}
     for item in manifest["fixtures"]:
         assert set(item) == {
             "filename",

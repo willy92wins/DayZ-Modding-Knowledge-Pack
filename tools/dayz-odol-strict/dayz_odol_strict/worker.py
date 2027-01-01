@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -10,11 +11,26 @@ from .errors import OdolStrictError
 
 
 def invoke_worker(payload_path, verified_backend):
-    request = {
+    return _invoke({
         "backend_root": os.fspath(verified_backend["root"]),
         "files": verified_backend["files"],
         "payload_path": os.fspath(Path(payload_path).resolve()),
-    }
+    }, 120)
+
+
+def invoke_lint_worker(payload_paths, verified_backend):
+    """Facts for each payload, or None where the backend cannot read it."""
+    results = _invoke({
+        "backend_root": os.fspath(verified_backend["root"]),
+        "files": verified_backend["files"],
+        "lint_paths": [os.fspath(Path(p).resolve()) for p in payload_paths],
+    }, 120 + 30 * len(payload_paths))["results"]
+    if len(results) != len(payload_paths):
+        _failure()
+    return results
+
+
+def _invoke(request, timeout):
     environment = os.environ.copy()
     package_root = os.fspath(Path(__file__).parents[1])
     existing = environment.get("PYTHONPATH")
@@ -31,7 +47,7 @@ def invoke_worker(payload_path, verified_backend):
             text=True,
             encoding="utf-8",
             env=environment,
-            timeout=120,
+            timeout=timeout,
             check=False,
         )
     except (OSError, subprocess.SubprocessError):
@@ -98,13 +114,137 @@ def _load_pinned_odol(root, files):
     return module.ODOL
 
 
+def _lint_facts(ODOL, path):
+    try:
+        odol = ODOL.from_bytes(Path(path).read_bytes())
+        animations = _animation_facts(odol)
+        lods = [
+            None if lod is None else _lod_facts(lod) for lod in odol.lods
+        ]
+    except Exception:
+        return None
+    return {
+        "animations": animations,
+        "lod_errors": {str(k): str(v) for k, v in odol.lod_errors.items()},
+        "lods": lods,
+        "version": odol.version,
+    }
+
+
+def _lod_facts(lod):
+    stages = {
+        stage.texture
+        for material in lod.materials
+        for stage in _stages(material)
+        if stage.texture
+    }
+    return {
+        "bad_weight_records": sum(
+            _bad_weights(record) for record in lod.vertex_bone_ref
+        ),
+        "materials": [
+            {"empty": _is_empty(material), "name": material.material_name}
+            for material in lod.materials
+        ],
+        "non_finite_vertices": sum(
+            not all(math.isfinite(c) for c in (v.x, v.y, v.z))
+            for v in lod.vertices
+        ),
+        "proxies": [proxy.model for proxy in lod.proxies],
+        "resolution": lod.resolution,
+        "stage_textures": sorted(stages),
+        "surfaces": sorted({
+            m.surface_file for m in lod.materials if m.surface_file
+        }),
+        "textures": list(lod.textures),
+    }
+
+
+def _stages(material):
+    return material.stage_textures + (
+        [material.stage_ti] if material.stage_ti else []
+    )
+
+
+def _is_empty(material):
+    """Every field Binarize leaves at its default when it finds no .rvmat."""
+    def colour(value):
+        return tuple(round(c, 3) for c in (value.r, value.g, value.b, value.a))
+
+    return (
+        material.pixel_shader == 0
+        and material.vertex_shader == 0
+        and not material.surface_file
+        and not any(stage.texture for stage in _stages(material))
+        and colour(material.diffuse) == (1, 1, 1, 1)
+        and colour(material.ambient) == (1, 1, 1, 1)
+        and colour(material.emissive) == (0, 0, 0, 1)
+    )
+
+
+def _bad_weights(record):
+    if not 0 <= record.count <= 4:
+        return True
+    used = record.data[1::2][:record.count]
+    return bool(record.count) and abs(sum(used) - 255) > 4
+
+
+def _animation_facts(odol):
+    animations = odol.animations
+    if animations is None:
+        return []
+    moving = _moving_bones(odol)
+    facts = []
+    for index, item in enumerate(animations.classes):
+        bones = {lod[index] for lod in animations.anims2bones} - {-1}
+        axes = [lod[index] for lod in animations.axis_data]
+        axes = [axis for axis in axes if axis is not None]
+        facts.append({
+            # Only "rotation" (0) and "translation" (4) take a free axis.
+            "filler_axis": item.anim_type in (0, 4) and bool(axes) and all(
+                _is_filler(*axis) for axis in axes
+            ),
+            "moves": bool(bones & moving),
+            "name": item.anim_name,
+            "source": item.anim_source,
+        })
+    return facts
+
+
+def _is_filler(position, direction):
+    p = (position.x, position.y, position.z)
+    d = (direction.x, direction.y, direction.z)
+    return d == (0, 0, 0) or (p == (0, 0, 0) and d == (1, 0, 0))
+
+
+def _moving_bones(odol):
+    """Bones that carry a vertex or a proxy, and all their parents."""
+    bones = odol.model_info.skeleton.bones
+    index = {name.lower(): i for i, (name, _) in enumerate(bones)}
+    used = set()
+    for lod in odol.lods:
+        if lod is None:
+            continue
+        local = lod.sub_skeletons_to_skeleton
+        for record in lod.vertex_bone_ref:
+            for bone, _ in record.pairs[:max(record.count, 0)]:
+                if bone < len(local):
+                    used.add(local[bone])
+        used.update(proxy.bone_index for proxy in lod.proxies)
+    moving = set()
+    for bone in used:
+        while 0 <= bone < len(bones) and bone not in moving:
+            moving.add(bone)
+            bone = index.get(bones[bone][1].lower(), -1)
+    return moving
+
+
 def _worker_main():
     try:
         request = json.loads(sys.stdin.read())
         root = Path(request["backend_root"]).resolve()
-        payload_path = Path(request["payload_path"]).resolve()
         files = request["files"]
-        if not root.is_dir() or not payload_path.is_file():
+        if not root.is_dir():
             return 2
         for item in files:
             candidate = (root / item["path"]).resolve()
@@ -115,6 +255,13 @@ def _worker_main():
             ).hexdigest() != item["sha256"]:
                 return 2
         ODOL = _load_pinned_odol(root, files)
+        if "lint_paths" in request:
+            results = [_lint_facts(ODOL, p) for p in request["lint_paths"]]
+            sys.stdout.write(json.dumps({"results": results}))
+            return 0
+        payload_path = Path(request["payload_path"]).resolve()
+        if not payload_path.is_file():
+            return 2
 
         odol = ODOL.from_bytes(payload_path.read_bytes())
         lods = []

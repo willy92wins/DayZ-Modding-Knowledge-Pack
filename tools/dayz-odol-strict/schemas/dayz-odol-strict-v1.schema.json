@@ -75,7 +75,7 @@
       "type": "array"
     },
     "schema_version": {"const": "dayz-odol-strict-v1"},
-    "version": {"enum": [53, 54, 55]}
+    "version": {"enum": [53, 54, 55, 56]}
   },
   "required": [
     "backend_api_id",

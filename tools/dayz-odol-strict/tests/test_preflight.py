@@ -49,7 +49,7 @@ def test_missing_and_multiple_plausible_signatures_fail_closed():
     assert ambiguous.value.code == "ODOL_SIGNATURE_AMBIGUOUS"
 
 
-@pytest.mark.parametrize("version", [0, 52, 56, 73])
+@pytest.mark.parametrize("version", [0, 52, 57, 73])
 def test_direct_unsupported_version_has_specific_error(version):
     with pytest.raises(OdolStrictError) as raised:
         preflight_odol_bytes(

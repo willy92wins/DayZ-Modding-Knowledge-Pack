@@ -3,11 +3,11 @@
   "files": [
     {
       "path": "bis_reader.py",
-      "sha256": "2b2efd277f238d7ac3ed18cfefdb342ced10236f6b296d40ccec6f25ab90b4f3"
+      "sha256": "108a18df00158d1af9c15791ec561b19e6e71bf8428cd7dde1777e5c4faacbf7"
     },
     {
       "path": "lzo_decompress.py",
-      "sha256": "5ecb852cca9f38258121e2b5246ff8ba438d672b04390442e2e536bc080b8658"
+      "sha256": "669c3c52ce56b171a689d6612deddfab52b924a2f4a802355bfaaccdede00bfa"
     },
     {
       "path": "lzss_decompress.py",
@@ -19,9 +19,9 @@
     },
     {
       "path": "odol_reader.py",
-      "sha256": "a9a0d4de9dcf2a45c347d9dd54dee4eecd77cbe51b348ca96dcd0e6b259478ac"
+      "sha256": "96109c0700ddf603ea8301d6b3338732eb09d60f6e6af186186ff5679b3bcd31"
     }
   ],
-  "manifest_id": "dayz-odol-backend-2026-07-25",
+  "manifest_id": "dayz-odol-backend-2027-01-01",
   "schema_version": "odol-backend-manifest-v1"
 }
