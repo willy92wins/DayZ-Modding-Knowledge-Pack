@@ -123,6 +123,7 @@ DayZ-Modding-Knowledge-Pack/
 │   ├── dayz-3d-viewer/           ← MLOD .p3d / PAA / RVMAT → glTF + HTML
 │   ├── dayz-pbo-diff/            ← entry-level SHA-256 diff of two PBOs
 │   ├── dayz-navmesh-compare/     ← .nm tile comparison by structure, not bytes
+│   ├── dayz-map-query/           ← loot usages, tier and ground surface at a position
 │   └── dayz-terrain-builder-runner/ ← EXPERIMENTAL: Terrain Builder by Win32 messages
 ├── examples/                     ← worked examples that chain the tools
 │   └── end-to-end/               ← synthetic MLOD through preflight + viewer

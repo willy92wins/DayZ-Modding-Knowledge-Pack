@@ -6,7 +6,7 @@ This is the canonical agent file; `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and
 
 ## What this repository is
 
-A knowledge pack for **DayZ (Enfusion) modding**: 48 domain playbooks, thirteen
+A knowledge pack for **DayZ (Enfusion) modding**: 48 domain playbooks, fourteen
 Python tools, and verified reference notes, assembled from shipped mods. It is
 written to be handed to a coding agent, not read cover to cover by a human.
 
@@ -68,6 +68,7 @@ and limits: [`TOOLS.md`](TOOLS.md).
 | Two builds differ and nobody knows where | `python -m dayz_odol_strict diff <ref.json> <cand.json>` | The field that changed, not a visual impression |
 | A rebuilt PBO should differ only where you changed it | `python tools/dayz-pbo-diff/pbo_diff.py --old <old.pbo> --new <new.pbo> --out <diff.json>` | Which entries' bytes changed or appeared, and whether the header properties did |
 | A regenerated navmesh "changed everywhere" | `python tools/dayz-navmesh-compare/compare_navmesh.py --old-nm <old.nm> --new-nm <new.nm> --out <report.json>` | Which tiles changed structure rather than bytes, how far from the terrain edit and under which routes |
+| Loot does not fit its zone, or you need the usages, tier or ground surface of a position | `python tools/dayz-map-query/map_query.py --mission <dir> --world-data <worlds_X_data.pbo> --at <x> <z>` | What the map files say of that cell, without launching DayZ |
 | A change looks right in Blender but wrong in game | the in-game bridge — `knowledge/dayz-mcp-bridge-protocol.md` | The engine's opinion, which is the only one that counts |
 | You are about to parse or emit a `.p3d` by hand | `py3d` | Do not write a bespoke codec; this one fails closed and verifies its own writes |
 | Unsure whether a class, method or enum exists in the installed build | dayzmake's MCP tools `api_class` / `api_find` / `api_source` (`skills/_shared/dayzmake-mcp.md`) | The declaration and its file and line, from the installed `scripts.pbo` and, with `mods`, the installed mods |
@@ -139,7 +140,7 @@ Obsidian's.
 | Path | What it is |
 |---|---|
 | `skills/` | 48 playbooks + `_shared/`. The primary content. |
-| `tools/` | Thirteen Python tools. See [`TOOLS.md`](TOOLS.md). |
+| `tools/` | Fourteen Python tools. See [`TOOLS.md`](TOOLS.md). |
 | `examples/` | Worked examples that chain the tools on synthetic inputs. |
 | `knowledge/` | Verified reference notes: engine facts, infra, topic syntheses. |
 | `sources/` | Provenance: every distributed file's origin, licence and hash. |

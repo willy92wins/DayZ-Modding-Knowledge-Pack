@@ -634,6 +634,20 @@ least 8 px at 1024 and 14 px at 2048. The same goes for `_nohq`, `_smdi` and `_a
 - **The alpha of the `_ca` is not coverage.** It averages 0 to 16 in 28 of the 37 and 255 in nine from Livonia, with the same shader. What it does was not
   measured.
 
+### Nasdara ground: `TerrainSNX` (census, added 2027-01-01)
+
+(claim: CLAIM-TEX-TERRAINSNX-NASDARA-164484) Nasdara's 7,930 cell materials (`worlds_nasdara_data.pbo`, 1.30.164484) use two shaders. 2,295 follow the
+`TerrainX` recipe above. The other 5,635 say `PixelShaderID="TerrainSNX"`, with the same `VertexShaderID="Terrain"`, and add one texture:
+
+| Stage | Texture | UV |
+|---|---|---|
+| 14 | `n_<col>_<row>_no.paa`, a normal map of the tile, 512² DXT1 (1,849, one per tile) | `TexGen3`, the one of the satellite |
+
+- All 5,635 have it and no `TerrainX` material does. Sakhal's 4,740 materials are all `TerrainX`.
+- **Five surfaces at most.** In `TerrainX`, stage 14 is the colour of the sixth surface. The 470 materials with six slots stay in `TerrainX`; so do 1,825 with fewer.
+- [DESIGN] For a custom terrain: keep a cell at five surfaces or fewer if it needs the tile normal map. What the shader looks like in game, and whether
+  Terrain Builder can write it, were not checked.
+
 ### Sourcing image files and PBR map pairing (added 2026-11-30)
 
 Before declaring a texture missing, retry the same stem with the other source extensions. The add-on's image check tries `.png`, `.jpg`, `.jpeg`, `.tga`, `.tif`, `.bmp` next to the stored path (same folder, same stem); wider extension sets (`.dds`, `.exr`, `.hdr`, `.webp`, `.tiff`) belong to other parts of the add-on, such as its texture-file search, not to this retry. An FBX often stores a `.tga` name for a folder that ships `.png`. An image that already has data (non-zero size, for example a packed image) is usable with no file on disk. If no data is found, the add-on logs the path and skips that map; never bake it as black. For a missing `_co` it instead falls back to a flat procedural colour: do not copy that fallback silently (see §`_smdi`/`_as` are data maps above).
