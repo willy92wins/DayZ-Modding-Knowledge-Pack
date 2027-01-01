@@ -278,6 +278,51 @@ def _cmd_derive(args: argparse.Namespace) -> int:
     return 0
 
 
+def _scan_counts(roots: list[Any]) -> tuple[int, int, int]:
+    stored = 0
+    derived_match = 0
+    upper32_nonzero = 0
+    ancestor_names: list[str] = []
+
+    def visit(node: Any, depth: int, has_unnamed_ancestor: bool) -> None:
+        nonlocal stored, derived_match, upper32_nonzero
+        if not parse.is_widget_node(node):
+            return
+
+        name = _widget_name(node)
+        stored_id = _id_literal(node.name)
+        if stored_id is not None:
+            stored += 1
+            if stored_id[:8] != "00000000":
+                upper32_nonzero += 1
+
+            derived_id: str | None = None
+            if name != "" and not has_unnamed_ancestor:
+                if depth == 0:
+                    chain = [name]
+                else:
+                    chain = [name] + list(reversed(ancestor_names))
+                derived_id = chain_id(chain)
+
+            if derived_id is not None and stored_id == derived_id:
+                derived_match += 1
+
+        if depth == 0:
+            for child in node.children:
+                visit(child, depth + 1, False)
+            return
+
+        ancestor_names.append(name)
+        child_has_unnamed_ancestor = has_unnamed_ancestor or name == ""
+        for child in node.children:
+            visit(child, depth + 1, child_has_unnamed_ancestor)
+        ancestor_names.pop()
+
+    for root in roots:
+        visit(root, 0, False)
+    return stored, derived_match, upper32_nonzero
+
+
 def _cmd_scan(args: argparse.Namespace) -> int:
     root = Path(args.dir)
     if not root.is_dir():
@@ -306,18 +351,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
             lines.append(f"{relative}\tPARSE-ERROR\t{message}")
             continue
 
-        rows = _build_rows(doc.roots)
-        stored = 0
-        derived_match = 0
-        upper32_nonzero = 0
-        for row in rows:
-            sid = row["stored_id"]
-            if sid is not None:
-                stored += 1
-                if sid[:8] != "00000000":
-                    upper32_nonzero += 1
-            if row["match"] is True:
-                derived_match += 1
+        stored, derived_match, upper32_nonzero = _scan_counts(doc.roots)
         files.append(
             {
                 "path": relative,

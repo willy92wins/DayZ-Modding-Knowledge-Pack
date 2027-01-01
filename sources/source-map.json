@@ -60898,10 +60898,30 @@
           "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
           "source_revision": "979c1096aa9af0e4051a502d32df49b80e6be9f3",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposed scan-only aggregate traversal; Dot verified 34 tests on CPython 3.11/3.14, fixture CLI byte parity and warmed paired synthetic scan counter benchmark. No runtime or end-to-end rendering claim.",
+          "license": "MIT",
+          "source_hash": "b47a8e219382edbb8412cb1d4395df86bb1f69868987781bfd30d880eccc4e0c",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
+          "source_revision": "aaf2a657b91111b99367ea15d60cb8d17ec95de9",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "R2 DeepSeek proposal, parsed fixture corrected to quote stored identifiers; 35 local unit tests each on CPython 3.11 and 3.14; flat and nested synthetic scan counts match reference, 20 alternating pairs per load; independent review pending.",
+          "license": "MIT",
+          "source_hash": "a96734f901bbc6c70058a3bbe2afbce0321d6ab219ef95e82755aeec503daded",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
+          "source_revision": "93ccf3f98c6348e2e1f97a0e69f8866878c19e7c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "1ee618d2c2c96e61c57f842bacfe9804684a1218579d9033ee8e5f2779d65014",
+      "output_hash": "a96734f901bbc6c70058a3bbe2afbce0321d6ab219ef95e82755aeec503daded",
       "output_path": "tools/dayz-ui-lab/dayz_ui_lab/widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"
@@ -60950,10 +60970,30 @@
           "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
           "source_revision": "979c1096aa9af0e4051a502d32df49b80e6be9f3",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Local DeepSeek proposed scan-only aggregate traversal; Dot verified 34 tests on CPython 3.11/3.14, fixture CLI byte parity and warmed paired synthetic scan counter benchmark. No runtime or end-to-end rendering claim.",
+          "license": "MIT",
+          "source_hash": "4abfa40da048c57d22cd8c5f99f3717afbd56584cb530ba4aa45c941508fbf7d",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
+          "source_revision": "aaf2a657b91111b99367ea15d60cb8d17ec95de9",
+          "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "R2 DeepSeek proposal, parsed fixture corrected to quote stored identifiers; 35 local unit tests each on CPython 3.11 and 3.14; flat and nested synthetic scan counts match reference, 20 alternating pairs per load; independent review pending.",
+          "license": "MIT",
+          "source_hash": "9bdf1c82cd614457e97e67b26c0a199ee493ebd45453b741315b1ada765c5dbe",
+          "source_id": "pack-r22-authored",
+          "source_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
+          "source_revision": "93ccf3f98c6348e2e1f97a0e69f8866878c19e7c",
+          "verification_level": "offline_tested"
         }
       ],
       "license": "MIT",
-      "output_hash": "7df050f99e5d65f84993efe0032304e526f8df093b39eeb73550ff9163b7398a",
+      "output_hash": "9bdf1c82cd614457e97e67b26c0a199ee493ebd45453b741315b1ada765c5dbe",
       "output_path": "tools/dayz-ui-lab/tests/test_widget_ids.py",
       "routing_artifact_id": "tools",
       "verification_level": "offline_tested"

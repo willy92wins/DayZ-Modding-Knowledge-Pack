@@ -280,6 +280,255 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertNotEqual(err, "")
 
+    @staticmethod
+    def _reference_counts(roots):
+        rows = widget_ids._build_rows(roots)
+        stored = 0
+        derived_match = 0
+        upper32_nonzero = 0
+        for row in rows:
+            sid = row["stored_id"]
+            if sid is not None:
+                stored += 1
+                if sid[:8] != "00000000":
+                    upper32_nonzero += 1
+            if row["match"] is True:
+                derived_match += 1
+        return stored, derived_match, upper32_nonzero
+
+    @staticmethod
+    def _expected_chain_calls(roots):
+        rows = widget_ids._build_rows(roots)
+        return [
+            tuple(row["chain"])
+            for row in rows
+            if row["stored_id"] is not None and row["derived_id"] is not None
+        ]
+
+    def _run_scan_counting_chain(self, root):
+        calls = []
+        original = widget_ids.chain_id
+
+        def counting(names):
+            calls.append(tuple(names))
+            return original(names)
+
+        widget_ids.chain_id = counting
+        try:
+            code, out, err = run("scan", str(root), "--json")
+        finally:
+            widget_ids.chain_id = original
+        return code, out, err, calls
+
+    def test_scan_does_not_derive_name_keyed_layouts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copyfile(FIXTURES / "name-keyed.layout", root / "name.layout")
+            code, out, err, calls = self._run_scan_counting_chain(root)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err, "")
+        self.assertEqual(calls, [])
+        doc = json.loads(out)
+        self.assertEqual(doc["total"], {
+            "files": 1, "stored": 0, "derived_match": 0,
+            "upper32_nonzero": 0, "parse_errors": 0,
+        })
+
+    def test_scan_chain_calls_match_stored_derived_nodes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp, broken=False)
+            expected_files = []
+            expected_calls = []
+            for relative in ("b.layout", "sub/a.layout"):
+                parsed = widget_ids._load_layout(
+                    root / relative, str(root / relative)
+                )
+                stored, derived_match, upper32_nonzero = self._reference_counts(
+                    parsed.roots
+                )
+                expected_files.append({
+                    "path": relative,
+                    "stored": stored,
+                    "derived_match": derived_match,
+                    "upper32_nonzero": upper32_nonzero,
+                })
+                expected_calls.extend(self._expected_chain_calls(parsed.roots))
+            code, out, err, calls = self._run_scan_counting_chain(root)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err, "")
+        self.assertGreater(len(calls), 0)
+        self.assertEqual(calls, expected_calls)
+        self.assertEqual(json.loads(out)["files"], expected_files)
+
+    def test_scan_skips_crc_for_name_keyed_ancestor_of_stored_child(self) -> None:
+        source = FIXTURES / "id-keyed.layout"
+        parsed = widget_ids._load_layout(source, str(source))
+
+        def drop_stored_id(node):
+            if widget_ids._widget_name(node) == "StatusWindowWidget":
+                node.name = "StatusWindowWidget"
+                return True
+            for child in node.children:
+                if drop_stored_id(child):
+                    return True
+            return False
+
+        self.assertTrue(any(drop_stored_id(root) for root in parsed.roots))
+        reference = self._reference_counts(parsed.roots)
+        expected_calls = self._expected_chain_calls(parsed.roots)
+        self.assertNotIn(("StatusWindowWidget",), expected_calls)
+
+        original_load = widget_ids._load_layout
+        original_chain = widget_ids.chain_id
+        calls = []
+
+        def load_mutated(path, source_path):
+            return parsed
+
+        def counting(names):
+            calls.append(tuple(names))
+            return original_chain(names)
+
+        widget_ids._load_layout = load_mutated
+        widget_ids.chain_id = counting
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "ancestor.layout").write_text("", encoding="utf-8")
+                code, out, err = run("scan", str(root), "--json")
+        finally:
+            widget_ids._load_layout = original_load
+            widget_ids.chain_id = original_chain
+
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err, "")
+        self.assertEqual(calls, expected_calls)
+        self.assertNotIn(("StatusWindowWidget",), calls)
+        doc = json.loads(out)
+        self.assertEqual(doc["files"], [{
+            "path": "ancestor.layout",
+            "stored": reference[0],
+            "derived_match": reference[1],
+            "upper32_nonzero": reference[2],
+        }])
+        self.assertEqual(doc["total"], {
+            "files": 1,
+            "stored": reference[0],
+            "derived_match": reference[1],
+            "upper32_nonzero": reference[2],
+            "parse_errors": 0,
+        })
+
+    def test_scan_counts_match_reference_for_parsed_fixtures(self) -> None:
+        for fixture in (
+            "name-keyed.layout", "id-keyed.layout",
+            "variant.layout", "collision.layout",
+        ):
+            with self.subTest(fixture=fixture):
+                source = FIXTURES / fixture
+                parsed = widget_ids._load_layout(source, str(source))
+                self.assertEqual(
+                    widget_ids._scan_counts(parsed.roots),
+                    self._reference_counts(parsed.roots),
+                )
+
+    def test_scan_counts_match_reference_for_unicode_names(self) -> None:
+        source = FIXTURES / "id-keyed.layout"
+        parsed = widget_ids._load_layout(source, str(source))
+        renamed = False
+
+        def rename(node):
+            nonlocal renamed
+            if widget_ids._widget_name(node) == "TemperatureLabel":
+                node.attrs["Name"] = ["Temperature-中文-😀"]
+                renamed = True
+                return True
+            for child in node.children:
+                if rename(child):
+                    return True
+            return False
+
+        for root in parsed.roots:
+            if rename(root):
+                break
+        self.assertTrue(renamed)
+        expected = self._reference_counts(parsed.roots)
+        expected_calls = self._expected_chain_calls(parsed.roots)
+        original = widget_ids.chain_id
+        calls = []
+
+        def counting(names):
+            calls.append(tuple(names))
+            return original(names)
+
+        widget_ids.chain_id = counting
+        try:
+            actual = widget_ids._scan_counts(parsed.roots)
+        finally:
+            widget_ids.chain_id = original
+        self.assertEqual(actual, expected)
+        self.assertEqual(calls, expected_calls)
+        self.assertIn(
+            ("Temperature-中文-😀", "NamesListboxWidget", "StatusWindowWidget"),
+            calls,
+        )
+
+
+    def test_scan_counts_skip_crc_below_deep_unnamed_stored_parent(self) -> None:
+        depth = 128
+        leaf_count = 1000
+        leaves = "\n".join(
+            f'TextWidgetClass "{{00000001{index:08X}}}" {{ Name "Leaf{index}" }}'
+            for index in range(leaf_count)
+        )
+        body = (
+            "FrameWidgetClass \"{123456789ABCDEF0}\" {\n"
+            "{\n"
+            f"{leaves}\n"
+            "}\n"
+            "}"
+        )
+        for level in range(depth - 1, -1, -1):
+            body = (
+                f"FrameWidgetClass Frame{level} {{\n"
+                "{\n"
+                f"{body}\n"
+                "}\n"
+                "}"
+            )
+        layout = (
+            "FrameWidgetClass DeepRoot {\n"
+            "{\n"
+            f"{body}\n"
+            "}\n"
+            "}"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "deep.layout"
+            path.write_text(layout, encoding="utf-8")
+            parsed = widget_ids._load_layout(path, str(path))
+
+        expected = self._reference_counts(parsed.roots)
+        self.assertEqual(expected, (leaf_count + 1, 0, leaf_count + 1))
+        self.assertEqual(self._expected_chain_calls(parsed.roots), [])
+
+        original = widget_ids.chain_id
+        calls = []
+
+        def counting(names):
+            calls.append(tuple(names))
+            return original(names)
+
+        widget_ids.chain_id = counting
+        try:
+            actual = widget_ids._scan_counts(parsed.roots)
+        finally:
+            widget_ids.chain_id = original
+
+        self.assertEqual(actual, expected)
+        self.assertEqual(calls, [])
+
 
 class ErrorTests(unittest.TestCase):
     def test_parse_error_exits_2(self) -> None:
