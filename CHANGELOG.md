@@ -191,6 +191,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `dayz-underground`: a config-only mod opens terrain holes on ChernarusPlus. A packed PBO adding a group under
+  `CfgWorlds >> ChernarusPlus >> Holes` returned `SurfaceIsHole` true on its cells in game (one own mod, DayZDiag,
+  2026-12-31, DayZ build not recorded); an unpacked `-mod` folder leaves them closed (2026-09-27). The ChernarusPlus
+  grid is 7.5 m per cell, measured in game and matching the official table; the 2048 x 2048 tile count comes from a
+  third-party README only. New subsections state what is known about hole edges, AI and navmesh, and vehicles, and
+  what is still unmeasured.
 - `dayz-proxy-align`: with `LOD.add_proxy(space="engine")`, the rows of the rotation are written along the axes of the file's points, like the
   origin, not along the game's axes; from the game's axes, multiply every row by `(-1, 1, -1)` (2026-12-30, DayZ 1.30.164484, six
   attachment proxies of one model; turns of 90 deg about x, crew and wheel proxies not tested).
