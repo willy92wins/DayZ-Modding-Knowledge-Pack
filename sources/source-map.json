@@ -4707,10 +4707,20 @@
           "source_path": "CHANGELOG.md",
           "source_revision": "odol-v56-lint@2027-01-01",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Entry for the config-only terrain holes on ChernarusPlus in dayz-underground. Drafted with DeepSeek, reviewed with Claude (Anthropic). (2027-01-02)",
+          "license": "MIT",
+          "source_hash": "52977beb5ba2f60b03d2d5b603ceb1d4a9d0e81c2a408f4fd48962e07baee051",
+          "source_id": "pack-r21-authored",
+          "source_path": "CHANGELOG.md",
+          "source_revision": "holes-chernarus-config@2027-01-02",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "8d058c69c6631f8e6b72e6b116b7bf869fa92094656c831fd57fff555cbe52a6",
+      "output_hash": "52977beb5ba2f60b03d2d5b603ceb1d4a9d0e81c2a408f4fd48962e07baee051",
       "output_path": "CHANGELOG.md",
       "routing_artifact_id": "root/changelog",
       "verification_level": "cross_checked"
@@ -37053,10 +37063,20 @@
           "source_path": "sources/claims.json",
           "source_revision": "odol-v56-lint@2027-01-01",
           "verification_level": "offline_tested"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "CLAIM-UG-HOLES-CONFIG-MOD-130 and CLAIM-UG-HOLES-GRID-CHERNARUS-130 added; the other dayz-underground ranges moved with the text. Drafted with DeepSeek, reviewed with Claude (Anthropic). (2027-01-02)",
+          "license": "MIT",
+          "source_hash": "113dc2608ec94dac033f9a03475eee6e509555ba045776fd2eabf7a4070676ee",
+          "source_id": "pack-r21-authored",
+          "source_path": "sources/claims.json",
+          "source_revision": "holes-chernarus-config@2027-01-02",
+          "verification_level": "cross_checked"
         }
       ],
       "license": "MIT",
-      "output_hash": "5429b1570dcdb9f31c3801884bec5f2724b4c4d7be8abd306abe00084082c2af",
+      "output_hash": "113dc2608ec94dac033f9a03475eee6e509555ba045776fd2eabf7a4070676ee",
       "output_path": "sources/claims.json",
       "routing_artifact_id": "repo/sources",
       "verification_level": "cross_checked"
@@ -57128,10 +57148,20 @@
           "source_path": "skills/dayz-underground/SKILL.md",
           "source_revision": "moon-sol-r4@2026-12-09",
           "verification_level": "source_verified"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "Config-only holes on ChernarusPlus measured in game with one own mod (DayZDiag, DayZ build not recorded): SurfaceIsHole true on the declared cells, false beside and between them; 7.5 m cells, as in the official table; packed PBO required. Edges, AI and vehicles: what is known, what is unmeasured and the test for each. Drafted with DeepSeek, reviewed with Claude (Anthropic). (2027-01-02)",
+          "license": "MIT",
+          "source_hash": "009ff56075fb784b773e960c8c2f53c4e7e60c02202c61b85aa6767fcad84cea",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-underground/SKILL.md",
+          "source_revision": "holes-chernarus-config@2027-01-02",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "57821ee22b880a134d1ebebdf88bf9db0aa2147e0fc77392f444ea5a4f3603c8",
+      "output_hash": "009ff56075fb784b773e960c8c2f53c4e7e60c02202c61b85aa6767fcad84cea",
       "output_path": "skills/dayz-underground/SKILL.md",
       "routing_artifact_id": "skill/dayz-underground",
       "verification_level": "source_verified"
@@ -57160,10 +57190,20 @@
           "source_path": "skills/dayz-underground/references/terrain-holes-evidence.md",
           "source_revision": "kp-update-translate@2026-10-01",
           "verification_level": "cross_checked"
+        },
+        {
+          "decision": "merge",
+          "decision_evidence": "ChernarusPlus section: in-game check of a config-only hole, ring test of the 7.5 m cell, packed PBO requirement, community sources, and what is unmeasured on edges, AI and vehicles. Drafted with DeepSeek, reviewed with Claude (Anthropic). (2027-01-02)",
+          "license": "MIT",
+          "source_hash": "fa727985041f001cc0fa5fe69071ec1904ede1d58b07c703626e12450a31fa77",
+          "source_id": "pack-r21-authored",
+          "source_path": "skills/dayz-underground/references/terrain-holes-evidence.md",
+          "source_revision": "holes-chernarus-config@2027-01-02",
+          "verification_level": "runtime_verified"
         }
       ],
       "license": "MIT",
-      "output_hash": "eb0c7ff0c9f35ec2ea4f88f7af9c02c463939422356f44f6fc20c889fc0437eb",
+      "output_hash": "fa727985041f001cc0fa5fe69071ec1904ede1d58b07c703626e12450a31fa77",
       "output_path": "skills/dayz-underground/references/terrain-holes-evidence.md",
       "routing_artifact_id": "skill/dayz-underground",
       "verification_level": "source_verified"

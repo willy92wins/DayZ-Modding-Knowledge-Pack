@@ -22,9 +22,10 @@ change the environment, the player's "underground" state, and what Badlands buil
 (radio-announced bunkers, irrigation tunnel entrance).
 
 Citations `exp\scripts\scripts\…` were first read in `dta\scripts.pbo` of 1.30.164014 and compared
-with 1.29. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Everything marked `source_verified` was opened in those files. **Nothing in
-this skill has been tested in game yet**: §Verification Status states the level
-of each claim and §Before designing with holes, how to raise it.
+with 1.29. Since 2026-12-05 the line numbers are those of stable 1.30.164423; the `exp\` paths stay (`_shared/dayz-conventions.md` §Vanilla line numbers: which build). Everything marked `source_verified` was opened in those files. **A config-only
+hole on ChernarusPlus has been measured in game (2026-12-31); the rest of the in-game
+behaviour has not**: §Verification Status states the level of each claim and §Before
+designing with holes, how to raise it.
 
 ## The model: three pieces
 
@@ -65,9 +66,16 @@ class Holes
 - The engine validates the range: code reading `tiles` uses the messages
   `x (%d) out of range <0, %d)` and `y (%d) …` (strings from `DayZDiag_x64.exe` 1.30;
   details in `references/terrain-holes-evidence.md`).
-- Each group is a subclass, so a mod could add its own without overriding Bohemia's.
-  **Unverified**: that a mod config patch on
-  `CfgWorlds >> ChernarusPlus` opens holes is the first hypothesis that must be measured.
+- Each group is a subclass, so a mod can add its own without overriding Bohemia's.
+  [EXACT][CLAIM-UG-HOLES-CONFIG-MOD-130] A packed PBO whose `config.cpp` adds a group under
+  `CfgWorlds >> ChernarusPlus >> Holes` opens those cells on ChernarusPlus. In game (one
+  own mod, DayZDiag, 2026-12-31; the DayZ build is not recorded) `SurfaceIsHole` returned
+  true at the centre of two declared cells five cells apart and false at a point between
+  them and at the adjacent cell beside the first. An unpacked `-mod` folder does not merge
+  `config.cpp` and leaves `SurfaceIsHole` false, with `No entry
+  'config.bin/CfgWorlds/<world>.Holes'` in the RPT; the same config in a packed PBO
+  returned true (1.30.164014 Exp, measured 2026-09-27: `dayz-test-ingame`,
+  `references/dayz-1-30-test-ingame.md`).
 
 ### Unit: heightmap cell
 
@@ -78,9 +86,17 @@ falls within range (calculations in the reference):
 - `{118, 195–197}` → X 737.5–743.75, Z 1218.75–1237.5: main entrance.
 - `{94–95, 180–181}` → 12.5 m square at X 587.5–600, Z 1125–1137.5: second entrance.
 
-It is `cross_checked` by that fit: the cell size was not read in the header of the
-`.wrp` (OPRW v32) and the other maps are not measured. Always calculate
-`celda = floor(coordenada / tamaño_de_celda)` with the size of your terrain.
+It is `cross_checked` for Livonia by that fit: the cell size was not read in the header
+of the `.wrp` (OPRW v32). [EXACT][CLAIM-UG-HOLES-GRID-CHERNARUS-130] ChernarusPlus has
+7.5 m cells: the official grid-size table
+(https://community.bistudio.com/wiki/DayZ:Terrain_holes) gives ChernarusPlus 7.5 m,
+Enoch 6.25 m and Sakhal 3.75 m, and in game the two cells opened five cells apart
+measured 37.5 m between centres, 7.5 m per cell (one own mod, DayZDiag, 2026-12-31; the
+DayZ build is not recorded). A third-party tool README gives 2048 x 2048 tiles for
+Chernarus, attributed there to the BI wiki, which gives the grid size alone; 15,360 m
+is the product 2048 x 7.5, derived and not measured.
+Always calculate `celda = floor(coordenada / tamaño_de_celda)` with the size of your
+terrain.
 
 ### Script API
 
@@ -103,6 +119,35 @@ proto native bool		SurfaceIsHole(float x, float z);
   reside in the world config (`cross_checked`).
 - `exp\scripts\scripts\4_World\Classes\Hologram.c` is identical in 1.29 and 1.30: no
   kit placement check is aware of holes.
+
+### Hole edges, AI and vehicles
+
+- **Edges.** `Holes` holds only `tiles[]`; no config key describes a rim or a wall. One
+  own mod (2026-12-31) hides each cut with a ground model slightly larger than the cell,
+  painted with a `Multi` RVMAT over the map's own ground textures. What a bare cell shows
+  at its border was not measured here.
+- **AI needs the navmesh.** The official wiki on generating the navigation mesh says
+  that without it AI entities "will stand frozen on their spawn point"
+  (https://community.bistudio.com/wiki/DayZ:Generating_navigation_mesh). A world names a
+  prebuilt `navmesh.nm` in `CfgWorlds >> <world> >> Navmesh >> navmeshName`
+  (`knowledge/dayz-cfgworlds-reference.md`), and 1.30 changed that file format with no
+  backwards compatibility (official 1.30 notes: re-generate the navmesh after a terrain
+  change). All vanilla callers of the pathgraph update pass an object box:
+  `UpdatePathgraphRegionByObject` (`3_game/global/game.c:1293-1303`) takes min/max from
+  `ClippingInfo` and calls `CGame.UpdatePathgraphRegion(min, max)` (`game.c:1206`), which
+  itself accepts any region; `World.UpdatePathgraphEntityState`,
+  `MarkObjectForPathgraphUpdate` and `ProcessMarkedObjectsForPathgraphUpdate`
+  (`3_game/global/world.c:132-135`), `Object.SetAffectPathgraph`
+  (`3_game/entities/object.c:344`). No vanilla script touches holes. The wiki states that
+  AI pathfinding reacts to terrain holes (same URL as above); whether the engine drops
+  navmesh polygons over a cell opened by config, or whether an infected finds a path
+  under the hole, was not measured.
+- **Vehicles.** `TERRAIN` is a layer of `PhxInteractionLayers`
+  (`3_game/global/dayzphysics.c:23`), and `VEHICLE_NOTERRAIN` (`:12`) is another; no
+  vanilla script uses `VEHICLE_NOTERRAIN`. Which layer a wheel collides with, and what
+  happens in the cell of an opened hole, was not measured: the wiki says a hole "can be
+  traversed physically". Whether a vehicle falls, stops or catches at the rim, and
+  whether it can drive on the collision LODs of a floor under the hole, is unknown.
 
 ## Authoring workflow
 
@@ -272,10 +317,15 @@ modded class PlayerBase
 |---|---|
 | Format `Holes`/`tiles[]`, `SurfaceIsHole`, presence synchronization, trigger cap, JSON schema | `source_verified` |
 | One entry in `tiles[]` is a heightmap cell; 6.25 m in Livonia | `cross_checked` (fit with triggers) |
+| ChernarusPlus grid: cells of 7.5 m, centres at .5 of the cell | `runtime_verified` (own mod in game, DayZDiag, 2026-12-22 and 2026-12-31, DayZ build not recorded: two cells five apart, 37.5 m between centres, inside the cell at ±3.70 m and outside at ±3.80 m; agrees with the official grid table) |
+| ChernarusPlus tile count 2048 x 2048 (15,360 m) | `unverified` (derived: a third-party tile-tool README gives 2048 x 2048 and attributes it to the BI wiki, which gives the grid size alone; not measured here) |
 | Holes reside in config, not in `.wrp` | `cross_checked` (`.wrp` grows identically with and without holes) |
-| How a hole renders and collides, what happens when falling through it, AI and navmesh | `unverified` |
-| A config-only mod opens holes in a vanilla map | `unverified` (hypothesis) |
-| `holes.cfg` next to `layers.cfg` and reload on alt-tab | `unverified` (third parties: FTT) |
+| A config-only mod opens holes in a vanilla map (packed PBO) | `runtime_verified` (ChernarusPlus server check, DayZDiag, 2026-12-31, DayZ build not recorded; 1.30.164014 Exp packed vs unpacked, 2026-09-27) |
+| The client view of those cells: rendering, collision | `unverified` (community reports them rendered; not measured here) |
+| Falling through an uncovered hole | `unverified` (community report: falls to sea level) |
+| AI pathfinding and navmesh over or under a config-opened cell | `unverified` |
+| Vehicles over a hole or on geometry under it | `unverified` |
+| `holes.cfg` next to `layers.cfg` and reload on alt-tab | `unverified` (third parties: FTT; the wiki describes the same file) |
 | Effect of `ECE_OBJECT_SPAWNER` | `unverified` |
 | Zone darkness (`CfgMoonDarkZones`, `LoadUserLightingCfg`, `SetUserLightingLerp`, `SetEVValue`, `SetEyeAccommodation`) and `GetUndergroundHandler()` to null | `source_verified` (third-party code read; not run) |
 | Position-based underground (`SurfaceY` depth inside a radius, no trigger) | `source_verified` (third-party code read; not run) |
@@ -288,11 +338,26 @@ DayZDiag 1.30 (`dayz-test-ingame`, `dayz-mcp-verify`):
 1. **Livonia vanilla.** `g_Game.SurfaceIsHole(740, 1225)` must return `true` (cell
    `{118,196}`) and `g_Game.SurfaceIsHole(1000, 1000)` `false`. One screenshot from outside and
    another from inside the hole.
-2. **Config-only mod.** Add a custom group in `CfgWorlds >> ChernarusPlus >> Holes`
-   and repeat the check on its cell.
+2. **Config-only mod (measured).** A packed PBO adding a group under
+   `CfgWorlds >> ChernarusPlus >> Holes` returned `SurfaceIsHole` true on its cells (one own
+   mod, 2026-12-31). Still open: the client view, a vertical `RayCastBullet` on the `TERRAIN`
+   layer inside the cell, and what `SurfaceY` returns there.
 3. **Mod geometry.** Place an object with Object Spawner under that hole and
    verify that it is visible from inside and outside, and that it collides.
 4. **Falling.** Drop an object and enter with a character into a hole without geometry.
+5. **AI.** Spawn an infected a few metres from an opened cell on intact ground and log its
+   position and `SurfaceY` once a second for a minute. Record which of four outcomes
+   occurs: it walks across the cell at ground height; it walks across and drops; it stops
+   at the rim; or it walks round. Crossing at ground height means the navmesh still has
+   polygons over the cell; stopping or going round is consistent with a navmesh trimmed
+   at the cell but also with having no route, so check with `FindPath` or
+   `SampleNavmeshPosition` before concluding. A second infected on a floor under the
+   hole: one that stands still has no navmesh there.
+6. **Vehicle.** Spawn a vanilla car on intact ground with a clear run into an opened cell
+   and drive it in: whether the front wheels lose support at the cell border, whether it
+   stops at the rim, and whether it drives on the floor object under the hole.
+7. **Rim.** Screenshot a bare opened cell from 5 m outside at ground level; repeat with a
+   ground model that overlaps the cell.
 
 ## Delegaciones
 
@@ -308,18 +373,19 @@ DayZDiag 1.30 (`dayz-test-ingame`, `dayz-mcp-verify`):
 ## Referencias
 
 - `references/terrain-holes-evidence.md`: new engine strings and their references in
-  code, Livonia config diff, cell size calculations, `.wrp` v29→v32, and official
-  and third-party sources.
+  code, Livonia config diff, cell size calculations, the ChernarusPlus measurement,
+  `.wrp` v29→v32, and official and third-party sources.
 - `references/underground-triggers.md`: full schema of `cfgundergroundtriggers.json`,
   trigger recipe with `Tag` and underground presence.
 
 ## WHAT THIS SKILL COULD NOT VERIFY
 
-- Any in-game behavior: rendering, collision, occlusion, falling, AI, and navmesh.
-- Cell size of any map other than Livonia, and Livonia's read from the
+- Any in-game behavior except the ChernarusPlus `SurfaceIsHole` results of 2026-12-31:
+  rendering, collision, occlusion, falling, AI, and navmesh.
+- Cell size of maps other than Livonia and ChernarusPlus, and Livonia's read from the
   header of `.wrp`.
 - Sakhal: its world is stored in an encrypted `.ebo` and could not be read.
-- Exactly where the engine looks for `holes.cfg` and whether a config-only mod opens holes.
+- Exactly where the engine looks for `holes.cfg`.
 - What the engine does with `ECE_OBJECT_SPAWNER`.
 
 ## On Linux

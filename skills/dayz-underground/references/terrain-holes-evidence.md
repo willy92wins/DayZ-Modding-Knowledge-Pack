@@ -1,7 +1,8 @@
 # Terrain holes: evidencia (DayZ 1.30)
 
 Everything on this page was measured 2026-09-24 comparing installation 1.30.164.014 Exp
-with 1.29 stable. Nothing has been tested in game.
+with 1.29 stable, except the ChernarusPlus section at the end (in game, 2026-12-31).
+Nothing else here has been tested in game.
 
 ## How to reproduce it
 
@@ -105,3 +106,45 @@ also storing something related (for example, the "underground" flag per object).
     flag column in object imports.
 
   None of this was verified here. Its binary was not run.
+
+## ChernarusPlus: grid 7.5 m and a config-only hole (in game, 2026-12-31)
+
+One own mod, ChernarusPlus, packed PBO adding a `Holes` group under
+`CfgWorlds >> ChernarusPlus`. The server-side check at mission start (DayZDiag; the
+DayZ build was not recorded) returned `SurfaceIsHole` true at the centre of the two
+declared cells, 5 cells apart, and false at a point between them and at a control cell
+beside the first. A ring test around each cell returned true at ±3.70 m and false at
+±3.80 m in X and Z. The two centres are 37.5 m apart: 37.5 / 5 = 7.5 m per cell; each
+declared index lies at .5 of 7.5 m (`floor(coordinate / 7.5)`), the grid size the
+official table gives for ChernarusPlus
+(https://community.bistudio.com/wiki/DayZ:Terrain_holes: ChernarusPlus 7.5 m, Enoch
+6.25 m, Sakhal 3.75 m). The same PBO carries logs with the same result dated 2026-12-22.
+A tile count of 2048 x 2048 for Chernarus comes only from a third-party tool README
+(attributed there to the BI wiki, which gives the grid size alone); 15,360 m = 2048 x
+7.5 is derived, not measured.
+
+Packed PBO: on 1.30.164014 Exp an unpacked `-mod` folder left `SurfaceIsHole` false and
+logged `No entry 'config.bin/CfgWorlds/<world>.Holes'`; the same config in a packed PBO
+returned true (`skills/dayz-test-ingame/references/dayz-1-30-test-ingame.md`).
+
+Community: DZEXP-185 (Feedback Tracker, 2026-09-24, 1.30.164014 Exp, Chernarus,
+config-only, 20 groups and 28 cells; the report says the client renders them and that a
+hole is one 7.5 m cell); https://github.com/joearcher/dayz-terrain-hole-tiles (a mod
+group added to a vanilla world, tested on a 1.30 Nasdara server).
+
+## Edges, AI and vehicles: what one own mod does, what is unmeasured
+
+- Edge: each of the two openings is covered by a ground model slightly larger than the
+  7.5 m cell, with a `Multi` RVMAT over the map's own ground textures. A bare cell's
+  border was not photographed here.
+- AI: a world's navmesh is a prebuilt `.nm` named in `CfgWorlds >> <world> >> Navmesh`
+  (`knowledge/dayz-cfgworlds-reference.md`); the 1.30 notes change its version with no
+  backwards compatibility. All vanilla callers of the pathgraph update pass an object
+  box (`3_game/global/game.c:1293-1303`, which calls `UpdatePathgraphRegion`, and
+  `:1206` takes any region); `3_game/global/world.c:132-135`;
+  `3_game/entities/object.c:344`. Not measured: navmesh over an opened cell, AI under it.
+- Vehicles: `TERRAIN` is one layer of `PhxInteractionLayers`
+  (`3_game/global/dayzphysics.c:23`) and `VEHICLE_NOTERRAIN` (`:12`) another, unused by
+  vanilla scripts. Which layer a wheel collides with and what happens in the cell were
+  not measured; the wiki says a hole can be traversed physically. Not measured: a
+  vehicle at a rim or on a floor under it.
